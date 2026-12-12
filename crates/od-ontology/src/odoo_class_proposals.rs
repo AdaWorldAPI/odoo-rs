@@ -17,6 +17,7 @@ use std::collections::BTreeMap;
 
 use crate::class_proposer::{propose, ProposerConfig};
 use crate::ore_crosswalk::{crosswalk, Emitter, InheritKind, OreCrosswalk};
+use crate::pinned_ore::ODOO_REV;
 
 /// The model the proposals are for.
 pub const MODEL: &str = "account_move";
@@ -53,14 +54,27 @@ pub fn crosswalk_of(ore_ndjson: &str) -> Result<OreCrosswalk, String> {
 /// When the ore, the provenance or the trace does not parse, or a proposer
 /// count identity fails.
 pub fn render(ore_ndjson: &str, ore_provenance: &str) -> Result<String, String> {
+    let ore: serde_json::Value = serde_json::from_str(ore_provenance).map_err(|e| e.to_string())?;
+    let trace: serde_json::Value = serde_json::from_str(ORACLE_TRACE).map_err(|e| e.to_string())?;
+    // The report joins the ore and the observations; both must name the pinned
+    // Odoo revision, or the proposals would mix two sources.
+    for (what, commit) in [
+        ("ore provenance source_commit", &ore["source_commit"]),
+        (
+            "oracle provenance odoo_commit",
+            &trace["provenance"]["odoo_commit"],
+        ),
+    ] {
+        if commit.as_str() != Some(ODOO_REV) {
+            return Err(format!("{what} is {commit}, expected {ODOO_REV}"));
+        }
+    }
     let cw = crosswalk_of(ore_ndjson)?;
     let proposals = propose(
         &cw,
         &config(),
         Some(("data/account_move.posting.oracle.json", ORACLE_TRACE)),
     )?;
-    let ore: serde_json::Value = serde_json::from_str(ore_provenance).map_err(|e| e.to_string())?;
-    let trace: serde_json::Value = serde_json::from_str(ORACLE_TRACE).map_err(|e| e.to_string())?;
     let provenance = serde_json::json!({
         "ore": ore,
         "oracle": trace["provenance"],
@@ -97,7 +111,9 @@ fn sorted(value: serde_json::Value) -> serde_json::Value {
 ///
 /// # Errors
 ///
-/// Names the first field whose emitters differ or that has no row.
+/// Names the first field whose emitters differ or that has no row, a row
+/// without a label or emitter array, an emitter that is not a string, and a
+/// label that appears twice.
 pub fn check_rows_keep_emitters(
     cw: &OreCrosswalk,
     proposals: &serde_json::Value,
@@ -105,18 +121,22 @@ pub fn check_rows_keep_emitters(
     let rows = proposals["rows"]
         .as_array()
         .ok_or("the proposals have no rows table")?;
-    let by_label: BTreeMap<&str, Vec<&str>> = rows
-        .iter()
-        .filter_map(|r| {
-            let label = r["label"].as_str()?;
-            let emitters = r["emitter"]
-                .as_array()?
-                .iter()
-                .filter_map(serde_json::Value::as_str)
-                .collect();
-            Some((label, emitters))
-        })
-        .collect();
+    let mut by_label: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for r in rows {
+        let label = r["label"].as_str().ok_or("a row has no label")?;
+        let emitters = r["emitter"]
+            .as_array()
+            .ok_or_else(|| format!("{label}: no emitter array"))?
+            .iter()
+            .map(|e| {
+                e.as_str()
+                    .ok_or_else(|| format!("{label}: emitter {e} is not a string"))
+            })
+            .collect::<Result<Vec<&str>, String>>()?;
+        if by_label.insert(label, emitters).is_some() {
+            return Err(format!("{label}: two rows"));
+        }
+    }
     for fact in &cw.facts {
         let label = format!("{}.{}", fact.model, fact.field);
         let expected: Vec<String> = fact.emitters.iter().map(Emitter::witness).collect();

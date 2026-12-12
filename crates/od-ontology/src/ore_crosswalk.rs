@@ -331,7 +331,13 @@ pub fn crosswalk(
         }
     }
 
-    for d in &POSTING_DEMANDS {
+    // The posting demands are statements about account_move only.
+    let demands: &[Demand] = if model == "account_move" {
+        &POSTING_DEMANDS
+    } else {
+        &[]
+    };
+    for d in demands {
         let (s, p, o) = d.triple;
         let object = |t: &Triple| t.o == o || t.o.ends_with(&format!(".{o}"));
         let held = triples.iter().any(|t| t.s == s && t.p == p && object(t));

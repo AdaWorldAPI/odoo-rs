@@ -10,7 +10,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -26,7 +25,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -34,7 +32,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -42,7 +39,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -50,7 +46,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -66,7 +61,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -74,7 +68,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -82,7 +75,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -90,7 +82,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -106,7 +97,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -114,7 +104,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -138,7 +127,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -162,7 +150,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -170,7 +157,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -178,7 +164,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -186,7 +171,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -226,7 +210,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -242,7 +225,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -250,7 +232,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -274,7 +255,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -290,7 +270,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -298,7 +277,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -306,7 +284,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -322,7 +299,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -330,7 +306,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -338,7 +313,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -346,7 +320,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -362,7 +335,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -370,7 +342,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -386,7 +357,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -394,7 +364,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -402,7 +371,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -410,7 +378,6 @@
     },
     {
       "changed": {
-        "name": false,
         "state": false
       },
       "contract": "account_move",
@@ -426,12 +393,13 @@
     }
   ],
   "provenance": {
-    "erp_rs_commit": "b2aa433b9b90bdf3ce4d2af26bf6b5be88f9ff5b",
+    "erp_rs_commit": "414680e1424b5f9ca6ba486b8c2bd6ce375c6145",
     "kind": "DERIVED_FROM_OBSERVED",
     "mapping": {
       "numbered": {
         "field": "name",
-        "kind": "derived"
+        "kind": "derived",
+        "rule": "name is listed as changed when numbered flips and is not listed otherwise"
       },
       "state": {
         "field": "state",
