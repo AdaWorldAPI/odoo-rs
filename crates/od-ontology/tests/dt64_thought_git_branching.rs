@@ -22,7 +22,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use lance_graph_contract::exploration::NarsTruth;
-use thought_git_probe::{
+use lance_graph_thought_git::{
     fixtures::{cell, Cell as TgCell, Outcome, Thought},
     oracle::{next_version, squash, Givens, Version},
     slots::{Eviction, SlotPool},

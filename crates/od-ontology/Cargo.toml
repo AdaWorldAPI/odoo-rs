@@ -90,5 +90,7 @@ pedantic = "warn"
 dr-math-binding-probe = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
 # Thought-git slot pool and landing oracle, and the contract's NARS truth, for
 # the counterfactual branching probe `tests/dt64_thought_git_branching.rs`.
-thought-git-probe = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+# lance-graph #2227 retired `thought-git-probe` into `lance-graph-thought-git`;
+# the fixtures, oracle and slot pool are behind its `oracle` feature.
+lance-graph-thought-git = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main", features = ["oracle"] }
 lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
