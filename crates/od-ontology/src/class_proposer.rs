@@ -248,8 +248,11 @@ pub struct RowView {
     pub label: String,
     pub emitter: Vec<String>,
     pub reads: Vec<String>,
-    pub permission: &'static str,
-    pub guard: &'static str,
+    /// The permission as the crosswalk knows it: `NotHarvested`, or the
+    /// known groups (an empty list is a known "no groups").
+    pub permission: Known<Vec<String>>,
+    /// The write guard as the crosswalk knows it.
+    pub guard: Known<String>,
 }
 
 struct Dictionary {
@@ -284,6 +287,8 @@ struct Row {
     model: String,
     /// Per feature, the codes of the row's values (empty: no value).
     codes: [Vec<u32>; 5],
+    permission: Known<Vec<String>>,
+    guard: Known<String>,
 }
 
 fn build_rows(
@@ -324,6 +329,8 @@ fn build_rows(
             field: f.field.clone(),
             model: f.model.clone(),
             codes,
+            permission: f.permission.clone(),
+            guard: f.guard.clone(),
         });
     }
     coverage.rows = rows.len();
@@ -455,8 +462,8 @@ pub fn propose(
                 .map(|&c| value(EMITTER, c))
                 .collect(),
             reads: r.codes[READS].iter().map(|&c| value(READS, c)).collect(),
-            permission: "not harvested",
-            guard: "not harvested",
+            permission: r.permission.clone(),
+            guard: r.guard.clone(),
         })
         .collect();
     Ok(ClassProposals {

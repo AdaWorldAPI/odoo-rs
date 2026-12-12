@@ -260,7 +260,7 @@ fn facts_the_ore_does_not_hold_are_never_known_negatives() {
     assert!(p
         .rows
         .iter()
-        .all(|r| r.permission == "not harvested" && r.guard == "not harvested"));
+        .all(|r| r.permission == Known::NotHarvested && r.guard == Known::NotHarvested));
 }
 
 #[test]
@@ -283,6 +283,14 @@ fn a_known_permission_can_group_rows_so_not_harvested_is_not_a_stand_in() {
         .collect();
     assert_eq!(perm.len(), 1);
     assert_eq!(perm[0].members, ["account_move.name", "account_move.state"]);
+    // The rows behind the proposal show the known permission, not "not harvested".
+    for label in ["account_move.name", "account_move.state"] {
+        let row = p.rows.iter().find(|r| r.label == label).unwrap();
+        assert_eq!(
+            row.permission,
+            Known::Known(vec!["account.group_account_invoice".to_string()])
+        );
+    }
 }
 
 #[test]

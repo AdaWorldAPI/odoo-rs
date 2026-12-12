@@ -65,7 +65,7 @@ and 87 slag items. Re-run on 2026-12-12:
 Slag, by reason (remedy for all: a ruff ore extension):
 
 - `PermissionNotHarvested`, `GuardNotHarvested`: no triple carries a field's
-  `groups=`, `readonly=` or `states=`. Every row says "not harvested", never an
+  `groups=`, `readonly=` or `states=`. Every row says `NotHarvested`, never an
   empty value.
 - `TriggerNotHarvested`: `@api.onchange` / `@api.constrains` trigger fields are
   not expanded to triples.
