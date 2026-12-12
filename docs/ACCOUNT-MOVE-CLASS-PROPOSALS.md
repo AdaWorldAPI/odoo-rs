@@ -1,0 +1,124 @@
+# `account.move` class proposals from the pinned ruff ore
+
+Status: inert proposals over one source file. No classid is minted, nothing is
+registered in DT64, and no Rust is generated from them. They are not a compiled,
+generated or verified Odoo class.
+
+## Chain
+
+```
+Odoo 19.0 9cd6f090, addons/account/models/account_move.py (sha256 9d15996a…)
+  -> ruff_python_spo + ruff_spo_triplet::expand          (ruff bc9fa0ab)
+  -> data/account_move.9cd6f090.ore.ndjson               (2,920 triples)
+  -> ore_crosswalk: field facts, inheritance edges, typed slag
+  -> class_proposer (port of zammad-rs rails-codegraph)  + oracle trace
+  -> data/account_move.9cd6f090.proposals.json
+```
+
+The oracle trace `data/account_move.posting.oracle.json` is derived from the
+erp-rs posting observations (erp-rs `b2aa433b`, both files recorded on Odoo
+`9cd6f090`) by `scripts/oracle_from_erp_rs.py`: 53 cases, one per recorded step
+after the first, each saying whether `state` and `name` changed. `numbered` in
+the observations maps to `name` as a derived reading (`bool(name and name !=
+'/')`); `lines`, `debit` and `credit` are aggregates over `line_ids` and are not
+mapped.
+
+Regenerate:
+
+```sh
+python3 scripts/oracle_from_erp_rs.py /path/to/erp-rs > data/account_move.posting.oracle.json
+ODOO_SRC=/path/to/odoo@9cd6f090 cargo run -p od-ontology --features cli --bin od-ore-harvest
+REQUIRE_SOURCES=1 ODOO_SRC=/path/to/odoo@9cd6f090 cargo test -p od-ontology --test odoo_class_proposer
+```
+
+## Harvest baseline
+
+The erp-rs harvest (ruff `9752608`) reported 2,920 triples, 896 codegraph rows
+and 87 slag items. Re-run on 2026-12-12:
+
+- erp-rs `odoo-harvest`, Odoo `9cd6f090`, ruff `9752608`: byte-identical to
+  the committed `harvest/`.
+- the same with ruff `main` (`bc9fa0ab`): byte-identical. No ruff change since
+  `9752608` touches this file's ore; all six demanded facts are still absent.
+- the same with Odoo at the AdaWorldAPI fork's `19.0` head (`21215b1c`): 2,921
+  triples (`depends_on` 343 -> 342, `reads_field` 1,068 -> 1,070), slag
+  unchanged at 87. One change sits on the posting path: `_post`'s empty-lines
+  guard reads `invoice_line_ids` for invoices instead of `line_ids`. The
+  observations are at `9cd6f090`, so the pin stays there.
+- odoo-rs `od-ore-harvest` (ruff `bc9fa0ab`, same file): 2,920 triples, the
+  same ore erp-rs uses.
+
+## Crosswalk
+
+| | |
+| --- | --- |
+| Fields of `account_move` | 143 |
+| `emitted_by` / `writes_field` triples onto them | 94 / 98 (the other two `writes_field` triples name `display_name`, which the ore does not declare as a field, and the path `invoice_line_ids.price_unit`) |
+| Distinct emitters kept | 192; 81 fields have two or more |
+| `inherits_from` edges | 6, every kind `Unknown` |
+| Typed slag | 12 |
+
+`currency_id` keeps all three emitters the ore records:
+`emitted_by:_compute_currency_id`, `writes_field:_compute_currency_id` and
+`writes_field:_onchange_invoice_vendor_bill`.
+
+Slag, by reason (remedy for all: a ruff ore extension):
+
+- `PermissionNotHarvested`, `GuardNotHarvested`: no triple carries a field's
+  `groups=`, `readonly=` or `states=`. Every row says "not harvested", never an
+  empty value.
+- `TriggerNotHarvested`: `@api.onchange` / `@api.constrains` trigger fields are
+  not expanded to triples.
+- `EffectOrderNotHarvested`: triples are unordered.
+- `InheritKindNotWitnessed` (6): `inherits_from` does not say `_inherit` or
+  `_inherits`. ruff's Odoo frontend reads `_inherit` only and does not harvest
+  `_inherits` at all, so a delegation is absent rather than merged, and the kind
+  of what is present is still not in the data.
+- `CallNotEmitted`: `action_post` calls `self._post(soft=False)` (lines
+  6230-6251). ruff emitted `action_post reads_field _post` for the attribute
+  access, and no call.
+- `WriteNotEmitted`: `_post` sets `state` to `posted` through
+  `to_post.write({...})` (lines 5601-5846).
+
+## Proposals
+
+21 proposals: 11 by shared emitter, 10 by shared `depends_on`. 38 of 143 rows
+are in a proposal, 105 are not. No proposal is by permission or guard, because
+neither is harvested.
+
+The oracle observes two fields, `state` and `name`, and no proposal contains
+both, so every proposal is `not covered` and none has a truth. In all 53 cases
+`state` and `name` changed together or not at all (20 and 33). They share no
+witness the ore holds: `state`'s only emitter in the ore is `button_draft`,
+because the `_post` write is slag, and `name` depends on `state`, which is an
+ordering edge, not a shared witness.
+
+## Falsifiers
+
+`tests/odoo_class_proposer.rs`, 13 tests. Disable runs, each on the committed
+tree and reverted after:
+
+| Disable | Turns red |
+| --- | --- |
+| D1 `check_rows_keep_emitters` passes everything | `a_projection_that_drops_one_emitter_is_rejected`, `an_emitter_dropped_from_the_ore_disappears_from_the_crosswalk` |
+| D2 the proposer skips its emitter-count identity | `the_proposer_refuses_rows_that_lost_an_emitter` |
+| D3 an unwitnessed `inherits_from` defaults to `_inherit` | `inheritance_kind_stays_unknown_without_a_witness_and_distinct_with_one`, `the_committed_proposals_are_current` |
+| D4 the posting demands always count as held | `the_posting_call_and_state_write_are_slag_and_the_check_binds`, `the_committed_proposals_are_current` |
+| D5 a missing permission becomes `Known(empty)` | `facts_the_ore_does_not_hold_are_never_known_negatives`, `the_committed_proposals_are_current` |
+| D6 a field keeps at most one emitter | 5 tests, among them `every_emitter_of_currency_id_reaches_the_proposals` |
+
+Source gates: with `ODOO_SRC` at `9cd6f090` the ore regenerates byte-identical;
+`REQUIRE_SOURCES=1` without `ODOO_SRC` fails; `ODOO_SRC` at `21215b1c` fails on
+the file digest.
+
+## What closes the next gap
+
+The first information loss the data model cannot repair is in the ore: the
+`action_post -> _post` call and the `_post` state write. With both, `state`
+gains `_post` as an emitter and the posting path can be traced through the
+codegraph instead of read by a person. The smallest upstream change is in
+`ruff_python_spo`: emit a `calls` triple for a `self.<method>(...)` call whose
+target is a method of the same class (today it becomes `reads_field`), and a
+`writes_field` triple for each literal key of a `write({...})` dict.
+Inheritance kind needs `_inherits` harvested and the declaration kind carried on
+`inherits_from`.
