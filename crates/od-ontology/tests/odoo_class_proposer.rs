@@ -327,8 +327,10 @@ fn the_oracle_gives_truth_when_a_proposal_holds_observed_fields() {
         .find(|p| p.witness.feature == "permission")
         .unwrap();
     assert_eq!(perm.oracle.as_ref().unwrap().verdict(), "co-varies");
+    // name is listed only where numbered flipped (20 of 53 cases), so only those
+    // cases list two members.
     let e = perm.evidence.as_ref().unwrap();
-    assert_eq!((e.cooccur, e.antecedent_count, e.window), (53, 53, 53));
+    assert_eq!((e.cooccur, e.antecedent_count, e.window), (20, 20, 53));
 
     let diverging = r#"{"cases":[{"contract":"account_move","name":"x","changed":{"state":true,"name":false}}]}"#;
     let p = propose(&cw, &config(), Some(("synthetic", diverging))).unwrap();
@@ -353,4 +355,63 @@ fn placement_accounts_for_every_row() {
         min_support: 2,
         k: 1,
     };
+}
+
+#[test]
+fn render_refuses_provenance_from_another_odoo_revision() {
+    let mut provenance: serde_json::Value = serde_json::from_str(ORE_PROVENANCE).unwrap();
+    provenance["source_commit"] = "21215b1cd18c7e326aaff1bd6d71967bb67a5abc".into();
+    let err = render(ORE_NDJSON, &provenance.to_string()).unwrap_err();
+    assert!(err.contains("source_commit"), "{err}");
+}
+
+#[test]
+fn the_emitter_check_refuses_malformed_rows() {
+    let cw = crosswalk_of(ORE_NDJSON).unwrap();
+    let committed: serde_json::Value = serde_json::from_str(PROPOSALS).unwrap();
+    let currency = |p: &mut serde_json::Value| -> usize {
+        p["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|r| r["label"] == "account_move.currency_id")
+            .unwrap()
+    };
+
+    // A non-string emitter beside the right ones.
+    let mut p = committed.clone();
+    let at = currency(&mut p);
+    p["rows"][at]["emitter"]
+        .as_array_mut()
+        .unwrap()
+        .push(42.into());
+    let err = check_rows_keep_emitters(&cw, &p).unwrap_err();
+    assert!(err.contains("not a string"), "{err}");
+
+    // A second row for the field, whose earlier copy is wrong.
+    let mut p = committed;
+    let at = currency(&mut p);
+    let mut wrong = p["rows"][at].clone();
+    wrong["emitter"] = serde_json::json!([]);
+    p["rows"].as_array_mut().unwrap().insert(at, wrong);
+    let err = check_rows_keep_emitters(&cw, &p).unwrap_err();
+    assert!(err.contains("two rows"), "{err}");
+}
+
+#[test]
+fn posting_demands_apply_to_account_move_only() {
+    let ore = vec![
+        triple("odoo:res_partner", "has_field", "odoo:res_partner.name"),
+        triple("odoo:res_partner", "rdf:type", "ogit:Entity"),
+    ];
+    let cw = crosswalk(&ore, "res_partner", &BTreeMap::new()).unwrap();
+    assert!(!cw.slag.iter().any(|s| matches!(
+        s.reason,
+        SlagReason::CallNotEmitted | SlagReason::WriteNotEmitted
+    )));
+    // The model-independent gaps stay.
+    assert!(cw
+        .slag
+        .iter()
+        .any(|s| s.reason == SlagReason::PermissionNotHarvested));
 }

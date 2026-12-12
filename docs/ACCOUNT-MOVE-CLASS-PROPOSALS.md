@@ -16,17 +16,18 @@ Odoo 19.0 9cd6f090, addons/account/models/account_move.py (sha256 9d15996a…)
 ```
 
 The oracle trace `data/account_move.posting.oracle.json` is derived from the
-erp-rs posting observations (erp-rs `b2aa433b`, both files recorded on Odoo
-`9cd6f090`) by `scripts/oracle_from_erp_rs.py`: 53 cases, one per recorded step
-after the first, each saying whether `state` and `name` changed. `numbered` in
-the observations maps to `name` as a derived reading (`bool(name and name !=
-'/')`); `lines`, `debit` and `credit` are aggregates over `line_ids` and are not
-mapped.
+erp-rs posting observations (read from erp-rs `414680e1`, both files recorded on
+Odoo `9cd6f090`) by `scripts/oracle_from_erp_rs.py`: 53 cases, one per recorded
+step after the first, each saying whether `state` changed. `numbered` in the
+observations is `bool(name and name != '/')`, so a flip of it means `name`
+changed, and no flip says nothing about `name`: a case lists `name` (as
+changed) only when `numbered` flipped. `lines`, `debit` and `credit` are
+aggregates over `line_ids` and are not mapped.
 
 Regenerate:
 
 ```sh
-python3 scripts/oracle_from_erp_rs.py /path/to/erp-rs > data/account_move.posting.oracle.json
+python3 scripts/oracle_from_erp_rs.py /path/to/erp-rs data/account_move.posting.oracle.json
 ODOO_SRC=/path/to/odoo@9cd6f090 cargo run -p od-ontology --features cli --bin od-ore-harvest
 REQUIRE_SOURCES=1 ODOO_SRC=/path/to/odoo@9cd6f090 cargo test -p od-ontology --test odoo_class_proposer
 ```
@@ -87,15 +88,18 @@ are in a proposal, 105 are not. No proposal is by permission or guard, because
 neither is harvested.
 
 The oracle observes two fields, `state` and `name`, and no proposal contains
-both, so every proposal is `not covered` and none has a truth. In all 53 cases
-`state` and `name` changed together or not at all (20 and 33). They share no
+both, so every proposal is `not covered` and none has a truth. `name` is
+observed only through the `numbered` projection: in the 20 cases where
+`numbered` flipped, `state` changed too; in the other 33, `state` did not
+change and the recording cannot say whether `name` did, so those cases do not
+list `name`. `state` and `name` share no
 witness the ore holds: `state`'s only emitter in the ore is `button_draft`,
 because the `_post` write is slag, and `name` depends on `state`, which is an
 ordering edge, not a shared witness.
 
 ## Falsifiers
 
-`tests/odoo_class_proposer.rs`, 13 tests. Disable runs, each on the committed
+`tests/odoo_class_proposer.rs`, 16 tests. Disable runs, each on the committed
 tree and reverted after:
 
 | Disable | Turns red |
