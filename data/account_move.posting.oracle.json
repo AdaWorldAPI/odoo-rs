@@ -1,0 +1,461 @@
+{
+  "cases": [
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#balanced_post/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#empty_post/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#double_post/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#double_post/m1/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#cross_tenant_post/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#cross_tenant_read/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#cross_tenant_read/m1/step2"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#three_line_balanced/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#bypass_unbalanced_then_post/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#failed_post_keeps_draft/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#failed_post_keeps_draft/m1/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#cross_tenant_reverse_then_owner/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#cross_tenant_reverse_then_owner/m1/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#two_tenants_independent/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#two_tenants_independent/m1/step2"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#two_tenants_independent/m2/step2"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#two_tenants_independent/m1/step3"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#two_tenants_independent/m2/step3"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#zero_amount_line/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#triple_post/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#triple_post/m1/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting.observed.json#triple_post/m1/step3"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#four_lines_bypass_unbalanced/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#single_nonzero_line_bypass/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#negative_amounts_balanced/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#same_line_debit_and_credit/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#near_i32_limit/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#beyond_i32_limit/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#multi_company_actor_posts_both/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#multi_company_actor_posts_both/m1/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#multi_company_actor_posts_both/m2/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#multi_company_actor_posts_both/m1/step3"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#multi_company_actor_posts_both/m2/step3"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#multi_company_actor_posts_foreign_created/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#multi_company_actor_posts_foreign_created/m1/step2"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#order_scope_before_state/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#order_scope_before_state/m1/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#order_scope_before_no_lines/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#order_scope_before_unbalanced/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#read_posted_cross_tenant/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#read_posted_cross_tenant/m1/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#read_posted_cross_tenant/m1/step3"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m1/step1"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m1/step2"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m2/step2"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m1/step3"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m2/step3"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m1/step4"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m2/step4"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m1/step5"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#interleaved_two_entries/m2/step5"
+    },
+    {
+      "changed": {
+        "name": false,
+        "state": false
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#empty_bypass_then_post/m1/step1"
+    },
+    {
+      "changed": {
+        "name": true,
+        "state": true
+      },
+      "contract": "account_move",
+      "name": "fixtures/odoo/posting-challenge.observed.json#failed_create_then_second_entry/m2/step2"
+    }
+  ],
+  "provenance": {
+    "erp_rs_commit": "b2aa433b9b90bdf3ce4d2af26bf6b5be88f9ff5b",
+    "kind": "DERIVED_FROM_OBSERVED",
+    "mapping": {
+      "numbered": {
+        "field": "name",
+        "kind": "derived"
+      },
+      "state": {
+        "field": "state",
+        "kind": "direct"
+      }
+    },
+    "odoo_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
+    "script": "scripts/oracle_from_erp_rs.py",
+    "sources": [
+      {
+        "file": "fixtures/odoo/posting.observed.json",
+        "kind": "OBSERVED",
+        "sha256": "9cc1d2059d5965b8f3c110db7c07535557982631f9cde291590a05fefd7c257c"
+      },
+      {
+        "file": "fixtures/odoo/posting-challenge.observed.json",
+        "kind": "OBSERVED",
+        "sha256": "79780bf8d618a947dff4e64913aef440e4a5223ffa90570d69c4a4772625e49e"
+      }
+    ],
+    "unmapped": [
+      "credit",
+      "debit",
+      "lines"
+    ]
+  }
+}

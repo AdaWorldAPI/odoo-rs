@@ -61,6 +61,16 @@ mod relations;
 mod triple;
 mod view_mask;
 
+/// Inert groups of fields that share a witness (ported from zammad-rs).
+pub mod class_proposer;
+/// The committed `account.move` class proposals.
+pub mod odoo_class_proposals;
+/// Ruff ore -> field facts, inheritance edges with their declaration kind, and
+/// typed slag.
+pub mod ore_crosswalk;
+/// The ruff ore of `account.move` at the pinned Odoo revision.
+pub mod pinned_ore;
+
 pub use ogar::{compile_source, concept_classid, render_classid, ODOO_APP_PREFIX};
 
 /// Behavioral-arm lowering — Odoo's reactive lifecycle → `ogar_vocab::ActionDef`.

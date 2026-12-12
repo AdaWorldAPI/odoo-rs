@@ -14,6 +14,9 @@
 # `1.98.1` is a valid toolchain identifier (rustup, rust-analyzer and
 # `rustup show` all accept it), and an exact pin reproduces the CI
 # toolchain byte for byte, where a minor-only `1.98` floats.
-channel = "1.99.0"
+#
+# 2026-12-12: bumped to 1.100.1; `ogar-vocab` and `ogar-from-ruff` on OGAR
+# `main` declare rust-version 1.100.1, so 1.99.0 no longer builds them.
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 profile = "default"

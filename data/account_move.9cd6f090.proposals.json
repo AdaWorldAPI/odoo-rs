@@ -1,0 +1,2597 @@
+{
+  "applied": false,
+  "config": {
+    "k": 1,
+    "min_support": 2
+  },
+  "coverage": {
+    "fields_classified": 143,
+    "guard_not_harvested": 143,
+    "models": 1,
+    "oracle": {
+      "cases": 53,
+      "cases_without_model": 0,
+      "fields_observed": [
+        "name",
+        "state"
+      ],
+      "trace": "data/account_move.posting.oracle.json",
+      "verdicts": {
+        "emitter/not covered": 11,
+        "reads/not covered": 10
+      }
+    },
+    "permission_not_harvested": 143,
+    "proposals": 21,
+    "proposals_by_feature": {
+      "emitter": 11,
+      "reads": 10
+    },
+    "rows": 143,
+    "unclustered": 105,
+    "values_per_feature": {
+      "emitter": 192,
+      "guard": 0,
+      "permission": 0,
+      "reads": 86
+    }
+  },
+  "crosswalk": {
+    "coverage": {
+      "emitted_by": 94,
+      "emitters_kept": 192,
+      "fields": 143,
+      "inherit_edges": 6,
+      "multi_emitter_fields": 81,
+      "slag": 12,
+      "triples": 2920,
+      "writes_field": 98
+    },
+    "inherit_edges": [
+      {
+        "base": "account_document_import_mixin",
+        "kind": "Unknown",
+        "model": "account_move"
+      },
+      {
+        "base": "mail_activity_mixin",
+        "kind": "Unknown",
+        "model": "account_move"
+      },
+      {
+        "base": "mail_thread_main_attachment",
+        "kind": "Unknown",
+        "model": "account_move"
+      },
+      {
+        "base": "portal_mixin",
+        "kind": "Unknown",
+        "model": "account_move"
+      },
+      {
+        "base": "product_catalog_mixin",
+        "kind": "Unknown",
+        "model": "account_move"
+      },
+      {
+        "base": "sequence_mixin",
+        "kind": "Unknown",
+        "model": "account_move"
+      }
+    ],
+    "slag": [
+      {
+        "detail": "no triple carries a field's groups=; every field's permission is NotHarvested",
+        "near_miss": [],
+        "reason": "PermissionNotHarvested",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move"
+      },
+      {
+        "detail": "no triple carries a field's readonly= or states=; every field's guard is NotHarvested",
+        "near_miss": [],
+        "reason": "GuardNotHarvested",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move"
+      },
+      {
+        "detail": "triples are unordered; the order of writes inside a method body is not in the ore",
+        "near_miss": [],
+        "reason": "EffectOrderNotHarvested",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move"
+      },
+      {
+        "detail": "@api.onchange and @api.constrains trigger fields are not expanded to triples",
+        "near_miss": [],
+        "reason": "TriggerNotHarvested",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move"
+      },
+      {
+        "detail": "inherits_from does not record whether the base came from _inherit or _inherits; ruff_python_spo reads _inherit only and does not harvest _inherits",
+        "near_miss": [],
+        "reason": "InheritKindNotWitnessed",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move inherits_from account_document_import_mixin"
+      },
+      {
+        "detail": "inherits_from does not record whether the base came from _inherit or _inherits; ruff_python_spo reads _inherit only and does not harvest _inherits",
+        "near_miss": [],
+        "reason": "InheritKindNotWitnessed",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move inherits_from mail_activity_mixin"
+      },
+      {
+        "detail": "inherits_from does not record whether the base came from _inherit or _inherits; ruff_python_spo reads _inherit only and does not harvest _inherits",
+        "near_miss": [],
+        "reason": "InheritKindNotWitnessed",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move inherits_from mail_thread_main_attachment"
+      },
+      {
+        "detail": "inherits_from does not record whether the base came from _inherit or _inherits; ruff_python_spo reads _inherit only and does not harvest _inherits",
+        "near_miss": [],
+        "reason": "InheritKindNotWitnessed",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move inherits_from portal_mixin"
+      },
+      {
+        "detail": "inherits_from does not record whether the base came from _inherit or _inherits; ruff_python_spo reads _inherit only and does not harvest _inherits",
+        "near_miss": [],
+        "reason": "InheritKindNotWitnessed",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move inherits_from product_catalog_mixin"
+      },
+      {
+        "detail": "inherits_from does not record whether the base came from _inherit or _inherits; ruff_python_spo reads _inherit only and does not harvest _inherits",
+        "near_miss": [],
+        "reason": "InheritKindNotWitnessed",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move inherits_from sequence_mixin"
+      },
+      {
+        "detail": "action_post calls self._post(soft=False)",
+        "near_miss": [
+          "odoo:account_move.action_post reads_field odoo:account_move._post"
+        ],
+        "reason": "CallNotEmitted",
+        "remedy": "RuffOreExtension",
+        "source_lines": "6230-6251",
+        "subject": "odoo:account_move.action_post calls _post"
+      },
+      {
+        "detail": "_post sets state to posted through to_post.write({'state': 'posted', ...})",
+        "near_miss": [
+          "odoo:account_move._post reads_field odoo:account_move.state"
+        ],
+        "reason": "WriteNotEmitted",
+        "remedy": "RuffOreExtension",
+        "source_lines": "5601-5846",
+        "subject": "odoo:account_move._post writes_field odoo:account_move.state"
+      }
+    ]
+  },
+  "dictionaries": {
+    "emitter": [
+      "none",
+      "emitted_by:_compute_abnormal_warnings",
+      "emitted_by:_compute_adjusting_entries_count",
+      "writes_field:_compute_adjusting_entries_count",
+      "emitted_by:_compute_adjusting_entry_origin_label",
+      "writes_field:_compute_adjusting_entry_origin_label",
+      "emitted_by:_compute_adjusting_entry_origin_moves_count",
+      "writes_field:_compute_adjusting_entry_origin_moves_count",
+      "emitted_by:_compute_alerts",
+      "writes_field:_compute_alerts",
+      "emitted_by:_compute_always_tax_exigible",
+      "emitted_by:_compute_amount",
+      "writes_field:_compute_amount",
+      "emitted_by:_compute_amount_total_words",
+      "writes_field:_compute_amount_total_words",
+      "writes_field:_post",
+      "writes_field:_copy_recurring_entries",
+      "emitted_by:_compute_auto_post_until",
+      "writes_field:_compute_auto_post_until",
+      "emitted_by:_compute_bank_partner_id",
+      "writes_field:_compute_bank_partner_id",
+      "emitted_by:_compute_checked",
+      "writes_field:_compute_checked",
+      "emitted_by:_compute_commercial_partner_id",
+      "writes_field:_compute_commercial_partner_id",
+      "emitted_by:_compute_company_id",
+      "writes_field:_compute_company_id",
+      "emitted_by:_compute_currency_id",
+      "writes_field:_compute_currency_id",
+      "writes_field:_onchange_invoice_vendor_bill",
+      "emitted_by:_compute_date",
+      "writes_field:_compute_date",
+      "emitted_by:_compute_delivery_date",
+      "emitted_by:_compute_direction_sign",
+      "writes_field:_compute_direction_sign",
+      "emitted_by:_compute_display_inactive_currency_warning",
+      "emitted_by:_compute_display_link_qr_code",
+      "writes_field:_compute_display_link_qr_code",
+      "emitted_by:_compute_display_qr_code",
+      "writes_field:_compute_display_qr_code",
+      "emitted_by:_compute_display_send_button",
+      "writes_field:_compute_display_send_button",
+      "emitted_by:_compute_duplicated_ref_ids",
+      "writes_field:_compute_duplicated_ref_ids",
+      "emitted_by:_compute_expected_currency_rate",
+      "writes_field:_compute_expected_currency_rate",
+      "emitted_by:_compute_fiscal_position_id",
+      "writes_field:_compute_fiscal_position_id",
+      "emitted_by:_compute_has_reconciled_entries",
+      "writes_field:_compute_has_reconciled_entries",
+      "emitted_by:_compute_hide_post_button",
+      "writes_field:_compute_hide_post_button",
+      "emitted_by:_compute_highest_name",
+      "writes_field:_compute_highest_name",
+      "emitted_by:_compute_highlight_send_button",
+      "writes_field:_compute_highlight_send_button",
+      "emitted_by:_compute_incoterm_location",
+      "emitted_by:_compute_invoice_currency_rate",
+      "writes_field:_compute_invoice_currency_rate",
+      "writes_field:refresh_invoice_currency_rate",
+      "writes_field:_quick_edit_mode_suggest_invoice_date",
+      "emitted_by:_compute_invoice_date_due",
+      "writes_field:_compute_invoice_date_due",
+      "emitted_by:_compute_invoice_filter_type_domain",
+      "writes_field:_compute_invoice_filter_type_domain",
+      "emitted_by:_compute_invoice_has_outstanding",
+      "writes_field:_compute_invoice_has_outstanding",
+      "emitted_by:_compute_incoterm",
+      "writes_field:_compute_incoterm",
+      "emitted_by:_compute_invoice_incoterm_placeholder",
+      "writes_field:_compute_invoice_incoterm_placeholder",
+      "writes_field:_onchange_quick_edit_total_amount",
+      "emitted_by:_compute_payments_widget_to_reconcile_info",
+      "writes_field:_compute_payments_widget_to_reconcile_info",
+      "emitted_by:_compute_invoice_partner_display_info",
+      "writes_field:_compute_invoice_partner_display_info",
+      "emitted_by:_compute_invoice_payment_term_id",
+      "writes_field:_compute_invoice_payment_term_id",
+      "emitted_by:_compute_payments_widget_reconciled_info",
+      "writes_field:_compute_payments_widget_reconciled_info",
+      "emitted_by:_compute_invoice_default_sale_person",
+      "writes_field:_compute_invoice_default_sale_person",
+      "emitted_by:_compute_is_being_sent",
+      "writes_field:_compute_is_being_sent",
+      "emitted_by:_compute_is_draft_duplicated_ref_ids",
+      "writes_field:_compute_is_draft_duplicated_ref_ids",
+      "emitted_by:_compute_is_sale_installed",
+      "writes_field:_compute_is_sale_installed",
+      "emitted_by:_compute_is_storno",
+      "writes_field:_compute_is_storno",
+      "emitted_by:_compute_journal_id",
+      "emitted_by:compute_move_sent_values",
+      "writes_field:compute_move_sent_values",
+      "emitted_by:_compute_name",
+      "writes_field:_compute_name",
+      "writes_field:_onchange_journal_id",
+      "writes_field:action_switch_move_type",
+      "emitted_by:_compute_name_placeholder",
+      "writes_field:_compute_name_placeholder",
+      "emitted_by:_compute_narration",
+      "emitted_by:_compute_need_cancel_request",
+      "writes_field:_compute_need_cancel_request",
+      "emitted_by:_compute_needed_terms",
+      "emitted_by:_compute_next_payment_date",
+      "writes_field:_compute_next_payment_date",
+      "emitted_by:_compute_no_followup",
+      "writes_field:_compute_no_followup",
+      "emitted_by:_compute_partner_bank_id",
+      "writes_field:_compute_partner_bank_id",
+      "emitted_by:_compute_partner_credit_warning",
+      "writes_field:_compute_partner_credit_warning",
+      "emitted_by:_compute_partner_shipping_id",
+      "writes_field:_compute_partner_shipping_id",
+      "emitted_by:_compute_payment_count",
+      "writes_field:_compute_payment_count",
+      "emitted_by:_compute_payment_reference",
+      "emitted_by:_compute_payment_state",
+      "writes_field:action_toggle_block_payment",
+      "emitted_by:_compute_payment_term_details",
+      "writes_field:_compute_payment_term_details",
+      "emitted_by:_compute_preferred_payment_method_line_id",
+      "writes_field:_compute_preferred_payment_method_line_id",
+      "writes_field:_generate_qr_code",
+      "emitted_by:_compute_quick_edit_mode",
+      "writes_field:_compute_quick_edit_mode",
+      "emitted_by:_compute_quick_encoding_vals",
+      "writes_field:_compute_quick_encoding_vals",
+      "emitted_by:_compute_reconciled_payment_ids",
+      "writes_field:_compute_reconciled_payment_ids",
+      "emitted_by:_compute_sanitize_payment_reference",
+      "writes_field:_compute_sanitize_payment_reference",
+      "emitted_by:_compute_secured",
+      "writes_field:_compute_secured",
+      "writes_field:button_draft",
+      "emitted_by:_compute_show_delivery_date",
+      "writes_field:_compute_show_delivery_date",
+      "emitted_by:_compute_show_payment_term_details",
+      "writes_field:_compute_show_payment_term_details",
+      "emitted_by:_compute_show_journal",
+      "writes_field:_compute_show_journal",
+      "writes_field:_onchange_name_warning",
+      "emitted_by:_compute_show_reset_to_draft_button",
+      "writes_field:_compute_show_reset_to_draft_button",
+      "emitted_by:_compute_show_taxable_supply_date",
+      "writes_field:_compute_show_taxable_supply_date",
+      "writes_field:_onchange_fpos_id_show_update_fpos",
+      "emitted_by:_compute_status_in_payment",
+      "writes_field:_compute_status_in_payment",
+      "emitted_by:_compute_suitable_journal_ids",
+      "writes_field:_compute_suitable_journal_ids",
+      "emitted_by:_compute_tax_country_code",
+      "writes_field:_compute_tax_country_code",
+      "emitted_by:_compute_tax_country_id",
+      "emitted_by:_compute_tax_lock_date_message",
+      "writes_field:_compute_tax_lock_date_message",
+      "writes_field:_check_total_amount",
+      "emitted_by:_compute_tax_totals",
+      "writes_field:_compute_tax_totals",
+      "emitted_by:_compute_taxable_supply_date",
+      "emitted_by:_compute_taxable_supply_date_placeholder",
+      "writes_field:_compute_taxable_supply_date_placeholder",
+      "emitted_by:_compute_taxes_legal_notes",
+      "writes_field:_compute_taxes_legal_notes",
+      "emitted_by:_compute_type_name",
+      "writes_field:_compute_type_name"
+    ],
+    "guard": [
+      "none"
+    ],
+    "model": [
+      "none",
+      "account_move"
+    ],
+    "permission": [
+      "none"
+    ],
+    "reads": [
+      "none",
+      "amount_total,invoice_date,partner_id",
+      "adjusting_entries_move_ids",
+      "adjusting_entry_origin_move_ids",
+      "abnormal_amount_warning,abnormal_date_warning,auto_post,auto_post_until,invoice_line_ids,is_being_sent,partner_credit_warning,state,tax_lock_date_message",
+      "line_ids.account_id.account_type",
+      "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals",
+      "amount_total,currency_id",
+      "auto_post",
+      "commercial_partner_id,company_id,move_type",
+      "journal_id.type,state",
+      "partner_id",
+      "journal_id",
+      "journal_id,statement_line_id",
+      "company_id,invoice_date,move_type,taxable_supply_date",
+      "move_type",
+      "currency_id",
+      "company_id",
+      "move_type,state",
+      "currency_id,invoice_date,move_type,partner_id,ref,tax_totals",
+      "company_currency_id,company_id,currency_id,invoice_date,taxable_supply_date",
+      "company_id,move_type,partner_id,partner_shipping_id",
+      "line_ids",
+      "auto_post,date",
+      "date,journal_id",
+      "invoice_pdf_report_id,is_being_sent",
+      "needed_terms",
+      "invoice_outstanding_credits_debits_widget",
+      "company_id,move_type",
+      "company_id.incoterm_id",
+      "invoice_source_email,partner_id,partner_id.display_name",
+      "line_ids.amount_residual,move_type",
+      "move_type,partner_id",
+      "sending_data",
+      "duplicated_ref_ids",
+      "move_type,origin_payment_id,statement_line_id",
+      "is_move_sent",
+      "date,journal_id,move_type,origin_payment_id,posted_before,state",
+      "date,journal_id,move_type,name,posted_before,sequence_number,sequence_prefix,state",
+      "company_id,move_type,partner_id,partner_id.lang",
+      "country_code",
+      "amount_total_in_currency_signed,currency_id,invoice_date,invoice_date_due,invoice_payment_term_id",
+      "line_ids.payment_date,line_ids.reconciled",
+      "line_ids.no_followup",
+      "bank_partner_id,currency_id,preferred_payment_method_line_id",
+      "company_id,currency_id,partner_id,tax_totals",
+      "reconciled_payment_ids",
+      "amount_residual,company_id,move_type,reconciled_payment_ids.state,state",
+      "show_payment_term_details",
+      "company_id,partner_id",
+      "company_id,journal_id.type",
+      "invoice_line_ids.price_total,quick_edit_total_amount,tax_totals",
+      "line_ids.matched_credit_ids,line_ids.matched_debit_ids,matched_payment_ids,matched_payment_ids.state",
+      "payment_reference,ref",
+      "inalterable_hash",
+      "delivery_date",
+      "invoice_payment_term_id,move_type,payment_state",
+      "suitable_journal_ids",
+      "inalterable_hash,restrict_mode_hash_table,state",
+      "is_move_sent,payment_state,state",
+      "company_id,invoice_filter_type_domain",
+      "tax_country_id",
+      "company_id.account_fiscal_country_id,fiscal_position_id,fiscal_position_id.country_id,fiscal_position_id.foreign_vat",
+      "date,invoice_line_ids.credit,invoice_line_ids.debit,invoice_line_ids.tax_ids,invoice_line_ids.tax_line_id,invoice_line_ids.tax_tag_ids,line_ids.credit,line_ids.debit,line_ids.tax_ids,line_ids.tax_line_id,line_ids.tax_tag_ids",
+      "currency_id,invoice_line_ids.currency_rate,invoice_line_ids.price_subtotal,invoice_line_ids.price_total,invoice_line_ids.tax_base_amount,invoice_line_ids.tax_line_id,invoice_payment_term_id,partner_id",
+      "line_ids.tax_ids"
+    ]
+  },
+  "identity": "fields classified == rows; emitter values in rows == emitters the crosswalk kept; per model, rows == clustered + unclustered; truth only where the oracle compared cases",
+  "kind": "class_proposals",
+  "models": [
+    {
+      "clustered": 38,
+      "first_in": {
+        "account_move.abnormal_amount_warning": "P1",
+        "account_move.abnormal_date_warning": "P1",
+        "account_move.adjusting_entry_origin_label": "P13",
+        "account_move.adjusting_entry_origin_moves_count": "P13",
+        "account_move.amount_residual": "P2",
+        "account_move.amount_residual_signed": "P2",
+        "account_move.amount_tax": "P2",
+        "account_move.amount_tax_signed": "P2",
+        "account_move.amount_total": "P2",
+        "account_move.amount_total_in_currency_signed": "P2",
+        "account_move.amount_total_signed": "P2",
+        "account_move.amount_untaxed": "P2",
+        "account_move.amount_untaxed_in_currency_signed": "P2",
+        "account_move.amount_untaxed_signed": "P2",
+        "account_move.auto_post": "P4",
+        "account_move.commercial_partner_id": "P15",
+        "account_move.currency_id": "P5",
+        "account_move.date": "P4",
+        "account_move.direction_sign": "P16",
+        "account_move.display_link_qr_code": "P17",
+        "account_move.display_qr_code": "P17",
+        "account_move.expected_currency_rate": "P18",
+        "account_move.fiscal_position_id": "P5",
+        "account_move.invoice_currency_rate": "P18",
+        "account_move.invoice_filter_type_domain": "P16",
+        "account_move.invoice_payment_term_id": "P15",
+        "account_move.invoice_vendor_bill_id": "P5",
+        "account_move.is_draft_duplicated_ref_ids": "P6",
+        "account_move.is_exact_move_duplicate": "P6",
+        "account_move.is_storno": "P16",
+        "account_move.needed_terms": "P8",
+        "account_move.needed_terms_dirty": "P8",
+        "account_move.partner_shipping_id": "P15",
+        "account_move.sending_data": "P9",
+        "account_move.show_discount_details": "P10",
+        "account_move.show_payment_term_details": "P10",
+        "account_move.state": "P9",
+        "account_move.type_name": "P16"
+      },
+      "model": "account_move",
+      "rows": 143,
+      "unclustered": [
+        "account_move.account_fiscal_country_group_codes",
+        "account_move.adjusting_entries_count",
+        "account_move.adjusting_entries_move_ids",
+        "account_move.adjusting_entry_origin_move_ids",
+        "account_move.alerts",
+        "account_move.always_tax_exigible",
+        "account_move.amount_total_words",
+        "account_move.attachment_ids",
+        "account_move.audit_trail_message_ids",
+        "account_move.auto_post_origin_id",
+        "account_move.auto_post_until",
+        "account_move.bank_partner_id",
+        "account_move.checked",
+        "account_move.company_currency_id",
+        "account_move.company_id",
+        "account_move.company_price_include",
+        "account_move.country_code",
+        "account_move.delivery_date",
+        "account_move.display_inactive_currency_warning",
+        "account_move.display_send_button",
+        "account_move.duplicated_ref_ids",
+        "account_move.exchange_diff_partial_ids",
+        "account_move.has_reconciled_entries",
+        "account_move.hide_post_button",
+        "account_move.highest_name",
+        "account_move.highlight_send_button",
+        "account_move.inalterable_hash",
+        "account_move.incoterm_location",
+        "account_move.invoice_cash_rounding_id",
+        "account_move.invoice_date",
+        "account_move.invoice_date_due",
+        "account_move.invoice_has_outstanding",
+        "account_move.invoice_incoterm_id",
+        "account_move.invoice_incoterm_placeholder",
+        "account_move.invoice_line_ids",
+        "account_move.invoice_origin",
+        "account_move.invoice_outstanding_credits_debits_widget",
+        "account_move.invoice_partner_display_name",
+        "account_move.invoice_payments_widget",
+        "account_move.invoice_pdf_report_file",
+        "account_move.invoice_pdf_report_id",
+        "account_move.invoice_source_email",
+        "account_move.invoice_user_id",
+        "account_move.is_being_sent",
+        "account_move.is_manually_modified",
+        "account_move.is_move_sent",
+        "account_move.is_sale_installed",
+        "account_move.journal_group_id",
+        "account_move.journal_id",
+        "account_move.journal_line_ids",
+        "account_move.line_ids",
+        "account_move.made_sequence_gap",
+        "account_move.matched_payment_ids",
+        "account_move.move_sent_values",
+        "account_move.move_type",
+        "account_move.name",
+        "account_move.name_placeholder",
+        "account_move.narration",
+        "account_move.need_cancel_request",
+        "account_move.next_payment_date",
+        "account_move.no_followup",
+        "account_move.origin_payment_id",
+        "account_move.partner_bank_id",
+        "account_move.partner_credit_warning",
+        "account_move.partner_id",
+        "account_move.payment_count",
+        "account_move.payment_reference",
+        "account_move.payment_state",
+        "account_move.payment_term_details",
+        "account_move.posted_before",
+        "account_move.preferred_payment_method_line_id",
+        "account_move.qr_code_method",
+        "account_move.quick_edit_mode",
+        "account_move.quick_edit_total_amount",
+        "account_move.quick_encoding_vals",
+        "account_move.reconciled_payment_ids",
+        "account_move.ref",
+        "account_move.restrict_mode_hash_table",
+        "account_move.reversal_move_ids",
+        "account_move.reversed_entry_id",
+        "account_move.sanitize_payment_reference",
+        "account_move.secure_sequence_number",
+        "account_move.secured",
+        "account_move.show_delivery_date",
+        "account_move.show_journal",
+        "account_move.show_name_warning",
+        "account_move.show_reset_to_draft_button",
+        "account_move.show_taxable_supply_date",
+        "account_move.show_update_fpos",
+        "account_move.statement_id",
+        "account_move.statement_line_id",
+        "account_move.status_in_payment",
+        "account_move.suitable_journal_ids",
+        "account_move.tax_calculation_rounding_method",
+        "account_move.tax_cash_basis_created_move_ids",
+        "account_move.tax_cash_basis_origin_move_id",
+        "account_move.tax_cash_basis_rec_id",
+        "account_move.tax_country_code",
+        "account_move.tax_country_id",
+        "account_move.tax_lock_date_message",
+        "account_move.tax_totals",
+        "account_move.taxable_supply_date",
+        "account_move.taxable_supply_date_placeholder",
+        "account_move.taxes_legal_notes",
+        "account_move.user_id"
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P1",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.abnormal_amount_warning",
+        "account_move.abnormal_date_warning"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 1,
+        "feature": "emitter",
+        "value": "emitted_by:_compute_abnormal_warnings"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P2",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.amount_residual",
+        "account_move.amount_residual_signed",
+        "account_move.amount_tax",
+        "account_move.amount_tax_signed",
+        "account_move.amount_total",
+        "account_move.amount_total_in_currency_signed",
+        "account_move.amount_total_signed",
+        "account_move.amount_untaxed",
+        "account_move.amount_untaxed_in_currency_signed",
+        "account_move.amount_untaxed_signed"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 11,
+        "feature": "emitter",
+        "value": "emitted_by:_compute_amount"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P3",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.amount_residual",
+        "account_move.amount_residual_signed",
+        "account_move.amount_tax",
+        "account_move.amount_tax_signed",
+        "account_move.amount_total",
+        "account_move.amount_total_in_currency_signed",
+        "account_move.amount_total_signed",
+        "account_move.amount_untaxed",
+        "account_move.amount_untaxed_in_currency_signed",
+        "account_move.amount_untaxed_signed"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 12,
+        "feature": "emitter",
+        "value": "writes_field:_compute_amount"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P4",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.auto_post",
+        "account_move.date"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 15,
+        "feature": "emitter",
+        "value": "writes_field:_post"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P5",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.currency_id",
+        "account_move.fiscal_position_id",
+        "account_move.invoice_vendor_bill_id"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 29,
+        "feature": "emitter",
+        "value": "writes_field:_onchange_invoice_vendor_bill"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P6",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.is_draft_duplicated_ref_ids",
+        "account_move.is_exact_move_duplicate"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 84,
+        "feature": "emitter",
+        "value": "emitted_by:_compute_is_draft_duplicated_ref_ids"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P7",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.is_draft_duplicated_ref_ids",
+        "account_move.is_exact_move_duplicate"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 85,
+        "feature": "emitter",
+        "value": "writes_field:_compute_is_draft_duplicated_ref_ids"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P8",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.needed_terms",
+        "account_move.needed_terms_dirty"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 102,
+        "feature": "emitter",
+        "value": "emitted_by:_compute_needed_terms"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P9",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.sending_data",
+        "account_move.state"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 133,
+        "feature": "emitter",
+        "value": "writes_field:button_draft"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P10",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.show_discount_details",
+        "account_move.show_payment_term_details"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 136,
+        "feature": "emitter",
+        "value": "emitted_by:_compute_show_payment_term_details"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P11",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.show_discount_details",
+        "account_move.show_payment_term_details"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 137,
+        "feature": "emitter",
+        "value": "writes_field:_compute_show_payment_term_details"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P12",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.abnormal_amount_warning",
+        "account_move.abnormal_date_warning"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 1,
+        "feature": "reads",
+        "value": "amount_total,invoice_date,partner_id"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P13",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.adjusting_entry_origin_label",
+        "account_move.adjusting_entry_origin_moves_count"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 3,
+        "feature": "reads",
+        "value": "adjusting_entry_origin_move_ids"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P14",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.amount_residual",
+        "account_move.amount_residual_signed",
+        "account_move.amount_tax",
+        "account_move.amount_tax_signed",
+        "account_move.amount_total",
+        "account_move.amount_total_in_currency_signed",
+        "account_move.amount_total_signed",
+        "account_move.amount_untaxed",
+        "account_move.amount_untaxed_in_currency_signed",
+        "account_move.amount_untaxed_signed"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 6,
+        "feature": "reads",
+        "value": "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P15",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.commercial_partner_id",
+        "account_move.invoice_payment_term_id",
+        "account_move.partner_shipping_id"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 11,
+        "feature": "reads",
+        "value": "partner_id"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P16",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.direction_sign",
+        "account_move.invoice_filter_type_domain",
+        "account_move.is_storno",
+        "account_move.type_name"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 15,
+        "feature": "reads",
+        "value": "move_type"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P17",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.display_link_qr_code",
+        "account_move.display_qr_code"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 17,
+        "feature": "reads",
+        "value": "company_id"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P18",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.expected_currency_rate",
+        "account_move.invoice_currency_rate"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 20,
+        "feature": "reads",
+        "value": "company_currency_id,company_id,currency_id,invoice_date,taxable_supply_date"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P19",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.is_draft_duplicated_ref_ids",
+        "account_move.is_exact_move_duplicate"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 34,
+        "feature": "reads",
+        "value": "duplicated_ref_ids"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P20",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.needed_terms",
+        "account_move.needed_terms_dirty"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 41,
+        "feature": "reads",
+        "value": "amount_total_in_currency_signed,currency_id,invoice_date,invoice_date_due,invoice_payment_term_id"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P21",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.show_discount_details",
+        "account_move.show_payment_term_details"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 56,
+        "feature": "reads",
+        "value": "invoice_payment_term_id,move_type,payment_state"
+      }
+    }
+  ],
+  "provenance": {
+    "oracle": {
+      "erp_rs_commit": "b2aa433b9b90bdf3ce4d2af26bf6b5be88f9ff5b",
+      "kind": "DERIVED_FROM_OBSERVED",
+      "mapping": {
+        "numbered": {
+          "field": "name",
+          "kind": "derived"
+        },
+        "state": {
+          "field": "state",
+          "kind": "direct"
+        }
+      },
+      "odoo_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
+      "script": "scripts/oracle_from_erp_rs.py",
+      "sources": [
+        {
+          "file": "fixtures/odoo/posting.observed.json",
+          "kind": "OBSERVED",
+          "sha256": "9cc1d2059d5965b8f3c110db7c07535557982631f9cde291590a05fefd7c257c"
+        },
+        {
+          "file": "fixtures/odoo/posting-challenge.observed.json",
+          "kind": "OBSERVED",
+          "sha256": "79780bf8d618a947dff4e64913aef440e4a5223ffa90570d69c4a4772625e49e"
+        }
+      ],
+      "unmapped": [
+        "credit",
+        "debit",
+        "lines"
+      ]
+    },
+    "ore": {
+      "file": "addons/account/models/account_move.py",
+      "file_sha256": "9d15996abb2264ee3e7149e9934219caae63c35e75c93eb38dd1c62643ace298",
+      "harvester": "ruff_python_spo::extract_from_source + ruff_spo_triplet::expand",
+      "ruff_rev": "bc9fa0ab7ba7d14a1405625bd540e101fd77b24d",
+      "source": "odoo",
+      "source_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
+      "source_license": "LGPL-3.0",
+      "triples": 2920
+    }
+  },
+  "rows": [
+    {
+      "emitter": [
+        "emitted_by:_compute_abnormal_warnings"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.abnormal_amount_warning",
+      "permission": "NotHarvested",
+      "reads": [
+        "amount_total,invoice_date,partner_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_abnormal_warnings"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.abnormal_date_warning",
+      "permission": "NotHarvested",
+      "reads": [
+        "amount_total,invoice_date,partner_id"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.account_fiscal_country_group_codes",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_adjusting_entries_count",
+        "writes_field:_compute_adjusting_entries_count"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.adjusting_entries_count",
+      "permission": "NotHarvested",
+      "reads": [
+        "adjusting_entries_move_ids"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.adjusting_entries_move_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_adjusting_entry_origin_label",
+        "writes_field:_compute_adjusting_entry_origin_label"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.adjusting_entry_origin_label",
+      "permission": "NotHarvested",
+      "reads": [
+        "adjusting_entry_origin_move_ids"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.adjusting_entry_origin_move_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_adjusting_entry_origin_moves_count",
+        "writes_field:_compute_adjusting_entry_origin_moves_count"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.adjusting_entry_origin_moves_count",
+      "permission": "NotHarvested",
+      "reads": [
+        "adjusting_entry_origin_move_ids"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_alerts",
+        "writes_field:_compute_alerts"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.alerts",
+      "permission": "NotHarvested",
+      "reads": [
+        "abnormal_amount_warning,abnormal_date_warning,auto_post,auto_post_until,invoice_line_ids,is_being_sent,partner_credit_warning,state,tax_lock_date_message"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_always_tax_exigible"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.always_tax_exigible",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.account_id.account_type"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_residual",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_residual_signed",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_tax",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_tax_signed",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_total",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_total_in_currency_signed",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_total_signed",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount_total_words",
+        "writes_field:_compute_amount_total_words"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_total_words",
+      "permission": "NotHarvested",
+      "reads": [
+        "amount_total,currency_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_untaxed",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_untaxed_in_currency_signed",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_amount",
+        "writes_field:_compute_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.amount_untaxed_signed",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_currency,line_ids.amount_residual,line_ids.amount_residual_currency,line_ids.balance,line_ids.currency_id,line_ids.full_reconcile_id,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual,line_ids.matched_credit_ids.credit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_credit_ids.credit_move_id.move_id.origin_payment_id.is_matched,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual,line_ids.matched_debit_ids.debit_move_id.move_id.line_ids.amount_residual_currency,line_ids.matched_debit_ids.debit_move_id.move_id.origin_payment_id.is_matched,line_ids.payment_id.state,state,tax_totals"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.attachment_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.audit_trail_message_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "writes_field:_post"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.auto_post",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "writes_field:_copy_recurring_entries"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.auto_post_origin_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_auto_post_until",
+        "writes_field:_compute_auto_post_until"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.auto_post_until",
+      "permission": "NotHarvested",
+      "reads": [
+        "auto_post"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_bank_partner_id",
+        "writes_field:_compute_bank_partner_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.bank_partner_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "commercial_partner_id,company_id,move_type"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_checked",
+        "writes_field:_compute_checked"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.checked",
+      "permission": "NotHarvested",
+      "reads": [
+        "journal_id.type,state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_commercial_partner_id",
+        "writes_field:_compute_commercial_partner_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.commercial_partner_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "partner_id"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.company_currency_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_company_id",
+        "writes_field:_compute_company_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.company_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "journal_id"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.company_price_include",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.country_code",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_currency_id",
+        "writes_field:_compute_currency_id",
+        "writes_field:_onchange_invoice_vendor_bill"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.currency_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "journal_id,statement_line_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_date",
+        "writes_field:_compute_date",
+        "writes_field:_post"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.date",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id,invoice_date,move_type,taxable_supply_date"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_delivery_date"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.delivery_date",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_direction_sign",
+        "writes_field:_compute_direction_sign"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.direction_sign",
+      "permission": "NotHarvested",
+      "reads": [
+        "move_type"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_display_inactive_currency_warning"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.display_inactive_currency_warning",
+      "permission": "NotHarvested",
+      "reads": [
+        "currency_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_display_link_qr_code",
+        "writes_field:_compute_display_link_qr_code"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.display_link_qr_code",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_display_qr_code",
+        "writes_field:_compute_display_qr_code"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.display_qr_code",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_display_send_button",
+        "writes_field:_compute_display_send_button"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.display_send_button",
+      "permission": "NotHarvested",
+      "reads": [
+        "move_type,state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_duplicated_ref_ids",
+        "writes_field:_compute_duplicated_ref_ids"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.duplicated_ref_ids",
+      "permission": "NotHarvested",
+      "reads": [
+        "currency_id,invoice_date,move_type,partner_id,ref,tax_totals"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.exchange_diff_partial_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_expected_currency_rate",
+        "writes_field:_compute_expected_currency_rate"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.expected_currency_rate",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_currency_id,company_id,currency_id,invoice_date,taxable_supply_date"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_fiscal_position_id",
+        "writes_field:_compute_fiscal_position_id",
+        "writes_field:_onchange_invoice_vendor_bill"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.fiscal_position_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id,move_type,partner_id,partner_shipping_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_has_reconciled_entries",
+        "writes_field:_compute_has_reconciled_entries"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.has_reconciled_entries",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_hide_post_button",
+        "writes_field:_compute_hide_post_button"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.hide_post_button",
+      "permission": "NotHarvested",
+      "reads": [
+        "auto_post,date"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_highest_name",
+        "writes_field:_compute_highest_name"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.highest_name",
+      "permission": "NotHarvested",
+      "reads": [
+        "date,journal_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_highlight_send_button",
+        "writes_field:_compute_highlight_send_button"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.highlight_send_button",
+      "permission": "NotHarvested",
+      "reads": [
+        "invoice_pdf_report_id,is_being_sent"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.inalterable_hash",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_incoterm_location"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.incoterm_location",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_cash_rounding_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_invoice_currency_rate",
+        "writes_field:_compute_invoice_currency_rate",
+        "writes_field:refresh_invoice_currency_rate"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_currency_rate",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_currency_id,company_id,currency_id,invoice_date,taxable_supply_date"
+      ]
+    },
+    {
+      "emitter": [
+        "writes_field:_quick_edit_mode_suggest_invoice_date"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_date",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_invoice_date_due",
+        "writes_field:_compute_invoice_date_due"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_date_due",
+      "permission": "NotHarvested",
+      "reads": [
+        "needed_terms"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_invoice_filter_type_domain",
+        "writes_field:_compute_invoice_filter_type_domain"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_filter_type_domain",
+      "permission": "NotHarvested",
+      "reads": [
+        "move_type"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_invoice_has_outstanding",
+        "writes_field:_compute_invoice_has_outstanding"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_has_outstanding",
+      "permission": "NotHarvested",
+      "reads": [
+        "invoice_outstanding_credits_debits_widget"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_incoterm",
+        "writes_field:_compute_incoterm"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_incoterm_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id,move_type"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_invoice_incoterm_placeholder",
+        "writes_field:_compute_invoice_incoterm_placeholder"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_incoterm_placeholder",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id.incoterm_id"
+      ]
+    },
+    {
+      "emitter": [
+        "writes_field:_onchange_quick_edit_total_amount"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_line_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_origin",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_payments_widget_to_reconcile_info",
+        "writes_field:_compute_payments_widget_to_reconcile_info"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_outstanding_credits_debits_widget",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_invoice_partner_display_info",
+        "writes_field:_compute_invoice_partner_display_info"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_partner_display_name",
+      "permission": "NotHarvested",
+      "reads": [
+        "invoice_source_email,partner_id,partner_id.display_name"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_invoice_payment_term_id",
+        "writes_field:_compute_invoice_payment_term_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_payment_term_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "partner_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_payments_widget_reconciled_info",
+        "writes_field:_compute_payments_widget_reconciled_info"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_payments_widget",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.amount_residual,move_type"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_pdf_report_file",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_pdf_report_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_source_email",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_invoice_default_sale_person",
+        "writes_field:_compute_invoice_default_sale_person"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_user_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "move_type,partner_id"
+      ]
+    },
+    {
+      "emitter": [
+        "writes_field:_onchange_invoice_vendor_bill"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.invoice_vendor_bill_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_is_being_sent",
+        "writes_field:_compute_is_being_sent"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.is_being_sent",
+      "permission": "NotHarvested",
+      "reads": [
+        "sending_data"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_is_draft_duplicated_ref_ids",
+        "writes_field:_compute_is_draft_duplicated_ref_ids"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.is_draft_duplicated_ref_ids",
+      "permission": "NotHarvested",
+      "reads": [
+        "duplicated_ref_ids"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_is_draft_duplicated_ref_ids",
+        "writes_field:_compute_is_draft_duplicated_ref_ids"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.is_exact_move_duplicate",
+      "permission": "NotHarvested",
+      "reads": [
+        "duplicated_ref_ids"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.is_manually_modified",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.is_move_sent",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_is_sale_installed",
+        "writes_field:_compute_is_sale_installed"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.is_sale_installed",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_is_storno",
+        "writes_field:_compute_is_storno"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.is_storno",
+      "permission": "NotHarvested",
+      "reads": [
+        "move_type"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.journal_group_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_journal_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.journal_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "move_type,origin_payment_id,statement_line_id"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.journal_line_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.line_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.made_sequence_gap",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.matched_payment_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:compute_move_sent_values",
+        "writes_field:compute_move_sent_values"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.move_sent_values",
+      "permission": "NotHarvested",
+      "reads": [
+        "is_move_sent"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.move_type",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_name",
+        "writes_field:_compute_name",
+        "writes_field:_onchange_journal_id",
+        "writes_field:action_switch_move_type"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.name",
+      "permission": "NotHarvested",
+      "reads": [
+        "date,journal_id,move_type,origin_payment_id,posted_before,state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_name_placeholder",
+        "writes_field:_compute_name_placeholder"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.name_placeholder",
+      "permission": "NotHarvested",
+      "reads": [
+        "date,journal_id,move_type,name,posted_before,sequence_number,sequence_prefix,state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_narration"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.narration",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id,move_type,partner_id,partner_id.lang"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_need_cancel_request",
+        "writes_field:_compute_need_cancel_request"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.need_cancel_request",
+      "permission": "NotHarvested",
+      "reads": [
+        "country_code"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_needed_terms"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.needed_terms",
+      "permission": "NotHarvested",
+      "reads": [
+        "amount_total_in_currency_signed,currency_id,invoice_date,invoice_date_due,invoice_payment_term_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_needed_terms"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.needed_terms_dirty",
+      "permission": "NotHarvested",
+      "reads": [
+        "amount_total_in_currency_signed,currency_id,invoice_date,invoice_date_due,invoice_payment_term_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_next_payment_date",
+        "writes_field:_compute_next_payment_date"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.next_payment_date",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.payment_date,line_ids.reconciled"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_no_followup",
+        "writes_field:_compute_no_followup"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.no_followup",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.no_followup"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.origin_payment_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_partner_bank_id",
+        "writes_field:_compute_partner_bank_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.partner_bank_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "bank_partner_id,currency_id,preferred_payment_method_line_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_partner_credit_warning",
+        "writes_field:_compute_partner_credit_warning"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.partner_credit_warning",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id,currency_id,partner_id,tax_totals"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.partner_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_partner_shipping_id",
+        "writes_field:_compute_partner_shipping_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.partner_shipping_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "partner_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_payment_count",
+        "writes_field:_compute_payment_count"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.payment_count",
+      "permission": "NotHarvested",
+      "reads": [
+        "reconciled_payment_ids"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_payment_reference"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.payment_reference",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_payment_state",
+        "writes_field:action_toggle_block_payment"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.payment_state",
+      "permission": "NotHarvested",
+      "reads": [
+        "amount_residual,company_id,move_type,reconciled_payment_ids.state,state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_payment_term_details",
+        "writes_field:_compute_payment_term_details"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.payment_term_details",
+      "permission": "NotHarvested",
+      "reads": [
+        "show_payment_term_details"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.posted_before",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_preferred_payment_method_line_id",
+        "writes_field:_compute_preferred_payment_method_line_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.preferred_payment_method_line_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id,partner_id"
+      ]
+    },
+    {
+      "emitter": [
+        "writes_field:_generate_qr_code"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.qr_code_method",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_quick_edit_mode",
+        "writes_field:_compute_quick_edit_mode"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.quick_edit_mode",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id,journal_id.type"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.quick_edit_total_amount",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_quick_encoding_vals",
+        "writes_field:_compute_quick_encoding_vals"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.quick_encoding_vals",
+      "permission": "NotHarvested",
+      "reads": [
+        "invoice_line_ids.price_total,quick_edit_total_amount,tax_totals"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_reconciled_payment_ids",
+        "writes_field:_compute_reconciled_payment_ids"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.reconciled_payment_ids",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.matched_credit_ids,line_ids.matched_debit_ids,matched_payment_ids,matched_payment_ids.state"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.ref",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.restrict_mode_hash_table",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.reversal_move_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.reversed_entry_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_sanitize_payment_reference",
+        "writes_field:_compute_sanitize_payment_reference"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.sanitize_payment_reference",
+      "permission": "NotHarvested",
+      "reads": [
+        "payment_reference,ref"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.secure_sequence_number",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_secured",
+        "writes_field:_compute_secured"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.secured",
+      "permission": "NotHarvested",
+      "reads": [
+        "inalterable_hash"
+      ]
+    },
+    {
+      "emitter": [
+        "writes_field:button_draft"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.sending_data",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_show_delivery_date",
+        "writes_field:_compute_show_delivery_date"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.show_delivery_date",
+      "permission": "NotHarvested",
+      "reads": [
+        "delivery_date"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_show_payment_term_details",
+        "writes_field:_compute_show_payment_term_details"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.show_discount_details",
+      "permission": "NotHarvested",
+      "reads": [
+        "invoice_payment_term_id,move_type,payment_state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_show_journal",
+        "writes_field:_compute_show_journal"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.show_journal",
+      "permission": "NotHarvested",
+      "reads": [
+        "suitable_journal_ids"
+      ]
+    },
+    {
+      "emitter": [
+        "writes_field:_onchange_name_warning"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.show_name_warning",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_show_payment_term_details",
+        "writes_field:_compute_show_payment_term_details"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.show_payment_term_details",
+      "permission": "NotHarvested",
+      "reads": [
+        "invoice_payment_term_id,move_type,payment_state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_show_reset_to_draft_button",
+        "writes_field:_compute_show_reset_to_draft_button"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.show_reset_to_draft_button",
+      "permission": "NotHarvested",
+      "reads": [
+        "inalterable_hash,restrict_mode_hash_table,state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_show_taxable_supply_date",
+        "writes_field:_compute_show_taxable_supply_date"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.show_taxable_supply_date",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "writes_field:_onchange_fpos_id_show_update_fpos"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.show_update_fpos",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "writes_field:button_draft"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.state",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.statement_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.statement_line_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_status_in_payment",
+        "writes_field:_compute_status_in_payment"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.status_in_payment",
+      "permission": "NotHarvested",
+      "reads": [
+        "is_move_sent,payment_state,state"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_suitable_journal_ids",
+        "writes_field:_compute_suitable_journal_ids"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.suitable_journal_ids",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id,invoice_filter_type_domain"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.tax_calculation_rounding_method",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.tax_cash_basis_created_move_ids",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.tax_cash_basis_origin_move_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.tax_cash_basis_rec_id",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_tax_country_code",
+        "writes_field:_compute_tax_country_code"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.tax_country_code",
+      "permission": "NotHarvested",
+      "reads": [
+        "tax_country_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_tax_country_id"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.tax_country_id",
+      "permission": "NotHarvested",
+      "reads": [
+        "company_id.account_fiscal_country_id,fiscal_position_id,fiscal_position_id.country_id,fiscal_position_id.foreign_vat"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_tax_lock_date_message",
+        "writes_field:_compute_tax_lock_date_message"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.tax_lock_date_message",
+      "permission": "NotHarvested",
+      "reads": [
+        "date,invoice_line_ids.credit,invoice_line_ids.debit,invoice_line_ids.tax_ids,invoice_line_ids.tax_line_id,invoice_line_ids.tax_tag_ids,line_ids.credit,line_ids.debit,line_ids.tax_ids,line_ids.tax_line_id,line_ids.tax_tag_ids"
+      ]
+    },
+    {
+      "emitter": [
+        "writes_field:_check_total_amount",
+        "emitted_by:_compute_tax_totals",
+        "writes_field:_compute_tax_totals"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.tax_totals",
+      "permission": "NotHarvested",
+      "reads": [
+        "currency_id,invoice_line_ids.currency_rate,invoice_line_ids.price_subtotal,invoice_line_ids.price_total,invoice_line_ids.tax_base_amount,invoice_line_ids.tax_line_id,invoice_payment_term_id,partner_id"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_taxable_supply_date"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.taxable_supply_date",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_taxable_supply_date_placeholder",
+        "writes_field:_compute_taxable_supply_date_placeholder"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.taxable_supply_date_placeholder",
+      "permission": "NotHarvested",
+      "reads": []
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_taxes_legal_notes",
+        "writes_field:_compute_taxes_legal_notes"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.taxes_legal_notes",
+      "permission": "NotHarvested",
+      "reads": [
+        "line_ids.tax_ids"
+      ]
+    },
+    {
+      "emitter": [
+        "emitted_by:_compute_type_name",
+        "writes_field:_compute_type_name"
+      ],
+      "guard": "NotHarvested",
+      "label": "account_move.type_name",
+      "permission": "NotHarvested",
+      "reads": [
+        "move_type"
+      ]
+    },
+    {
+      "emitter": [],
+      "guard": "NotHarvested",
+      "label": "account_move.user_id",
+      "permission": "NotHarvested",
+      "reads": []
+    }
+  ],
+  "tool": "od-ontology class_proposer"
+}
