@@ -1,0 +1,131 @@
+//! The `account.move` class proposals: committed ore → crosswalk → proposer.
+//!
+//! Inputs, all committed and all at Odoo `9cd6f090`:
+//!
+//! - the ruff ore of `addons/account/models/account_move.py`
+//!   ([`crate::pinned_ore`]);
+//! - the oracle trace `data/account_move.posting.oracle.json`, derived from the
+//!   erp-rs posting observations by `scripts/oracle_from_erp_rs.py`. It lists,
+//!   for every recorded step after the first, which observed `account.move`
+//!   fields changed.
+//!
+//! The output is inert: proposals, the rows behind them, the inheritance edges
+//! with their declaration kind, and the typed slag. It names no classid,
+//! registers nothing in DT64 and generates no Rust.
+
+use std::collections::BTreeMap;
+
+use crate::class_proposer::{propose, ProposerConfig};
+use crate::ore_crosswalk::{crosswalk, Emitter, InheritKind, OreCrosswalk};
+
+/// The model the proposals are for.
+pub const MODEL: &str = "account_move";
+
+/// The oracle trace, derived from erp-rs observations.
+pub const ORACLE_TRACE: &str = include_str!("../../../data/account_move.posting.oracle.json");
+
+/// The proposer parameters: the same as the Zammad and `OpenProject` runs.
+#[must_use]
+pub fn config() -> ProposerConfig {
+    ProposerConfig {
+        min_support: 2,
+        k: 1,
+    }
+}
+
+/// The crosswalk of the given ore with no inheritance witness: every
+/// `inherits_from` edge keeps an unknown declaration kind.
+///
+/// # Errors
+///
+/// When the ore does not parse or declares no field of [`MODEL`].
+pub fn crosswalk_of(ore_ndjson: &str) -> Result<OreCrosswalk, String> {
+    let triples = ruff_spo_triplet::from_ndjson(ore_ndjson).map_err(|e| e.to_string())?;
+    crosswalk(&triples, MODEL, &BTreeMap::<String, InheritKind>::new())
+}
+
+/// The committed proposals file's content for the given ore and its
+/// provenance JSON (the committed pair is [`crate::pinned_ore::ORE_NDJSON`] and
+/// [`crate::pinned_ore::ORE_PROVENANCE`]).
+///
+/// # Errors
+///
+/// When the ore, the provenance or the trace does not parse, or a proposer
+/// count identity fails.
+pub fn render(ore_ndjson: &str, ore_provenance: &str) -> Result<String, String> {
+    let cw = crosswalk_of(ore_ndjson)?;
+    let proposals = propose(
+        &cw,
+        &config(),
+        Some(("data/account_move.posting.oracle.json", ORACLE_TRACE)),
+    )?;
+    let ore: serde_json::Value = serde_json::from_str(ore_provenance).map_err(|e| e.to_string())?;
+    let trace: serde_json::Value = serde_json::from_str(ORACLE_TRACE).map_err(|e| e.to_string())?;
+    let provenance = serde_json::json!({
+        "ore": ore,
+        "oracle": trace["provenance"],
+    });
+    let mut json = proposals.to_json(&provenance);
+    json["crosswalk"] = serde_json::json!({
+        "coverage": cw.coverage,
+        "inherit_edges": cw.inherit_edges,
+        "slag": cw.slag,
+    });
+    Ok(serde_json::to_string_pretty(&sorted(json)).map_err(|e| e.to_string())? + "\n")
+}
+
+/// `value` with every object's keys in sorted order, so the rendered file does
+/// not depend on whether a build enables `serde_json`'s `preserve_order`
+/// (dev-dependencies do, the binary does not).
+fn sorted(value: serde_json::Value) -> serde_json::Value {
+    match value {
+        serde_json::Value::Object(map) => {
+            let ordered: BTreeMap<String, serde_json::Value> =
+                map.into_iter().map(|(k, v)| (k, sorted(v))).collect();
+            serde_json::Value::Object(ordered.into_iter().collect())
+        }
+        serde_json::Value::Array(items) => {
+            serde_json::Value::Array(items.into_iter().map(sorted).collect())
+        }
+        other => other,
+    }
+}
+
+/// Checks that a proposals file keeps every emitter the crosswalk holds: for
+/// each field, the `emitter` values of its row equal the crosswalk's emitters,
+/// and every field has a row.
+///
+/// # Errors
+///
+/// Names the first field whose emitters differ or that has no row.
+pub fn check_rows_keep_emitters(
+    cw: &OreCrosswalk,
+    proposals: &serde_json::Value,
+) -> Result<(), String> {
+    let rows = proposals["rows"]
+        .as_array()
+        .ok_or("the proposals have no rows table")?;
+    let by_label: BTreeMap<&str, Vec<&str>> = rows
+        .iter()
+        .filter_map(|r| {
+            let label = r["label"].as_str()?;
+            let emitters = r["emitter"]
+                .as_array()?
+                .iter()
+                .filter_map(serde_json::Value::as_str)
+                .collect();
+            Some((label, emitters))
+        })
+        .collect();
+    for fact in &cw.facts {
+        let label = format!("{}.{}", fact.model, fact.field);
+        let expected: Vec<String> = fact.emitters.iter().map(Emitter::witness).collect();
+        let Some(found) = by_label.get(label.as_str()) else {
+            return Err(format!("{label}: no row"));
+        };
+        if *found != expected.iter().map(String::as_str).collect::<Vec<_>>() {
+            return Err(format!("{label}: emitters {found:?} != {expected:?}"));
+        }
+    }
+    Ok(())
+}

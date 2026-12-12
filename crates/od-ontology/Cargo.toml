@@ -54,11 +54,18 @@ ruff_spo_triplet = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main
 # serde-only; lib consumers who don't ask for `fieldmask` pay zero cost.
 lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main", optional = true }
 
+# The NARS truth translation of the class proposer (`src/class_proposer.rs`),
+# the same crate and calls the zammad-rs and openproject-nexgen-rs proposers
+# use. Zero dependencies with its default features off.
+lance-graph-arm-discovery = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main", default-features = false }
+# SHA-256 of the harvested Odoo file, for `od-ore-harvest` only.
+sha2 = { version = "0.10", optional = true }
+
 [features]
 # Opt-in CLI (mirrors openproject-nexgen-rs#31's `--features cli` discipline).
 # Lib consumers without the feature pay zero extra cost; the bin + its tests
 # only compile under this flag.
-cli = []
+cli = ["dep:sha2"]
 # Wide-field-mask convergence: mint `lance_graph_contract::WideFieldMask` from
 # view_mask's `MaskWords` harvest artifact (the named follow-up documented in
 # view_mask.rs's module docs, now unblocked by lance-graph #651/#653). Lib
@@ -69,6 +76,11 @@ fieldmask = ["dep:lance-graph-contract"]
 [[bin]]
 name = "od-codegen"
 path = "src/bin/od_codegen.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "od-ore-harvest"
+path = "src/bin/od_ore_harvest.rs"
 required-features = ["cli"]
 
 # End-to-end "pull OGAR via class" demo (the classid surface is always
@@ -94,3 +106,5 @@ dr-math-binding-probe = { git = "https://github.com/AdaWorldAPI/lance-graph", br
 # the fixtures, oracle and slot pool are behind its `oracle` feature.
 lance-graph-thought-git = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main", features = ["oracle"] }
 lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+# SHA-256 of the pinned Odoo file in the ore regeneration check.
+sha2 = "0.10"
