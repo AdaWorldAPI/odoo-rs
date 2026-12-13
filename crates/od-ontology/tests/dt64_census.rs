@@ -218,3 +218,116 @@ fn account_move_census_through_the_dt64_converter() {
         );
     }
 }
+
+/// The same census after the crosswalk's read classification: each def's
+/// reads are reduced to the ones that name a field (`field_reads`), and the
+/// field basis adds the automatic fields every model has. Own-method and ORM
+/// reads are set aside, never dropped; an unresolved read is kept, so the def
+/// is still refused on it.
+#[test]
+fn account_move_census_with_crosswalk_reads() {
+    let Some(mut defs) = defs() else { return };
+    let cw = od_ontology::ore_crosswalk::crosswalk(
+        &pinned_ore::committed().unwrap(),
+        "account_move",
+        &BTreeMap::new(),
+    )
+    .unwrap();
+    let mut set_aside = 0;
+    for d in &mut defs {
+        let (kept, aside) = cw.field_reads(&d.reads);
+        set_aside += aside.len();
+        d.reads = kept;
+    }
+    let mut view = AccountMoveFields::from_ore();
+    for f in od_ontology::ore_crosswalk::AUTOMATIC_FIELDS {
+        view.0
+            .push(FieldRef::new((*f).to_string(), (*f).to_string()));
+    }
+    let mut arms = ConsumerArms::new();
+    let mut seen: Vec<&str> = Vec::new();
+    for d in &defs {
+        if !seen.contains(&d.identity.as_str()) {
+            arms = arms.with(&d.identity, 0xF800 + u16::try_from(seen.len()).unwrap());
+            seen.push(&d.identity);
+        }
+    }
+    let mut store = BindStore::new();
+    let outcome = register_defs_with_arms(
+        &mut store,
+        &view,
+        &OdooPortClasses,
+        &arms,
+        "odoo account_move",
+        &defs,
+        SchemaRev(1),
+    )
+    .expect("the table is accepted");
+    let methods: Vec<String> = defs.iter().map(|d| d.predicate.clone()).collect();
+    let mut buckets: BTreeMap<String, usize> = BTreeMap::new();
+    let mut registered = Vec::new();
+    for row in &outcome.rows {
+        match &row.result {
+            Ok(r) => registered.push(r),
+            Err(e) => *buckets.entry(bucket(e, &methods)).or_default() += 1,
+        }
+    }
+    eprintln!("set aside {set_aside}; registered {}", registered.len());
+    for (b, n) in &buckets {
+        eprintln!("  refused {n:>4}  {b}");
+    }
+    // Pinned at Odoo 9cd6f090, ruff ad0f825b, OGAR main of 2026-12-13, against
+    // the plain census's (360, 83): the "a method of the class" bucket (77)
+    // is gone, and "another name" falls from 160 to the 18 defs whose first
+    // non-field read is a name the ore cannot place.
+    assert_eq!(set_aside, 542);
+    assert_eq!((defs.len(), registered.len()), (360, 283));
+    let expected: BTreeMap<String, usize> = [
+        ("UnknownField DependsPath: a relation path", 17),
+        ("UnknownField DependsPath: another name", 1),
+        ("UnknownField Reads: a relation path", 21),
+        ("UnknownField Reads: another name", 18),
+        ("UnportedGuard Constrains", 4),
+        ("UnportedGuard Onchange", 16),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v))
+    .collect();
+    assert_eq!(buckets, expected);
+    // Every remaining "another name" refusal is a read the crosswalk could not
+    // place, and is slag there: nothing the classification set aside comes
+    // back as a refusal, and nothing unresolved was let through.
+    let unresolved: Vec<String> = cw
+        .slag
+        .iter()
+        .filter(|s| s.reason == od_ontology::ore_crosswalk::SlagReason::ReadTargetNotInFile)
+        .map(|s| {
+            s.subject
+                .trim_start_matches("account_move reads ")
+                .to_string()
+        })
+        .collect();
+    for row in &outcome.rows {
+        if let Err(ConvertRefusal::UnknownField { role, name }) = &row.result {
+            if format!("{role:?}") == "Reads" && !name.contains('.') {
+                assert!(unresolved.contains(name), "{}: {name}", row.predicate);
+            }
+        }
+    }
+    // The posting entry and the balance check now convert; `_post` is refused
+    // on `message_post`, a mail.thread method this file does not declare.
+    for name in ["action_post", "create", "_check_balanced"] {
+        let row = outcome.rows.iter().find(|r| r.predicate == name).unwrap();
+        assert!(row.result.is_ok(), "{name}: {:?}", row.result);
+    }
+    let post = outcome
+        .rows
+        .iter()
+        .find(|r| r.predicate == "_post")
+        .unwrap();
+    assert!(
+        matches!(&post.result, Err(ConvertRefusal::UnknownField { name, .. }) if name == "message_post"),
+        "{:?}",
+        post.result
+    );
+}

@@ -43,7 +43,16 @@
       "fields": 143,
       "inherit_edges": 6,
       "multi_emitter_fields": 91,
-      "slag": 12,
+      "reads_by_kind": {
+        "AutomaticField": 21,
+        "Field": 519,
+        "OrmApi": 303,
+        "OwnMethod": 239,
+        "RelationPath": 87,
+        "Unresolved": 39
+      },
+      "reads_field": 1208,
+      "slag": 43,
       "triples": 3079,
       "writes_field": 111
     },
@@ -179,6 +188,323 @@
         "remedy": "RuffOreExtension",
         "source_lines": "5601-5846",
         "subject": "odoo:account_move._post writes_field odoo:account_move.state"
+      },
+      {
+        "detail": "239 reads_field triples name a method of account_move: calls ruff records in Function::self_calls, which ruff_spo_triplet::expand does not emit",
+        "near_miss": [],
+        "reason": "SelfCallNotExpanded",
+        "remedy": "RuffOreExtension",
+        "source_lines": null,
+        "subject": "account_move"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._compute_payments_widget_to_reconcile_info reads_field odoo:account_move._check_company_domain"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _check_company_domain"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._get_accounting_date reads_field odoo:account_move._deduce_sequence_number_reset",
+          "odoo:account_move._get_last_sequence_domain reads_field odoo:account_move._deduce_sequence_number_reset",
+          "odoo:account_move._onchange_name_warning reads_field odoo:account_move._deduce_sequence_number_reset"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _deduce_sequence_number_reset"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._message_post_after_hook reads_field odoo:account_move._fix_attachments_on_record_from_files_data"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _fix_attachments_on_record_from_files_data"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._extend_with_attachments reads_field odoo:account_move._from_files_data",
+          "odoo:account_move._message_post_after_hook reads_field odoo:account_move._from_files_data"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _from_files_data"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._get_copy_message_content reads_field odoo:account_move._get_html_link"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _get_html_link"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._compute_highest_name reads_field odoo:account_move._get_last_sequence",
+          "odoo:account_move._compute_name_placeholder reads_field odoo:account_move._get_last_sequence",
+          "odoo:account_move._get_accounting_date reads_field odoo:account_move._get_last_sequence"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _get_last_sequence"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._update_order_line_info reads_field odoo:account_move._get_new_line_sequence"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _get_new_line_sequence"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._compute_name_placeholder reads_field odoo:account_move._get_next_sequence_format"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _get_next_sequence_format"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._update_sequence_made_gap reads_field odoo:account_move._get_sequence_cache"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _get_sequence_cache"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._get_sequence_suffix reads_field odoo:account_move._get_sequence_format_param",
+          "odoo:account_move._onchange_name_warning reads_field odoo:account_move._get_sequence_format_param"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _get_sequence_format_param"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._message_post_after_hook reads_field odoo:account_move._group_files_data_into_groups_of_mixed_types"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _group_files_data_into_groups_of_mixed_types"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._get_last_sequence_domain reads_field odoo:account_move._make_regex_non_capturing"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _make_regex_non_capturing"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._notify_get_recipients_groups reads_field odoo:account_move._notify_get_action_link"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _notify_get_action_link"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move.message_new reads_field odoo:account_move._partner_find_from_emails_single"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _partner_find_from_emails_single"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._extend_with_attachments reads_field odoo:account_move._portal_ensure_token",
+          "odoo:account_move._notify_get_recipients_groups reads_field odoo:account_move._portal_ensure_token"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _portal_ensure_token"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._update_sequence_made_gap reads_field odoo:account_move._sequence_index"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _sequence_index"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._compute_name reads_field odoo:account_move._sequence_matches_date"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _sequence_matches_date"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._compute_name reads_field odoo:account_move._set_next_sequence"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _set_next_sequence"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._message_post_after_hook reads_field odoo:account_move._to_files_data"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _to_files_data"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._extend_with_attachments reads_field odoo:account_move._unwrap_attachments",
+          "odoo:account_move._message_post_after_hook reads_field odoo:account_move._unwrap_attachments"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads _unwrap_attachments"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._notify_get_recipients_groups reads_field odoo:account_move.access_token"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads access_token"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move.preview_invoice reads_field odoo:account_move.get_portal_url"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads get_portal_url"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._get_move_zip_export_docs reads_field odoo:account_move.message_main_attachment_id"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads message_main_attachment_id"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._get_move_zip_export_docs reads_field odoo:account_move.message_main_attachment_id.mimetype"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads message_main_attachment_id.mimetype"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._get_move_zip_export_docs reads_field odoo:account_move.message_main_attachment_id.name"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads message_main_attachment_id.name"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._get_move_zip_export_docs reads_field odoo:account_move.message_main_attachment_id.raw"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads message_main_attachment_id.raw"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._autopost_bill reads_field odoo:account_move.message_post",
+          "odoo:account_move._post reads_field odoo:account_move.message_post"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads message_post"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move.button_cancel reads_field odoo:account_move.payment_ids"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads payment_ids"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move.write reads_field odoo:account_move.sequence_number"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads sequence_number"
+      },
+      {
+        "detail": "not a field, method or BaseModel name of account_move in this file; it may be declared by an inherited model (account_document_import_mixin, mail_activity_mixin, mail_thread_main_attachment, portal_mixin, product_catalog_mixin, sequence_mixin) whose source is not harvested",
+        "near_miss": [
+          "odoo:account_move._search_default_journal reads_field odoo:account_move.statement_line_ids"
+        ],
+        "reason": "ReadTargetNotInFile",
+        "remedy": "HarvestBaseModels",
+        "source_lines": null,
+        "subject": "account_move reads statement_line_ids"
       }
     ]
   },

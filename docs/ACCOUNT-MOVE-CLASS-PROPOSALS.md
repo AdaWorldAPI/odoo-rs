@@ -66,7 +66,7 @@ with ruff `9752608` and keeps the 2,920-triple ore until it re-pins.
 | `emitted_by` / `writes_field` triples onto them | 94 / 111 (the other four `writes_field` triples name `display_name` and `access_url`, which the ore does not declare as fields, and the paths `invoice_line_ids.price_unit` and `line_ids.quantity`) |
 | Distinct emitters kept | 205; 91 fields have two or more |
 | `inherits_from` edges | 6, every kind `Unknown` |
-| Typed slag | 12 |
+| Typed slag | 43: 12 below, one own-method entry and 30 unresolved reads (see Reads) |
 
 `currency_id` keeps all three emitters the ore records:
 `emitted_by:_compute_currency_id`, `writes_field:_compute_currency_id` and
@@ -89,6 +89,47 @@ Slag, by reason (remedy for all: a ruff ore extension):
   access, and no call.
 - `WriteNotEmitted`: `_post` sets `state` to `posted` through
   `to_post.write({...})` (lines 5601-5846).
+
+## Reads
+
+ruff records every attribute load on a bound recordset as `reads_field`, so
+the 1,208 `reads_field` triples are not all field reads. The crosswalk gives
+each one kind (`ReadKind`), and the kinds sum to 1,208:
+
+| Kind | Reads | Example |
+| --- | --- | --- |
+| field of `account_move` | 519 | `currency_id`; `line_ids.mapped` reduces to `line_ids` |
+| automatic field (`id`, `display_name`, the access-log fields) | 21 | `id` |
+| path through a field | 87 | `line_ids.balance` |
+| method of `account_move` | 239 | `action_post` loading `self._post` |
+| `BaseModel` name | 303 | `env`, `mapped`, `filtered`, `env.user` |
+| unresolved | 39 | `message_post` |
+
+A declared method named like an ORM verb stays the model's own method
+(`account_move` overrides `create`, `write`, `unlink` and `copy`). The 39
+unresolved reads name 30 targets, each one `ReadTargetNotInFile` slag that
+lists its readers: mixin members (`sequence.mixin`, `mail.thread`,
+`portal.mixin`, the attachment import mixin) and `payment_ids`,
+`statement_line_ids`. The ore does not say which base declares them, so they
+are not reclassified; the remedy is to harvest the inherited models' source.
+The 239 own-method reads are one `SelfCallNotExpanded` entry: ruff records
+these calls in `Function::self_calls`, and `ruff_spo_triplet::expand` does not
+emit them.
+
+Cross-checks (`tests/ore_reads.rs`, `tests/dt64_census.rs`):
+
+- The `CallNotEmitted` slag's near miss, `action_post reads_field _post`, is an
+  own-method read.
+- Every `self_calls` edge ruff resolves to a method of the class (232) is an
+  own-method read of its caller. The other 7 own-method reads are loads that
+  are not direct calls on the own recordset.
+- With `field_reads` (own-method and ORM reads set aside, unresolved reads
+  kept) and the automatic fields added to the field basis, the DT64 census
+  registers 283 of 360 defs, against 83 without. The rest are refused on a
+  relation path (21), an unresolved name (18, each one a `ReadTargetNotInFile`
+  target), a `depends_on` path (18) or an unported guard (20). `action_post`,
+  `create` and `_check_balanced` register; `_post` is refused on
+  `message_post`.
 
 ## Proposals
 
