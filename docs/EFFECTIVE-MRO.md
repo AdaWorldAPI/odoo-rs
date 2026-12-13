@@ -75,6 +75,8 @@ The order is not derived, and the closure falls back with every
   - two mixins, with reversed `_inherit` reversing the winner;
   - a diamond, where C3 differs from a depth-first walk;
   - a later extension overriding the definition;
+  - an extension adding a mixin, where `LastOrderedSet` moves `base` behind
+    it;
   - two addons of one depth, where the name decides;
   - a continuation, as the next declaration at a higher position;
   - delegation, with fields and no methods, outside the order;
