@@ -267,6 +267,46 @@ fn a_later_extension_overrides_and_addon_ties_break_by_name() {
     assert_eq!(declaring(&c, "m")[1], "addons/y_a/models/move.py");
 }
 
+/// An extension that adds a mixin to an existing model: `LastOrderedSet`
+/// moves `base` behind the new mixin, so the order stays consistent and the
+/// mixin precedes `base`. FAILS IF a repeated base keeps its first position.
+#[test]
+fn an_extension_adding_a_mixin_moves_base_last() {
+    let t = Tree::new("addmixin");
+    t.addon(
+        "x",
+        &["base"],
+        &[
+            (
+                "move",
+                "class Move(models.Model):\n    _name = 'x.move'\n",
+            ),
+            (
+                "mixin",
+                "class C(models.AbstractModel):\n    _name = 'x.c'\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "ext",
+                "class Ext(models.Model):\n    _name = 'x.move'\n    _inherit = ['x.move', 'x.c']\n",
+            ),
+        ],
+    );
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/ext.py:x_move",
+            "addons/x/models/move.py:x_move",
+            "addons/x/models/mixin.py:x_c",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+    assert_eq!(c.declarations("m")[0].model, "x_c");
+}
+
 /// A cooperative continuation from a declaration is the next declaration of
 /// the member at a higher order position.
 #[test]

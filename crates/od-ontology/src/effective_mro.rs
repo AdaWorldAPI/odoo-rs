@@ -418,7 +418,6 @@ pub fn effective_mro(
                 set.retain(|&x| x != n);
                 set.push(n);
             };
-            let mut complete = true;
             for p in &parents {
                 if p == &d.name {
                     for &b in base_classes.get(p).into_iter().flatten() {
@@ -431,12 +430,10 @@ pub fn effective_mro(
                         "{}: parent {p} of {} is not installed",
                         d.path, d.name
                     ));
-                    complete = false;
                 }
             }
-            if complete {
-                base_classes.insert(d.name.clone(), set);
-            }
+            // A refusal empties the order, so a partial set is never read.
+            base_classes.insert(d.name.clone(), set);
         }
     }
     for (name, node) in &registry {
