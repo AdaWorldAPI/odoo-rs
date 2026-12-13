@@ -13,6 +13,15 @@
 //!   (field delegation, no method inheritance), so the kind is
 //!   [`InheritKind::Unknown`] unless a separate source-qualified witness says
 //!   otherwise. The two kinds are never folded into one.
+//! - **reads** ([`MethodReads`]): every `reads_field` triple of a method of
+//!   the model, classified by what its object names ([`ReadKind`]). ruff
+//!   records any attribute load on a bound recordset as `reads_field`, so the
+//!   objects mix field reads with the model's own methods (`action_post`
+//!   loads `self._post` to call it), Odoo `BaseModel` names (`env`,
+//!   `mapped`), automatic fields (`id`) and names this file does not declare
+//!   (`message_post`, from an inherited mixin). Each read gets exactly one
+//!   kind; an unresolved name stays [`ReadKind::Unresolved`] and is slag,
+//!   never dropped as "not a field".
 //! - **slag** ([`Slag`]): every fact the proposer would need that the ore does
 //!   not hold, typed by reason, with the ruff capability that could supply it.
 //!   A missing permission, guard, trigger or effect-order fact is slag, never a
@@ -62,6 +71,112 @@ impl Emitter {
     pub fn witness(&self) -> String {
         format!("{}:{}", self.via.label(), self.method)
     }
+}
+
+/// Odoo `BaseModel` names that are not fields of a model: the environment and
+/// registry handles, record identity helpers, and the recordset API. A read of
+/// one of these is [`ReadKind::OrmApi`] unless the model declares a field or
+/// method of the same name (`account_move` overrides `create`, `write`,
+/// `unlink` and `copy`; those reads are [`ReadKind::OwnMethod`]).
+pub const ORM_API: &[&str] = &[
+    "_context",
+    "_cr",
+    "_fields",
+    "_ids",
+    "_name",
+    "_origin",
+    "_table",
+    "_uid",
+    "browse",
+    "check_access",
+    "copy",
+    "create",
+    "default_get",
+    "ensure_one",
+    "env",
+    "exists",
+    "fetch",
+    "fields_get",
+    "filtered",
+    "filtered_domain",
+    "flush_model",
+    "flush_recordset",
+    "grouped",
+    "has_access",
+    "ids",
+    "invalidate_model",
+    "invalidate_recordset",
+    "mapped",
+    "new",
+    "pool",
+    "read",
+    "read_group",
+    "search",
+    "search_count",
+    "search_fetch",
+    "search_read",
+    "sorted",
+    "sudo",
+    "try_lock_for_update",
+    "unlink",
+    "update",
+    "with_company",
+    "with_context",
+    "with_env",
+    "with_prefetch",
+    "with_user",
+    "write",
+];
+
+/// Fields `BaseModel` adds to every model: `id` and `display_name` always, and
+/// the four access-log fields unless the model sets `_log_access = False`.
+/// `account_move.py` at [`crate::pinned_ore::ODOO_REV`] does not set it.
+pub const AUTOMATIC_FIELDS: &[&str] = &[
+    "create_date",
+    "create_uid",
+    "display_name",
+    "id",
+    "write_date",
+    "write_uid",
+];
+
+/// What the object of a `reads_field` triple names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+pub enum ReadKind {
+    /// A field the ore declares on the model (`has_field`).
+    Field,
+    /// One of [`AUTOMATIC_FIELDS`].
+    AutomaticField,
+    /// A path whose first segment is a declared or automatic field
+    /// (`line_ids.balance`). Later segments are on another model and are not
+    /// checked.
+    RelationPath,
+    /// A method of the model (`has_function`): the load of a method to call or
+    /// pass it. `action_post` loading `self._post` is one.
+    OwnMethod,
+    /// An [`ORM_API`] name, or a path through one (`env.user`).
+    OrmApi,
+    /// None of the above. The name may be declared by an inherited model
+    /// whose source is not harvested; the ore cannot say.
+    Unresolved,
+}
+
+/// One read, classified. `target` is the object without the model prefix,
+/// with trailing [`ORM_API`] segments removed from a relation path
+/// (`line_ids.mapped` → `line_ids`, a [`ReadKind::Field`]).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+pub struct ClassifiedRead {
+    pub kind: ReadKind,
+    pub target: String,
+    /// The object as the ore spells it, without the model prefix.
+    pub read: String,
+}
+
+/// The classified reads of one method of the model, sorted and distinct.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct MethodReads {
+    pub method: String,
+    pub reads: Vec<ClassifiedRead>,
 }
 
 /// Whether a fact is known. The crosswalk never turns `NotHarvested` into an
@@ -142,6 +257,13 @@ pub enum SlagReason {
     CallNotEmitted,
     /// A field write the slice needs and the ore does not hold.
     WriteNotEmitted,
+    /// Calls to the model's own methods: ruff records them in
+    /// `Function::self_calls`, which `ruff_spo_triplet::expand` does not emit,
+    /// so the ore holds them only as `reads_field` of the method name.
+    SelfCallNotExpanded,
+    /// A read whose object is not a field, method or `BaseModel` name of the
+    /// model in this file.
+    ReadTargetNotInFile,
 }
 
 /// The ruff capability that would supply a slag fact.
@@ -149,6 +271,8 @@ pub enum SlagReason {
 pub enum Remedy {
     /// A new or extended predicate in `ruff_python_spo` / `ruff_spo_triplet`.
     RuffOreExtension,
+    /// Harvest the source of the models this one inherits from.
+    HarvestBaseModels,
 }
 
 /// One fact the ore does not hold.
@@ -216,6 +340,10 @@ pub struct CrosswalkCoverage {
     pub multi_emitter_fields: usize,
     pub inherit_edges: usize,
     pub slag: usize,
+    /// `reads_field` triples whose subject is a method of the model.
+    pub reads_field: usize,
+    /// Those triples by [`ReadKind`]; the values sum to `reads_field`.
+    pub reads_by_kind: BTreeMap<ReadKind, usize>,
 }
 
 /// The crosswalk of one model.
@@ -226,6 +354,96 @@ pub struct OreCrosswalk {
     pub inherit_edges: Vec<InheritEdge>,
     pub slag: Vec<Slag>,
     pub coverage: CrosswalkCoverage,
+    /// The classified reads of every method that has any, by method name.
+    /// Not serialized: [`CrosswalkCoverage::reads_by_kind`] and the
+    /// [`SlagReason::ReadTargetNotInFile`] slag carry the summary.
+    #[serde(skip)]
+    pub method_reads: Vec<MethodReads>,
+    #[serde(skip)]
+    fields: BTreeSet<String>,
+    #[serde(skip)]
+    methods: BTreeSet<String>,
+}
+
+impl OreCrosswalk {
+    /// Classifies one read of the model, spelled as `reads_field` objects are
+    /// without the model prefix (`currency_id`, `line_ids.balance`, `env`).
+    ///
+    /// A single name is a [`ReadKind::Field`], [`ReadKind::OwnMethod`],
+    /// [`ReadKind::AutomaticField`] or [`ReadKind::OrmApi`], in that order of
+    /// precedence, else [`ReadKind::Unresolved`]. A path takes the kind of its
+    /// first segment; trailing [`ORM_API`] segments are removed from a path
+    /// through a field, so `line_ids.mapped` is the field read `line_ids`.
+    #[must_use]
+    pub fn classify_read(&self, read: &str) -> ClassifiedRead {
+        let classified = |kind, target: &str| ClassifiedRead {
+            kind,
+            target: target.to_string(),
+            read: read.to_string(),
+        };
+        let mut segments: Vec<&str> = read.split('.').collect();
+        let head = segments[0];
+        let is_field = self.fields.contains(head);
+        let is_automatic = !is_field && AUTOMATIC_FIELDS.contains(&head);
+        if segments.len() == 1 {
+            return if is_field {
+                classified(ReadKind::Field, head)
+            } else if self.methods.contains(head) {
+                classified(ReadKind::OwnMethod, head)
+            } else if is_automatic {
+                classified(ReadKind::AutomaticField, head)
+            } else if ORM_API.contains(&head) {
+                classified(ReadKind::OrmApi, head)
+            } else {
+                classified(ReadKind::Unresolved, head)
+            };
+        }
+        if is_field || is_automatic {
+            while segments.len() > 1 && segments.last().is_some_and(|s| ORM_API.contains(s)) {
+                segments.pop();
+            }
+            if segments.len() == 1 {
+                let kind = if is_field {
+                    ReadKind::Field
+                } else {
+                    ReadKind::AutomaticField
+                };
+                return classified(kind, head);
+            }
+            return classified(ReadKind::RelationPath, &segments.join("."));
+        }
+        if ORM_API.contains(&head) && !self.methods.contains(head) {
+            return classified(ReadKind::OrmApi, read);
+        }
+        classified(ReadKind::Unresolved, read)
+    }
+
+    /// The reads a DT64 conversion of a method should check against the
+    /// model's fields, and the reads it should not.
+    ///
+    /// Kept, by target: field, automatic-field and relation-path reads, and
+    /// every [`ReadKind::Unresolved`] read unchanged, so a conversion still
+    /// refuses a name the ore cannot place. Set aside: [`ReadKind::OwnMethod`]
+    /// and [`ReadKind::OrmApi`] reads, which name no field. Nothing is
+    /// dropped: every input read is in exactly one of the two lists.
+    #[must_use]
+    pub fn field_reads(&self, reads: &[String]) -> (Vec<String>, Vec<ClassifiedRead>) {
+        let mut kept = Vec::new();
+        let mut set_aside = Vec::new();
+        for read in reads {
+            let c = self.classify_read(read);
+            match c.kind {
+                ReadKind::OwnMethod | ReadKind::OrmApi => set_aside.push(c),
+                ReadKind::Unresolved => kept.push(c.read),
+                ReadKind::Field | ReadKind::AutomaticField | ReadKind::RelationPath => {
+                    if !kept.contains(&c.target) {
+                        kept.push(c.target);
+                    }
+                }
+            }
+        }
+        (kept, set_aside)
+    }
 }
 
 fn member<'a>(iri: &'a str, model: &str) -> Option<&'a str> {
@@ -256,10 +474,16 @@ pub fn crosswalk(
         triples: triples.len(),
         ..CrosswalkCoverage::default()
     };
+    let mut methods = BTreeSet::new();
     for t in triples {
         if t.s == model_iri && t.p == "has_field" {
             if let Some(f) = member(&t.o, model) {
                 fields.entry(f.to_string()).or_default();
+            }
+        }
+        if t.s == model_iri && t.p == "has_function" {
+            if let Some(m) = member(&t.o, model) {
+                methods.insert(m.to_string());
             }
         }
     }
@@ -385,6 +609,77 @@ pub fn crosswalk(
         });
     }
 
+    let mut cw = OreCrosswalk {
+        model: model.to_string(),
+        facts: Vec::new(),
+        inherit_edges: Vec::new(),
+        slag: Vec::new(),
+        coverage: CrosswalkCoverage::default(),
+        method_reads: Vec::new(),
+        fields: fields.keys().cloned().collect(),
+        methods,
+    };
+    let prefix = format!("{model_iri}.");
+    let mut reads: BTreeMap<String, BTreeSet<ClassifiedRead>> = BTreeMap::new();
+    let mut unresolved: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for t in triples.iter().filter(|t| t.p == "reads_field") {
+        let Some(method) = member(&t.s, model).filter(|m| cw.methods.contains(*m)) else {
+            continue;
+        };
+        let read = t.o.strip_prefix(&prefix).unwrap_or(&t.o);
+        let c = cw.classify_read(read);
+        coverage.reads_field += 1;
+        *coverage.reads_by_kind.entry(c.kind).or_default() += 1;
+        if c.kind == ReadKind::Unresolved {
+            unresolved
+                .entry(c.target.clone())
+                .or_default()
+                .insert(format!("{} reads_field {}", t.s, t.o));
+        }
+        reads.entry(method.to_string()).or_default().insert(c);
+    }
+    let own_method_reads = coverage
+        .reads_by_kind
+        .get(&ReadKind::OwnMethod)
+        .copied()
+        .unwrap_or(0);
+    if own_method_reads > 0 {
+        slag.insert(Slag {
+            reason: SlagReason::SelfCallNotExpanded,
+            remedy: Remedy::RuffOreExtension,
+            subject: model.to_string(),
+            detail: format!(
+                "{own_method_reads} reads_field triples name a method of {model}: calls ruff records in Function::self_calls, which ruff_spo_triplet::expand does not emit"
+            ),
+            source_lines: None,
+            near_miss: Vec::new(),
+        });
+    }
+    let bases: Vec<&str> = edges
+        .iter()
+        .map(|e: &InheritEdge| e.base.as_str())
+        .collect();
+    for (target, readers) in unresolved {
+        slag.insert(Slag {
+            reason: SlagReason::ReadTargetNotInFile,
+            remedy: Remedy::HarvestBaseModels,
+            subject: format!("{model} reads {target}"),
+            detail: format!(
+                "not a field, method or BaseModel name of {model} in this file; it may be declared by an inherited model ({}) whose source is not harvested",
+                bases.join(", ")
+            ),
+            source_lines: None,
+            near_miss: readers.into_iter().collect(),
+        });
+    }
+    cw.method_reads = reads
+        .into_iter()
+        .map(|(method, reads)| MethodReads {
+            method,
+            reads: reads.into_iter().collect(),
+        })
+        .collect();
+
     let facts: Vec<FieldFact> = fields
         .into_iter()
         .map(|(field, (emitters, deps))| FieldFact {
@@ -401,11 +696,9 @@ pub fn crosswalk(
     coverage.multi_emitter_fields = facts.iter().filter(|f| f.emitters.len() > 1).count();
     coverage.inherit_edges = edges.len();
     coverage.slag = slag.len();
-    Ok(OreCrosswalk {
-        model: model.to_string(),
-        facts,
-        inherit_edges: edges.into_iter().collect(),
-        slag: slag.into_iter().collect(),
-        coverage,
-    })
+    cw.facts = facts;
+    cw.inherit_edges = edges.into_iter().collect();
+    cw.slag = slag.into_iter().collect();
+    cw.coverage = coverage;
+    Ok(cw)
 }
