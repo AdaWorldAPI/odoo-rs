@@ -10,14 +10,25 @@
 //!
 //! [`Closure`] is that harvest for one model, committed with a sha256 per file
 //! ([`committed`]). [`Closure::declarations`] answers where a name is
-//! declared, in the order Odoo's class assembly gives precedence to:
+//! declared, most specific first.
 //!
-//! 1. the model's own class attributes (fields and methods come from the ore),
-//! 2. files that extend the model,
-//! 3. its bases, along `_inherit` (fields and methods) and `_inherits`
-//!    (fields only: delegation inherits no methods), followed transitively,
-//! 4. files that extend `base`,
-//! 5. `BaseModel` and its `AbstractModel` / `Model` subclasses.
+//! The order is the model's effective method resolution order
+//! ([`Closure::mro`]), recovered from source by
+//! [`crate::effective_mro`]: module load order, Python import order within an
+//! addon, `add_to_registry`'s composition of the registry class, and the C3
+//! linearization of its bases. Fields of a base reached only through
+//! `_inherits` follow, since delegation is not class inheritance and lends
+//! fields only. `BaseModel` and its `AbstractModel` / `Model` subclasses come
+//! last ([`Closure::is_framework_member`]).
+//!
+//! When the order could not be derived ([`Closure::mro_refusals`] says why),
+//! declarations come in the fallback order: the model's own class
+//! attributes, files that extend the model, its bases by inheritance distance
+//! and then by latest-loaded addon, delegated bases, and files that extend
+//! `base`. That fallback is right between those groups and between the files
+//! of one model, and not between two models of one group: a consumer that
+//! needs that distinction reads [`Declaration::mro_index`], which is `None`
+//! for every declaration of a fallback order.
 //!
 //! A name the closure does not declare is not thereby absent: it may come
 //! from an addon outside the closure or be built dynamically. The crosswalk
@@ -66,7 +77,8 @@ pub struct ModelDecl {
     pub methods: Vec<String>,
     /// Other class-body assignments (`_sequence_index = False`), sorted.
     pub attributes: Vec<String>,
-    /// `_inherit` entries other than the model itself, underscore-normalised.
+    /// `_inherit` entries other than the model itself, underscore-normalised,
+    /// in source order (the order `add_to_registry` composes them in).
     pub inherit: Vec<String>,
     /// `_inherits` keys, underscore-normalised.
     pub inherits: Vec<String>,
@@ -118,6 +130,25 @@ pub struct Closure {
     /// Every file with a declaration in the closure, sorted by path.
     pub files: Vec<ClosureFile>,
     pub framework: Framework,
+    /// The model's effective method resolution order over its definition
+    /// classes, most specific first ([`crate::effective_mro`]). Empty when it
+    /// could not be derived.
+    #[serde(default)]
+    pub mro: Vec<MroEntry>,
+    /// Why [`Self::mro`] is empty. Empty when it was derived.
+    #[serde(default)]
+    pub mro_refusals: Vec<String>,
+}
+
+/// One definition class of a model's effective method resolution order.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub struct MroEntry {
+    /// The file the class is in, relative to the checkout.
+    pub path: String,
+    /// The model the class defines or extends, underscore-normalised.
+    pub model: String,
+    /// The class's index among the registered model classes of its file.
+    pub class: u32,
 }
 
 /// What kind of member a declaration is.
@@ -135,6 +166,10 @@ pub struct Declaration {
     pub role: Role,
     pub model: String,
     pub path: String,
+    /// The declaring class's position in [`Closure::mro`]: `Some` for an
+    /// inherited declaration of a derived order, `None` for a delegated field
+    /// and for every declaration of a fallback order.
+    pub mro_index: Option<u32>,
 }
 
 /// The committed closure of `account_move`.
@@ -162,13 +197,50 @@ impl Closure {
         witness
     }
 
-    /// Every declaration of `name` in the closure, most specific first: by
-    /// role in the order of the module documentation, then within a role the
-    /// nearest model ([`ModelDecl::hops`]), then the latest-loaded addon
-    /// ([`ClosureFile::load_rank`]). A method or attribute of a
-    /// [`Role::DelegatedBase`] is not inherited and is not returned.
+    /// Every declaration of `name` in the closure, most specific first, in
+    /// the order of the module documentation: the effective method resolution
+    /// order when it was derived, else the fallback order. A method or
+    /// attribute of a [`Role::DelegatedBase`] is not inherited and is not
+    /// returned.
     #[must_use]
     pub fn declarations(&self, name: &str) -> Vec<Declaration> {
+        if self.mro.is_empty() {
+            return self.fallback_declarations(name);
+        }
+        let mut found = Vec::new();
+        let mut placed: BTreeSet<(&str, &str)> = BTreeSet::new();
+        for (i, e) in self.mro.iter().enumerate() {
+            let index = u32::try_from(i).ok();
+            let decl = if e.path == self.model_file && e.model == self.model {
+                Some((&self.primary, self.model_file.as_str()))
+            } else {
+                self.files
+                    .iter()
+                    .filter(|f| f.path == e.path)
+                    .flat_map(|f| f.models.iter().map(move |d| (d, f.path.as_str())))
+                    // A declaration whose role is delegation lends fields
+                    // only, even if the order lists its model.
+                    .find(|(d, _)| d.model == e.model && d.role != Role::DelegatedBase)
+            };
+            if let Some((decl, path)) = decl {
+                placed.insert((path, decl.model.as_str()));
+                push_declarations(&mut found, decl, path, name, index);
+            }
+        }
+        // Delegated fields, then anything the order did not place.
+        for d in self.fallback_declarations(name) {
+            let delegated = d.role == Role::DelegatedBase;
+            if delegated || !placed.contains(&(d.path.as_str(), d.model.as_str())) {
+                found.push(d);
+            }
+        }
+        found
+    }
+
+    /// [`Self::declarations`] in the fallback order: by role, then within a
+    /// role the nearest model ([`ModelDecl::hops`]), then the latest-loaded
+    /// addon ([`ClosureFile::load_rank`]).
+    fn fallback_declarations(&self, name: &str) -> Vec<Declaration> {
         let mut found = Vec::new();
         let mut push = |decl: &ModelDecl, path: &str| {
             let delegated = decl.role == Role::DelegatedBase;
@@ -185,6 +257,7 @@ impl Closure {
                         role: decl.role,
                         model: decl.model.clone(),
                         path: path.to_string(),
+                        mro_index: None,
                     });
                 }
             }
@@ -237,6 +310,32 @@ impl Closure {
     }
 }
 
+/// The declarations of `name` in one model declaration, as found at
+/// position `index` of the effective order.
+fn push_declarations(
+    found: &mut Vec<Declaration>,
+    decl: &ModelDecl,
+    path: &str,
+    name: &str,
+    index: Option<u32>,
+) {
+    for (kind, names) in [
+        (DeclKind::Field, &decl.fields),
+        (DeclKind::Method, &decl.methods),
+        (DeclKind::Attribute, &decl.attributes),
+    ] {
+        if names.binary_search_by(|n| n.as_str().cmp(name)).is_ok() {
+            found.push(Declaration {
+                kind,
+                role: decl.role,
+                model: decl.model.clone(),
+                path: path.to_string(),
+                mro_index: index,
+            });
+        }
+    }
+}
+
 #[cfg(feature = "cli")]
 pub use harvest::harvest;
 
@@ -259,7 +358,8 @@ mod harvest {
     #[derive(Default)]
     struct ClassFacts {
         attributes: BTreeSet<String>,
-        inherit: BTreeSet<String>,
+        /// In source order, first occurrence kept.
+        inherit: Vec<String>,
         inherits: BTreeSet<String>,
     }
 
@@ -321,12 +421,11 @@ mod harvest {
             let model = model.replace('.', "_");
             let facts = out.entry(model.clone()).or_default();
             facts.attributes.extend(attributes);
-            facts.inherit.extend(
-                inherit
-                    .iter()
-                    .map(|b| b.replace('.', "_"))
-                    .filter(|b| *b != model),
-            );
+            for b in inherit.iter().map(|b| b.replace('.', "_")) {
+                if b != model && !facts.inherit.contains(&b) {
+                    facts.inherit.push(b);
+                }
+            }
             facts
                 .inherits
                 .extend(inherits.iter().map(|b| b.replace('.', "_")));
@@ -636,6 +735,12 @@ mod harvest {
         }
         files.sort_by(|a, b| a.path.cmp(&b.path));
 
+        let roots: BTreeMap<String, PathBuf> = addons
+            .iter()
+            .map(|(name, (root, _))| (name.clone(), root.clone()))
+            .collect();
+        let (mro, mro_refusals) = crate::effective_mro::effective_mro(src, &roots, &ranks, model)?;
+
         let framework_path = "odoo/orm/models.py";
         let framework_bytes = std::fs::read(src.join(framework_path))
             .map_err(|e| format!("{framework_path}: {e}"))?;
@@ -658,13 +763,15 @@ mod harvest {
                 fields: Vec::new(),
                 methods: Vec::new(),
                 attributes: primary_facts.attributes.iter().cloned().collect(),
-                inherit: primary_facts.inherit.iter().cloned().collect(),
+                inherit: primary_facts.inherit.clone(),
                 inherits: primary_facts.inherits.iter().cloned().collect(),
                 hops: 0,
             },
             addons: addons.into_keys().collect(),
             files,
             framework,
+            mro,
+            mro_refusals,
         })
     }
 }

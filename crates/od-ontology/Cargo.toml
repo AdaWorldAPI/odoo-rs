@@ -100,6 +100,10 @@ required-features = ["fieldmask"]
 name = "closure_harvest"
 required-features = ["cli"]
 
+[[test]]
+name = "effective_mro"
+required-features = ["cli"]
+
 [lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = "warn"
