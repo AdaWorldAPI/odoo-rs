@@ -33,7 +33,7 @@ registry class:
 | step | Odoo source at the pin | what is replayed |
 |---|---|---|
 | module order | `odoo/modules/module_graph.py` `ModuleNode.depth`, `ModuleGraph.__iter__` | `base` first, then (depth, name) |
-| definition order in a module | `odoo/orm/models.py` `MetaModel.__init__` (`_module_to_models__`), `odoo/orm/registry.py` `Registry.load` | Python import order from the addon's `__init__.py`; top-level statements in order; each module once; `if TYPE_CHECKING:` not run |
+| definition order in a module | `odoo/orm/models.py` `MetaModel.__init__` (`_module_to_models__`), `odoo/orm/registry.py` `Registry.load` | Python import order from the addon's `__init__.py`; top-level statements in order; each module once, after its parent packages; a `try` body then its `finally`; `if TYPE_CHECKING:` not run |
 | composition | `odoo/orm/model_classes.py` `add_to_registry` (`:193-209`), `odoo/tools/misc.py` `LastOrderedSet` | each definition's bases `[definition, *_inherit, base]`, an extension splicing in the model's previous bases |
 | linearization | Python C3 over the registry classes' bases (`_prepare_setup` assigns them) | C3 in Rust |
 
@@ -56,8 +56,15 @@ model's recordset.
 The order is not derived, and the closure falls back with every
 `mro_index` `None`, when any of these occurs:
 - a parent model that is not installed in the closure;
-- a top-level conditional (other than `TYPE_CHECKING`) that could import an
-  addon module or define a model;
+- a block that source cannot decide runs (a top-level `if` other than
+  `TYPE_CHECKING`, a `try` handler or `else`) and that would register a
+  model, directly or through a module it imports. Such a block is run on a
+  copy of the loader state, which is then restored; a block that registers
+  nothing (for example `mail/controllers/mail.py`'s vendored `send_file`
+  fallback) cannot change the order and is not refused;
+- a model class whose `_name`, `_inherit` or `_register` is not a literal
+  (for `_inherit`, a string or a list or tuple only of strings), which would
+  otherwise read as fewer parents or none;
 - a model class with Python bases other than the model classes;
 - an `_inherit` list without `_name` (Odoo derives that name from the class
   name, and that is not followed);
@@ -80,8 +87,15 @@ The order is not derived, and the closure falls back with every
   - two addons of one depth, where the name decides;
   - a continuation, as the next declaration at a higher position;
   - delegation, with fields and no methods, outside the order;
-  - three undecidable inputs, which are refused;
-  - a `TYPE_CHECKING` import, which is not executed.
+  - seven undecidable inputs, which are refused on both sides: a missing
+    parent, a conditional import, a nameless `_inherit` list, a non-literal
+    `_inherit`, a list with a non-literal element, and a model import in an
+    exception handler or a `try` else block;
+  - an exception-dependent import that registers no model, which is not
+    refused;
+  - a `TYPE_CHECKING` import, which is not executed;
+  - `from .models.move import X`, which runs `models/__init__.py` first;
+  - a `finally` import, which runs.
 
   Each derived case is also checked against the Python reference when
   `python3` is installed.
