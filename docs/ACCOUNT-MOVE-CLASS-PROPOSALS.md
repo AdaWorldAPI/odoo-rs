@@ -8,8 +8,8 @@ generated or verified Odoo class.
 
 ```
 Odoo 19.0 9cd6f090, addons/account/models/account_move.py (sha256 9d15996a…)
-  -> ruff_python_spo + ruff_spo_triplet::expand          (ruff bc9fa0ab)
-  -> data/account_move.9cd6f090.ore.ndjson               (2,920 triples)
+  -> ruff_python_spo + ruff_spo_triplet::expand          (ruff ad0f825b)
+  -> data/account_move.9cd6f090.ore.ndjson               (3,079 triples)
   -> ore_crosswalk: field facts, inheritance edges, typed slag
   -> class_proposer (port of zammad-rs rails-codegraph)  + oracle trace
   -> data/account_move.9cd6f090.proposals.json
@@ -49,13 +49,22 @@ and 87 slag items. Re-run on 2026-12-12:
 - odoo-rs `od-ore-harvest` (ruff `bc9fa0ab`, same file): 2,920 triples, the
   same ore erp-rs uses.
 
+Re-harvested on 2026-12-13 with ruff `ad0f825b` (ruff#167: a name rebound to
+another value no longer keeps its old recordset binding, and locals derived
+from the own recordset, such as `self.filtered(...)` or `self - other`, are
+bound): 3,079 triples, 165 new and 6 removed against the 2,920. Most new
+facts are compute methods writing their own fields and reads in
+`self.filtered(...)` loops; four facts of `_copy_recurring_entries` are lost
+because `for record, next_date in ...` unpacks a list. erp-rs still harvests
+with ruff `9752608` and keeps the 2,920-triple ore until it re-pins.
+
 ## Crosswalk
 
 | | |
 | --- | --- |
 | Fields of `account_move` | 143 |
-| `emitted_by` / `writes_field` triples onto them | 94 / 98 (the other two `writes_field` triples name `display_name`, which the ore does not declare as a field, and the path `invoice_line_ids.price_unit`) |
-| Distinct emitters kept | 192; 81 fields have two or more |
+| `emitted_by` / `writes_field` triples onto them | 94 / 111 (the other four `writes_field` triples name `display_name` and `access_url`, which the ore does not declare as fields, and the paths `invoice_line_ids.price_unit` and `line_ids.quantity`) |
+| Distinct emitters kept | 205; 91 fields have two or more |
 | `inherits_from` edges | 6, every kind `Unknown` |
 | Typed slag | 12 |
 
@@ -83,8 +92,10 @@ Slag, by reason (remedy for all: a ruff ore extension):
 
 ## Proposals
 
-21 proposals: 11 by shared emitter, 10 by shared `depends_on`. 38 of 143 rows
-are in a proposal, 105 are not. No proposal is by permission or guard, because
+23 proposals: 13 by shared emitter, 10 by shared `depends_on`. 40 of 143 rows
+are in a proposal, 103 are not. One emitter proposal is `writes_field:_post`
+(`auto_post`, `date`, `invoice_date`, `partner_bank_id`), which `_post` writes
+through subsets of `self`. No proposal is by permission or guard, because
 neither is harvested.
 
 The oracle observes two fields, `state` and `name`, and no proposal contains
@@ -94,7 +105,8 @@ observed only through the `numbered` projection: in the 20 cases where
 change and the recording cannot say whether `name` did, so those cases do not
 list `name`. `state` and `name` share no
 witness the ore holds: `state`'s only emitter in the ore is `button_draft`,
-because the `_post` write is slag, and `name` depends on `state`, which is an
+because the `_post` write of `state` is slag (`to_post.write({...})`, where
+`to_post` is also extended with records the harvest does not track), and `name` depends on `state`, which is an
 ordering edge, not a shared witness.
 
 ## Falsifiers

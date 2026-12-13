@@ -189,13 +189,17 @@ fn account_move_census_through_the_dt64_converter() {
     assert!(registered
         .iter()
         .all(|r| r.on == ACCOUNT_MOVE && r.arm >= 0xF800));
-    // Pinned at Odoo 9cd6f090, ruff bc9fa0ab, OGAR main of 2026-12-12. A change
+    // Pinned at Odoo 9cd6f090, ruff ad0f825b, OGAR main of 2026-12-13. A change
     // in any of them changes these numbers and must be read, not re-pinned blind.
-    assert_eq!((defs.len(), registered.len()), (360, 85));
+    // ruff ad0f825b (stale recordset bindings fixed) moved two methods from
+    // registered to `Reads: a relation path`: `_get_reconciled_amls` and
+    // `open_payments` read through a relation alias they had lost before.
+    assert_eq!((defs.len(), registered.len()), (360, 83));
     let expected: BTreeMap<String, usize> = [
         ("UnknownField DependsPath: a relation path", 17),
         ("UnknownField DependsPath: another name", 1),
         ("UnknownField Reads: a method of the class", 77),
+        ("UnknownField Reads: a relation path", 2),
         ("UnknownField Reads: another name", 160),
         ("UnportedGuard Constrains", 4),
         ("UnportedGuard Onchange", 16),
