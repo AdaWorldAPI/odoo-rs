@@ -35,7 +35,8 @@
       "product_catalog_mixin",
       "sequence_mixin"
     ],
-    "inherits": []
+    "inherits": [],
+    "hops": 0
   },
   "addons": [
     "account",
@@ -60,6 +61,7 @@
     {
       "path": "addons/account/models/account_bank_statement_line.py",
       "addon": "account",
+      "load_rank": 8,
       "sha256": "4993a08d93d5e179d4ff2b2c9696fdca5a81d906c2d4bb2747a648213c0b2c86",
       "models": [
         {
@@ -73,13 +75,15 @@
             "_inherit"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 0
         }
       ]
     },
     {
       "path": "addons/account/models/account_document_import_mixin.py",
       "addon": "account",
+      "load_rank": 8,
       "sha256": "80dfe138e782d923fd7ab916703d0099bd17e4afd5947b387c3e1a585ffb4868",
       "models": [
         {
@@ -112,13 +116,15 @@
             "_name"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 1
         }
       ]
     },
     {
       "path": "addons/account/models/account_payment.py",
       "addon": "account",
+      "load_rank": 8,
       "sha256": "98e46b8767d7be62848efd853626da369ca56d6c5b00aa9bbc156c200eb21c2f",
       "models": [
         {
@@ -132,13 +138,15 @@
             "_inherit"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 0
         }
       ]
     },
     {
       "path": "addons/account/models/product_catalog_mixin.py",
       "addon": "account",
+      "load_rank": 8,
       "sha256": "514533d499e7df98d897df7c4896c9702f64be006d0d7ff42fcaf2feab031062",
       "models": [
         {
@@ -158,13 +166,15 @@
             "_inherit"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 1
         }
       ]
     },
     {
       "path": "addons/account/models/sequence_mixin.py",
       "addon": "account",
+      "load_rank": 8,
       "sha256": "d6a9159f897060933743bb7dc4cf69fd32ba8dcd592c2e3c7abf9eb1c9929a42",
       "models": [
         {
@@ -218,13 +228,15 @@
             "year_end"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 1
         }
       ]
     },
     {
       "path": "addons/html_editor/models/models.py",
       "addon": "html_editor",
+      "load_rank": 3,
       "sha256": "02a3fd2a4376a5b29e47925629d3dabe3a59207707ed66adfc5bfabfac69ce7e",
       "models": [
         {
@@ -238,13 +250,15 @@
             "_inherit"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 0
         }
       ]
     },
     {
       "path": "addons/mail/models/mail_activity_mixin.py",
       "addon": "mail",
+      "load_rank": 4,
       "sha256": "75b0da5de36c9b1889f7071640c1b526c7d034e5f88da38dbcf1f129137f9893",
       "models": [
         {
@@ -294,13 +308,15 @@
             "_name"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 1
         }
       ]
     },
     {
       "path": "addons/mail/models/mail_thread.py",
       "addon": "mail",
+      "load_rank": 4,
       "sha256": "43132bdc682de1f3befa796878da3f2850377355d28435f167d7138733abf963",
       "models": [
         {
@@ -467,13 +483,15 @@
             "_primary_email"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 2
         }
       ]
     },
     {
       "path": "addons/mail/models/mail_thread_main_attachment.py",
       "addon": "mail",
+      "load_rank": 4,
       "sha256": "7eed01d8caf77b7eb7ef471fcc8c7a71753649b416398ca629993e418fd534d1",
       "models": [
         {
@@ -495,13 +513,15 @@
           "inherit": [
             "mail_thread"
           ],
-          "inherits": []
+          "inherits": [],
+          "hops": 1
         }
       ]
     },
     {
       "path": "addons/mail/models/models.py",
       "addon": "mail",
+      "load_rank": 4,
       "sha256": "a045df610a0ae36cc4cc6896bc2b1d37bd7ae7cbfe0630b653b0290ed45ee0d9",
       "models": [
         {
@@ -550,13 +570,15 @@
             "_mail_defaults_to_email"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 0
         }
       ]
     },
     {
       "path": "addons/portal/models/mail_thread.py",
       "addon": "portal",
+      "load_rank": 6,
       "sha256": "de2ac54e867f8575b38d551b5baced668bc646e7ced1ad20b30b86135d324dc0",
       "models": [
         {
@@ -577,13 +599,15 @@
             "_mail_post_token_field"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 2
         }
       ]
     },
     {
       "path": "addons/portal/models/portal_mixin.py",
       "addon": "portal",
+      "load_rank": 6,
       "sha256": "09bb21f1fdf2682ab558e3c0fce4f979a33e33ad85b0147f3f98c4c6a48fb582",
       "models": [
         {
@@ -609,13 +633,15 @@
             "_name"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 1
         }
       ]
     },
     {
       "path": "addons/product/models/product_catalog_mixin.py",
       "addon": "product",
+      "load_rank": 5,
       "sha256": "8bcbecb2a2bff023116887a77d28b148db583607009fc4575525e65df71a80ce",
       "models": [
         {
@@ -638,13 +664,15 @@
             "_name"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 1
         }
       ]
     },
     {
       "path": "addons/web/models/models.py",
       "addon": "web",
+      "load_rank": 1,
       "sha256": "b56ab8381ab1e7e54cadcce10f51b5d1809e3cc8ed65137c66b0d8eb06fadd10",
       "models": [
         {
@@ -688,13 +716,15 @@
             "_inherit"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 0
         }
       ]
     },
     {
       "path": "odoo/addons/base/models/ir_model.py",
       "addon": "base",
+      "load_rank": 0,
       "sha256": "a82c03af1a83960396ab093d5d06af4d947d4c4f8b7467ef4a0fc13818281ad7",
       "models": [
         {
@@ -707,13 +737,15 @@
             "_name"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 0
         }
       ]
     },
     {
       "path": "odoo/addons/base/models/ir_ui_view.py",
       "addon": "base",
+      "load_rank": 0,
       "sha256": "6688e8e2b8b50b3ab6adf936d917df275b7692305cd7481fd168d1dba16f56eb",
       "models": [
         {
@@ -750,7 +782,8 @@
             "_inherit"
           ],
           "inherit": [],
-          "inherits": []
+          "inherits": [],
+          "hops": 0
         }
       ]
     }

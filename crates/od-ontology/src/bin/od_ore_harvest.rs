@@ -122,7 +122,10 @@ fn run() -> Result<(), String> {
     let provenance =
         std::fs::read_to_string(data_dir().join("account_move.9cd6f090.ore.provenance.json"))
             .map_err(|e| e.to_string())?;
-    let json = odoo_class_proposals::render(&ore, &provenance)?;
+    // The closure as written now, not the copy compiled into the binary.
+    let closure = std::fs::read_to_string(data_dir().join("account_move.9cd6f090.closure.json"))
+        .map_err(|e| e.to_string())?;
+    let json = odoo_class_proposals::render_with(&ore, &provenance, &closure)?;
     std::fs::write(
         data_dir().join("account_move.9cd6f090.proposals.json"),
         json,

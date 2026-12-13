@@ -269,3 +269,44 @@ fn closure_fields_resolve_reads_but_are_not_rows() {
     assert_eq!(cw.coverage.closure_fields_not_rows, 29);
     assert!(!cw.facts.iter().any(|f| f.field == "access_token"));
 }
+
+/// Within a role the nearest declaration comes first, then the one of the
+/// latest-loaded addon. FAILS IF declarations are ordered by path: both cases
+/// below sort the overridden declaration first by path.
+#[test]
+fn an_override_is_the_first_declaration() {
+    let c = committed_closure();
+    // mail_thread_main_attachment (1 hop) overrides mail_thread (2 hops).
+    assert_eq!(
+        c.declarations("_thread_to_store")[0].path,
+        "addons/mail/models/mail_thread_main_attachment.py"
+    );
+    // portal (load rank 6) extends mail.thread after mail (rank 4).
+    assert_eq!(
+        c.declarations("_get_allowed_access_params")[0].path,
+        "addons/portal/models/mail_thread.py"
+    );
+}
+
+/// Rendering uses the closure it is given, not the committed one. FAILS IF
+/// `render_with` ignores its closure argument.
+#[test]
+fn proposals_render_with_the_given_closure() {
+    let mut cut = committed_closure();
+    cut.files
+        .retain(|f| f.path != "addons/mail/models/mail_thread.py");
+    let cut = serde_json::to_string(&cut).unwrap();
+    let given = od_ontology::odoo_class_proposals::render_with(
+        pinned_ore::ORE_NDJSON,
+        pinned_ore::ORE_PROVENANCE,
+        &cut,
+    )
+    .unwrap();
+    let committed = od_ontology::odoo_class_proposals::render(
+        pinned_ore::ORE_NDJSON,
+        pinned_ore::ORE_PROVENANCE,
+    )
+    .unwrap();
+    assert!(given.contains("\"subject\": \"account_move reads message_post\""));
+    assert!(!committed.contains("\"subject\": \"account_move reads message_post\""));
+}

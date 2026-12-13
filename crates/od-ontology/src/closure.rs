@@ -70,6 +70,11 @@ pub struct ModelDecl {
     pub inherit: Vec<String>,
     /// `_inherits` keys, underscore-normalised.
     pub inherits: Vec<String>,
+    /// Inheritance edges from the model to this declaration's model: 0 for
+    /// the model, its extensions and `base` extensions, 1 for a base the model
+    /// names, 2 for a base of that base, and so on. A nearer declaration
+    /// overrides a farther one.
+    pub hops: u32,
 }
 
 /// One harvested file.
@@ -78,6 +83,11 @@ pub struct ClosureFile {
     /// Path relative to the Odoo checkout.
     pub path: String,
     pub addon: String,
+    /// The addon's depth in the dependency graph: 0 for an addon with no
+    /// dependencies, else one more than its deepest dependency. Odoo loads an
+    /// addon after its dependencies, so of two declarations of one model at
+    /// the same distance, the higher rank overrides.
+    pub load_rank: u32,
     pub sha256: String,
     pub models: Vec<ModelDecl>,
 }
@@ -152,8 +162,10 @@ impl Closure {
         witness
     }
 
-    /// Every declaration of `name` in the closure, most specific first (see
-    /// the module documentation for the order). A method or attribute of a
+    /// Every declaration of `name` in the closure, most specific first: by
+    /// role in the order of the module documentation, then within a role the
+    /// nearest model ([`ModelDecl::hops`]), then the latest-loaded addon
+    /// ([`ClosureFile::load_rank`]). A method or attribute of a
     /// [`Role::DelegatedBase`] is not inherited and is not returned.
     #[must_use]
     pub fn declarations(&self, name: &str) -> Vec<Declaration> {
@@ -184,10 +196,21 @@ impl Closure {
             Role::DelegatedBase,
             Role::BaseExtension,
         ] {
-            for file in &self.files {
-                for decl in file.models.iter().filter(|d| d.role == role) {
-                    push(decl, &file.path);
-                }
+            let mut decls: Vec<(&ModelDecl, &ClosureFile)> = self
+                .files
+                .iter()
+                .flat_map(|f| f.models.iter().map(move |d| (d, f)))
+                .filter(|(d, _)| d.role == role)
+                .collect();
+            // Nearest first, then the latest-loaded addon, then by path.
+            decls.sort_by(|(da, fa), (db, fb)| {
+                da.hops
+                    .cmp(&db.hops)
+                    .then(fb.load_rank.cmp(&fa.load_rank))
+                    .then(fa.path.cmp(&fb.path))
+            });
+            for (decl, file) in decls {
+                push(decl, &file.path);
             }
         }
         found
@@ -323,7 +346,10 @@ mod harvest {
     }
 
     /// The addon's dependency closure from `__manifest__.py` `depends`.
-    fn dependency_closure(src: &Path, addon: &str) -> Result<BTreeMap<String, PathBuf>, String> {
+    fn dependency_closure(
+        src: &Path,
+        addon: &str,
+    ) -> Result<BTreeMap<String, (PathBuf, Vec<String>)>, String> {
         let mut seen = BTreeMap::new();
         let mut todo = vec![addon.to_string()];
         while let Some(a) = todo.pop() {
@@ -334,6 +360,7 @@ mod harvest {
             let manifest = std::fs::read_to_string(src.join(&root).join("__manifest__.py"))
                 .map_err(|e| format!("{a}: {e}"))?;
             let parsed = parse_module(&manifest).map_err(|e| format!("{a}: {e}"))?;
+            let mut depends = Vec::new();
             for stmt in &parsed.syntax().body {
                 let Stmt::Expr(e) = stmt else { continue };
                 if let Expr::Dict(d) = &*e.value {
@@ -343,14 +370,44 @@ mod harvest {
                             .as_ref()
                             .is_some_and(|k| string_items(k) == ["depends"])
                         {
-                            todo.extend(string_items(&item.value));
+                            depends.extend(string_items(&item.value));
                         }
                     }
                 }
             }
-            seen.insert(a, root);
+            todo.extend(depends.iter().cloned());
+            seen.insert(a, (root, depends));
         }
         Ok(seen)
+    }
+
+    /// Each addon's depth in the dependency graph ([`super::ClosureFile::load_rank`]).
+    fn load_ranks(addons: &BTreeMap<String, (PathBuf, Vec<String>)>) -> BTreeMap<String, u32> {
+        fn rank(
+            a: &str,
+            addons: &BTreeMap<String, (PathBuf, Vec<String>)>,
+            memo: &mut BTreeMap<String, u32>,
+        ) -> u32 {
+            if let Some(&r) = memo.get(a) {
+                return r;
+            }
+            // A cycle cannot occur in a loadable manifest graph; the entry
+            // guards the recursion all the same.
+            memo.insert(a.to_string(), 0);
+            let r = addons.get(a).map_or(0, |(_, deps)| {
+                deps.iter()
+                    .map(|d| rank(d, addons, memo) + 1)
+                    .max()
+                    .unwrap_or(0)
+            });
+            memo.insert(a.to_string(), r);
+            r
+        }
+        let mut memo = BTreeMap::new();
+        for a in addons.keys() {
+            rank(a, addons, &mut memo);
+        }
+        memo
     }
 
     fn python_files(src: &Path, root: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
@@ -470,8 +527,9 @@ mod harvest {
         ruff_rev: &str,
     ) -> Result<Closure, String> {
         let addons = dependency_closure(src, addon)?;
+        let ranks = load_ranks(&addons);
         let mut scanned = Vec::new();
-        for (name, root) in &addons {
+        for (name, (root, _)) in &addons {
             let mut files = Vec::new();
             python_files(src, root, &mut files)?;
             for rel in files {
@@ -486,32 +544,63 @@ mod harvest {
             .remove(model)
             .ok_or_else(|| format!("{model_file} declares no class of {model}"))?;
 
-        // Roles to a fixpoint: extensions and bases can name further bases.
-        let mut inherit: BTreeSet<String> = primary_facts.inherit.clone();
-        let mut delegated: BTreeSet<String> = primary_facts.inherits.clone();
-        loop {
-            let before = (inherit.len(), delegated.len());
+        // Bases, breadth first from the model: the fewest edges to each, and
+        // whether some path to it uses `_inherit` edges only (then its methods
+        // are inherited; a path through `_inherits` lends fields only). The
+        // model's extensions name parents of the model itself.
+        let parents_of = |name: &str| {
+            let mut inherit = BTreeSet::new();
+            let mut inherits = BTreeSet::new();
+            if name == model {
+                inherit.extend(primary_facts.inherit.iter().cloned());
+                inherits.extend(primary_facts.inherits.iter().cloned());
+            }
             for s in &scanned {
-                for (name, (_, _, class)) in &s.models {
-                    if name == model || inherit.contains(name) {
-                        inherit.extend(class.inherit.iter().cloned());
-                        delegated.extend(class.inherits.iter().cloned());
-                    }
+                if let Some((_, _, class)) = s.models.get(name) {
+                    inherit.extend(class.inherit.iter().cloned());
+                    inherits.extend(class.inherits.iter().cloned());
                 }
             }
-            if (inherit.len(), delegated.len()) == before {
-                break;
+            (inherit, inherits)
+        };
+        let mut reach: BTreeMap<String, (u32, bool)> = BTreeMap::new();
+        let mut queue = std::collections::VecDeque::from([(model.to_string(), 0u32, true)]);
+        while let Some((name, hops, methods)) = queue.pop_front() {
+            let (inherit, inherits) = parents_of(&name);
+            let edges = inherit
+                .into_iter()
+                .map(|p| (p, methods))
+                .chain(inherits.into_iter().map(|p| (p, false)));
+            for (parent, methods) in edges {
+                if parent == model {
+                    continue;
+                }
+                let improved = match reach.get(&parent) {
+                    None => true,
+                    Some(&(h, m)) => hops + 1 < h || (methods && !m),
+                };
+                if improved {
+                    let entry = reach.entry(parent.clone()).or_insert((hops + 1, methods));
+                    entry.0 = entry.0.min(hops + 1);
+                    entry.1 |= methods;
+                    queue.push_back((parent, hops + 1, methods));
+                }
             }
         }
         let role_of = |name: &str| {
             if name == model {
-                Some(Role::ModelExtension)
-            } else if inherit.contains(name) {
-                Some(Role::Base)
-            } else if delegated.contains(name) {
-                Some(Role::DelegatedBase)
+                Some((Role::ModelExtension, 0))
+            } else if let Some(&(hops, methods)) = reach.get(name) {
+                Some((
+                    if methods {
+                        Role::Base
+                    } else {
+                        Role::DelegatedBase
+                    },
+                    hops,
+                ))
             } else if name == "base" {
-                Some(Role::BaseExtension)
+                Some((Role::BaseExtension, 0))
             } else {
                 None
             }
@@ -520,10 +609,13 @@ mod harvest {
         for s in scanned {
             let mut models = Vec::new();
             for (name, (fields, methods, class)) in s.models {
-                let Some(role) = role_of(&name) else { continue };
+                let Some((role, hops)) = role_of(&name) else {
+                    continue;
+                };
                 models.push(ModelDecl {
                     model: name,
                     role,
+                    hops,
                     fields,
                     methods,
                     attributes: class.attributes.into_iter().collect(),
@@ -534,6 +626,7 @@ mod harvest {
             if !models.is_empty() {
                 files.push(ClosureFile {
                     path: s.path,
+                    load_rank: ranks.get(&s.addon).copied().unwrap_or(0),
                     addon: s.addon,
                     sha256: sha256(&s.bytes),
                     models,
@@ -563,9 +656,10 @@ mod harvest {
                 role: Role::Model,
                 fields: Vec::new(),
                 methods: Vec::new(),
-                attributes: primary_facts.attributes.into_iter().collect(),
-                inherit: primary_facts.inherit.into_iter().collect(),
-                inherits: primary_facts.inherits.into_iter().collect(),
+                attributes: primary_facts.attributes.iter().cloned().collect(),
+                inherit: primary_facts.inherit.iter().cloned().collect(),
+                inherits: primary_facts.inherits.iter().cloned().collect(),
+                hops: 0,
             },
             addons: addons.into_keys().collect(),
             files,
