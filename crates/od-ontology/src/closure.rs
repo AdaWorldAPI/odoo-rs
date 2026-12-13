@@ -218,7 +218,9 @@ impl Closure {
                     .iter()
                     .filter(|f| f.path == e.path)
                     .flat_map(|f| f.models.iter().map(move |d| (d, f.path.as_str())))
-                    .find(|(d, _)| d.model == e.model)
+                    // A declaration whose role is delegation lends fields
+                    // only, even if the order lists its model.
+                    .find(|(d, _)| d.model == e.model && d.role != Role::DelegatedBase)
             };
             if let Some((decl, path)) = decl {
                 placed.insert((path, decl.model.as_str()));
