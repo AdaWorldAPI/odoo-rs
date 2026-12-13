@@ -218,7 +218,7 @@ impl Closure {
                     .iter()
                     .filter(|f| f.path == e.path)
                     .flat_map(|f| f.models.iter().map(move |d| (d, f.path.as_str())))
-                    .find(|(d, _)| d.model == e.model && d.role != Role::DelegatedBase)
+                    .find(|(d, _)| d.model == e.model)
             };
             if let Some((decl, path)) = decl {
                 placed.insert((path, decl.model.as_str()));

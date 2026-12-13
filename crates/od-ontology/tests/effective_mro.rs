@@ -170,6 +170,14 @@ fn two_mixins_resolve_in_inherit_source_order() {
         ],
     );
     assert_eq!(c.declarations("m")[0].model, "x_b");
+    // The closure records `_inherit` in source order too.
+    let inherit = &c
+        .files
+        .iter()
+        .find(|f| f.path == MOVE)
+        .map_or(&c.primary, |f| &f.models[0])
+        .inherit;
+    assert_eq!(inherit, &["x_b", "x_a"]);
     let t = two_mixins("['x.a', 'x.b']");
     let c = t.closure("x", MOVE, "x_move");
     assert_eq!(c.declarations("m")[0].model, "x_a");
