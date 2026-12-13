@@ -315,6 +315,11 @@ impl Loader<'_> {
             return None;
         }
         let bases: Vec<Option<String>> = class.bases().iter().map(dotted).collect();
+        if bases.is_empty() {
+            // A class with no bases is made by `type`, not `MetaModel`, so
+            // it registers nothing, whatever it assigns.
+            return None;
+        }
         if !bases
             .iter()
             .all(|b| b.as_deref().is_some_and(|b| MODEL_BASES.contains(&b)))

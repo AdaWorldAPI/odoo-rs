@@ -6,6 +6,7 @@
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use od_ontology::closure::{self, Closure, DeclKind};
 
@@ -14,7 +15,14 @@ struct Tree(PathBuf);
 
 impl Tree {
     fn new(tag: &str) -> Tree {
-        let root = std::env::temp_dir().join(format!("od-mro-{tag}-{}", std::process::id()));
+        // Tests run in parallel and two may share a tag: each fixture gets
+        // its own directory.
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let root = std::env::temp_dir().join(format!(
+            "od-mro-{tag}-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         let _ = std::fs::remove_dir_all(&root);
         let t = Tree(root);
         t.write(
@@ -100,6 +108,11 @@ impl Tree {
             v["refusals"],
             serde_json::json!([]),
             "reference refused: {v}"
+        );
+        assert_eq!(
+            v["registry_bases_unassigned"],
+            serde_json::json!([]),
+            "reference could not assign bases: {v}"
         );
         Some(
             v["mro"]
@@ -373,7 +386,7 @@ fn delegation_lends_fields_outside_the_order() {
 /// no order position.
 #[test]
 fn an_undecidable_order_is_refused_not_guessed() {
-    let cases: [(&str, &str); 7] = [
+    let cases: [(&str, &str); 8] = [
         (
             "missing",
             "class Move(models.Model):\n    _name = 'x.move'\n    _inherit = ['x.absent']\n\n    def m(self):\n        pass\n",
@@ -387,6 +400,14 @@ fn an_undecidable_order_is_refused_not_guessed() {
             "nameless",
             "class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n\n\
              class Mixin(models.AbstractModel):\n    _inherit = ['x.move']\n",
+        ),
+        (
+            "inconsistent",
+            "class X(models.AbstractModel):\n    _name = 'x.x'\n\n\
+             class Y(models.AbstractModel):\n    _name = 'x.y'\n\n\
+             class A(models.AbstractModel):\n    _name = 'x.a'\n    _inherit = ['x.x', 'x.y']\n\n\
+             class B(models.AbstractModel):\n    _name = 'x.b'\n    _inherit = ['x.y', 'x.x']\n\n\
+             class Move(models.Model):\n    _name = 'x.move'\n    _inherit = ['x.a', 'x.b']\n\n    def m(self):\n        pass\n",
         ),
         (
             "nonliteral",
@@ -485,6 +506,64 @@ fn an_undecided_import_that_registers_no_model_is_neutral() {
         &["x"],
         &[
             "addons/x/models/move.py:x_move",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+}
+
+/// A class with no bases is not a model class: its `_name` registers nothing
+/// and cannot displace the real definition.
+#[test]
+fn a_plain_class_is_not_a_definition() {
+    let t = Tree::new("plain");
+    t.addon(
+        "x",
+        &["base"],
+        &[
+            (
+                "move",
+                "class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "helper",
+                "class Helper:\n    _name = 'x.move'\n    _inherit = ['x.absent']\n",
+            ),
+        ],
+    );
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/move.py:x_move",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+}
+
+/// A model whose dotted name has an underscore is found from its
+/// underscore-normalised name, by both sides.
+#[test]
+fn an_underscored_model_name_is_found() {
+    let t = Tree::new("underscore");
+    t.addon(
+        "x",
+        &["base"],
+        &[(
+            "move",
+            "class Move(models.Model):\n    _name = 'x.foo_bar'\n\n    def m(self):\n        pass\n",
+        )],
+    );
+    let c = t.closure("x", MOVE, "x_foo_bar");
+    assert_order(
+        &t,
+        &c,
+        "x_foo_bar",
+        &["x"],
+        &[
+            "addons/x/models/move.py:x_foo_bar",
             "odoo/addons/base/models/base.py:base",
         ],
     );

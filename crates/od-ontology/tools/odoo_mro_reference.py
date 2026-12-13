@@ -244,6 +244,8 @@ class Loader:
             return None
         if name is None and inherit is None:
             return None  # not a model definition (no _name, no _inherit)
+        if not bases:
+            return None  # made by `type`, not MetaModel: registers nothing
         if not all(b in MODEL_BASES for b in bases):
             self.refusals.append(f"{cls.name}: python bases {bases} are not only model classes")
         if name is None and inherit_is_str:
@@ -313,12 +315,24 @@ def build(root, model, addons):
         if not failed:
             break
         pending = failed
-    target = registry.get(model.replace("_", ".")) or registry.get(model)
+    if failed:
+        # Some registry class kept its stub bases: no order is derived.
+        loader.refusals.append(f"registry bases not assignable: {sorted(pending)}")
+        return {"order": order, "refusals": loader.refusals, "registry_bases_unassigned": pending}
+    # The model is named exactly, or underscore-normalised as the closure
+    # names models; a normalised name two registry names share is refused.
+    target = registry.get(model)
+    if target is None:
+        matches = [n for n in registry if n.replace(".", "_") == model]
+        if len(matches) > 1:
+            loader.refusals.append(f"{model} matches {sorted(matches)}")
+            return {"order": order, "refusals": loader.refusals}
+        target = registry[matches[0]] if matches else None
     if target is None:
         return {"order": order, "refused": f"{model} is not in the registry", "refusals": loader.refusals}
     mro = [list(tag[c]) for c in target.__mro__ if c in tag]
     return {"order": order, "mro": mro, "refusals": loader.refusals,
-            "registry_bases_unassigned": pending if failed else []}
+            "registry_bases_unassigned": []}
 
 
 if __name__ == "__main__":
