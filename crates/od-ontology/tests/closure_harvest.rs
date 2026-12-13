@@ -107,7 +107,7 @@ fn a_delegated_base_lends_its_ancestors_fields() {
         "{roles:?}"
     );
     assert_eq!(c.declarations("parent_field").len(), 1);
-    assert!(c.declarations("parent_method").is_empty());
-    assert!(c.declarations("doc_method").is_empty());
+    assert_eq!(c.declarations("parent_method"), Vec::new());
+    assert_eq!(c.declarations("doc_method"), Vec::new());
     assert!(c.fields().contains("title"));
 }

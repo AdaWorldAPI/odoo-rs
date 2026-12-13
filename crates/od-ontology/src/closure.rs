@@ -518,6 +518,7 @@ mod harvest {
     ///
     /// When a manifest of the dependency closure, the model file or
     /// `odoo/orm/models.py` is missing or does not parse.
+    #[allow(clippy::too_many_lines)]
     pub fn harvest(
         src: &Path,
         addon: &str,
