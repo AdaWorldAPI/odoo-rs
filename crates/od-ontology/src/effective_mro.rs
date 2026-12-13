@@ -13,9 +13,14 @@
 //!    when Python creates it (`odoo/orm/models.py` `MetaModel.__init__`
 //!    appends to `_module_to_models__`), so the order is Python import order
 //!    from the addon's `__init__.py`. Imports are followed as Python executes
-//!    them: top-level statements in order, each module once; an
-//!    `if TYPE_CHECKING:` body never runs; any other top-level `if` that could
-//!    register a model is refused, not guessed.
+//!    them: top-level statements in order, each module once, every parent
+//!    package of an imported module before the module; a `try` body and its
+//!    `finally` run in place; an `if TYPE_CHECKING:` body never runs. A block
+//!    source cannot decide (any other top-level `if`, a `try` handler or
+//!    `else`) is run on a copy of the state: if it would register a model,
+//!    directly or through a module it imports, the order is refused, not
+//!    guessed; otherwise it cannot change the order. A definition whose
+//!    `_name`, `_inherit` or `_register` is not a literal is refused too.
 //! 3. **Composition.** `odoo/orm/model_classes.py` `add_to_registry`, applied
 //!    to every definition in order: a definition's bases are
 //!    `LastOrderedSet([definition, *parents])` with `base` appended, an
@@ -33,7 +38,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
-use ruff_python_ast::{Expr, Stmt};
+use ruff_python_ast::{self as ast, Expr, Stmt};
 use ruff_python_parser::parse_module;
 
 use crate::closure::MroEntry;
@@ -69,13 +74,29 @@ fn dotted(expr: &Expr) -> Option<String> {
     }
 }
 
-fn strings(expr: &Expr) -> Vec<String> {
+/// The strings of a literal string, or of a list or tuple made only of
+/// literal strings; `None` for any other expression, so a value that cannot
+/// be read from source is never read as a shorter one.
+fn strings(expr: &Expr) -> Option<Vec<String>> {
     match expr {
-        Expr::StringLiteral(s) => vec![s.value.to_str().to_string()],
-        Expr::List(l) => l.elts.iter().flat_map(strings).collect(),
-        Expr::Tuple(t) => t.elts.iter().flat_map(strings).collect(),
-        _ => Vec::new(),
+        Expr::StringLiteral(s) => Some(vec![s.value.to_str().to_string()]),
+        Expr::List(ast::ExprList { elts, .. }) | Expr::Tuple(ast::ExprTuple { elts, .. }) => elts
+            .iter()
+            .map(|e| match e {
+                Expr::StringLiteral(s) => Some(s.value.to_str().to_string()),
+                _ => None,
+            })
+            .collect(),
+        _ => None,
     }
+}
+
+/// Where a statement executes: its module's package (for relative imports),
+/// its addon and its file.
+struct At {
+    package: String,
+    addon: String,
+    rel: String,
 }
 
 /// Replays an addon's imports in Python's order, recording model classes.
@@ -121,19 +142,53 @@ impl Loader<'_> {
                 .map_or(module, |(p, _)| p)
                 .to_string()
         };
-        let addon = module.split('.').nth(2).unwrap_or_default().to_string();
-        let rel = path.to_string_lossy().to_string();
-        let text =
-            std::fs::read_to_string(self.src.join(&path)).map_err(|e| format!("{rel}: {e}"))?;
-        let parsed = parse_module(&text).map_err(|e| format!("{rel}: {e}"))?;
-        let mut stmts = Vec::new();
-        self.flatten(parsed.syntax().body.iter(), &rel, &mut stmts);
+        let at = At {
+            package,
+            addon: module.split('.').nth(2).unwrap_or_default().to_string(),
+            rel: path.to_string_lossy().to_string(),
+        };
+        let text = std::fs::read_to_string(self.src.join(&path))
+            .map_err(|e| format!("{}: {e}", at.rel))?;
+        let parsed = parse_module(&text).map_err(|e| format!("{}: {e}", at.rel))?;
         let mut index = 0u32;
-        for stmt in stmts {
+        self.exec(&parsed.syntax().body, &at, &mut index)
+    }
+
+    /// Executes top-level statements of the module at `at`, in order.
+    fn exec(&mut self, body: &[Stmt], at: &At, index: &mut u32) -> Result<(), String> {
+        for stmt in body {
             match stmt {
+                Stmt::Try(t) => {
+                    // The body runs in place and `finally` always runs after
+                    // it. `else` and the handlers run only depending on an
+                    // exception, which source does not decide.
+                    self.exec(&t.body, at, index)?;
+                    for h in &t.handlers {
+                        let ast::ExceptHandler::ExceptHandler(h) = h;
+                        self.undecided(&h.body, at, index, "an exception handler")?;
+                    }
+                    self.undecided(&t.orelse, at, index, "a `try` else block")?;
+                    self.exec(&t.finalbody, at, index)?;
+                }
+                Stmt::If(i) => {
+                    let checking = dotted(&i.test)
+                        .is_some_and(|t| t == "TYPE_CHECKING" || t == "typing.TYPE_CHECKING");
+                    let plain_else = i.elif_else_clauses.len() <= 1
+                        && i.elif_else_clauses.iter().all(|c| c.test.is_none());
+                    if checking && plain_else {
+                        for clause in &i.elif_else_clauses {
+                            self.exec(&clause.body, at, index)?;
+                        }
+                    } else {
+                        self.undecided(&i.body, at, index, "a conditional block")?;
+                        for clause in &i.elif_else_clauses {
+                            self.undecided(&clause.body, at, index, "a conditional block")?;
+                        }
+                    }
+                }
                 Stmt::ImportFrom(i) => {
                     let target = if i.level > 0 {
-                        let mut base: Vec<&str> = package.split('.').collect();
+                        let mut base: Vec<&str> = at.package.split('.').collect();
                         for _ in 1..i.level {
                             base.pop();
                         }
@@ -150,7 +205,13 @@ impl Loader<'_> {
                     if !target.starts_with("odoo.addons.") {
                         continue;
                     }
-                    self.run(&target)?;
+                    // Python executes every parent package of the target
+                    // first: `from .models.move import X` runs
+                    // `models/__init__.py` before `move.py`.
+                    let parts: Vec<&str> = target.split('.').collect();
+                    for n in 3..=parts.len() {
+                        self.run(&parts[..n].join("."))?;
+                    }
                     for alias in &i.names {
                         // `from . import x` executes submodule `x` when it exists.
                         self.run(&format!("{target}.{}", alias.name))?;
@@ -168,9 +229,9 @@ impl Loader<'_> {
                     }
                 }
                 Stmt::ClassDef(class) => {
-                    if let Some(def) = self.definition(class, &rel, index) {
-                        self.defs.push((addon.clone(), def));
-                        index += 1;
+                    if let Some(def) = self.definition(class, &at.rel, *index) {
+                        self.defs.push((at.addon.clone(), def));
+                        *index += 1;
                     }
                 }
                 _ => {}
@@ -179,34 +240,32 @@ impl Loader<'_> {
         Ok(())
     }
 
-    /// Top-level statements in execution order.
-    fn flatten<'s>(
+    /// A block that source cannot decide runs or not. It is executed on the
+    /// current state and the state is then restored: when it registers no
+    /// definition and raises no refusal, the order is the same whether it
+    /// runs or not (any module it would run that registers a model is
+    /// counted, transitively); otherwise the order is refused.
+    fn undecided(
         &mut self,
-        body: impl Iterator<Item = &'s Stmt>,
-        rel: &str,
-        out: &mut Vec<&'s Stmt>,
-    ) {
-        for stmt in body {
-            match stmt {
-                Stmt::Try(t) => self.flatten(t.body.iter(), rel, out),
-                Stmt::If(i) => {
-                    let checking = dotted(&i.test)
-                        .is_some_and(|t| t == "TYPE_CHECKING" || t == "typing.TYPE_CHECKING");
-                    let plain_else = i.elif_else_clauses.len() <= 1
-                        && i.elif_else_clauses.iter().all(|c| c.test.is_none());
-                    if checking && plain_else {
-                        for clause in &i.elif_else_clauses {
-                            self.flatten(clause.body.iter(), rel, out);
-                        }
-                    } else if loads_models(stmt) {
-                        self.refusals.push(format!(
-                            "{rel}: a conditional import or model class at top level"
-                        ));
-                    }
-                }
-                _ => out.push(stmt),
-            }
+        body: &[Stmt],
+        at: &At,
+        index: &mut u32,
+        what: &str,
+    ) -> Result<(), String> {
+        let (defs, refusals, done) = (self.defs.len(), self.refusals.len(), self.done.clone());
+        let mut scratch = *index;
+        self.exec(body, at, &mut scratch)?;
+        let changed = self.defs.len() > defs || self.refusals.len() > refusals;
+        self.defs.truncate(defs);
+        self.refusals.truncate(refusals);
+        self.done = done;
+        if changed {
+            self.refusals.push(format!(
+                "{}: {what} that registers a model or imports one",
+                at.rel
+            ));
         }
+        Ok(())
     }
 
     fn definition(
@@ -218,26 +277,39 @@ impl Loader<'_> {
         let mut name = None;
         let mut inherit: Option<(Vec<String>, bool)> = None;
         let mut register = true;
+        let mut unread = Vec::new();
         for s in &class.body {
             let Stmt::Assign(a) = s else { continue };
             for t in &a.targets {
                 let Expr::Name(t) = t else { continue };
                 match t.id.as_str() {
-                    "_name" => name = strings(&a.value).into_iter().next(),
-                    "_inherit" => {
-                        inherit = Some((
-                            strings(&a.value),
-                            matches!(*a.value, Expr::StringLiteral(_)),
-                        ));
-                    }
-                    "_register" => {
-                        if let Expr::BooleanLiteral(b) = &*a.value {
-                            register = b.value;
+                    "_name" => match &*a.value {
+                        Expr::StringLiteral(s) => name = Some(s.value.to_str().to_string()),
+                        _ => unread.push("_name"),
+                    },
+                    "_inherit" => match strings(&a.value) {
+                        Some(parents) => {
+                            inherit = Some((parents, matches!(*a.value, Expr::StringLiteral(_))));
                         }
-                    }
+                        None => unread.push("_inherit"),
+                    },
+                    "_register" => match &*a.value {
+                        Expr::BooleanLiteral(b) => register = b.value,
+                        _ => unread.push("_register"),
+                    },
                     _ => {}
                 }
             }
+        }
+        if !unread.is_empty() {
+            // A definition whose name, parents or registration cannot be
+            // read would place its class wrongly or not at all.
+            self.refusals.push(format!(
+                "{rel}: class {} assigns {} with a value that is not a literal",
+                class.name,
+                unread.join(", ")
+            ));
+            return None;
         }
         if !register || (name.is_none() && inherit.is_none()) {
             return None;
@@ -272,31 +344,6 @@ impl Loader<'_> {
             name,
             inherit,
         })
-    }
-}
-
-/// Whether a statement can register a model: an addon import, or a class
-/// assigning `_name` or `_inherit`, anywhere inside it.
-fn loads_models(stmt: &Stmt) -> bool {
-    match stmt {
-        Stmt::ImportFrom(i) => {
-            i.level > 0 || i.module.as_ref().is_some_and(|m| m.starts_with("odoo.addons."))
-        }
-        Stmt::Import(i) => i.names.iter().any(|a| a.name.starts_with("odoo.addons.")),
-        Stmt::ClassDef(c) => c.body.iter().any(|s| {
-            matches!(s, Stmt::Assign(a) if a.targets.iter().any(|t|
-                matches!(t, Expr::Name(n) if n.id.as_str() == "_name" || n.id.as_str() == "_inherit")))
-        }),
-        Stmt::If(i) => {
-            i.body.iter().any(loads_models)
-                || i.elif_else_clauses.iter().any(|c| c.body.iter().any(loads_models))
-        }
-        Stmt::Try(t) => {
-            t.body.iter().any(loads_models)
-                || t.orelse.iter().any(loads_models)
-                || t.finalbody.iter().any(loads_models)
-        }
-        _ => false,
     }
 }
 

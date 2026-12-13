@@ -72,9 +72,9 @@ impl Tree {
         closure::harvest(&self.0, addon, file, model, "rev", "ruff").unwrap()
     }
 
-    /// The independent reference's order, as `path:model` strings, or `None`
-    /// when `python3` is not installed. Panics on a reference refusal.
-    fn reference(&self, model: &str, addons: &[&str]) -> Option<Vec<String>> {
+    /// The independent reference's raw report, or `None` when `python3` is
+    /// not installed.
+    fn reference_report(&self, model: &str, addons: &[&str]) -> Option<serde_json::Value> {
         let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/odoo_mro_reference.py");
         let out = Command::new("python3")
             .arg("-I")
@@ -89,7 +89,18 @@ impl Tree {
             "{}",
             String::from_utf8_lossy(&out.stderr)
         );
-        let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        Some(serde_json::from_slice(&out.stdout).unwrap())
+    }
+
+    /// The independent reference's order, as `path:model` strings, or `None`
+    /// when `python3` is not installed. Panics on a reference refusal.
+    fn reference(&self, model: &str, addons: &[&str]) -> Option<Vec<String>> {
+        let v = self.reference_report(model, addons)?;
+        assert_eq!(
+            v["refusals"],
+            serde_json::json!([]),
+            "reference refused: {v}"
+        );
         Some(
             v["mro"]
                 .as_array()
@@ -362,7 +373,7 @@ fn delegation_lends_fields_outside_the_order() {
 /// no order position.
 #[test]
 fn an_undecidable_order_is_refused_not_guessed() {
-    let cases: [(&str, &str); 3] = [
+    let cases: [(&str, &str); 7] = [
         (
             "missing",
             "class Move(models.Model):\n    _name = 'x.move'\n    _inherit = ['x.absent']\n\n    def m(self):\n        pass\n",
@@ -377,10 +388,33 @@ fn an_undecidable_order_is_refused_not_guessed() {
             "class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n\n\
              class Mixin(models.AbstractModel):\n    _inherit = ['x.move']\n",
         ),
+        (
+            "nonliteral",
+            "PARENTS = ['base']\n\nclass Move(models.Model):\n    _name = 'x.move'\n    _inherit = PARENTS\n\n    def m(self):\n        pass\n",
+        ),
+        (
+            "partial",
+            "PARENT = 'base'\n\nclass Move(models.Model):\n    _name = 'x.move'\n    _inherit = ['base', PARENT]\n\n    def m(self):\n        pass\n",
+        ),
+        (
+            "handler",
+            "try:\n    import vobject\nexcept ImportError:\n    from . import other\n\n\
+             class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n",
+        ),
+        (
+            "orelse",
+            "try:\n    import vobject\nexcept ImportError:\n    vobject = None\nelse:\n    from . import other\n\n\
+             class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n",
+        ),
     ];
     for (tag, text) in cases {
         let t = Tree::new(tag);
         t.addon("x", &["base"], &[("move", text)]);
+        // What the undecided blocks import: a module that registers a model.
+        t.write(
+            "addons/x/models/other.py",
+            "from odoo import models\n\nclass Ext(models.Model):\n    _inherit = 'x.move'\n\n    def m(self):\n        pass\n",
+        );
         let c = t.closure("x", MOVE, "x_move");
         assert!(c.mro.is_empty(), "{tag}: {:?}", c.mro);
         assert!(!c.mro_refusals.is_empty(), "{tag}");
@@ -388,7 +422,108 @@ fn an_undecidable_order_is_refused_not_guessed() {
             c.declarations("m").iter().all(|d| d.mro_index.is_none()),
             "{tag}"
         );
+        if let Some(v) = t.reference_report("x.move", &["x"]) {
+            assert_ne!(v["refusals"], serde_json::json!([]), "{tag}: reference {v}");
+        }
     }
+}
+
+/// `from .models.move import Move` runs `models/__init__.py` first, so an
+/// extension that package imports after `move` is part of the order.
+#[test]
+fn a_parent_package_runs_before_the_imported_module() {
+    let t = Tree::new("parent");
+    t.addon(
+        "x",
+        &["base"],
+        &[
+            (
+                "move",
+                "class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "ext",
+                "class Ext(models.Model):\n    _inherit = 'x.move'\n\n    def m(self):\n        pass\n",
+            ),
+        ],
+    );
+    t.write("addons/x/__init__.py", "from .models.move import Move\n");
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/ext.py:x_move",
+            "addons/x/models/move.py:x_move",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+}
+
+/// A block that runs only on an exception, and imports a module registering
+/// no model, cannot change the order and is not refused.
+#[test]
+fn an_undecided_import_that_registers_no_model_is_neutral() {
+    let t = Tree::new("neutral");
+    t.addon(
+        "x",
+        &["base"],
+        &[(
+            "move",
+            "try:\n    from werkzeug.utils import send_file\nexcept ImportError:\n    from .vendor import send_file\n\n\
+             class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n",
+        )],
+    );
+    t.write("addons/x/models/vendor.py", "def send_file():\n    pass\n");
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/move.py:x_move",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+}
+
+/// A `finally` block always runs after its `try` body.
+#[test]
+fn a_finally_import_runs() {
+    let t = Tree::new("finally");
+    t.addon(
+        "x",
+        &["base"],
+        &[
+            (
+                "move",
+                "class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "ext",
+                "class Ext(models.Model):\n    _inherit = 'x.move'\n\n    def m(self):\n        pass\n",
+            ),
+        ],
+    );
+    t.write(
+        "addons/x/models/__init__.py",
+        "try:\n    from . import move\nfinally:\n    from . import ext\n",
+    );
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/ext.py:x_move",
+            "addons/x/models/move.py:x_move",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
 }
 
 /// `if TYPE_CHECKING:` never runs, so an import under it does not move a

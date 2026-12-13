@@ -84,10 +84,14 @@ def module_order(root, addons):
 
 
 def string_items(node):
+    # A literal string, or a list or tuple made only of literal strings;
+    # None for anything else, never a shorter list.
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return [node.value]
     if isinstance(node, (ast.List, ast.Tuple)):
-        return [x for e in node.elts for x in string_items(e)]
+        items = [e.value for e in node.elts
+                 if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+        return items if len(items) == len(node.elts) else None
     return None
 
 
@@ -138,9 +142,27 @@ class Loader:
         package = dotted_mod if path.endswith("__init__.py") else dotted_mod.rsplit(".", 1)[0]
         addon = dotted_mod.split(".")[2]
         tree = ast.parse(open(os.path.join(self.root, path)).read())
-        index = 0
-        for stmt in self.flat(tree.body, path):
-            if isinstance(stmt, ast.ImportFrom):
+        self.execute(tree.body, package, addon, path, [0])
+
+    def execute(self, body, package, addon, path, index):
+        # Top-level statements in execution order. A `try` body and its
+        # `finally` run in place. `if TYPE_CHECKING:` is false at run time,
+        # so its body never runs. A block source cannot decide (any other
+        # `if`, a `try` handler or `else`) goes to `undecided`.
+        for stmt in body:
+            if isinstance(stmt, ast.Try):
+                self.execute(stmt.body, package, addon, path, index)
+                for h in stmt.handlers:
+                    self.undecided(h.body, package, addon, path, index)
+                self.undecided(stmt.orelse, package, addon, path, index)
+                self.execute(stmt.finalbody, package, addon, path, index)
+            elif isinstance(stmt, ast.If):
+                if dotted(stmt.test) in ("TYPE_CHECKING", "typing.TYPE_CHECKING"):
+                    self.execute(stmt.orelse, package, addon, path, index)
+                else:
+                    self.undecided(stmt.body, package, addon, path, index)
+                    self.undecided(stmt.orelse, package, addon, path, index)
+            elif isinstance(stmt, ast.ImportFrom):
                 if stmt.level:
                     base = package.split(".")
                     if stmt.level > 1:
@@ -150,7 +172,10 @@ class Loader:
                     target = stmt.module or ""
                 if not target.startswith("odoo.addons."):
                     continue
-                self.run(target)
+                # Every parent package runs before the module itself.
+                parts = target.split(".")
+                for i in range(3, len(parts) + 1):
+                    self.run(".".join(parts[:i]))
                 for alias in stmt.names:
                     # `from . import x` imports submodule x if it exists
                     self.run(f"{target}.{alias.name}")
@@ -163,44 +188,28 @@ class Loader:
             elif isinstance(stmt, ast.ClassDef):
                 facts = self.class_facts(stmt)
                 if facts is not None:
-                    self.defs.append((addon, path, index, facts))
-                    index += 1
+                    self.defs.append((addon, path, index[0], facts))
+                    index[0] += 1
 
-    def flat(self, body, path=""):
-        # Top-level statements in execution order. A `try` body runs in place.
-        # `if TYPE_CHECKING:` is false at run time, so its body never runs.
-        # Any other top-level `if` holding an import or a class cannot be
-        # decided from source: it is refused, never guessed.
-        for s in body:
-            if isinstance(s, ast.Try):
-                yield from self.flat(s.body, path)
-            elif isinstance(s, ast.If):
-                test = dotted(s.test)
-                if test in ("TYPE_CHECKING", "typing.TYPE_CHECKING"):
-                    yield from self.flat(s.orelse, path)
-                elif any(self.loads_models(n) for n in ast.walk(s)):
-                    self.refusals.append(f"{path}:{s.lineno}: conditional import or class at top level")
-            else:
-                yield s
-
-    @staticmethod
-    def loads_models(node):
-        """Whether a statement can register a model: an addon import, or a
-        class assigning `_name` or `_inherit`."""
-        if isinstance(node, ast.ImportFrom):
-            return bool(node.level) or (node.module or "").startswith("odoo.addons.")
-        if isinstance(node, ast.Import):
-            return any(a.name.startswith("odoo.addons.") for a in node.names)
-        if isinstance(node, ast.ClassDef):
-            return any(isinstance(t, ast.Name) and t.id in ("_name", "_inherit")
-                       for st in node.body if isinstance(st, ast.Assign) for t in st.targets)
-        return False
+    def undecided(self, body, package, addon, path, index):
+        # Run the block on the current state, then restore it. If it would
+        # register a model (directly or through an import) the order is
+        # refused; otherwise it cannot change the order.
+        defs, refusals, done = len(self.defs), len(self.refusals), set(self.done)
+        self.execute(body, package, addon, path, [index[0]])
+        changed = len(self.defs) > defs or len(self.refusals) > refusals
+        del self.defs[defs:]
+        del self.refusals[refusals:]
+        self.done = done
+        if changed:
+            self.refusals.append(f"{path}: an undecided block registers a model or imports one")
 
     def class_facts(self, cls):
         bases = [dotted(b) for b in cls.bases]
         name = inherit = None
         inherit_is_str = False
         register = True
+        unread = []
         fields, methods, attributes = [], [], []
         for s in cls.body:
             if isinstance(s, ast.FunctionDef) or isinstance(s, ast.AsyncFunctionDef):
@@ -210,16 +219,27 @@ class Loader:
                     if not isinstance(t, ast.Name):
                         continue
                     if t.id == "_name":
-                        name = (string_items(s.value) or [None])[0]
+                        if isinstance(s.value, ast.Constant) and isinstance(s.value.value, str):
+                            name = s.value.value
+                        else:
+                            unread.append("_name")
                     elif t.id == "_inherit":
                         inherit = string_items(s.value)
+                        if inherit is None:
+                            unread.append("_inherit")
                         inherit_is_str = isinstance(s.value, ast.Constant)
-                    elif t.id == "_register" and isinstance(s.value, ast.Constant):
-                        register = bool(s.value.value)
+                    elif t.id == "_register":
+                        if isinstance(s.value, ast.Constant) and isinstance(s.value.value, bool):
+                            register = s.value.value
+                        else:
+                            unread.append("_register")
                     v = s.value
                     is_field = (isinstance(v, ast.Call) and isinstance(v.func, ast.Attribute)
                                 and dotted(v.func.value) == "fields")
                     (fields if is_field else attributes).append(t.id)
+        if unread:
+            self.refusals.append(f"{cls.name}: {', '.join(unread)} not a literal")
+            return None
         if not register:
             return None
         if name is None and inherit is None:
@@ -284,6 +304,8 @@ def build(root, model, addons):
     for _ in range(len(pending) + 1):
         failed = []
         for name in pending:
+            if name not in base_classes:
+                continue  # its definition was refused; the refusal is reported
             try:
                 registry[name].__bases__ = base_classes[name]
             except TypeError:
