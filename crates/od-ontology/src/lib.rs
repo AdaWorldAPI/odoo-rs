@@ -65,6 +65,8 @@ mod view_mask;
 pub mod class_proposer;
 /// The declarations a model's reads can resolve to outside its own file.
 pub mod closure;
+#[cfg(feature = "cli")]
+pub mod effective_mro;
 /// Odoo's own capability table, plugged into OGAR from this crate.
 pub mod odoo_capabilities;
 /// The committed `account.move` class proposals.

@@ -1,0 +1,383 @@
+//! The effective method resolution order, recovered from source, on small
+//! synthetic Odoo trees. Each case states the order Odoo would build and, when
+//! `python3` is available, checks it against an independent reference
+//! (`tools/odoo_mro_reference.py`) that composes real Python classes and lets
+//! Python compute C3 itself.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use od_ontology::closure::{self, Closure, DeclKind};
+
+/// A synthetic Odoo checkout in a fresh temporary directory.
+struct Tree(PathBuf);
+
+impl Tree {
+    fn new(tag: &str) -> Tree {
+        let root = std::env::temp_dir().join(format!("od-mro-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let t = Tree(root);
+        t.write(
+            "odoo/addons/base/__manifest__.py",
+            "{'name': 'base', 'depends': []}\n",
+        );
+        t.write("odoo/addons/base/__init__.py", "from . import models\n");
+        t.write(
+            "odoo/addons/base/models/__init__.py",
+            "from . import base\n",
+        );
+        t.write(
+            "odoo/addons/base/models/base.py",
+            "from odoo import models\n\nclass Base(models.AbstractModel):\n    _name = 'base'\n",
+        );
+        t.write(
+            "odoo/orm/models.py",
+            "class BaseModel:\n    def write(self):\n        pass\n",
+        );
+        t
+    }
+
+    fn write(&self, rel: &str, text: &str) {
+        let path = self.0.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+
+    /// An addon whose `__init__.py` imports `models`, which imports `files`
+    /// in the given order.
+    fn addon(&self, name: &str, depends: &[&str], files: &[(&str, &str)]) {
+        let deps: Vec<String> = depends.iter().map(|d| format!("'{d}'")).collect();
+        self.write(
+            &format!("addons/{name}/__manifest__.py"),
+            &format!("{{'name': '{name}', 'depends': [{}]}}\n", deps.join(", ")),
+        );
+        self.write(
+            &format!("addons/{name}/__init__.py"),
+            "from . import models\n",
+        );
+        let imports: String = files
+            .iter()
+            .flat_map(|(f, _)| ["from . import ", f, "\n"])
+            .collect();
+        self.write(&format!("addons/{name}/models/__init__.py"), &imports);
+        for (f, text) in files {
+            self.write(
+                &format!("addons/{name}/models/{f}.py"),
+                &format!("from odoo import fields, models\n\n{text}"),
+            );
+        }
+    }
+
+    fn closure(&self, addon: &str, file: &str, model: &str) -> Closure {
+        closure::harvest(&self.0, addon, file, model, "rev", "ruff").unwrap()
+    }
+
+    /// The independent reference's order, as `path:model` strings, or `None`
+    /// when `python3` is not installed. Panics on a reference refusal.
+    fn reference(&self, model: &str, addons: &[&str]) -> Option<Vec<String>> {
+        let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/odoo_mro_reference.py");
+        let out = Command::new("python3")
+            .arg("-I")
+            .arg(script)
+            .arg(&self.0)
+            .arg(model)
+            .args(addons)
+            .output()
+            .ok()?;
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+        Some(
+            v["mro"]
+                .as_array()
+                .unwrap_or_else(|| panic!("reference refused: {v}"))
+                .iter()
+                .map(|e| format!("{}:{}", e[0].as_str().unwrap(), e[1].as_str().unwrap()))
+                .collect(),
+        )
+    }
+}
+
+impl Drop for Tree {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn order(c: &Closure) -> Vec<String> {
+    c.mro
+        .iter()
+        .map(|e| format!("{}:{}", e.path, e.model))
+        .collect()
+}
+
+/// The paths declaring `name`, most specific first.
+fn declaring(c: &Closure, name: &str) -> Vec<String> {
+    c.declarations(name).into_iter().map(|d| d.path).collect()
+}
+
+/// Asserts the harvested order equals `expected` and, where Python runs, the
+/// reference's order.
+fn assert_order(t: &Tree, c: &Closure, model: &str, addons: &[&str], expected: &[&str]) {
+    assert!(c.mro_refusals.is_empty(), "{:?}", c.mro_refusals);
+    assert_eq!(order(c), expected);
+    if let Some(reference) = t.reference(model, addons) {
+        assert_eq!(order(c), reference, "the Python reference disagrees");
+    }
+}
+
+const MOVE: &str = "addons/x/models/move.py";
+
+fn two_mixins(inherit: &str) -> Tree {
+    let t = Tree::new(&format!("mixins-{}", inherit.len()));
+    t.addon(
+        "x",
+        &["base"],
+        &[
+            (
+                "mixins",
+                "class A(models.AbstractModel):\n    _name = 'x.a'\n\n    def m(self):\n        pass\n\n\
+                 class B(models.AbstractModel):\n    _name = 'x.b'\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "move",
+                &format!("class Move(models.Model):\n    _name = 'x.move'\n    _inherit = {inherit}\n"),
+            ),
+        ],
+    );
+    t
+}
+
+/// Two mixins declare `m`; `_inherit`'s source order decides, and reversing
+/// it reverses the first declaration. FAILS IF `_inherit` is read sorted.
+#[test]
+fn two_mixins_resolve_in_inherit_source_order() {
+    let t = two_mixins("['x.b', 'x.a']");
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/move.py:x_move",
+            "addons/x/models/mixins.py:x_b",
+            "addons/x/models/mixins.py:x_a",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+    assert_eq!(c.declarations("m")[0].model, "x_b");
+    let t = two_mixins("['x.a', 'x.b']");
+    let c = t.closure("x", MOVE, "x_move");
+    assert_eq!(c.declarations("m")[0].model, "x_a");
+    assert_eq!(c.declarations("m")[1].model, "x_b");
+}
+
+/// D(A, B) with A(C) and B(C), `m` on C and B: C3 gives D, A, B, C, so B
+/// wins; a parent-first depth-first walk would reach C first.
+#[test]
+fn a_diamond_follows_c3_not_depth_first() {
+    let t = Tree::new("diamond");
+    t.addon(
+        "x",
+        &["base"],
+        &[
+            (
+                "mixins",
+                "class C(models.AbstractModel):\n    _name = 'x.c'\n\n    def m(self):\n        pass\n\n\
+                 class A(models.AbstractModel):\n    _name = 'x.a'\n    _inherit = ['x.c']\n\n\
+                 class B(models.AbstractModel):\n    _name = 'x.b'\n    _inherit = ['x.c']\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "move",
+                "class Move(models.Model):\n    _name = 'x.move'\n    _inherit = ['x.a', 'x.b']\n",
+            ),
+        ],
+    );
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/move.py:x_move",
+            "addons/x/models/mixins.py:x_a",
+            "addons/x/models/mixins.py:x_b",
+            "addons/x/models/mixins.py:x_c",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+    assert_eq!(declaring(&c, "m")[0], "addons/x/models/mixins.py");
+    assert_eq!(c.declarations("m")[0].model, "x_b");
+}
+
+/// An extension in a later-loaded addon comes before the definition, and
+/// between two addons of one depth the later name loads last and wins.
+/// FAILS IF the model's own file is assumed first, or the name tie is lost.
+#[test]
+fn a_later_extension_overrides_and_addon_ties_break_by_name() {
+    let t = Tree::new("extension");
+    t.addon(
+        "x",
+        &["base"],
+        &[(
+            "move",
+            "class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n",
+        )],
+    );
+    for addon in ["y_a", "y_b"] {
+        t.addon(
+            addon,
+            &["x"],
+            &[(
+                "move",
+                "class Move(models.Model):\n    _inherit = 'x.move'\n\n    def m(self):\n        pass\n",
+            )],
+        );
+    }
+    t.addon("z", &["y_a", "y_b"], &[]);
+    let c = t.closure("z", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x", "y_a", "y_b", "z"],
+        &[
+            "addons/y_b/models/move.py:x_move",
+            "addons/y_a/models/move.py:x_move",
+            "addons/x/models/move.py:x_move",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+    // The model's own file holds no member here (its methods are the ore),
+    // so the first declaration is the latest extension's.
+    assert_eq!(declaring(&c, "m")[0], "addons/y_b/models/move.py");
+    assert_eq!(declaring(&c, "m")[1], "addons/y_a/models/move.py");
+}
+
+/// A cooperative continuation from a declaration is the next declaration of
+/// the member at a higher order position.
+#[test]
+fn a_continuation_is_the_next_declaration_in_order() {
+    let t = two_mixins("['x.b', 'x.a']");
+    let c = t.closure("x", MOVE, "x_move");
+    let d = c.declarations("m");
+    let from_b = d.iter().position(|d| d.model == "x_b").unwrap();
+    let next = &d[from_b + 1];
+    assert_eq!(next.model, "x_a");
+    assert!(next.mro_index > d[from_b].mro_index);
+}
+
+/// `_inherits` delegates fields and no methods, and delegation is not class
+/// inheritance: the delegated model is not in the order.
+#[test]
+fn delegation_lends_fields_outside_the_order() {
+    let t = Tree::new("delegation");
+    t.addon(
+        "x",
+        &["base"],
+        &[
+            (
+                "doc",
+                "class Doc(models.Model):\n    _name = 'x.doc'\n\n    title = fields.Char()\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "move",
+                "class Move(models.Model):\n    _name = 'x.move'\n    _inherits = {'x.doc': 'doc_id'}\n\n    doc_id = fields.Many2one('x.doc')\n",
+            ),
+        ],
+    );
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/move.py:x_move",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+    assert_eq!(c.declarations("m"), Vec::new());
+    let title = c.declarations("title");
+    assert_eq!(title.len(), 1);
+    assert_eq!((title[0].kind, title[0].mro_index), (DeclKind::Field, None));
+}
+
+/// A parent that is not installed, a conditional import that could register
+/// a model, and an `_inherit` list without `_name` leave the order
+/// underived; declarations then come in the fallback order, every one with
+/// no order position.
+#[test]
+fn an_undecidable_order_is_refused_not_guessed() {
+    let cases: [(&str, &str); 3] = [
+        (
+            "missing",
+            "class Move(models.Model):\n    _name = 'x.move'\n    _inherit = ['x.absent']\n\n    def m(self):\n        pass\n",
+        ),
+        (
+            "conditional",
+            "import os\nif os.environ.get('X'):\n    from . import other\n\n\
+             class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n",
+        ),
+        (
+            "nameless",
+            "class Move(models.Model):\n    _name = 'x.move'\n\n    def m(self):\n        pass\n\n\
+             class Mixin(models.AbstractModel):\n    _inherit = ['x.move']\n",
+        ),
+    ];
+    for (tag, text) in cases {
+        let t = Tree::new(tag);
+        t.addon("x", &["base"], &[("move", text)]);
+        let c = t.closure("x", MOVE, "x_move");
+        assert!(c.mro.is_empty(), "{tag}: {:?}", c.mro);
+        assert!(!c.mro_refusals.is_empty(), "{tag}");
+        assert!(
+            c.declarations("m").iter().all(|d| d.mro_index.is_none()),
+            "{tag}"
+        );
+    }
+}
+
+/// `if TYPE_CHECKING:` never runs, so an import under it does not move a
+/// definition earlier.
+#[test]
+fn a_type_checking_import_is_not_executed() {
+    let t = Tree::new("typing");
+    t.addon(
+        "x",
+        &["base"],
+        &[
+            (
+                "first",
+                "import typing\nif typing.TYPE_CHECKING:\n    from . import second\n\n\
+                 class A(models.AbstractModel):\n    _name = 'x.a'\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "second",
+                "class Ext(models.AbstractModel):\n    _inherit = 'x.a'\n\n    def m(self):\n        pass\n",
+            ),
+            (
+                "move",
+                "class Move(models.Model):\n    _name = 'x.move'\n    _inherit = ['x.a']\n",
+            ),
+        ],
+    );
+    let c = t.closure("x", MOVE, "x_move");
+    assert_order(
+        &t,
+        &c,
+        "x.move",
+        &["x"],
+        &[
+            "addons/x/models/move.py:x_move",
+            "addons/x/models/second.py:x_a",
+            "addons/x/models/first.py:x_a",
+            "odoo/addons/base/models/base.py:base",
+        ],
+    );
+}

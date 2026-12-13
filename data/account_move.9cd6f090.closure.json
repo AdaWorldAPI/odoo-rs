@@ -28,12 +28,12 @@
       "_unique_name"
     ],
     "inherit": [
-      "account_document_import_mixin",
-      "mail_activity_mixin",
-      "mail_thread_main_attachment",
       "portal_mixin",
+      "mail_thread_main_attachment",
+      "mail_activity_mixin",
+      "sequence_mixin",
       "product_catalog_mixin",
-      "sequence_mixin"
+      "account_document_import_mixin"
     ],
     "inherits": [],
     "hops": 0
@@ -1015,5 +1015,93 @@
       "with_user",
       "write"
     ]
-  }
+  },
+  "mro": [
+    {
+      "path": "addons/account/models/account_bank_statement_line.py",
+      "model": "account_move",
+      "class": 1
+    },
+    {
+      "path": "addons/account/models/account_payment.py",
+      "model": "account_move",
+      "class": 1
+    },
+    {
+      "path": "addons/account/models/account_move.py",
+      "model": "account_move",
+      "class": 0
+    },
+    {
+      "path": "addons/portal/models/portal_mixin.py",
+      "model": "portal_mixin",
+      "class": 0
+    },
+    {
+      "path": "addons/mail/models/mail_thread_main_attachment.py",
+      "model": "mail_thread_main_attachment",
+      "class": 0
+    },
+    {
+      "path": "addons/portal/models/mail_thread.py",
+      "model": "mail_thread",
+      "class": 0
+    },
+    {
+      "path": "addons/mail/models/mail_thread.py",
+      "model": "mail_thread",
+      "class": 0
+    },
+    {
+      "path": "addons/mail/models/mail_activity_mixin.py",
+      "model": "mail_activity_mixin",
+      "class": 0
+    },
+    {
+      "path": "addons/account/models/sequence_mixin.py",
+      "model": "sequence_mixin",
+      "class": 0
+    },
+    {
+      "path": "addons/account/models/product_catalog_mixin.py",
+      "model": "product_catalog_mixin",
+      "class": 0
+    },
+    {
+      "path": "addons/product/models/product_catalog_mixin.py",
+      "model": "product_catalog_mixin",
+      "class": 0
+    },
+    {
+      "path": "addons/account/models/account_document_import_mixin.py",
+      "model": "account_document_import_mixin",
+      "class": 0
+    },
+    {
+      "path": "addons/mail/models/models.py",
+      "model": "base",
+      "class": 0
+    },
+    {
+      "path": "addons/html_editor/models/models.py",
+      "model": "base",
+      "class": 0
+    },
+    {
+      "path": "addons/web/models/models.py",
+      "model": "base",
+      "class": 0
+    },
+    {
+      "path": "odoo/addons/base/models/ir_ui_view.py",
+      "model": "base",
+      "class": 3
+    },
+    {
+      "path": "odoo/addons/base/models/ir_model.py",
+      "model": "base",
+      "class": 0
+    }
+  ],
+  "mro_refusals": []
 }
