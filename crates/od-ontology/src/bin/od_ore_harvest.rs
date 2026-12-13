@@ -8,8 +8,9 @@
 //! cargo run -p od-ontology --features cli --bin od-ore-harvest
 //! ```
 //!
-//! Writes `data/account_move.9cd6f090.ore.ndjson`, its provenance file and
-//! `data/account_move.9cd6f090.proposals.json`. Reads one Odoo file and runs
+//! Writes `data/account_move.9cd6f090.ore.ndjson`, its provenance file, the
+//! model's closure (`data/account_move.9cd6f090.closure.json`, see
+//! [`od_ontology::closure`]) and `data/account_move.9cd6f090.proposals.json`. Reads Odoo source and runs
 //! nothing of Odoo.
 
 use std::path::{Path, PathBuf};
@@ -87,6 +88,24 @@ fn harvest_ore(src: &Path) -> Result<(), String> {
     println!(
         "ore: {} triples from {SOURCE_FILE} at {ODOO_REV}",
         triples.len()
+    );
+    let closure = od_ontology::closure::harvest(
+        src,
+        "account",
+        SOURCE_FILE,
+        "account_move",
+        ODOO_REV,
+        &ruff_rev()?,
+    )?;
+    std::fs::write(
+        data_dir().join("account_move.9cd6f090.closure.json"),
+        serde_json::to_string_pretty(&closure).map_err(|e| e.to_string())? + "\n",
+    )
+    .map_err(|e| e.to_string())?;
+    println!(
+        "closure: {} addons, {} files",
+        closure.addons.len(),
+        closure.files.len()
     );
     Ok(())
 }

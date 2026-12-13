@@ -16,7 +16,7 @@
 use std::collections::BTreeMap;
 
 use crate::class_proposer::{propose, ProposerConfig};
-use crate::ore_crosswalk::{crosswalk, Emitter, InheritKind, OreCrosswalk};
+use crate::ore_crosswalk::{crosswalk_with_closure, Emitter, OreCrosswalk};
 use crate::pinned_ore::ODOO_REV;
 
 /// The model the proposals are for.
@@ -34,15 +34,19 @@ pub fn config() -> ProposerConfig {
     }
 }
 
-/// The crosswalk of the given ore with no inheritance witness: every
-/// `inherits_from` edge keeps an unknown declaration kind.
+/// The crosswalk of the given ore with the committed closure
+/// ([`crate::closure::committed`]): reads resolve against the model's
+/// extensions, bases, `base` extensions and `BaseModel`, and the declaration
+/// kind of each base comes from the model's class body.
 ///
 /// # Errors
 ///
-/// When the ore does not parse or declares no field of [`MODEL`].
+/// When the ore or the committed closure does not parse, or the ore declares
+/// no field of [`MODEL`].
 pub fn crosswalk_of(ore_ndjson: &str) -> Result<OreCrosswalk, String> {
     let triples = ruff_spo_triplet::from_ndjson(ore_ndjson).map_err(|e| e.to_string())?;
-    crosswalk(&triples, MODEL, &BTreeMap::<String, InheritKind>::new())
+    let closure = crate::closure::committed().map_err(|e| e.to_string())?;
+    crosswalk_with_closure(&triples, MODEL, &closure)
 }
 
 /// The committed proposals file's content for the given ore and its

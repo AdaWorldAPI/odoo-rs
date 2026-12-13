@@ -1,0 +1,575 @@
+//! The declarations a model's reads can resolve to outside its own file.
+//!
+//! An Odoo model is assembled from more than its file: other files extend it
+//! (`_inherit = 'account.move'`), it inherits mixins (`_inherit = [...]`), it
+//! may delegate fields (`_inherits = {...}`), every model inherits `base`
+//! (which addons extend), and everything sits on `BaseModel`. Which files
+//! take part depends on the installed modules, so the closure is bounded by
+//! the declaring addon's dependency closure from the manifests: an extension
+//! in an addon outside it may or may not be installed, and is not counted.
+//!
+//! [`Closure`] is that harvest for one model, committed with a sha256 per file
+//! ([`committed`]). [`Closure::declarations`] answers where a name is
+//! declared, in the order Odoo's class assembly gives precedence to:
+//!
+//! 1. the model's own class attributes (fields and methods come from the ore),
+//! 2. files that extend the model,
+//! 3. its bases, along `_inherit` (fields and methods) and `_inherits`
+//!    (fields only: delegation inherits no methods), followed transitively,
+//! 4. files that extend `base`,
+//! 5. `BaseModel` and its `AbstractModel` / `Model` subclasses.
+//!
+//! A name the closure does not declare is not thereby absent: it may come
+//! from an addon outside the closure or be built dynamically. The crosswalk
+//! keeps it unresolved and makes it slag.
+//!
+//! The harvest (`harvest`, feature `cli`) reads Python with ruff (the same
+//! frontend as the ore) and parses class bodies for what the ore does not
+//! carry: class attributes, and whether each base came from `_inherit` or
+//! `_inherits`.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use serde::{Deserialize, Serialize};
+
+use crate::ore_crosswalk::InheritKind;
+
+/// The committed closure of `account_move` at [`crate::pinned_ore::ODOO_REV`].
+pub const CLOSURE_JSON: &str = include_str!("../../../data/account_move.9cd6f090.closure.json");
+
+/// Why a model declaration is in the closure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum Role {
+    /// The model's own file. Only its class attributes are used: its fields
+    /// and methods are the ore.
+    Model,
+    /// Another file that extends the model.
+    ModelExtension,
+    /// A base reached along `_inherit`: fields and methods are inherited.
+    Base,
+    /// A base reached only along `_inherits`: its fields are delegated, its
+    /// methods are not inherited.
+    DelegatedBase,
+    /// A file that extends `base`, the model every model inherits.
+    BaseExtension,
+}
+
+/// What one file declares for one model of the closure.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ModelDecl {
+    /// The model, underscore-normalised (`mail_thread`).
+    pub model: String,
+    pub role: Role,
+    /// `x = fields.K(...)` names, sorted.
+    pub fields: Vec<String>,
+    /// `def` names, sorted.
+    pub methods: Vec<String>,
+    /// Other class-body assignments (`_sequence_index = False`), sorted.
+    pub attributes: Vec<String>,
+    /// `_inherit` entries other than the model itself, underscore-normalised.
+    pub inherit: Vec<String>,
+    /// `_inherits` keys, underscore-normalised.
+    pub inherits: Vec<String>,
+}
+
+/// One harvested file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ClosureFile {
+    /// Path relative to the Odoo checkout.
+    pub path: String,
+    pub addon: String,
+    pub sha256: String,
+    pub models: Vec<ModelDecl>,
+}
+
+/// The members of `BaseModel`, `AbstractModel` and `Model`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Framework {
+    pub path: String,
+    pub sha256: String,
+    /// `def`s, class-body assignments and annotations, and `__slots__`
+    /// entries, sorted and distinct.
+    pub members: Vec<String>,
+}
+
+/// The closure of one model.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Closure {
+    pub source_commit: String,
+    pub ruff_rev: String,
+    /// The model, underscore-normalised.
+    pub model: String,
+    /// The model's own file, relative to the checkout.
+    pub model_file: String,
+    /// The model's own class attributes and declared bases.
+    pub primary: ModelDecl,
+    /// The declaring addon's dependency closure, sorted.
+    pub addons: Vec<String>,
+    /// Every file with a declaration in the closure, sorted by path.
+    pub files: Vec<ClosureFile>,
+    pub framework: Framework,
+}
+
+/// What kind of member a declaration is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+pub enum DeclKind {
+    Field,
+    Method,
+    Attribute,
+}
+
+/// One place a name is declared.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Declaration {
+    pub kind: DeclKind,
+    pub role: Role,
+    pub model: String,
+    pub path: String,
+}
+
+/// The committed closure of `account_move`.
+///
+/// # Errors
+///
+/// When the committed JSON does not parse.
+pub fn committed() -> Result<Closure, serde_json::Error> {
+    serde_json::from_str(CLOSURE_JSON)
+}
+
+impl Closure {
+    /// The declaration kind of each base the model's own file names, read
+    /// from its class body: the source-qualified witness
+    /// [`crate::ore_crosswalk::crosswalk`] takes.
+    #[must_use]
+    pub fn inherit_witness(&self) -> BTreeMap<String, InheritKind> {
+        let mut witness = BTreeMap::new();
+        for base in &self.primary.inherits {
+            witness.insert(base.clone(), InheritKind::Inherits);
+        }
+        for base in &self.primary.inherit {
+            witness.insert(base.clone(), InheritKind::Inherit);
+        }
+        witness
+    }
+
+    /// Every declaration of `name` in the closure, most specific first (see
+    /// the module documentation for the order). A method or attribute of a
+    /// [`Role::DelegatedBase`] is not inherited and is not returned.
+    #[must_use]
+    pub fn declarations(&self, name: &str) -> Vec<Declaration> {
+        let mut found = Vec::new();
+        let mut push = |decl: &ModelDecl, path: &str| {
+            let delegated = decl.role == Role::DelegatedBase;
+            for (kind, names) in [
+                (DeclKind::Field, &decl.fields),
+                (DeclKind::Method, &decl.methods),
+                (DeclKind::Attribute, &decl.attributes),
+            ] {
+                if (kind == DeclKind::Field || !delegated)
+                    && names.binary_search_by(|n| n.as_str().cmp(name)).is_ok()
+                {
+                    found.push(Declaration {
+                        kind,
+                        role: decl.role,
+                        model: decl.model.clone(),
+                        path: path.to_string(),
+                    });
+                }
+            }
+        };
+        push(&self.primary, &self.model_file);
+        for role in [
+            Role::ModelExtension,
+            Role::Base,
+            Role::DelegatedBase,
+            Role::BaseExtension,
+        ] {
+            for file in &self.files {
+                for decl in file.models.iter().filter(|d| d.role == role) {
+                    push(decl, &file.path);
+                }
+            }
+        }
+        found
+    }
+
+    /// Whether `name` is a member of `BaseModel`, `AbstractModel` or `Model`.
+    #[must_use]
+    pub fn is_framework_member(&self, name: &str) -> bool {
+        self.framework
+            .members
+            .binary_search_by(|m| m.as_str().cmp(name))
+            .is_ok()
+    }
+
+    /// The fields the model has from files other than its own: extension,
+    /// base, delegated-base and base-extension fields, sorted and distinct.
+    #[must_use]
+    pub fn fields(&self) -> BTreeSet<&str> {
+        self.files
+            .iter()
+            .flat_map(|f| f.models.iter())
+            .flat_map(|d| d.fields.iter().map(String::as_str))
+            .collect()
+    }
+}
+
+#[cfg(feature = "cli")]
+pub use harvest::harvest;
+
+#[cfg(feature = "cli")]
+mod harvest {
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::path::{Path, PathBuf};
+
+    use ruff_python_ast::{Expr, Stmt};
+    use ruff_python_parser::parse_module;
+    use sha2::{Digest, Sha256};
+
+    use super::{Closure, ClosureFile, Framework, ModelDecl, Role};
+
+    /// Directories under an addon that hold no model code.
+    const SKIPPED_DIRS: &[&str] = &["tests", "migrations", "upgrades", "static", "__pycache__"];
+
+    /// What the class bodies of one file declare for one model, beyond the
+    /// fields and methods ruff harvests.
+    #[derive(Default)]
+    struct ClassFacts {
+        attributes: BTreeSet<String>,
+        inherit: BTreeSet<String>,
+        inherits: BTreeSet<String>,
+    }
+
+    fn string_items(expr: &Expr) -> Vec<String> {
+        match expr {
+            Expr::StringLiteral(s) => vec![s.value.to_str().to_string()],
+            Expr::List(l) => l.elts.iter().flat_map(string_items).collect(),
+            Expr::Tuple(t) => t.elts.iter().flat_map(string_items).collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    fn is_fields_call(expr: &Expr) -> bool {
+        matches!(expr, Expr::Call(c)
+            if matches!(&*c.func, Expr::Attribute(a)
+                if matches!(&*a.value, Expr::Name(n) if n.id.as_str() == "fields")))
+    }
+
+    /// Class-body facts per model, with ruff's model-identity rule: `_name`,
+    /// else the first `_inherit`, dots to underscores.
+    fn class_facts(source: &str) -> Result<BTreeMap<String, ClassFacts>, String> {
+        let parsed = parse_module(source).map_err(|e| e.to_string())?;
+        let mut out: BTreeMap<String, ClassFacts> = BTreeMap::new();
+        for stmt in &parsed.syntax().body {
+            let Stmt::ClassDef(class) = stmt else {
+                continue;
+            };
+            let mut name = None;
+            let mut inherit = Vec::new();
+            let mut inherits = Vec::new();
+            let mut attributes = BTreeSet::new();
+            for s in &class.body {
+                let Stmt::Assign(assign) = s else { continue };
+                for target in &assign.targets {
+                    let Expr::Name(target) = target else { continue };
+                    match target.id.as_str() {
+                        "_name" => name = string_items(&assign.value).into_iter().next(),
+                        "_inherit" => inherit = string_items(&assign.value),
+                        "_inherits" => {
+                            if let Expr::Dict(d) = &*assign.value {
+                                inherits = d
+                                    .items
+                                    .iter()
+                                    .filter_map(|i| i.key.as_ref())
+                                    .flat_map(string_items)
+                                    .collect();
+                            }
+                        }
+                        _ => {}
+                    }
+                    if !is_fields_call(&assign.value) {
+                        attributes.insert(target.id.to_string());
+                    }
+                }
+            }
+            let Some(model) = name.or_else(|| inherit.first().cloned()) else {
+                continue;
+            };
+            let model = model.replace('.', "_");
+            let facts = out.entry(model.clone()).or_default();
+            facts.attributes.extend(attributes);
+            facts.inherit.extend(
+                inherit
+                    .iter()
+                    .map(|b| b.replace('.', "_"))
+                    .filter(|b| *b != model),
+            );
+            facts
+                .inherits
+                .extend(inherits.iter().map(|b| b.replace('.', "_")));
+        }
+        Ok(out)
+    }
+
+    fn sha256(bytes: &[u8]) -> String {
+        format!("{:x}", Sha256::digest(bytes))
+    }
+
+    fn addon_root(src: &Path, addon: &str) -> Option<PathBuf> {
+        [format!("addons/{addon}"), format!("odoo/addons/{addon}")]
+            .into_iter()
+            .map(PathBuf::from)
+            .find(|rel| src.join(rel).join("__manifest__.py").is_file())
+    }
+
+    /// The addon's dependency closure from `__manifest__.py` `depends`.
+    fn dependency_closure(src: &Path, addon: &str) -> Result<BTreeMap<String, PathBuf>, String> {
+        let mut seen = BTreeMap::new();
+        let mut todo = vec![addon.to_string()];
+        while let Some(a) = todo.pop() {
+            if seen.contains_key(&a) {
+                continue;
+            }
+            let root = addon_root(src, &a).ok_or_else(|| format!("no manifest for addon {a}"))?;
+            let manifest = std::fs::read_to_string(src.join(&root).join("__manifest__.py"))
+                .map_err(|e| format!("{a}: {e}"))?;
+            let parsed = parse_module(&manifest).map_err(|e| format!("{a}: {e}"))?;
+            for stmt in &parsed.syntax().body {
+                let Stmt::Expr(e) = stmt else { continue };
+                if let Expr::Dict(d) = &*e.value {
+                    for item in &d.items {
+                        if item
+                            .key
+                            .as_ref()
+                            .is_some_and(|k| string_items(k) == ["depends"])
+                        {
+                            todo.extend(string_items(&item.value));
+                        }
+                    }
+                }
+            }
+            seen.insert(a, root);
+        }
+        Ok(seen)
+    }
+
+    fn python_files(src: &Path, root: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
+        let mut entries: Vec<_> = std::fs::read_dir(src.join(root))
+            .map_err(|e| format!("{}: {e}", root.display()))?
+            .filter_map(Result::ok)
+            .collect();
+        entries.sort_by_key(std::fs::DirEntry::file_name);
+        for entry in entries {
+            let rel = root.join(entry.file_name());
+            let name = entry.file_name().to_string_lossy().to_string();
+            if entry.path().is_dir() {
+                if !SKIPPED_DIRS.contains(&name.as_str()) {
+                    python_files(src, &rel, out)?;
+                }
+            } else if rel.extension().is_some_and(|e| e == "py") && name != "__manifest__.py" {
+                out.push(rel);
+            }
+        }
+        Ok(())
+    }
+
+    /// The members of `class_names` in a module, by the rules of
+    /// [`Framework::members`].
+    fn framework_members(source: &str, class_names: &[&str]) -> Result<Vec<String>, String> {
+        let parsed = parse_module(source).map_err(|e| e.to_string())?;
+        let mut members = BTreeSet::new();
+        for stmt in &parsed.syntax().body {
+            let Stmt::ClassDef(class) = stmt else {
+                continue;
+            };
+            if !class_names.contains(&class.name.as_str()) {
+                continue;
+            }
+            for s in &class.body {
+                match s {
+                    Stmt::FunctionDef(f) => {
+                        members.insert(f.name.to_string());
+                    }
+                    Stmt::Assign(a) => {
+                        for t in &a.targets {
+                            if let Expr::Name(n) = t {
+                                if n.id.as_str() == "__slots__" {
+                                    members.extend(string_items(&a.value));
+                                }
+                                members.insert(n.id.to_string());
+                            }
+                        }
+                    }
+                    Stmt::AnnAssign(a) => {
+                        if let Expr::Name(n) = &*a.target {
+                            members.insert(n.id.to_string());
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        Ok(members.into_iter().collect())
+    }
+
+    struct Scanned {
+        path: String,
+        addon: String,
+        bytes: Vec<u8>,
+        /// model → (fields, methods) from ruff, and the class-body facts.
+        models: BTreeMap<String, (Vec<String>, Vec<String>, ClassFacts)>,
+    }
+
+    fn scan(src: &Path, addon: &str, rel: &Path) -> Result<Scanned, String> {
+        let bytes = std::fs::read(src.join(rel)).map_err(|e| format!("{}: {e}", rel.display()))?;
+        let text = String::from_utf8_lossy(&bytes).to_string();
+        let graph = ruff_python_spo::extract_from_source(&text);
+        let mut facts = class_facts(&text).unwrap_or_default();
+        let mut models = BTreeMap::new();
+        for m in &graph.models {
+            let mut fields: Vec<String> = m.fields.iter().map(|f| f.name.clone()).collect();
+            let mut methods: Vec<String> = m
+                .functions
+                .iter()
+                .chain(m.helpers.iter())
+                .map(|f| f.name.clone())
+                .collect();
+            fields.sort();
+            fields.dedup();
+            methods.sort();
+            methods.dedup();
+            let class = facts.remove(&m.name).unwrap_or_default();
+            models.insert(m.name.clone(), (fields, methods, class));
+        }
+        // A class ruff does not turn into a model (no fields, no methods) can
+        // still declare attributes or bases.
+        for (name, class) in facts {
+            models.insert(name, (Vec::new(), Vec::new(), class));
+        }
+        Ok(Scanned {
+            path: rel.to_string_lossy().to_string(),
+            addon: addon.to_string(),
+            bytes,
+            models,
+        })
+    }
+
+    /// Harvests the closure of `model`, declared in `model_file` of `addon`,
+    /// from the Odoo checkout at `src`.
+    ///
+    /// # Errors
+    ///
+    /// When a manifest of the dependency closure, the model file or
+    /// `odoo/orm/models.py` is missing or does not parse.
+    pub fn harvest(
+        src: &Path,
+        addon: &str,
+        model_file: &str,
+        model: &str,
+        source_commit: &str,
+        ruff_rev: &str,
+    ) -> Result<Closure, String> {
+        let addons = dependency_closure(src, addon)?;
+        let mut scanned = Vec::new();
+        for (name, root) in &addons {
+            let mut files = Vec::new();
+            python_files(src, root, &mut files)?;
+            for rel in files {
+                if rel.to_string_lossy() != model_file {
+                    scanned.push(scan(src, name, &rel)?);
+                }
+            }
+        }
+        let primary_text = std::fs::read_to_string(src.join(model_file))
+            .map_err(|e| format!("{model_file}: {e}"))?;
+        let primary_facts = class_facts(&primary_text)?
+            .remove(model)
+            .ok_or_else(|| format!("{model_file} declares no class of {model}"))?;
+
+        // Roles to a fixpoint: extensions and bases can name further bases.
+        let mut inherit: BTreeSet<String> = primary_facts.inherit.clone();
+        let mut delegated: BTreeSet<String> = primary_facts.inherits.clone();
+        loop {
+            let before = (inherit.len(), delegated.len());
+            for s in &scanned {
+                for (name, (_, _, class)) in &s.models {
+                    if name == model || inherit.contains(name) {
+                        inherit.extend(class.inherit.iter().cloned());
+                        delegated.extend(class.inherits.iter().cloned());
+                    }
+                }
+            }
+            if (inherit.len(), delegated.len()) == before {
+                break;
+            }
+        }
+        let role_of = |name: &str| {
+            if name == model {
+                Some(Role::ModelExtension)
+            } else if inherit.contains(name) {
+                Some(Role::Base)
+            } else if delegated.contains(name) {
+                Some(Role::DelegatedBase)
+            } else if name == "base" {
+                Some(Role::BaseExtension)
+            } else {
+                None
+            }
+        };
+        let mut files = Vec::new();
+        for s in scanned {
+            let mut models = Vec::new();
+            for (name, (fields, methods, class)) in s.models {
+                let Some(role) = role_of(&name) else { continue };
+                models.push(ModelDecl {
+                    model: name,
+                    role,
+                    fields,
+                    methods,
+                    attributes: class.attributes.into_iter().collect(),
+                    inherit: class.inherit.into_iter().collect(),
+                    inherits: class.inherits.into_iter().collect(),
+                });
+            }
+            if !models.is_empty() {
+                files.push(ClosureFile {
+                    path: s.path,
+                    addon: s.addon,
+                    sha256: sha256(&s.bytes),
+                    models,
+                });
+            }
+        }
+        files.sort_by(|a, b| a.path.cmp(&b.path));
+
+        let framework_path = "odoo/orm/models.py";
+        let framework_bytes = std::fs::read(src.join(framework_path))
+            .map_err(|e| format!("{framework_path}: {e}"))?;
+        let framework = Framework {
+            path: framework_path.to_string(),
+            sha256: sha256(&framework_bytes),
+            members: framework_members(
+                &String::from_utf8_lossy(&framework_bytes),
+                &["BaseModel", "AbstractModel", "Model"],
+            )?,
+        };
+        Ok(Closure {
+            source_commit: source_commit.to_string(),
+            ruff_rev: ruff_rev.to_string(),
+            model: model.to_string(),
+            model_file: model_file.to_string(),
+            primary: ModelDecl {
+                model: model.to_string(),
+                role: Role::Model,
+                fields: Vec::new(),
+                methods: Vec::new(),
+                attributes: primary_facts.attributes.into_iter().collect(),
+                inherit: primary_facts.inherit.into_iter().collect(),
+                inherits: primary_facts.inherits.into_iter().collect(),
+            },
+            addons: addons.into_keys().collect(),
+            files,
+            framework,
+        })
+    }
+}

@@ -219,18 +219,20 @@ fn account_move_census_through_the_dt64_converter() {
     }
 }
 
-/// The same census after the crosswalk's read classification: each def's
-/// reads are reduced to the ones that name a field (`field_reads`), and the
-/// field basis adds the automatic fields every model has. Own-method and ORM
-/// reads are set aside, never dropped; an unresolved read is kept, so the def
-/// is still refused on it.
+/// The same census after the crosswalk's read classification with the
+/// model's closure: each def's reads are reduced to the ones that name a
+/// field (`field_reads`), and the field basis adds the automatic fields every
+/// model has and the fields the model has from other files. Method, class
+/// attribute and ORM reads are set aside, never dropped; an unresolved read is
+/// kept, so the def is still refused on it.
 #[test]
 fn account_move_census_with_crosswalk_reads() {
     let Some(mut defs) = defs() else { return };
-    let cw = od_ontology::ore_crosswalk::crosswalk(
+    let closure = od_ontology::closure::committed().unwrap();
+    let cw = od_ontology::ore_crosswalk::crosswalk_with_closure(
         &pinned_ore::committed().unwrap(),
         "account_move",
-        &BTreeMap::new(),
+        &closure,
     )
     .unwrap();
     let mut set_aside = 0;
@@ -240,9 +242,14 @@ fn account_move_census_with_crosswalk_reads() {
         d.reads = kept;
     }
     let mut view = AccountMoveFields::from_ore();
-    for f in od_ontology::ore_crosswalk::AUTOMATIC_FIELDS {
-        view.0
-            .push(FieldRef::new((*f).to_string(), (*f).to_string()));
+    for f in od_ontology::ore_crosswalk::AUTOMATIC_FIELDS
+        .iter()
+        .copied()
+        .chain(closure.fields())
+    {
+        if !view.0.iter().any(|r| r.predicate_iri == f) {
+            view.0.push(FieldRef::new(f.to_string(), f.to_string()));
+        }
     }
     let mut arms = ConsumerArms::new();
     let mut seen: Vec<&str> = Vec::new();
@@ -278,15 +285,15 @@ fn account_move_census_with_crosswalk_reads() {
     }
     // Pinned at Odoo 9cd6f090, ruff ad0f825b, OGAR main of 2026-12-13, against
     // the plain census's (360, 83): the "a method of the class" bucket (77)
-    // is gone, and "another name" falls from 160 to the 18 defs whose first
-    // non-field read is a name the ore cannot place.
-    assert_eq!(set_aside, 542);
-    assert_eq!((defs.len(), registered.len()), (360, 283));
+    // is gone, and with the closure every read is placed, so no def is
+    // refused on "another name" (160 without classification, 18 with it but
+    // without the closure). Two defs that were refused on an unplaced name
+    // now reach a relation path through an inherited field.
+    assert_eq!(set_aside, 573);
+    assert_eq!((defs.len(), registered.len()), (360, 300));
     let expected: BTreeMap<String, usize> = [
         ("UnknownField DependsPath: a relation path", 17),
-        ("UnknownField DependsPath: another name", 1),
-        ("UnknownField Reads: a relation path", 21),
-        ("UnknownField Reads: another name", 18),
+        ("UnknownField Reads: a relation path", 23),
         ("UnportedGuard Constrains", 4),
         ("UnportedGuard Onchange", 16),
     ]
@@ -294,13 +301,13 @@ fn account_move_census_with_crosswalk_reads() {
     .map(|(k, v)| (k.to_string(), v))
     .collect();
     assert_eq!(buckets, expected);
-    // Every remaining "another name" refusal is a read the crosswalk could not
-    // place, and is slag there: nothing the classification set aside comes
-    // back as a refusal, and nothing unresolved was let through.
+    // Every "another name" refusal would be a read the crosswalk could not
+    // place, and slag there: nothing set aside comes back as a refusal, and
+    // nothing unresolved is let through.
     let unresolved: Vec<String> = cw
         .slag
         .iter()
-        .filter(|s| s.reason == od_ontology::ore_crosswalk::SlagReason::ReadTargetNotInFile)
+        .filter(|s| s.reason == od_ontology::ore_crosswalk::SlagReason::ReadTargetNotInClosure)
         .map(|s| {
             s.subject
                 .trim_start_matches("account_move reads ")
@@ -314,8 +321,9 @@ fn account_move_census_with_crosswalk_reads() {
             }
         }
     }
-    // The posting entry and the balance check now convert; `_post` is refused
-    // on `message_post`, a mail.thread method this file does not declare.
+    // The posting entry and the balance check convert; `_post` is refused on
+    // a relation path (`line_ids.matched_debit_ids`): `message_post`, which
+    // stopped it before, is now `mail.thread`'s inherited method.
     for name in ["action_post", "create", "_check_balanced"] {
         let row = outcome.rows.iter().find(|r| r.predicate == name).unwrap();
         assert!(row.result.is_ok(), "{name}: {:?}", row.result);
@@ -326,7 +334,7 @@ fn account_move_census_with_crosswalk_reads() {
         .find(|r| r.predicate == "_post")
         .unwrap();
     assert!(
-        matches!(&post.result, Err(ConvertRefusal::UnknownField { name, .. }) if name == "message_post"),
+        matches!(&post.result, Err(ConvertRefusal::UnknownField { name, .. }) if name == "line_ids.matched_debit_ids"),
         "{:?}",
         post.result
     );
