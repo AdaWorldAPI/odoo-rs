@@ -63,6 +63,8 @@ mod view_mask;
 
 /// Inert groups of fields that share a witness (ported from zammad-rs).
 pub mod class_proposer;
+/// Odoo's own capability table, plugged into OGAR from this crate.
+pub mod odoo_capabilities;
 /// The committed `account.move` class proposals.
 pub mod odoo_class_proposals;
 /// Ruff ore -> field facts, inheritance edges with their declaration kind, and
