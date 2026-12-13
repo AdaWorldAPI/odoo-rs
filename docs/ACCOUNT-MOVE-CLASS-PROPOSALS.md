@@ -218,5 +218,6 @@ codegraph instead of read by a person. The smallest upstream change is in
 `ruff_python_spo`: emit a `calls` triple for a `self.<method>(...)` call whose
 target is a method of the same class (today it becomes `reads_field`), and a
 `writes_field` triple for each literal key of a `write({...})` dict.
-Inheritance kind needs `_inherits` harvested and the declaration kind carried on
-`inherits_from`.
+The inheritance kind is witnessed by the closure's reading of the class body;
+carrying it on `inherits_from` in the ore itself would let a consumer without
+the closure know it too.
