@@ -16,7 +16,7 @@
 use std::collections::BTreeMap;
 
 use crate::class_proposer::{propose, ProposerConfig};
-use crate::ore_crosswalk::{crosswalk, Emitter, InheritKind, OreCrosswalk};
+use crate::ore_crosswalk::{crosswalk_with_closure, Emitter, OreCrosswalk};
 use crate::pinned_ore::ODOO_REV;
 
 /// The model the proposals are for.
@@ -34,15 +34,30 @@ pub fn config() -> ProposerConfig {
     }
 }
 
-/// The crosswalk of the given ore with no inheritance witness: every
-/// `inherits_from` edge keeps an unknown declaration kind.
+/// The crosswalk of the given ore with the committed closure
+/// ([`crate::closure::committed`]): reads resolve against the model's
+/// extensions, bases, `base` extensions and `BaseModel`, and the declaration
+/// kind of each base comes from the model's class body.
 ///
 /// # Errors
 ///
-/// When the ore does not parse or declares no field of [`MODEL`].
+/// When the ore or the committed closure does not parse, or the ore declares
+/// no field of [`MODEL`].
 pub fn crosswalk_of(ore_ndjson: &str) -> Result<OreCrosswalk, String> {
+    crosswalk_with(ore_ndjson, crate::closure::CLOSURE_JSON)
+}
+
+/// [`crosswalk_of`] with the closure given as JSON instead of the committed
+/// one, so a harvest that has just written a new closure renders with it.
+///
+/// # Errors
+///
+/// As [`crosswalk_of`], for the given closure.
+pub fn crosswalk_with(ore_ndjson: &str, closure_json: &str) -> Result<OreCrosswalk, String> {
     let triples = ruff_spo_triplet::from_ndjson(ore_ndjson).map_err(|e| e.to_string())?;
-    crosswalk(&triples, MODEL, &BTreeMap::<String, InheritKind>::new())
+    let closure: crate::closure::Closure =
+        serde_json::from_str(closure_json).map_err(|e| format!("closure: {e}"))?;
+    crosswalk_with_closure(&triples, MODEL, &closure)
 }
 
 /// The committed proposals file's content for the given ore and its
@@ -54,6 +69,19 @@ pub fn crosswalk_of(ore_ndjson: &str) -> Result<OreCrosswalk, String> {
 /// When the ore, the provenance or the trace does not parse, or a proposer
 /// count identity fails.
 pub fn render(ore_ndjson: &str, ore_provenance: &str) -> Result<String, String> {
+    render_with(ore_ndjson, ore_provenance, crate::closure::CLOSURE_JSON)
+}
+
+/// [`render`] with the closure given as JSON instead of the committed one.
+///
+/// # Errors
+///
+/// As [`render`], and when the closure does not parse.
+pub fn render_with(
+    ore_ndjson: &str,
+    ore_provenance: &str,
+    closure_json: &str,
+) -> Result<String, String> {
     let ore: serde_json::Value = serde_json::from_str(ore_provenance).map_err(|e| e.to_string())?;
     let trace: serde_json::Value = serde_json::from_str(ORACLE_TRACE).map_err(|e| e.to_string())?;
     // The report joins the ore and the observations; both must name the pinned
@@ -69,7 +97,7 @@ pub fn render(ore_ndjson: &str, ore_provenance: &str) -> Result<String, String> 
             return Err(format!("{what} is {commit}, expected {ODOO_REV}"));
         }
     }
-    let cw = crosswalk_of(ore_ndjson)?;
+    let cw = crosswalk_with(ore_ndjson, closure_json)?;
     let proposals = propose(
         &cw,
         &config(),

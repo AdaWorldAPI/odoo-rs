@@ -60,12 +60,16 @@ lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", bra
 lance-graph-arm-discovery = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main", default-features = false }
 # SHA-256 of the harvested Odoo file, for `od-ore-harvest` only.
 sha2 = { version = "0.10", optional = true }
+# Class bodies and manifests for the closure harvest (`closure::harvest`,
+# feature `cli`): the same ruff revision as `ruff_python_spo`.
+ruff_python_ast = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main", optional = true }
+ruff_python_parser = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main", optional = true }
 
 [features]
 # Opt-in CLI (mirrors openproject-nexgen-rs#31's `--features cli` discipline).
 # Lib consumers without the feature pay zero extra cost; the bin + its tests
 # only compile under this flag.
-cli = ["dep:sha2"]
+cli = ["dep:sha2", "dep:ruff_python_ast", "dep:ruff_python_parser"]
 # Wide-field-mask convergence: mint `lance_graph_contract::WideFieldMask` from
 # view_mask's `MaskWords` harvest artifact (the named follow-up documented in
 # view_mask.rs's module docs, now unblocked by lance-graph #651/#653). Lib
@@ -91,6 +95,10 @@ name = "classid_pull"
 [[test]]
 name = "wide_mask_parity"
 required-features = ["fieldmask"]
+
+[[test]]
+name = "closure_harvest"
+required-features = ["cli"]
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

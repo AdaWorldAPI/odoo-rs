@@ -38,6 +38,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use ruff_spo_triplet::Triple;
 use serde::Serialize;
 
+use crate::closure::{Closure, DeclKind, Role};
+
 /// How a method is recorded as producing a field's value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
 pub enum EmitVia {
@@ -156,9 +158,22 @@ pub enum ReadKind {
     OwnMethod,
     /// An [`ORM_API`] name, or a path through one (`env.user`).
     OrmApi,
-    /// None of the above. The name may be declared by an inherited model
-    /// whose source is not harvested; the ore cannot say.
+    /// None of the above. Without a closure the name may be declared by an
+    /// inherited model whose source is not harvested; with one, by an addon
+    /// outside the dependency closure or dynamically. The ore cannot say.
     Unresolved,
+    /// With a closure: a field declared by another file that extends the
+    /// model (`payment_ids`, in `account_payment.py`).
+    ExtensionField,
+    /// With a closure: a field of a base, delegated base or `base` extension
+    /// (`access_token`, from `portal.mixin`).
+    InheritedField,
+    /// With a closure: a method of an extension, a base or a `base`
+    /// extension (`message_post`, from `mail.thread`).
+    InheritedMethod,
+    /// With a closure: a class attribute of the model or of one of those
+    /// files (`_sequence_index`, from `sequence.mixin`).
+    ClassAttribute,
 }
 
 /// One read, classified. `target` is the object without the model prefix,
@@ -170,6 +185,8 @@ pub struct ClassifiedRead {
     pub target: String,
     /// The object as the ore spells it, without the model prefix.
     pub read: String,
+    /// With a closure: the file of the declaration that decided the kind.
+    pub declared_in: Option<String>,
 }
 
 /// The classified reads of one method of the model, sorted and distinct.
@@ -262,8 +279,11 @@ pub enum SlagReason {
     /// so the ore holds them only as `reads_field` of the method name.
     SelfCallNotExpanded,
     /// A read whose object is not a field, method or `BaseModel` name of the
-    /// model in this file.
+    /// model in this file (crosswalk without a closure).
     ReadTargetNotInFile,
+    /// A read whose object the closure does not declare either (crosswalk
+    /// with a closure).
+    ReadTargetNotInClosure,
 }
 
 /// The ruff capability that would supply a slag fact.
@@ -273,6 +293,9 @@ pub enum Remedy {
     RuffOreExtension,
     /// Harvest the source of the models this one inherits from.
     HarvestBaseModels,
+    /// Observe an installed registry: the name may come from an addon outside
+    /// the dependency closure or be built at run time.
+    ObserveRegistry,
 }
 
 /// One fact the ore does not hold.
@@ -344,6 +367,12 @@ pub struct CrosswalkCoverage {
     pub reads_field: usize,
     /// Those triples by [`ReadKind`]; the values sum to `reads_field`.
     pub reads_by_kind: BTreeMap<ReadKind, usize>,
+    /// With a closure: its harvested files.
+    pub closure_files: usize,
+    /// With a closure: distinct fields the model has from other files. They
+    /// resolve reads but are not rows: the facts are the model file's fields,
+    /// as zammad-rs counts module attributes in `skipped_in_modules`.
+    pub closure_fields_not_rows: usize,
 }
 
 /// The crosswalk of one model.
@@ -363,6 +392,8 @@ pub struct OreCrosswalk {
     fields: BTreeSet<String>,
     #[serde(skip)]
     methods: BTreeSet<String>,
+    #[serde(skip)]
+    closure: Option<Closure>,
 }
 
 impl OreCrosswalk {
@@ -376,35 +407,66 @@ impl OreCrosswalk {
     /// through a field, so `line_ids.mapped` is the field read `line_ids`.
     #[must_use]
     pub fn classify_read(&self, read: &str) -> ClassifiedRead {
+        let mut segments: Vec<&str> = read.split('.').collect();
+        let head = segments[0];
+        let is_field = self.fields.contains(head);
+        // The closure's first declaration of the head, unless the model's own
+        // file already declares it as a field or method.
+        let declared = if is_field || self.methods.contains(head) {
+            None
+        } else {
+            self.closure
+                .as_ref()
+                .and_then(|c| c.declarations(head).into_iter().next())
+        };
+        let declared_in = declared.as_ref().map(|d| d.path.clone());
         let classified = |kind, target: &str| ClassifiedRead {
             kind,
             target: target.to_string(),
             read: read.to_string(),
+            declared_in: declared_in.clone(),
         };
-        let mut segments: Vec<&str> = read.split('.').collect();
-        let head = segments[0];
-        let is_field = self.fields.contains(head);
-        let is_automatic = !is_field && AUTOMATIC_FIELDS.contains(&head);
+        let closure_field = declared.as_ref().and_then(|d| match (d.kind, d.role) {
+            (DeclKind::Field, Role::ModelExtension) => Some(ReadKind::ExtensionField),
+            (DeclKind::Field, _) => Some(ReadKind::InheritedField),
+            _ => None,
+        });
+        let is_automatic = !is_field && closure_field.is_none() && AUTOMATIC_FIELDS.contains(&head);
+        let is_framework = |name: &str| match &self.closure {
+            Some(c) => c.is_framework_member(name) || ORM_API.contains(&name),
+            None => ORM_API.contains(&name),
+        };
         if segments.len() == 1 {
             return if is_field {
                 classified(ReadKind::Field, head)
             } else if self.methods.contains(head) {
                 classified(ReadKind::OwnMethod, head)
+            } else if let Some(kind) = closure_field {
+                classified(kind, head)
+            } else if let Some(d) = &declared {
+                let kind = if d.kind == DeclKind::Method {
+                    ReadKind::InheritedMethod
+                } else {
+                    ReadKind::ClassAttribute
+                };
+                classified(kind, head)
             } else if is_automatic {
                 classified(ReadKind::AutomaticField, head)
-            } else if ORM_API.contains(&head) {
+            } else if is_framework(head) {
                 classified(ReadKind::OrmApi, head)
             } else {
                 classified(ReadKind::Unresolved, head)
             };
         }
-        if is_field || is_automatic {
+        if is_field || is_automatic || closure_field.is_some() {
             while segments.len() > 1 && segments.last().is_some_and(|s| ORM_API.contains(s)) {
                 segments.pop();
             }
             if segments.len() == 1 {
                 let kind = if is_field {
                     ReadKind::Field
+                } else if let Some(kind) = closure_field {
+                    kind
                 } else {
                     ReadKind::AutomaticField
                 };
@@ -412,7 +474,7 @@ impl OreCrosswalk {
             }
             return classified(ReadKind::RelationPath, &segments.join("."));
         }
-        if ORM_API.contains(&head) && !self.methods.contains(head) {
+        if is_framework(head) && !self.methods.contains(head) && declared.is_none() {
             return classified(ReadKind::OrmApi, read);
         }
         classified(ReadKind::Unresolved, read)
@@ -421,11 +483,13 @@ impl OreCrosswalk {
     /// The reads a DT64 conversion of a method should check against the
     /// model's fields, and the reads it should not.
     ///
-    /// Kept, by target: field, automatic-field and relation-path reads, and
-    /// every [`ReadKind::Unresolved`] read unchanged, so a conversion still
-    /// refuses a name the ore cannot place. Set aside: [`ReadKind::OwnMethod`]
-    /// and [`ReadKind::OrmApi`] reads, which name no field. Nothing is
-    /// dropped: every input read is in exactly one of the two lists.
+    /// Kept, by target: field, extension-field, inherited-field,
+    /// automatic-field and relation-path reads, and every
+    /// [`ReadKind::Unresolved`] read unchanged, so a conversion still refuses
+    /// a name nothing places. Set aside: own and inherited methods, class
+    /// attributes and [`ReadKind::OrmApi`] reads, which name no field.
+    /// Nothing is dropped: every input read is in exactly one of the two
+    /// lists.
     #[must_use]
     pub fn field_reads(&self, reads: &[String]) -> (Vec<String>, Vec<ClassifiedRead>) {
         let mut kept = Vec::new();
@@ -433,9 +497,16 @@ impl OreCrosswalk {
         for read in reads {
             let c = self.classify_read(read);
             match c.kind {
-                ReadKind::OwnMethod | ReadKind::OrmApi => set_aside.push(c),
+                ReadKind::OwnMethod
+                | ReadKind::OrmApi
+                | ReadKind::InheritedMethod
+                | ReadKind::ClassAttribute => set_aside.push(c),
                 ReadKind::Unresolved => kept.push(c.read),
-                ReadKind::Field | ReadKind::AutomaticField | ReadKind::RelationPath => {
+                ReadKind::Field
+                | ReadKind::AutomaticField
+                | ReadKind::RelationPath
+                | ReadKind::ExtensionField
+                | ReadKind::InheritedField => {
                     if !kept.contains(&c.target) {
                         kept.push(c.target);
                     }
@@ -462,11 +533,44 @@ fn member<'a>(iri: &'a str, model: &str) -> Option<&'a str> {
 /// # Errors
 ///
 /// When the ore declares no field of `model`.
-#[allow(clippy::too_many_lines)]
 pub fn crosswalk(
     triples: &[Triple],
     model: &str,
     inherit_witness: &BTreeMap<String, InheritKind>,
+) -> Result<OreCrosswalk, String> {
+    crosswalk_impl(triples, model, inherit_witness, None)
+}
+
+/// [`crosswalk`] with the model's [`Closure`]: the inheritance witness comes
+/// from the closure's reading of the model's class body, and reads are
+/// classified against the closure's declarations as well. A read the closure
+/// does not declare stays [`ReadKind::Unresolved`] and is
+/// [`SlagReason::ReadTargetNotInClosure`] slag.
+///
+/// # Errors
+///
+/// When the ore declares no field of `model`, or the closure is of another
+/// model.
+pub fn crosswalk_with_closure(
+    triples: &[Triple],
+    model: &str,
+    closure: &Closure,
+) -> Result<OreCrosswalk, String> {
+    if closure.model != model {
+        return Err(format!(
+            "ore-crosswalk: the closure is of {}, not {model}",
+            closure.model
+        ));
+    }
+    crosswalk_impl(triples, model, &closure.inherit_witness(), Some(closure))
+}
+
+#[allow(clippy::too_many_lines)]
+fn crosswalk_impl(
+    triples: &[Triple],
+    model: &str,
+    inherit_witness: &BTreeMap<String, InheritKind>,
+    closure: Option<&Closure>,
 ) -> Result<OreCrosswalk, String> {
     let model_iri = format!("odoo:{model}");
     let mut fields: BTreeMap<String, (BTreeSet<Emitter>, BTreeSet<String>)> = BTreeMap::new();
@@ -618,6 +722,7 @@ pub fn crosswalk(
         method_reads: Vec::new(),
         fields: fields.keys().cloned().collect(),
         methods,
+        closure: closure.cloned(),
     };
     let prefix = format!("{model_iri}.");
     let mut reads: BTreeMap<String, BTreeSet<ClassifiedRead>> = BTreeMap::new();
@@ -660,14 +765,30 @@ pub fn crosswalk(
         .map(|e: &InheritEdge| e.base.as_str())
         .collect();
     for (target, readers) in unresolved {
-        slag.insert(Slag {
-            reason: SlagReason::ReadTargetNotInFile,
-            remedy: Remedy::HarvestBaseModels,
-            subject: format!("{model} reads {target}"),
-            detail: format!(
-                "not a field, method or BaseModel name of {model} in this file; it may be declared by an inherited model ({}) whose source is not harvested",
-                bases.join(", ")
+        let (reason, remedy, detail) = match closure {
+            None => (
+                SlagReason::ReadTargetNotInFile,
+                Remedy::HarvestBaseModels,
+                format!(
+                    "not a field, method or BaseModel name of {model} in this file; it may be declared by an inherited model ({}) whose source is not harvested",
+                    bases.join(", ")
+                ),
             ),
+            Some(c) => (
+                SlagReason::ReadTargetNotInClosure,
+                Remedy::ObserveRegistry,
+                format!(
+                    "declared neither by {model} nor by any of the {} files of its closure over {} addons, nor by BaseModel; it may come from an addon outside the closure or be built at run time",
+                    c.files.len(),
+                    c.addons.len()
+                ),
+            ),
+        };
+        slag.insert(Slag {
+            reason,
+            remedy,
+            subject: format!("{model} reads {target}"),
+            detail,
             source_lines: None,
             near_miss: readers.into_iter().collect(),
         });
@@ -695,6 +816,14 @@ pub fn crosswalk(
     coverage.emitters_kept = facts.iter().map(|f| f.emitters.len()).sum();
     coverage.multi_emitter_fields = facts.iter().filter(|f| f.emitters.len() > 1).count();
     coverage.inherit_edges = edges.len();
+    if let Some(c) = closure {
+        coverage.closure_files = c.files.len();
+        coverage.closure_fields_not_rows = c
+            .fields()
+            .into_iter()
+            .filter(|f| !cw.fields.contains(*f))
+            .count();
+    }
     coverage.slag = slag.len();
     cw.facts = facts;
     cw.inherit_edges = edges.into_iter().collect();
