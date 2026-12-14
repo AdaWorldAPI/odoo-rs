@@ -266,3 +266,144 @@ fn inherit_and_inherits_cannot_be_disambiguated_from_coarse_predicate() {
     let witnessed_kind: Option<&str> = None;
     assert_eq!(witnessed_kind, None);
 }
+
+/// Gate A item 1 on the pinned real ore (`account_move.py` at 9cd6f090, with
+/// ruff's `writes_field`): every method that emits a field (`emitted_by`, or a
+/// body write `writes_field`) is a producer of it. A field with more than one
+/// producer loses edges under the one-emitter-per-field rule of
+/// `RecomputeDag`. FAILS IF the ore stops carrying a second producer of a
+/// field, or the single-emitter DAG starts keeping them all.
+#[test]
+fn real_ore_fields_have_several_producers_and_the_single_emitter_dag_loses_edges() {
+    let ore = od_ontology::pinned_ore::committed().expect("the pinned ore parses");
+    let field_of = |iri: &str| iri.strip_prefix("odoo:account_move.").map(str::to_owned);
+    let mut producers: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut readers: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for t in &ore {
+        let (Some(s), Some(o)) = (field_of(&t.s), field_of(&t.o)) else {
+            continue;
+        };
+        match t.p.as_str() {
+            "emitted_by" => {
+                producers.entry(s).or_default().insert(o);
+            }
+            "writes_field" => {
+                producers.entry(o).or_default().insert(s);
+            }
+            "reads_field" => {
+                readers.entry(o).or_default().insert(s);
+            }
+            _ => {}
+        }
+    }
+    let multi: BTreeMap<&String, &BTreeSet<String>> =
+        producers.iter().filter(|(_, m)| m.len() > 1).collect();
+    // Pinned at Odoo 9cd6f090, ruff 148ee0c.
+    assert_eq!(multi.len(), 13, "fields with more than one producer");
+    assert_eq!(
+        multi.get(&"currency_id".to_owned()).map(|m| m.len()),
+        Some(3),
+        "currency_id: compute, onchange and action_switch_move_type"
+    );
+
+    let pairs: Pairs = producers
+        .iter()
+        .filter_map(|(f, ps)| readers.get(f).map(|rs| (ps, rs)))
+        .flat_map(|(ps, rs)| {
+            ps.iter().flat_map(move |p| {
+                rs.iter()
+                    .filter(move |r| *r != p)
+                    .map(move |r| (p.clone(), r.clone()))
+            })
+        })
+        .collect();
+    let dag = RecomputeDag::from_triples(&ore);
+    let kept = |(from, to): &(String, String)| {
+        dag.has_edge(
+            &format!("account_move.{from}"),
+            &format!("account_move.{to}"),
+        )
+    };
+    let lost = pairs.iter().filter(|p| !kept(p)).count();
+    // Every single-emitter edge is a real producer->reader pair, and 358 of
+    // the 613 pairs are missing from it.
+    assert_eq!(pairs.len(), 613);
+    assert_eq!(dag.edge_count(), 255);
+    assert_eq!(pairs.iter().filter(|p| kept(p)).count(), dag.edge_count());
+    assert_eq!(lost, 358);
+}
+
+/// Gate A item 3 on a real method: `_compute_payments_widget_to_reconcile_info`
+/// writes `invoice_outstanding_credits_debits_widget` twice in one loop
+/// iteration, first `False` (`account_move.py:1490`) and then, when there are
+/// outstanding lines, the widget values (1546). The last write wins, so the
+/// order is the behaviour (`Set(False); Set(vals)` is not `Set(vals);
+/// Set(False)`). The ore carries the two writes as ONE unordered fact with no
+/// position, so the effect order of a real method is still not witnessed.
+/// FAILS IF the ore gains a positioned or repeated write fact (then this
+/// claim must be revisited), or loses the write.
+#[test]
+fn a_real_method_writes_one_field_twice_and_the_ore_keeps_one_unordered_fact() {
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    enum Widget {
+        Empty,
+        Values,
+    }
+    let ore = od_ontology::pinned_ore::committed().expect("the pinned ore parses");
+    let method = "odoo:account_move._compute_payments_widget_to_reconcile_info";
+    let field = "odoo:account_move.invoice_outstanding_credits_debits_widget";
+    // One unordered fact for the two source writes, with no position.
+    let single_unordered = |ore: &[Triple]| -> Result<(), String> {
+        let writes: Vec<&Triple> = ore
+            .iter()
+            .filter(|t| t.s == method && t.p == "writes_field" && t.o == field)
+            .collect();
+        if writes.len() != 1 {
+            return Err(format!("{} writes_field facts", writes.len()));
+        }
+        let fact = serde_json::to_value(writes[0]).map_err(|e| e.to_string())?;
+        let keys: BTreeSet<&str> = fact
+            .as_object()
+            .ok_or("not an object")?
+            .keys()
+            .map(String::as_str)
+            .collect();
+        if keys == BTreeSet::from(["s", "p", "o", "f", "c"]) {
+            Ok(())
+        } else {
+            Err(format!("positioned fact: {keys:?}"))
+        }
+    };
+    assert_eq!(single_unordered(&ore), Ok(()));
+    // Can fire: an ore that repeats the write (one fact per source write) is
+    // refused, and so is one without it.
+    let is_write = |t: &Triple| t.s == method && t.p == "writes_field" && t.o == field;
+    let mut repeated = ore.clone();
+    repeated.push(ore.iter().find(|t| is_write(t)).expect("the write").clone());
+    assert!(single_unordered(&repeated).is_err());
+    let without: Vec<Triple> = ore.iter().filter(|t| !is_write(t)).cloned().collect();
+    assert!(single_unordered(&without).is_err());
+    // The same last-write-wins shape as the synthetic example above.
+    let last = |ops: &[Widget]| ops.last().copied();
+    assert_ne!(
+        last(&[Widget::Empty, Widget::Values]),
+        last(&[Widget::Values, Widget::Empty])
+    );
+    // Against the pinned source, when it is available: both writes are there,
+    // in that order.
+    if let Ok(src) = std::env::var("ODOO_SRC") {
+        let text = std::fs::read_to_string(
+            std::path::Path::new(&src).join(od_ontology::pinned_ore::SOURCE_FILE),
+        )
+        .expect("the pinned source file");
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(
+            lines[1489].trim(),
+            "move.invoice_outstanding_credits_debits_widget = False"
+        );
+        assert_eq!(
+            lines[1545].trim(),
+            "move.invoice_outstanding_credits_debits_widget = payments_widget_vals"
+        );
+    }
+}
