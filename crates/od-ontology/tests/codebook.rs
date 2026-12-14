@@ -155,6 +155,21 @@ fn a_declared_type_wins_and_the_disagreement_is_slag() {
 }
 
 #[test]
+fn a_renumbered_or_reordered_line_is_refused() {
+    use od_ontology::codebook::CodebookError;
+    let ok = "g\t0\ta\ng\t1\tb\nh\t0\tc\n";
+    assert!(Codebook::from_tsv(ok).is_ok());
+    assert_eq!(
+        Codebook::from_tsv("g\t0\ta\ng\t7\tb\n"),
+        Err(CodebookError::OutOfOrder(2))
+    );
+    assert_eq!(
+        Codebook::from_tsv("g\t1\tb\ng\t0\ta\n"),
+        Err(CodebookError::OutOfOrder(1))
+    );
+}
+
+#[test]
 fn a_name_in_two_groups_is_refused() {
     let h = concat!(
         r#"{"s":"odoo:m","p":"has_function","o":"odoo:m.x","f":1,"c":1}"#,

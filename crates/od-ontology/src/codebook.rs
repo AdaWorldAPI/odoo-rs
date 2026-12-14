@@ -49,6 +49,8 @@ pub enum CodebookError {
     Conflict(String, String, String),
     /// a name listed twice in the TSV.
     Duplicate(String),
+    /// a line whose code is not the next code of its group.
+    OutOfOrder(usize),
 }
 
 /// Normalizes an Odoo model name: `account.journal` → `odoo:account_journal`.
@@ -204,10 +206,13 @@ impl Codebook {
     ///
     /// # Errors
     ///
-    /// `BadLine` for a malformed line, `Duplicate` for a name listed twice.
+    /// `BadLine` for a malformed line, `Duplicate` for a name listed twice,
+    /// `OutOfOrder` for a code that is not its group's next one (a renumbered
+    /// or reordered line).
     pub fn from_tsv(tsv: &str) -> Result<Self, CodebookError> {
         let mut entries = Vec::new();
         let mut seen = BTreeSet::new();
+        let mut next_code: BTreeMap<String, usize> = BTreeMap::new();
         for (i, line) in tsv.lines().enumerate() {
             if line.is_empty() || line.starts_with('#') {
                 continue;
@@ -222,6 +227,12 @@ impl Codebook {
             if !seen.insert(name.to_owned()) {
                 return Err(CodebookError::Duplicate(name.to_owned()));
             }
+            // Append-only shape: each group's codes run 0, 1, 2, … in file order.
+            let expected = next_code.entry(group.to_owned()).or_insert(0usize);
+            if usize::from(code) != *expected {
+                return Err(CodebookError::OutOfOrder(i + 1));
+            }
+            *expected += 1;
             entries.push(Entry {
                 group: group.to_owned(),
                 code,
