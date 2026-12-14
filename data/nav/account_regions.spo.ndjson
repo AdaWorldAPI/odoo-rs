@@ -8,9 +8,9 @@
 {"s":"account_account_views.xml#view_account_form.action_open_related_taxes","p":"tab_order","o":"0","f":0.95,"c":0.9}
 {"s":"account_account_views.xml#view_account_form.related_taxes_amount","p":"docked_at","o":"sheet","f":0.95,"c":0.9}
 {"s":"account_account_views.xml#view_account_form.related_taxes_amount","p":"tab_order","o":"1","f":0.95,"c":0.9}
-{"s":"account_account_views.xml#view_account_form.account.action_move_line_select","p":"docked_at","o":"sheet","f":0.95,"c":0.9}
-{"s":"account_account_views.xml#view_account_form.account.action_move_line_select","p":"tab_order","o":"2","f":0.95,"c":0.9}
-{"s":"account_account_views.xml#view_account_form.account.action_move_line_select","p":"opens_popup","o":"account.action_move_line_select","f":0.95,"c":0.9}
+{"s":"account_account_views.xml#view_account_form.account%2Eaction_move_line_select","p":"docked_at","o":"sheet","f":0.95,"c":0.9}
+{"s":"account_account_views.xml#view_account_form.account%2Eaction_move_line_select","p":"tab_order","o":"2","f":0.95,"c":0.9}
+{"s":"account_account_views.xml#view_account_form.account%2Eaction_move_line_select","p":"opens_popup","o":"account.action_move_line_select","f":0.95,"c":0.9}
 {"s":"account_account_views.xml#view_account_form.current_balance","p":"docked_at","o":"sheet","f":0.95,"c":0.9}
 {"s":"account_account_views.xml#view_account_form.current_balance","p":"tab_order","o":"3","f":0.95,"c":0.9}
 {"s":"account_account_views.xml#view_account_form.name","p":"docked_at","o":"sheet","f":0.95,"c":0.9}
