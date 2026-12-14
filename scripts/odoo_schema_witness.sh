@@ -46,10 +46,15 @@ missing_manifests="$(git_src ls-tree -r --name-only HEAD addons odoo/addons \
   | while read -r f; do [ -f "$ODOO_SRC/$f" ] || echo "$f"; done)"
 [ -z "$missing_manifests" ] || { printf 'ODOO_SRC lacks manifests:\n%s\n' "$missing_manifests" >&2; exit 1; }
 prefix="${2:-data/${module}.${sha:0:8}}"
-db="witness_${module}_$$"
+db="witness_${module}_$$_$(date +%s)"
 psql_q() { psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$db" -XAt "$@"; }
+stage="$(mktemp -d)"
 
-cleanup() { dropdb -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" --if-exists "$db" || true; }
+# Create the database ourselves and fail on a name collision: Odoo continues on
+# an existing database, and a leftover one would leak stale tables into the
+# catalogue. Clean up only what this run created.
+createdb -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" "$db"
+cleanup() { dropdb -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" --if-exists "$db" || true; rm -rf "$stage"; }
 trap cleanup EXIT
 
 (cd "$ODOO_SRC" && PYTHONDONTWRITEBYTECODE=1 "$ODOO_PY" ./odoo-bin \
@@ -77,17 +82,17 @@ absent="$(git_src status --porcelain | grep -c '^ D ' || true)"
     from information_schema.columns
     where table_schema = 'public'
     order by table_name, ordinal_position"
-} > "${prefix}.pg_columns.tsv"
+} > "$stage/columns.tsv"
 
 modules_json="$(psql_q -c "
   select coalesce(json_agg(name order by name), '[]') from ir_module_module where state = 'installed'")"
 tables="$(psql_q -c "
   select count(*) from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'")"
-rows="$(($(wc -l < "${prefix}.pg_columns.tsv") - 1))"
+rows="$(($(wc -l < "$stage/columns.tsv") - 1))"
 pg_version="$(psql_q -c 'show server_version')"
 demo="$(psql_q -c "select coalesce(bool_or(demo), false) from ir_module_module where state = 'installed'")"
 
-cat > "${prefix}.pg_columns.provenance.json" <<JSON
+cat > "$stage/provenance.json" <<JSON
 {
   "source": "odoo",
   "source_commit": "${sha}",
@@ -103,4 +108,9 @@ cat > "${prefix}.pg_columns.provenance.json" <<JSON
   "generator": "scripts/odoo_schema_witness.sh"
 }
 JSON
+# Publish the pair only once both are complete and agree, so a failure never
+# leaves a new catalogue beside an old provenance (or a partial file).
+[ "$rows" -gt 0 ] && "$ODOO_PY" -c 'import json,sys; json.load(open(sys.argv[1]))' "$stage/provenance.json"
+mv "$stage/columns.tsv" "${prefix}.pg_columns.tsv"
+mv "$stage/provenance.json" "${prefix}.pg_columns.provenance.json"
 echo "wrote ${prefix}.pg_columns.tsv (${rows} columns, ${tables} tables)"
