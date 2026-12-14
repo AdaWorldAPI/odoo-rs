@@ -128,3 +128,8 @@ sha2 = "0.10"
 # DT64 BindStore. Test-only until the census says what registers.
 ogar-action-handler = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main", features = ["dt64"] }
 lance-graph-dt64 = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+# The structure-parity render half (`tests/render_parity.rs`): the a2ui-rs
+# frame template and the OGAR fieldview template render each harvested screen;
+# the test reads the markup back and re-derives the region digest.
+a2ui-layout = { git = "https://github.com/AdaWorldAPI/a2ui-rs", branch = "main" }
+ogar-render-askama = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
