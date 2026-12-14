@@ -61,6 +61,7 @@ fn every_witness_column_is_graded_once() {
             + c.type_drift
             + c.nullability_drift
             + c.declared_outside_model_file
+            + c.declared_in_model_file
             + c.column_not_in_closure,
         c.witness_columns,
         "{c:?}"
@@ -79,6 +80,12 @@ fn conventions_reject_a_malformed_row() {
     assert!(Conventions::parse("bogus=1\n").is_err());
     assert!(Conventions::parse("bogus=a:b\n").is_err());
     assert!(Conventions::parse("orm_column=:INTEGER\n").is_err());
+    // Two rules for one (type, option) would predict by the first and diagnose
+    // by the second.
+    assert!(Conventions::parse(
+        "kwarg_type=float:digits:NUMERIC\nkwarg_type=float:digits:DOUBLE PRECISION\n"
+    )
+    .is_err());
     assert_eq!(
         Conventions::parse("# only a comment\n\n   \n").expect("empty"),
         Conventions::default()
@@ -124,6 +131,13 @@ fn a_dropped_convention_row_changes_the_grade() {
         .expect("journal_id row");
     assert!(row.predicted.is_none(), "journal_id no longer predicted");
     assert_ne!(row.grade, Grade::Hit);
+    // journal_id is declared in account_move.py, the lifted file itself, so
+    // the gap is the lift's, not a base model's.
+    assert_eq!(row.grade, Grade::DeclaredInModelFile);
+    assert!(dropped
+        .slag
+        .iter()
+        .any(|s| s.column == "journal_id" && s.reason == ValueSlagReason::DeclaredInModelFile));
     assert!(dropped
         .slag
         .iter()
@@ -221,14 +235,48 @@ fn a_non_stored_computed_association_is_not_predicted() {
         "{computed_assocs:?}"
     );
     for name in computed_assocs {
-        let row = p.rows.iter().find(|r| r.column == name);
-        if let Some(row) = row.filter(|r| r.witness.is_none()) {
+        let row = p
+            .rows
+            .iter()
+            .find(|r| r.column == name)
+            .unwrap_or_else(|| panic!("{name} has a row"));
+        assert!(row.predicted.is_none(), "{name}");
+        if row.witness.is_none() {
             assert_eq!(row.grade, Grade::NoColumnExpected, "{name}");
-            assert!(row.predicted.is_none(), "{name}");
             assert!(
                 p.slag.iter().all(|s| s.column != name),
                 "{name} makes no slag"
             );
         }
     }
+}
+
+#[test]
+fn a_witness_without_the_table_is_refused() {
+    let closure = od_ontology::closure::committed().expect("closure parses");
+    let header = WITNESS.lines().next().expect("header");
+    let other_table = format!("{header}\nres_partner\tid\tinteger\tNO\t\n");
+    let err = parity(&other_table, CONF, &lifted(), &closure)
+        .expect_err("no account_move column is an error");
+    assert!(err.contains("account_move"), "{err}");
+}
+
+#[test]
+fn a_closure_for_another_model_or_revision_is_refused() {
+    let committed = od_ontology::closure::CLOSURE_JSON;
+    assert!(od_ontology::value_parity::render_with(committed).is_ok());
+    let other_rev = committed.replacen(
+        "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
+        "0000000000000000000000000000000000000000",
+        1,
+    );
+    assert_ne!(other_rev, committed, "the revision was replaced");
+    assert!(od_ontology::value_parity::render_with(&other_rev).is_err());
+    let other_model = committed.replacen(
+        "\"model\": \"account_move\"",
+        "\"model\": \"res_partner\"",
+        1,
+    );
+    assert_ne!(other_model, committed, "the model was replaced");
+    assert!(od_ontology::value_parity::render_with(&other_model).is_err());
 }

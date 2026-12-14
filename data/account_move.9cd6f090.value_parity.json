@@ -4,6 +4,7 @@
   "parity": {
     "coverage": {
       "column_not_in_closure": 0,
+      "declared_in_model_file": 0,
       "declared_outside_model_file": 4,
       "hit": 57,
       "no_column_expected": 69,

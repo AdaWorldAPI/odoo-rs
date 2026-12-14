@@ -124,9 +124,23 @@ publish() {
     mv "$stage/provenance.json" "${prefix}.pg_columns.provenance.json"
 }
 if ! publish; then
+  # Try both paths whatever happens to the first; each step is checked on
+  # its own, because under set -e a failing command would end the loop.
+  failed=""
   for f in pg_columns.tsv pg_columns.provenance.json; do
-    if [ -e "$stage/old.$f" ]; then cp -p "$stage/old.$f" "${prefix}.$f"; else rm -f "${prefix}.$f"; fi
+    if [ -e "$stage/old.$f" ]; then
+      cp -p "$stage/old.$f" "${prefix}.$f" || failed="$failed ${prefix}.$f"
+    else
+      rm -f "${prefix}.$f" || failed="$failed ${prefix}.$f"
+    fi
   done
+  if [ -n "$failed" ]; then
+    # The EXIT trap removes $stage, so move the backups beside the outputs.
+    keep="${prefix}.pg_columns.recovery.$$"
+    mkdir -p "$keep" && cp -p "$stage"/old.* "$keep"/ 2>/dev/null || true
+    echo "publishing failed and could not restore:${failed}; backups kept in $keep" >&2
+    exit 1
+  fi
   echo "publishing failed; the previous pair is restored" >&2
   exit 1
 fi
