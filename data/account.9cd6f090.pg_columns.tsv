@@ -1,0 +1,3698 @@
+table	column	data_type	is_nullable	char_max_length
+account_account	id	integer	NO	
+account_account	currency_id	integer	YES	
+account_account	create_uid	integer	YES	
+account_account	write_uid	integer	YES	
+account_account	account_type	character varying	NO	
+account_account	name	jsonb	NO	
+account_account	description	jsonb	YES	
+account_account	code_store	jsonb	YES	
+account_account	note	text	YES	
+account_account	active	boolean	YES	
+account_account	reconcile	boolean	YES	
+account_account	non_trade	boolean	YES	
+account_account	create_date	timestamp without time zone	YES	
+account_account	write_date	timestamp without time zone	YES	
+account_account_account_merge_wizard_rel	account_merge_wizard_id	integer	NO	
+account_account_account_merge_wizard_rel	account_account_id	integer	NO	
+account_account_account_tag	account_account_id	integer	NO	
+account_account_account_tag	account_account_tag_id	integer	NO	
+account_account_res_company_rel	account_account_id	integer	NO	
+account_account_res_company_rel	res_company_id	integer	NO	
+account_account_tag	id	integer	NO	
+account_account_tag	color	integer	YES	
+account_account_tag	country_id	integer	YES	
+account_account_tag	create_uid	integer	YES	
+account_account_tag	write_uid	integer	YES	
+account_account_tag	applicability	character varying	NO	
+account_account_tag	name	jsonb	NO	
+account_account_tag	active	boolean	YES	
+account_account_tag	create_date	timestamp without time zone	YES	
+account_account_tag	write_date	timestamp without time zone	YES	
+account_account_tag_account_move_line_rel	account_move_line_id	integer	NO	
+account_account_tag_account_move_line_rel	account_account_tag_id	integer	NO	
+account_account_tag_account_tax_repartition_line_rel	account_tax_repartition_line_id	integer	NO	
+account_account_tag_account_tax_repartition_line_rel	account_account_tag_id	integer	NO	
+account_account_tag_product_template_rel	product_template_id	integer	NO	
+account_account_tag_product_template_rel	account_account_tag_id	integer	NO	
+account_account_tax_default_rel	account_id	integer	NO	
+account_account_tax_default_rel	tax_id	integer	NO	
+account_accrued_orders_wizard	id	integer	NO	
+account_accrued_orders_wizard	company_id	integer	YES	
+account_accrued_orders_wizard	journal_id	integer	NO	
+account_accrued_orders_wizard	currency_id	integer	YES	
+account_accrued_orders_wizard	account_id	integer	NO	
+account_accrued_orders_wizard	create_uid	integer	YES	
+account_accrued_orders_wizard	write_uid	integer	YES	
+account_accrued_orders_wizard	date	date	NO	
+account_accrued_orders_wizard	reversal_date	date	NO	
+account_accrued_orders_wizard	amount	numeric	YES	
+account_accrued_orders_wizard	create_date	timestamp without time zone	YES	
+account_accrued_orders_wizard	write_date	timestamp without time zone	YES	
+account_analytic_account	id	integer	NO	
+account_analytic_account	plan_id	integer	NO	
+account_analytic_account	root_plan_id	integer	YES	
+account_analytic_account	company_id	integer	YES	
+account_analytic_account	partner_id	integer	YES	
+account_analytic_account	create_uid	integer	YES	
+account_analytic_account	write_uid	integer	YES	
+account_analytic_account	code	character varying	YES	
+account_analytic_account	name	jsonb	NO	
+account_analytic_account	active	boolean	YES	
+account_analytic_account	create_date	timestamp without time zone	YES	
+account_analytic_account	write_date	timestamp without time zone	YES	
+account_analytic_applicability	id	integer	NO	
+account_analytic_applicability	analytic_plan_id	integer	YES	
+account_analytic_applicability	company_id	integer	YES	
+account_analytic_applicability	create_uid	integer	YES	
+account_analytic_applicability	write_uid	integer	YES	
+account_analytic_applicability	business_domain	character varying	NO	
+account_analytic_applicability	applicability	character varying	NO	
+account_analytic_applicability	create_date	timestamp without time zone	YES	
+account_analytic_applicability	write_date	timestamp without time zone	YES	
+account_analytic_applicability	product_categ_id	integer	YES	
+account_analytic_applicability	account_prefix	character varying	YES	
+account_analytic_distribution_model	id	integer	NO	
+account_analytic_distribution_model	sequence	integer	YES	
+account_analytic_distribution_model	partner_id	integer	YES	
+account_analytic_distribution_model	partner_category_id	integer	YES	
+account_analytic_distribution_model	company_id	integer	YES	
+account_analytic_distribution_model	create_uid	integer	YES	
+account_analytic_distribution_model	write_uid	integer	YES	
+account_analytic_distribution_model	analytic_distribution	jsonb	YES	
+account_analytic_distribution_model	create_date	timestamp without time zone	YES	
+account_analytic_distribution_model	write_date	timestamp without time zone	YES	
+account_analytic_distribution_model	product_id	integer	YES	
+account_analytic_distribution_model	product_categ_id	integer	YES	
+account_analytic_distribution_model	account_prefix	character varying	YES	
+account_analytic_line	id	integer	NO	
+account_analytic_line	account_id	integer	YES	
+account_analytic_line	product_uom_id	integer	YES	
+account_analytic_line	partner_id	integer	YES	
+account_analytic_line	user_id	integer	YES	
+account_analytic_line	company_id	integer	NO	
+account_analytic_line	currency_id	integer	YES	
+account_analytic_line	create_uid	integer	YES	
+account_analytic_line	write_uid	integer	YES	
+account_analytic_line	name	character varying	NO	
+account_analytic_line	category	character varying	YES	
+account_analytic_line	date	date	NO	
+account_analytic_line	amount	numeric	NO	
+account_analytic_line	create_date	timestamp without time zone	YES	
+account_analytic_line	write_date	timestamp without time zone	YES	
+account_analytic_line	unit_amount	double precision	YES	
+account_analytic_line	product_id	integer	YES	
+account_analytic_line	general_account_id	integer	YES	
+account_analytic_line	journal_id	integer	YES	
+account_analytic_line	move_line_id	integer	YES	
+account_analytic_line	code	character varying	YES	8
+account_analytic_line	ref	character varying	YES	
+account_analytic_plan	id	integer	NO	
+account_analytic_plan	parent_id	integer	YES	
+account_analytic_plan	color	integer	YES	
+account_analytic_plan	sequence	integer	YES	
+account_analytic_plan	create_uid	integer	YES	
+account_analytic_plan	write_uid	integer	YES	
+account_analytic_plan	parent_path	character varying	YES	
+account_analytic_plan	complete_name	character varying	YES	
+account_analytic_plan	name	jsonb	NO	
+account_analytic_plan	default_applicability	jsonb	YES	
+account_analytic_plan	description	text	YES	
+account_analytic_plan	create_date	timestamp without time zone	YES	
+account_analytic_plan	write_date	timestamp without time zone	YES	
+account_automatic_entry_wizard	id	integer	NO	
+account_automatic_entry_wizard	company_id	integer	NO	
+account_automatic_entry_wizard	destination_account_id	integer	YES	
+account_automatic_entry_wizard	create_uid	integer	YES	
+account_automatic_entry_wizard	write_uid	integer	YES	
+account_automatic_entry_wizard	action	character varying	NO	
+account_automatic_entry_wizard	account_type	character varying	YES	
+account_automatic_entry_wizard	date	date	NO	
+account_automatic_entry_wizard	total_amount	numeric	YES	
+account_automatic_entry_wizard	create_date	timestamp without time zone	YES	
+account_automatic_entry_wizard	write_date	timestamp without time zone	YES	
+account_automatic_entry_wizard	percentage	double precision	YES	
+account_automatic_entry_wizard_account_move_line_rel	account_automatic_entry_wizard_id	integer	NO	
+account_automatic_entry_wizard_account_move_line_rel	account_move_line_id	integer	NO	
+account_autopost_bills_wizard	id	integer	NO	
+account_autopost_bills_wizard	partner_id	integer	YES	
+account_autopost_bills_wizard	nb_unmodified_bills	integer	YES	
+account_autopost_bills_wizard	create_uid	integer	YES	
+account_autopost_bills_wizard	write_uid	integer	YES	
+account_autopost_bills_wizard	create_date	timestamp without time zone	YES	
+account_autopost_bills_wizard	write_date	timestamp without time zone	YES	
+account_bank_statement	id	integer	NO	
+account_bank_statement	company_id	integer	YES	
+account_bank_statement	currency_id	integer	YES	
+account_bank_statement	journal_id	integer	YES	
+account_bank_statement	create_uid	integer	YES	
+account_bank_statement	write_uid	integer	YES	
+account_bank_statement	name	character varying	YES	
+account_bank_statement	reference	character varying	YES	
+account_bank_statement	first_line_index	character varying	YES	
+account_bank_statement	date	date	YES	
+account_bank_statement	balance_start	numeric	YES	
+account_bank_statement	balance_end	numeric	YES	
+account_bank_statement	balance_end_real	numeric	YES	
+account_bank_statement	is_complete	boolean	YES	
+account_bank_statement	create_date	timestamp without time zone	YES	
+account_bank_statement	write_date	timestamp without time zone	YES	
+account_bank_statement_ir_attachment_rel	account_bank_statement_id	integer	NO	
+account_bank_statement_ir_attachment_rel	ir_attachment_id	integer	NO	
+account_bank_statement_line	id	integer	NO	
+account_bank_statement_line	move_id	integer	NO	
+account_bank_statement_line	journal_id	integer	NO	
+account_bank_statement_line	company_id	integer	NO	
+account_bank_statement_line	statement_id	integer	YES	
+account_bank_statement_line	sequence	integer	YES	
+account_bank_statement_line	partner_id	integer	YES	
+account_bank_statement_line	currency_id	integer	YES	
+account_bank_statement_line	foreign_currency_id	integer	YES	
+account_bank_statement_line	create_uid	integer	YES	
+account_bank_statement_line	write_uid	integer	YES	
+account_bank_statement_line	account_number	character varying	YES	
+account_bank_statement_line	partner_name	character varying	YES	
+account_bank_statement_line	transaction_type	character varying	YES	
+account_bank_statement_line	payment_ref	character varying	YES	
+account_bank_statement_line	internal_index	character varying	YES	
+account_bank_statement_line	transaction_details	jsonb	YES	
+account_bank_statement_line	amount	numeric	YES	
+account_bank_statement_line	amount_currency	numeric	YES	
+account_bank_statement_line	is_reconciled	boolean	YES	
+account_bank_statement_line	create_date	timestamp without time zone	YES	
+account_bank_statement_line	write_date	timestamp without time zone	YES	
+account_bank_statement_line	amount_residual	double precision	YES	
+account_cash_rounding	id	integer	NO	
+account_cash_rounding	create_uid	integer	YES	
+account_cash_rounding	write_uid	integer	YES	
+account_cash_rounding	strategy	character varying	NO	
+account_cash_rounding	rounding_method	character varying	NO	
+account_cash_rounding	name	jsonb	NO	
+account_cash_rounding	profit_account_id	jsonb	YES	
+account_cash_rounding	loss_account_id	jsonb	YES	
+account_cash_rounding	create_date	timestamp without time zone	YES	
+account_cash_rounding	write_date	timestamp without time zone	YES	
+account_cash_rounding	rounding	double precision	NO	
+account_financial_year_op	id	integer	NO	
+account_financial_year_op	company_id	integer	NO	
+account_financial_year_op	create_uid	integer	YES	
+account_financial_year_op	write_uid	integer	YES	
+account_financial_year_op	create_date	timestamp without time zone	YES	
+account_financial_year_op	write_date	timestamp without time zone	YES	
+account_fiscal_position	id	integer	NO	
+account_fiscal_position	sequence	integer	YES	
+account_fiscal_position	company_id	integer	NO	
+account_fiscal_position	country_id	integer	YES	
+account_fiscal_position	country_group_id	integer	YES	
+account_fiscal_position	create_uid	integer	YES	
+account_fiscal_position	write_uid	integer	YES	
+account_fiscal_position	zip_from	character varying	YES	
+account_fiscal_position	zip_to	character varying	YES	
+account_fiscal_position	foreign_vat	character varying	YES	
+account_fiscal_position	name	jsonb	NO	
+account_fiscal_position	note	jsonb	YES	
+account_fiscal_position	active	boolean	YES	
+account_fiscal_position	auto_apply	boolean	YES	
+account_fiscal_position	vat_required	boolean	YES	
+account_fiscal_position	is_domestic	boolean	YES	
+account_fiscal_position	create_date	timestamp without time zone	YES	
+account_fiscal_position	write_date	timestamp without time zone	YES	
+account_fiscal_position_account	id	integer	NO	
+account_fiscal_position_account	position_id	integer	NO	
+account_fiscal_position_account	company_id	integer	YES	
+account_fiscal_position_account	account_src_id	integer	NO	
+account_fiscal_position_account	account_dest_id	integer	NO	
+account_fiscal_position_account	create_uid	integer	YES	
+account_fiscal_position_account	write_uid	integer	YES	
+account_fiscal_position_account	create_date	timestamp without time zone	YES	
+account_fiscal_position_account	write_date	timestamp without time zone	YES	
+account_fiscal_position_account_tax_rel	account_fiscal_position_id	integer	NO	
+account_fiscal_position_account_tax_rel	account_tax_id	integer	NO	
+account_fiscal_position_res_country_state_rel	account_fiscal_position_id	integer	NO	
+account_fiscal_position_res_country_state_rel	res_country_state_id	integer	NO	
+account_full_reconcile	id	integer	NO	
+account_full_reconcile	create_uid	integer	YES	
+account_full_reconcile	write_uid	integer	YES	
+account_full_reconcile	create_date	timestamp without time zone	YES	
+account_full_reconcile	write_date	timestamp without time zone	YES	
+account_group	id	integer	NO	
+account_group	parent_id	integer	YES	
+account_group	company_id	integer	NO	
+account_group	create_uid	integer	YES	
+account_group	write_uid	integer	YES	
+account_group	code_prefix_start	character varying	YES	
+account_group	code_prefix_end	character varying	YES	
+account_group	name	jsonb	NO	
+account_group	create_date	timestamp without time zone	YES	
+account_group	write_date	timestamp without time zone	YES	
+account_incoterms	id	integer	NO	
+account_incoterms	create_uid	integer	YES	
+account_incoterms	write_uid	integer	YES	
+account_incoterms	code	character varying	NO	3
+account_incoterms	name	jsonb	NO	
+account_incoterms	active	boolean	YES	
+account_incoterms	create_date	timestamp without time zone	YES	
+account_incoterms	write_date	timestamp without time zone	YES	
+account_invoice_transaction_rel	invoice_id	integer	NO	
+account_invoice_transaction_rel	transaction_id	integer	NO	
+account_journal	id	integer	NO	
+account_journal	alias_id	integer	YES	
+account_journal	default_account_id	integer	YES	
+account_journal	suspense_account_id	integer	YES	
+account_journal	non_deductible_account_id	integer	YES	
+account_journal	sequence	integer	YES	
+account_journal	currency_id	integer	YES	
+account_journal	company_id	integer	NO	
+account_journal	invoice_template_pdf_report_id	integer	YES	
+account_journal	profit_account_id	integer	YES	
+account_journal	loss_account_id	integer	YES	
+account_journal	bank_account_id	integer	YES	
+account_journal	create_uid	integer	YES	
+account_journal	write_uid	integer	YES	
+account_journal	color	integer	YES	
+account_journal	access_token	character varying	YES	
+account_journal	code	character varying	NO	5
+account_journal	type	character varying	NO	
+account_journal	invoice_reference_type	character varying	NO	
+account_journal	invoice_reference_model	character varying	NO	
+account_journal	bank_statements_source	character varying	YES	
+account_journal	incoming_einvoice_notification_email	character varying	YES	
+account_journal	name	jsonb	NO	
+account_journal	sequence_override_regex	text	YES	
+account_journal	active	boolean	YES	
+account_journal	is_self_billing	boolean	YES	
+account_journal	restrict_mode_hash_table	boolean	YES	
+account_journal	refund_sequence	boolean	YES	
+account_journal	payment_sequence	boolean	YES	
+account_journal	show_on_dashboard	boolean	YES	
+account_journal	create_date	timestamp without time zone	YES	
+account_journal	write_date	timestamp without time zone	YES	
+account_journal_account_journal_group_rel	account_journal_group_id	integer	NO	
+account_journal_account_journal_group_rel	account_journal_id	integer	NO	
+account_journal_account_reconcile_model_rel	account_reconcile_model_id	integer	NO	
+account_journal_account_reconcile_model_rel	account_journal_id	integer	NO	
+account_journal_group	id	integer	NO	
+account_journal_group	company_id	integer	YES	
+account_journal_group	sequence	integer	YES	
+account_journal_group	create_uid	integer	YES	
+account_journal_group	write_uid	integer	YES	
+account_journal_group	name	jsonb	NO	
+account_journal_group	create_date	timestamp without time zone	YES	
+account_journal_group	write_date	timestamp without time zone	YES	
+account_lock_exception	id	integer	NO	
+account_lock_exception	company_id	integer	NO	
+account_lock_exception	user_id	integer	YES	
+account_lock_exception	create_uid	integer	YES	
+account_lock_exception	write_uid	integer	YES	
+account_lock_exception	reason	character varying	YES	
+account_lock_exception	lock_date_field	character varying	NO	
+account_lock_exception	lock_date	date	YES	
+account_lock_exception	company_lock_date	date	YES	
+account_lock_exception	active	boolean	YES	
+account_lock_exception	end_datetime	timestamp without time zone	YES	
+account_lock_exception	create_date	timestamp without time zone	YES	
+account_lock_exception	write_date	timestamp without time zone	YES	
+account_merge_wizard	id	integer	NO	
+account_merge_wizard	create_uid	integer	YES	
+account_merge_wizard	write_uid	integer	YES	
+account_merge_wizard	is_group_by_name	boolean	YES	
+account_merge_wizard	create_date	timestamp without time zone	YES	
+account_merge_wizard	write_date	timestamp without time zone	YES	
+account_merge_wizard_line	id	integer	NO	
+account_merge_wizard_line	wizard_id	integer	NO	
+account_merge_wizard_line	sequence	integer	YES	
+account_merge_wizard_line	account_id	integer	YES	
+account_merge_wizard_line	create_uid	integer	YES	
+account_merge_wizard_line	write_uid	integer	YES	
+account_merge_wizard_line	grouping_key	character varying	YES	
+account_merge_wizard_line	display_type	character varying	NO	
+account_merge_wizard_line	is_selected	boolean	YES	
+account_merge_wizard_line	create_date	timestamp without time zone	YES	
+account_merge_wizard_line	write_date	timestamp without time zone	YES	
+account_move	id	integer	NO	
+account_move	sequence_number	integer	YES	
+account_move	message_main_attachment_id	integer	YES	
+account_move	journal_id	integer	NO	
+account_move	company_id	integer	YES	
+account_move	origin_payment_id	integer	YES	
+account_move	statement_line_id	integer	YES	
+account_move	tax_cash_basis_rec_id	integer	YES	
+account_move	tax_cash_basis_origin_move_id	integer	YES	
+account_move	auto_post_origin_id	integer	YES	
+account_move	secure_sequence_number	integer	YES	
+account_move	invoice_payment_term_id	integer	YES	
+account_move	partner_id	integer	YES	
+account_move	commercial_partner_id	integer	YES	
+account_move	partner_shipping_id	integer	YES	
+account_move	partner_bank_id	integer	YES	
+account_move	fiscal_position_id	integer	YES	
+account_move	preferred_payment_method_line_id	integer	YES	
+account_move	currency_id	integer	NO	
+account_move	reversed_entry_id	integer	YES	
+account_move	invoice_user_id	integer	YES	
+account_move	invoice_incoterm_id	integer	YES	
+account_move	invoice_cash_rounding_id	integer	YES	
+account_move	create_uid	integer	YES	
+account_move	write_uid	integer	YES	
+account_move	sequence_prefix	character varying	YES	
+account_move	access_token	character varying	YES	
+account_move	name	character varying	YES	
+account_move	ref	character varying	YES	
+account_move	state	character varying	NO	
+account_move	move_type	character varying	NO	
+account_move	auto_post	character varying	NO	
+account_move	inalterable_hash	character varying	YES	
+account_move	payment_reference	character varying	YES	
+account_move	qr_code_method	character varying	YES	
+account_move	payment_state	character varying	YES	
+account_move	invoice_source_email	character varying	YES	
+account_move	invoice_partner_display_name	character varying	YES	
+account_move	invoice_origin	character varying	YES	
+account_move	incoterm_location	character varying	YES	
+account_move	date	date	NO	
+account_move	auto_post_until	date	YES	
+account_move	invoice_date	date	YES	
+account_move	invoice_date_due	date	YES	
+account_move	delivery_date	date	YES	
+account_move	taxable_supply_date	date	YES	
+account_move	sending_data	jsonb	YES	
+account_move	narration	text	YES	
+account_move	invoice_currency_rate	numeric	YES	
+account_move	amount_untaxed	numeric	YES	
+account_move	amount_tax	numeric	YES	
+account_move	amount_total	numeric	YES	
+account_move	amount_residual	numeric	YES	
+account_move	amount_untaxed_signed	numeric	YES	
+account_move	amount_untaxed_in_currency_signed	numeric	YES	
+account_move	amount_tax_signed	numeric	YES	
+account_move	amount_total_signed	numeric	YES	
+account_move	amount_total_in_currency_signed	numeric	YES	
+account_move	amount_residual_signed	numeric	YES	
+account_move	quick_edit_total_amount	numeric	YES	
+account_move	always_tax_exigible	boolean	YES	
+account_move	checked	boolean	YES	
+account_move	posted_before	boolean	YES	
+account_move	made_sequence_gap	boolean	YES	
+account_move	is_manually_modified	boolean	YES	
+account_move	is_move_sent	boolean	YES	
+account_move	create_date	timestamp without time zone	YES	
+account_move	write_date	timestamp without time zone	YES	
+account_move__account_payment	invoice_id	integer	NO	
+account_move__account_payment	payment_id	integer	NO	
+account_move_account_move_send_batch_wizard_rel	account_move_send_batch_wizard_id	integer	NO	
+account_move_account_move_send_batch_wizard_rel	account_move_id	integer	NO	
+account_move_account_resequence_wizard_rel	account_resequence_wizard_id	integer	NO	
+account_move_account_resequence_wizard_rel	account_move_id	integer	NO	
+account_move_line	id	integer	NO	
+account_move_line	move_id	integer	NO	
+account_move_line	journal_id	integer	YES	
+account_move_line	company_id	integer	YES	
+account_move_line	company_currency_id	integer	YES	
+account_move_line	sequence	integer	YES	
+account_move_line	account_id	integer	YES	
+account_move_line	currency_id	integer	NO	
+account_move_line	partner_id	integer	YES	
+account_move_line	reconcile_model_id	integer	YES	
+account_move_line	payment_id	integer	YES	
+account_move_line	statement_line_id	integer	YES	
+account_move_line	statement_id	integer	YES	
+account_move_line	group_tax_id	integer	YES	
+account_move_line	tax_line_id	integer	YES	
+account_move_line	tax_group_id	integer	YES	
+account_move_line	tax_repartition_line_id	integer	YES	
+account_move_line	full_reconcile_id	integer	YES	
+account_move_line	product_id	integer	YES	
+account_move_line	product_uom_id	integer	YES	
+account_move_line	create_uid	integer	YES	
+account_move_line	write_uid	integer	YES	
+account_move_line	move_name	character varying	YES	
+account_move_line	parent_state	character varying	YES	
+account_move_line	ref	character varying	YES	
+account_move_line	name	character varying	YES	
+account_move_line	matching_number	character varying	YES	
+account_move_line	display_type	character varying	NO	
+account_move_line	date	date	YES	
+account_move_line	invoice_date	date	YES	
+account_move_line	date_maturity	date	YES	
+account_move_line	discount_date	date	YES	
+account_move_line	analytic_distribution	jsonb	YES	
+account_move_line	extra_tax_data	jsonb	YES	
+account_move_line	debit	numeric	YES	
+account_move_line	credit	numeric	YES	
+account_move_line	balance	numeric	YES	
+account_move_line	amount_currency	numeric	YES	
+account_move_line	tax_base_amount	numeric	YES	
+account_move_line	amount_residual	numeric	YES	
+account_move_line	amount_residual_currency	numeric	YES	
+account_move_line	quantity	numeric	YES	
+account_move_line	price_unit	numeric	YES	
+account_move_line	price_subtotal	numeric	YES	
+account_move_line	price_total	numeric	YES	
+account_move_line	discount	numeric	YES	
+account_move_line	discount_amount_currency	numeric	YES	
+account_move_line	discount_balance	numeric	YES	
+account_move_line	is_storno	boolean	YES	
+account_move_line	is_imported	boolean	YES	
+account_move_line	reconciled	boolean	YES	
+account_move_line	collapse_composition	boolean	YES	
+account_move_line	collapse_prices	boolean	YES	
+account_move_line	no_followup	boolean	YES	
+account_move_line	create_date	timestamp without time zone	YES	
+account_move_line	write_date	timestamp without time zone	YES	
+account_move_line	deductible_amount	double precision	YES	
+account_move_line_account_tax_rel	account_tax_id	integer	NO	
+account_move_line_account_tax_rel	account_move_line_id	integer	NO	
+account_move_reversal	id	integer	NO	
+account_move_reversal	journal_id	integer	NO	
+account_move_reversal	company_id	integer	NO	
+account_move_reversal	create_uid	integer	YES	
+account_move_reversal	write_uid	integer	YES	
+account_move_reversal	reason	character varying	YES	
+account_move_reversal	date	date	YES	
+account_move_reversal	create_date	timestamp without time zone	YES	
+account_move_reversal	write_date	timestamp without time zone	YES	
+account_move_reversal_move	reversal_id	integer	NO	
+account_move_reversal_move	move_id	integer	NO	
+account_move_reversal_new_move	reversal_id	integer	NO	
+account_move_reversal_new_move	new_move_id	integer	NO	
+account_move_send_batch_wizard	id	integer	NO	
+account_move_send_batch_wizard	create_uid	integer	YES	
+account_move_send_batch_wizard	write_uid	integer	YES	
+account_move_send_batch_wizard	create_date	timestamp without time zone	YES	
+account_move_send_batch_wizard	write_date	timestamp without time zone	YES	
+account_move_send_wizard	id	integer	NO	
+account_move_send_wizard	template_id	integer	YES	
+account_move_send_wizard	move_id	integer	NO	
+account_move_send_wizard	pdf_report_id	integer	YES	
+account_move_send_wizard	create_uid	integer	YES	
+account_move_send_wizard	write_uid	integer	YES	
+account_move_send_wizard	lang	character varying	YES	
+account_move_send_wizard	subject	character varying	YES	
+account_move_send_wizard	model	character varying	YES	
+account_move_send_wizard	template_name	character varying	YES	
+account_move_send_wizard	sending_method_checkboxes	jsonb	YES	
+account_move_send_wizard	extra_edi_checkboxes	jsonb	YES	
+account_move_send_wizard	mail_attachments_widget	jsonb	YES	
+account_move_send_wizard	body	text	YES	
+account_move_send_wizard	res_ids	text	YES	
+account_move_send_wizard	create_date	timestamp without time zone	YES	
+account_move_send_wizard	write_date	timestamp without time zone	YES	
+account_move_send_wizard_res_partner_rel	account_move_send_wizard_id	integer	NO	
+account_move_send_wizard_res_partner_rel	res_partner_id	integer	NO	
+account_move_validate_account_move_rel	validate_account_move_id	integer	NO	
+account_move_validate_account_move_rel	account_move_id	integer	NO	
+account_partial_reconcile	id	integer	NO	
+account_partial_reconcile	debit_move_id	integer	NO	
+account_partial_reconcile	credit_move_id	integer	NO	
+account_partial_reconcile	full_reconcile_id	integer	YES	
+account_partial_reconcile	exchange_move_id	integer	YES	
+account_partial_reconcile	debit_currency_id	integer	YES	
+account_partial_reconcile	credit_currency_id	integer	YES	
+account_partial_reconcile	company_id	integer	YES	
+account_partial_reconcile	create_uid	integer	YES	
+account_partial_reconcile	write_uid	integer	YES	
+account_partial_reconcile	max_date	date	YES	
+account_partial_reconcile	draft_caba_move_vals	jsonb	YES	
+account_partial_reconcile	amount	numeric	YES	
+account_partial_reconcile	debit_amount_currency	numeric	YES	
+account_partial_reconcile	credit_amount_currency	numeric	YES	
+account_partial_reconcile	create_date	timestamp without time zone	YES	
+account_partial_reconcile	write_date	timestamp without time zone	YES	
+account_payment	id	integer	NO	
+account_payment	message_main_attachment_id	integer	YES	
+account_payment	move_id	integer	YES	
+account_payment	journal_id	integer	NO	
+account_payment	company_id	integer	NO	
+account_payment	partner_bank_id	integer	YES	
+account_payment	paired_internal_transfer_payment_id	integer	YES	
+account_payment	payment_method_line_id	integer	YES	
+account_payment	payment_method_id	integer	YES	
+account_payment	currency_id	integer	YES	
+account_payment	partner_id	integer	YES	
+account_payment	outstanding_account_id	integer	YES	
+account_payment	destination_account_id	integer	YES	
+account_payment	create_uid	integer	YES	
+account_payment	write_uid	integer	YES	
+account_payment	name	character varying	YES	
+account_payment	state	character varying	NO	
+account_payment	payment_type	character varying	NO	
+account_payment	partner_type	character varying	NO	
+account_payment	memo	character varying	YES	
+account_payment	payment_reference	character varying	YES	
+account_payment	date	date	NO	
+account_payment	amount	numeric	YES	
+account_payment	amount_company_currency_signed	numeric	YES	
+account_payment	is_reconciled	boolean	YES	
+account_payment	is_matched	boolean	YES	
+account_payment	is_sent	boolean	YES	
+account_payment	create_date	timestamp without time zone	YES	
+account_payment	write_date	timestamp without time zone	YES	
+account_payment	payment_transaction_id	integer	YES	
+account_payment	payment_token_id	integer	YES	
+account_payment	source_payment_id	integer	YES	
+account_payment_account_bank_statement_line_rel	account_bank_statement_line_id	integer	NO	
+account_payment_account_bank_statement_line_rel	account_payment_id	integer	NO	
+account_payment_method	id	integer	NO	
+account_payment_method	create_uid	integer	YES	
+account_payment_method	write_uid	integer	YES	
+account_payment_method	code	character varying	NO	
+account_payment_method	payment_type	character varying	NO	
+account_payment_method	name	jsonb	NO	
+account_payment_method	create_date	timestamp without time zone	YES	
+account_payment_method	write_date	timestamp without time zone	YES	
+account_payment_method_line	id	integer	NO	
+account_payment_method_line	sequence	integer	YES	
+account_payment_method_line	payment_method_id	integer	NO	
+account_payment_method_line	payment_account_id	integer	YES	
+account_payment_method_line	journal_id	integer	YES	
+account_payment_method_line	create_uid	integer	YES	
+account_payment_method_line	write_uid	integer	YES	
+account_payment_method_line	name	character varying	YES	
+account_payment_method_line	create_date	timestamp without time zone	YES	
+account_payment_method_line	write_date	timestamp without time zone	YES	
+account_payment_method_line	payment_provider_id	integer	YES	
+account_payment_register	id	integer	NO	
+account_payment_register	currency_id	integer	YES	
+account_payment_register	journal_id	integer	YES	
+account_payment_register	partner_bank_id	integer	YES	
+account_payment_register	custom_user_currency_id	integer	YES	
+account_payment_register	source_currency_id	integer	YES	
+account_payment_register	company_id	integer	YES	
+account_payment_register	partner_id	integer	YES	
+account_payment_register	payment_method_line_id	integer	YES	
+account_payment_register	writeoff_account_id	integer	YES	
+account_payment_register	create_uid	integer	YES	
+account_payment_register	write_uid	integer	YES	
+account_payment_register	communication	character varying	YES	
+account_payment_register	installments_mode	character varying	YES	
+account_payment_register	payment_type	character varying	YES	
+account_payment_register	partner_type	character varying	YES	
+account_payment_register	payment_difference_handling	character varying	YES	
+account_payment_register	writeoff_label	character varying	YES	
+account_payment_register	payment_date	date	NO	
+account_payment_register	amount	numeric	YES	
+account_payment_register	custom_user_amount	numeric	YES	
+account_payment_register	source_amount	numeric	YES	
+account_payment_register	source_amount_currency	numeric	YES	
+account_payment_register	group_payment	boolean	YES	
+account_payment_register	can_edit_wizard	boolean	YES	
+account_payment_register	can_group_payments	boolean	YES	
+account_payment_register	create_date	timestamp without time zone	YES	
+account_payment_register	write_date	timestamp without time zone	YES	
+account_payment_register	payment_token_id	integer	YES	
+account_payment_register_move_line_rel	wizard_id	integer	NO	
+account_payment_register_move_line_rel	line_id	integer	NO	
+account_payment_term	id	integer	NO	
+account_payment_term	company_id	integer	YES	
+account_payment_term	sequence	integer	NO	
+account_payment_term	discount_days	integer	YES	
+account_payment_term	create_uid	integer	YES	
+account_payment_term	write_uid	integer	YES	
+account_payment_term	early_pay_discount_computation	character varying	YES	
+account_payment_term	name	jsonb	NO	
+account_payment_term	note	jsonb	YES	
+account_payment_term	active	boolean	YES	
+account_payment_term	display_on_invoice	boolean	YES	
+account_payment_term	early_discount	boolean	YES	
+account_payment_term	create_date	timestamp without time zone	YES	
+account_payment_term	write_date	timestamp without time zone	YES	
+account_payment_term	discount_percentage	double precision	YES	
+account_payment_term_line	id	integer	NO	
+account_payment_term_line	nb_days	integer	YES	
+account_payment_term_line	payment_id	integer	NO	
+account_payment_term_line	create_uid	integer	YES	
+account_payment_term_line	write_uid	integer	YES	
+account_payment_term_line	value	character varying	NO	
+account_payment_term_line	delay_type	character varying	NO	
+account_payment_term_line	days_next_month	character varying	YES	2
+account_payment_term_line	value_amount	numeric	YES	
+account_payment_term_line	create_date	timestamp without time zone	YES	
+account_payment_term_line	write_date	timestamp without time zone	YES	
+account_reconcile_model	id	integer	NO	
+account_reconcile_model	sequence	integer	NO	
+account_reconcile_model	company_id	integer	NO	
+account_reconcile_model	next_activity_type_id	integer	YES	
+account_reconcile_model	mapped_partner_id	integer	YES	
+account_reconcile_model	create_uid	integer	YES	
+account_reconcile_model	write_uid	integer	YES	
+account_reconcile_model	trigger	character varying	NO	
+account_reconcile_model	match_amount	character varying	YES	
+account_reconcile_model	match_label	character varying	YES	
+account_reconcile_model	match_label_param	character varying	YES	
+account_reconcile_model	name	jsonb	NO	
+account_reconcile_model	active	boolean	YES	
+account_reconcile_model	can_be_proposed	boolean	YES	
+account_reconcile_model	create_date	timestamp without time zone	YES	
+account_reconcile_model	write_date	timestamp without time zone	YES	
+account_reconcile_model	match_amount_min	double precision	YES	
+account_reconcile_model	match_amount_max	double precision	YES	
+account_reconcile_model_line	id	integer	NO	
+account_reconcile_model_line	model_id	integer	YES	
+account_reconcile_model_line	company_id	integer	YES	
+account_reconcile_model_line	sequence	integer	NO	
+account_reconcile_model_line	account_id	integer	YES	
+account_reconcile_model_line	partner_id	integer	YES	
+account_reconcile_model_line	create_uid	integer	YES	
+account_reconcile_model_line	write_uid	integer	YES	
+account_reconcile_model_line	amount_type	character varying	NO	
+account_reconcile_model_line	amount_string	character varying	NO	
+account_reconcile_model_line	analytic_distribution	jsonb	YES	
+account_reconcile_model_line	label	jsonb	YES	
+account_reconcile_model_line	create_date	timestamp without time zone	YES	
+account_reconcile_model_line	write_date	timestamp without time zone	YES	
+account_reconcile_model_line	amount	double precision	YES	
+account_reconcile_model_line_account_tax_rel	account_tax_id	integer	NO	
+account_reconcile_model_line_account_tax_rel	account_reconcile_model_line_id	integer	NO	
+account_reconcile_model_res_partner_rel	account_reconcile_model_id	integer	NO	
+account_reconcile_model_res_partner_rel	res_partner_id	integer	NO	
+account_report	id	integer	NO	
+account_report	sequence	integer	YES	
+account_report	root_report_id	integer	YES	
+account_report	country_id	integer	YES	
+account_report	load_more_limit	integer	YES	
+account_report	prefix_groups_threshold	integer	YES	
+account_report	create_uid	integer	YES	
+account_report	write_uid	integer	YES	
+account_report	chart_template	character varying	YES	
+account_report	availability_condition	character varying	YES	
+account_report	integer_rounding	character varying	YES	
+account_report	default_opening_date_filter	character varying	YES	
+account_report	currency_translation	character varying	YES	
+account_report	filter_multi_company	character varying	YES	
+account_report	filter_hide_0_lines	character varying	YES	
+account_report	filter_hierarchy	character varying	YES	
+account_report	filter_account_type	character varying	YES	
+account_report	name	jsonb	NO	
+account_report	active	boolean	YES	
+account_report	use_sections	boolean	YES	
+account_report	only_tax_exigible	boolean	YES	
+account_report	search_bar	boolean	YES	
+account_report	allow_foreign_vat	boolean	YES	
+account_report	filter_date_range	boolean	YES	
+account_report	filter_show_draft	boolean	YES	
+account_report	filter_unreconciled	boolean	YES	
+account_report	filter_unfold_all	boolean	YES	
+account_report	filter_period_comparison	boolean	YES	
+account_report	filter_growth_comparison	boolean	YES	
+account_report	filter_journals	boolean	YES	
+account_report	filter_analytic	boolean	YES	
+account_report	filter_partner	boolean	YES	
+account_report	filter_aml_ir_filters	boolean	YES	
+account_report	filter_budgets	boolean	YES	
+account_report	create_date	timestamp without time zone	YES	
+account_report	write_date	timestamp without time zone	YES	
+account_report_column	id	integer	NO	
+account_report_column	sequence	integer	YES	
+account_report_column	report_id	integer	YES	
+account_report_column	custom_audit_action_id	integer	YES	
+account_report_column	create_uid	integer	YES	
+account_report_column	write_uid	integer	YES	
+account_report_column	expression_label	character varying	NO	
+account_report_column	figure_type	character varying	NO	
+account_report_column	name	jsonb	NO	
+account_report_column	sortable	boolean	YES	
+account_report_column	blank_if_zero	boolean	YES	
+account_report_column	create_date	timestamp without time zone	YES	
+account_report_column	write_date	timestamp without time zone	YES	
+account_report_expression	id	integer	NO	
+account_report_expression	report_line_id	integer	NO	
+account_report_expression	create_uid	integer	YES	
+account_report_expression	write_uid	integer	YES	
+account_report_expression	label	character varying	NO	
+account_report_expression	engine	character varying	NO	
+account_report_expression	formula	character varying	NO	
+account_report_expression	subformula	character varying	YES	
+account_report_expression	date_scope	character varying	NO	
+account_report_expression	figure_type	character varying	YES	
+account_report_expression	carryover_target	character varying	YES	
+account_report_expression	green_on_positive	boolean	YES	
+account_report_expression	blank_if_zero	boolean	YES	
+account_report_expression	auditable	boolean	YES	
+account_report_expression	create_date	timestamp without time zone	YES	
+account_report_expression	write_date	timestamp without time zone	YES	
+account_report_external_value	id	integer	NO	
+account_report_external_value	target_report_expression_id	integer	NO	
+account_report_external_value	company_id	integer	NO	
+account_report_external_value	carryover_origin_report_line_id	integer	YES	
+account_report_external_value	create_uid	integer	YES	
+account_report_external_value	write_uid	integer	YES	
+account_report_external_value	name	character varying	NO	
+account_report_external_value	text_value	character varying	YES	
+account_report_external_value	carryover_origin_expression_label	character varying	YES	
+account_report_external_value	date	date	NO	
+account_report_external_value	create_date	timestamp without time zone	YES	
+account_report_external_value	write_date	timestamp without time zone	YES	
+account_report_external_value	value	double precision	YES	
+account_report_line	id	integer	NO	
+account_report_line	report_id	integer	NO	
+account_report_line	hierarchy_level	integer	NO	
+account_report_line	parent_id	integer	YES	
+account_report_line	sequence	integer	YES	
+account_report_line	action_id	integer	YES	
+account_report_line	create_uid	integer	YES	
+account_report_line	write_uid	integer	YES	
+account_report_line	groupby	character varying	YES	
+account_report_line	user_groupby	character varying	YES	
+account_report_line	code	character varying	YES	
+account_report_line	horizontal_split_side	character varying	YES	
+account_report_line	name	jsonb	NO	
+account_report_line	foldable	boolean	YES	
+account_report_line	print_on_new_page	boolean	YES	
+account_report_line	hide_if_zero	boolean	YES	
+account_report_line	create_date	timestamp without time zone	YES	
+account_report_line	write_date	timestamp without time zone	YES	
+account_report_section_rel	main_report_id	integer	NO	
+account_report_section_rel	sub_report_id	integer	NO	
+account_resequence_wizard	id	integer	NO	
+account_resequence_wizard	create_uid	integer	YES	
+account_resequence_wizard	write_uid	integer	YES	
+account_resequence_wizard	first_name	character varying	NO	
+account_resequence_wizard	ordering	character varying	NO	
+account_resequence_wizard	first_date	date	YES	
+account_resequence_wizard	end_date	date	YES	
+account_resequence_wizard	create_date	timestamp without time zone	YES	
+account_resequence_wizard	write_date	timestamp without time zone	YES	
+account_secure_entries_wizard	id	integer	NO	
+account_secure_entries_wizard	company_id	integer	NO	
+account_secure_entries_wizard	create_uid	integer	YES	
+account_secure_entries_wizard	write_uid	integer	YES	
+account_secure_entries_wizard	hash_date	date	NO	
+account_secure_entries_wizard	create_date	timestamp without time zone	YES	
+account_secure_entries_wizard	write_date	timestamp without time zone	YES	
+account_setup_bank_manual_config	id	integer	NO	
+account_setup_bank_manual_config	res_partner_bank_id	integer	NO	
+account_setup_bank_manual_config	num_journals_without_account_bank	integer	YES	
+account_setup_bank_manual_config	num_journals_without_account_credit	integer	YES	
+account_setup_bank_manual_config	create_uid	integer	YES	
+account_setup_bank_manual_config	write_uid	integer	YES	
+account_setup_bank_manual_config	new_journal_name	character varying	NO	
+account_setup_bank_manual_config	create_date	timestamp without time zone	YES	
+account_setup_bank_manual_config	write_date	timestamp without time zone	YES	
+account_tax	id	integer	NO	
+account_tax	company_id	integer	NO	
+account_tax	sequence	integer	NO	
+account_tax	tax_group_id	integer	NO	
+account_tax	cash_basis_transition_account_id	integer	YES	
+account_tax	country_id	integer	NO	
+account_tax	create_uid	integer	YES	
+account_tax	write_uid	integer	YES	
+account_tax	type_tax_use	character varying	NO	
+account_tax	tax_scope	character varying	YES	
+account_tax	amount_type	character varying	NO	
+account_tax	price_include_override	character varying	YES	
+account_tax	tax_exigibility	character varying	YES	
+account_tax	name	jsonb	NO	
+account_tax	description	jsonb	YES	
+account_tax	invoice_label	jsonb	YES	
+account_tax	invoice_legal_notes	jsonb	YES	
+account_tax	amount	numeric	NO	
+account_tax	is_domestic	boolean	YES	
+account_tax	active	boolean	YES	
+account_tax	include_base_amount	boolean	YES	
+account_tax	is_base_affected	boolean	YES	
+account_tax	analytic	boolean	YES	
+account_tax	create_date	timestamp without time zone	YES	
+account_tax	write_date	timestamp without time zone	YES	
+account_tax	ubl_cii_tax_category_code	character varying	YES	
+account_tax	ubl_cii_tax_exemption_reason_code	character varying	YES	
+account_tax_alternatives	dest_tax_id	integer	NO	
+account_tax_alternatives	src_tax_id	integer	NO	
+account_tax_filiation_rel	parent_tax	integer	NO	
+account_tax_filiation_rel	child_tax	integer	NO	
+account_tax_group	id	integer	NO	
+account_tax_group	sequence	integer	YES	
+account_tax_group	company_id	integer	NO	
+account_tax_group	tax_payable_account_id	integer	YES	
+account_tax_group	tax_receivable_account_id	integer	YES	
+account_tax_group	advance_tax_payment_account_id	integer	YES	
+account_tax_group	country_id	integer	YES	
+account_tax_group	create_uid	integer	YES	
+account_tax_group	write_uid	integer	YES	
+account_tax_group	pos_receipt_label	character varying	YES	
+account_tax_group	name	jsonb	NO	
+account_tax_group	preceding_subtotal	jsonb	YES	
+account_tax_group	create_date	timestamp without time zone	YES	
+account_tax_group	write_date	timestamp without time zone	YES	
+account_tax_repartition_line	id	integer	NO	
+account_tax_repartition_line	account_id	integer	YES	
+account_tax_repartition_line	tax_id	integer	YES	
+account_tax_repartition_line	company_id	integer	YES	
+account_tax_repartition_line	sequence	integer	YES	
+account_tax_repartition_line	create_uid	integer	YES	
+account_tax_repartition_line	write_uid	integer	YES	
+account_tax_repartition_line	repartition_type	character varying	NO	
+account_tax_repartition_line	document_type	character varying	NO	
+account_tax_repartition_line	factor_percent	numeric	NO	
+account_tax_repartition_line	use_in_tax_closing	boolean	YES	
+account_tax_repartition_line	create_date	timestamp without time zone	YES	
+account_tax_repartition_line	write_date	timestamp without time zone	YES	
+activity_attachment_rel	activity_id	integer	NO	
+activity_attachment_rel	attachment_id	integer	NO	
+adjusting_entries__account_move	move_id	integer	NO	
+adjusting_entries__account_move	adjusting_entry_move_id	integer	NO	
+auth_passkey_key	id	integer	NO	
+auth_passkey_key	sign_count	integer	YES	
+auth_passkey_key	create_uid	integer	YES	
+auth_passkey_key	write_uid	integer	YES	
+auth_passkey_key	name	character varying	NO	
+auth_passkey_key	credential_identifier	character varying	NO	
+auth_passkey_key	create_date	timestamp without time zone	YES	
+auth_passkey_key	write_date	timestamp without time zone	YES	
+auth_passkey_key	public_key	character varying	YES	
+auth_passkey_key_create	id	integer	NO	
+auth_passkey_key_create	create_uid	integer	YES	
+auth_passkey_key_create	write_uid	integer	YES	
+auth_passkey_key_create	name	character varying	NO	
+auth_passkey_key_create	create_date	timestamp without time zone	YES	
+auth_passkey_key_create	write_date	timestamp without time zone	YES	
+auth_totp_device	id	integer	NO	
+auth_totp_device	name	character varying	NO	
+auth_totp_device	user_id	integer	NO	
+auth_totp_device	scope	character varying	YES	
+auth_totp_device	expiration_date	timestamp without time zone	YES	
+auth_totp_device	index	character varying	YES	8
+auth_totp_device	key	character varying	YES	
+auth_totp_device	create_date	timestamp without time zone	YES	
+auth_totp_rate_limit_log	id	integer	NO	
+auth_totp_rate_limit_log	user_id	integer	NO	
+auth_totp_rate_limit_log	create_uid	integer	YES	
+auth_totp_rate_limit_log	write_uid	integer	YES	
+auth_totp_rate_limit_log	ip	character varying	YES	
+auth_totp_rate_limit_log	limit_type	character varying	YES	
+auth_totp_rate_limit_log	create_date	timestamp without time zone	YES	
+auth_totp_rate_limit_log	write_date	timestamp without time zone	YES	
+auth_totp_wizard	id	integer	NO	
+auth_totp_wizard	user_id	integer	NO	
+auth_totp_wizard	create_uid	integer	YES	
+auth_totp_wizard	write_uid	integer	YES	
+auth_totp_wizard	secret	character varying	NO	
+auth_totp_wizard	url	character varying	YES	
+auth_totp_wizard	create_date	timestamp without time zone	YES	
+auth_totp_wizard	write_date	timestamp without time zone	YES	
+auth_totp_wizard	qrcode	bytea	YES	
+base_document_layout	id	integer	NO	
+base_document_layout	company_id	integer	NO	
+base_document_layout	report_layout_id	integer	YES	
+base_document_layout	create_uid	integer	YES	
+base_document_layout	write_uid	integer	YES	
+base_document_layout	create_date	timestamp without time zone	YES	
+base_document_layout	write_date	timestamp without time zone	YES	
+base_document_layout	from_invoice	boolean	YES	
+base_enable_profiling_wizard	id	integer	NO	
+base_enable_profiling_wizard	create_uid	integer	YES	
+base_enable_profiling_wizard	write_uid	integer	YES	
+base_enable_profiling_wizard	duration	character varying	YES	
+base_enable_profiling_wizard	expiration	timestamp without time zone	YES	
+base_enable_profiling_wizard	create_date	timestamp without time zone	YES	
+base_enable_profiling_wizard	write_date	timestamp without time zone	YES	
+base_import_import	id	integer	NO	
+base_import_import	create_uid	integer	YES	
+base_import_import	write_uid	integer	YES	
+base_import_import	res_model	character varying	YES	
+base_import_import	file_name	character varying	YES	
+base_import_import	file_type	character varying	YES	
+base_import_import	create_date	timestamp without time zone	YES	
+base_import_import	write_date	timestamp without time zone	YES	
+base_import_import	file	bytea	YES	
+base_import_mapping	id	integer	NO	
+base_import_mapping	create_uid	integer	YES	
+base_import_mapping	write_uid	integer	YES	
+base_import_mapping	res_model	character varying	YES	
+base_import_mapping	column_name	character varying	YES	
+base_import_mapping	field_name	character varying	YES	
+base_import_mapping	create_date	timestamp without time zone	YES	
+base_import_mapping	write_date	timestamp without time zone	YES	
+base_import_module	id	integer	NO	
+base_import_module	create_uid	integer	YES	
+base_import_module	write_uid	integer	YES	
+base_import_module	state	character varying	YES	
+base_import_module	import_message	text	YES	
+base_import_module	modules_dependencies	text	YES	
+base_import_module	force	boolean	YES	
+base_import_module	with_demo	boolean	YES	
+base_import_module	create_date	timestamp without time zone	YES	
+base_import_module	write_date	timestamp without time zone	YES	
+base_import_module	module_file	bytea	NO	
+base_language_export	id	integer	NO	
+base_language_export	model_id	integer	YES	
+base_language_export	create_uid	integer	YES	
+base_language_export	write_uid	integer	YES	
+base_language_export	name	character varying	YES	
+base_language_export	lang	character varying	NO	
+base_language_export	format	character varying	NO	
+base_language_export	export_type	character varying	NO	
+base_language_export	domain	character varying	YES	
+base_language_export	state	character varying	YES	
+base_language_export	create_date	timestamp without time zone	YES	
+base_language_export	write_date	timestamp without time zone	YES	
+base_language_export	data	bytea	YES	
+base_language_import	id	integer	NO	
+base_language_import	create_uid	integer	YES	
+base_language_import	write_uid	integer	YES	
+base_language_import	name	character varying	NO	
+base_language_import	code	character varying	NO	
+base_language_import	filename	character varying	NO	
+base_language_import	overwrite	boolean	YES	
+base_language_import	create_date	timestamp without time zone	YES	
+base_language_import	write_date	timestamp without time zone	YES	
+base_language_import	data	bytea	NO	
+base_language_install	id	integer	NO	
+base_language_install	create_uid	integer	YES	
+base_language_install	write_uid	integer	YES	
+base_language_install	overwrite	boolean	YES	
+base_language_install	create_date	timestamp without time zone	YES	
+base_language_install	write_date	timestamp without time zone	YES	
+base_module_install_request	id	integer	NO	
+base_module_install_request	module_id	integer	NO	
+base_module_install_request	user_id	integer	NO	
+base_module_install_request	create_uid	integer	YES	
+base_module_install_request	write_uid	integer	YES	
+base_module_install_request	body_html	text	YES	
+base_module_install_request	create_date	timestamp without time zone	YES	
+base_module_install_request	write_date	timestamp without time zone	YES	
+base_module_install_review	id	integer	NO	
+base_module_install_review	module_id	integer	NO	
+base_module_install_review	create_uid	integer	YES	
+base_module_install_review	write_uid	integer	YES	
+base_module_install_review	create_date	timestamp without time zone	YES	
+base_module_install_review	write_date	timestamp without time zone	YES	
+base_module_uninstall	id	integer	NO	
+base_module_uninstall	create_uid	integer	YES	
+base_module_uninstall	write_uid	integer	YES	
+base_module_uninstall	show_all	boolean	YES	
+base_module_uninstall	create_date	timestamp without time zone	YES	
+base_module_uninstall	write_date	timestamp without time zone	YES	
+base_module_uninstall_ir_module_module_rel	base_module_uninstall_id	integer	NO	
+base_module_uninstall_ir_module_module_rel	ir_module_module_id	integer	NO	
+base_module_update	id	integer	NO	
+base_module_update	updated	integer	YES	
+base_module_update	added	integer	YES	
+base_module_update	create_uid	integer	YES	
+base_module_update	write_uid	integer	YES	
+base_module_update	state	character varying	YES	
+base_module_update	create_date	timestamp without time zone	YES	
+base_module_update	write_date	timestamp without time zone	YES	
+base_module_upgrade	id	integer	NO	
+base_module_upgrade	create_uid	integer	YES	
+base_module_upgrade	write_uid	integer	YES	
+base_module_upgrade	module_info	text	YES	
+base_module_upgrade	create_date	timestamp without time zone	YES	
+base_module_upgrade	write_date	timestamp without time zone	YES	
+base_partner_merge_automatic_wizard	id	integer	NO	
+base_partner_merge_automatic_wizard	number_group	integer	YES	
+base_partner_merge_automatic_wizard	current_line_id	integer	YES	
+base_partner_merge_automatic_wizard	dst_partner_id	integer	YES	
+base_partner_merge_automatic_wizard	maximum_group	integer	YES	
+base_partner_merge_automatic_wizard	create_uid	integer	YES	
+base_partner_merge_automatic_wizard	write_uid	integer	YES	
+base_partner_merge_automatic_wizard	state	character varying	NO	
+base_partner_merge_automatic_wizard	group_by_email	boolean	YES	
+base_partner_merge_automatic_wizard	group_by_name	boolean	YES	
+base_partner_merge_automatic_wizard	group_by_is_company	boolean	YES	
+base_partner_merge_automatic_wizard	group_by_vat	boolean	YES	
+base_partner_merge_automatic_wizard	group_by_parent_id	boolean	YES	
+base_partner_merge_automatic_wizard	exclude_contact	boolean	YES	
+base_partner_merge_automatic_wizard	exclude_journal_item	boolean	YES	
+base_partner_merge_automatic_wizard	create_date	timestamp without time zone	YES	
+base_partner_merge_automatic_wizard	write_date	timestamp without time zone	YES	
+base_partner_merge_automatic_wizard_res_partner_rel	base_partner_merge_automatic_wizard_id	integer	NO	
+base_partner_merge_automatic_wizard_res_partner_rel	res_partner_id	integer	NO	
+base_partner_merge_line	id	integer	NO	
+base_partner_merge_line	wizard_id	integer	YES	
+base_partner_merge_line	min_id	integer	YES	
+base_partner_merge_line	create_uid	integer	YES	
+base_partner_merge_line	write_uid	integer	YES	
+base_partner_merge_line	aggr_ids	character varying	NO	
+base_partner_merge_line	create_date	timestamp without time zone	YES	
+base_partner_merge_line	write_date	timestamp without time zone	YES	
+bus_bus	id	integer	NO	
+bus_bus	create_uid	integer	YES	
+bus_bus	write_uid	integer	YES	
+bus_bus	channel	character varying	YES	
+bus_bus	message	character varying	YES	
+bus_bus	create_date	timestamp without time zone	YES	
+bus_bus	write_date	timestamp without time zone	YES	
+change_password_own	id	integer	NO	
+change_password_own	create_uid	integer	YES	
+change_password_own	write_uid	integer	YES	
+change_password_own	new_password	character varying	YES	
+change_password_own	confirm_password	character varying	YES	
+change_password_own	create_date	timestamp without time zone	YES	
+change_password_own	write_date	timestamp without time zone	YES	
+change_password_user	id	integer	NO	
+change_password_user	wizard_id	integer	NO	
+change_password_user	user_id	integer	NO	
+change_password_user	create_uid	integer	YES	
+change_password_user	write_uid	integer	YES	
+change_password_user	user_login	character varying	YES	
+change_password_user	new_passwd	character varying	YES	
+change_password_user	create_date	timestamp without time zone	YES	
+change_password_user	write_date	timestamp without time zone	YES	
+change_password_wizard	id	integer	NO	
+change_password_wizard	create_uid	integer	YES	
+change_password_wizard	write_uid	integer	YES	
+change_password_wizard	create_date	timestamp without time zone	YES	
+change_password_wizard	write_date	timestamp without time zone	YES	
+decimal_precision	id	integer	NO	
+decimal_precision	digits	integer	NO	
+decimal_precision	create_uid	integer	YES	
+decimal_precision	write_uid	integer	YES	
+decimal_precision	name	character varying	NO	
+decimal_precision	create_date	timestamp without time zone	YES	
+decimal_precision	write_date	timestamp without time zone	YES	
+digest_digest	id	integer	NO	
+digest_digest	company_id	integer	YES	
+digest_digest	create_uid	integer	YES	
+digest_digest	write_uid	integer	YES	
+digest_digest	periodicity	character varying	NO	
+digest_digest	state	character varying	YES	
+digest_digest	next_run_date	date	YES	
+digest_digest	name	jsonb	NO	
+digest_digest	kpi_res_users_connected	boolean	YES	
+digest_digest	kpi_mail_message_total	boolean	YES	
+digest_digest	create_date	timestamp without time zone	YES	
+digest_digest	write_date	timestamp without time zone	YES	
+digest_digest	kpi_account_total_revenue	boolean	YES	
+digest_digest_res_users_rel	digest_digest_id	integer	NO	
+digest_digest_res_users_rel	res_users_id	integer	NO	
+digest_tip	id	integer	NO	
+digest_tip	sequence	integer	YES	
+digest_tip	group_id	integer	YES	
+digest_tip	create_uid	integer	YES	
+digest_tip	write_uid	integer	YES	
+digest_tip	name	jsonb	YES	
+digest_tip	tip_description	jsonb	YES	
+digest_tip	create_date	timestamp without time zone	YES	
+digest_tip	write_date	timestamp without time zone	YES	
+digest_tip_res_users_rel	digest_tip_id	integer	NO	
+digest_tip_res_users_rel	res_users_id	integer	NO	
+discuss_call_history	id	integer	NO	
+discuss_call_history	channel_id	integer	NO	
+discuss_call_history	start_call_message_id	integer	YES	
+discuss_call_history	create_uid	integer	YES	
+discuss_call_history	write_uid	integer	YES	
+discuss_call_history	start_dt	timestamp without time zone	NO	
+discuss_call_history	end_dt	timestamp without time zone	YES	
+discuss_call_history	create_date	timestamp without time zone	YES	
+discuss_call_history	write_date	timestamp without time zone	YES	
+discuss_channel	id	integer	NO	
+discuss_channel	parent_channel_id	integer	YES	
+discuss_channel	from_message_id	integer	YES	
+discuss_channel	group_public_id	integer	YES	
+discuss_channel	create_uid	integer	YES	
+discuss_channel	write_uid	integer	YES	
+discuss_channel	name	character varying	NO	
+discuss_channel	channel_type	character varying	NO	
+discuss_channel	default_display_mode	character varying	YES	
+discuss_channel	sfu_channel_uuid	character varying	YES	
+discuss_channel	sfu_server_url	character varying	YES	
+discuss_channel	uuid	character varying	YES	50
+discuss_channel	description	text	YES	
+discuss_channel	active	boolean	YES	
+discuss_channel	last_interest_dt	timestamp without time zone	YES	
+discuss_channel	create_date	timestamp without time zone	YES	
+discuss_channel	write_date	timestamp without time zone	YES	
+discuss_channel_member	id	integer	NO	
+discuss_channel_member	partner_id	integer	YES	
+discuss_channel_member	guest_id	integer	YES	
+discuss_channel_member	channel_id	integer	NO	
+discuss_channel_member	fetched_message_id	integer	YES	
+discuss_channel_member	seen_message_id	integer	YES	
+discuss_channel_member	new_message_separator	integer	NO	
+discuss_channel_member	rtc_inviting_session_id	integer	YES	
+discuss_channel_member	create_uid	integer	YES	
+discuss_channel_member	write_uid	integer	YES	
+discuss_channel_member	custom_channel_name	character varying	YES	
+discuss_channel_member	custom_notifications	character varying	YES	
+discuss_channel_member	mute_until_dt	timestamp without time zone	YES	
+discuss_channel_member	unpin_dt	timestamp without time zone	YES	
+discuss_channel_member	last_interest_dt	timestamp without time zone	YES	
+discuss_channel_member	last_seen_dt	timestamp without time zone	YES	
+discuss_channel_member	create_date	timestamp without time zone	YES	
+discuss_channel_member	write_date	timestamp without time zone	YES	
+discuss_channel_res_groups_rel	discuss_channel_id	integer	NO	
+discuss_channel_res_groups_rel	res_groups_id	integer	NO	
+discuss_channel_rtc_session	id	integer	NO	
+discuss_channel_rtc_session	channel_member_id	integer	NO	
+discuss_channel_rtc_session	channel_id	integer	YES	
+discuss_channel_rtc_session	partner_id	integer	YES	
+discuss_channel_rtc_session	create_uid	integer	YES	
+discuss_channel_rtc_session	write_uid	integer	YES	
+discuss_channel_rtc_session	is_screen_sharing_on	boolean	YES	
+discuss_channel_rtc_session	is_camera_on	boolean	YES	
+discuss_channel_rtc_session	is_muted	boolean	YES	
+discuss_channel_rtc_session	is_deaf	boolean	YES	
+discuss_channel_rtc_session	write_date	timestamp without time zone	YES	
+discuss_channel_rtc_session	create_date	timestamp without time zone	YES	
+discuss_gif_favorite	id	integer	NO	
+discuss_gif_favorite	create_uid	integer	YES	
+discuss_gif_favorite	write_uid	integer	YES	
+discuss_gif_favorite	tenor_gif_id	character varying	NO	
+discuss_gif_favorite	create_date	timestamp without time zone	YES	
+discuss_gif_favorite	write_date	timestamp without time zone	YES	
+discuss_voice_metadata	id	integer	NO	
+discuss_voice_metadata	attachment_id	integer	YES	
+discuss_voice_metadata	create_uid	integer	YES	
+discuss_voice_metadata	write_uid	integer	YES	
+discuss_voice_metadata	create_date	timestamp without time zone	YES	
+discuss_voice_metadata	write_date	timestamp without time zone	YES	
+email_template_attachment_rel	email_template_id	integer	NO	
+email_template_attachment_rel	attachment_id	integer	NO	
+fetchmail_server	id	integer	NO	
+fetchmail_server	port	integer	YES	
+fetchmail_server	object_id	integer	YES	
+fetchmail_server	priority	integer	YES	
+fetchmail_server	create_uid	integer	YES	
+fetchmail_server	write_uid	integer	YES	
+fetchmail_server	name	character varying	NO	
+fetchmail_server	state	character varying	YES	
+fetchmail_server	server	character varying	YES	
+fetchmail_server	server_type	character varying	NO	
+fetchmail_server	user	character varying	YES	
+fetchmail_server	password	character varying	YES	
+fetchmail_server	script	character varying	YES	
+fetchmail_server	error_message	text	YES	
+fetchmail_server	configuration	text	YES	
+fetchmail_server	active	boolean	YES	
+fetchmail_server	is_ssl	boolean	YES	
+fetchmail_server	attach	boolean	YES	
+fetchmail_server	original	boolean	YES	
+fetchmail_server	date	timestamp without time zone	YES	
+fetchmail_server	error_date	timestamp without time zone	YES	
+fetchmail_server	create_date	timestamp without time zone	YES	
+fetchmail_server	write_date	timestamp without time zone	YES	
+fetchmail_server	google_gmail_access_token_expiration	integer	YES	
+fetchmail_server	google_gmail_refresh_token	character varying	YES	
+fetchmail_server	google_gmail_access_token	character varying	YES	
+fetchmail_server	microsoft_outlook_access_token_expiration	integer	YES	
+fetchmail_server	microsoft_outlook_refresh_token	character varying	YES	
+fetchmail_server	microsoft_outlook_access_token	character varying	YES	
+html_editor_converter_test	id	integer	NO	
+html_editor_converter_test	integer	integer	YES	
+html_editor_converter_test	many2one	integer	YES	
+html_editor_converter_test	create_uid	integer	YES	
+html_editor_converter_test	write_uid	integer	YES	
+html_editor_converter_test	char	character varying	YES	
+html_editor_converter_test	selection_str	character varying	YES	
+html_editor_converter_test	date	date	YES	
+html_editor_converter_test	html	text	YES	
+html_editor_converter_test	text	text	YES	
+html_editor_converter_test	numeric	numeric	YES	
+html_editor_converter_test	datetime	timestamp without time zone	YES	
+html_editor_converter_test	create_date	timestamp without time zone	YES	
+html_editor_converter_test	write_date	timestamp without time zone	YES	
+html_editor_converter_test	float	double precision	YES	
+html_editor_converter_test	binary	bytea	YES	
+html_editor_converter_test_sub	id	integer	NO	
+html_editor_converter_test_sub	create_uid	integer	YES	
+html_editor_converter_test_sub	write_uid	integer	YES	
+html_editor_converter_test_sub	name	character varying	YES	
+html_editor_converter_test_sub	create_date	timestamp without time zone	YES	
+html_editor_converter_test_sub	write_date	timestamp without time zone	YES	
+iap_account	id	integer	NO	
+iap_account	service_id	integer	NO	
+iap_account	create_uid	integer	YES	
+iap_account	write_uid	integer	YES	
+iap_account	name	character varying	YES	
+iap_account	account_token	character varying	YES	43
+iap_account	balance	character varying	YES	
+iap_account	state	character varying	YES	
+iap_account	service_locked	boolean	YES	
+iap_account	create_date	timestamp without time zone	YES	
+iap_account	write_date	timestamp without time zone	YES	
+iap_account	warning_threshold	double precision	YES	
+iap_account	sender_name	character varying	YES	
+iap_account_res_company_rel	iap_account_id	integer	NO	
+iap_account_res_company_rel	res_company_id	integer	NO	
+iap_account_res_users_rel	iap_account_id	integer	NO	
+iap_account_res_users_rel	res_users_id	integer	NO	
+iap_service	id	integer	NO	
+iap_service	create_uid	integer	YES	
+iap_service	write_uid	integer	YES	
+iap_service	name	character varying	NO	
+iap_service	technical_name	character varying	NO	
+iap_service	description	jsonb	NO	
+iap_service	unit_name	jsonb	NO	
+iap_service	integer_balance	boolean	NO	
+iap_service	create_date	timestamp without time zone	YES	
+iap_service	write_date	timestamp without time zone	YES	
+ir_act_client	id	integer	NO	
+ir_act_client	binding_model_id	integer	YES	
+ir_act_client	create_uid	integer	YES	
+ir_act_client	write_uid	integer	YES	
+ir_act_client	type	character varying	NO	
+ir_act_client	path	character varying	YES	
+ir_act_client	binding_type	character varying	NO	
+ir_act_client	binding_view_types	character varying	YES	
+ir_act_client	name	jsonb	NO	
+ir_act_client	help	jsonb	YES	
+ir_act_client	create_date	timestamp without time zone	YES	
+ir_act_client	write_date	timestamp without time zone	YES	
+ir_act_client	tag	character varying	NO	
+ir_act_client	target	character varying	YES	
+ir_act_client	res_model	character varying	YES	
+ir_act_client	context	character varying	NO	
+ir_act_client	params_store	bytea	YES	
+ir_act_report_xml	id	integer	NO	
+ir_act_report_xml	binding_model_id	integer	YES	
+ir_act_report_xml	create_uid	integer	YES	
+ir_act_report_xml	write_uid	integer	YES	
+ir_act_report_xml	type	character varying	NO	
+ir_act_report_xml	path	character varying	YES	
+ir_act_report_xml	binding_type	character varying	NO	
+ir_act_report_xml	binding_view_types	character varying	YES	
+ir_act_report_xml	name	jsonb	NO	
+ir_act_report_xml	help	jsonb	YES	
+ir_act_report_xml	create_date	timestamp without time zone	YES	
+ir_act_report_xml	write_date	timestamp without time zone	YES	
+ir_act_report_xml	paperformat_id	integer	YES	
+ir_act_report_xml	model	character varying	NO	
+ir_act_report_xml	report_type	character varying	NO	
+ir_act_report_xml	report_name	character varying	NO	
+ir_act_report_xml	report_file	character varying	YES	
+ir_act_report_xml	attachment	character varying	YES	
+ir_act_report_xml	domain	character varying	YES	
+ir_act_report_xml	print_report_name	jsonb	YES	
+ir_act_report_xml	multi	boolean	YES	
+ir_act_report_xml	attachment_use	boolean	YES	
+ir_act_report_xml	is_invoice_report	boolean	YES	
+ir_act_server	id	integer	NO	
+ir_act_server	binding_model_id	integer	YES	
+ir_act_server	create_uid	integer	YES	
+ir_act_server	write_uid	integer	YES	
+ir_act_server	type	character varying	NO	
+ir_act_server	path	character varying	YES	
+ir_act_server	binding_type	character varying	NO	
+ir_act_server	binding_view_types	character varying	YES	
+ir_act_server	name	jsonb	NO	
+ir_act_server	help	jsonb	YES	
+ir_act_server	create_date	timestamp without time zone	YES	
+ir_act_server	write_date	timestamp without time zone	YES	
+ir_act_server	sequence	integer	YES	
+ir_act_server	model_id	integer	NO	
+ir_act_server	parent_id	integer	YES	
+ir_act_server	crud_model_id	integer	YES	
+ir_act_server	link_field_id	integer	YES	
+ir_act_server	update_field_id	integer	YES	
+ir_act_server	update_related_model_id	integer	YES	
+ir_act_server	sequence_id	integer	YES	
+ir_act_server	selection_value	integer	YES	
+ir_act_server	automated_name	character varying	YES	
+ir_act_server	usage	character varying	NO	
+ir_act_server	state	character varying	NO	
+ir_act_server	update_path	character varying	YES	
+ir_act_server	update_m2m_operation	character varying	YES	
+ir_act_server	update_boolean_value	character varying	YES	
+ir_act_server	evaluation_type	character varying	YES	
+ir_act_server	resource_ref	character varying	YES	
+ir_act_server	webhook_url	character varying	YES	
+ir_act_server	code	text	YES	
+ir_act_server	value	text	YES	
+ir_act_server	html_value	text	YES	
+ir_act_server	activity_user_id	integer	YES	
+ir_act_server	activity_type_id	integer	YES	
+ir_act_server	template_id	integer	YES	
+ir_act_server	activity_date_deadline_range	integer	YES	
+ir_act_server	activity_summary	character varying	YES	
+ir_act_server	followers_type	character varying	YES	
+ir_act_server	followers_partner_field_name	character varying	YES	
+ir_act_server	mail_post_method	character varying	YES	
+ir_act_server	activity_date_deadline_range_type	character varying	YES	
+ir_act_server	activity_user_type	character varying	YES	
+ir_act_server	activity_user_field_name	character varying	YES	
+ir_act_server	activity_note	text	YES	
+ir_act_server	mail_post_autofollow	boolean	YES	
+ir_act_server	sms_template_id	integer	YES	
+ir_act_server	sms_method	character varying	YES	
+ir_act_server_group_rel	act_id	integer	NO	
+ir_act_server_group_rel	gid	integer	NO	
+ir_act_server_res_partner_rel	ir_act_server_id	integer	NO	
+ir_act_server_res_partner_rel	res_partner_id	integer	NO	
+ir_act_server_webhook_field_rel	server_id	integer	NO	
+ir_act_server_webhook_field_rel	field_id	integer	NO	
+ir_act_url	id	integer	NO	
+ir_act_url	binding_model_id	integer	YES	
+ir_act_url	create_uid	integer	YES	
+ir_act_url	write_uid	integer	YES	
+ir_act_url	type	character varying	NO	
+ir_act_url	path	character varying	YES	
+ir_act_url	binding_type	character varying	NO	
+ir_act_url	binding_view_types	character varying	YES	
+ir_act_url	name	jsonb	NO	
+ir_act_url	help	jsonb	YES	
+ir_act_url	create_date	timestamp without time zone	YES	
+ir_act_url	write_date	timestamp without time zone	YES	
+ir_act_url	target	character varying	NO	
+ir_act_url	url	text	NO	
+ir_act_window	id	integer	NO	
+ir_act_window	binding_model_id	integer	YES	
+ir_act_window	create_uid	integer	YES	
+ir_act_window	write_uid	integer	YES	
+ir_act_window	type	character varying	NO	
+ir_act_window	path	character varying	YES	
+ir_act_window	binding_type	character varying	NO	
+ir_act_window	binding_view_types	character varying	YES	
+ir_act_window	name	jsonb	NO	
+ir_act_window	help	jsonb	YES	
+ir_act_window	create_date	timestamp without time zone	YES	
+ir_act_window	write_date	timestamp without time zone	YES	
+ir_act_window	view_id	integer	YES	
+ir_act_window	res_id	integer	YES	
+ir_act_window	limit	integer	YES	
+ir_act_window	search_view_id	integer	YES	
+ir_act_window	domain	character varying	YES	
+ir_act_window	context	character varying	NO	
+ir_act_window	res_model	character varying	NO	
+ir_act_window	target	character varying	YES	
+ir_act_window	view_mode	character varying	NO	
+ir_act_window	mobile_view_mode	character varying	YES	
+ir_act_window	usage	character varying	YES	
+ir_act_window	filter	boolean	YES	
+ir_act_window	cache	boolean	YES	
+ir_act_window_group_rel	act_id	integer	NO	
+ir_act_window_group_rel	gid	integer	NO	
+ir_act_window_view	id	integer	NO	
+ir_act_window_view	sequence	integer	YES	
+ir_act_window_view	view_id	integer	YES	
+ir_act_window_view	act_window_id	integer	YES	
+ir_act_window_view	create_uid	integer	YES	
+ir_act_window_view	write_uid	integer	YES	
+ir_act_window_view	view_mode	character varying	NO	
+ir_act_window_view	multi	boolean	YES	
+ir_act_window_view	create_date	timestamp without time zone	YES	
+ir_act_window_view	write_date	timestamp without time zone	YES	
+ir_actions	id	integer	NO	
+ir_actions	binding_model_id	integer	YES	
+ir_actions	create_uid	integer	YES	
+ir_actions	write_uid	integer	YES	
+ir_actions	type	character varying	NO	
+ir_actions	path	character varying	YES	
+ir_actions	binding_type	character varying	NO	
+ir_actions	binding_view_types	character varying	YES	
+ir_actions	name	jsonb	NO	
+ir_actions	help	jsonb	YES	
+ir_actions	create_date	timestamp without time zone	YES	
+ir_actions	write_date	timestamp without time zone	YES	
+ir_actions_server_history	id	integer	NO	
+ir_actions_server_history	action_id	integer	NO	
+ir_actions_server_history	create_uid	integer	YES	
+ir_actions_server_history	write_uid	integer	YES	
+ir_actions_server_history	code	text	YES	
+ir_actions_server_history	create_date	timestamp without time zone	YES	
+ir_actions_server_history	write_date	timestamp without time zone	YES	
+ir_actions_todo	id	integer	NO	
+ir_actions_todo	action_id	integer	NO	
+ir_actions_todo	sequence	integer	YES	
+ir_actions_todo	create_uid	integer	YES	
+ir_actions_todo	write_uid	integer	YES	
+ir_actions_todo	state	character varying	NO	
+ir_actions_todo	name	character varying	YES	
+ir_actions_todo	create_date	timestamp without time zone	YES	
+ir_actions_todo	write_date	timestamp without time zone	YES	
+ir_asset	id	integer	NO	
+ir_asset	sequence	integer	NO	
+ir_asset	create_uid	integer	YES	
+ir_asset	write_uid	integer	YES	
+ir_asset	name	character varying	NO	
+ir_asset	bundle	character varying	NO	
+ir_asset	directive	character varying	YES	
+ir_asset	path	character varying	NO	
+ir_asset	target	character varying	YES	
+ir_asset	active	boolean	YES	
+ir_asset	create_date	timestamp without time zone	YES	
+ir_asset	write_date	timestamp without time zone	YES	
+ir_attachment	id	integer	NO	
+ir_attachment	res_id	integer	YES	
+ir_attachment	company_id	integer	YES	
+ir_attachment	file_size	integer	YES	
+ir_attachment	create_uid	integer	YES	
+ir_attachment	write_uid	integer	YES	
+ir_attachment	name	character varying	NO	
+ir_attachment	res_model	character varying	YES	
+ir_attachment	res_field	character varying	YES	
+ir_attachment	type	character varying	NO	
+ir_attachment	url	character varying	YES	1024
+ir_attachment	access_token	character varying	YES	
+ir_attachment	store_fname	character varying	YES	
+ir_attachment	checksum	character varying	YES	40
+ir_attachment	mimetype	character varying	YES	
+ir_attachment	description	text	YES	
+ir_attachment	index_content	text	YES	
+ir_attachment	public	boolean	YES	
+ir_attachment	create_date	timestamp without time zone	YES	
+ir_attachment	write_date	timestamp without time zone	YES	
+ir_attachment	db_datas	bytea	YES	
+ir_attachment	original_id	integer	YES	
+ir_config_parameter	id	integer	NO	
+ir_config_parameter	create_uid	integer	YES	
+ir_config_parameter	write_uid	integer	YES	
+ir_config_parameter	key	character varying	NO	
+ir_config_parameter	value	text	NO	
+ir_config_parameter	create_date	timestamp without time zone	YES	
+ir_config_parameter	write_date	timestamp without time zone	YES	
+ir_cron	id	integer	NO	
+ir_cron	ir_actions_server_id	integer	NO	
+ir_cron	user_id	integer	NO	
+ir_cron	interval_number	integer	NO	
+ir_cron	priority	integer	YES	
+ir_cron	failure_count	integer	YES	
+ir_cron	create_uid	integer	YES	
+ir_cron	write_uid	integer	YES	
+ir_cron	cron_name	character varying	YES	
+ir_cron	interval_type	character varying	NO	
+ir_cron	active	boolean	YES	
+ir_cron	nextcall	timestamp without time zone	NO	
+ir_cron	lastcall	timestamp without time zone	YES	
+ir_cron	first_failure_date	timestamp without time zone	YES	
+ir_cron	create_date	timestamp without time zone	YES	
+ir_cron	write_date	timestamp without time zone	YES	
+ir_cron_progress	id	integer	NO	
+ir_cron_progress	cron_id	integer	NO	
+ir_cron_progress	remaining	integer	YES	
+ir_cron_progress	done	integer	YES	
+ir_cron_progress	timed_out_counter	integer	YES	
+ir_cron_progress	create_uid	integer	YES	
+ir_cron_progress	write_uid	integer	YES	
+ir_cron_progress	deactivate	boolean	YES	
+ir_cron_progress	create_date	timestamp without time zone	YES	
+ir_cron_progress	write_date	timestamp without time zone	YES	
+ir_cron_trigger	id	integer	NO	
+ir_cron_trigger	cron_id	integer	NO	
+ir_cron_trigger	create_uid	integer	YES	
+ir_cron_trigger	write_uid	integer	YES	
+ir_cron_trigger	call_at	timestamp without time zone	NO	
+ir_cron_trigger	create_date	timestamp without time zone	YES	
+ir_cron_trigger	write_date	timestamp without time zone	YES	
+ir_default	id	integer	NO	
+ir_default	field_id	integer	NO	
+ir_default	user_id	integer	YES	
+ir_default	company_id	integer	YES	
+ir_default	create_uid	integer	YES	
+ir_default	write_uid	integer	YES	
+ir_default	condition	character varying	YES	
+ir_default	json_value	character varying	NO	
+ir_default	create_date	timestamp without time zone	YES	
+ir_default	write_date	timestamp without time zone	YES	
+ir_demo	id	integer	NO	
+ir_demo	create_uid	integer	YES	
+ir_demo	write_uid	integer	YES	
+ir_demo	create_date	timestamp without time zone	YES	
+ir_demo	write_date	timestamp without time zone	YES	
+ir_demo_failure	id	integer	NO	
+ir_demo_failure	module_id	integer	NO	
+ir_demo_failure	wizard_id	integer	YES	
+ir_demo_failure	create_uid	integer	YES	
+ir_demo_failure	write_uid	integer	YES	
+ir_demo_failure	error	character varying	YES	
+ir_demo_failure	create_date	timestamp without time zone	YES	
+ir_demo_failure	write_date	timestamp without time zone	YES	
+ir_demo_failure_wizard	id	integer	NO	
+ir_demo_failure_wizard	create_uid	integer	YES	
+ir_demo_failure_wizard	write_uid	integer	YES	
+ir_demo_failure_wizard	create_date	timestamp without time zone	YES	
+ir_demo_failure_wizard	write_date	timestamp without time zone	YES	
+ir_embedded_actions	id	integer	NO	
+ir_embedded_actions	sequence	integer	YES	
+ir_embedded_actions	parent_action_id	integer	NO	
+ir_embedded_actions	parent_res_id	integer	YES	
+ir_embedded_actions	action_id	integer	YES	
+ir_embedded_actions	user_id	integer	YES	
+ir_embedded_actions	create_uid	integer	YES	
+ir_embedded_actions	write_uid	integer	YES	
+ir_embedded_actions	parent_res_model	character varying	NO	
+ir_embedded_actions	python_method	character varying	YES	
+ir_embedded_actions	default_view_mode	character varying	YES	
+ir_embedded_actions	domain	character varying	YES	
+ir_embedded_actions	context	character varying	YES	
+ir_embedded_actions	name	jsonb	YES	
+ir_embedded_actions	create_date	timestamp without time zone	YES	
+ir_embedded_actions	write_date	timestamp without time zone	YES	
+ir_embedded_actions_res_groups_rel	ir_embedded_actions_id	integer	NO	
+ir_embedded_actions_res_groups_rel	res_groups_id	integer	NO	
+ir_exports	id	integer	NO	
+ir_exports	create_uid	integer	YES	
+ir_exports	write_uid	integer	YES	
+ir_exports	name	character varying	YES	
+ir_exports	resource	character varying	YES	
+ir_exports	create_date	timestamp without time zone	YES	
+ir_exports	write_date	timestamp without time zone	YES	
+ir_exports_line	id	integer	NO	
+ir_exports_line	export_id	integer	YES	
+ir_exports_line	create_uid	integer	YES	
+ir_exports_line	write_uid	integer	YES	
+ir_exports_line	name	character varying	YES	
+ir_exports_line	create_date	timestamp without time zone	YES	
+ir_exports_line	write_date	timestamp without time zone	YES	
+ir_filters	id	integer	NO	
+ir_filters	action_id	integer	YES	
+ir_filters	embedded_action_id	integer	YES	
+ir_filters	embedded_parent_res_id	integer	YES	
+ir_filters	create_uid	integer	YES	
+ir_filters	write_uid	integer	YES	
+ir_filters	name	character varying	NO	
+ir_filters	sort	character varying	NO	
+ir_filters	model_id	character varying	NO	
+ir_filters	domain	text	NO	
+ir_filters	context	text	NO	
+ir_filters	is_default	boolean	YES	
+ir_filters	active	boolean	YES	
+ir_filters	create_date	timestamp without time zone	YES	
+ir_filters	write_date	timestamp without time zone	YES	
+ir_filters_res_users_rel	ir_filters_id	integer	NO	
+ir_filters_res_users_rel	res_users_id	integer	NO	
+ir_logging	id	integer	NO	
+ir_logging	create_uid	integer	YES	
+ir_logging	write_uid	integer	YES	
+ir_logging	name	character varying	NO	
+ir_logging	type	character varying	NO	
+ir_logging	dbname	character varying	YES	
+ir_logging	level	character varying	YES	
+ir_logging	path	character varying	NO	
+ir_logging	func	character varying	NO	
+ir_logging	line	character varying	NO	
+ir_logging	message	text	NO	
+ir_logging	create_date	timestamp without time zone	YES	
+ir_logging	write_date	timestamp without time zone	YES	
+ir_mail_server	id	integer	NO	
+ir_mail_server	smtp_port	integer	YES	
+ir_mail_server	sequence	integer	YES	
+ir_mail_server	create_uid	integer	YES	
+ir_mail_server	write_uid	integer	YES	
+ir_mail_server	name	character varying	NO	
+ir_mail_server	from_filter	character varying	YES	
+ir_mail_server	smtp_host	character varying	YES	
+ir_mail_server	smtp_authentication	character varying	NO	
+ir_mail_server	smtp_user	character varying	YES	
+ir_mail_server	smtp_pass	character varying	YES	
+ir_mail_server	smtp_encryption	character varying	NO	
+ir_mail_server	smtp_debug	boolean	YES	
+ir_mail_server	active	boolean	YES	
+ir_mail_server	create_date	timestamp without time zone	YES	
+ir_mail_server	write_date	timestamp without time zone	YES	
+ir_mail_server	max_email_size	double precision	YES	
+ir_mail_server	smtp_ssl_certificate	bytea	YES	
+ir_mail_server	smtp_ssl_private_key	bytea	YES	
+ir_mail_server	owner_user_id	integer	YES	
+ir_mail_server	owner_limit_count	integer	YES	
+ir_mail_server	owner_limit_time	timestamp without time zone	YES	
+ir_mail_server	google_gmail_access_token_expiration	integer	YES	
+ir_mail_server	google_gmail_refresh_token	character varying	YES	
+ir_mail_server	google_gmail_access_token	character varying	YES	
+ir_mail_server	microsoft_outlook_access_token_expiration	integer	YES	
+ir_mail_server	microsoft_outlook_refresh_token	character varying	YES	
+ir_mail_server	microsoft_outlook_access_token	character varying	YES	
+ir_model	id	integer	NO	
+ir_model	create_uid	integer	YES	
+ir_model	write_uid	integer	YES	
+ir_model	model	character varying	NO	
+ir_model	order	character varying	NO	
+ir_model	state	character varying	YES	
+ir_model	fold_name	character varying	YES	
+ir_model	name	jsonb	NO	
+ir_model	info	text	YES	
+ir_model	abstract	boolean	YES	
+ir_model	transient	boolean	YES	
+ir_model	create_date	timestamp without time zone	YES	
+ir_model	write_date	timestamp without time zone	YES	
+ir_model	is_mail_thread	boolean	YES	
+ir_model	is_mail_activity	boolean	YES	
+ir_model	is_mail_blacklist	boolean	YES	
+ir_model_access	id	integer	NO	
+ir_model_access	model_id	integer	NO	
+ir_model_access	group_id	integer	YES	
+ir_model_access	create_uid	integer	YES	
+ir_model_access	write_uid	integer	YES	
+ir_model_access	name	character varying	NO	
+ir_model_access	active	boolean	YES	
+ir_model_access	perm_read	boolean	YES	
+ir_model_access	perm_write	boolean	YES	
+ir_model_access	perm_create	boolean	YES	
+ir_model_access	perm_unlink	boolean	YES	
+ir_model_access	create_date	timestamp without time zone	YES	
+ir_model_access	write_date	timestamp without time zone	YES	
+ir_model_constraint	id	integer	NO	
+ir_model_constraint	model	integer	NO	
+ir_model_constraint	module	integer	NO	
+ir_model_constraint	create_uid	integer	YES	
+ir_model_constraint	write_uid	integer	YES	
+ir_model_constraint	name	character varying	NO	
+ir_model_constraint	definition	character varying	YES	
+ir_model_constraint	type	character varying	NO	1
+ir_model_constraint	message	jsonb	YES	
+ir_model_constraint	create_date	timestamp without time zone	YES	
+ir_model_constraint	write_date	timestamp without time zone	YES	
+ir_model_data	id	integer	NO	
+ir_model_data	create_uid	integer	YES	
+ir_model_data	create_date	timestamp without time zone	YES	
+ir_model_data	write_date	timestamp without time zone	YES	
+ir_model_data	write_uid	integer	YES	
+ir_model_data	res_id	integer	YES	
+ir_model_data	noupdate	boolean	YES	
+ir_model_data	name	character varying	NO	
+ir_model_data	module	character varying	NO	
+ir_model_data	model	character varying	NO	
+ir_model_fields	id	integer	NO	
+ir_model_fields	relation_field_id	integer	YES	
+ir_model_fields	model_id	integer	NO	
+ir_model_fields	related_field_id	integer	YES	
+ir_model_fields	size	integer	YES	
+ir_model_fields	create_uid	integer	YES	
+ir_model_fields	write_uid	integer	YES	
+ir_model_fields	name	character varying	NO	
+ir_model_fields	model	character varying	NO	
+ir_model_fields	relation	character varying	YES	
+ir_model_fields	relation_field	character varying	YES	
+ir_model_fields	ttype	character varying	NO	
+ir_model_fields	related	character varying	YES	
+ir_model_fields	translate	character varying	YES	
+ir_model_fields	state	character varying	NO	
+ir_model_fields	on_delete	character varying	YES	
+ir_model_fields	domain	character varying	YES	
+ir_model_fields	relation_table	character varying	YES	
+ir_model_fields	column1	character varying	YES	
+ir_model_fields	column2	character varying	YES	
+ir_model_fields	depends	character varying	YES	
+ir_model_fields	currency_field	character varying	YES	
+ir_model_fields	field_description	jsonb	NO	
+ir_model_fields	help	jsonb	YES	
+ir_model_fields	compute	text	YES	
+ir_model_fields	copied	boolean	YES	
+ir_model_fields	required	boolean	YES	
+ir_model_fields	readonly	boolean	YES	
+ir_model_fields	index	boolean	YES	
+ir_model_fields	company_dependent	boolean	YES	
+ir_model_fields	group_expand	boolean	YES	
+ir_model_fields	selectable	boolean	YES	
+ir_model_fields	store	boolean	YES	
+ir_model_fields	sanitize	boolean	YES	
+ir_model_fields	sanitize_overridable	boolean	YES	
+ir_model_fields	sanitize_tags	boolean	YES	
+ir_model_fields	sanitize_attributes	boolean	YES	
+ir_model_fields	sanitize_style	boolean	YES	
+ir_model_fields	sanitize_form	boolean	YES	
+ir_model_fields	strip_style	boolean	YES	
+ir_model_fields	strip_classes	boolean	YES	
+ir_model_fields	create_date	timestamp without time zone	YES	
+ir_model_fields	write_date	timestamp without time zone	YES	
+ir_model_fields	tracking	integer	YES	
+ir_model_fields_group_rel	field_id	integer	NO	
+ir_model_fields_group_rel	group_id	integer	NO	
+ir_model_fields_selection	id	integer	NO	
+ir_model_fields_selection	field_id	integer	NO	
+ir_model_fields_selection	sequence	integer	YES	
+ir_model_fields_selection	create_uid	integer	YES	
+ir_model_fields_selection	write_uid	integer	YES	
+ir_model_fields_selection	value	character varying	NO	
+ir_model_fields_selection	name	jsonb	NO	
+ir_model_fields_selection	create_date	timestamp without time zone	YES	
+ir_model_fields_selection	write_date	timestamp without time zone	YES	
+ir_model_inherit	id	integer	NO	
+ir_model_inherit	model_id	integer	NO	
+ir_model_inherit	parent_id	integer	NO	
+ir_model_inherit	parent_field_id	integer	YES	
+ir_model_relation	id	integer	NO	
+ir_model_relation	model	integer	NO	
+ir_model_relation	module	integer	NO	
+ir_model_relation	create_uid	integer	YES	
+ir_model_relation	write_uid	integer	YES	
+ir_model_relation	name	character varying	NO	
+ir_model_relation	write_date	timestamp without time zone	YES	
+ir_model_relation	create_date	timestamp without time zone	YES	
+ir_model_spreadsheet_dashboard_rel	spreadsheet_dashboard_id	integer	NO	
+ir_model_spreadsheet_dashboard_rel	ir_model_id	integer	NO	
+ir_module_category	id	integer	NO	
+ir_module_category	create_uid	integer	YES	
+ir_module_category	create_date	timestamp without time zone	YES	
+ir_module_category	write_date	timestamp without time zone	YES	
+ir_module_category	write_uid	integer	YES	
+ir_module_category	parent_id	integer	YES	
+ir_module_category	name	jsonb	NO	
+ir_module_category	sequence	integer	YES	
+ir_module_category	description	jsonb	YES	
+ir_module_category	visible	boolean	YES	
+ir_module_category	exclusive	boolean	YES	
+ir_module_module	id	integer	NO	
+ir_module_module	create_uid	integer	YES	
+ir_module_module	create_date	timestamp without time zone	YES	
+ir_module_module	write_date	timestamp without time zone	YES	
+ir_module_module	write_uid	integer	YES	
+ir_module_module	website	character varying	YES	
+ir_module_module	summary	jsonb	YES	
+ir_module_module	name	character varying	NO	
+ir_module_module	author	character varying	YES	
+ir_module_module	icon	character varying	YES	
+ir_module_module	state	character varying	YES	16
+ir_module_module	latest_version	character varying	YES	
+ir_module_module	shortdesc	jsonb	YES	
+ir_module_module	category_id	integer	YES	
+ir_module_module	description	jsonb	YES	
+ir_module_module	application	boolean	YES	
+ir_module_module	demo	boolean	YES	
+ir_module_module	web	boolean	YES	
+ir_module_module	license	character varying	YES	32
+ir_module_module	sequence	integer	YES	
+ir_module_module	auto_install	boolean	YES	
+ir_module_module	to_buy	boolean	YES	
+ir_module_module	maintainer	character varying	YES	
+ir_module_module	published_version	character varying	YES	
+ir_module_module	url	character varying	YES	
+ir_module_module	contributors	text	YES	
+ir_module_module	menus_by_module	text	YES	
+ir_module_module	reports_by_module	text	YES	
+ir_module_module	views_by_module	text	YES	
+ir_module_module	module_type	character varying	YES	
+ir_module_module	imported	boolean	YES	
+ir_module_module_dependency	id	integer	NO	
+ir_module_module_dependency	name	character varying	YES	
+ir_module_module_dependency	module_id	integer	YES	
+ir_module_module_dependency	auto_install_required	boolean	YES	
+ir_module_module_exclusion	id	integer	NO	
+ir_module_module_exclusion	module_id	integer	YES	
+ir_module_module_exclusion	create_uid	integer	YES	
+ir_module_module_exclusion	write_uid	integer	YES	
+ir_module_module_exclusion	name	character varying	YES	
+ir_module_module_exclusion	create_date	timestamp without time zone	YES	
+ir_module_module_exclusion	write_date	timestamp without time zone	YES	
+ir_profile	id	integer	NO	
+ir_profile	sql_count	integer	YES	
+ir_profile	entry_count	integer	YES	
+ir_profile	session	character varying	YES	
+ir_profile	name	character varying	YES	
+ir_profile	init_stack_trace	text	YES	
+ir_profile	sql	text	YES	
+ir_profile	traces_async	text	YES	
+ir_profile	traces_sync	text	YES	
+ir_profile	others	text	YES	
+ir_profile	qweb	text	YES	
+ir_profile	duration	numeric	YES	
+ir_profile	cpu_duration	numeric	YES	
+ir_profile	create_date	timestamp without time zone	YES	
+ir_rule	id	integer	NO	
+ir_rule	model_id	integer	NO	
+ir_rule	create_uid	integer	YES	
+ir_rule	write_uid	integer	YES	
+ir_rule	name	character varying	YES	
+ir_rule	domain_force	text	YES	
+ir_rule	active	boolean	YES	
+ir_rule	perm_read	boolean	YES	
+ir_rule	perm_write	boolean	YES	
+ir_rule	perm_create	boolean	YES	
+ir_rule	perm_unlink	boolean	YES	
+ir_rule	global	boolean	YES	
+ir_rule	create_date	timestamp without time zone	YES	
+ir_rule	write_date	timestamp without time zone	YES	
+ir_sequence	id	integer	NO	
+ir_sequence	number_next	integer	NO	
+ir_sequence	number_increment	integer	NO	
+ir_sequence	padding	integer	NO	
+ir_sequence	company_id	integer	YES	
+ir_sequence	create_uid	integer	YES	
+ir_sequence	write_uid	integer	YES	
+ir_sequence	name	character varying	NO	
+ir_sequence	code	character varying	YES	
+ir_sequence	implementation	character varying	NO	
+ir_sequence	prefix	character varying	YES	
+ir_sequence	suffix	character varying	YES	
+ir_sequence	active	boolean	YES	
+ir_sequence	use_date_range	boolean	YES	
+ir_sequence	create_date	timestamp without time zone	YES	
+ir_sequence	write_date	timestamp without time zone	YES	
+ir_sequence_date_range	id	integer	NO	
+ir_sequence_date_range	sequence_id	integer	NO	
+ir_sequence_date_range	number_next	integer	NO	
+ir_sequence_date_range	create_uid	integer	YES	
+ir_sequence_date_range	write_uid	integer	YES	
+ir_sequence_date_range	date_from	date	NO	
+ir_sequence_date_range	date_to	date	NO	
+ir_sequence_date_range	create_date	timestamp without time zone	YES	
+ir_sequence_date_range	write_date	timestamp without time zone	YES	
+ir_ui_menu	id	integer	NO	
+ir_ui_menu	sequence	integer	YES	
+ir_ui_menu	parent_id	integer	YES	
+ir_ui_menu	create_uid	integer	YES	
+ir_ui_menu	write_uid	integer	YES	
+ir_ui_menu	parent_path	character varying	YES	
+ir_ui_menu	web_icon	character varying	YES	
+ir_ui_menu	action	character varying	YES	
+ir_ui_menu	name	jsonb	NO	
+ir_ui_menu	active	boolean	YES	
+ir_ui_menu	create_date	timestamp without time zone	YES	
+ir_ui_menu	write_date	timestamp without time zone	YES	
+ir_ui_menu_group_rel	menu_id	integer	NO	
+ir_ui_menu_group_rel	gid	integer	NO	
+ir_ui_view	id	integer	NO	
+ir_ui_view	priority	integer	NO	
+ir_ui_view	inherit_id	integer	YES	
+ir_ui_view	create_uid	integer	YES	
+ir_ui_view	write_uid	integer	YES	
+ir_ui_view	name	character varying	NO	
+ir_ui_view	model	character varying	YES	
+ir_ui_view	key	character varying	YES	
+ir_ui_view	type	character varying	YES	
+ir_ui_view	arch_fs	character varying	YES	
+ir_ui_view	mode	character varying	NO	
+ir_ui_view	arch_db	jsonb	YES	
+ir_ui_view	arch_prev	text	YES	
+ir_ui_view	arch_updated	boolean	YES	
+ir_ui_view	active	boolean	YES	
+ir_ui_view	create_date	timestamp without time zone	YES	
+ir_ui_view	write_date	timestamp without time zone	YES	
+ir_ui_view	customize_show	boolean	YES	
+ir_ui_view_custom	id	integer	NO	
+ir_ui_view_custom	ref_id	integer	NO	
+ir_ui_view_custom	user_id	integer	NO	
+ir_ui_view_custom	create_uid	integer	YES	
+ir_ui_view_custom	write_uid	integer	YES	
+ir_ui_view_custom	arch	text	NO	
+ir_ui_view_custom	create_date	timestamp without time zone	YES	
+ir_ui_view_custom	write_date	timestamp without time zone	YES	
+ir_ui_view_group_rel	view_id	integer	NO	
+ir_ui_view_group_rel	group_id	integer	NO	
+mail_activity	id	integer	NO	
+mail_activity	res_model_id	integer	YES	
+mail_activity	res_id	integer	YES	
+mail_activity	activity_type_id	integer	YES	
+mail_activity	user_id	integer	YES	
+mail_activity	recommended_activity_type_id	integer	YES	
+mail_activity	previous_activity_type_id	integer	YES	
+mail_activity	create_uid	integer	YES	
+mail_activity	write_uid	integer	YES	
+mail_activity	res_model	character varying	YES	
+mail_activity	res_name	character varying	YES	
+mail_activity	summary	character varying	YES	
+mail_activity	user_tz	character varying	YES	
+mail_activity	date_deadline	date	NO	
+mail_activity	date_done	date	YES	
+mail_activity	note	text	YES	
+mail_activity	feedback	text	YES	
+mail_activity	automated	boolean	YES	
+mail_activity	active	boolean	YES	
+mail_activity	create_date	timestamp without time zone	YES	
+mail_activity	write_date	timestamp without time zone	YES	
+mail_activity_plan	id	integer	NO	
+mail_activity_plan	company_id	integer	YES	
+mail_activity_plan	res_model_id	integer	NO	
+mail_activity_plan	create_uid	integer	YES	
+mail_activity_plan	write_uid	integer	YES	
+mail_activity_plan	name	character varying	NO	
+mail_activity_plan	res_model	character varying	NO	
+mail_activity_plan	active	boolean	YES	
+mail_activity_plan	create_date	timestamp without time zone	YES	
+mail_activity_plan	write_date	timestamp without time zone	YES	
+mail_activity_plan_mail_activity_schedule_rel	mail_activity_schedule_id	integer	NO	
+mail_activity_plan_mail_activity_schedule_rel	mail_activity_plan_id	integer	NO	
+mail_activity_plan_template	id	integer	NO	
+mail_activity_plan_template	plan_id	integer	NO	
+mail_activity_plan_template	sequence	integer	YES	
+mail_activity_plan_template	activity_type_id	integer	NO	
+mail_activity_plan_template	delay_count	integer	YES	
+mail_activity_plan_template	responsible_id	integer	YES	
+mail_activity_plan_template	create_uid	integer	YES	
+mail_activity_plan_template	write_uid	integer	YES	
+mail_activity_plan_template	delay_unit	character varying	NO	
+mail_activity_plan_template	delay_from	character varying	NO	
+mail_activity_plan_template	summary	character varying	YES	
+mail_activity_plan_template	responsible_type	character varying	NO	
+mail_activity_plan_template	note	text	YES	
+mail_activity_plan_template	create_date	timestamp without time zone	YES	
+mail_activity_plan_template	write_date	timestamp without time zone	YES	
+mail_activity_plan_template_mail_activity_type_rel	mail_activity_plan_template_id	integer	NO	
+mail_activity_plan_template_mail_activity_type_rel	mail_activity_type_id	integer	NO	
+mail_activity_rel	activity_id	integer	NO	
+mail_activity_rel	recommended_id	integer	NO	
+mail_activity_schedule	id	integer	NO	
+mail_activity_schedule	res_model_id	integer	YES	
+mail_activity_schedule	plan_id	integer	YES	
+mail_activity_schedule	plan_on_demand_user_id	integer	YES	
+mail_activity_schedule	activity_type_id	integer	YES	
+mail_activity_schedule	activity_user_id	integer	YES	
+mail_activity_schedule	create_uid	integer	YES	
+mail_activity_schedule	write_uid	integer	YES	
+mail_activity_schedule	res_model	character varying	YES	
+mail_activity_schedule	summary	character varying	YES	
+mail_activity_schedule	plan_date	date	YES	
+mail_activity_schedule	date_deadline	date	YES	
+mail_activity_schedule	res_ids	text	YES	
+mail_activity_schedule	note	text	YES	
+mail_activity_schedule	create_date	timestamp without time zone	YES	
+mail_activity_schedule	write_date	timestamp without time zone	YES	
+mail_activity_schedule_line	id	integer	NO	
+mail_activity_schedule_line	activity_schedule_id	integer	NO	
+mail_activity_schedule_line	responsible_user_id	integer	YES	
+mail_activity_schedule_line	create_uid	integer	YES	
+mail_activity_schedule_line	write_uid	integer	YES	
+mail_activity_schedule_line	line_description	character varying	YES	
+mail_activity_schedule_line	line_date_deadline	date	YES	
+mail_activity_schedule_line	create_date	timestamp without time zone	YES	
+mail_activity_schedule_line	write_date	timestamp without time zone	YES	
+mail_activity_type	id	integer	NO	
+mail_activity_type	sequence	integer	YES	
+mail_activity_type	create_uid	integer	YES	
+mail_activity_type	delay_count	integer	YES	
+mail_activity_type	triggered_next_type_id	integer	YES	
+mail_activity_type	default_user_id	integer	YES	
+mail_activity_type	write_uid	integer	YES	
+mail_activity_type	delay_unit	character varying	NO	
+mail_activity_type	delay_from	character varying	NO	
+mail_activity_type	icon	character varying	YES	
+mail_activity_type	decoration_type	character varying	YES	
+mail_activity_type	res_model	character varying	YES	
+mail_activity_type	chaining_type	character varying	NO	
+mail_activity_type	category	character varying	YES	
+mail_activity_type	name	jsonb	NO	
+mail_activity_type	summary	jsonb	YES	
+mail_activity_type	default_note	jsonb	YES	
+mail_activity_type	active	boolean	YES	
+mail_activity_type	create_date	timestamp without time zone	YES	
+mail_activity_type	write_date	timestamp without time zone	YES	
+mail_activity_type_mail_template_rel	mail_activity_type_id	integer	NO	
+mail_activity_type_mail_template_rel	mail_template_id	integer	NO	
+mail_alias	id	integer	NO	
+mail_alias	alias_domain_id	integer	YES	
+mail_alias	alias_model_id	integer	NO	
+mail_alias	alias_force_thread_id	integer	YES	
+mail_alias	alias_parent_model_id	integer	YES	
+mail_alias	alias_parent_thread_id	integer	YES	
+mail_alias	create_uid	integer	YES	
+mail_alias	write_uid	integer	YES	
+mail_alias	alias_name	character varying	YES	
+mail_alias	alias_full_name	character varying	YES	
+mail_alias	alias_contact	character varying	NO	
+mail_alias	alias_status	character varying	YES	
+mail_alias	alias_bounced_content	jsonb	YES	
+mail_alias	alias_defaults	text	NO	
+mail_alias	alias_incoming_local	boolean	YES	
+mail_alias	create_date	timestamp without time zone	YES	
+mail_alias	write_date	timestamp without time zone	YES	
+mail_alias_domain	id	integer	NO	
+mail_alias_domain	sequence	integer	YES	
+mail_alias_domain	create_uid	integer	YES	
+mail_alias_domain	write_uid	integer	YES	
+mail_alias_domain	name	character varying	NO	
+mail_alias_domain	bounce_alias	character varying	NO	
+mail_alias_domain	catchall_alias	character varying	NO	
+mail_alias_domain	default_from	character varying	YES	
+mail_alias_domain	create_date	timestamp without time zone	YES	
+mail_alias_domain	write_date	timestamp without time zone	YES	
+mail_blacklist	id	integer	NO	
+mail_blacklist	create_uid	integer	YES	
+mail_blacklist	write_uid	integer	YES	
+mail_blacklist	email	character varying	NO	
+mail_blacklist	active	boolean	YES	
+mail_blacklist	create_date	timestamp without time zone	YES	
+mail_blacklist	write_date	timestamp without time zone	YES	
+mail_blacklist_remove	id	integer	NO	
+mail_blacklist_remove	create_uid	integer	YES	
+mail_blacklist_remove	write_uid	integer	YES	
+mail_blacklist_remove	email	character varying	NO	
+mail_blacklist_remove	reason	character varying	YES	
+mail_blacklist_remove	create_date	timestamp without time zone	YES	
+mail_blacklist_remove	write_date	timestamp without time zone	YES	
+mail_canned_response	id	integer	NO	
+mail_canned_response	create_uid	integer	YES	
+mail_canned_response	write_uid	integer	YES	
+mail_canned_response	source	character varying	NO	
+mail_canned_response	substitution	text	NO	
+mail_canned_response	is_shared	boolean	YES	
+mail_canned_response	last_used	timestamp without time zone	YES	
+mail_canned_response	create_date	timestamp without time zone	YES	
+mail_canned_response	write_date	timestamp without time zone	YES	
+mail_canned_response_res_groups_rel	mail_canned_response_id	integer	NO	
+mail_canned_response_res_groups_rel	res_groups_id	integer	NO	
+mail_compose_message	id	integer	NO	
+mail_compose_message	template_id	integer	YES	
+mail_compose_message	parent_id	integer	YES	
+mail_compose_message	author_id	integer	YES	
+mail_compose_message	res_domain_user_id	integer	YES	
+mail_compose_message	record_alias_domain_id	integer	YES	
+mail_compose_message	record_company_id	integer	YES	
+mail_compose_message	subtype_id	integer	YES	
+mail_compose_message	mail_activity_type_id	integer	YES	
+mail_compose_message	mail_server_id	integer	YES	
+mail_compose_message	create_uid	integer	YES	
+mail_compose_message	write_uid	integer	YES	
+mail_compose_message	lang	character varying	YES	
+mail_compose_message	subject	character varying	YES	
+mail_compose_message	email_layout_xmlid	character varying	YES	
+mail_compose_message	email_from	character varying	YES	
+mail_compose_message	composition_mode	character varying	YES	
+mail_compose_message	composition_comment_option	character varying	YES	
+mail_compose_message	model	character varying	YES	
+mail_compose_message	message_type	character varying	NO	
+mail_compose_message	reply_to	character varying	YES	
+mail_compose_message	scheduled_date	character varying	YES	
+mail_compose_message	template_name	character varying	YES	
+mail_compose_message	body	text	YES	
+mail_compose_message	res_ids	text	YES	
+mail_compose_message	res_domain	text	YES	
+mail_compose_message	email_add_signature	boolean	YES	
+mail_compose_message	reply_to_force_new	boolean	YES	
+mail_compose_message	auto_delete	boolean	YES	
+mail_compose_message	auto_delete_keep_log	boolean	YES	
+mail_compose_message	force_send	boolean	YES	
+mail_compose_message	notify_author	boolean	YES	
+mail_compose_message	notify_author_mention	boolean	YES	
+mail_compose_message	notify_skip_followers	boolean	YES	
+mail_compose_message	use_exclusion_list	boolean	YES	
+mail_compose_message	create_date	timestamp without time zone	YES	
+mail_compose_message	write_date	timestamp without time zone	YES	
+mail_compose_message_ir_attachments_rel	wizard_id	integer	NO	
+mail_compose_message_ir_attachments_rel	attachment_id	integer	NO	
+mail_compose_message_res_partner_rel	wizard_id	integer	NO	
+mail_compose_message_res_partner_rel	partner_id	integer	NO	
+mail_followers	id	integer	NO	
+mail_followers	res_id	integer	YES	
+mail_followers	partner_id	integer	NO	
+mail_followers	res_model	character varying	NO	
+mail_followers_edit	id	integer	NO	
+mail_followers_edit	create_uid	integer	YES	
+mail_followers_edit	write_uid	integer	YES	
+mail_followers_edit	res_model	character varying	NO	
+mail_followers_edit	res_ids	character varying	YES	
+mail_followers_edit	operation	character varying	NO	
+mail_followers_edit	message	text	YES	
+mail_followers_edit	notify	boolean	YES	
+mail_followers_edit	create_date	timestamp without time zone	YES	
+mail_followers_edit	write_date	timestamp without time zone	YES	
+mail_followers_edit_res_partner_rel	mail_followers_edit_id	integer	NO	
+mail_followers_edit_res_partner_rel	res_partner_id	integer	NO	
+mail_followers_mail_message_subtype_rel	mail_followers_id	integer	NO	
+mail_followers_mail_message_subtype_rel	mail_message_subtype_id	integer	NO	
+mail_gateway_allowed	id	integer	NO	
+mail_gateway_allowed	create_uid	integer	YES	
+mail_gateway_allowed	write_uid	integer	YES	
+mail_gateway_allowed	email	character varying	NO	
+mail_gateway_allowed	email_normalized	character varying	YES	
+mail_gateway_allowed	create_date	timestamp without time zone	YES	
+mail_gateway_allowed	write_date	timestamp without time zone	YES	
+mail_guest	id	integer	NO	
+mail_guest	country_id	integer	YES	
+mail_guest	create_uid	integer	YES	
+mail_guest	write_uid	integer	YES	
+mail_guest	name	character varying	NO	
+mail_guest	access_token	character varying	NO	
+mail_guest	email	character varying	YES	
+mail_guest	lang	character varying	YES	
+mail_guest	timezone	character varying	YES	
+mail_guest	create_date	timestamp without time zone	YES	
+mail_guest	write_date	timestamp without time zone	YES	
+mail_ice_server	id	integer	NO	
+mail_ice_server	create_uid	integer	YES	
+mail_ice_server	write_uid	integer	YES	
+mail_ice_server	server_type	character varying	NO	
+mail_ice_server	uri	character varying	NO	
+mail_ice_server	username	character varying	YES	
+mail_ice_server	credential	character varying	YES	
+mail_ice_server	create_date	timestamp without time zone	YES	
+mail_ice_server	write_date	timestamp without time zone	YES	
+mail_link_preview	id	integer	NO	
+mail_link_preview	create_uid	integer	YES	
+mail_link_preview	write_uid	integer	YES	
+mail_link_preview	source_url	character varying	NO	
+mail_link_preview	og_type	character varying	YES	
+mail_link_preview	og_title	character varying	YES	
+mail_link_preview	og_site_name	character varying	YES	
+mail_link_preview	og_image	character varying	YES	
+mail_link_preview	og_mimetype	character varying	YES	
+mail_link_preview	image_mimetype	character varying	YES	
+mail_link_preview	og_description	text	YES	
+mail_link_preview	create_date	timestamp without time zone	YES	
+mail_link_preview	write_date	timestamp without time zone	YES	
+mail_mail	id	integer	NO	
+mail_mail	mail_message_id	integer	NO	
+mail_mail	fetchmail_server_id	integer	YES	
+mail_mail	create_uid	integer	YES	
+mail_mail	write_uid	integer	YES	
+mail_mail	email_cc	character varying	YES	
+mail_mail	state	character varying	YES	
+mail_mail	failure_type	character varying	YES	
+mail_mail	body_html	text	YES	
+mail_mail	references	text	YES	
+mail_mail	headers	text	YES	
+mail_mail	email_to	text	YES	
+mail_mail	failure_reason	text	YES	
+mail_mail	is_notification	boolean	YES	
+mail_mail	auto_delete	boolean	YES	
+mail_mail	scheduled_date	timestamp without time zone	YES	
+mail_mail	create_date	timestamp without time zone	YES	
+mail_mail	write_date	timestamp without time zone	YES	
+mail_mail_res_partner_rel	mail_mail_id	integer	NO	
+mail_mail_res_partner_rel	res_partner_id	integer	NO	
+mail_message	id	integer	NO	
+mail_message	parent_id	integer	YES	
+mail_message	res_id	integer	YES	
+mail_message	record_alias_domain_id	integer	YES	
+mail_message	record_company_id	integer	YES	
+mail_message	subtype_id	integer	YES	
+mail_message	mail_activity_type_id	integer	YES	
+mail_message	author_id	integer	YES	
+mail_message	author_guest_id	integer	YES	
+mail_message	mail_server_id	integer	YES	
+mail_message	create_uid	integer	YES	
+mail_message	write_uid	integer	YES	
+mail_message	subject	character varying	YES	
+mail_message	model	character varying	YES	
+mail_message	message_type	character varying	NO	
+mail_message	email_from	character varying	YES	
+mail_message	incoming_email_cc	character varying	YES	
+mail_message	outgoing_email_to	character varying	YES	
+mail_message	message_id	character varying	YES	
+mail_message	reply_to	character varying	YES	
+mail_message	email_layout_xmlid	character varying	YES	
+mail_message	body	text	YES	
+mail_message	incoming_email_to	text	YES	
+mail_message	is_internal	boolean	YES	
+mail_message	reply_to_force_new	boolean	YES	
+mail_message	email_add_signature	boolean	YES	
+mail_message	date	timestamp without time zone	YES	
+mail_message	pinned_at	timestamp without time zone	YES	
+mail_message	create_date	timestamp without time zone	YES	
+mail_message	write_date	timestamp without time zone	YES	
+mail_message_link_preview	id	integer	NO	
+mail_message_link_preview	message_id	integer	NO	
+mail_message_link_preview	link_preview_id	integer	NO	
+mail_message_link_preview	sequence	integer	YES	
+mail_message_link_preview	create_uid	integer	YES	
+mail_message_link_preview	write_uid	integer	YES	
+mail_message_link_preview	is_hidden	boolean	YES	
+mail_message_link_preview	create_date	timestamp without time zone	YES	
+mail_message_link_preview	write_date	timestamp without time zone	YES	
+mail_message_reaction	id	integer	NO	
+mail_message_reaction	message_id	integer	NO	
+mail_message_reaction	partner_id	integer	YES	
+mail_message_reaction	guest_id	integer	YES	
+mail_message_reaction	content	character varying	NO	
+mail_message_res_partner_rel	mail_message_id	integer	NO	
+mail_message_res_partner_rel	res_partner_id	integer	NO	
+mail_message_res_partner_starred_rel	mail_message_id	integer	NO	
+mail_message_res_partner_starred_rel	res_partner_id	integer	NO	
+mail_message_schedule	id	integer	NO	
+mail_message_schedule	mail_message_id	integer	NO	
+mail_message_schedule	create_uid	integer	YES	
+mail_message_schedule	write_uid	integer	YES	
+mail_message_schedule	notification_parameters	text	YES	
+mail_message_schedule	scheduled_datetime	timestamp without time zone	NO	
+mail_message_schedule	create_date	timestamp without time zone	YES	
+mail_message_schedule	write_date	timestamp without time zone	YES	
+mail_message_subtype	id	integer	NO	
+mail_message_subtype	parent_id	integer	YES	
+mail_message_subtype	sequence	integer	YES	
+mail_message_subtype	create_uid	integer	YES	
+mail_message_subtype	write_uid	integer	YES	
+mail_message_subtype	relation_field	character varying	YES	
+mail_message_subtype	res_model	character varying	YES	
+mail_message_subtype	name	jsonb	NO	
+mail_message_subtype	description	jsonb	YES	
+mail_message_subtype	internal	boolean	YES	
+mail_message_subtype	default	boolean	YES	
+mail_message_subtype	hidden	boolean	YES	
+mail_message_subtype	track_recipients	boolean	YES	
+mail_message_subtype	create_date	timestamp without time zone	YES	
+mail_message_subtype	write_date	timestamp without time zone	YES	
+mail_message_translation	id	integer	NO	
+mail_message_translation	message_id	integer	NO	
+mail_message_translation	create_uid	integer	YES	
+mail_message_translation	write_uid	integer	YES	
+mail_message_translation	source_lang	character varying	NO	
+mail_message_translation	target_lang	character varying	NO	
+mail_message_translation	body	text	NO	
+mail_message_translation	create_date	timestamp without time zone	YES	
+mail_message_translation	write_date	timestamp without time zone	YES	
+mail_notification	id	integer	NO	
+mail_notification	author_id	integer	YES	
+mail_notification	mail_message_id	integer	NO	
+mail_notification	mail_mail_id	integer	YES	
+mail_notification	res_partner_id	integer	YES	
+mail_notification	mail_email_address	character varying	YES	
+mail_notification	notification_type	character varying	NO	
+mail_notification	notification_status	character varying	YES	
+mail_notification	failure_type	character varying	YES	
+mail_notification	failure_reason	text	YES	
+mail_notification	is_read	boolean	YES	
+mail_notification	read_date	timestamp without time zone	YES	
+mail_notification	sms_id_int	integer	YES	
+mail_notification	sms_number	character varying	YES	
+mail_notification	letter_id	integer	YES	
+mail_presence	id	integer	NO	
+mail_presence	user_id	integer	YES	
+mail_presence	guest_id	integer	YES	
+mail_presence	status	character varying	YES	
+mail_presence	last_poll	timestamp without time zone	YES	
+mail_presence	last_presence	timestamp without time zone	YES	
+mail_push	id	integer	NO	
+mail_push	mail_push_device_id	integer	NO	
+mail_push	create_uid	integer	YES	
+mail_push	write_uid	integer	YES	
+mail_push	payload	text	YES	
+mail_push	create_date	timestamp without time zone	YES	
+mail_push	write_date	timestamp without time zone	YES	
+mail_push_device	id	integer	NO	
+mail_push_device	partner_id	integer	NO	
+mail_push_device	create_uid	integer	YES	
+mail_push_device	write_uid	integer	YES	
+mail_push_device	endpoint	character varying	NO	
+mail_push_device	keys	character varying	NO	
+mail_push_device	expiration_time	timestamp without time zone	YES	
+mail_push_device	create_date	timestamp without time zone	YES	
+mail_push_device	write_date	timestamp without time zone	YES	
+mail_scheduled_message	id	integer	NO	
+mail_scheduled_message	res_id	integer	NO	
+mail_scheduled_message	author_id	integer	NO	
+mail_scheduled_message	create_uid	integer	YES	
+mail_scheduled_message	write_uid	integer	YES	
+mail_scheduled_message	subject	character varying	YES	
+mail_scheduled_message	composition_comment_option	character varying	YES	
+mail_scheduled_message	model	character varying	NO	
+mail_scheduled_message	send_context	jsonb	YES	
+mail_scheduled_message	body	text	YES	
+mail_scheduled_message	notification_parameters	text	YES	
+mail_scheduled_message	is_note	boolean	YES	
+mail_scheduled_message	scheduled_date	timestamp without time zone	NO	
+mail_scheduled_message	create_date	timestamp without time zone	YES	
+mail_scheduled_message	write_date	timestamp without time zone	YES	
+mail_scheduled_message_res_partner_rel	mail_scheduled_message_id	integer	NO	
+mail_scheduled_message_res_partner_rel	res_partner_id	integer	NO	
+mail_template	id	integer	NO	
+mail_template	model_id	integer	YES	
+mail_template	user_id	integer	YES	
+mail_template	mail_server_id	integer	YES	
+mail_template	ref_ir_act_window	integer	YES	
+mail_template	create_uid	integer	YES	
+mail_template	write_uid	integer	YES	
+mail_template	template_fs	character varying	YES	
+mail_template	lang	character varying	YES	
+mail_template	model	character varying	YES	
+mail_template	email_from	character varying	YES	
+mail_template	email_to	character varying	YES	
+mail_template	partner_to	character varying	YES	
+mail_template	email_cc	character varying	YES	
+mail_template	reply_to	character varying	YES	
+mail_template	email_layout_xmlid	character varying	YES	
+mail_template	scheduled_date	character varying	YES	
+mail_template	name	jsonb	YES	
+mail_template	description	jsonb	YES	
+mail_template	subject	jsonb	YES	
+mail_template	body_html	jsonb	YES	
+mail_template	active	boolean	YES	
+mail_template	use_default_to	boolean	YES	
+mail_template	auto_delete	boolean	YES	
+mail_template	create_date	timestamp without time zone	YES	
+mail_template	write_date	timestamp without time zone	YES	
+mail_template_ir_actions_report_rel	mail_template_id	integer	NO	
+mail_template_ir_actions_report_rel	ir_actions_report_id	integer	NO	
+mail_template_mail_template_reset_rel	mail_template_reset_id	integer	NO	
+mail_template_mail_template_reset_rel	mail_template_id	integer	NO	
+mail_template_preview	id	integer	NO	
+mail_template_preview	mail_template_id	integer	NO	
+mail_template_preview	create_uid	integer	YES	
+mail_template_preview	write_uid	integer	YES	
+mail_template_preview	resource_ref	character varying	YES	
+mail_template_preview	lang	character varying	YES	
+mail_template_preview	create_date	timestamp without time zone	YES	
+mail_template_preview	write_date	timestamp without time zone	YES	
+mail_template_reset	id	integer	NO	
+mail_template_reset	create_uid	integer	YES	
+mail_template_reset	write_uid	integer	YES	
+mail_template_reset	create_date	timestamp without time zone	YES	
+mail_template_reset	write_date	timestamp without time zone	YES	
+mail_tracking_value	id	integer	NO	
+mail_tracking_value	field_id	integer	YES	
+mail_tracking_value	old_value_integer	integer	YES	
+mail_tracking_value	new_value_integer	integer	YES	
+mail_tracking_value	currency_id	integer	YES	
+mail_tracking_value	mail_message_id	integer	NO	
+mail_tracking_value	create_uid	integer	YES	
+mail_tracking_value	write_uid	integer	YES	
+mail_tracking_value	old_value_char	character varying	YES	
+mail_tracking_value	new_value_char	character varying	YES	
+mail_tracking_value	field_info	jsonb	YES	
+mail_tracking_value	old_value_text	text	YES	
+mail_tracking_value	new_value_text	text	YES	
+mail_tracking_value	old_value_datetime	timestamp without time zone	YES	
+mail_tracking_value	new_value_datetime	timestamp without time zone	YES	
+mail_tracking_value	create_date	timestamp without time zone	YES	
+mail_tracking_value	write_date	timestamp without time zone	YES	
+mail_tracking_value	old_value_float	double precision	YES	
+mail_tracking_value	new_value_float	double precision	YES	
+message_attachment_rel	message_id	integer	NO	
+message_attachment_rel	attachment_id	integer	NO	
+module_country	module_id	integer	NO	
+module_country	country_id	integer	NO	
+onboarding_onboarding	id	integer	NO	
+onboarding_onboarding	sequence	integer	YES	
+onboarding_onboarding	create_uid	integer	YES	
+onboarding_onboarding	write_uid	integer	YES	
+onboarding_onboarding	route_name	character varying	NO	
+onboarding_onboarding	text_completed	character varying	YES	
+onboarding_onboarding	panel_close_action_name	character varying	YES	
+onboarding_onboarding	name	jsonb	YES	
+onboarding_onboarding	create_date	timestamp without time zone	YES	
+onboarding_onboarding	write_date	timestamp without time zone	YES	
+onboarding_onboarding_onboarding_onboarding_step_rel	onboarding_onboarding_id	integer	NO	
+onboarding_onboarding_onboarding_onboarding_step_rel	onboarding_onboarding_step_id	integer	NO	
+onboarding_onboarding_step	id	integer	NO	
+onboarding_onboarding_step	sequence	integer	YES	
+onboarding_onboarding_step	create_uid	integer	YES	
+onboarding_onboarding_step	write_uid	integer	YES	
+onboarding_onboarding_step	done_icon	character varying	YES	
+onboarding_onboarding_step	step_image_filename	character varying	YES	
+onboarding_onboarding_step	panel_step_open_action_name	character varying	YES	
+onboarding_onboarding_step	title	jsonb	YES	
+onboarding_onboarding_step	description	jsonb	YES	
+onboarding_onboarding_step	button_text	jsonb	NO	
+onboarding_onboarding_step	done_text	jsonb	YES	
+onboarding_onboarding_step	step_image_alt	jsonb	YES	
+onboarding_onboarding_step	is_per_company	boolean	YES	
+onboarding_onboarding_step	create_date	timestamp without time zone	YES	
+onboarding_onboarding_step	write_date	timestamp without time zone	YES	
+onboarding_progress	id	integer	NO	
+onboarding_progress	company_id	integer	YES	
+onboarding_progress	onboarding_id	integer	NO	
+onboarding_progress	create_uid	integer	YES	
+onboarding_progress	write_uid	integer	YES	
+onboarding_progress	onboarding_state	character varying	YES	
+onboarding_progress	is_onboarding_closed	boolean	YES	
+onboarding_progress	create_date	timestamp without time zone	YES	
+onboarding_progress	write_date	timestamp without time zone	YES	
+onboarding_progress_onboarding_progress_step_rel	onboarding_progress_id	integer	NO	
+onboarding_progress_onboarding_progress_step_rel	onboarding_progress_step_id	integer	NO	
+onboarding_progress_step	id	integer	NO	
+onboarding_progress_step	step_id	integer	NO	
+onboarding_progress_step	company_id	integer	YES	
+onboarding_progress_step	create_uid	integer	YES	
+onboarding_progress_step	write_uid	integer	YES	
+onboarding_progress_step	step_state	character varying	YES	
+onboarding_progress_step	create_date	timestamp without time zone	YES	
+onboarding_progress_step	write_date	timestamp without time zone	YES	
+orm_signaling_assets	id	integer	NO	
+orm_signaling_assets	date	timestamp without time zone	YES	
+orm_signaling_default	id	integer	NO	
+orm_signaling_default	date	timestamp without time zone	YES	
+orm_signaling_groups	id	integer	NO	
+orm_signaling_groups	date	timestamp without time zone	YES	
+orm_signaling_registry	id	integer	NO	
+orm_signaling_registry	date	timestamp without time zone	YES	
+orm_signaling_routing	id	integer	NO	
+orm_signaling_routing	date	timestamp without time zone	YES	
+orm_signaling_stable	id	integer	NO	
+orm_signaling_stable	date	timestamp without time zone	YES	
+orm_signaling_templates	id	integer	NO	
+orm_signaling_templates	date	timestamp without time zone	YES	
+payment_capture_wizard	id	integer	NO	
+payment_capture_wizard	create_uid	integer	YES	
+payment_capture_wizard	write_uid	integer	YES	
+payment_capture_wizard	amount_to_capture	numeric	YES	
+payment_capture_wizard	void_remaining_amount	boolean	YES	
+payment_capture_wizard	create_date	timestamp without time zone	YES	
+payment_capture_wizard	write_date	timestamp without time zone	YES	
+payment_capture_wizard_payment_transaction_rel	payment_capture_wizard_id	integer	NO	
+payment_capture_wizard_payment_transaction_rel	payment_transaction_id	integer	NO	
+payment_country_rel	payment_id	integer	NO	
+payment_country_rel	country_id	integer	NO	
+payment_currency_rel	payment_provider_id	integer	NO	
+payment_currency_rel	currency_id	integer	NO	
+payment_link_wizard	id	integer	NO	
+payment_link_wizard	res_id	integer	NO	
+payment_link_wizard	currency_id	integer	YES	
+payment_link_wizard	partner_id	integer	YES	
+payment_link_wizard	create_uid	integer	YES	
+payment_link_wizard	write_uid	integer	YES	
+payment_link_wizard	res_model	character varying	NO	
+payment_link_wizard	amount	numeric	NO	
+payment_link_wizard	amount_max	numeric	YES	
+payment_link_wizard	create_date	timestamp without time zone	YES	
+payment_link_wizard	write_date	timestamp without time zone	YES	
+payment_link_wizard	discount_date	date	YES	
+payment_link_wizard	open_installments	jsonb	YES	
+payment_link_wizard	has_eligible_epd	boolean	YES	
+payment_method	id	integer	NO	
+payment_method	sequence	integer	YES	
+payment_method	primary_payment_method_id	integer	YES	
+payment_method	create_uid	integer	YES	
+payment_method	write_uid	integer	YES	
+payment_method	code	character varying	NO	
+payment_method	support_manual_capture	character varying	NO	
+payment_method	support_refund	character varying	NO	
+payment_method	name	jsonb	NO	
+payment_method	active	boolean	YES	
+payment_method	support_tokenization	boolean	YES	
+payment_method	support_express_checkout	boolean	YES	
+payment_method	create_date	timestamp without time zone	YES	
+payment_method	write_date	timestamp without time zone	YES	
+payment_method_payment_provider_rel	payment_method_id	integer	NO	
+payment_method_payment_provider_rel	payment_provider_id	integer	NO	
+payment_method_res_country_rel	payment_method_id	integer	NO	
+payment_method_res_country_rel	res_country_id	integer	NO	
+payment_method_res_currency_rel	payment_method_id	integer	NO	
+payment_method_res_currency_rel	res_currency_id	integer	NO	
+payment_provider	id	integer	NO	
+payment_provider	sequence	integer	YES	
+payment_provider	company_id	integer	NO	
+payment_provider	redirect_form_view_id	integer	YES	
+payment_provider	inline_form_view_id	integer	YES	
+payment_provider	token_inline_form_view_id	integer	YES	
+payment_provider	express_checkout_form_view_id	integer	YES	
+payment_provider	color	integer	YES	
+payment_provider	module_id	integer	YES	
+payment_provider	create_uid	integer	YES	
+payment_provider	write_uid	integer	YES	
+payment_provider	code	character varying	NO	
+payment_provider	state	character varying	NO	
+payment_provider	name	jsonb	NO	
+payment_provider	pre_msg	jsonb	YES	
+payment_provider	pending_msg	jsonb	YES	
+payment_provider	auth_msg	jsonb	YES	
+payment_provider	done_msg	jsonb	YES	
+payment_provider	cancel_msg	jsonb	YES	
+payment_provider	maximum_amount	numeric	YES	
+payment_provider	is_published	boolean	YES	
+payment_provider	allow_tokenization	boolean	YES	
+payment_provider	capture_manually	boolean	YES	
+payment_provider	allow_express_checkout	boolean	YES	
+payment_provider	create_date	timestamp without time zone	YES	
+payment_provider	write_date	timestamp without time zone	YES	
+payment_refund_wizard	id	integer	NO	
+payment_refund_wizard	payment_id	integer	YES	
+payment_refund_wizard	create_uid	integer	YES	
+payment_refund_wizard	write_uid	integer	YES	
+payment_refund_wizard	amount_to_refund	numeric	YES	
+payment_refund_wizard	create_date	timestamp without time zone	YES	
+payment_refund_wizard	write_date	timestamp without time zone	YES	
+payment_token	id	integer	NO	
+payment_token	provider_id	integer	NO	
+payment_token	company_id	integer	YES	
+payment_token	payment_method_id	integer	NO	
+payment_token	partner_id	integer	NO	
+payment_token	create_uid	integer	YES	
+payment_token	write_uid	integer	YES	
+payment_token	payment_details	character varying	YES	
+payment_token	provider_ref	character varying	NO	
+payment_token	active	boolean	YES	
+payment_token	create_date	timestamp without time zone	YES	
+payment_token	write_date	timestamp without time zone	YES	
+payment_transaction	id	integer	NO	
+payment_transaction	provider_id	integer	NO	
+payment_transaction	company_id	integer	YES	
+payment_transaction	payment_method_id	integer	NO	
+payment_transaction	currency_id	integer	NO	
+payment_transaction	token_id	integer	YES	
+payment_transaction	source_transaction_id	integer	YES	
+payment_transaction	partner_id	integer	NO	
+payment_transaction	partner_state_id	integer	YES	
+payment_transaction	partner_country_id	integer	YES	
+payment_transaction	create_uid	integer	YES	
+payment_transaction	write_uid	integer	YES	
+payment_transaction	reference	character varying	NO	
+payment_transaction	provider_reference	character varying	YES	
+payment_transaction	state	character varying	NO	
+payment_transaction	operation	character varying	YES	
+payment_transaction	landing_route	character varying	YES	
+payment_transaction	partner_name	character varying	YES	
+payment_transaction	partner_lang	character varying	YES	
+payment_transaction	partner_email	character varying	YES	
+payment_transaction	partner_address	character varying	YES	
+payment_transaction	partner_zip	character varying	YES	
+payment_transaction	partner_city	character varying	YES	
+payment_transaction	partner_phone	character varying	YES	
+payment_transaction	state_message	text	YES	
+payment_transaction	amount	numeric	NO	
+payment_transaction	is_live	boolean	YES	
+payment_transaction	is_post_processed	boolean	YES	
+payment_transaction	tokenize	boolean	YES	
+payment_transaction	last_state_change	timestamp without time zone	YES	
+payment_transaction	create_date	timestamp without time zone	YES	
+payment_transaction	write_date	timestamp without time zone	YES	
+payment_transaction	payment_id	integer	YES	
+phone_blacklist	id	integer	NO	
+phone_blacklist	create_uid	integer	YES	
+phone_blacklist	write_uid	integer	YES	
+phone_blacklist	number	character varying	NO	
+phone_blacklist	active	boolean	YES	
+phone_blacklist	create_date	timestamp without time zone	YES	
+phone_blacklist	write_date	timestamp without time zone	YES	
+phone_blacklist_remove	id	integer	NO	
+phone_blacklist_remove	create_uid	integer	YES	
+phone_blacklist_remove	write_uid	integer	YES	
+phone_blacklist_remove	phone	character varying	NO	
+phone_blacklist_remove	reason	character varying	YES	
+phone_blacklist_remove	create_date	timestamp without time zone	YES	
+phone_blacklist_remove	write_date	timestamp without time zone	YES	
+portal_share	id	integer	NO	
+portal_share	res_id	integer	NO	
+portal_share	create_uid	integer	YES	
+portal_share	write_uid	integer	YES	
+portal_share	res_model	character varying	NO	
+portal_share	note	text	YES	
+portal_share	create_date	timestamp without time zone	YES	
+portal_share	write_date	timestamp without time zone	YES	
+portal_share_res_partner_rel	portal_share_id	integer	NO	
+portal_share_res_partner_rel	res_partner_id	integer	NO	
+portal_wizard	id	integer	NO	
+portal_wizard	create_uid	integer	YES	
+portal_wizard	write_uid	integer	YES	
+portal_wizard	welcome_message	text	YES	
+portal_wizard	create_date	timestamp without time zone	YES	
+portal_wizard	write_date	timestamp without time zone	YES	
+portal_wizard_res_partner_rel	portal_wizard_id	integer	NO	
+portal_wizard_res_partner_rel	res_partner_id	integer	NO	
+portal_wizard_user	id	integer	NO	
+portal_wizard_user	wizard_id	integer	NO	
+portal_wizard_user	partner_id	integer	NO	
+portal_wizard_user	create_uid	integer	YES	
+portal_wizard_user	write_uid	integer	YES	
+portal_wizard_user	email	character varying	YES	
+portal_wizard_user	create_date	timestamp without time zone	YES	
+portal_wizard_user	write_date	timestamp without time zone	YES	
+privacy_log	id	integer	NO	
+privacy_log	user_id	integer	NO	
+privacy_log	create_uid	integer	YES	
+privacy_log	write_uid	integer	YES	
+privacy_log	anonymized_name	character varying	NO	
+privacy_log	anonymized_email	character varying	NO	
+privacy_log	execution_details	text	YES	
+privacy_log	records_description	text	YES	
+privacy_log	additional_note	text	YES	
+privacy_log	date	timestamp without time zone	NO	
+privacy_log	create_date	timestamp without time zone	YES	
+privacy_log	write_date	timestamp without time zone	YES	
+privacy_lookup_wizard	id	integer	NO	
+privacy_lookup_wizard	log_id	integer	YES	
+privacy_lookup_wizard	create_uid	integer	YES	
+privacy_lookup_wizard	write_uid	integer	YES	
+privacy_lookup_wizard	name	character varying	NO	
+privacy_lookup_wizard	email	character varying	NO	
+privacy_lookup_wizard	execution_details	text	YES	
+privacy_lookup_wizard	create_date	timestamp without time zone	YES	
+privacy_lookup_wizard	write_date	timestamp without time zone	YES	
+privacy_lookup_wizard_line	id	integer	NO	
+privacy_lookup_wizard_line	wizard_id	integer	YES	
+privacy_lookup_wizard_line	res_id	integer	NO	
+privacy_lookup_wizard_line	res_model_id	integer	YES	
+privacy_lookup_wizard_line	create_uid	integer	YES	
+privacy_lookup_wizard_line	write_uid	integer	YES	
+privacy_lookup_wizard_line	res_name	character varying	YES	
+privacy_lookup_wizard_line	res_model	character varying	YES	
+privacy_lookup_wizard_line	execution_details	character varying	YES	
+privacy_lookup_wizard_line	has_active	boolean	YES	
+privacy_lookup_wizard_line	is_active	boolean	YES	
+privacy_lookup_wizard_line	is_unlinked	boolean	YES	
+privacy_lookup_wizard_line	create_date	timestamp without time zone	YES	
+privacy_lookup_wizard_line	write_date	timestamp without time zone	YES	
+product_attr_exclusion_value_ids_rel	product_template_attribute_exclusion_id	integer	NO	
+product_attr_exclusion_value_ids_rel	product_template_attribute_value_id	integer	NO	
+product_attribute	id	integer	NO	
+product_attribute	sequence	integer	YES	
+product_attribute	create_uid	integer	YES	
+product_attribute	write_uid	integer	YES	
+product_attribute	create_variant	character varying	NO	
+product_attribute	display_type	character varying	NO	
+product_attribute	name	jsonb	NO	
+product_attribute	active	boolean	YES	
+product_attribute	create_date	timestamp without time zone	YES	
+product_attribute	write_date	timestamp without time zone	YES	
+product_attribute_custom_value	id	integer	NO	
+product_attribute_custom_value	custom_product_template_attribute_value_id	integer	NO	
+product_attribute_custom_value	create_uid	integer	YES	
+product_attribute_custom_value	write_uid	integer	YES	
+product_attribute_custom_value	custom_value	character varying	YES	
+product_attribute_custom_value	create_date	timestamp without time zone	YES	
+product_attribute_custom_value	write_date	timestamp without time zone	YES	
+product_attribute_product_template_rel	product_attribute_id	integer	NO	
+product_attribute_product_template_rel	product_template_id	integer	NO	
+product_attribute_value	id	integer	NO	
+product_attribute_value	sequence	integer	YES	
+product_attribute_value	attribute_id	integer	NO	
+product_attribute_value	color	integer	YES	
+product_attribute_value	create_uid	integer	YES	
+product_attribute_value	write_uid	integer	YES	
+product_attribute_value	html_color	character varying	YES	
+product_attribute_value	name	jsonb	NO	
+product_attribute_value	is_custom	boolean	YES	
+product_attribute_value	active	boolean	YES	
+product_attribute_value	create_date	timestamp without time zone	YES	
+product_attribute_value	write_date	timestamp without time zone	YES	
+product_attribute_value	default_extra_price	double precision	YES	
+product_attribute_value_product_template_attribute_line_rel	product_attribute_value_id	integer	NO	
+product_attribute_value_product_template_attribute_line_rel	product_template_attribute_line_id	integer	NO	
+product_category	id	integer	NO	
+product_category	parent_id	integer	YES	
+product_category	create_uid	integer	YES	
+product_category	write_uid	integer	YES	
+product_category	name	character varying	NO	
+product_category	complete_name	character varying	YES	
+product_category	parent_path	character varying	YES	
+product_category	product_properties_definition	jsonb	YES	
+product_category	create_date	timestamp without time zone	YES	
+product_category	write_date	timestamp without time zone	YES	
+product_category	property_account_income_categ_id	jsonb	YES	
+product_category	property_account_expense_categ_id	jsonb	YES	
+product_combo	id	integer	NO	
+product_combo	sequence	integer	YES	
+product_combo	company_id	integer	YES	
+product_combo	create_uid	integer	YES	
+product_combo	write_uid	integer	YES	
+product_combo	name	character varying	NO	
+product_combo	create_date	timestamp without time zone	YES	
+product_combo	write_date	timestamp without time zone	YES	
+product_combo_item	id	integer	NO	
+product_combo_item	company_id	integer	YES	
+product_combo_item	combo_id	integer	NO	
+product_combo_item	product_id	integer	NO	
+product_combo_item	create_uid	integer	YES	
+product_combo_item	write_uid	integer	YES	
+product_combo_item	extra_price	numeric	YES	
+product_combo_item	create_date	timestamp without time zone	YES	
+product_combo_item	write_date	timestamp without time zone	YES	
+product_combo_product_template_rel	product_template_id	integer	NO	
+product_combo_product_template_rel	product_combo_id	integer	NO	
+product_document	id	integer	NO	
+product_document	ir_attachment_id	integer	NO	
+product_document	sequence	integer	YES	
+product_document	create_uid	integer	YES	
+product_document	write_uid	integer	YES	
+product_document	active	boolean	YES	
+product_document	create_date	timestamp without time zone	YES	
+product_document	write_date	timestamp without time zone	YES	
+product_label_layout	id	integer	NO	
+product_label_layout	custom_quantity	integer	NO	
+product_label_layout	pricelist_id	integer	YES	
+product_label_layout	create_uid	integer	YES	
+product_label_layout	write_uid	integer	YES	
+product_label_layout	print_format	character varying	NO	
+product_label_layout	extra_html	text	YES	
+product_label_layout	create_date	timestamp without time zone	YES	
+product_label_layout	write_date	timestamp without time zone	YES	
+product_label_layout_product_product_rel	product_label_layout_id	integer	NO	
+product_label_layout_product_product_rel	product_product_id	integer	NO	
+product_label_layout_product_template_rel	product_label_layout_id	integer	NO	
+product_label_layout_product_template_rel	product_template_id	integer	NO	
+product_pricelist	id	integer	NO	
+product_pricelist	sequence	integer	YES	
+product_pricelist	currency_id	integer	NO	
+product_pricelist	company_id	integer	YES	
+product_pricelist	create_uid	integer	YES	
+product_pricelist	write_uid	integer	YES	
+product_pricelist	name	jsonb	NO	
+product_pricelist	active	boolean	YES	
+product_pricelist	create_date	timestamp without time zone	YES	
+product_pricelist	write_date	timestamp without time zone	YES	
+product_pricelist_item	id	integer	NO	
+product_pricelist_item	pricelist_id	integer	YES	
+product_pricelist_item	company_id	integer	YES	
+product_pricelist_item	currency_id	integer	YES	
+product_pricelist_item	categ_id	integer	YES	
+product_pricelist_item	product_tmpl_id	integer	YES	
+product_pricelist_item	product_id	integer	YES	
+product_pricelist_item	base_pricelist_id	integer	YES	
+product_pricelist_item	create_uid	integer	YES	
+product_pricelist_item	write_uid	integer	YES	
+product_pricelist_item	applied_on	character varying	NO	
+product_pricelist_item	display_applied_on	character varying	NO	
+product_pricelist_item	base	character varying	NO	
+product_pricelist_item	compute_price	character varying	NO	
+product_pricelist_item	min_quantity	numeric	YES	
+product_pricelist_item	fixed_price	numeric	YES	
+product_pricelist_item	price_discount	numeric	YES	
+product_pricelist_item	price_round	numeric	YES	
+product_pricelist_item	price_surcharge	numeric	YES	
+product_pricelist_item	price_markup	numeric	YES	
+product_pricelist_item	price_min_margin	numeric	YES	
+product_pricelist_item	price_max_margin	numeric	YES	
+product_pricelist_item	date_start	timestamp without time zone	YES	
+product_pricelist_item	date_end	timestamp without time zone	YES	
+product_pricelist_item	create_date	timestamp without time zone	YES	
+product_pricelist_item	write_date	timestamp without time zone	YES	
+product_pricelist_item	percent_price	double precision	YES	
+product_product	id	integer	NO	
+product_product	product_tmpl_id	integer	NO	
+product_product	create_uid	integer	YES	
+product_product	write_uid	integer	YES	
+product_product	default_code	character varying	YES	
+product_product	barcode	character varying	YES	
+product_product	combination_indices	character varying	YES	
+product_product	standard_price	jsonb	YES	
+product_product	volume	numeric	YES	
+product_product	weight	numeric	YES	
+product_product	active	boolean	YES	
+product_product	can_image_variant_1024_be_zoomed	boolean	YES	
+product_product	is_favorite	boolean	YES	
+product_product	is_in_selected_section_of_order	boolean	YES	
+product_product	write_date	timestamp without time zone	YES	
+product_product	create_date	timestamp without time zone	YES	
+product_supplier_taxes_rel	prod_id	integer	NO	
+product_supplier_taxes_rel	tax_id	integer	NO	
+product_supplierinfo	id	integer	NO	
+product_supplierinfo	partner_id	integer	NO	
+product_supplierinfo	sequence	integer	YES	
+product_supplierinfo	product_uom_id	integer	NO	
+product_supplierinfo	company_id	integer	YES	
+product_supplierinfo	currency_id	integer	NO	
+product_supplierinfo	product_id	integer	YES	
+product_supplierinfo	product_tmpl_id	integer	NO	
+product_supplierinfo	delay	integer	NO	
+product_supplierinfo	create_uid	integer	YES	
+product_supplierinfo	write_uid	integer	YES	
+product_supplierinfo	product_name	character varying	YES	
+product_supplierinfo	product_code	character varying	YES	
+product_supplierinfo	date_start	date	YES	
+product_supplierinfo	date_end	date	YES	
+product_supplierinfo	min_qty	numeric	NO	
+product_supplierinfo	price	numeric	YES	
+product_supplierinfo	discount	numeric	YES	
+product_supplierinfo	create_date	timestamp without time zone	YES	
+product_supplierinfo	write_date	timestamp without time zone	YES	
+product_tag	id	integer	NO	
+product_tag	sequence	integer	YES	
+product_tag	create_uid	integer	YES	
+product_tag	write_uid	integer	YES	
+product_tag	color	character varying	YES	
+product_tag	name	jsonb	NO	
+product_tag	visible_to_customers	boolean	YES	
+product_tag	create_date	timestamp without time zone	YES	
+product_tag	write_date	timestamp without time zone	YES	
+product_tag_product_product_rel	product_product_id	integer	NO	
+product_tag_product_product_rel	product_tag_id	integer	NO	
+product_tag_product_template_rel	product_template_id	integer	NO	
+product_tag_product_template_rel	product_tag_id	integer	NO	
+product_taxes_rel	prod_id	integer	NO	
+product_taxes_rel	tax_id	integer	NO	
+product_template	id	integer	NO	
+product_template	sequence	integer	YES	
+product_template	categ_id	integer	YES	
+product_template	uom_id	integer	NO	
+product_template	company_id	integer	YES	
+product_template	color	integer	YES	
+product_template	create_uid	integer	YES	
+product_template	write_uid	integer	YES	
+product_template	type	character varying	NO	
+product_template	service_tracking	character varying	NO	
+product_template	default_code	character varying	YES	
+product_template	name	jsonb	NO	
+product_template	description	jsonb	YES	
+product_template	description_purchase	jsonb	YES	
+product_template	description_sale	jsonb	YES	
+product_template	product_properties	jsonb	YES	
+product_template	list_price	numeric	YES	
+product_template	volume	numeric	YES	
+product_template	weight	numeric	YES	
+product_template	sale_ok	boolean	YES	
+product_template	purchase_ok	boolean	YES	
+product_template	active	boolean	YES	
+product_template	can_image_1024_be_zoomed	boolean	YES	
+product_template	has_configurable_attributes	boolean	YES	
+product_template	is_favorite	boolean	YES	
+product_template	create_date	timestamp without time zone	YES	
+product_template	write_date	timestamp without time zone	YES	
+product_template	property_account_income_id	jsonb	YES	
+product_template	property_account_expense_id	jsonb	YES	
+product_template_attribute_exclusion	id	integer	NO	
+product_template_attribute_exclusion	product_template_attribute_value_id	integer	YES	
+product_template_attribute_exclusion	product_tmpl_id	integer	NO	
+product_template_attribute_exclusion	create_uid	integer	YES	
+product_template_attribute_exclusion	write_uid	integer	YES	
+product_template_attribute_exclusion	create_date	timestamp without time zone	YES	
+product_template_attribute_exclusion	write_date	timestamp without time zone	YES	
+product_template_attribute_line	id	integer	NO	
+product_template_attribute_line	product_tmpl_id	integer	NO	
+product_template_attribute_line	sequence	integer	YES	
+product_template_attribute_line	attribute_id	integer	NO	
+product_template_attribute_line	value_count	integer	YES	
+product_template_attribute_line	create_uid	integer	YES	
+product_template_attribute_line	write_uid	integer	YES	
+product_template_attribute_line	active	boolean	YES	
+product_template_attribute_line	create_date	timestamp without time zone	YES	
+product_template_attribute_line	write_date	timestamp without time zone	YES	
+product_template_attribute_value	id	integer	NO	
+product_template_attribute_value	product_attribute_value_id	integer	NO	
+product_template_attribute_value	attribute_line_id	integer	NO	
+product_template_attribute_value	product_tmpl_id	integer	YES	
+product_template_attribute_value	attribute_id	integer	YES	
+product_template_attribute_value	color	integer	YES	
+product_template_attribute_value	create_uid	integer	YES	
+product_template_attribute_value	write_uid	integer	YES	
+product_template_attribute_value	price_extra	numeric	YES	
+product_template_attribute_value	ptav_active	boolean	YES	
+product_template_attribute_value	create_date	timestamp without time zone	YES	
+product_template_attribute_value	write_date	timestamp without time zone	YES	
+product_template_uom_uom_rel	product_template_id	integer	NO	
+product_template_uom_uom_rel	uom_uom_id	integer	NO	
+product_uom	id	integer	NO	
+product_uom	uom_id	integer	NO	
+product_uom	product_id	integer	NO	
+product_uom	company_id	integer	YES	
+product_uom	create_uid	integer	YES	
+product_uom	write_uid	integer	YES	
+product_uom	barcode	character varying	NO	
+product_uom	create_date	timestamp without time zone	YES	
+product_uom	write_date	timestamp without time zone	YES	
+product_variant_combination	product_product_id	integer	NO	
+product_variant_combination	product_template_attribute_value_id	integer	NO	
+properties_base_definition	id	integer	NO	
+properties_base_definition	properties_field_id	integer	NO	
+properties_base_definition	create_uid	integer	YES	
+properties_base_definition	write_uid	integer	YES	
+properties_base_definition	properties_definition	jsonb	YES	
+properties_base_definition	create_date	timestamp without time zone	YES	
+properties_base_definition	write_date	timestamp without time zone	YES	
+rel_modules_langexport	wiz_id	integer	NO	
+rel_modules_langexport	module_id	integer	NO	
+report_layout	id	integer	NO	
+report_layout	view_id	integer	NO	
+report_layout	sequence	integer	YES	
+report_layout	create_uid	integer	YES	
+report_layout	write_uid	integer	YES	
+report_layout	image	character varying	YES	
+report_layout	pdf	character varying	YES	
+report_layout	name	character varying	YES	
+report_layout	create_date	timestamp without time zone	YES	
+report_layout	write_date	timestamp without time zone	YES	
+report_paperformat	id	integer	NO	
+report_paperformat	page_height	integer	YES	
+report_paperformat	page_width	integer	YES	
+report_paperformat	header_spacing	integer	YES	
+report_paperformat	dpi	integer	NO	
+report_paperformat	create_uid	integer	YES	
+report_paperformat	write_uid	integer	YES	
+report_paperformat	name	character varying	NO	
+report_paperformat	format	character varying	YES	
+report_paperformat	orientation	character varying	YES	
+report_paperformat	default	boolean	YES	
+report_paperformat	header_line	boolean	YES	
+report_paperformat	disable_shrinking	boolean	YES	
+report_paperformat	css_margins	boolean	YES	
+report_paperformat	create_date	timestamp without time zone	YES	
+report_paperformat	write_date	timestamp without time zone	YES	
+report_paperformat	margin_top	double precision	YES	
+report_paperformat	margin_bottom	double precision	YES	
+report_paperformat	margin_left	double precision	YES	
+report_paperformat	margin_right	double precision	YES	
+res_bank	id	integer	NO	
+res_bank	state	integer	YES	
+res_bank	country	integer	YES	
+res_bank	create_uid	integer	YES	
+res_bank	write_uid	integer	YES	
+res_bank	name	character varying	NO	
+res_bank	street	character varying	YES	
+res_bank	street2	character varying	YES	
+res_bank	zip	character varying	YES	
+res_bank	city	character varying	YES	
+res_bank	email	character varying	YES	
+res_bank	phone	character varying	YES	
+res_bank	bic	character varying	YES	
+res_bank	active	boolean	YES	
+res_bank	create_date	timestamp without time zone	YES	
+res_bank	write_date	timestamp without time zone	YES	
+res_company	id	integer	NO	
+res_company	name	character varying	NO	
+res_company	partner_id	integer	NO	
+res_company	currency_id	integer	NO	
+res_company	sequence	integer	YES	
+res_company	create_date	timestamp without time zone	YES	
+res_company	parent_path	character varying	YES	
+res_company	parent_id	integer	YES	
+res_company	paperformat_id	integer	YES	
+res_company	external_report_layout_id	integer	YES	
+res_company	create_uid	integer	YES	
+res_company	write_uid	integer	YES	
+res_company	email	character varying	YES	
+res_company	phone	character varying	YES	
+res_company	font	character varying	YES	
+res_company	primary_color	character varying	YES	
+res_company	secondary_color	character varying	YES	
+res_company	layout_background	character varying	NO	
+res_company	report_header	jsonb	YES	
+res_company	report_footer	jsonb	YES	
+res_company	company_details	jsonb	YES	
+res_company	active	boolean	YES	
+res_company	uses_default_logo	boolean	YES	
+res_company	write_date	timestamp without time zone	YES	
+res_company	logo_web	bytea	YES	
+res_company	resource_calendar_id	integer	YES	
+res_company	alias_domain_id	integer	YES	
+res_company	email_primary_color	character varying	YES	
+res_company	email_secondary_color	character varying	YES	
+res_company	iap_enrich_auto_done	boolean	YES	
+res_company	snailmail_color	boolean	YES	
+res_company	snailmail_cover	boolean	YES	
+res_company	snailmail_duplex	boolean	YES	
+res_company	fiscalyear_last_day	integer	NO	
+res_company	transfer_account_id	integer	YES	
+res_company	default_cash_difference_income_account_id	integer	YES	
+res_company	default_cash_difference_expense_account_id	integer	YES	
+res_company	account_journal_suspense_account_id	integer	YES	
+res_company	account_journal_early_pay_discount_gain_account_id	integer	YES	
+res_company	account_journal_early_pay_discount_loss_account_id	integer	YES	
+res_company	account_sale_tax_id	integer	YES	
+res_company	account_purchase_tax_id	integer	YES	
+res_company	account_purchase_receipt_fiscal_position_id	integer	YES	
+res_company	currency_exchange_journal_id	integer	YES	
+res_company	income_currency_exchange_account_id	integer	YES	
+res_company	expense_currency_exchange_account_id	integer	YES	
+res_company	incoterm_id	integer	YES	
+res_company	batch_payment_sequence_id	integer	YES	
+res_company	account_opening_move_id	integer	YES	
+res_company	account_default_pos_receivable_account_id	integer	YES	
+res_company	expense_accrual_account_id	integer	YES	
+res_company	revenue_accrual_account_id	integer	YES	
+res_company	automatic_entry_default_journal_id	integer	YES	
+res_company	domestic_fiscal_position_id	integer	YES	
+res_company	account_fiscal_country_id	integer	YES	
+res_company	tax_cash_basis_journal_id	integer	YES	
+res_company	account_cash_basis_base_account_id	integer	YES	
+res_company	account_discount_income_allocation_id	integer	YES	
+res_company	account_discount_expense_allocation_id	integer	YES	
+res_company	income_account_id	integer	YES	
+res_company	expense_account_id	integer	YES	
+res_company	price_difference_account_id	integer	YES	
+res_company	fiscalyear_last_month	character varying	NO	
+res_company	chart_template	character varying	YES	
+res_company	bank_account_code_prefix	character varying	YES	
+res_company	cash_account_code_prefix	character varying	YES	
+res_company	transfer_account_code_prefix	character varying	YES	
+res_company	tax_calculation_rounding_method	character varying	YES	
+res_company	terms_type	character varying	YES	
+res_company	quick_edit_mode	character varying	YES	
+res_company	account_price_include	character varying	NO	
+res_company	fiscalyear_lock_date	date	YES	
+res_company	tax_lock_date	date	YES	
+res_company	sale_lock_date	date	YES	
+res_company	purchase_lock_date	date	YES	
+res_company	hard_lock_date	date	YES	
+res_company	account_opening_date	date	YES	
+res_company	invoice_terms	jsonb	YES	
+res_company	invoice_terms_html	jsonb	YES	
+res_company	expects_chart_of_accounts	boolean	YES	
+res_company	anglo_saxon_accounting	boolean	YES	
+res_company	qr_code	boolean	YES	
+res_company	link_qr_code	boolean	YES	
+res_company	display_invoice_amount_total_words	boolean	YES	
+res_company	display_invoice_tax_company_currency	boolean	YES	
+res_company	account_use_credit_limit	boolean	YES	
+res_company	tax_exigibility	boolean	YES	
+res_company	account_storno	boolean	YES	
+res_company	restrictive_audit_trail	boolean	YES	
+res_company	autopost_bills	boolean	YES	
+res_company_spreadsheet_dashboard_rel	spreadsheet_dashboard_id	integer	NO	
+res_company_spreadsheet_dashboard_rel	res_company_id	integer	NO	
+res_company_users_rel	cid	integer	NO	
+res_company_users_rel	user_id	integer	NO	
+res_config	id	integer	NO	
+res_config	create_uid	integer	YES	
+res_config	write_uid	integer	YES	
+res_config	create_date	timestamp without time zone	YES	
+res_config	write_date	timestamp without time zone	YES	
+res_config_settings	id	integer	NO	
+res_config_settings	create_uid	integer	YES	
+res_config_settings	write_uid	integer	YES	
+res_config_settings	create_date	timestamp without time zone	YES	
+res_config_settings	write_date	timestamp without time zone	YES	
+res_config_settings	web_app_name	character varying	YES	
+res_config_settings	company_id	integer	NO	
+res_config_settings	module_base_import	boolean	YES	
+res_config_settings	module_google_calendar	boolean	YES	
+res_config_settings	module_microsoft_calendar	boolean	YES	
+res_config_settings	module_mail_plugin	boolean	YES	
+res_config_settings	module_auth_oauth	boolean	YES	
+res_config_settings	module_auth_ldap	boolean	YES	
+res_config_settings	module_account_inter_company_rules	boolean	YES	
+res_config_settings	module_voip	boolean	YES	
+res_config_settings	module_web_unsplash	boolean	YES	
+res_config_settings	module_sms	boolean	YES	
+res_config_settings	module_partner_autocomplete	boolean	YES	
+res_config_settings	module_base_geolocalize	boolean	YES	
+res_config_settings	module_google_recaptcha	boolean	YES	
+res_config_settings	module_website_cf_turnstile	boolean	YES	
+res_config_settings	module_google_address_autocomplete	boolean	YES	
+res_config_settings	group_multi_currency	boolean	YES	
+res_config_settings	show_effect	boolean	YES	
+res_config_settings	profiling_enabled_until	timestamp without time zone	YES	
+res_config_settings	twilio_account_sid	character varying	YES	
+res_config_settings	twilio_account_token	character varying	YES	
+res_config_settings	sfu_server_url	character varying	YES	
+res_config_settings	sfu_server_key	character varying	YES	
+res_config_settings	tenor_api_key	character varying	YES	
+res_config_settings	google_translate_api_key	character varying	YES	
+res_config_settings	external_email_server_default	boolean	YES	
+res_config_settings	module_google_gmail	boolean	YES	
+res_config_settings	module_microsoft_outlook	boolean	YES	
+res_config_settings	restrict_template_rendering	boolean	YES	
+res_config_settings	use_twilio_rtc_servers	boolean	YES	
+res_config_settings	use_sfu_server	boolean	YES	
+res_config_settings	unsplash_access_key	character varying	YES	
+res_config_settings	unsplash_app_id	character varying	YES	
+res_config_settings	group_analytic_accounting	boolean	YES	
+res_config_settings	auth_signup_template_user_id	integer	YES	
+res_config_settings	auth_signup_uninvited	character varying	YES	
+res_config_settings	auth_signup_reset_password	boolean	YES	
+res_config_settings	auth_totp_policy	character varying	YES	
+res_config_settings	auth_totp_enforce	boolean	YES	
+res_config_settings	google_gmail_client_identifier	character varying	YES	
+res_config_settings	google_gmail_client_secret	character varying	YES	
+res_config_settings	microsoft_outlook_client_identifier	character varying	YES	
+res_config_settings	microsoft_outlook_client_secret	character varying	YES	
+res_config_settings	product_weight_in_lbs	character varying	YES	
+res_config_settings	product_volume_volume_in_cubic_feet	character varying	YES	
+res_config_settings	group_uom	boolean	YES	
+res_config_settings	group_product_variant	boolean	YES	
+res_config_settings	module_loyalty	boolean	YES	
+res_config_settings	group_product_pricelist	boolean	YES	
+res_config_settings	digest_id	integer	YES	
+res_config_settings	digest_emails	boolean	YES	
+res_config_settings	chart_template	character varying	YES	
+res_config_settings	module_account_accountant	boolean	YES	
+res_config_settings	group_cash_rounding	boolean	YES	
+res_config_settings	show_sale_receipts	boolean	YES	
+res_config_settings	module_account_budget	boolean	YES	
+res_config_settings	module_account_payment	boolean	YES	
+res_config_settings	module_account_reports	boolean	YES	
+res_config_settings	module_account_check_printing	boolean	YES	
+res_config_settings	module_account_batch_payment	boolean	YES	
+res_config_settings	module_account_iso20022	boolean	YES	
+res_config_settings	module_account_sepa_direct_debit	boolean	YES	
+res_config_settings	module_account_bank_statement_import_qif	boolean	YES	
+res_config_settings	module_currency_rate_live	boolean	YES	
+res_config_settings	module_account_intrastat	boolean	YES	
+res_config_settings	module_product_margin	boolean	YES	
+res_config_settings	module_account_extract	boolean	YES	
+res_config_settings	module_account_invoice_extract	boolean	YES	
+res_config_settings	module_account_bank_statement_extract	boolean	YES	
+res_config_settings	module_snailmail_account	boolean	YES	
+res_config_settings	module_account_peppol	boolean	YES	
+res_config_settings	use_invoice_terms	boolean	YES	
+res_config_settings	group_sale_delivery_address	boolean	YES	
+res_config_settings	pay_invoices_online	boolean	YES	
+res_country	id	integer	NO	
+res_country	address_view_id	integer	YES	
+res_country	currency_id	integer	YES	
+res_country	phone_code	integer	YES	
+res_country	create_uid	integer	YES	
+res_country	write_uid	integer	YES	
+res_country	code	character varying	NO	2
+res_country	name_position	character varying	YES	
+res_country	name	jsonb	NO	
+res_country	vat_label	jsonb	YES	
+res_country	address_format	text	YES	
+res_country	state_required	boolean	YES	
+res_country	zip_required	boolean	YES	
+res_country	create_date	timestamp without time zone	YES	
+res_country	write_date	timestamp without time zone	YES	
+res_country_group	id	integer	NO	
+res_country_group	create_uid	integer	YES	
+res_country_group	write_uid	integer	YES	
+res_country_group	code	character varying	YES	
+res_country_group	name	jsonb	NO	
+res_country_group	create_date	timestamp without time zone	YES	
+res_country_group	write_date	timestamp without time zone	YES	
+res_country_group_pricelist_rel	pricelist_id	integer	NO	
+res_country_group_pricelist_rel	res_country_group_id	integer	NO	
+res_country_group_res_country_state_rel	res_country_group_id	integer	NO	
+res_country_group_res_country_state_rel	res_country_state_id	integer	NO	
+res_country_res_country_group_rel	res_country_id	integer	NO	
+res_country_res_country_group_rel	res_country_group_id	integer	NO	
+res_country_state	id	integer	NO	
+res_country_state	country_id	integer	NO	
+res_country_state	create_uid	integer	YES	
+res_country_state	write_uid	integer	YES	
+res_country_state	name	character varying	NO	
+res_country_state	code	character varying	NO	
+res_country_state	create_date	timestamp without time zone	YES	
+res_country_state	write_date	timestamp without time zone	YES	
+res_currency	id	integer	NO	
+res_currency	name	character varying	NO	
+res_currency	symbol	character varying	NO	
+res_currency	iso_numeric	integer	YES	
+res_currency	decimal_places	integer	YES	
+res_currency	create_uid	integer	YES	
+res_currency	write_uid	integer	YES	
+res_currency	full_name	character varying	YES	
+res_currency	position	character varying	YES	
+res_currency	currency_unit_label	jsonb	YES	
+res_currency	currency_subunit_label	jsonb	YES	
+res_currency	rounding	numeric	YES	
+res_currency	active	boolean	YES	
+res_currency	create_date	timestamp without time zone	YES	
+res_currency	write_date	timestamp without time zone	YES	
+res_currency_rate	id	integer	NO	
+res_currency_rate	currency_id	integer	NO	
+res_currency_rate	company_id	integer	YES	
+res_currency_rate	create_uid	integer	YES	
+res_currency_rate	write_uid	integer	YES	
+res_currency_rate	name	date	NO	
+res_currency_rate	rate	numeric	YES	
+res_currency_rate	create_date	timestamp without time zone	YES	
+res_currency_rate	write_date	timestamp without time zone	YES	
+res_device	id	integer	YES	
+res_device	user_id	integer	YES	
+res_device	create_uid	integer	YES	
+res_device	write_uid	integer	YES	
+res_device	session_identifier	character varying	YES	
+res_device	platform	character varying	YES	
+res_device	browser	character varying	YES	
+res_device	ip_address	character varying	YES	
+res_device	country	character varying	YES	
+res_device	city	character varying	YES	
+res_device	device_type	character varying	YES	
+res_device	revoked	boolean	YES	
+res_device	first_activity	timestamp without time zone	YES	
+res_device	last_activity	timestamp without time zone	YES	
+res_device	create_date	timestamp without time zone	YES	
+res_device	write_date	timestamp without time zone	YES	
+res_device_log	id	integer	NO	
+res_device_log	user_id	integer	YES	
+res_device_log	create_uid	integer	YES	
+res_device_log	write_uid	integer	YES	
+res_device_log	session_identifier	character varying	NO	
+res_device_log	platform	character varying	YES	
+res_device_log	browser	character varying	YES	
+res_device_log	ip_address	character varying	YES	
+res_device_log	country	character varying	YES	
+res_device_log	city	character varying	YES	
+res_device_log	device_type	character varying	YES	
+res_device_log	revoked	boolean	YES	
+res_device_log	first_activity	timestamp without time zone	YES	
+res_device_log	last_activity	timestamp without time zone	YES	
+res_device_log	create_date	timestamp without time zone	YES	
+res_device_log	write_date	timestamp without time zone	YES	
+res_groups	id	integer	NO	
+res_groups	name	jsonb	NO	
+res_groups	sequence	integer	YES	
+res_groups	privilege_id	integer	YES	
+res_groups	create_uid	integer	YES	
+res_groups	write_uid	integer	YES	
+res_groups	comment	jsonb	YES	
+res_groups	share	boolean	YES	
+res_groups	create_date	timestamp without time zone	YES	
+res_groups	write_date	timestamp without time zone	YES	
+res_groups	api_key_duration	double precision	YES	
+res_groups_implied_rel	gid	integer	NO	
+res_groups_implied_rel	hid	integer	NO	
+res_groups_privilege	id	integer	NO	
+res_groups_privilege	sequence	integer	YES	
+res_groups_privilege	category_id	integer	YES	
+res_groups_privilege	create_uid	integer	YES	
+res_groups_privilege	write_uid	integer	YES	
+res_groups_privilege	placeholder	character varying	YES	
+res_groups_privilege	name	jsonb	NO	
+res_groups_privilege	description	text	YES	
+res_groups_privilege	create_date	timestamp without time zone	YES	
+res_groups_privilege	write_date	timestamp without time zone	YES	
+res_groups_report_rel	uid	integer	NO	
+res_groups_report_rel	gid	integer	NO	
+res_groups_spreadsheet_dashboard_rel	spreadsheet_dashboard_id	integer	NO	
+res_groups_spreadsheet_dashboard_rel	res_groups_id	integer	NO	
+res_groups_users_rel	gid	integer	NO	
+res_groups_users_rel	uid	integer	NO	
+res_lang	id	integer	NO	
+res_lang	create_uid	integer	YES	
+res_lang	write_uid	integer	YES	
+res_lang	name	character varying	NO	
+res_lang	code	character varying	NO	
+res_lang	iso_code	character varying	YES	
+res_lang	url_code	character varying	NO	
+res_lang	direction	character varying	NO	
+res_lang	date_format	character varying	NO	
+res_lang	time_format	character varying	NO	
+res_lang	week_start	character varying	NO	
+res_lang	grouping	character varying	NO	
+res_lang	decimal_point	character varying	NO	
+res_lang	thousands_sep	character varying	YES	
+res_lang	active	boolean	YES	
+res_lang	create_date	timestamp without time zone	YES	
+res_lang	write_date	timestamp without time zone	YES	
+res_lang_install_rel	language_wizard_id	integer	NO	
+res_lang_install_rel	lang_id	integer	NO	
+res_partner	id	integer	NO	
+res_partner	company_id	integer	YES	
+res_partner	create_date	timestamp without time zone	YES	
+res_partner	name	character varying	YES	
+res_partner	parent_id	integer	YES	
+res_partner	user_id	integer	YES	
+res_partner	state_id	integer	YES	
+res_partner	country_id	integer	YES	
+res_partner	industry_id	integer	YES	
+res_partner	color	integer	YES	
+res_partner	commercial_partner_id	integer	YES	
+res_partner	create_uid	integer	YES	
+res_partner	write_uid	integer	YES	
+res_partner	complete_name	character varying	YES	
+res_partner	ref	character varying	YES	
+res_partner	lang	character varying	YES	
+res_partner	tz	character varying	YES	
+res_partner	vat	character varying	YES	
+res_partner	company_registry	character varying	YES	
+res_partner	website	character varying	YES	
+res_partner	function	character varying	YES	
+res_partner	type	character varying	YES	
+res_partner	street	character varying	YES	
+res_partner	street2	character varying	YES	
+res_partner	zip	character varying	YES	
+res_partner	city	character varying	YES	
+res_partner	email	character varying	YES	
+res_partner	phone	character varying	YES	
+res_partner	commercial_company_name	character varying	YES	
+res_partner	company_name	character varying	YES	
+res_partner	properties	jsonb	YES	
+res_partner	barcode	jsonb	YES	
+res_partner	comment	text	YES	
+res_partner	partner_latitude	numeric	YES	
+res_partner	partner_longitude	numeric	YES	
+res_partner	active	boolean	YES	
+res_partner	employee	boolean	YES	
+res_partner	is_company	boolean	YES	
+res_partner	partner_share	boolean	YES	
+res_partner	write_date	timestamp without time zone	YES	
+res_partner	message_bounce	integer	YES	
+res_partner	email_normalized	character varying	YES	
+res_partner	signup_type	character varying	YES	
+res_partner	phone_sanitized	character varying	YES	
+res_partner	specific_property_product_pricelist	jsonb	YES	
+res_partner	invoice_template_pdf_report_id	integer	YES	
+res_partner	supplier_rank	integer	YES	
+res_partner	customer_rank	integer	YES	
+res_partner	autopost_bills	character varying	NO	
+res_partner	credit_limit	jsonb	YES	
+res_partner	property_account_payable_id	jsonb	YES	
+res_partner	property_account_receivable_id	jsonb	YES	
+res_partner	property_account_position_id	jsonb	YES	
+res_partner	property_payment_term_id	jsonb	YES	
+res_partner	property_supplier_payment_term_id	jsonb	YES	
+res_partner	trust	jsonb	YES	
+res_partner	ignore_abnormal_invoice_date	jsonb	YES	
+res_partner	ignore_abnormal_invoice_amount	jsonb	YES	
+res_partner	invoice_sending_method	jsonb	YES	
+res_partner	invoice_edi_format_store	jsonb	YES	
+res_partner	property_outbound_payment_method_line_id	jsonb	YES	
+res_partner	property_inbound_payment_method_line_id	jsonb	YES	
+res_partner	global_location_number	character varying	YES	
+res_partner	peppol_endpoint	character varying	YES	
+res_partner	peppol_eas	character varying	YES	
+res_partner_bank	id	integer	NO	
+res_partner_bank	partner_id	integer	NO	
+res_partner_bank	bank_id	integer	YES	
+res_partner_bank	sequence	integer	YES	
+res_partner_bank	currency_id	integer	YES	
+res_partner_bank	company_id	integer	YES	
+res_partner_bank	create_uid	integer	YES	
+res_partner_bank	write_uid	integer	YES	
+res_partner_bank	acc_number	character varying	NO	
+res_partner_bank	clearing_number	character varying	YES	
+res_partner_bank	sanitized_acc_number	character varying	YES	
+res_partner_bank	acc_holder_name	character varying	YES	
+res_partner_bank	note	text	YES	
+res_partner_bank	active	boolean	YES	
+res_partner_bank	allow_out_payment	boolean	YES	
+res_partner_bank	create_date	timestamp without time zone	YES	
+res_partner_bank	write_date	timestamp without time zone	YES	
+res_partner_bank	has_iban_warning	boolean	YES	
+res_partner_bank	has_money_transfer_warning	boolean	YES	
+res_partner_category	id	integer	NO	
+res_partner_category	color	integer	YES	
+res_partner_category	parent_id	integer	YES	
+res_partner_category	create_uid	integer	YES	
+res_partner_category	write_uid	integer	YES	
+res_partner_category	parent_path	character varying	YES	
+res_partner_category	name	jsonb	NO	
+res_partner_category	active	boolean	YES	
+res_partner_category	create_date	timestamp without time zone	YES	
+res_partner_category	write_date	timestamp without time zone	YES	
+res_partner_industry	id	integer	NO	
+res_partner_industry	create_uid	integer	YES	
+res_partner_industry	write_uid	integer	YES	
+res_partner_industry	name	jsonb	YES	
+res_partner_industry	full_name	jsonb	YES	
+res_partner_industry	active	boolean	YES	
+res_partner_industry	create_date	timestamp without time zone	YES	
+res_partner_industry	write_date	timestamp without time zone	YES	
+res_partner_res_partner_category_rel	category_id	integer	NO	
+res_partner_res_partner_category_rel	partner_id	integer	NO	
+res_role	id	integer	NO	
+res_role	create_uid	integer	YES	
+res_role	write_uid	integer	YES	
+res_role	name	character varying	NO	
+res_role	create_date	timestamp without time zone	YES	
+res_role	write_date	timestamp without time zone	YES	
+res_role_res_users_rel	res_role_id	integer	NO	
+res_role_res_users_rel	res_users_id	integer	NO	
+res_users	id	integer	NO	
+res_users	company_id	integer	NO	
+res_users	partner_id	integer	NO	
+res_users	active	boolean	YES	
+res_users	create_date	timestamp without time zone	YES	
+res_users	login	character varying	NO	
+res_users	password	character varying	YES	
+res_users	action_id	integer	YES	
+res_users	create_uid	integer	YES	
+res_users	write_uid	integer	YES	
+res_users	signature	text	YES	
+res_users	share	boolean	YES	
+res_users	write_date	timestamp without time zone	YES	
+res_users	totp_last_counter	integer	YES	
+res_users	totp_secret	character varying	YES	
+res_users	tour_enabled	boolean	YES	
+res_users	notification_type	character varying	NO	
+res_users	manual_im_status	character varying	YES	
+res_users	out_of_office_message	text	YES	
+res_users	out_of_office_from	timestamp without time zone	YES	
+res_users	out_of_office_to	timestamp without time zone	YES	
+res_users	odoobot_state	character varying	YES	
+res_users	odoobot_failed	boolean	YES	
+res_users_apikeys	id	integer	NO	
+res_users_apikeys	name	character varying	NO	
+res_users_apikeys	user_id	integer	NO	
+res_users_apikeys	scope	character varying	YES	
+res_users_apikeys	expiration_date	timestamp without time zone	YES	
+res_users_apikeys	index	character varying	YES	8
+res_users_apikeys	key	character varying	YES	
+res_users_apikeys	create_date	timestamp without time zone	YES	
+res_users_apikeys_description	id	integer	NO	
+res_users_apikeys_description	create_uid	integer	YES	
+res_users_apikeys_description	write_uid	integer	YES	
+res_users_apikeys_description	name	character varying	NO	
+res_users_apikeys_description	duration	character varying	NO	
+res_users_apikeys_description	expiration_date	timestamp without time zone	YES	
+res_users_apikeys_description	create_date	timestamp without time zone	YES	
+res_users_apikeys_description	write_date	timestamp without time zone	YES	
+res_users_deletion	id	integer	NO	
+res_users_deletion	user_id	integer	YES	
+res_users_deletion	user_id_int	integer	YES	
+res_users_deletion	create_uid	integer	YES	
+res_users_deletion	write_uid	integer	YES	
+res_users_deletion	state	character varying	NO	
+res_users_deletion	create_date	timestamp without time zone	YES	
+res_users_deletion	write_date	timestamp without time zone	YES	
+res_users_identitycheck	id	integer	NO	
+res_users_identitycheck	create_uid	integer	YES	
+res_users_identitycheck	write_uid	integer	YES	
+res_users_identitycheck	request	character varying	YES	
+res_users_identitycheck	auth_method	character varying	YES	
+res_users_identitycheck	create_date	timestamp without time zone	YES	
+res_users_identitycheck	write_date	timestamp without time zone	YES	
+res_users_log	id	integer	NO	
+res_users_log	create_uid	integer	YES	
+res_users_log	write_uid	integer	YES	
+res_users_log	create_date	timestamp without time zone	YES	
+res_users_log	write_date	timestamp without time zone	YES	
+res_users_settings	id	integer	NO	
+res_users_settings	user_id	integer	NO	
+res_users_settings	create_uid	integer	YES	
+res_users_settings	write_uid	integer	YES	
+res_users_settings	create_date	timestamp without time zone	YES	
+res_users_settings	write_date	timestamp without time zone	YES	
+res_users_settings	voice_active_duration	integer	YES	
+res_users_settings	push_to_talk_key	character varying	YES	
+res_users_settings	channel_notifications	character varying	YES	
+res_users_settings	is_discuss_sidebar_category_channel_open	boolean	YES	
+res_users_settings	is_discuss_sidebar_category_chat_open	boolean	YES	
+res_users_settings	use_push_to_talk	boolean	YES	
+res_users_settings_embedded_action	id	integer	NO	
+res_users_settings_embedded_action	user_setting_id	integer	NO	
+res_users_settings_embedded_action	action_id	integer	NO	
+res_users_settings_embedded_action	res_id	integer	YES	
+res_users_settings_embedded_action	create_uid	integer	YES	
+res_users_settings_embedded_action	write_uid	integer	YES	
+res_users_settings_embedded_action	res_model	character varying	NO	
+res_users_settings_embedded_action	embedded_actions_order	character varying	YES	
+res_users_settings_embedded_action	embedded_actions_visibility	character varying	YES	
+res_users_settings_embedded_action	embedded_visibility	boolean	YES	
+res_users_settings_embedded_action	create_date	timestamp without time zone	YES	
+res_users_settings_embedded_action	write_date	timestamp without time zone	YES	
+res_users_settings_volumes	id	integer	NO	
+res_users_settings_volumes	user_setting_id	integer	NO	
+res_users_settings_volumes	partner_id	integer	YES	
+res_users_settings_volumes	guest_id	integer	YES	
+res_users_settings_volumes	create_uid	integer	YES	
+res_users_settings_volumes	write_uid	integer	YES	
+res_users_settings_volumes	create_date	timestamp without time zone	YES	
+res_users_settings_volumes	write_date	timestamp without time zone	YES	
+res_users_settings_volumes	volume	double precision	YES	
+res_users_spreadsheet_dashboard_rel	spreadsheet_dashboard_id	integer	NO	
+res_users_spreadsheet_dashboard_rel	res_users_id	integer	NO	
+res_users_web_tour_tour_rel	web_tour_tour_id	integer	NO	
+res_users_web_tour_tour_rel	res_users_id	integer	NO	
+reset_view_arch_wizard	id	integer	NO	
+reset_view_arch_wizard	view_id	integer	YES	
+reset_view_arch_wizard	compare_view_id	integer	YES	
+reset_view_arch_wizard	create_uid	integer	YES	
+reset_view_arch_wizard	write_uid	integer	YES	
+reset_view_arch_wizard	reset_mode	character varying	NO	
+reset_view_arch_wizard	create_date	timestamp without time zone	YES	
+reset_view_arch_wizard	write_date	timestamp without time zone	YES	
+resource_calendar	id	integer	NO	
+resource_calendar	company_id	integer	YES	
+resource_calendar	create_uid	integer	YES	
+resource_calendar	write_uid	integer	YES	
+resource_calendar	name	character varying	NO	
+resource_calendar	schedule_type	character varying	NO	
+resource_calendar	tz	character varying	NO	
+resource_calendar	hours_per_day	numeric	YES	
+resource_calendar	active	boolean	YES	
+resource_calendar	duration_based	boolean	YES	
+resource_calendar	flexible_hours	boolean	YES	
+resource_calendar	two_weeks_calendar	boolean	YES	
+resource_calendar	create_date	timestamp without time zone	YES	
+resource_calendar	write_date	timestamp without time zone	YES	
+resource_calendar	full_time_required_hours	double precision	YES	
+resource_calendar	hours_per_week	double precision	YES	
+resource_calendar_attendance	id	integer	NO	
+resource_calendar_attendance	calendar_id	integer	NO	
+resource_calendar_attendance	sequence	integer	YES	
+resource_calendar_attendance	create_uid	integer	YES	
+resource_calendar_attendance	write_uid	integer	YES	
+resource_calendar_attendance	name	character varying	NO	
+resource_calendar_attendance	dayofweek	character varying	NO	
+resource_calendar_attendance	day_period	character varying	NO	
+resource_calendar_attendance	week_type	character varying	YES	
+resource_calendar_attendance	display_type	character varying	YES	
+resource_calendar_attendance	create_date	timestamp without time zone	YES	
+resource_calendar_attendance	write_date	timestamp without time zone	YES	
+resource_calendar_attendance	hour_from	double precision	NO	
+resource_calendar_attendance	hour_to	double precision	NO	
+resource_calendar_attendance	duration_hours	double precision	YES	
+resource_calendar_attendance	duration_days	double precision	YES	
+resource_calendar_leaves	id	integer	NO	
+resource_calendar_leaves	company_id	integer	YES	
+resource_calendar_leaves	calendar_id	integer	YES	
+resource_calendar_leaves	resource_id	integer	YES	
+resource_calendar_leaves	create_uid	integer	YES	
+resource_calendar_leaves	write_uid	integer	YES	
+resource_calendar_leaves	name	character varying	YES	
+resource_calendar_leaves	time_type	character varying	YES	
+resource_calendar_leaves	date_from	timestamp without time zone	NO	
+resource_calendar_leaves	date_to	timestamp without time zone	NO	
+resource_calendar_leaves	create_date	timestamp without time zone	YES	
+resource_calendar_leaves	write_date	timestamp without time zone	YES	
+resource_resource	id	integer	NO	
+resource_resource	company_id	integer	YES	
+resource_resource	user_id	integer	YES	
+resource_resource	calendar_id	integer	YES	
+resource_resource	create_uid	integer	YES	
+resource_resource	write_uid	integer	YES	
+resource_resource	name	character varying	NO	
+resource_resource	resource_type	character varying	NO	
+resource_resource	tz	character varying	NO	
+resource_resource	active	boolean	YES	
+resource_resource	create_date	timestamp without time zone	YES	
+resource_resource	write_date	timestamp without time zone	YES	
+resource_resource	time_efficiency	double precision	NO	
+resource_resource	color	integer	YES	
+rule_group_rel	rule_group_id	integer	NO	
+rule_group_rel	group_id	integer	NO	
+scheduled_message_attachment_rel	scheduled_message_id	integer	NO	
+scheduled_message_attachment_rel	attachment_id	integer	NO	
+server_action_history_wizard	id	integer	NO	
+server_action_history_wizard	action_id	integer	YES	
+server_action_history_wizard	revision	integer	NO	
+server_action_history_wizard	create_uid	integer	YES	
+server_action_history_wizard	write_uid	integer	YES	
+server_action_history_wizard	create_date	timestamp without time zone	YES	
+server_action_history_wizard	write_date	timestamp without time zone	YES	
+sms_account_code	id	integer	NO	
+sms_account_code	account_id	integer	NO	
+sms_account_code	create_uid	integer	YES	
+sms_account_code	write_uid	integer	YES	
+sms_account_code	verification_code	character varying	NO	
+sms_account_code	create_date	timestamp without time zone	YES	
+sms_account_code	write_date	timestamp without time zone	YES	
+sms_account_phone	id	integer	NO	
+sms_account_phone	account_id	integer	NO	
+sms_account_phone	create_uid	integer	YES	
+sms_account_phone	write_uid	integer	YES	
+sms_account_phone	phone_number	character varying	NO	
+sms_account_phone	create_date	timestamp without time zone	YES	
+sms_account_phone	write_date	timestamp without time zone	YES	
+sms_account_sender	id	integer	NO	
+sms_account_sender	account_id	integer	NO	
+sms_account_sender	create_uid	integer	YES	
+sms_account_sender	write_uid	integer	YES	
+sms_account_sender	sender_name	character varying	YES	
+sms_account_sender	create_date	timestamp without time zone	YES	
+sms_account_sender	write_date	timestamp without time zone	YES	
+sms_composer	id	integer	NO	
+sms_composer	res_id	integer	YES	
+sms_composer	template_id	integer	YES	
+sms_composer	create_uid	integer	YES	
+sms_composer	write_uid	integer	YES	
+sms_composer	composition_mode	character varying	NO	
+sms_composer	res_model	character varying	YES	
+sms_composer	res_ids	character varying	YES	
+sms_composer	recipient_single_number_itf	character varying	YES	
+sms_composer	number_field_name	character varying	YES	
+sms_composer	numbers	character varying	YES	
+sms_composer	body	text	NO	
+sms_composer	mass_keep_log	boolean	YES	
+sms_composer	mass_force_send	boolean	YES	
+sms_composer	use_exclusion_list	boolean	YES	
+sms_composer	create_date	timestamp without time zone	YES	
+sms_composer	write_date	timestamp without time zone	YES	
+sms_sms	id	integer	NO	
+sms_sms	partner_id	integer	YES	
+sms_sms	mail_message_id	integer	YES	
+sms_sms	create_uid	integer	YES	
+sms_sms	write_uid	integer	YES	
+sms_sms	uuid	character varying	YES	
+sms_sms	number	character varying	YES	
+sms_sms	state	character varying	NO	
+sms_sms	failure_type	character varying	YES	
+sms_sms	body	text	YES	
+sms_sms	to_delete	boolean	YES	
+sms_sms	create_date	timestamp without time zone	YES	
+sms_sms	write_date	timestamp without time zone	YES	
+sms_template	id	integer	NO	
+sms_template	model_id	integer	NO	
+sms_template	sidebar_action_id	integer	YES	
+sms_template	create_uid	integer	YES	
+sms_template	write_uid	integer	YES	
+sms_template	template_fs	character varying	YES	
+sms_template	lang	character varying	YES	
+sms_template	model	character varying	YES	
+sms_template	name	jsonb	YES	
+sms_template	body	jsonb	NO	
+sms_template	create_date	timestamp without time zone	YES	
+sms_template	write_date	timestamp without time zone	YES	
+sms_template_preview	id	integer	NO	
+sms_template_preview	sms_template_id	integer	NO	
+sms_template_preview	create_uid	integer	YES	
+sms_template_preview	write_uid	integer	YES	
+sms_template_preview	lang	character varying	YES	
+sms_template_preview	resource_ref	character varying	YES	
+sms_template_preview	create_date	timestamp without time zone	YES	
+sms_template_preview	write_date	timestamp without time zone	YES	
+sms_template_reset	id	integer	NO	
+sms_template_reset	create_uid	integer	YES	
+sms_template_reset	write_uid	integer	YES	
+sms_template_reset	create_date	timestamp without time zone	YES	
+sms_template_reset	write_date	timestamp without time zone	YES	
+sms_template_sms_template_reset_rel	sms_template_reset_id	integer	NO	
+sms_template_sms_template_reset_rel	sms_template_id	integer	NO	
+sms_tracker	id	integer	NO	
+sms_tracker	mail_notification_id	integer	YES	
+sms_tracker	create_uid	integer	YES	
+sms_tracker	write_uid	integer	YES	
+sms_tracker	sms_uuid	character varying	NO	
+sms_tracker	create_date	timestamp without time zone	YES	
+sms_tracker	write_date	timestamp without time zone	YES	
+snailmail_letter	id	integer	NO	
+snailmail_letter	user_id	integer	YES	
+snailmail_letter	res_id	integer	NO	
+snailmail_letter	partner_id	integer	NO	
+snailmail_letter	company_id	integer	NO	
+snailmail_letter	report_template	integer	YES	
+snailmail_letter	attachment_id	integer	YES	
+snailmail_letter	message_id	integer	YES	
+snailmail_letter	state_id	integer	YES	
+snailmail_letter	country_id	integer	YES	
+snailmail_letter	create_uid	integer	YES	
+snailmail_letter	write_uid	integer	YES	
+snailmail_letter	model	character varying	NO	
+snailmail_letter	state	character varying	NO	
+snailmail_letter	error_code	character varying	YES	
+snailmail_letter	street	character varying	YES	
+snailmail_letter	street2	character varying	YES	
+snailmail_letter	zip	character varying	YES	
+snailmail_letter	city	character varying	YES	
+snailmail_letter	info_msg	text	YES	
+snailmail_letter	color	boolean	YES	
+snailmail_letter	cover	boolean	YES	
+snailmail_letter	duplex	boolean	YES	
+snailmail_letter	create_date	timestamp without time zone	YES	
+snailmail_letter	write_date	timestamp without time zone	YES	
+spreadsheet_dashboard	id	integer	NO	
+spreadsheet_dashboard	dashboard_group_id	integer	NO	
+spreadsheet_dashboard	sequence	integer	YES	
+spreadsheet_dashboard	create_uid	integer	YES	
+spreadsheet_dashboard	write_uid	integer	YES	
+spreadsheet_dashboard	sample_dashboard_file_path	character varying	YES	
+spreadsheet_dashboard	name	jsonb	NO	
+spreadsheet_dashboard	is_published	boolean	YES	
+spreadsheet_dashboard	create_date	timestamp without time zone	YES	
+spreadsheet_dashboard	write_date	timestamp without time zone	YES	
+spreadsheet_dashboard_group	id	integer	NO	
+spreadsheet_dashboard_group	sequence	integer	YES	
+spreadsheet_dashboard_group	create_uid	integer	YES	
+spreadsheet_dashboard_group	write_uid	integer	YES	
+spreadsheet_dashboard_group	name	jsonb	NO	
+spreadsheet_dashboard_group	create_date	timestamp without time zone	YES	
+spreadsheet_dashboard_group	write_date	timestamp without time zone	YES	
+spreadsheet_dashboard_share	id	integer	NO	
+spreadsheet_dashboard_share	dashboard_id	integer	NO	
+spreadsheet_dashboard_share	create_uid	integer	YES	
+spreadsheet_dashboard_share	write_uid	integer	YES	
+spreadsheet_dashboard_share	access_token	character varying	NO	
+spreadsheet_dashboard_share	create_date	timestamp without time zone	YES	
+spreadsheet_dashboard_share	write_date	timestamp without time zone	YES	
+uom_uom	id	integer	NO	
+uom_uom	sequence	integer	YES	
+uom_uom	relative_uom_id	integer	YES	
+uom_uom	create_uid	integer	YES	
+uom_uom	write_uid	integer	YES	
+uom_uom	parent_path	character varying	YES	
+uom_uom	name	jsonb	NO	
+uom_uom	relative_factor	numeric	NO	
+uom_uom	factor	numeric	YES	
+uom_uom	active	boolean	YES	
+uom_uom	create_date	timestamp without time zone	YES	
+uom_uom	write_date	timestamp without time zone	YES	
+update_product_attribute_value	id	integer	NO	
+update_product_attribute_value	attribute_value_id	integer	NO	
+update_product_attribute_value	create_uid	integer	YES	
+update_product_attribute_value	write_uid	integer	YES	
+update_product_attribute_value	mode	character varying	YES	
+update_product_attribute_value	create_date	timestamp without time zone	YES	
+update_product_attribute_value	write_date	timestamp without time zone	YES	
+validate_account_move	id	integer	NO	
+validate_account_move	create_uid	integer	YES	
+validate_account_move	write_uid	integer	YES	
+validate_account_move	force_post	boolean	YES	
+validate_account_move	force_hash	boolean	YES	
+validate_account_move	ignore_abnormal_date	boolean	YES	
+validate_account_move	ignore_abnormal_amount	boolean	YES	
+validate_account_move	create_date	timestamp without time zone	YES	
+validate_account_move	write_date	timestamp without time zone	YES	
+web_tour_tour	id	integer	NO	
+web_tour_tour	sequence	integer	YES	
+web_tour_tour	create_uid	integer	YES	
+web_tour_tour	write_uid	integer	YES	
+web_tour_tour	name	character varying	NO	
+web_tour_tour	url	character varying	YES	
+web_tour_tour	rainbow_man_message	jsonb	YES	
+web_tour_tour	custom	boolean	YES	
+web_tour_tour	create_date	timestamp without time zone	YES	
+web_tour_tour	write_date	timestamp without time zone	YES	
+web_tour_tour_step	id	integer	NO	
+web_tour_tour_step	tour_id	integer	NO	
+web_tour_tour_step	sequence	integer	YES	
+web_tour_tour_step	create_uid	integer	YES	
+web_tour_tour_step	write_uid	integer	YES	
+web_tour_tour_step	trigger	character varying	NO	
+web_tour_tour_step	content	character varying	YES	
+web_tour_tour_step	tooltip_position	character varying	YES	
+web_tour_tour_step	run	character varying	YES	
+web_tour_tour_step	create_date	timestamp without time zone	YES	
+web_tour_tour_step	write_date	timestamp without time zone	YES	
+wizard_ir_model_menu_create	id	integer	NO	
+wizard_ir_model_menu_create	menu_id	integer	NO	
+wizard_ir_model_menu_create	create_uid	integer	YES	
+wizard_ir_model_menu_create	write_uid	integer	YES	
+wizard_ir_model_menu_create	name	character varying	NO	
+wizard_ir_model_menu_create	create_date	timestamp without time zone	YES	
+wizard_ir_model_menu_create	write_date	timestamp without time zone	YES	
