@@ -1,0 +1,1711 @@
+{
+  "conventions": "data/value/odoo_storage.conf",
+  "lift": "data/account_move_real.py",
+  "parity": {
+    "coverage": {
+      "column_not_in_closure": 0,
+      "declared_outside_model_file": 4,
+      "hit": 56,
+      "no_column_expected": 67,
+      "nullability_drift": 6,
+      "predicted_columns": 80,
+      "predicted_not_witnessed": 16,
+      "recall_exact": [
+        56,
+        68
+      ],
+      "recall_names": [
+        64,
+        68
+      ],
+      "slag": 28,
+      "type_drift": 2,
+      "witness_columns": 68
+    },
+    "model": "account_move",
+    "rows": [
+      {
+        "column": "abnormal_amount_warning",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "abnormal_date_warning",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "access_token",
+        "grade": "DeclaredOutsideModelFile",
+        "note": "",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "account_fiscal_country_group_codes",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "adjusting_entries_count",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "adjusting_entries_move_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasAndBelongsToMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasAndBelongsToMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "adjusting_entry_origin_label",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "adjusting_entry_origin_move_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasAndBelongsToMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasAndBelongsToMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "adjusting_entry_origin_moves_count",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "alerts",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "always_tax_exigible",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "boolean",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_residual",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_residual_signed",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_tax",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_tax_signed",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_total",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_total_in_currency_signed",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_total_signed",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_total_words",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "amount_untaxed",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_untaxed_in_currency_signed",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "amount_untaxed_signed",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "attachment_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "audit_trail_message_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "auto_post",
+        "grade": "NullabilityDrift",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": true
+      },
+      {
+        "column": "auto_post_origin_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "auto_post_until",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "DATE",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "date",
+        "witness_not_null": false
+      },
+      {
+        "column": "bank_partner_id",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "checked",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "boolean",
+        "witness_not_null": false
+      },
+      {
+        "column": "commercial_partner_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "company_currency_id",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "company_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "company_price_include",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "country_code",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "create_date",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TIMESTAMP",
+        "predicted_not_null": false,
+        "source": "conf:orm_column",
+        "witness": "timestamp without time zone",
+        "witness_not_null": false
+      },
+      {
+        "column": "create_uid",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "conf:orm_column",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "currency_id",
+        "grade": "NullabilityDrift",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": true
+      },
+      {
+        "column": "date",
+        "grade": "NullabilityDrift",
+        "note": "",
+        "predicted": "DATE",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "date",
+        "witness_not_null": true
+      },
+      {
+        "column": "delivery_date",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "DATE",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "date",
+        "witness_not_null": false
+      },
+      {
+        "column": "direction_sign",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "display_inactive_currency_warning",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "display_link_qr_code",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "display_qr_code",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "display_send_button",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "duplicated_ref_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasAndBelongsToMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasAndBelongsToMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "exchange_diff_partial_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "expected_currency_rate",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "fiscal_position_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "has_reconciled_entries",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "hide_post_button",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "highest_name",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "highlight_send_button",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": true,
+        "source": "conf:orm_column",
+        "witness": "integer",
+        "witness_not_null": true
+      },
+      {
+        "column": "inalterable_hash",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "incoterm_location",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_cash_rounding_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_currency_rate",
+        "grade": "TypeDrift",
+        "note": "",
+        "predicted": "DOUBLE PRECISION",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_date",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "DATE",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "date",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_date_due",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "DATE",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "date",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_filter_type_domain",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "invoice_has_outstanding",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "invoice_incoterm_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_incoterm_placeholder",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "invoice_line_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "invoice_origin",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_outstanding_credits_debits_widget",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "invoice_partner_display_name",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_payment_term_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_payments_widget",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "invoice_pdf_report_file",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "invoice_pdf_report_id",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "invoice_source_email",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_user_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "invoice_vendor_bill_id",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "is_being_sent",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "is_draft_duplicated_ref_ids",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "is_exact_move_duplicate",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "is_manually_modified",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "boolean",
+        "witness_not_null": false
+      },
+      {
+        "column": "is_move_sent",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "boolean",
+        "witness_not_null": false
+      },
+      {
+        "column": "is_sale_installed",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "is_storno",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "journal_group_id",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "journal_id",
+        "grade": "NullabilityDrift",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": true
+      },
+      {
+        "column": "journal_line_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "line_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "made_sequence_gap",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "boolean",
+        "witness_not_null": false
+      },
+      {
+        "column": "matched_payment_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasAndBelongsToMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasAndBelongsToMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "message_main_attachment_id",
+        "grade": "DeclaredOutsideModelFile",
+        "note": "",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "move_sent_values",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "move_type",
+        "grade": "NullabilityDrift",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": true
+      },
+      {
+        "column": "name",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "name_placeholder",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "narration",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "text",
+        "witness_not_null": false
+      },
+      {
+        "column": "need_cancel_request",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "needed_terms",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "needed_terms_dirty",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "next_payment_date",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "no_followup",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "origin_payment_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "partner_bank_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "partner_credit_warning",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "partner_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "partner_shipping_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "payment_count",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "payment_reference",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "payment_state",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "payment_term_details",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "posted_before",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "boolean",
+        "witness_not_null": false
+      },
+      {
+        "column": "preferred_payment_method_line_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "qr_code_method",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "quick_edit_mode",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "quick_edit_total_amount",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "NUMERIC",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "numeric",
+        "witness_not_null": false
+      },
+      {
+        "column": "quick_encoding_vals",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "reconciled_payment_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasAndBelongsToMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasAndBelongsToMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "ref",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "restrict_mode_hash_table",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "reversal_move_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "reversed_entry_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "secure_sequence_number",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "secured",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "sending_data",
+        "grade": "TypeDrift",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "jsonb",
+        "witness_not_null": false
+      },
+      {
+        "column": "sequence_number",
+        "grade": "DeclaredOutsideModelFile",
+        "note": "",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "sequence_prefix",
+        "grade": "DeclaredOutsideModelFile",
+        "note": "",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "",
+        "witness": "character varying",
+        "witness_not_null": false
+      },
+      {
+        "column": "show_delivery_date",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "show_discount_details",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "show_journal",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "show_name_warning",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "show_payment_term_details",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "show_reset_to_draft_button",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "show_taxable_supply_date",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "show_update_fpos",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "BOOLEAN",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "state",
+        "grade": "NullabilityDrift",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "character varying",
+        "witness_not_null": true
+      },
+      {
+        "column": "statement_id",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "statement_line_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "status_in_payment",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "suitable_journal_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasAndBelongsToMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasAndBelongsToMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "tax_calculation_rounding_method",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "tax_cash_basis_created_move_ids",
+        "grade": "NoColumnExpected",
+        "note": "association kind has no column: HasMany",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:association:HasMany",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "tax_cash_basis_origin_move_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "tax_cash_basis_rec_id",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": "integer",
+        "witness_not_null": false
+      },
+      {
+        "column": "tax_country_code",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "tax_country_id",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "lift:association:BelongsTo",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "tax_lock_date_message",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "tax_totals",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "taxable_supply_date",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "DATE",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": "date",
+        "witness_not_null": false
+      },
+      {
+        "column": "taxable_supply_date_placeholder",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "taxes_legal_notes",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "type_name",
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "user_id",
+        "grade": "PredictedNotWitnessed",
+        "note": "",
+        "predicted": "TEXT",
+        "predicted_not_null": false,
+        "source": "lift:attribute",
+        "witness": null,
+        "witness_not_null": null
+      },
+      {
+        "column": "write_date",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "TIMESTAMP",
+        "predicted_not_null": false,
+        "source": "conf:orm_column",
+        "witness": "timestamp without time zone",
+        "witness_not_null": false
+      },
+      {
+        "column": "write_uid",
+        "grade": "Hit",
+        "note": "",
+        "predicted": "INTEGER",
+        "predicted_not_null": false,
+        "source": "conf:orm_column",
+        "witness": "integer",
+        "witness_not_null": false
+      }
+    ],
+    "slag": [
+      {
+        "column": "invoice_currency_rate",
+        "detail": "witness NUMERIC (numeric), predicted DOUBLE PRECISION; the lift does not carry `digits=`, which makes it NUMERIC",
+        "reason": "TypeDrift",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "sending_data",
+        "detail": "witness JSONB (jsonb), predicted TEXT",
+        "reason": "TypeDrift",
+        "remedy": "OgarTypeRow"
+      },
+      {
+        "column": "auto_post",
+        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
+        "reason": "NullabilityDrift",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "currency_id",
+        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=` on an association",
+        "reason": "NullabilityDrift",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "date",
+        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
+        "reason": "NullabilityDrift",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "journal_id",
+        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=` on an association",
+        "reason": "NullabilityDrift",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "move_type",
+        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
+        "reason": "NullabilityDrift",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "state",
+        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
+        "reason": "NullabilityDrift",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "access_token",
+        "detail": "declared in addons/portal/models/portal_mixin.py",
+        "reason": "DeclaredOutsideModelFile",
+        "remedy": "HarvestBaseModels"
+      },
+      {
+        "column": "message_main_attachment_id",
+        "detail": "declared in addons/mail/models/mail_thread_main_attachment.py",
+        "reason": "DeclaredOutsideModelFile",
+        "remedy": "HarvestBaseModels"
+      },
+      {
+        "column": "sequence_number",
+        "detail": "declared in addons/account/models/sequence_mixin.py",
+        "reason": "DeclaredOutsideModelFile",
+        "remedy": "HarvestBaseModels"
+      },
+      {
+        "column": "sequence_prefix",
+        "detail": "declared in addons/account/models/sequence_mixin.py",
+        "reason": "DeclaredOutsideModelFile",
+        "remedy": "HarvestBaseModels"
+      },
+      {
+        "column": "account_fiscal_country_group_codes",
+        "detail": "predicted TEXT from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "bank_partner_id",
+        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "company_currency_id",
+        "detail": "predicted TEXT from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "company_price_include",
+        "detail": "predicted TEXT from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "country_code",
+        "detail": "predicted TEXT from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "invoice_pdf_report_file",
+        "detail": "predicted TEXT from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "invoice_pdf_report_id",
+        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "invoice_vendor_bill_id",
+        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "journal_group_id",
+        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "restrict_mode_hash_table",
+        "detail": "predicted BOOLEAN from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "show_name_warning",
+        "detail": "predicted BOOLEAN from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "show_update_fpos",
+        "detail": "predicted BOOLEAN from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "statement_id",
+        "detail": "predicted TEXT from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "tax_calculation_rounding_method",
+        "detail": "predicted TEXT from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "tax_country_id",
+        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      },
+      {
+        "column": "user_id",
+        "detail": "predicted TEXT from lift:attribute, not in the witness",
+        "reason": "PredictedNotWitnessed",
+        "remedy": "RuffOreExtension"
+      }
+    ]
+  },
+  "source_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
+  "witness": "data/account.9cd6f090.pg_columns.tsv"
+}
