@@ -364,6 +364,8 @@ class AccountMove(models.Model):
             .await
             .unwrap();
         assert_eq!(resp.status(), StatusCode::OK);
+        let body = resp.into_body().collect().await.unwrap().to_bytes();
+        let body = String::from_utf8(body.to_vec()).unwrap();
         let s = crate::kiosk::account_move_form();
         // 44 page-1 fields: the policy hides the amounts, shows the rest.
         assert_eq!(s.shown.len() + s.hidden.len(), 44);
@@ -375,8 +377,14 @@ class AccountMove(models.Model):
             let at = format!(
                 "data-field-pos=\"{pos}\">\n      <dt class=\"fieldview-label\">{name}</dt>"
             );
-            assert!(s.html.contains(&at), "{name} not rendered at {pos}");
+            assert!(body.contains(&at), "{name} not served at {pos}");
         }
+        // No hidden field is served, and the named gaps are on the page.
+        for name in &s.hidden {
+            assert!(!body.contains(&format!(">{name}</dt>")), "{name} served");
+        }
+        assert!(body.contains("Codebook page 2 (32,"));
+        assert!(body.contains("Unharvested (10,"));
     }
 
     /// Non-UTF-8 body → 400.
