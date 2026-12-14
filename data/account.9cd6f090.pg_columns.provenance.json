@@ -4,6 +4,7 @@
   "source_license": "LGPL-3.0",
   "installed_module": "account",
   "demo_data": false,
+  "source_tree": "every installed module, the core package and all manifests match source_commit; 37076 files of modules that were not installed are absent",
   "postgres_server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
   "query": "information_schema.columns where table_schema = 'public' order by table_name, ordinal_position",
   "tables": 370,
