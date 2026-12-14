@@ -472,6 +472,9 @@ class AccountMove(models.Model):
         }
         assert!(body.contains("Codebook page 2 (42,"));
         assert!(body.contains("Unharvested (0,"));
+        assert!(body.contains(
+            "Ledger: 86 form fields = 43 visible + 1 denied + 42 unbound + 0 not admitted + 0 unpositioned."
+        ));
     }
 
     /// A script standing in for od-codegen, written to a fresh temp dir.

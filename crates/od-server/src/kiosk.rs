@@ -10,12 +10,15 @@
 //! Nothing here reads the process environment. The page shows only committed
 //! data: the form view, the codebook and the policy.
 
+use std::collections::BTreeMap;
+
 use lance_graph_contract::class_view::WideFieldMask;
 use lance_graph_contract::ogar_codebook::{render_classid, AppPrefix};
 use lance_graph_contract::property::PrefetchDepth;
 use lance_graph_contract::rbac::{ActorId, ClassGrant, OpMask, Operation, RoleId};
 use od_ontology::codebook::Codebook;
 use od_ontology::extract_view_fields;
+use od_ontology::field_census::{census, FieldFacts, Standing};
 use ogar_auth::user::{AuthContext, AuthenticatedUser, User, UserId};
 use ogar_rbac::{GrantSource, OgarRbac};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
@@ -122,8 +125,27 @@ fn kiosk_user() -> AuthenticatedUser {
     }
 }
 
+/// Where one form field ends up for the kiosk user. Every form field gets
+/// exactly one entry, so nothing disappears silently.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ledger {
+    /// Admitted, on page 1, granted: rendered.
+    Visible,
+    /// Admitted, on page 1, the policy withholds it.
+    Denied,
+    /// Admitted and positioned, but on a codebook page no registered branch
+    /// class view binds yet (EXO-619).
+    Unbound,
+    /// Has a position, but the field census does not admit it as a field.
+    NotAdmitted(Standing),
+    /// No codebook position.
+    Unpositioned,
+}
+
 /// What the account.move form screen consists of for the kiosk user.
 pub struct Screen {
+    /// One entry per form field, in form order.
+    pub ledger: Vec<(String, Ledger)>,
     /// The rendered fieldview markup.
     pub html: String,
     /// Page-1 fields rendered, as `(position, name)`.
@@ -134,6 +156,38 @@ pub struct Screen {
     pub page2: Vec<String>,
     /// Form fields the harvest never saw, so they have no code.
     pub unharvested: Vec<String>,
+}
+
+/// The form fields, split by codebook page and admission.
+struct Split {
+    page1: Vec<(u8, String)>,
+    page2: Vec<String>,
+    unharvested: Vec<String>,
+    not_admitted: Vec<(String, Standing)>,
+}
+
+/// Splits form fields by position and admission. The page-1 basis is page 1 ∩
+/// admitted: a position the census does not admit is never placed in a grant,
+/// whatever the policy says.
+fn split(fields: &[String], cb: &Codebook, facts: &BTreeMap<String, FieldFacts>) -> Split {
+    let standing = |f: &str| facts.get(f).map(FieldFacts::standing);
+    let mut s = Split {
+        page1: Vec::new(),
+        page2: Vec::new(),
+        unharvested: Vec::new(),
+        not_admitted: Vec::new(),
+    };
+    for f in fields {
+        match cb.code_of(&format!("odoo:account_move.{f}")) {
+            None => s.unharvested.push(f.clone()),
+            Some(_) if standing(f) != Some(Standing::Admitted) => s
+                .not_admitted
+                .push((f.clone(), standing(f).unwrap_or(Standing::AwaitingEvidence))),
+            Some((PAGE_1, code)) => s.page1.push((code, f.clone())),
+            Some(_) => s.page2.push(f.clone()),
+        }
+    }
+    s
 }
 
 /// Builds the account.move form screen for the kiosk user.
@@ -152,14 +206,13 @@ pub fn account_move_form() -> Screen {
         .find(|v| v.model == "account.move")
         .expect("the account.move form view");
 
-    let (mut page1, mut page2, mut unharvested) = (Vec::new(), Vec::new(), Vec::new());
-    for f in &form.fields {
-        match cb.code_of(&format!("odoo:account_move.{f}")) {
-            Some((PAGE_1, code)) => page1.push((code, f.clone())),
-            Some(_) => page2.push(f.clone()),
-            None => unharvested.push(f.clone()),
-        }
-    }
+    let facts = census().fields;
+    let Split {
+        page1,
+        page2,
+        unharvested,
+        not_admitted,
+    } = split(&form.fields, &cb, &facts);
 
     let granted: Vec<u8> = page1
         .iter()
@@ -180,6 +233,26 @@ pub fn account_move_form() -> Screen {
         .visible_fields();
 
     let (shown, hidden): (Vec<_>, Vec<_>) = page1.into_iter().partition(|(c, _)| visible.has(*c));
+    let ledger = form
+        .fields
+        .iter()
+        .map(|f| {
+            let at = |v: &[String]| v.iter().any(|x| x == f);
+            let l = if shown.iter().any(|(_, x)| x == f) {
+                Ledger::Visible
+            } else if hidden.iter().any(|(_, x)| x == f) {
+                Ledger::Denied
+            } else if at(&page2) {
+                Ledger::Unbound
+            } else if let Some((_, s)) = not_admitted.iter().find(|(x, _)| x == f) {
+                Ledger::NotAdmitted(*s)
+            } else {
+                debug_assert!(at(&unharvested), "{f} has no ledger entry");
+                Ledger::Unpositioned
+            };
+            (f.clone(), l)
+        })
+        .collect();
     let fields: Vec<FieldView> = shown
         .iter()
         .map(|(c, f)| FieldView {
@@ -200,6 +273,7 @@ pub fn account_move_form() -> Screen {
     .expect("fieldview renders");
 
     Screen {
+        ledger,
         html,
         shown,
         hidden: hidden.into_iter().map(|(_, f)| f).collect(),
@@ -213,9 +287,19 @@ pub fn account_move_form() -> Screen {
 pub fn page() -> String {
     let s = account_move_form();
     let list = |v: &[String]| v.join(", ");
+    let n = |want: fn(&Ledger) -> bool| s.ledger.iter().filter(|(_, l)| want(l)).count();
+    let ledger = format!(
+        "<p>Ledger: {} form fields = {} visible + {} denied + {} unbound + {} not admitted + {} unpositioned.</p>",
+        s.ledger.len(),
+        n(|l| *l == Ledger::Visible),
+        n(|l| *l == Ledger::Denied),
+        n(|l| *l == Ledger::Unbound),
+        n(|l| matches!(l, Ledger::NotAdmitted(_))),
+        n(|l| *l == Ledger::Unpositioned),
+    );
     format!(
         "<!doctype html><meta charset=utf-8><title>od-server kiosk: account.move</title>\
-         <h1>account.move form, kiosk user</h1>\
+         <h1>account.move form, kiosk user</h1>{ledger}\
          <p>{} fields shown at codebook positions; {} hidden by <code>kiosk_policy.conf</code>.</p>\
          {}\
          <h2>Not rendered</h2>\
@@ -229,4 +313,72 @@ pub fn page() -> String {
         s.unharvested.len(),
         list(&s.unharvested),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_form_field_has_exactly_one_ledger_entry() {
+        let s = account_move_form();
+        let form = extract_view_fields(FORM_XML);
+        let form = form.iter().find(|v| v.model == "account.move").unwrap();
+        assert_eq!(s.ledger.len(), form.fields.len());
+        assert_eq!(s.ledger.len(), 86);
+        let n = |want: fn(&Ledger) -> bool| s.ledger.iter().filter(|(_, l)| want(l)).count();
+        assert_eq!(
+            (
+                n(|l| *l == Ledger::Visible),
+                n(|l| *l == Ledger::Denied),
+                n(|l| *l == Ledger::Unbound),
+                n(|l| matches!(l, Ledger::NotAdmitted(_))),
+                n(|l| *l == Ledger::Unpositioned),
+            ),
+            (43, 1, 42, 0, 0)
+        );
+        // The ledger agrees with the lists the page renders from.
+        assert_eq!(n(|l| *l == Ledger::Visible), s.shown.len());
+        assert_eq!(n(|l| *l == Ledger::Denied), s.hidden.len());
+        assert_eq!(n(|l| *l == Ledger::Unbound), s.page2.len());
+    }
+
+    #[test]
+    fn a_grant_never_reaches_a_position_the_census_does_not_admit() {
+        // Real form data has no positioned, non-admitted field today, so the
+        // rule is exercised on names that hold page-1 positions but are not
+        // fields: an ORM name, a relation path and a method.
+        let cb = Codebook::from_tsv(CODEBOOK).unwrap();
+        let facts = census().fields;
+        let bad = ["browse", "company_id.country_code", "_check_total_amount"];
+        let mut fields: Vec<String> = bad.iter().map(|&b| b.to_owned()).collect();
+        fields.push("journal_id".to_owned());
+        let bad_codes: Vec<u8> = bad
+            .iter()
+            .filter_map(|b| match cb.code_of(&format!("odoo:account_move.{b}")) {
+                Some((PAGE_1, c)) => Some(c),
+                _ => None,
+            })
+            .collect();
+        assert!(!bad_codes.is_empty(), "some refused name sits on page 1");
+
+        let s = split(&fields, &cb, &facts);
+        // A policy that grants everything on the basis still cannot reach them.
+        let granted: Vec<u8> = s.page1.iter().map(|&(c, _)| c).collect();
+        let mask = WideFieldMask::from_positions(&granted);
+        for c in &bad_codes {
+            assert!(!mask.has(*c), "a grant reached refused position {c}");
+        }
+        assert_eq!(
+            s.page1.len(),
+            1,
+            "only the admitted control is on the basis"
+        );
+        assert!(s.page1.iter().any(|(_, f)| f == "journal_id"));
+        assert_eq!(s.not_admitted.len(), bad.len());
+        assert!(s
+            .not_admitted
+            .iter()
+            .all(|(_, st)| *st == Standing::OtherRepresentation));
+    }
 }
