@@ -42,7 +42,7 @@ ogar-vocab = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 ogar-from-ruff = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 # Column types of the value-parity crosswalk: `postgres_type` (lift) and
 # `canonical_pg_data_type` (witness) — no Odoo type table lives in this crate.
-ogar-adapter-postgres-ddl = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "claude/ogar-pg-type-public" }
+ogar-adapter-postgres-ddl = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 ruff_python_spo = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
 # ruff_spo_triplet — the canonical SPO carrier (`Triple` + `from_ndjson` +
 # `ParseError`), consumed directly since council-Q1 (2026-07-07) retired
