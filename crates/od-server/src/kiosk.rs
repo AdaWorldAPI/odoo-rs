@@ -11,14 +11,17 @@
 //! data: the form view, the codebook and the policy.
 
 use std::collections::BTreeMap;
+use std::sync::LazyLock;
 
 use lance_graph_contract::class_view::WideFieldMask;
 use lance_graph_contract::ogar_codebook::{render_classid, AppPrefix};
 use lance_graph_contract::property::PrefetchDepth;
 use lance_graph_contract::rbac::{ActorId, ClassGrant, OpMask, Operation, RoleId};
+use od_ontology::behaviour_ledger::{ledger, Gap, Mapping, Row};
 use od_ontology::codebook::Codebook;
 use od_ontology::extract_view_fields;
 use od_ontology::field_census::{census, FieldFacts, Standing, MODEL};
+use od_ontology::method_census::{self, MethodFacts};
 use od_ontology::{codebook_wide_mask, mint_codebook_mask, Refusal};
 use ogar_auth::user::{AuthContext, AuthenticatedUser, User, UserId};
 use ogar_rbac::{GrantSource, OgarRbac};
@@ -289,6 +292,113 @@ pub fn account_move_form() -> Screen {
     }
 }
 
+/// The committed facts the field pages read, built once: the per-method
+/// census (G5a) and the behaviour ledger (G5b, which lifts the pinned source).
+static METHODS: LazyLock<BTreeMap<String, MethodFacts>> = LazyLock::new(method_census::census);
+static LEDGER: LazyLock<BTreeMap<String, Row>> = LazyLock::new(ledger);
+static FORM: LazyLock<Screen> = LazyLock::new(account_move_form);
+
+/// What the methods of account.move do with one form field.
+pub struct FieldBehaviour {
+    /// The field's codebook `(page, code)`.
+    pub position: Option<(String, u8)>,
+    /// Its kiosk-ledger entry.
+    pub ledger: Ledger,
+    /// Methods that compute it (`emitted_by`).
+    pub computed_by: Vec<String>,
+    /// Methods that read it directly.
+    pub read_by: Vec<String>,
+    /// Methods that write it.
+    pub written_by: Vec<String>,
+    /// Methods that write it only when blank.
+    pub written_if_blank_by: Vec<String>,
+}
+
+/// The behaviour of form field `name`, or `None` when `name` is not a form
+/// field or the kiosk policy withholds it (a withheld field is not served in
+/// any form).
+#[must_use]
+pub fn field_behaviour(name: &str) -> Option<FieldBehaviour> {
+    let (_, entry) = FORM.ledger.iter().find(|(f, _)| f == name)?;
+    if *entry == Ledger::Denied {
+        return None;
+    }
+    let pick = |f: fn(&MethodFacts) -> &std::collections::BTreeSet<String>| {
+        METHODS
+            .values()
+            .filter(|m| f(m).contains(name))
+            .map(|m| m.name.clone())
+            .collect()
+    };
+    let cb = Codebook::from_tsv(CODEBOOK).expect("committed codebook parses");
+    Some(FieldBehaviour {
+        position: cb
+            .code_of(&format!("{MODEL}.{name}"))
+            .map(|(g, c)| (g.to_owned(), c)),
+        ledger: *entry,
+        computed_by: pick(|m| &m.computes),
+        read_by: pick(|m| &m.reads),
+        written_by: pick(|m| &m.writes),
+        written_if_blank_by: pick(|m| &m.writes_if_blank),
+    })
+}
+
+/// A method's G5b mapping, as the field page prints it.
+fn mapping_label(method: &str) -> String {
+    match LEDGER.get(method).map(|r| r.mapping) {
+        Some(Mapping::Gate(c)) => format!("gate ({})", c.name()),
+        Some(Mapping::PolyfillCandidate) => "polyfill candidate".to_owned(),
+        Some(Mapping::MissingContract) => "missing native contract".to_owned(),
+        Some(Mapping::MissingEvidence(g)) => format!(
+            "missing evidence ({})",
+            match g {
+                Gap::WriteNotCaptured => "write not captured",
+                Gap::DelegatesToEffect => "delegates to an effect",
+                Gap::DelegatesNoEffect => "delegates",
+                Gap::NoEvidence => "no evidence",
+            }
+        ),
+        None => "not in the ledger".to_owned(),
+    }
+}
+
+fn escape(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+/// The field page: which methods compute, read and write the field, each with
+/// its mapping onto the native contracts. Committed facts only, no values.
+#[must_use]
+pub fn field_page(name: &str) -> Option<String> {
+    let b = field_behaviour(name)?;
+    let n = escape(name);
+    let section = |title: &str, methods: &[String]| {
+        let items: String = methods
+            .iter()
+            .map(|m| format!("<li><code>{}</code>: {}</li>", escape(m), mapping_label(m)))
+            .collect();
+        format!("<h2>{title} ({})</h2><ul>{items}</ul>", methods.len())
+    };
+    let position = b
+        .position
+        .as_ref()
+        .map_or("none".to_owned(), |(g, c)| format!("{g} {c}"));
+    Some(format!(
+        "<!doctype html><meta charset=utf-8><title>od-server kiosk: account.move.{n}</title>\
+         <h1>account.move.{n}</h1>\
+         <p>Codebook position: {position}. Kiosk ledger: {:?}.</p>{}{}{}{}\
+         <p><a href=\"/kiosk/account.move\">back to the form</a></p>",
+        b.ledger,
+        section("Computed by", &b.computed_by),
+        section("Read by", &b.read_by),
+        section("Written by", &b.written_by),
+        section("Written only if blank by", &b.written_if_blank_by),
+    ))
+}
+
 /// The kiosk page: the rendered screen plus its named gaps.
 #[must_use]
 pub fn page() -> String {
@@ -311,7 +421,8 @@ pub fn page() -> String {
          {}\
          <h2>Not rendered</h2>\
          <p>Codebook page 2 ({}, needs a branch class view): {}</p>\
-         <p>Unharvested ({}, no code): {}</p>",
+         <p>Unharvested ({}, no code): {}</p>\
+         <h2>Field behaviour</h2><p>{}</p>",
         s.shown.len(),
         s.hidden.len(),
         s.html,
@@ -319,6 +430,15 @@ pub fn page() -> String {
         list(&s.page2),
         s.unharvested.len(),
         list(&s.unharvested),
+        s.ledger
+            .iter()
+            .filter(|(_, l)| *l != Ledger::Denied)
+            .map(|(f, _)| format!(
+                "<a href=\"/kiosk/account.move/field/{0}\">{0}</a>",
+                escape(f)
+            ))
+            .collect::<Vec<_>>()
+            .join(" "),
     )
 }
 
