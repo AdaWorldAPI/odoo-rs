@@ -480,7 +480,9 @@ class AccountMove(models.Model):
         // SAFETY of the test: the name is unique to this test, set before the
         // child is spawned, and read by nothing else in this process.
         std::env::set_var("OD_SERVER_TEST_SENTINEL", "must-not-leak");
-        let bin = script("printenv", "cat >/dev/null; env");
+        // The child prints variable NAMES only: a failure must never print a
+        // value, because the host's environment may hold credentials.
+        let bin = script("printenv", "cat >/dev/null; env | cut -d= -f1");
         let (status, out) = super::run_codegen_with(
             &bin,
             "--classids",
@@ -488,22 +490,16 @@ class AccountMove(models.Model):
             std::time::Duration::from_secs(10),
         )
         .await;
-        assert_eq!(status, StatusCode::OK, "{out}");
-        assert!(out.contains("PATH="), "PATH is passed: {out}");
-        assert!(
-            !out.contains("OD_SERVER_TEST_SENTINEL"),
-            "server env leaked: {out}"
-        );
-        let names: Vec<&str> = out
-            .lines()
-            .filter_map(|l| l.split_once('='))
-            .map(|(k, _)| k)
+        assert_eq!(status, StatusCode::OK);
+        let names: Vec<&str> = out.lines().collect();
+        assert!(names.contains(&"PATH"), "PATH is passed: {names:?}");
+        let leaked: Vec<&&str> = names
+            .iter()
+            .filter(|k| !["PATH", "PWD", "SHLVL", "_"].contains(k))
             .collect();
         assert!(
-            names
-                .iter()
-                .all(|k| ["PATH", "PWD", "SHLVL", "_"].contains(k)),
-            "{names:?}"
+            leaked.is_empty(),
+            "server environment reached the child: {leaked:?}"
         );
     }
 
