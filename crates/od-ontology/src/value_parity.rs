@@ -280,11 +280,12 @@ impl Conventions {
 /// the only ones a `kwarg_type` row may name.
 const KNOWN_OPTIONS: [&str; 1] = ["digits"];
 
-/// Whether the lifted attribute carries `option`. The IR, not the conventions,
-/// decides what can be read; a name outside [`KNOWN_OPTIONS`] is never carried.
-fn option_carried(a: &ogar_vocab::Attribute, option: &str) -> bool {
+/// Whether the lifted attribute carries `option`, read from the lift or from
+/// ruff's facts about the same source. The IR and ruff, not the conventions,
+/// decide what can be read; a name outside [`KNOWN_OPTIONS`] is never carried.
+fn option_carried(a: &ogar_vocab::Attribute, option: &str, ruff: &RuffFacts) -> bool {
     match option {
-        "digits" => a.options.digits.is_some(),
+        "digits" => a.options.digits.is_some() || ruff.digits.contains(&a.name),
         _ => false,
     }
 }
@@ -355,8 +356,8 @@ fn parse_witness(tsv: &str) -> Result<BTreeMap<String, Witnessed>, String> {
 ///
 /// `witness_tsv` is the catalogue file (only rows of table `account_move` are
 /// read), `conventions` the text of `odoo_storage.conf`, `lifted` the
-/// `account_move` class the lift produced, `ruff_no_column` the fields ruff
-/// establishes have no column (see [`ruff_no_column`]), `closure` the model's
+/// `account_move` class the lift produced, `ruff` what ruff establishes about
+/// the same source's fields (see [`ruff_facts`]), `closure` the model's
 /// committed declaration closure. Predictions are collected in the order lift
 /// attributes, lift associations, convention `orm_column` rows; of two
 /// predictions for one name the first is kept.
@@ -369,7 +370,7 @@ pub fn parity(
     witness_tsv: &str,
     conventions: &str,
     lifted: &ogar_vocab::Class,
-    ruff_no_column: &BTreeMap<String, NoColumn>,
+    ruff: &RuffFacts,
     closure: &Closure,
 ) -> Result<ValueParity, String> {
     let witness = parse_witness(witness_tsv)?;
@@ -379,7 +380,7 @@ pub fn parity(
         mut slag,
         predicted,
         no_column,
-    } = predictions(lifted, ruff_no_column, &conv);
+    } = predictions(lifted, ruff, &conv);
 
     // The lifted file's own fields: the closure records the model file's
     // attributes and bases, not its fields, so these come from the lift.
@@ -488,7 +489,7 @@ pub fn render_with(closure_json: &str) -> Result<String, String> {
         WITNESS_TSV,
         CONVENTIONS,
         &lifted.class,
-        &ruff_no_column(LIFT_SOURCE),
+        &ruff_facts(LIFT_SOURCE),
         &closure,
     )?;
     let doc = serde_json::json!({
@@ -517,18 +518,36 @@ fn sorted(value: serde_json::Value) -> serde_json::Value {
     }
 }
 
-/// The fields of `account_move` in `source` that ruff establishes have no
-/// column on the model's table (`Field::no_column`: a relation, `store=False`,
-/// computed or related without `store=`, or a Binary kept as an attachment).
+/// What ruff establishes about the fields of `account_move` in one source,
+/// beyond what the lift carries.
+#[derive(Debug, Clone, Default)]
+pub struct RuffFacts {
+    /// Fields with no column on the model's table, with the reason
+    /// (`Field::no_column`: a relation, `store=False`, computed or related
+    /// without `store=`, or a Binary kept as an attachment).
+    pub no_column: BTreeMap<String, NoColumn>,
+    /// Fields whose effective declaration sets `digits=` (`Field::digits`).
+    pub digits: BTreeSet<String>,
+}
+
+/// Reads [`RuffFacts`] for `account_move` from `source`.
 #[must_use]
-pub fn ruff_no_column(source: &str) -> BTreeMap<String, NoColumn> {
-    ruff_python_spo::extract_from_source(source)
+pub fn ruff_facts(source: &str) -> RuffFacts {
+    let mut facts = RuffFacts::default();
+    for field in ruff_python_spo::extract_from_source(source)
         .models
         .into_iter()
         .filter(|m| m.name == TABLE)
         .flat_map(|m| m.fields)
-        .filter_map(|f| Some((f.name, f.no_column?)))
-        .collect()
+    {
+        if field.digits == Some(true) {
+            facts.digits.insert(field.name.clone());
+        }
+        if let Some(reason) = field.no_column {
+            facts.no_column.insert(field.name, reason);
+        }
+    }
+    facts
 }
 
 /// The reason text of a ruff `no_column` fact: its serialized name.
@@ -554,11 +573,7 @@ struct Predictions {
 /// convention `orm_column` rows; of two predictions for one name the first is
 /// kept and the second becomes a `DuplicatePrediction` slag fact.
 #[allow(clippy::too_many_lines)] // one linear case analysis, like ore_crosswalk::crosswalk_with_closure
-fn predictions(
-    lifted: &ogar_vocab::Class,
-    ruff_no_column: &BTreeMap<String, NoColumn>,
-    conv: &Conventions,
-) -> Predictions {
+fn predictions(lifted: &ogar_vocab::Class, ruff: &RuffFacts, conv: &Conventions) -> Predictions {
     let mut slag: Vec<ValueSlag> = Vec::new();
     let mut predicted: BTreeMap<String, Predicted> = BTreeMap::new();
     // name -> (reason, source) for lift items that expect no column.
@@ -594,7 +609,7 @@ fn predictions(
         }
         // The lift knows only the non-stored compute; ruff also establishes
         // related, `store=False` and attachment fields as columnless.
-        if let Some(reason) = ruff_no_column.get(&a.name) {
+        if let Some(reason) = ruff.no_column.get(&a.name) {
             no_column.insert(a.name.clone(), (ruff_reason(*reason), "ruff:field".into()));
             continue;
         }
@@ -603,7 +618,7 @@ fn predictions(
         let by_option = conv
             .kwarg_types
             .iter()
-            .find(|(t, option, _)| *t == ogar_type && option_carried(a, option))
+            .find(|(t, option, _)| *t == ogar_type && option_carried(a, option, ruff))
             .map(|(_, _, pg)| pg.clone());
         predict(
             &a.name,
@@ -650,10 +665,10 @@ fn predictions(
                     (format!("association kind has no column: {kind}"), source),
                 );
             }
-            Some(Some(_)) if ruff_no_column.contains_key(&s.name) => {
+            Some(Some(_)) if ruff.no_column.contains_key(&s.name) => {
                 no_column.insert(
                     s.name.clone(),
-                    (ruff_reason(ruff_no_column[&s.name]), "ruff:field".into()),
+                    (ruff_reason(ruff.no_column[&s.name]), "ruff:field".into()),
                 );
             }
             Some(Some(ty)) => predict(

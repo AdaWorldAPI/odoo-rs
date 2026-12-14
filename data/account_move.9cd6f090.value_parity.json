@@ -6,21 +6,21 @@
       "column_not_in_closure": 0,
       "declared_in_model_file": 0,
       "declared_outside_model_file": 4,
-      "hit": 63,
+      "hit": 64,
       "no_column_expected": 83,
       "nullability_drift": 0,
       "predicted_columns": 64,
       "predicted_not_witnessed": 0,
       "recall_exact": [
-        63,
+        64,
         68
       ],
       "recall_names": [
         64,
         68
       ],
-      "slag": 5,
-      "type_drift": 1,
+      "slag": 4,
+      "type_drift": 0,
       "witness_columns": 68
     },
     "model": "account_move",
@@ -587,9 +587,9 @@
       },
       {
         "column": "invoice_currency_rate",
-        "grade": "TypeDrift",
+        "grade": "Hit",
         "note": "",
-        "predicted": "DOUBLE PRECISION",
+        "predicted": "NUMERIC",
         "predicted_not_null": false,
         "source": "lift:attribute",
         "witness": "numeric",
@@ -1537,12 +1537,6 @@
       }
     ],
     "slag": [
-      {
-        "column": "invoice_currency_rate",
-        "detail": "witness NUMERIC (numeric), predicted DOUBLE PRECISION; the lift does not carry `digits=`, which makes it NUMERIC",
-        "reason": "TypeDrift",
-        "remedy": "RuffOreExtension"
-      },
       {
         "column": "access_token",
         "detail": "declared in addons/portal/models/portal_mixin.py",

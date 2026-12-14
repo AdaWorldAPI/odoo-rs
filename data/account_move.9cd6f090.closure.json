@@ -1,6 +1,6 @@
 {
   "source_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
-  "ruff_rev": "b768d99c9a601cd72cc882e33b4a491673dfca3b",
+  "ruff_rev": "148ee0c78081cd153b508f29d8f31873ad2c10b9",
   "model": "account_move",
   "model_file": "addons/account/models/account_move.py",
   "primary": {
