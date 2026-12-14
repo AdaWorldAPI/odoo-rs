@@ -1186,7 +1186,7 @@
       "file": "addons/account/models/account_move.py",
       "file_sha256": "9d15996abb2264ee3e7149e9934219caae63c35e75c93eb38dd1c62643ace298",
       "harvester": "ruff_python_spo::extract_from_source + ruff_spo_triplet::expand",
-      "ruff_rev": "4653ce68fab00becf8456e76acaa7b4288873915",
+      "ruff_rev": "b768d99c9a601cd72cc882e33b4a491673dfca3b",
       "source": "odoo",
       "source_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
       "source_license": "LGPL-3.0",

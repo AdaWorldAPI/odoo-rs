@@ -7,10 +7,10 @@
       "declared_in_model_file": 0,
       "declared_outside_model_file": 4,
       "hit": 63,
-      "no_column_expected": 69,
+      "no_column_expected": 83,
       "nullability_drift": 0,
-      "predicted_columns": 78,
-      "predicted_not_witnessed": 14,
+      "predicted_columns": 64,
+      "predicted_not_witnessed": 0,
       "recall_exact": [
         63,
         68
@@ -19,7 +19,7 @@
         64,
         68
       ],
-      "slag": 19,
+      "slag": 5,
       "type_drift": 1,
       "witness_columns": 68
     },
@@ -57,11 +57,11 @@
       },
       {
         "column": "account_fiscal_country_group_codes",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "JSONB",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -327,11 +327,11 @@
       },
       {
         "column": "company_currency_id",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "TEXT",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -347,21 +347,21 @@
       },
       {
         "column": "company_price_include",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "TEXT",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
       {
         "column": "country_code",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "TEXT",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -717,21 +717,21 @@
       },
       {
         "column": "invoice_pdf_report_file",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "TEXT",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: attachment",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
       {
         "column": "invoice_pdf_report_id",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "INTEGER",
-        "predicted_not_null": false,
-        "source": "lift:association:BelongsTo",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -757,11 +757,11 @@
       },
       {
         "column": "invoice_vendor_bill_id",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "INTEGER",
-        "predicted_not_null": false,
-        "source": "lift:association:BelongsTo",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: not_stored",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -837,11 +837,11 @@
       },
       {
         "column": "journal_group_id",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "INTEGER",
-        "predicted_not_null": false,
-        "source": "lift:association:BelongsTo",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: not_stored",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -1177,11 +1177,11 @@
       },
       {
         "column": "restrict_mode_hash_table",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "BOOLEAN",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -1287,11 +1287,11 @@
       },
       {
         "column": "show_name_warning",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "BOOLEAN",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: not_stored",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -1327,11 +1327,11 @@
       },
       {
         "column": "show_update_fpos",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "BOOLEAN",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: not_stored",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -1347,11 +1347,11 @@
       },
       {
         "column": "statement_id",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "TEXT",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -1387,11 +1387,11 @@
       },
       {
         "column": "tax_calculation_rounding_method",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "TEXT",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -1507,11 +1507,11 @@
       },
       {
         "column": "user_id",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "TEXT",
-        "predicted_not_null": false,
-        "source": "lift:attribute",
+        "grade": "NoColumnExpected",
+        "note": "ruff no_column: derived",
+        "predicted": null,
+        "predicted_not_null": null,
+        "source": "ruff:field",
         "witness": null,
         "witness_not_null": null
       },
@@ -1566,90 +1566,6 @@
         "detail": "declared in addons/account/models/sequence_mixin.py",
         "reason": "DeclaredOutsideModelFile",
         "remedy": "HarvestBaseModels"
-      },
-      {
-        "column": "account_fiscal_country_group_codes",
-        "detail": "predicted JSONB from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "company_currency_id",
-        "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "company_price_include",
-        "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "country_code",
-        "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "invoice_pdf_report_file",
-        "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "invoice_pdf_report_id",
-        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "invoice_vendor_bill_id",
-        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "journal_group_id",
-        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "restrict_mode_hash_table",
-        "detail": "predicted BOOLEAN from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "show_name_warning",
-        "detail": "predicted BOOLEAN from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "show_update_fpos",
-        "detail": "predicted BOOLEAN from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "statement_id",
-        "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "tax_calculation_rounding_method",
-        "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "user_id",
-        "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
       }
     ]
   },

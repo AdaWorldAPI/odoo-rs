@@ -2,9 +2,11 @@
 //! every column once, rejects malformed conventions, and reacts to the
 //! conventions it is given (it can fire, and it can stay silent).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use od_ontology::value_parity::{parity, render, Conventions, Grade, ValueParity, ValueSlagReason};
+use od_ontology::value_parity::{
+    parity, render, ruff_no_column, Conventions, Grade, ValueParity, ValueSlagReason,
+};
 
 const COMMITTED: &str = include_str!("../../../data/account_move.9cd6f090.value_parity.json");
 const WITNESS: &str = include_str!("../../../data/account.9cd6f090.pg_columns.tsv");
@@ -32,7 +34,7 @@ fn witness_columns() -> BTreeSet<&'static str> {
 
 fn run(conf: &str) -> ValueParity {
     let closure = od_ontology::closure::committed().expect("closure parses");
-    parity(WITNESS, conf, &lifted(), &closure).expect("parity")
+    parity(WITNESS, conf, &lifted(), &ruff_no_column(LIFT), &closure).expect("parity")
 }
 
 #[test]
@@ -181,6 +183,48 @@ fn a_non_stored_compute_is_not_predicted() {
     assert!(row.predicted.is_some(), "{} is predicted", stored.field);
 }
 
+/// A field ruff establishes has no column (related, `store=False`, computed
+/// without `store=`, a Binary attachment) is not predicted; without ruff's
+/// fact the same field is predicted and the witness lacks it. FAILS IF the
+/// fact stops being read, or is read for a field that has a column.
+#[test]
+fn a_field_ruff_proves_columnless_is_not_predicted() {
+    let closure = od_ontology::closure::committed().expect("closure parses");
+    let facts = ruff_no_column(LIFT);
+    let witness = witness_columns();
+    // Silent: ruff names no witnessed column as columnless.
+    let wrong: Vec<_> = facts
+        .keys()
+        .filter(|f| witness.contains(f.as_str()))
+        .collect();
+    assert!(
+        wrong.is_empty(),
+        "ruff calls witnessed columns columnless: {wrong:?}"
+    );
+
+    let with = run(CONF);
+    let without = parity(WITNESS, CONF, &lifted(), &BTreeMap::new(), &closure).expect("parity");
+    let melted: Vec<&str> = without
+        .slag
+        .iter()
+        .filter(|s| s.reason == ValueSlagReason::PredictedNotWitnessed)
+        .map(|s| s.column.as_str())
+        .filter(|c| facts.contains_key(*c))
+        .collect();
+    // Fires: some predicted-not-witnessed slag melts because of ruff's fact.
+    assert_ne!(melted.len(), 0, "no slag melts");
+    for column in &melted {
+        let row = with.rows.iter().find(|r| r.column == *column).expect("row");
+        assert_eq!(row.grade, Grade::NoColumnExpected, "{column}");
+        assert_eq!(row.source, "ruff:field", "{column}");
+        assert!(with.slag.iter().all(|s| s.column != *column), "{column}");
+    }
+    assert_eq!(
+        with.coverage.predicted_not_witnessed + melted.len(),
+        without.coverage.predicted_not_witnessed
+    );
+}
+
 #[test]
 fn a_kwarg_type_row_names_the_option_the_lift_dropped() {
     // invoice_currency_rate is `fields.Float(..., digits=0)`: Odoo stores it as
@@ -256,8 +300,14 @@ fn a_witness_without_the_table_is_refused() {
     let closure = od_ontology::closure::committed().expect("closure parses");
     let header = WITNESS.lines().next().expect("header");
     let other_table = format!("{header}\nres_partner\tid\tinteger\tNO\t\n");
-    let err = parity(&other_table, CONF, &lifted(), &closure)
-        .expect_err("no account_move column is an error");
+    let err = parity(
+        &other_table,
+        CONF,
+        &lifted(),
+        &ruff_no_column(LIFT),
+        &closure,
+    )
+    .expect_err("no account_move column is an error");
     assert!(err.contains("account_move"), "{err}");
 }
 

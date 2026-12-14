@@ -24,6 +24,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use ruff_spo_triplet::NoColumn;
 use serde::Serialize;
 
 use crate::closure::{Closure, DeclKind};
@@ -354,8 +355,9 @@ fn parse_witness(tsv: &str) -> Result<BTreeMap<String, Witnessed>, String> {
 ///
 /// `witness_tsv` is the catalogue file (only rows of table `account_move` are
 /// read), `conventions` the text of `odoo_storage.conf`, `lifted` the
-/// `account_move` class the lift produced, `closure` the model's committed
-/// declaration closure. Predictions are collected in the order lift
+/// `account_move` class the lift produced, `ruff_no_column` the fields ruff
+/// establishes have no column (see [`ruff_no_column`]), `closure` the model's
+/// committed declaration closure. Predictions are collected in the order lift
 /// attributes, lift associations, convention `orm_column` rows; of two
 /// predictions for one name the first is kept.
 ///
@@ -367,6 +369,7 @@ pub fn parity(
     witness_tsv: &str,
     conventions: &str,
     lifted: &ogar_vocab::Class,
+    ruff_no_column: &BTreeMap<String, NoColumn>,
     closure: &Closure,
 ) -> Result<ValueParity, String> {
     let witness = parse_witness(witness_tsv)?;
@@ -376,7 +379,7 @@ pub fn parity(
         mut slag,
         predicted,
         no_column,
-    } = predictions(lifted, &conv);
+    } = predictions(lifted, ruff_no_column, &conv);
 
     // The lifted file's own fields: the closure records the model file's
     // attributes and bases, not its fields, so these come from the lift.
@@ -481,7 +484,13 @@ pub fn render_with(closure_json: &str) -> Result<String, String> {
             closure.model, closure.source_commit
         ));
     }
-    let parity = parity(WITNESS_TSV, CONVENTIONS, &lifted.class, &closure)?;
+    let parity = parity(
+        WITNESS_TSV,
+        CONVENTIONS,
+        &lifted.class,
+        &ruff_no_column(LIFT_SOURCE),
+        &closure,
+    )?;
     let doc = serde_json::json!({
         "source_commit": ODOO_REV,
         "witness": "data/account.9cd6f090.pg_columns.tsv",
@@ -508,6 +517,31 @@ fn sorted(value: serde_json::Value) -> serde_json::Value {
     }
 }
 
+/// The fields of `account_move` in `source` that ruff establishes have no
+/// column on the model's table (`Field::no_column`: a relation, `store=False`,
+/// computed or related without `store=`, or a Binary kept as an attachment).
+#[must_use]
+pub fn ruff_no_column(source: &str) -> BTreeMap<String, NoColumn> {
+    ruff_python_spo::extract_from_source(source)
+        .models
+        .into_iter()
+        .filter(|m| m.name == TABLE)
+        .flat_map(|m| m.fields)
+        .filter_map(|f| Some((f.name, f.no_column?)))
+        .collect()
+}
+
+/// The reason text of a ruff `no_column` fact: its serialized name.
+fn ruff_reason(reason: NoColumn) -> String {
+    serde_json::to_value(reason)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_string))
+        .map_or_else(
+            || format!("{reason:?}"),
+            |name| format!("ruff no_column: {name}"),
+        )
+}
+
 /// The columns the lift and the conventions predict, the lift items that
 /// expect no column (`name -> (reason, source)`), and the slag of building them.
 struct Predictions {
@@ -520,7 +554,11 @@ struct Predictions {
 /// convention `orm_column` rows; of two predictions for one name the first is
 /// kept and the second becomes a `DuplicatePrediction` slag fact.
 #[allow(clippy::too_many_lines)] // one linear case analysis, like ore_crosswalk::crosswalk_with_closure
-fn predictions(lifted: &ogar_vocab::Class, conv: &Conventions) -> Predictions {
+fn predictions(
+    lifted: &ogar_vocab::Class,
+    ruff_no_column: &BTreeMap<String, NoColumn>,
+    conv: &Conventions,
+) -> Predictions {
     let mut slag: Vec<ValueSlag> = Vec::new();
     let mut predicted: BTreeMap<String, Predicted> = BTreeMap::new();
     // name -> (reason, source) for lift items that expect no column.
@@ -552,6 +590,12 @@ fn predictions(lifted: &ogar_vocab::Class, conv: &Conventions) -> Predictions {
                 a.name.clone(),
                 ("non-stored compute".into(), "lift:attribute".into()),
             );
+            continue;
+        }
+        // The lift knows only the non-stored compute; ruff also establishes
+        // related, `store=False` and attachment fields as columnless.
+        if let Some(reason) = ruff_no_column.get(&a.name) {
+            no_column.insert(a.name.clone(), (ruff_reason(*reason), "ruff:field".into()));
             continue;
         }
         let required = a.options.required;
@@ -604,6 +648,12 @@ fn predictions(lifted: &ogar_vocab::Class, conv: &Conventions) -> Predictions {
                 no_column.insert(
                     s.name.clone(),
                     (format!("association kind has no column: {kind}"), source),
+                );
+            }
+            Some(Some(_)) if ruff_no_column.contains_key(&s.name) => {
+                no_column.insert(
+                    s.name.clone(),
+                    (ruff_reason(ruff_no_column[&s.name]), "ruff:field".into()),
                 );
             }
             Some(Some(ty)) => predict(
