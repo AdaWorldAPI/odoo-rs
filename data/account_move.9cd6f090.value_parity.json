@@ -5,21 +5,21 @@
     "coverage": {
       "column_not_in_closure": 0,
       "declared_outside_model_file": 4,
-      "hit": 56,
-      "no_column_expected": 67,
+      "hit": 57,
+      "no_column_expected": 69,
       "nullability_drift": 6,
-      "predicted_columns": 80,
-      "predicted_not_witnessed": 16,
+      "predicted_columns": 78,
+      "predicted_not_witnessed": 14,
       "recall_exact": [
-        56,
+        57,
         68
       ],
       "recall_names": [
         64,
         68
       ],
-      "slag": 28,
-      "type_drift": 2,
+      "slag": 25,
+      "type_drift": 1,
       "witness_columns": 68
     },
     "model": "account_move",
@@ -58,7 +58,7 @@
         "column": "account_fiscal_country_group_codes",
         "grade": "PredictedNotWitnessed",
         "note": "",
-        "predicted": "TEXT",
+        "predicted": "JSONB",
         "predicted_not_null": false,
         "source": "lift:attribute",
         "witness": null,
@@ -296,10 +296,10 @@
       },
       {
         "column": "bank_partner_id",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "INTEGER",
-        "predicted_not_null": false,
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
         "source": "lift:association:BelongsTo",
         "witness": null,
         "witness_not_null": null
@@ -467,7 +467,7 @@
       {
         "column": "duplicated_ref_ids",
         "grade": "NoColumnExpected",
-        "note": "association kind has no column: HasAndBelongsToMany",
+        "note": "non-stored compute",
         "predicted": null,
         "predicted_not_null": null,
         "source": "lift:association:HasAndBelongsToMany",
@@ -1157,7 +1157,7 @@
       {
         "column": "reconciled_payment_ids",
         "grade": "NoColumnExpected",
-        "note": "association kind has no column: HasAndBelongsToMany",
+        "note": "non-stored compute",
         "predicted": null,
         "predicted_not_null": null,
         "source": "lift:association:HasAndBelongsToMany",
@@ -1226,9 +1226,9 @@
       },
       {
         "column": "sending_data",
-        "grade": "TypeDrift",
+        "grade": "Hit",
         "note": "",
-        "predicted": "TEXT",
+        "predicted": "JSONB",
         "predicted_not_null": false,
         "source": "lift:attribute",
         "witness": "jsonb",
@@ -1377,7 +1377,7 @@
       {
         "column": "suitable_journal_ids",
         "grade": "NoColumnExpected",
-        "note": "association kind has no column: HasAndBelongsToMany",
+        "note": "non-stored compute",
         "predicted": null,
         "predicted_not_null": null,
         "source": "lift:association:HasAndBelongsToMany",
@@ -1436,10 +1436,10 @@
       },
       {
         "column": "tax_country_id",
-        "grade": "PredictedNotWitnessed",
-        "note": "",
-        "predicted": "INTEGER",
-        "predicted_not_null": false,
+        "grade": "NoColumnExpected",
+        "note": "non-stored compute",
+        "predicted": null,
+        "predicted_not_null": null,
         "source": "lift:association:BelongsTo",
         "witness": null,
         "witness_not_null": null
@@ -1543,12 +1543,6 @@
         "remedy": "RuffOreExtension"
       },
       {
-        "column": "sending_data",
-        "detail": "witness JSONB (jsonb), predicted TEXT",
-        "reason": "TypeDrift",
-        "remedy": "OgarTypeRow"
-      },
-      {
         "column": "auto_post",
         "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
         "reason": "NullabilityDrift",
@@ -1610,13 +1604,7 @@
       },
       {
         "column": "account_fiscal_country_group_codes",
-        "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "bank_partner_id",
-        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
+        "detail": "predicted JSONB from lift:attribute, not in the witness",
         "reason": "PredictedNotWitnessed",
         "remedy": "RuffOreExtension"
       },
@@ -1689,12 +1677,6 @@
       {
         "column": "tax_calculation_rounding_method",
         "detail": "predicted TEXT from lift:attribute, not in the witness",
-        "reason": "PredictedNotWitnessed",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "tax_country_id",
-        "detail": "predicted INTEGER from lift:association:BelongsTo, not in the witness",
         "reason": "PredictedNotWitnessed",
         "remedy": "RuffOreExtension"
       },

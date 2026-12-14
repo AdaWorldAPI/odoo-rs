@@ -136,7 +136,7 @@ fn run() -> Result<(), String> {
     println!("proposals: data/account_move.9cd6f090.proposals.json");
     std::fs::write(
         data_dir().join("account_move.9cd6f090.value_parity.json"),
-        value_parity::render()?,
+        value_parity::render_with(&closure)?,
     )
     .map_err(|e| e.to_string())?;
     println!("value parity: data/account_move.9cd6f090.value_parity.json");

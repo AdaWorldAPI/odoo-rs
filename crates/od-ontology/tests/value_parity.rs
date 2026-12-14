@@ -189,13 +189,46 @@ fn a_kwarg_type_row_names_the_option_the_lift_dropped() {
     use od_ontology::value_parity::ValueRemedy;
     assert_eq!(remedy_of(&run(CONF)), ValueRemedy::RuffOreExtension);
     assert_eq!(remedy_of(&run(&without)), ValueRemedy::OgarTypeRow);
-    // A drift no kwarg_type row explains keeps the type-table remedy.
-    let sending = run(CONF);
-    assert!(sending
-        .slag
+    // sending_data (fields.Json) was the type-table remedy until OGAR's
+    // pg_types.conf gained `ogar json JSONB`; it is a Hit now.
+    let melted = run(CONF);
+    let sending = melted
+        .rows
         .iter()
-        .any(|s| s.column == "sending_data" && s.remedy == ValueRemedy::OgarTypeRow));
+        .find(|r| r.column == "sending_data")
+        .expect("sending_data row");
+    assert_eq!(sending.grade, Grade::Hit);
+    assert!(melted.slag.iter().all(|s| s.column != "sending_data"));
     // Only options the IR carries may be named.
     assert!(Conventions::parse("kwarg_type=char:size_limit:TEXT\n").is_err());
     assert!(Conventions::parse("kwarg_type=float:digits\n").is_err());
+}
+
+#[test]
+fn a_non_stored_computed_association_is_not_predicted() {
+    // bank_partner_id / tax_country_id are computed Many2ones without store=:
+    // no column, so no prediction and no slag, the same as a computed attribute.
+    let class = lifted();
+    let p = run(CONF);
+    let computed_assocs: Vec<&str> = class
+        .computed_fields
+        .iter()
+        .filter(|c| !c.stored && class.associations.iter().any(|a| a.name == c.field))
+        .map(|c| c.field.as_str())
+        .collect();
+    assert!(
+        computed_assocs.contains(&"bank_partner_id") && computed_assocs.contains(&"tax_country_id"),
+        "{computed_assocs:?}"
+    );
+    for name in computed_assocs {
+        let row = p.rows.iter().find(|r| r.column == name);
+        if let Some(row) = row.filter(|r| r.witness.is_none()) {
+            assert_eq!(row.grade, Grade::NoColumnExpected, "{name}");
+            assert!(row.predicted.is_none(), "{name}");
+            assert!(
+                p.slag.iter().all(|s| s.column != name),
+                "{name} makes no slag"
+            );
+        }
+    }
 }

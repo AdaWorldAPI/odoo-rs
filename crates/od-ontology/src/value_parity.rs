@@ -422,11 +422,22 @@ fn null_word(not_null: bool) -> &'static str {
 /// When the lift has no `account_move` class, the closure or the conventions
 /// do not parse, or the witness is malformed.
 pub fn render() -> Result<String, String> {
+    render_with(crate::closure::CLOSURE_JSON)
+}
+
+/// [`render`] with the closure given as JSON instead of the committed one, so
+/// a harvest that has just written a new closure renders against it.
+///
+/// # Errors
+///
+/// As [`render`], for the given closure.
+pub fn render_with(closure_json: &str) -> Result<String, String> {
     let lifted = crate::compile_source(LIFT_SOURCE)
         .into_iter()
         .find(|c| c.class.name == TABLE)
         .ok_or_else(|| format!("the lift of account_move_real.py has no class {TABLE}"))?;
-    let closure = crate::closure::committed().map_err(|e| format!("closure: {e}"))?;
+    let closure: Closure =
+        serde_json::from_str(closure_json).map_err(|e| format!("closure: {e}"))?;
     let parity = parity(WITNESS_TSV, CONVENTIONS, &lifted.class, &closure)?;
     let doc = serde_json::json!({
         "source_commit": ODOO_REV,
@@ -529,6 +540,16 @@ fn predictions(lifted: &ogar_vocab::Class, conv: &Conventions) -> Predictions {
     for s in &lifted.associations {
         let kind = format!("{:?}", s.kind);
         let source = format!("lift:association:{kind}");
+        // A computed association is a column only when stored, exactly like a
+        // computed attribute above.
+        let non_stored_compute = lifted
+            .computed_fields
+            .iter()
+            .any(|c| c.field == s.name && !c.stored);
+        if non_stored_compute {
+            no_column.insert(s.name.clone(), ("non-stored compute".into(), source));
+            continue;
+        }
         match conv.associations.get(&kind) {
             None => slag.push(ValueSlag {
                 reason: ValueSlagReason::AssociationKindNotInConventions,
@@ -547,7 +568,9 @@ fn predictions(lifted: &ogar_vocab::Class, conv: &Conventions) -> Predictions {
                 Predicted {
                     ogar_type: String::new(),
                     pg_type: ty.clone(),
-                    not_null: false,
+                    // `optional: Some(false)` is the lift's `required=True` on
+                    // a Many2one (OGAR project_odoo_fields).
+                    not_null: s.optional == Some(false),
                     origin: Origin::Association,
                     source,
                 },
