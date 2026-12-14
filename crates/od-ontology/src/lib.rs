@@ -67,6 +67,7 @@ pub mod class_proposer;
 pub mod codebook;
 /// `account.move` field census: declarations kept apart from observations.
 pub mod field_census;
+pub mod behaviour_ledger;
 pub mod method_census;
 /// Compile-time codebook tables, generated from `data/codebook.tsv`.
 pub mod codebook_gen;
