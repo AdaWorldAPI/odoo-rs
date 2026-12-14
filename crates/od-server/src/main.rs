@@ -54,7 +54,7 @@
 mod kiosk;
 
 use std::process::Stdio;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
 use axum::Json;
@@ -82,7 +82,7 @@ const JOB_TIMEOUT: Duration = Duration::from_secs(30);
 /// requests wait for a slot.
 const MAX_JOBS: usize = 4;
 
-static JOBS: LazyLock<Semaphore> = LazyLock::new(|| Semaphore::new(MAX_JOBS));
+static JOBS: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(MAX_JOBS)));
 
 /// The `od-codegen` binary name. In the container it is on `PATH` (copied next
 /// to `od-server`); locally, an absolute path can be supplied via `OD_CODEGEN`.
@@ -228,25 +228,25 @@ async fn run_codegen_with(
         }
     };
 
-    if let Some(mut stdin) = child.stdin.take() {
-        if let Err(e) = stdin.write_all(&body).await {
-            return (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                format!("failed to write corpus to od-codegen stdin: {e}"),
-            );
+    // The whole interaction is under one timeout: a child that never reads
+    // its stdin would otherwise block the write forever.
+    let interaction = async move {
+        if let Some(mut stdin) = child.stdin.take() {
+            stdin
+                .write_all(&body)
+                .await
+                .map_err(|e| format!("failed to write corpus to od-codegen stdin: {e}"))?;
+            // drop stdin → EOF so od-codegen finishes reading
         }
-        // drop stdin → EOF so od-codegen finishes reading
-    }
-
-    let out = match tokio::time::timeout(timeout, child.wait_with_output()).await {
+        child
+            .wait_with_output()
+            .await
+            .map_err(|e| format!("od-codegen wait failed: {e}"))
+    };
+    let out = match tokio::time::timeout(timeout, interaction).await {
         Ok(Ok(o)) => o,
-        Ok(Err(e)) => {
-            return (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                format!("od-codegen wait failed: {e}"),
-            )
-        }
-        // the child is dropped here, and kill_on_drop stops it
+        Ok(Err(e)) => return (StatusCode::INTERNAL_SERVER_ERROR, e),
+        // the child is dropped with the future, and kill_on_drop stops it
         Err(_) => {
             return (
                 StatusCode::GATEWAY_TIMEOUT,
@@ -269,6 +269,29 @@ async fn run_codegen_with(
             StatusCode::INTERNAL_SERVER_ERROR,
             String::from_utf8_lossy(&out.stderr).into_owned(),
         ),
+    }
+}
+
+/// Runs `job` on the blocking pool under a slot of `jobs`. The slot moves into
+/// the task and is released only when the job finishes, so a job that outlives
+/// `timeout` (504 to the caller) still counts against the cap until it ends.
+async fn run_blocking_job<T: Send + 'static>(
+    jobs: &Arc<Semaphore>,
+    timeout: Duration,
+    job: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, StatusCode> {
+    let permit = Arc::clone(jobs)
+        .acquire_owned()
+        .await
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    let task = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        job()
+    });
+    match tokio::time::timeout(timeout, task).await {
+        Ok(Ok(v)) => Ok(v),
+        Ok(Err(_)) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+        Err(_) => Err(StatusCode::GATEWAY_TIMEOUT),
     }
 }
 
@@ -313,25 +336,17 @@ async fn compile(body: Bytes) -> impl IntoResponse {
         }
     };
 
-    let Ok(_slot) = JOBS.acquire().await else {
-        return (StatusCode::SERVICE_UNAVAILABLE, "job pool closed").into_response();
-    };
     let owned = src.to_owned();
-    let compiled = match tokio::time::timeout(
-        JOB_TIMEOUT,
-        tokio::task::spawn_blocking(move || od_ontology::compile_source(&owned)),
-    )
+    let compiled = match run_blocking_job(&JOBS, JOB_TIMEOUT, move || {
+        od_ontology::compile_source(&owned)
+    })
     .await
     {
-        Ok(Ok(c)) => c,
-        Ok(Err(_)) => {
-            return (StatusCode::INTERNAL_SERVER_ERROR, "compile task failed").into_response()
-        }
-        // the blocking task cannot be cancelled; it keeps its slot until done
-        Err(_) => {
+        Ok(c) => c,
+        Err(status) => {
             return (
-                StatusCode::GATEWAY_TIMEOUT,
-                "compile exceeded the time limit",
+                status,
+                "compile did not finish within its slot or time limit",
             )
                 .into_response()
         }
@@ -518,6 +533,48 @@ class AccountMove(models.Model):
         .await;
         assert_eq!(status, StatusCode::GATEWAY_TIMEOUT);
         assert!(started.elapsed() < std::time::Duration::from_secs(5));
+    }
+
+    /// A child that never reads stdin cannot block past the limit, even when the
+    /// body is larger than the pipe buffer.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_child_that_never_reads_stdin_is_stopped_at_the_limit() {
+        let bin = script("deaf", "sleep 30");
+        let started = std::time::Instant::now();
+        let (status, _) = super::run_codegen_with(
+            &bin,
+            "--classids",
+            axum::body::Bytes::from(vec![b'x'; 1024 * 1024]),
+            std::time::Duration::from_millis(300),
+        )
+        .await;
+        assert_eq!(status, StatusCode::GATEWAY_TIMEOUT);
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+    }
+
+    /// A blocking job that outlives its timeout keeps its slot until it ends.
+    #[tokio::test]
+    async fn a_timed_out_blocking_job_keeps_its_slot_until_it_finishes() {
+        use std::sync::Arc;
+        use std::time::Duration;
+        let jobs = Arc::new(tokio::sync::Semaphore::new(1));
+        let r = super::run_blocking_job(&jobs, Duration::from_millis(50), || {
+            std::thread::sleep(Duration::from_millis(600));
+        })
+        .await;
+        assert_eq!(r, Err(StatusCode::GATEWAY_TIMEOUT));
+        assert_eq!(
+            jobs.available_permits(),
+            0,
+            "slot released while the job still runs"
+        );
+        tokio::time::sleep(Duration::from_millis(900)).await;
+        assert_eq!(
+            jobs.available_permits(),
+            1,
+            "slot not returned after the job ended"
+        );
     }
 
     /// A body over the limit is refused before any job runs.
