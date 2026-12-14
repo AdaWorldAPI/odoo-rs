@@ -325,8 +325,10 @@ fn read_back(html: &str, zones: &[(String, Region)]) -> Vec<String> {
         let odoo_region = zones
             .iter()
             .find(|(_, r)| r.marker() == marker)
-            .map(|(o, _)| o.clone())
-            .unwrap_or_else(|| panic!("markup carries unknown zone marker {marker:?}"));
+            .map_or_else(
+                || panic!("markup carries unknown zone marker {marker:?}"),
+                |(o, _)| o.clone(),
+            );
         for view in zone_chunk.split("class=\"ogar-fieldview\"").skip(1) {
             let screen = unescape(between(view, "<h2 class=\"fieldview-title\">", "</h2>"));
             let entries = found.entry((screen, odoo_region.clone())).or_default();
