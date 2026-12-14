@@ -62,7 +62,7 @@ impl SlagReason {
                 "the harvest carries no tab_order, so the control has no layout address to render at"
             }
             SlagReason::SubjectSplit => {
-                "the screen id contains a '.' after the view id: a dotted control name (an xmlid such as account.action_move_line_select) was split at its last '.'; the ruff region arm must keep screen and control apart"
+                "the screen id contains a '.' after the view id: a dotted control name (an xmlid such as account.action_move_line_select) was split at its last '.'; the producer must write the subject through ruff's RegionSubject codec, which encodes the dot"
             }
         }
     }
@@ -408,31 +408,30 @@ fn field_count(lines: &[String]) -> usize {
 
 /// Fails if the rendered frames, read back, differ from the digest by anything
 /// other than the named slag, or if the comparison is hollow (the real corpus
-/// has 17 digest lines and 82 renderable fields; one line is a popup overlay).
+/// has 16 digest lines and 82 renderable fields; one line is a popup overlay).
 #[test]
 fn rendered_frames_re_derive_the_region_digest() {
     let digest = real_digest();
     let digest_lines = digest_regions(&digest);
     assert_eq!(
         digest_lines.len(),
-        17,
-        "the real digest carries 17 region lines"
+        16,
+        "the real digest carries 16 region lines"
     );
     let plan = plan(&digest_lines, &zones());
     let html = render(&plan.lines, &zones());
     let back = read_back(&html, &zones());
     assert_eq!(back, expected(&plan));
-    assert_eq!(back.len(), 16, "17 digest lines minus the one popup line");
+    assert_eq!(back.len(), 15, "16 digest lines minus the one popup line");
     assert_eq!(field_count(&back), 82, "every renderable control came back");
 }
 
-/// Fails if the residue is not exactly the three named items (a new slag
+/// Fails if the residue is not exactly the two named items (a new slag
 /// entry, or a silently vanished one, changes this list).
 #[test]
 fn the_real_slag_is_exactly_the_named_residue() {
     let digest_lines = digest_regions(&real_digest());
     let got = plan(&digest_lines, &zones()).slag;
-    let split_screen = "account_account_views.xml#view_account_form.account";
     let want = vec![
         slag(
             SlagReason::NoZone,
@@ -440,13 +439,14 @@ fn the_real_slag_is_exactly_the_named_residue() {
             "popup",
             "action_move_line_select",
         ),
+        // The stat button is named by its action's xml id, and stays on its
+        // own screen with the dot in its name (ruff#170).
         slag(
             SlagReason::PopupOpener,
-            split_screen,
+            "account_account_views.xml#view_account_form",
             "center",
-            "action_move_line_select",
+            "account.action_move_line_select",
         ),
-        slag(SlagReason::SubjectSplit, split_screen, "center", ""),
     ];
     assert_eq!(got, want);
     for s in &got {
