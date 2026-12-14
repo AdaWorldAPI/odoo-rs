@@ -162,9 +162,32 @@ fn a_grant_survives_a_codebook_regeneration_round_trip() {
 fn the_contract_mask_carries_the_same_bits() {
     let (cb, f) = fixture();
     let m = mint(&cb, &f, &names(GRANT));
-    let wide = od_ontology::codebook_wide_mask(&m);
+    let wide = od_ontology::codebook_wide_mask(&m, PAGE_1).expect("minted over page 1");
     for c in 0u8..=255 {
         assert_eq!(wide.has(c), m.words.is_set(usize::from(c)), "code {c}");
     }
     assert_eq!(wide.count(), m.words.popcount());
+}
+
+#[cfg(feature = "fieldmask")]
+#[test]
+fn a_mask_is_never_bound_to_another_page() {
+    let (cb, f) = fixture();
+    let page2 = mint_codebook_mask(
+        &cb,
+        &f,
+        MODEL,
+        "account_move.field#2",
+        &names(&["partner_id"]),
+    );
+    assert_eq!(page2.positions().len(), 1, "partner_id is on page 2");
+    // Its bit at code 60 would name another field on page 1: refused.
+    assert_eq!(
+        od_ontology::codebook_wide_mask(&page2, PAGE_1),
+        Err(od_ontology::BasisMismatch {
+            minted: "account_move.field#2".to_owned(),
+            basis: PAGE_1.to_owned(),
+        })
+    );
+    assert!(od_ontology::codebook_wide_mask(&page2, "account_move.field#2").is_ok());
 }

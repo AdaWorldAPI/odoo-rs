@@ -114,7 +114,7 @@ pub use view_mask::{
 /// Wide-mask convergence — mint `lance_graph_contract::WideFieldMask`
 /// straight from the view-stratum harvest. See `view_mask`'s module docs.
 #[cfg(feature = "fieldmask")]
-pub use view_mask::{codebook_wide_mask, mint_wide_mask, WideMaskError};
+pub use view_mask::{codebook_wide_mask, mint_wide_mask, BasisMismatch, WideMaskError};
 pub use recompute_dag::{MethodId, MethodKind, RecomputeDag};
 pub use relations::{Relation, RelationMap, RelationParseError};
 pub use triple::{member_of, model_of, parse_ndjson, ParseError, Triple};

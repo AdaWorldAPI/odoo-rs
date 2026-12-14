@@ -89,6 +89,10 @@ impl MaskWords {
 }
 
 /// Mint the projection mask: bit `i` is set iff `universe[i]` ∈ `present`.
+///
+/// Positions are sorted-universe indices: they move when a declaration is
+/// added. Harvest-side parity only; never an authorization basis (use
+/// [`mint_codebook_mask`]).
 /// Yields `universe.len().div_ceil(64)` words (zero words for an empty
 /// universe). Names in `present` that are not in `universe` simply don't
 /// set a bit — the caller reports that gap, this function doesn't hide it.
@@ -188,11 +192,41 @@ pub fn mint_codebook_mask(
     }
 }
 
-/// The contract-typed mask of the same bits.
+/// The mask was minted over another codebook page than the basis the caller
+/// binds it to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BasisMismatch {
+    /// The page the bits address.
+    pub minted: String,
+    /// The page the caller binds them to.
+    pub basis: String,
+}
+
+/// The contract-typed mask of the same bits, for the registered basis `basis`.
+///
+/// A `WideFieldMask` carries no page: bit `c` means "the field at code `c` of
+/// whatever basis the receiver supplies". So the caller names the basis it
+/// will hand the mask to, and a mask minted over another page is refused
+/// rather than reinterpreted (EXO-619: the bits only mean something against
+/// their basis).
+///
+/// # Errors
+///
+/// [`BasisMismatch`] when `m.page != basis`.
 #[cfg(feature = "fieldmask")]
-#[must_use]
-pub fn codebook_wide_mask(m: &CodebookMask) -> lance_graph_contract::WideFieldMask {
-    lance_graph_contract::WideFieldMask::from_positions(&m.positions())
+pub fn codebook_wide_mask(
+    m: &CodebookMask,
+    basis: &str,
+) -> Result<lance_graph_contract::WideFieldMask, BasisMismatch> {
+    if m.page != basis {
+        return Err(BasisMismatch {
+            minted: m.page.clone(),
+            basis: basis.to_owned(),
+        });
+    }
+    Ok(lance_graph_contract::WideFieldMask::from_positions(
+        &m.positions(),
+    ))
 }
 
 /// The model's ordered field universe from the SPO corpus: the member names

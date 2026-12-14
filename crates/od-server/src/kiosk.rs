@@ -18,7 +18,8 @@ use lance_graph_contract::property::PrefetchDepth;
 use lance_graph_contract::rbac::{ActorId, ClassGrant, OpMask, Operation, RoleId};
 use od_ontology::codebook::Codebook;
 use od_ontology::extract_view_fields;
-use od_ontology::field_census::{census, FieldFacts, Standing};
+use od_ontology::field_census::{census, FieldFacts, Standing, MODEL};
+use od_ontology::{codebook_wide_mask, mint_codebook_mask, Refusal};
 use ogar_auth::user::{AuthContext, AuthenticatedUser, User, UserId};
 use ogar_rbac::{GrantSource, OgarRbac};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
@@ -166,25 +167,30 @@ struct Split {
     not_admitted: Vec<(String, Standing)>,
 }
 
-/// Splits form fields by position and admission. The page-1 basis is page 1 ∩
-/// admitted: a position the census does not admit is never placed in a grant,
-/// whatever the policy says.
+/// Splits form fields by position and admission, through the one codebook
+/// minter (`mint_codebook_mask`). The page-1 basis is page 1 ∩ admitted: a
+/// position the census does not admit is never placed in a grant, whatever the
+/// policy says.
 fn split(fields: &[String], cb: &Codebook, facts: &BTreeMap<String, FieldFacts>) -> Split {
-    let standing = |f: &str| facts.get(f).map(FieldFacts::standing);
+    let m = mint_codebook_mask(cb, facts, MODEL, PAGE_1, fields);
     let mut s = Split {
         page1: Vec::new(),
         page2: Vec::new(),
         unharvested: Vec::new(),
         not_admitted: Vec::new(),
     };
+    for (f, why) in &m.refused {
+        match why {
+            Refusal::NoPosition => s.unharvested.push(f.clone()),
+            Refusal::OtherPage(_) => s.page2.push(f.clone()),
+            Refusal::NotAdmitted(st) => s.not_admitted.push((f.clone(), *st)),
+        }
+    }
     for f in fields {
-        match cb.code_of(&format!("odoo:account_move.{f}")) {
-            None => s.unharvested.push(f.clone()),
-            Some(_) if standing(f) != Some(Standing::Admitted) => s
-                .not_admitted
-                .push((f.clone(), standing(f).unwrap_or(Standing::AwaitingEvidence))),
-            Some((PAGE_1, code)) => s.page1.push((code, f.clone())),
-            Some(_) => s.page2.push(f.clone()),
+        if let Some((PAGE_1, code)) = cb.code_of(&format!("{MODEL}.{f}")) {
+            if m.words.is_set(usize::from(code)) {
+                s.page1.push((code, f.clone()));
+            }
         }
     }
     s
@@ -214,14 +220,15 @@ pub fn account_move_form() -> Screen {
         not_admitted,
     } = split(&form.fields, &cb, &facts);
 
-    let granted: Vec<u8> = page1
+    let granted: Vec<String> = page1
         .iter()
         .filter(|(_, f)| !policy.hides(f))
-        .map(|&(c, _)| c)
+        .map(|(_, f)| f.clone())
         .collect();
+    let grant = mint_codebook_mask(&cb, &facts, MODEL, PAGE_1, &granted);
     let rbac = OgarRbac::new(Grants {
         concept: policy.concept,
-        mask: WideFieldMask::from_positions(&granted),
+        mask: codebook_wide_mask(&grant, PAGE_1).expect("the grant is minted over page 1"),
         grants: vec![ClassGrant::new(policy.concept, OpMask::READ)],
     });
     let class = render_classid(AppPrefix::Odoo.prefix(), policy.concept);
