@@ -15,6 +15,12 @@ serde_json = "1"
 # od-ontology compiles OGAR (ogar-vocab + ogar-from-ruff + ruff_python_spo) in,
 # unconditionally (the former `ogar-emit` gate was retired 2026-07-06).
 od-ontology = { path = "../od-ontology" }
+# /kiosk screens: a kiosk user through OGAR's RBAC authority, rendered by the
+# OGAR fieldview template at codebook positions.
+ogar-auth = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+ogar-rbac = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+ogar-render-askama = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
 
 [dev-dependencies]
 # Drive the axum Router in-process (oneshot) for the /compile integration test.

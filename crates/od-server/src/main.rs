@@ -31,6 +31,9 @@
 //!   output (the ActionDef lowering rows).
 //! - `POST /codegen/:mode` — the same subprocess call for any `od-codegen`
 //!   mode, so a new mode needs no new route.
+//! - `GET  /kiosk/account.move` — the account.move form rendered for the
+//!   kiosk user through OGAR's RBAC authority, at codebook positions (see
+//!   `kiosk.rs`).
 //! - `POST /compile`  — body = an Odoo model `.py` source; returns JSON with one
 //!   entry per compiled class: name, OGAR-V3 classid (`0x…`, canon-high), and
 //!   attribute / association / action counts. 422 when nothing compiles
@@ -48,8 +51,11 @@
 //! but the writer that persists those rows belongs with odoo-rs's storage
 //! arc and is not called from here.
 
+mod kiosk;
+
 use std::process::Stdio;
 
+use axum::Json;
 use axum::{
     body::Bytes,
     extract::Path,
@@ -58,7 +64,6 @@ use axum::{
     routing::{get, post},
     Router,
 };
-use axum::Json;
 use serde::Serialize;
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
@@ -79,12 +84,20 @@ fn app() -> Router {
     Router::new()
         .route("/health", get(health))
         .route("/", get(onboarding))
-        .route("/classids", post(|body: Bytes| run_codegen("--classids", body)))
-        .route("/actions", post(|body: Bytes| run_codegen("--actions", body)))
+        .route(
+            "/classids",
+            post(|body: Bytes| run_codegen("--classids", body)),
+        )
+        .route(
+            "/actions",
+            post(|body: Bytes| run_codegen("--actions", body)),
+        )
         // convenience: /codegen/<mode> for future modes without new routes
         .route("/codegen/:mode", post(codegen_mode))
         // in-process OGAR-V3 landing: Odoo .py source -> CompiledClass JSON
         .route("/compile", post(compile))
+        // the account.move form for the kiosk user, through OGAR's RBAC
+        .route("/kiosk/account.move", get(|| async { Html(kiosk::page()) }))
 }
 
 #[tokio::main]
@@ -100,7 +113,10 @@ async fn main() {
     let listener = tokio::net::TcpListener::bind(&addr)
         .await
         .unwrap_or_else(|e| panic!("bind {addr}: {e}"));
-    eprintln!("od-server listening on {addr} (storage_backend={})", storage_backend());
+    eprintln!(
+        "od-server listening on {addr} (storage_backend={})",
+        storage_backend()
+    );
     axum::serve(listener, app).await.expect("server error");
 }
 
@@ -127,6 +143,7 @@ async fn onboarding() -> Html<String> {
          <li><code>GET  /health</code> — liveness (Railway healthcheck)</li>\
          <li><code>POST /classids</code> — SPO ndjson &rarr; table→classid map</li>\
          <li><code>POST /actions</code> — SPO ndjson &rarr; ActionDef rows</li>\
+         <li><code>GET  /kiosk/account.move</code> — the account.move form for the kiosk user</li>\
          </ul>\
          <p>Example: <code>curl --data-binary @account.spo.ndjson $URL/classids</code></p>"
     ))
@@ -190,7 +207,10 @@ async fn run_codegen(flag: &str, body: Bytes) -> impl IntoResponse {
     };
 
     match out.status.code() {
-        Some(0) => (StatusCode::OK, String::from_utf8_lossy(&out.stdout).into_owned()),
+        Some(0) => (
+            StatusCode::OK,
+            String::from_utf8_lossy(&out.stdout).into_owned(),
+        ),
         // exit 2 = degenerate input (empty/malformed ndjson, zero triples) per #512
         Some(2) => (
             StatusCode::UNPROCESSABLE_ENTITY,
@@ -236,7 +256,11 @@ async fn compile(body: Bytes) -> impl IntoResponse {
     let src = match std::str::from_utf8(&body) {
         Ok(s) => s,
         Err(_) => {
-            return (StatusCode::BAD_REQUEST, "request body must be UTF-8 .py source").into_response()
+            return (
+                StatusCode::BAD_REQUEST,
+                "request body must be UTF-8 .py source",
+            )
+                .into_response()
         }
     };
 
@@ -310,7 +334,10 @@ class AccountMove(models.Model):
         assert_eq!(status, StatusCode::OK, "body: {body}");
         // the OGAR-V3 render address for account.move (concept 0x0202 ‖ Odoo app 0x0002)
         assert!(body.contains("\"0x02020002\""), "classid missing: {body}");
-        assert!(body.contains("\"name\":\"account_move\""), "name missing: {body}");
+        assert!(
+            body.contains("\"name\":\"account_move\""),
+            "name missing: {body}"
+        );
         // 2 associations (partner_id, line_ids) + 1 action (_compute_amount)
         assert!(body.contains("\"associations\":2"), "assoc count: {body}");
         assert!(body.contains("\"actions\":1"), "action count: {body}");
@@ -322,6 +349,42 @@ class AccountMove(models.Model):
     async fn compile_rejects_non_model_source() {
         let (status, _) = post("/compile", "print('not a model')").await;
         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    }
+
+    /// The kiosk screen renders the granted fields and names every gap.
+    #[tokio::test]
+    async fn kiosk_screen_renders_granted_fields_and_names_the_gaps() {
+        let resp = app()
+            .oneshot(
+                Request::builder()
+                    .uri("/kiosk/account.move")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = resp.into_body().collect().await.unwrap().to_bytes();
+        let body = String::from_utf8(body.to_vec()).unwrap();
+        let s = crate::kiosk::account_move_form();
+        // 44 page-1 fields: the policy hides the amounts, shows the rest.
+        assert_eq!(s.shown.len() + s.hidden.len(), 44);
+        assert!(!s.hidden.is_empty() && s.hidden.iter().all(|f| f.contains("amount")));
+        assert!(s.shown.iter().all(|(_, f)| !f.contains("amount")));
+        assert_eq!((s.page2.len(), s.unharvested.len()), (32, 10));
+        // Every shown field is in the markup at its own codebook position.
+        for (pos, name) in &s.shown {
+            let at = format!(
+                "data-field-pos=\"{pos}\">\n      <dt class=\"fieldview-label\">{name}</dt>"
+            );
+            assert!(body.contains(&at), "{name} not served at {pos}");
+        }
+        // No hidden field is served, and the named gaps are on the page.
+        for name in &s.hidden {
+            assert!(!body.contains(&format!(">{name}</dt>")), "{name} served");
+        }
+        assert!(body.contains("Codebook page 2 (32,"));
+        assert!(body.contains("Unharvested (10,"));
     }
 
     /// Non-UTF-8 body → 400.
