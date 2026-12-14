@@ -100,6 +100,7 @@ fn every_emitter_of_currency_id_reaches_the_proposals() {
             ("_compute_currency_id", EmitVia::EmittedBy),
             ("_compute_currency_id", EmitVia::WritesField),
             ("_onchange_invoice_vendor_bill", EmitVia::WritesField),
+            ("action_switch_move_type", EmitVia::WritesField),
         ]
     );
     let proposals: serde_json::Value = serde_json::from_str(PROPOSALS).unwrap();
@@ -194,7 +195,7 @@ fn inheritance_kind_stays_unknown_without_a_witness_and_distinct_with_one() {
 }
 
 #[test]
-fn the_posting_call_and_state_write_are_slag_and_the_check_binds() {
+fn the_posting_call_is_slag_the_state_write_is_harvested_and_the_check_binds() {
     let ore = ore();
     let cw = crosswalk(&ore, MODEL, &BTreeMap::new()).unwrap();
     let call = cw
@@ -208,31 +209,45 @@ fn the_posting_call_and_state_write_are_slag_and_the_check_binds() {
         call.near_miss,
         ["odoo:account_move.action_post reads_field odoo:account_move._post"]
     );
+    // ruff harvests `to_post.write({'state': 'posted', ...})` in `_post`:
+    // `to_post |= partial.exchange_move_id` keeps `to_post` the own
+    // recordset, so the posting write is in the ore and state has `_post` as
+    // an emitter.
+    assert!(!cw
+        .slag
+        .iter()
+        .any(|s| s.reason == SlagReason::WriteNotEmitted));
+    let state = cw.facts.iter().find(|f| f.field == "state").unwrap();
+    assert!(state.emitters.iter().any(|e| e.method == "_post"));
+
+    // The check binds: without that write the demand is slag again.
+    let without: Vec<_> = ore
+        .iter()
+        .filter(|t| {
+            !(t.s == "odoo:account_move._post"
+                && t.p == "writes_field"
+                && t.o == "odoo:account_move.state")
+        })
+        .cloned()
+        .collect();
+    let cw = crosswalk(&without, MODEL, &BTreeMap::new()).unwrap();
     assert!(cw
         .slag
         .iter()
         .any(|s| s.reason == SlagReason::WriteNotEmitted));
 
-    // An ore that holds both facts has neither slag item.
+    // An ore that also holds the call has no posting slag item.
     let mut fixed = ore.clone();
     fixed.push(triple(
         "odoo:account_move.action_post",
         "calls",
         "self._post",
     ));
-    fixed.push(triple(
-        "odoo:account_move._post",
-        "writes_field",
-        "odoo:account_move.state",
-    ));
     let cw = crosswalk(&fixed, MODEL, &BTreeMap::new()).unwrap();
     assert!(!cw.slag.iter().any(|s| matches!(
         s.reason,
         SlagReason::CallNotEmitted | SlagReason::WriteNotEmitted
     )));
-    // With the write in the ore, state gains _post as an emitter.
-    let state = cw.facts.iter().find(|f| f.field == "state").unwrap();
-    assert!(state.emitters.iter().any(|e| e.method == "_post"));
 }
 
 #[test]
