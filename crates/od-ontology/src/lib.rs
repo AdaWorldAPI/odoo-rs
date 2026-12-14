@@ -65,6 +65,8 @@ mod view_mask;
 pub mod class_proposer;
 /// Append-only codebook: every harvested name's fixed `(group, code)`.
 pub mod codebook;
+/// `account.move` field census: declarations kept apart from observations.
+pub mod field_census;
 /// Compile-time codebook tables, generated from `data/codebook.tsv`.
 pub mod codebook_gen;
 /// The declarations a model's reads can resolve to outside its own file.
