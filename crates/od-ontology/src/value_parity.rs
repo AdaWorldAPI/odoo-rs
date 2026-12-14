@@ -59,6 +59,9 @@ pub enum Grade {
     /// Witnessed only; the closure declares the name as a field in a file
     /// other than the lifted one.
     DeclaredOutsideModelFile,
+    /// Witnessed only; the lifted file itself declares the name, so the gap
+    /// is the lift's (it produced no column for it).
+    DeclaredInModelFile,
     /// Witnessed only; the closure declares no field of that name.
     ColumnNotInClosure,
     /// Predicted only; the witness has no such column.
@@ -74,6 +77,9 @@ pub enum ValueSlagReason {
     NullabilityDrift,
     /// A witnessed column the closure declares outside the lifted file.
     DeclaredOutsideModelFile,
+    /// A witnessed column declared in the lifted file, for which the lift
+    /// predicted no column.
+    DeclaredInModelFile,
     /// A witnessed column the closure does not declare at all.
     ColumnNotInClosure,
     /// A predicted column the witness lacks.
@@ -155,6 +161,8 @@ pub struct ValueCoverage {
     pub nullability_drift: usize,
     /// Rows graded [`Grade::DeclaredOutsideModelFile`].
     pub declared_outside_model_file: usize,
+    /// Rows graded [`Grade::DeclaredInModelFile`].
+    pub declared_in_model_file: usize,
     /// Rows graded [`Grade::ColumnNotInClosure`].
     pub column_not_in_closure: usize,
     /// Rows graded [`Grade::PredictedNotWitnessed`].
@@ -202,7 +210,8 @@ impl Conventions {
     ///
     /// On any other line that is not `orm_column=<name>:<type>`,
     /// `association=<kind>:<type>|none` or `kwarg_type=<type>:<option>:<PG type>`
-    /// with non-empty parts, on an association kind given twice, and on a
+    /// with non-empty parts, on an association kind or a `kwarg_type`
+    /// `(type, option)` pair given twice, and on a
     /// `kwarg_type` option the IR does not carry. A bad row is never skipped.
     pub fn parse(text: &str) -> Result<Self, String> {
         let mut out = Self::default();
@@ -235,6 +244,15 @@ impl Conventions {
                     if !KNOWN_OPTIONS.contains(&option) {
                         return Err(format!(
                             "conventions line {at}: option {option:?} is not one the IR carries ({KNOWN_OPTIONS:?})"
+                        ));
+                    }
+                    if out
+                        .kwarg_types
+                        .iter()
+                        .any(|(ty, opt, _)| ty == left && opt == option)
+                    {
+                        return Err(format!(
+                            "conventions line {at}: kwarg_type {left}:{option} given twice"
                         ));
                     }
                     out.kwarg_types
@@ -326,6 +344,9 @@ fn parse_witness(tsv: &str) -> Result<BTreeMap<String, Witnessed>, String> {
             return Err(format!("witness: duplicate column {TABLE}.{column}"));
         }
     }
+    if out.is_empty() {
+        return Err(format!("witness: no column of table {TABLE}"));
+    }
     Ok(out)
 }
 
@@ -340,7 +361,8 @@ fn parse_witness(tsv: &str) -> Result<BTreeMap<String, Witnessed>, String> {
 ///
 /// # Errors
 ///
-/// When the witness or the conventions do not parse.
+/// When the witness or the conventions do not parse, or the witness has no
+/// column of `account_move`.
 pub fn parity(
     witness_tsv: &str,
     conventions: &str,
@@ -356,6 +378,14 @@ pub fn parity(
         no_column,
     } = predictions(lifted, &conv);
 
+    // The lifted file's own fields: the closure records the model file's
+    // attributes and bases, not its fields, so these come from the lift.
+    let lifted_names: BTreeSet<&str> = lifted
+        .attributes
+        .iter()
+        .map(|a| a.name.as_str())
+        .chain(lifted.associations.iter().map(|a| a.name.as_str()))
+        .collect();
     let names: BTreeSet<&String> = witness
         .keys()
         .chain(predicted.keys())
@@ -369,6 +399,7 @@ pub fn parity(
             witness.get(name),
             predicted.get(name),
             &no_column,
+            &lifted_names,
             closure,
             &conv,
             &mut slag,
@@ -386,6 +417,7 @@ pub fn parity(
         type_drift: count(Grade::TypeDrift),
         nullability_drift: count(Grade::NullabilityDrift),
         declared_outside_model_file: count(Grade::DeclaredOutsideModelFile),
+        declared_in_model_file: count(Grade::DeclaredInModelFile),
         column_not_in_closure: count(Grade::ColumnNotInClosure),
         predicted_not_witnessed: count(Grade::PredictedNotWitnessed),
         slag: slag.len(),
@@ -420,7 +452,8 @@ fn null_word(not_null: bool) -> &'static str {
 /// # Errors
 ///
 /// When the lift has no `account_move` class, the closure or the conventions
-/// do not parse, or the witness is malformed.
+/// do not parse, the closure is not `account_move`'s at the pinned revision,
+/// or the witness is malformed.
 pub fn render() -> Result<String, String> {
     render_with(crate::closure::CLOSURE_JSON)
 }
@@ -438,6 +471,14 @@ pub fn render_with(closure_json: &str) -> Result<String, String> {
         .ok_or_else(|| format!("the lift of account_move_real.py has no class {TABLE}"))?;
     let closure: Closure =
         serde_json::from_str(closure_json).map_err(|e| format!("closure: {e}"))?;
+    // The report names the pinned revision and model, so the closure it is
+    // graded against must be theirs.
+    if closure.model != TABLE || closure.source_commit != ODOO_REV {
+        return Err(format!(
+            "closure is for {} at {}, not {TABLE} at {ODOO_REV}",
+            closure.model, closure.source_commit
+        ));
+    }
     let parity = parity(WITNESS_TSV, CONVENTIONS, &lifted.class, &closure)?;
     let doc = serde_json::json!({
         "source_commit": ODOO_REV,
@@ -608,6 +649,7 @@ fn grade_row(
     w: Option<&Witnessed>,
     p: Option<&Predicted>,
     no_column: &BTreeMap<String, (String, String)>,
+    lifted_names: &BTreeSet<&str>,
     closure: &Closure,
     conv: &Conventions,
     slag: &mut Vec<ValueSlag>,
@@ -715,13 +757,32 @@ fn grade_row(
             let lift_note = no_column.get(name).map_or_else(String::new, |(reason, _)| {
                 format!("; lift expects no column: {reason}")
             });
-            if paths.is_empty() {
+            // The lift declaring the name and still predicting no column is the
+            // lift's gap, whoever else declares it. Otherwise an external
+            // declaration points at the base models.
+            let lifted_has = lifted_names.contains(name);
+            let external = paths.iter().any(|p| *p != closure.model_file);
+            let in_model_file = lifted_has || paths.iter().any(|p| *p == closure.model_file);
+            if !in_model_file && !external {
                 row.grade = Grade::ColumnNotInClosure;
                 slag.push(ValueSlag {
                     reason: ValueSlagReason::ColumnNotInClosure,
                     remedy: ValueRemedy::ObserveRegistry,
                     column: name.to_string(),
                     detail: format!("no field of this name in the closure{lift_note}"),
+                });
+            } else if lifted_has || !external {
+                // Declared in the file the lift read: harvesting other models
+                // would not help, the lift itself produced no column.
+                row.grade = Grade::DeclaredInModelFile;
+                slag.push(ValueSlag {
+                    reason: ValueSlagReason::DeclaredInModelFile,
+                    remedy: ValueRemedy::RuffOreExtension,
+                    column: name.to_string(),
+                    detail: format!(
+                        "declared in the lifted file {}{lift_note}",
+                        closure.model_file
+                    ),
                 });
             } else {
                 row.grade = Grade::DeclaredOutsideModelFile;
