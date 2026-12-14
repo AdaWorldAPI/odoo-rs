@@ -257,8 +257,7 @@ fn a_witness_without_the_table_is_refused() {
     let header = WITNESS.lines().next().expect("header");
     let other_table = format!("{header}\nres_partner\tid\tinteger\tNO\t\n");
     let err = parity(&other_table, CONF, &lifted(), &closure)
-        .err()
-        .expect("no account_move column is an error");
+        .expect_err("no account_move column is an error");
     assert!(err.contains("account_move"), "{err}");
 }
 

@@ -398,8 +398,10 @@ pub fn parity(
             name,
             witness.get(name),
             predicted.get(name),
-            &no_column,
-            &lifted_names,
+            &LiftFacts {
+                no_column: &no_column,
+                names: &lifted_names,
+            },
             closure,
             &conv,
             &mut slag,
@@ -642,14 +644,21 @@ fn predictions(lifted: &ogar_vocab::Class, conv: &Conventions) -> Predictions {
     }
 }
 
+/// What the lift says about names it predicts no column for.
+struct LiftFacts<'a> {
+    /// Names the lift expects no column for, with the reason and the source.
+    no_column: &'a BTreeMap<String, (String, String)>,
+    /// The lifted class's own attribute and association names.
+    names: &'a BTreeSet<&'a str>,
+}
+
 /// Grades one column name against both oracles, pushing its slag facts.
 #[allow(clippy::too_many_lines)] // one linear case analysis, like ore_crosswalk::crosswalk_with_closure
 fn grade_row(
     name: &str,
     w: Option<&Witnessed>,
     p: Option<&Predicted>,
-    no_column: &BTreeMap<String, (String, String)>,
-    lifted_names: &BTreeSet<&str>,
+    lift: &LiftFacts<'_>,
     closure: &Closure,
     conv: &Conventions,
     slag: &mut Vec<ValueSlag>,
@@ -754,15 +763,18 @@ fn grade_row(
                 .collect();
             paths.sort();
             paths.dedup();
-            let lift_note = no_column.get(name).map_or_else(String::new, |(reason, _)| {
-                format!("; lift expects no column: {reason}")
-            });
+            let lift_note = lift
+                .no_column
+                .get(name)
+                .map_or_else(String::new, |(reason, _)| {
+                    format!("; lift expects no column: {reason}")
+                });
             // The lift declaring the name and still predicting no column is the
             // lift's gap, whoever else declares it. Otherwise an external
             // declaration points at the base models.
-            let lifted_has = lifted_names.contains(name);
+            let lifted_has = lift.names.contains(name);
             let external = paths.iter().any(|p| *p != closure.model_file);
-            let in_model_file = lifted_has || paths.iter().any(|p| *p == closure.model_file);
+            let in_model_file = lifted_has || paths.contains(&closure.model_file);
             if !in_model_file && !external {
                 row.grade = Grade::ColumnNotInClosure;
                 slag.push(ValueSlag {
@@ -809,7 +821,7 @@ fn grade_row(
         _ => {
             // Neither oracle has a column: the lift says there is none.
             row.grade = Grade::NoColumnExpected;
-            if let Some((reason, source)) = no_column.get(name) {
+            if let Some((reason, source)) = lift.no_column.get(name) {
                 row.note.clone_from(reason);
                 row.source.clone_from(source);
             }
