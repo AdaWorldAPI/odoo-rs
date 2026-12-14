@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use od_ontology::value_parity::{
-    parity, render, ruff_no_column, Conventions, Grade, ValueParity, ValueSlagReason,
+    parity, render, ruff_facts, Conventions, Grade, RuffFacts, ValueParity, ValueSlagReason,
 };
 
 const COMMITTED: &str = include_str!("../../../data/account_move.9cd6f090.value_parity.json");
@@ -33,8 +33,12 @@ fn witness_columns() -> BTreeSet<&'static str> {
 }
 
 fn run(conf: &str) -> ValueParity {
+    run_with(conf, &ruff_facts(LIFT))
+}
+
+fn run_with(conf: &str, ruff: &RuffFacts) -> ValueParity {
     let closure = od_ontology::closure::committed().expect("closure parses");
-    parity(WITNESS, conf, &lifted(), &ruff_no_column(LIFT), &closure).expect("parity")
+    parity(WITNESS, conf, &lifted(), ruff, &closure).expect("parity")
 }
 
 #[test]
@@ -190,7 +194,7 @@ fn a_non_stored_compute_is_not_predicted() {
 #[test]
 fn a_field_ruff_proves_columnless_is_not_predicted() {
     let closure = od_ontology::closure::committed().expect("closure parses");
-    let facts = ruff_no_column(LIFT);
+    let facts = ruff_facts(LIFT).no_column;
     let witness = witness_columns();
     // Silent: ruff names no witnessed column as columnless.
     let wrong: Vec<_> = facts
@@ -203,7 +207,9 @@ fn a_field_ruff_proves_columnless_is_not_predicted() {
     );
 
     let with = run(CONF);
-    let without = parity(WITNESS, CONF, &lifted(), &BTreeMap::new(), &closure).expect("parity");
+    let mut no_facts = ruff_facts(LIFT);
+    no_facts.no_column = BTreeMap::new();
+    let without = parity(WITNESS, CONF, &lifted(), &no_facts, &closure).expect("parity");
     let melted: Vec<&str> = without
         .slag
         .iter()
@@ -228,8 +234,10 @@ fn a_field_ruff_proves_columnless_is_not_predicted() {
 #[test]
 fn a_kwarg_type_row_names_the_option_the_lift_dropped() {
     // invoice_currency_rate is `fields.Float(..., digits=0)`: Odoo stores it as
-    // NUMERIC, the lift cannot carry `digits=0`, and the kwarg_type row is what
-    // says the missing option is the cause rather than OGAR's type table.
+    // NUMERIC. The lift cannot carry `digits=0`; ruff's `Field::digits` does,
+    // and the kwarg_type row turns it into NUMERIC. Without ruff's fact the
+    // row still names the missing option as the cause; without the row the
+    // drift points at OGAR's type table.
     let line = "kwarg_type=float:digits:NUMERIC";
     assert_eq!(CONF.lines().filter(|l| l.trim() == line).count(), 1);
     let without: String = CONF
@@ -245,7 +253,22 @@ fn a_kwarg_type_row_names_the_option_the_lift_dropped() {
             .expect("invoice_currency_rate drifts")
     };
     use od_ontology::value_parity::ValueRemedy;
-    assert_eq!(remedy_of(&run(CONF)), ValueRemedy::RuffOreExtension);
+    let facts = ruff_facts(LIFT);
+    assert!(facts.digits.contains("invoice_currency_rate"));
+    let hit = run(CONF);
+    let rate = hit
+        .rows
+        .iter()
+        .find(|r| r.column == "invoice_currency_rate")
+        .expect("invoice_currency_rate row");
+    assert_eq!(rate.grade, Grade::Hit);
+    assert!(hit.slag.iter().all(|s| s.column != "invoice_currency_rate"));
+    let mut no_digits = facts.clone();
+    no_digits.digits.clear();
+    assert_eq!(
+        remedy_of(&run_with(CONF, &no_digits)),
+        ValueRemedy::RuffOreExtension
+    );
     assert_eq!(remedy_of(&run(&without)), ValueRemedy::OgarTypeRow);
     // sending_data (fields.Json) was the type-table remedy until OGAR's
     // pg_types.conf gained `ogar json JSONB`; it is a Hit now.
@@ -300,14 +323,8 @@ fn a_witness_without_the_table_is_refused() {
     let closure = od_ontology::closure::committed().expect("closure parses");
     let header = WITNESS.lines().next().expect("header");
     let other_table = format!("{header}\nres_partner\tid\tinteger\tNO\t\n");
-    let err = parity(
-        &other_table,
-        CONF,
-        &lifted(),
-        &ruff_no_column(LIFT),
-        &closure,
-    )
-    .expect_err("no account_move column is an error");
+    let err = parity(&other_table, CONF, &lifted(), &ruff_facts(LIFT), &closure)
+        .expect_err("no account_move column is an error");
     assert!(err.contains("account_move"), "{err}");
 }
 
