@@ -487,14 +487,17 @@ class AccountMove(models.Model):
         path.to_string_lossy().into_owned()
     }
 
-    /// The subprocess sees no server environment beyond PATH: a variable set in
-    /// the server process does not reach it.
+    /// The subprocess sees no server environment beyond PATH. The test process
+    /// always holds more (cargo sets `CARGO_PKG_*` for every test run), which
+    /// the precondition checks by reading only: the environment is never
+    /// written, so this is safe alongside parallel tests.
     #[cfg(unix)]
     #[tokio::test]
     async fn codegen_subprocess_gets_a_cleared_environment() {
-        // SAFETY of the test: the name is unique to this test, set before the
-        // child is spawned, and read by nothing else in this process.
-        std::env::set_var("OD_SERVER_TEST_SENTINEL", "must-not-leak");
+        assert!(
+            std::env::vars_os().any(|(k, _)| k == "CARGO_PKG_NAME"),
+            "precondition: the test process has variables beyond PATH"
+        );
         // The child prints variable NAMES only: a failure must never print a
         // value, because the host's environment may hold credentials.
         let bin = script("printenv", "cat >/dev/null; env | cut -d= -f1");
@@ -518,11 +521,57 @@ class AccountMove(models.Model):
         );
     }
 
+    /// Whether `pid` still names a live process (Linux `/proc`; a zombie whose
+    /// parent has not reaped it counts as stopped).
+    #[cfg(target_os = "linux")]
+    fn alive(pid: &str) -> bool {
+        match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
+            Ok(stat) => stat
+                .rsplit_once(") ")
+                .is_some_and(|(_, rest)| !rest.starts_with('Z')),
+            Err(_) => false,
+        }
+    }
+
+    /// The child a sleeper script started, read from its pid file, and a check
+    /// that it is stopped within two seconds of the timeout.
+    #[cfg(target_os = "linux")]
+    async fn assert_stopped(pidfile: &std::path::Path) {
+        let pid = std::fs::read_to_string(pidfile).expect("the script wrote its pid");
+        let pid = pid.trim().to_owned();
+        for _ in 0..40 {
+            if !alive(&pid) {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        // Clean up before failing, so a failed run leaves nothing behind.
+        let _ = std::process::Command::new("kill")
+            .arg("-9")
+            .arg(&pid)
+            .status();
+        panic!("the timed-out child {pid} was still running");
+    }
+
+    /// A sleeper that records its pid and then becomes the sleep itself
+    /// (`exec`), so the recorded pid is the workload.
+    #[cfg(unix)]
+    fn sleeper(name: &str) -> (String, std::path::PathBuf) {
+        let pidfile =
+            std::env::temp_dir().join(format!("od-server-test-{}-{name}.pid", std::process::id()));
+        let _ = std::fs::remove_file(&pidfile);
+        let bin = script(
+            name,
+            &format!("echo $$ > '{}'\nexec sleep 30", pidfile.display()),
+        );
+        (bin, pidfile)
+    }
+
     /// A job that runs past the limit is stopped and reported as 504.
     #[cfg(unix)]
     #[tokio::test]
     async fn a_codegen_job_past_the_time_limit_is_stopped() {
-        let bin = script("sleeper", "sleep 30");
+        let (bin, pidfile) = sleeper("sleeper");
         let started = std::time::Instant::now();
         let (status, _) = super::run_codegen_with(
             &bin,
@@ -533,6 +582,9 @@ class AccountMove(models.Model):
         .await;
         assert_eq!(status, StatusCode::GATEWAY_TIMEOUT);
         assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        #[cfg(target_os = "linux")]
+        assert_stopped(&pidfile).await;
+        let _ = pidfile;
     }
 
     /// A child that never reads stdin cannot block past the limit, even when the
@@ -540,7 +592,7 @@ class AccountMove(models.Model):
     #[cfg(unix)]
     #[tokio::test]
     async fn a_child_that_never_reads_stdin_is_stopped_at_the_limit() {
-        let bin = script("deaf", "sleep 30");
+        let (bin, pidfile) = sleeper("deaf");
         let started = std::time::Instant::now();
         let (status, _) = super::run_codegen_with(
             &bin,
@@ -551,6 +603,9 @@ class AccountMove(models.Model):
         .await;
         assert_eq!(status, StatusCode::GATEWAY_TIMEOUT);
         assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        #[cfg(target_os = "linux")]
+        assert_stopped(&pidfile).await;
+        let _ = pidfile;
     }
 
     /// A blocking job that outlives its timeout keeps its slot until it ends.
