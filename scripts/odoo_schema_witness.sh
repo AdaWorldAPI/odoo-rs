@@ -38,8 +38,9 @@ git_src() { git -c safe.directory='*' -C "$ODOO_SRC" "$@"; }
 #  3. after the install (below), every installed module and the core `odoo/`
 #     package complete.
 # Byte-code caches are not source (an Odoo checkout's .gitignore excludes them).
-changed="$(git_src status --porcelain --untracked-files=all \
-  | grep -v '^ D ' | grep -Ev '^\?\? (.*/)?__pycache__/[^/]+\.pyc$' || true)"
+# --ignored as well: an ignored addon would be loaded by Odoo just the same.
+changed="$(git_src status --porcelain --untracked-files=all --ignored \
+  | grep -v '^ D ' | grep -Ev '^(\?\?|!!) (.*/)?__pycache__/([^/]+\.pyc)?$' || true)"
 [ -z "$changed" ] || { printf 'ODOO_SRC differs from %s:\n%s\n' "$sha" "$changed" >&2; exit 1; }
 missing_manifests="$(git_src ls-tree -r --name-only HEAD addons odoo/addons \
   | grep -E '^(addons|odoo/addons)/[^/]+/__manifest__\.py$' \
@@ -110,7 +111,23 @@ cat > "$stage/provenance.json" <<JSON
 JSON
 # Publish the pair only once both are complete and agree, so a failure never
 # leaves a new catalogue beside an old provenance (or a partial file).
-[ "$rows" -gt 0 ] && "$ODOO_PY" -c 'import json,sys; json.load(open(sys.argv[1]))' "$stage/provenance.json"
-mv "$stage/columns.tsv" "${prefix}.pg_columns.tsv"
-mv "$stage/provenance.json" "${prefix}.pg_columns.provenance.json"
+# Each check is its own command: `a && b` does not stop under set -e when a fails.
+[ "$rows" -gt 0 ] || { echo "the catalogue has no rows" >&2; exit 1; }
+"$ODOO_PY" -c 'import json,sys; json.load(open(sys.argv[1]))' "$stage/provenance.json"
+# Two renames cannot be one atomic step, so keep the previous pair until both
+# new files are in place, and put it back if either rename fails.
+for f in pg_columns.tsv pg_columns.provenance.json; do
+  [ ! -e "${prefix}.$f" ] || cp -p "${prefix}.$f" "$stage/old.$f"
+done
+publish() {
+  mv "$stage/columns.tsv" "${prefix}.pg_columns.tsv" &&
+    mv "$stage/provenance.json" "${prefix}.pg_columns.provenance.json"
+}
+if ! publish; then
+  for f in pg_columns.tsv pg_columns.provenance.json; do
+    if [ -e "$stage/old.$f" ]; then cp -p "$stage/old.$f" "${prefix}.$f"; else rm -f "${prefix}.$f"; fi
+  done
+  echo "publishing failed; the previous pair is restored" >&2
+  exit 1
+fi
 echo "wrote ${prefix}.pg_columns.tsv (${rows} columns, ${tables} tables)"

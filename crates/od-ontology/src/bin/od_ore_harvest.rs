@@ -10,14 +10,16 @@
 //!
 //! Writes `data/account_move.9cd6f090.ore.ndjson`, its provenance file, the
 //! model's closure (`data/account_move.9cd6f090.closure.json`, see
-//! [`od_ontology::closure`]) and `data/account_move.9cd6f090.proposals.json`. Reads Odoo source and runs
-//! nothing of Odoo.
+//! [`od_ontology::closure`]), `data/account_move.9cd6f090.proposals.json` and
+//! `data/account_move.9cd6f090.value_parity.json` (the PostgreSQL witness against the lift,
+//! see [`od_ontology::value_parity`]). Reads Odoo source and runs nothing of Odoo.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 use od_ontology::odoo_class_proposals;
 use od_ontology::pinned_ore::{self, ODOO_REV, SOURCE_FILE, SOURCE_SHA256};
+use od_ontology::value_parity;
 use sha2::{Digest, Sha256};
 
 fn data_dir() -> PathBuf {
@@ -132,6 +134,12 @@ fn run() -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
     println!("proposals: data/account_move.9cd6f090.proposals.json");
+    std::fs::write(
+        data_dir().join("account_move.9cd6f090.value_parity.json"),
+        value_parity::render_with(&closure)?,
+    )
+    .map_err(|e| e.to_string())?;
+    println!("value parity: data/account_move.9cd6f090.value_parity.json");
     Ok(())
 }
 

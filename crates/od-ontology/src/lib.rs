@@ -76,6 +76,9 @@ pub mod odoo_class_proposals;
 pub mod ore_crosswalk;
 /// The ruff ore of `account.move` at the pinned Odoo revision.
 pub mod pinned_ore;
+/// Value parity: Odoo's PostgreSQL witness against the lift and Odoo's storage
+/// conventions.
+pub mod value_parity;
 
 pub use ogar::{compile_source, concept_classid, render_classid, ODOO_APP_PREFIX};
 
