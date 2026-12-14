@@ -237,4 +237,3 @@ pub fn member_of(iri: &str) -> Option<&str> {
 pub fn is_cross_record(member: &str) -> bool {
     member.contains('.')
 }
-

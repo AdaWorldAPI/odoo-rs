@@ -320,11 +320,8 @@ impl RecomputeDag {
                 if !keep.contains(from) {
                     return None;
                 }
-                let kept_tos: BTreeSet<MethodId> = tos
-                    .iter()
-                    .filter(|t| keep.contains(*t))
-                    .cloned()
-                    .collect();
+                let kept_tos: BTreeSet<MethodId> =
+                    tos.iter().filter(|t| keep.contains(*t)).cloned().collect();
                 if kept_tos.is_empty() {
                     None
                 } else {
@@ -398,7 +395,10 @@ mod tests {
         ];
         let dag = RecomputeDag::from_triples(&triples);
         let cycle = dag.detect_cycle().expect("cycle expected");
-        assert!(cycle.len() >= 2, "cycle path must have at least 2 nodes: {cycle:?}");
+        assert!(
+            cycle.len() >= 2,
+            "cycle path must have at least 2 nodes: {cycle:?}"
+        );
         assert!(
             cycle.iter().any(|m| m == "m.a") && cycle.iter().any(|m| m == "m.b"),
             "cycle must mention both methods: {cycle:?}"

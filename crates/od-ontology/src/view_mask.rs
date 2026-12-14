@@ -84,9 +84,7 @@ impl MaskWords {
     /// unset (the mask is conceptually zero-extended).
     #[must_use]
     pub fn is_set(&self, i: usize) -> bool {
-        self.0
-            .get(i / 64)
-            .is_some_and(|w| (w >> (i % 64)) & 1 == 1)
+        self.0.get(i / 64).is_some_and(|w| (w >> (i % 64)) & 1 == 1)
     }
 }
 
@@ -106,6 +104,95 @@ pub fn mint_mask(universe: &[String], present: &[String]) -> MaskWords {
         }
     }
     MaskWords(words)
+}
+
+// ── Codebook positions (G3) ─────────────────────────────────────────────
+//
+// `mint_mask` / `field_universe` place bit N at the Nth name of a sorted
+// universe: adding or reordering a declaration moves every later bit, so a
+// grant minted yesterday names different fields today. `mint_codebook_mask`
+// places each field at its append-only codebook code instead (EXO-471:
+// identity is (class, revision, position)), and only for names the field
+// census admits. The sorted-universe minters stay for their existing parity
+// tests; new authorization paths use this one.
+
+/// Why a requested name got no bit in a [`CodebookMask`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Refusal {
+    /// The name has no codebook position.
+    NoPosition,
+    /// The name is positioned on another codebook page.
+    OtherPage(String),
+    /// The name is positioned, but the field census does not admit it.
+    NotAdmitted(crate::field_census::Standing),
+}
+
+/// A mask over one codebook page: bit `c` is the field at code `c`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodebookMask {
+    /// The codebook group the bits address.
+    pub page: String,
+    /// Four 64-bit words covering codes 0..=255, LSB-first.
+    pub words: MaskWords,
+    /// Requested names that got no bit, with the reason.
+    pub refused: Vec<(String, Refusal)>,
+}
+
+impl CodebookMask {
+    /// The set codes, ascending.
+    #[must_use]
+    pub fn positions(&self) -> Vec<u8> {
+        (0u8..=255)
+            .filter(|&c| self.words.is_set(usize::from(c)))
+            .collect()
+    }
+}
+
+/// Mints the mask of `present` over codebook page `page`: a name gets the bit
+/// at its codebook code if it sits on `page` and the census admits it.
+/// Everything else is listed in [`CodebookMask::refused`], never dropped.
+/// `model` is the corpus prefix (`odoo:account_move`).
+#[must_use]
+pub fn mint_codebook_mask(
+    cb: &crate::codebook::Codebook,
+    facts: &std::collections::BTreeMap<String, crate::field_census::FieldFacts>,
+    model: &str,
+    page: &str,
+    present: &[String],
+) -> CodebookMask {
+    use crate::field_census::{FieldFacts, Standing};
+    let mut words = vec![0u64; 4];
+    let mut refused = Vec::new();
+    for name in present {
+        let standing = facts
+            .get(name)
+            .map_or(Standing::AwaitingEvidence, FieldFacts::standing);
+        match cb.code_of(&format!("{model}.{name}")) {
+            None => refused.push((name.clone(), Refusal::NoPosition)),
+            Some(_) if standing != Standing::Admitted => {
+                refused.push((name.clone(), Refusal::NotAdmitted(standing)));
+            }
+            Some((g, _)) if g != page => {
+                refused.push((name.clone(), Refusal::OtherPage(g.to_owned())));
+            }
+            Some((_, code)) => {
+                let c = usize::from(code);
+                words[c / 64] |= 1u64 << (c % 64);
+            }
+        }
+    }
+    CodebookMask {
+        page: page.to_owned(),
+        words: MaskWords(words),
+        refused,
+    }
+}
+
+/// The contract-typed mask of the same bits.
+#[cfg(feature = "fieldmask")]
+#[must_use]
+pub fn codebook_wide_mask(m: &CodebookMask) -> lance_graph_contract::WideFieldMask {
+    lance_graph_contract::WideFieldMask::from_positions(&m.positions())
 }
 
 /// The model's ordered field universe from the SPO corpus: the member names
