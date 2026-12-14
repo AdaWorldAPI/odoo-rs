@@ -458,7 +458,7 @@ class AccountMove(models.Model):
         assert_eq!(s.shown.len() + s.hidden.len(), 44);
         assert!(!s.hidden.is_empty() && s.hidden.iter().all(|f| f.contains("amount")));
         assert!(s.shown.iter().all(|(_, f)| !f.contains("amount")));
-        assert_eq!((s.page2.len(), s.unharvested.len()), (32, 10));
+        assert_eq!((s.page2.len(), s.unharvested.len()), (42, 0));
         // Every shown field is in the markup at its own codebook position.
         for (pos, name) in &s.shown {
             let at = format!(
@@ -470,8 +470,8 @@ class AccountMove(models.Model):
         for name in &s.hidden {
             assert!(!body.contains(&format!(">{name}</dt>")), "{name} served");
         }
-        assert!(body.contains("Codebook page 2 (32,"));
-        assert!(body.contains("Unharvested (10,"));
+        assert!(body.contains("Codebook page 2 (42,"));
+        assert!(body.contains("Unharvested (0,"));
     }
 
     /// A script standing in for od-codegen, written to a fresh temp dir.

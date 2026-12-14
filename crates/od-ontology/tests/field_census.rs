@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use od_ontology::field_census::{census, Contradiction, Origin, Resolution};
+use od_ontology::field_census::{census, Contradiction, Origin, Resolution, Standing};
 
 fn set<const N: usize>(xs: [Origin; N]) -> BTreeSet<Origin> {
     xs.into_iter().collect()
@@ -16,13 +16,14 @@ fn the_census_is_pinned() {
         c.fields.values().filter(|x| f(x)).count()
     };
     assert_eq!(c.fields.len(), 420);
-    assert_eq!(count(&|f| f.position.is_some()), 391, "codebook untouched");
+    // G1b: every candidate holds a position; admitted fields all do.
+    assert_eq!(count(&|f| f.position.is_some()), 420);
     assert_eq!(count(&|f| f.admitted()), 268);
     assert_eq!(count(&|f| f.resolution() == Resolution::Unresolved), 152);
     assert_eq!(count(&|f| f.resolution() == Resolution::Ambiguous), 0);
     // Admitted names with and without a position; positioned names refused.
-    assert_eq!(count(&|f| f.admitted() && f.position.is_some()), 239);
-    assert_eq!(count(&|f| f.admitted() && f.position.is_none()), 29);
+    assert_eq!(count(&|f| f.admitted() && f.position.is_some()), 268);
+    assert_eq!(count(&|f| f.admitted() && f.position.is_none()), 0);
     assert_eq!(count(&|f| !f.admitted() && f.position.is_some()), 152);
     // Why positioned names are refused.
     let against = |k: Contradiction| count(&|f| f.against.contains(&k));
@@ -33,6 +34,17 @@ fn the_census_is_pinned() {
             against(Contradiction::OrmName)
         ),
         (76, 11, 9)
+    );
+    // Not admitted splits into evidence for another representation and names
+    // that wait for evidence.
+    let standing = |s: Standing| count(&|f| f.standing() == s);
+    assert_eq!(
+        (
+            standing(Standing::Admitted),
+            standing(Standing::OtherRepresentation),
+            standing(Standing::AwaitingEvidence)
+        ),
+        (268, 96, 56)
     );
     let w = &c.witnesses;
     assert_eq!(
@@ -117,7 +129,7 @@ fn id_is_framework_evidence_not_a_python_declaration() {
 }
 
 #[test]
-fn the_ten_form_fields_without_a_code_are_now_resolved() {
+fn the_ten_form_fields_without_a_code_are_now_resolved_and_positioned() {
     let c = census();
     for name in [
         "statement_id",
@@ -132,9 +144,16 @@ fn the_ten_form_fields_without_a_code_are_now_resolved() {
     ] {
         let f = &c.fields[name];
         assert!(f.origin.contains(&Origin::DeclaredHere), "{name}");
-        assert!(f.admitted() && f.position.is_none(), "{name}");
+        assert!(f.admitted(), "{name}");
+        assert_eq!(
+            f.position.as_ref().map(|(g, _)| g.as_str()),
+            Some("account_move.field#2"),
+            "{name} is appended after the harvest"
+        );
     }
-    assert!(c.fields["id"].admitted() && c.fields["id"].position.is_none());
+    let id = &c.fields["id"];
+    assert!(id.admitted());
+    assert_eq!(id.position, Some(("account_move.field#2".to_owned(), 143)));
 }
 
 #[test]
@@ -149,6 +168,7 @@ fn misallocated_symbols_keep_their_address_but_are_refused() {
         assert!(f.against.contains(&why), "{name}");
         assert!(f.position.is_some(), "{name} keeps its historical address");
         assert!(!f.admitted(), "{name} admitted as a field");
+        assert_eq!(f.standing(), Standing::OtherRepresentation, "{name}");
     }
     // The two methods the codebook harvest saw read as fields are not fields.
     for m in ["_compute_name", "_compute_tax_country_id"] {

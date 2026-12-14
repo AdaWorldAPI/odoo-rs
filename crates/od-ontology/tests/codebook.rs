@@ -9,6 +9,7 @@ use std::fmt::Write as _;
 
 use od_ontology::codebook::{classify, Codebook, GROUP_CAP};
 use od_ontology::codebook_gen;
+use od_ontology::field_census::{census, MODEL};
 use sha2::{Digest, Sha256};
 
 const HARVEST: &str = include_str!("../../../data/slice_2.spo.ndjson");
@@ -27,6 +28,21 @@ fn pin() -> String {
 fn regenerated() -> Codebook {
     let mut cb = Codebook::from_tsv(TSV).expect("committed codebook parses");
     cb.extend(&classify(HARVEST).expect("harvest classifies").groups);
+    // G1b: every field the census admits gets a position. The harvest above
+    // never saw these (declared in the pinned file, or added by the ORM), so
+    // they are appended after it; a name already positioned is left alone.
+    let admitted: BTreeMap<String, String> = census()
+        .fields
+        .values()
+        .filter(|f| f.admitted() && f.position.is_none())
+        .map(|f| {
+            (
+                format!("{MODEL}.{}", f.name),
+                "account_move.field".to_owned(),
+            )
+        })
+        .collect();
+    cb.extend(&admitted);
     cb
 }
 
