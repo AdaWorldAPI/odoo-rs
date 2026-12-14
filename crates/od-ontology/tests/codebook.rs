@@ -5,6 +5,7 @@
 //! either is stale.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 use od_ontology::codebook::{classify, Codebook, GROUP_CAP};
 use od_ontology::codebook_gen;
@@ -16,7 +17,10 @@ const GEN: &str = include_str!("../src/codebook_gen.rs");
 
 fn pin() -> String {
     let d = Sha256::digest(HARVEST.as_bytes());
-    let hex: String = d.iter().take(8).map(|b| format!("{b:02x}")).collect();
+    let hex = d.iter().take(8).fold(String::new(), |mut h, b| {
+        let _ = write!(h, "{b:02x}");
+        h
+    });
     format!("data/slice_2.spo.ndjson sha256:{hex}")
 }
 
