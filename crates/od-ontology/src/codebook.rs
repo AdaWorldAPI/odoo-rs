@@ -84,8 +84,12 @@ pub struct Classified {
 /// Rules (data in, no hand list):
 /// - a subject typed `ogit:Function`, and every object of `has_function` and
 ///   `emitted_by`, is `<model>.fn`;
-/// - a subject typed `ogit:Property`, and every object of `reads_field` and
-///   `depends_on`, is `<model>.field`;
+/// - a subject typed `ogit:Property` is `<model>.field`;
+/// - an object of `reads_field` or `depends_on` is an observation, not a
+///   declaration: a method loaded `self.x`, or `@api.depends` named `x`. It
+///   never decides a name's kind. If nothing else gives the name a kind, it is
+///   `<model>.ref` (a referenced member of unknown kind), or `<model>.path` when
+///   it is dotted (`company_id.country_code`: a relation traversal);
 /// - a subject typed `ogit:ObjectType`, and every object of `inherits_from`
 ///   and `target` (normalized), is `class`;
 /// - an `inverse_name` object is a field of the subject's `target` model;
@@ -160,6 +164,7 @@ pub fn classify(ndjson: &str) -> Result<Classified, CodebookError> {
             }
         }
     };
+    let mut observed: Vec<&String> = Vec::new();
     for (s, p, o) in &rows {
         put(p.clone(), "predicate".to_owned())?;
         if s.contains('.') {
@@ -180,7 +185,7 @@ pub fn classify(ndjson: &str) -> Result<Classified, CodebookError> {
         match p.as_str() {
             "rdf:type" => put(o.clone(), "ogit".to_owned())?,
             "has_function" | "emitted_by" => put(o.clone(), member(o, "fn"))?,
-            "reads_field" | "depends_on" => put(o.clone(), member(o, "field"))?,
+            "reads_field" | "depends_on" => observed.push(o),
             "inherits_from" => put(o.clone(), "class".to_owned())?,
             "target" => put(model_name(o), "class".to_owned())?,
             "inverse_name" => {
@@ -197,6 +202,16 @@ pub fn classify(ndjson: &str) -> Result<Classified, CodebookError> {
         }
     }
     drop(put);
+    // Observations fill only names no declaration or role has given a kind.
+    for o in observed {
+        if !out.contains_key(o) {
+            let dotted = o
+                .strip_prefix("odoo:")
+                .and_then(|b| b.split_once('.'))
+                .is_some_and(|(_, m)| m.contains('.'));
+            out.insert(o.clone(), member(o, if dotted { "path" } else { "ref" }));
+        }
+    }
     slag.sort();
     slag.dedup();
     Ok(Classified { groups: out, slag })

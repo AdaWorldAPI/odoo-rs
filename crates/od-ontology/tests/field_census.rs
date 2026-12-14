@@ -176,3 +176,73 @@ fn misallocated_symbols_keep_their_address_but_are_refused() {
         assert!(c.witnesses.methods.contains(m), "{m} is a declared method");
     }
 }
+
+/// G1c: how each of the 152 positioned-but-not-admitted names entered a field
+/// group. Every one came through an observation (`reads_field`, `depends_on`)
+/// or a relation role without a type declaration; none through a declaration.
+#[test]
+fn every_refused_position_entered_through_an_observation_or_a_role() {
+    use std::collections::{BTreeMap, BTreeSet};
+    const SLICE: &str = include_str!("../../../data/slice_2.spo.ndjson");
+    const M: &str = "odoo:account_move.";
+    let mut via: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for line in SLICE.lines().filter(|l| !l.trim().is_empty()) {
+        let v: serde_json::Value = serde_json::from_str(line).unwrap();
+        let (s, p, o) = (
+            v["s"].as_str().unwrap(),
+            v["p"].as_str().unwrap(),
+            v["o"].as_str().unwrap(),
+        );
+        if matches!(p, "reads_field" | "depends_on") {
+            if let Some(n) = o.strip_prefix(M) {
+                via.entry(n.to_owned()).or_default().insert(p.to_owned());
+            }
+        }
+        if matches!(p, "target" | "inverse_name") {
+            if let Some(n) = s.strip_prefix(M) {
+                via.entry(n.to_owned())
+                    .or_default()
+                    .insert("relation role".to_owned());
+            }
+        }
+    }
+    let c = census();
+    let mut by: BTreeMap<(String, String), usize> = BTreeMap::new();
+    for f in c
+        .fields
+        .values()
+        .filter(|f| f.position.is_some() && !f.admitted())
+    {
+        let kind = match f.against.iter().next() {
+            Some(Contradiction::Path) => "path",
+            Some(Contradiction::Method) => "method",
+            Some(Contradiction::OrmName) => "orm",
+            None => "awaiting",
+        };
+        let entry = via.get(&f.name).map_or("none".to_owned(), |s| {
+            if s.contains("reads_field") || s.contains("depends_on") {
+                s.iter()
+                    .filter(|p| *p != "relation role")
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join("+")
+            } else {
+                "relation role".to_owned()
+            }
+        });
+        *by.entry((kind.to_owned(), entry)).or_default() += 1;
+    }
+    let want: BTreeMap<(String, String), usize> = [
+        (("path", "depends_on"), 76),
+        (("method", "reads_field"), 11),
+        (("orm", "reads_field"), 9),
+        (("awaiting", "reads_field"), 12),
+        (("awaiting", "depends_on"), 37),
+        (("awaiting", "relation role"), 7),
+    ]
+    .into_iter()
+    .map(|((k, e), n)| ((k.to_owned(), e.to_owned()), n))
+    .collect();
+    assert_eq!(by, want);
+    assert_eq!(by.values().sum::<usize>(), 152);
+}
