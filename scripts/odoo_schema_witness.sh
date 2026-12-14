@@ -27,6 +27,24 @@ module="${1:-account}"
 : "${PGHOST:?}" "${PGPORT:?}" "${PGUSER:?}"
 
 sha="$(git -C "$ODOO_SRC" rev-parse HEAD)"
+git_src() { git -c safe.directory='*' -C "$ODOO_SRC" "$@"; }
+
+# The witness is labelled with $sha, so what Odoo executes must be that
+# commit's content. A partial checkout is allowed (files of modules that are
+# never installed may be absent), but nothing may differ from the commit:
+#  1. no modified, added or untracked file;
+#  2. every module manifest present, so Odoo sees the same available modules
+#     and makes the same auto-install choices as on a full checkout;
+#  3. after the install (below), every installed module and the core `odoo/`
+#     package complete.
+# Byte-code caches are not source (an Odoo checkout's .gitignore excludes them).
+changed="$(git_src status --porcelain --untracked-files=all \
+  | grep -v '^ D ' | grep -Ev '^\?\? (.*/)?__pycache__/[^/]+\.pyc$' || true)"
+[ -z "$changed" ] || { printf 'ODOO_SRC differs from %s:\n%s\n' "$sha" "$changed" >&2; exit 1; }
+missing_manifests="$(git_src ls-tree -r --name-only HEAD addons odoo/addons \
+  | grep -E '^(addons|odoo/addons)/[^/]+/__manifest__\.py$' \
+  | while read -r f; do [ -f "$ODOO_SRC/$f" ] || echo "$f"; done)"
+[ -z "$missing_manifests" ] || { printf 'ODOO_SRC lacks manifests:\n%s\n' "$missing_manifests" >&2; exit 1; }
 prefix="${2:-data/${module}.${sha:0:8}}"
 db="witness_${module}_$$"
 psql_q() { psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$db" -XAt "$@"; }
@@ -34,7 +52,7 @@ psql_q() { psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$db" -XAt "$@"; }
 cleanup() { dropdb -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" --if-exists "$db" || true; }
 trap cleanup EXIT
 
-(cd "$ODOO_SRC" && "$ODOO_PY" ./odoo-bin \
+(cd "$ODOO_SRC" && PYTHONDONTWRITEBYTECODE=1 "$ODOO_PY" ./odoo-bin \
     --addons-path=addons,odoo/addons \
     -d "$db" --db_host "$PGHOST" --db_port "$PGPORT" --db_user "$PGUSER" \
     -i "$module" --stop-after-init --log-level=warn)
@@ -42,6 +60,14 @@ trap cleanup EXIT
 # Odoo exits 0 even when a module fails to load; require it to be installed.
 state="$(psql_q -c "select state from ir_module_module where name = '$module'")"
 [ "$state" = "installed" ] || { echo "module $module state=$state" >&2; exit 1; }
+
+installed_dirs="$(psql_q -c "select name from ir_module_module where state = 'installed' order by name" \
+  | while read -r m; do
+      if [ -d "$ODOO_SRC/addons/$m" ]; then echo "addons/$m"; else echo "odoo/addons/$m"; fi
+    done)"
+incomplete="$(git_src status --porcelain --untracked-files=no -- odoo-bin odoo ':(exclude)odoo/addons' $installed_dirs)"
+[ -z "$incomplete" ] || { printf 'installed code incomplete in ODOO_SRC:\n%s\n' "$incomplete" >&2; exit 1; }
+absent="$(git_src status --porcelain | grep -c '^ D ' || true)"
 
 {
   printf 'table\tcolumn\tdata_type\tis_nullable\tchar_max_length\n'
@@ -68,6 +94,7 @@ cat > "${prefix}.pg_columns.provenance.json" <<JSON
   "source_license": "LGPL-3.0",
   "installed_module": "${module}",
   "demo_data": $([ "$demo" = t ] && echo true || echo false),
+  "source_tree": "every installed module, the core package and all manifests match source_commit; ${absent} files of modules that were not installed are absent",
   "postgres_server_version": "${pg_version}",
   "query": "information_schema.columns where table_schema = 'public' order by table_name, ordinal_position",
   "tables": ${tables},
