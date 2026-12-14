@@ -207,22 +207,12 @@ mod tests {
             t("odoo:account_move.line_ids", "target", "account.move.line"),
             t("odoo:account_move.line_ids", "inverse_name", "move_id"),
             t("odoo:account_move.partner_id", "target", "res.partner"),
-            t(
-                "odoo:account_move",
-                "has_function",
-                "odoo:account_move._post",
-            ),
+            t("odoo:account_move", "has_function", "odoo:account_move._post"),
         ];
         let map = RelationMap::from_corpus(&triples);
-        assert_eq!(
-            map.target("account_move", "line_ids"),
-            Some("account_move_line")
-        );
+        assert_eq!(map.target("account_move", "line_ids"), Some("account_move_line"));
         assert_eq!(map.inverse("account_move", "line_ids"), Some("move_id"));
-        assert_eq!(
-            map.target("account_move", "partner_id"),
-            Some("res_partner")
-        );
+        assert_eq!(map.target("account_move", "partner_id"), Some("res_partner"));
         assert_eq!(map.inverse("account_move", "partner_id"), None);
     }
 

@@ -258,18 +258,12 @@ mod tests {
         // Python SDK: an `@dataclass` carrying the canon-high classid and the
         // typed fields (the association renders as a `ToOne[...]` relation).
         let py = emit_python(cc);
-        assert!(
-            py.contains("@dataclass"),
-            "python SDK is a dataclass:\n{py}"
-        );
+        assert!(py.contains("@dataclass"), "python SDK is a dataclass:\n{py}");
         assert!(
             py.contains("CLASSID: ClassVar[int] = 0x02020002"),
             "python SDK carries the canon-high classid:\n{py}"
         );
-        assert!(
-            py.contains("name:"),
-            "python SDK carries the scalar field:\n{py}"
-        );
+        assert!(py.contains("name:"), "python SDK carries the scalar field:\n{py}");
         assert!(
             py.contains("partner_id:"),
             "python SDK carries the association field:\n{py}"
@@ -340,14 +334,10 @@ mod tests {
         // slice-2 enrichment) or a differently-qualified string. OGAR remains
         // canonical whenever the two disagree.
         const NDJSON: &str = concat!(
-            r#"{"s":"odoo:account_move","p":"has_function","o":"odoo:account_move._compute_amount","f":0.9,"c":0.9}"#,
-            "\n",
-            r#"{"s":"odoo:account_move._compute_amount","p":"reads_field","o":"odoo:line_ids.balance","f":0.9,"c":0.9}"#,
-            "\n",
-            r#"{"s":"odoo:account_move","p":"has_function","o":"odoo:account_move._check_balanced","f":0.9,"c":0.9}"#,
-            "\n",
-            r#"{"s":"odoo:account_move._check_balanced","p":"raises","o":"exc:ValidationError","f":0.9,"c":0.9}"#,
-            "\n",
+            r#"{"s":"odoo:account_move","p":"has_function","o":"odoo:account_move._compute_amount","f":0.9,"c":0.9}"#, "\n",
+            r#"{"s":"odoo:account_move._compute_amount","p":"reads_field","o":"odoo:line_ids.balance","f":0.9,"c":0.9}"#, "\n",
+            r#"{"s":"odoo:account_move","p":"has_function","o":"odoo:account_move._check_balanced","f":0.9,"c":0.9}"#, "\n",
+            r#"{"s":"odoo:account_move._check_balanced","p":"raises","o":"exc:ValidationError","f":0.9,"c":0.9}"#, "\n",
         );
 
         // ── OGAR live arm ────────────────────────────────────────────────

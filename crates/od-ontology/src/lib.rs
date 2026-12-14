@@ -63,16 +63,16 @@ mod view_mask;
 
 /// Inert groups of fields that share a witness (ported from zammad-rs).
 pub mod class_proposer;
-/// The declarations a model's reads can resolve to outside its own file.
-pub mod closure;
 /// Append-only codebook: every harvested name's fixed `(group, code)`.
 pub mod codebook;
-/// Compile-time codebook tables, generated from `data/codebook.tsv`.
-pub mod codebook_gen;
-#[cfg(feature = "cli")]
-pub mod effective_mro;
 /// `account.move` field census: declarations kept apart from observations.
 pub mod field_census;
+/// Compile-time codebook tables, generated from `data/codebook.tsv`.
+pub mod codebook_gen;
+/// The declarations a model's reads can resolve to outside its own file.
+pub mod closure;
+#[cfg(feature = "cli")]
+pub mod effective_mro;
 /// Odoo's own capability table, plugged into OGAR from this crate.
 pub mod odoo_capabilities;
 /// The committed `account.move` class proposals.
@@ -107,14 +107,14 @@ pub use alignment::{
 };
 pub use inheritance::InheritanceMap;
 pub use mro::{Mro, MroError};
-pub use recompute_dag::{MethodId, MethodKind, RecomputeDag};
-pub use relations::{Relation, RelationMap, RelationParseError};
-pub use triple::{member_of, model_of, parse_ndjson, ParseError, Triple};
-/// Wide-mask convergence — mint `lance_graph_contract::WideFieldMask`
-/// straight from the view-stratum harvest. See `view_mask`'s module docs.
-#[cfg(feature = "fieldmask")]
-pub use view_mask::{codebook_wide_mask, mint_wide_mask, WideMaskError};
 pub use view_mask::{
     extract_view_fields, field_universe, mint_codebook_mask, mint_mask, CodebookMask, MaskWords,
     Refusal, ViewFields,
 };
+/// Wide-mask convergence — mint `lance_graph_contract::WideFieldMask`
+/// straight from the view-stratum harvest. See `view_mask`'s module docs.
+#[cfg(feature = "fieldmask")]
+pub use view_mask::{codebook_wide_mask, mint_wide_mask, WideMaskError};
+pub use recompute_dag::{MethodId, MethodKind, RecomputeDag};
+pub use relations::{Relation, RelationMap, RelationParseError};
+pub use triple::{member_of, model_of, parse_ndjson, ParseError, Triple};

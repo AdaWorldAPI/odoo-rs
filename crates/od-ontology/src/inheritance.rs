@@ -63,10 +63,7 @@ impl InheritanceMap {
             let Some(base) = bare_model(&t.o) else {
                 continue;
             };
-            bases
-                .entry(child.to_string())
-                .or_default()
-                .insert(base.to_string());
+            bases.entry(child.to_string()).or_default().insert(base.to_string());
         }
         Self { bases }
     }
@@ -145,11 +142,7 @@ mod tests {
         let triples = vec![
             t("odoo:account_move", "inherits_from", "odoo:mail_thread"),
             t("odoo:account_move", "inherits_from", "odoo:portal_mixin"),
-            t(
-                "odoo:account_move",
-                "inherits_from",
-                "odoo:mail_activity_mixin",
-            ),
+            t("odoo:account_move", "inherits_from", "odoo:mail_activity_mixin"),
         ];
         let m = InheritanceMap::from_corpus(&triples);
         // BTreeSet iteration is sorted; mail_activity_mixin < mail_thread < portal_mixin
@@ -162,11 +155,7 @@ mod tests {
     #[test]
     fn skips_non_inherits_from_predicates() {
         let triples = vec![
-            t(
-                "odoo:account_move",
-                "has_function",
-                "odoo:account_move._post",
-            ),
+            t("odoo:account_move", "has_function", "odoo:account_move._post"),
             t("odoo:account_move.line_ids", "target", "account.move.line"),
         ];
         let m = InheritanceMap::from_corpus(&triples);

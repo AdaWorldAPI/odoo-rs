@@ -140,11 +140,7 @@ impl Mro {
 
     /// Method NAMES `class` defines itself.
     pub fn own_method_names(&self, class: &str) -> impl Iterator<Item = &str> {
-        self.own
-            .get(class)
-            .into_iter()
-            .flatten()
-            .map(String::as_str)
+        self.own.get(class).into_iter().flatten().map(String::as_str)
     }
 
     /// Python C3 linearization over the DECLARATION-ORDER base tuple:
