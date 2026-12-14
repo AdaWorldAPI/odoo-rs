@@ -22,7 +22,7 @@
 //! only one page. Page-2 fields of the form are therefore named slag here: they
 //! need their own branch class view and classid before they can be authorized.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine as _;
@@ -195,9 +195,9 @@ fn class() -> ClassId {
     render_classid(AppPrefix::Odoo.prefix(), CONCEPT)
 }
 
-/// Authorizes `who`, renders the page-1 fields it may see, and reads the
-/// rendered positions back.
-fn render_for(who: &AuthenticatedUser, page1: &[(String, u8)]) -> BTreeSet<u8> {
+/// Authorizes `who`, renders the page-1 fields it may see, and reads every
+/// rendered field back from the markup as `position -> label`.
+fn render_for(who: &AuthenticatedUser, page1: &[(String, u8)]) -> BTreeMap<u8, String> {
     let rbac = OgarRbac::new(policy(page1));
     let read = Operation::Read {
         depth: PrefetchDepth::Detail,
@@ -222,14 +222,27 @@ fn render_for(who: &AuthenticatedUser, page1: &[(String, u8)]) -> BTreeSet<u8> {
         &[],
     )
     .expect("fieldview renders");
-    html.split("data-field-pos=\"")
-        .skip(1)
-        .map(|s| {
-            s[..s.find('"').expect("closing quote")]
-                .parse()
-                .expect("a u8 position")
-        })
-        .collect()
+    read_back(&html)
+}
+
+/// `position -> label` for every field in the rendered markup.
+fn read_back(html: &str) -> BTreeMap<u8, String> {
+    let mut out = BTreeMap::new();
+    for chunk in html.split("data-field-pos=\"").skip(1) {
+        let pos: u8 = chunk[..chunk.find('"').expect("closing quote")]
+            .parse()
+            .expect("a u8 position");
+        let start = chunk
+            .find("<dt class=\"fieldview-label\">")
+            .expect("a label")
+            + "<dt class=\"fieldview-label\">".len();
+        let label = &chunk[start..start + chunk[start..].find("</dt>").expect("label end")];
+        assert!(
+            out.insert(pos, label.to_owned()).is_none(),
+            "position {pos} rendered twice"
+        );
+    }
+    out
 }
 
 // ── tests ───────────────────────────────────────────────────────────────────
@@ -253,7 +266,7 @@ fn a_verified_viewer_sees_exactly_the_granted_positions() {
     let viewer = login("viewer-sub");
     assert_eq!(viewer.user.id, UserId(1));
 
-    let shown = render_for(&viewer, &page1);
+    let shown: BTreeSet<u8> = render_for(&viewer, &page1).into_keys().collect();
     let expected: BTreeSet<u8> = page1
         .iter()
         .filter(|(f, _)| !f.contains("amount"))
@@ -298,11 +311,14 @@ fn rendered_positions_are_codebook_codes_not_view_order() {
     let cb = Codebook::from_tsv(CODEBOOK).unwrap();
     let (page1, _, _) = form_fields(&cb);
     let shown = render_for(&login("viewer-sub"), &page1);
-    // Each rendered position names the field the codebook gives that code.
-    for (f, c) in page1.iter().filter(|(_, c)| shown.contains(c)) {
+    assert!(!shown.is_empty());
+    // Read from the markup: each rendered field sits at the code the codebook
+    // gives its own name, so a field drawn at another field's position fails.
+    for (pos, label) in &shown {
         assert_eq!(
-            cb.code_of(&format!("odoo:account_move.{f}")),
-            Some((PAGE_1, *c))
+            cb.code_of(&format!("odoo:account_move.{label}")),
+            Some((PAGE_1, *pos)),
+            "rendered {label:?} at position {pos}"
         );
     }
     // And the codes are not simply 0..n in form order.
