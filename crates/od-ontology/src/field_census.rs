@@ -176,11 +176,11 @@ pub struct Census {
     pub witnesses: Witnesses,
 }
 
-fn member(full: &str) -> Option<&str> {
+pub(crate) fn member(full: &str) -> Option<&str> {
     full.strip_prefix(MODEL)?.strip_prefix('.')
 }
 
-fn triples(ndjson: &str) -> Vec<(String, String, String)> {
+pub(crate) fn triples(ndjson: &str) -> Vec<(String, String, String)> {
     ndjson
         .lines()
         .filter(|l| !l.trim().is_empty())
