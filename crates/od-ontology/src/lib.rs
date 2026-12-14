@@ -107,11 +107,14 @@ pub use alignment::{
 };
 pub use inheritance::InheritanceMap;
 pub use mro::{Mro, MroError};
-pub use view_mask::{extract_view_fields, field_universe, mint_mask, MaskWords, ViewFields};
+pub use view_mask::{
+    extract_view_fields, field_universe, mint_codebook_mask, mint_mask, CodebookMask, MaskWords,
+    Refusal, ViewFields,
+};
 /// Wide-mask convergence — mint `lance_graph_contract::WideFieldMask`
 /// straight from the view-stratum harvest. See `view_mask`'s module docs.
 #[cfg(feature = "fieldmask")]
-pub use view_mask::{mint_wide_mask, WideMaskError};
+pub use view_mask::{codebook_wide_mask, mint_wide_mask, WideMaskError};
 pub use recompute_dag::{MethodId, MethodKind, RecomputeDag};
 pub use relations::{Relation, RelationMap, RelationParseError};
 pub use triple::{member_of, model_of, parse_ndjson, ParseError, Triple};
