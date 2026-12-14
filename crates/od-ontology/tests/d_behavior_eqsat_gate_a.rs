@@ -352,23 +352,37 @@ fn a_real_method_writes_one_field_twice_and_the_ore_keeps_one_unordered_fact() {
     let ore = od_ontology::pinned_ore::committed().expect("the pinned ore parses");
     let method = "odoo:account_move._compute_payments_widget_to_reconcile_info";
     let field = "odoo:account_move.invoice_outstanding_credits_debits_widget";
-    let writes: Vec<&Triple> = ore
-        .iter()
-        .filter(|t| t.s == method && t.p == "writes_field" && t.o == field)
-        .collect();
-    assert_eq!(writes.len(), 1, "two source writes, one fact");
-    let fact = serde_json::to_value(writes[0]).expect("a triple serializes");
-    let keys: BTreeSet<&str> = fact
-        .as_object()
-        .expect("an object")
-        .keys()
-        .map(String::as_str)
-        .collect();
-    assert_eq!(
-        keys,
-        BTreeSet::from(["s", "p", "o", "f", "c"]),
-        "no position"
-    );
+    // One unordered fact for the two source writes, with no position.
+    let single_unordered = |ore: &[Triple]| -> Result<(), String> {
+        let writes: Vec<&Triple> = ore
+            .iter()
+            .filter(|t| t.s == method && t.p == "writes_field" && t.o == field)
+            .collect();
+        if writes.len() != 1 {
+            return Err(format!("{} writes_field facts", writes.len()));
+        }
+        let fact = serde_json::to_value(writes[0]).map_err(|e| e.to_string())?;
+        let keys: BTreeSet<&str> = fact
+            .as_object()
+            .ok_or("not an object")?
+            .keys()
+            .map(String::as_str)
+            .collect();
+        if keys == BTreeSet::from(["s", "p", "o", "f", "c"]) {
+            Ok(())
+        } else {
+            Err(format!("positioned fact: {keys:?}"))
+        }
+    };
+    assert_eq!(single_unordered(&ore), Ok(()));
+    // Can fire: an ore that repeats the write (one fact per source write) is
+    // refused, and so is one without it.
+    let is_write = |t: &Triple| t.s == method && t.p == "writes_field" && t.o == field;
+    let mut repeated = ore.clone();
+    repeated.push(ore.iter().find(|t| is_write(t)).expect("the write").clone());
+    assert!(single_unordered(&repeated).is_err());
+    let without: Vec<Triple> = ore.iter().filter(|t| !is_write(t)).cloned().collect();
+    assert!(single_unordered(&without).is_err());
     // The same last-write-wins shape as the synthetic example above.
     let last = |ops: &[Widget]| ops.last().copied();
     assert_ne!(
