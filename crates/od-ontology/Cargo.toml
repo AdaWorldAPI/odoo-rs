@@ -133,3 +133,11 @@ lance-graph-dt64 = { git = "https://github.com/AdaWorldAPI/lance-graph", branch 
 # the test reads the markup back and re-derives the region digest.
 a2ui-layout = { git = "https://github.com/AdaWorldAPI/a2ui-rs", branch = "main" }
 ogar-render-askama = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+# Klickweg render behind login (`tests/klickweg_auth_render.rs`): a
+# Zitadel-style ID token verified by ogar-oidc, the login established by
+# ogar-auth, the decision computed by ogar-rbac, rendered by ogar-render-askama.
+ogar-auth = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+ogar-oidc = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+ogar-rbac = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+ogar-encryption = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+base64 = "0.22"
