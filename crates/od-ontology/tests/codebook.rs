@@ -22,7 +22,7 @@ fn pin() -> String {
 
 fn regenerated() -> Codebook {
     let mut cb = Codebook::from_tsv(TSV).expect("committed codebook parses");
-    cb.extend(&classify(HARVEST).expect("harvest classifies"));
+    cb.extend(&classify(HARVEST).expect("harvest classifies").groups);
     cb
 }
 
@@ -34,12 +34,21 @@ fn the_committed_codebook_and_tables_are_current() {
     if std::env::var_os("OD_CODEBOOK_WRITE").is_some() {
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
         std::fs::write(format!("{root}/data/codebook.tsv"), &tsv).unwrap();
-        std::fs::write(concat!(env!("CARGO_MANIFEST_DIR"), "/src/codebook_gen.rs"), &gen)
-            .unwrap();
+        std::fs::write(
+            concat!(env!("CARGO_MANIFEST_DIR"), "/src/codebook_gen.rs"),
+            &gen,
+        )
+        .unwrap();
         return;
     }
-    assert_eq!(TSV, tsv, "data/codebook.tsv is stale: regenerate (see module doc)");
-    assert_eq!(GEN, gen, "src/codebook_gen.rs is stale: regenerate (see module doc)");
+    assert_eq!(
+        TSV, tsv,
+        "data/codebook.tsv is stale: regenerate (see module doc)"
+    );
+    assert_eq!(
+        GEN, gen,
+        "src/codebook_gen.rs is stale: regenerate (see module doc)"
+    );
 }
 
 #[test]
@@ -51,12 +60,17 @@ fn every_harvested_name_round_trips_through_its_code() {
         let v: serde_json::Value = serde_json::from_str(line).unwrap();
         for k in ["s", "p"] {
             let name = v[k].as_str().unwrap();
-            let (g, c) = cb.code_of(name).unwrap_or_else(|| panic!("{name} has no code"));
+            let (g, c) = cb
+                .code_of(name)
+                .unwrap_or_else(|| panic!("{name} has no code"));
             assert_eq!(tables[g][usize::from(c)], name);
             checked += 1;
         }
     }
-    assert_eq!(checked, 2 * HARVEST.lines().filter(|l| !l.trim().is_empty()).count());
+    assert_eq!(
+        checked,
+        2 * HARVEST.lines().filter(|l| !l.trim().is_empty()).count()
+    );
 }
 
 #[test]
@@ -66,10 +80,11 @@ fn no_group_exceeds_one_byte_and_the_split_measured_here_holds() {
         assert!(names.len() <= GROUP_CAP, "{g} has {}", names.len());
         sizes.insert(g, names.len());
     }
-    // account_move's own members exceed 256 as one group; split by kind they fit.
+    // account_move's functions fit one group; its fields fill one and continue.
     assert_eq!(sizes["account_move.fn"], 220);
-    assert!(sizes["account_move.field"] < GROUP_CAP);
-    assert!(sizes["account_move.fn"] + sizes["account_move.field"] > GROUP_CAP);
+    assert_eq!(sizes["account_move.field"], GROUP_CAP);
+    assert!(sizes["account_move.field#2"] > 0);
+    assert!(!sizes.contains_key("account_move.fn#2"));
 }
 
 #[test]
@@ -77,16 +92,24 @@ fn extending_appends_and_never_moves_an_existing_code() {
     let before = Codebook::from_tsv(TSV).unwrap();
     let mut grown = before.clone();
     let mut new = BTreeMap::new();
-    new.insert("odoo:account_move.zz_new_field".to_owned(), "account_move.field".to_owned());
+    new.insert(
+        "odoo:account_move.zz_new_field".to_owned(),
+        "account_move.field".to_owned(),
+    );
     new.insert("odoo:brand_new_model".to_owned(), "class".to_owned());
     grown.extend(&new);
 
     assert_eq!(&grown.entries[..before.entries.len()], &before.entries[..]);
     assert_eq!(grown.entries.len(), before.entries.len() + 2);
-    let fields = before.entries.iter().filter(|e| e.group == "account_move.field").count();
+    // account_move.field is full, so a new field lands at the end of #2.
+    let cont = before
+        .entries
+        .iter()
+        .filter(|e| e.group == "account_move.field#2")
+        .count();
     assert_eq!(
         grown.code_of("odoo:account_move.zz_new_field"),
-        Some(("account_move.field", u8::try_from(fields).unwrap()))
+        Some(("account_move.field#2", u8::try_from(cont).unwrap()))
     );
 
     // A name the new harvest no longer mentions keeps its code: extend never removes.
@@ -98,8 +121,9 @@ fn extending_appends_and_never_moves_an_existing_code() {
 #[test]
 fn a_full_group_continues_in_the_next_one() {
     let mut cb = Codebook::default();
-    let names: BTreeMap<String, String> =
-        (0..300).map(|i| (format!("odoo:m.f{i:03}"), "m.field".to_owned())).collect();
+    let names: BTreeMap<String, String> = (0..300)
+        .map(|i| (format!("odoo:m.f{i:03}"), "m.field".to_owned()))
+        .collect();
     cb.extend(&names);
     assert_eq!(cb.code_of("odoo:m.f255"), Some(("m.field", 255)));
     assert_eq!(cb.code_of("odoo:m.f256"), Some(("m.field#2", 0)));
@@ -111,6 +135,26 @@ fn a_full_group_continues_in_the_next_one() {
 }
 
 #[test]
+fn a_declared_type_wins_and_the_disagreement_is_slag() {
+    let c = classify(HARVEST).unwrap();
+    let names: Vec<&str> = c.slag.iter().map(|(n, _, _)| n.as_str()).collect();
+    assert_eq!(
+        names,
+        [
+            "odoo:account_move._compute_name",
+            "odoo:account_move._compute_tax_country_id"
+        ]
+    );
+    for (n, declared, inferred) in &c.slag {
+        assert_eq!(
+            (declared.as_str(), inferred.as_str()),
+            ("account_move.fn", "account_move.field")
+        );
+        assert_eq!(c.groups[n], "account_move.fn");
+    }
+}
+
+#[test]
 fn a_name_in_two_groups_is_refused() {
     let h = concat!(
         r#"{"s":"odoo:m","p":"has_function","o":"odoo:m.x","f":1,"c":1}"#,
@@ -118,5 +162,8 @@ fn a_name_in_two_groups_is_refused() {
         r#"{"s":"odoo:m.y","p":"reads_field","o":"odoo:m.x","f":1,"c":1}"#,
         "\n"
     );
-    assert!(matches!(classify(h), Err(od_ontology::codebook::CodebookError::Conflict(..))));
+    assert!(matches!(
+        classify(h),
+        Err(od_ontology::codebook::CodebookError::Conflict(..))
+    ));
 }

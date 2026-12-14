@@ -62,8 +62,22 @@ fn model_of(name: &str) -> &str {
     body.split('.').next().unwrap_or(body)
 }
 
+/// A harvest's names, each in its base group, and the role disagreements
+/// that a declared type settled.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Classified {
+    /// name -> base group.
+    pub groups: BTreeMap<String, String>,
+    /// `(name, declared group, inferred group)`: the name's own `rdf:type`
+    /// says one kind, a triple that uses it implies another. The declared one
+    /// is kept; this list is harvest slag to melt in ruff.
+    pub slag: Vec<(String, String, String)>,
+}
+
 /// Classifies every name a harvest mentions into its base group.
 ///
+/// A name's own `rdf:type` (declared) wins over a role a triple implies
+/// (inferred); a disagreement between the two is recorded in `slag`.
 /// Rules (data in, no hand list):
 /// - a subject typed `ogit:Function`, and every object of `has_function` and
 ///   `emitted_by`, is `<model>.fn`;
@@ -72,24 +86,27 @@ fn model_of(name: &str) -> &str {
 /// - a subject typed `ogit:ObjectType`, and every object of `inherits_from`
 ///   and `target` (normalized), is `class`;
 /// - an `inverse_name` object is a field of the subject's `target` model;
+/// - an undeclared member subject takes its kind from its role: subject of
+///   `reads_field`, `raises` or `validation_kind` is a `fn`, of `emitted_by`,
+///   `target` or `inverse_name` a `field` (`depends_on` names both kinds);
 /// - `raises` objects are `exc`, `rdf:type` objects `ogit`,
 ///   `validation_kind` objects `validation_kind`, predicates `predicate`.
 ///
 /// # Errors
 ///
-/// `BadTriple` for a line that does not parse, `Conflict` when the rules put
-/// one name in two groups.
+/// `BadTriple` for a line that does not parse, `Conflict` when two inferred
+/// roles put one undeclared name in two groups.
 ///
 /// # Examples
 ///
 /// ```
 /// use od_ontology::codebook::classify;
 /// let h = r#"{"s":"odoo:m","p":"has_function","o":"odoo:m._post","f":1.0,"c":1.0}"#;
-/// let g = classify(h).unwrap();
-/// assert_eq!(g["odoo:m._post"], "m.fn");
-/// assert_eq!(g["odoo:m"], "class");
+/// let c = classify(h).unwrap();
+/// assert_eq!(c.groups["odoo:m._post"], "m.fn");
+/// assert_eq!(c.groups["odoo:m"], "class");
 /// ```
-pub fn classify(ndjson: &str) -> Result<BTreeMap<String, String>, CodebookError> {
+pub fn classify(ndjson: &str) -> Result<Classified, CodebookError> {
     let mut rows = Vec::new();
     for (i, line) in ndjson.lines().enumerate() {
         if line.trim().is_empty() {
@@ -109,8 +126,28 @@ pub fn classify(ndjson: &str) -> Result<BTreeMap<String, String>, CodebookError>
         .map(|(s, _, o)| (s.as_str(), o.as_str()))
         .collect();
 
-    let mut out: BTreeMap<String, String> = BTreeMap::new();
+    let member = |name: &str, kind: &str| format!("{}.{kind}", model_of(name));
+    // Declared kinds first: a member's own rdf:type.
+    let mut declared: BTreeMap<String, String> = BTreeMap::new();
+    for (s, p, o) in &rows {
+        if p == "rdf:type" && s.contains('.') {
+            let kind = match o.as_str() {
+                "ogit:Function" => "fn",
+                "ogit:Property" => "field",
+                _ => continue,
+            };
+            declared.insert(s.clone(), member(s, kind));
+        }
+    }
+    let mut slag = Vec::new();
+    let mut out: BTreeMap<String, String> = declared.clone();
     let mut put = |name: String, group: String| -> Result<(), CodebookError> {
+        if let Some(d) = declared.get(&name) {
+            if *d != group {
+                slag.push((name, d.clone(), group));
+            }
+            return Ok(());
+        }
         match out.get(&name) {
             Some(g) if *g != group => Err(CodebookError::Conflict(name, g.clone(), group)),
             Some(_) => Ok(()),
@@ -120,28 +157,25 @@ pub fn classify(ndjson: &str) -> Result<BTreeMap<String, String>, CodebookError>
             }
         }
     };
-    let member = |name: &str, kind: &str| format!("{}.{kind}", model_of(name));
-
     for (s, p, o) in &rows {
         put(p.clone(), "predicate".to_owned())?;
         if s.contains('.') {
-            // A member subject: its kind comes from its own rdf:type below.
+            // An undeclared member subject: its kind follows from the role it
+            // plays (a method reads, raises and validates; a field is emitted
+            // by, targets and inverses). `depends_on` is left out: both a
+            // computed field and an `@api.depends` method can be its subject.
+            match p.as_str() {
+                "reads_field" | "raises" | "validation_kind" => put(s.clone(), member(s, "fn"))?,
+                "emitted_by" | "target" | "inverse_name" => {
+                    put(s.clone(), member(s, "field"))?;
+                }
+                _ => {}
+            }
         } else {
             put(s.clone(), "class".to_owned())?;
         }
         match p.as_str() {
-            "rdf:type" => {
-                put(o.clone(), "ogit".to_owned())?;
-                let kind = match o.as_str() {
-                    "ogit:Function" => Some("fn"),
-                    "ogit:Property" => Some("field"),
-                    "ogit:ObjectType" => None,
-                    _ => None,
-                };
-                if let Some(kind) = kind {
-                    put(s.clone(), member(s, kind))?;
-                }
-            }
+            "rdf:type" => put(o.clone(), "ogit".to_owned())?,
             "has_function" | "emitted_by" => put(o.clone(), member(o, "fn"))?,
             "reads_field" | "depends_on" => put(o.clone(), member(o, "field"))?,
             "inherits_from" => put(o.clone(), "class".to_owned())?,
@@ -159,7 +193,10 @@ pub fn classify(ndjson: &str) -> Result<BTreeMap<String, String>, CodebookError>
             _ => put(o.clone(), "other".to_owned())?,
         }
     }
-    Ok(out)
+    drop(put);
+    slag.sort();
+    slag.dedup();
+    Ok(Classified { groups: out, slag })
 }
 
 impl Codebook {
@@ -185,7 +222,11 @@ impl Codebook {
             if !seen.insert(name.to_owned()) {
                 return Err(CodebookError::Duplicate(name.to_owned()));
             }
-            entries.push(Entry { group: group.to_owned(), code, name: name.to_owned() });
+            entries.push(Entry {
+                group: group.to_owned(),
+                code,
+                name: name.to_owned(),
+            });
         }
         Ok(Self { entries })
     }
@@ -193,7 +234,8 @@ impl Codebook {
     /// Writes the codebook as TSV under a header naming the harvest pin.
     #[must_use]
     pub fn to_tsv(&self, pin: &str) -> String {
-        let mut s = format!("# od-ontology codebook, append-only. pin: {pin}\n# group\tcode\tname\n");
+        let mut s =
+            format!("# od-ontology codebook, append-only. pin: {pin}\n# group\tcode\tname\n");
         for e in &self.entries {
             s.push_str(&format!("{}\t{}\t{}\n", e.group, e.code, e.name));
         }
@@ -203,7 +245,10 @@ impl Codebook {
     /// The `(group, code)` of a name, if it is in the codebook.
     #[must_use]
     pub fn code_of(&self, name: &str) -> Option<(&str, u8)> {
-        self.entries.iter().find(|e| e.name == name).map(|e| (e.group.as_str(), e.code))
+        self.entries
+            .iter()
+            .find(|e| e.name == name)
+            .map(|e| (e.group.as_str(), e.code))
     }
 
     /// Appends every classified name that is not yet in the codebook.
@@ -232,9 +277,17 @@ impl Codebook {
             if slot.1 == GROUP_CAP {
                 *slot = (slot.0 + 1, 0);
             }
-            let group = if slot.0 == 1 { base.clone() } else { format!("{base}#{}", slot.0) };
+            let group = if slot.0 == 1 {
+                base.clone()
+            } else {
+                format!("{base}#{}", slot.0)
+            };
             let code = u8::try_from(slot.1).expect("slot below GROUP_CAP");
-            self.entries.push(Entry { group, code, name: name.clone() });
+            self.entries.push(Entry {
+                group,
+                code,
+                name: name.clone(),
+            });
             slot.1 += 1;
         }
     }
@@ -251,7 +304,9 @@ impl Codebook {
             "// @generated by od_ontology::codebook::Codebook::to_rust from data/codebook.tsv.\n\
              // Do not edit: regenerate with OD_CODEBOOK_WRITE=1 cargo test -p od-ontology --test codebook.\n\n",
         );
-        s.push_str(&format!("/// Harvest pin the codebook was frozen against.\npub const PIN: &str = {pin:?};\n\n"));
+        s.push_str(&format!(
+            "/// Harvest pin the codebook was frozen against.\npub const PIN: &str = {pin:?};\n\n"
+        ));
         s.push_str("/// `(group, names)`; a name's code is its index.\npub const GROUPS: &[(&str, &[&str])] = &[\n");
         for (g, mut names) in groups {
             names.sort_by_key(|(c, _)| *c);
