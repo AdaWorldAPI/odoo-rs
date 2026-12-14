@@ -114,6 +114,8 @@ fn app() -> Router {
         .route("/compile", post(compile))
         // the account.move form for the kiosk user, through OGAR's RBAC
         .route("/kiosk/account.move", get(|| async { Html(kiosk::page()) }))
+        // what the account.move methods do with one form field
+        .route("/kiosk/account.move/field/:name", get(kiosk_field))
         .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
@@ -135,6 +137,14 @@ async fn main() {
         storage_backend()
     );
     axum::serve(listener, app).await.expect("server error");
+}
+
+/// One form field's behaviour page; 404 for anything that is not a served
+/// form field (unknown names and fields the kiosk policy withholds alike).
+async fn kiosk_field(Path(name): Path<String>) -> Result<Html<String>, StatusCode> {
+    kiosk::field_page(&name)
+        .map(Html)
+        .ok_or(StatusCode::NOT_FOUND)
 }
 
 async fn health() -> impl IntoResponse {
@@ -161,6 +171,7 @@ async fn onboarding() -> Html<String> {
          <li><code>POST /classids</code> — SPO ndjson &rarr; table→classid map</li>\
          <li><code>POST /actions</code> — SPO ndjson &rarr; ActionDef rows</li>\
          <li><code>GET  /kiosk/account.move</code> — the account.move form for the kiosk user</li>\
+         <li><code>GET  /kiosk/account.move/field/{{name}}</code> — which methods compute, read and write one form field</li>\
          </ul>\
          <p>Example: <code>curl --data-binary @account.spo.ndjson $URL/classids</code></p>"
     ))
@@ -475,6 +486,56 @@ class AccountMove(models.Model):
         assert!(body.contains(
             "Ledger: 86 form fields = 43 visible + 1 denied + 42 unbound + 0 not admitted + 0 unpositioned."
         ));
+    }
+
+    async fn get_page(uri: &str) -> (StatusCode, String) {
+        let resp = app()
+            .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let status = resp.status();
+        let body = resp.into_body().collect().await.unwrap().to_bytes();
+        (status, String::from_utf8(body.to_vec()).unwrap())
+    }
+
+    /// A field page shows which methods compute, read and write the field,
+    /// each with its mapping onto the native contracts.
+    #[tokio::test]
+    async fn a_field_page_shows_its_methods_and_their_mappings() {
+        let (status, body) = get_page("/kiosk/account.move/field/auto_post_until").await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.contains("Codebook position: account_move.field 40."));
+        assert!(body.contains("<h2>Computed by (1)</h2>"));
+        assert!(body
+            .contains("<li><code>_compute_auto_post_until</code>: missing native contract</li>"));
+        // A reader of the field, from the per-method census.
+        assert!(body.contains("<code>_get_alerts</code>"));
+
+        // A page-2 field: positioned, but no branch binds it yet.
+        let (status, body) = get_page("/kiosk/account.move/field/partner_id").await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.contains("Kiosk ledger: Unbound."));
+    }
+
+    /// Only served form fields have a page: an unknown name and a field the
+    /// policy withholds are both 404, and the form page links neither.
+    #[tokio::test]
+    async fn a_withheld_or_unknown_field_has_no_page() {
+        let s = crate::kiosk::account_move_form();
+        let denied = &s.hidden[0];
+        for uri in [
+            "/kiosk/account.move/field/no_such_field".to_owned(),
+            format!("/kiosk/account.move/field/{denied}"),
+        ] {
+            let (status, _) = get_page(&uri).await;
+            assert_eq!(status, StatusCode::NOT_FOUND, "{uri}");
+        }
+        let (_, body) = get_page("/kiosk/account.move").await;
+        assert_eq!(
+            body.matches("<a href=\"/kiosk/account.move/field/").count(),
+            85
+        );
+        assert!(!body.contains(&format!("/field/{denied}\"")));
     }
 
     /// A script standing in for od-codegen, written to a fresh temp dir.
