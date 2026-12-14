@@ -155,23 +155,57 @@ fn a_full_group_continues_in_the_next_one() {
 }
 
 #[test]
-fn a_declared_type_wins_and_the_disagreement_is_slag() {
+fn an_observation_never_decides_a_kind() {
+    // The pinned harvest: the two methods a body loads as `self._compute_*`
+    // stay functions, and that is no longer a disagreement.
     let c = classify(HARVEST).unwrap();
-    let names: Vec<&str> = c.slag.iter().map(|(n, _, _)| n.as_str()).collect();
-    assert_eq!(
-        names,
-        [
-            "odoo:account_move._compute_name",
-            "odoo:account_move._compute_tax_country_id"
-        ]
-    );
-    for (n, declared, inferred) in &c.slag {
-        assert_eq!(
-            (declared.as_str(), inferred.as_str()),
-            ("account_move.fn", "account_move.field")
-        );
+    assert!(c.slag.is_empty(), "{:?}", c.slag);
+    for n in [
+        "odoo:account_move._compute_name",
+        "odoo:account_move._compute_tax_country_id",
+    ] {
         assert_eq!(c.groups[n], "account_move.fn");
     }
+
+    // A minimal harvest: a declared field, a method loaded as a callee, an
+    // ORM name read off self, and an @api.depends path.
+    let h = [
+        r#"{"s":"odoo:m.x","p":"rdf:type","o":"ogit:Property"}"#,
+        r#"{"s":"odoo:m","p":"has_function","o":"odoo:m._post"}"#,
+        r#"{"s":"odoo:m._post","p":"reads_field","o":"odoo:m.x"}"#,
+        r#"{"s":"odoo:m._post","p":"reads_field","o":"odoo:m._check"}"#,
+        r#"{"s":"odoo:m._post","p":"reads_field","o":"odoo:m.browse"}"#,
+        r#"{"s":"odoo:m.total","p":"emitted_by","o":"odoo:m._post"}"#,
+        r#"{"s":"odoo:m.total","p":"depends_on","o":"odoo:m.partner_id.country_code"}"#,
+        r#"{"s":"odoo:m.total","p":"depends_on","o":"odoo:m.debit_note_ids"}"#,
+    ]
+    .join("\n");
+    let c = classify(&h).unwrap();
+    let g = |n: &str| c.groups[n].as_str();
+    // Declared and role-derived kinds hold.
+    assert_eq!(g("odoo:m.x"), "m.field");
+    assert_eq!(g("odoo:m.total"), "m.field");
+    assert_eq!(g("odoo:m._post"), "m.fn");
+    // Observed only: a referenced member of unknown kind, or a path.
+    assert_eq!(g("odoo:m._check"), "m.ref");
+    assert_eq!(g("odoo:m.browse"), "m.ref");
+    assert_eq!(g("odoo:m.debit_note_ids"), "m.ref");
+    assert_eq!(g("odoo:m.partner_id.country_code"), "m.path");
+    assert!(c.slag.is_empty());
+}
+
+#[test]
+fn the_frozen_codebook_keeps_its_historical_field_positions() {
+    // The rule change files new names only: every name the old rule put in a
+    // field group keeps its line, because extend never moves a known name.
+    let before = Codebook::from_tsv(TSV).unwrap();
+    let mut again = before.clone();
+    again.extend(&classify(HARVEST).unwrap().groups);
+    assert_eq!(again, before);
+    assert_eq!(
+        before.code_of("odoo:account_move.company_id.country_code"),
+        Some(("account_move.field", 49))
+    );
 }
 
 #[test]
@@ -192,9 +226,9 @@ fn a_renumbered_or_reordered_line_is_refused() {
 #[test]
 fn a_name_in_two_groups_is_refused() {
     let h = concat!(
-        r#"{"s":"odoo:m","p":"has_function","o":"odoo:m.x","f":1,"c":1}"#,
+        r#"{"s":"odoo:m.x","p":"target","o":"odoo:n","f":1,"c":1}"#,
         "\n",
-        r#"{"s":"odoo:m.y","p":"reads_field","o":"odoo:m.x","f":1,"c":1}"#,
+        r#"{"s":"odoo:m.x","p":"reads_field","o":"odoo:m.y","f":1,"c":1}"#,
         "\n"
     );
     assert!(matches!(
