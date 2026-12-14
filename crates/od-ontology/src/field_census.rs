@@ -124,6 +124,34 @@ impl FieldFacts {
     pub fn admitted(&self) -> bool {
         self.resolution() == Resolution::Resolved
     }
+
+    /// Why the name holds, or does not hold, as a field. Kept apart from the
+    /// position: an allocated position is not an admitted field, and an
+    /// admitted field is not an authorized one.
+    #[must_use]
+    pub fn standing(&self) -> Standing {
+        if self.admitted() {
+            Standing::Admitted
+        } else if self.against.is_empty() {
+            Standing::AwaitingEvidence
+        } else {
+            Standing::OtherRepresentation
+        }
+    }
+}
+
+/// A name's standing as a field of the model.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Standing {
+    /// Resolved: a field of the model.
+    Admitted,
+    /// Evidence places the name in another representation (a relation path,
+    /// a method, ORM API). Not a field here, but not meaningless: it is
+    /// material for the relation and method registries.
+    OtherRepresentation,
+    /// No declaration found and nothing against it. New evidence (another
+    /// addon, a framework rule) may still admit it.
+    AwaitingEvidence,
 }
 
 /// The four evidence sets of the pinned file, kept apart.

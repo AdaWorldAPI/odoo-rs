@@ -251,10 +251,16 @@ fn read_back(html: &str) -> BTreeMap<u8, String> {
 fn the_form_lands_on_two_codebook_pages_and_page_two_is_named_slag() {
     let cb = Codebook::from_tsv(CODEBOOK).unwrap();
     let (page1, page2, missing) = form_fields(&cb);
-    // Harvest slag: form fields the SPO harvest never saw, so they have no
-    // code and cannot be rendered by position. Remedy: the harvest must emit
-    // every declared field of the model (and `id`, which Odoo adds itself).
-    assert_eq!(missing, UNHARVESTED, "form fields without a code");
+    // G1b closed the gap: the ten form fields the SPO harvest never saw
+    // (declared in the pinned file, or `id` from the ORM) are admitted by the
+    // field census and appended to page 2, so every form field has a code.
+    assert!(
+        missing.is_empty(),
+        "form fields without a code: {missing:?}"
+    );
+    for name in FORMERLY_UNHARVESTED {
+        assert!(page2.iter().any(|f| f == name), "{name} is on page 2");
+    }
     // Pinned on the committed form view and codebook.
     assert_eq!((page1.len(), page2.len()), (PAGE1_FIELDS, PAGE2_FIELDS));
 }
@@ -328,8 +334,8 @@ fn rendered_positions_are_codebook_codes_not_view_order() {
 }
 
 const PAGE1_FIELDS: usize = 44;
-const PAGE2_FIELDS: usize = 32;
-const UNHARVESTED: &[&str] = &[
+const PAGE2_FIELDS: usize = 42;
+const FORMERLY_UNHARVESTED: &[&str] = &[
     "id",
     "statement_id",
     "tax_calculation_rounding_method",
