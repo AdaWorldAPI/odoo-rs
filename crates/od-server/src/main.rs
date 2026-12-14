@@ -54,11 +54,13 @@
 mod kiosk;
 
 use std::process::Stdio;
+use std::sync::{Arc, LazyLock};
+use std::time::Duration;
 
 use axum::Json;
 use axum::{
     body::Bytes,
-    extract::Path,
+    extract::{DefaultBodyLimit, Path},
     http::StatusCode,
     response::{Html, IntoResponse},
     routing::{get, post},
@@ -67,6 +69,20 @@ use axum::{
 use serde::Serialize;
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
+use tokio::sync::Semaphore;
+
+/// Largest request body any route accepts. The committed corpora are under
+/// 0.5 MB; this leaves headroom and refuses anything far larger (413).
+const MAX_BODY: usize = 4 * 1024 * 1024;
+
+/// How long one transpile job may run before it is stopped (504).
+const JOB_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// How many transpile jobs (subprocess or in-process) run at once; further
+/// requests wait for a slot.
+const MAX_JOBS: usize = 4;
+
+static JOBS: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(MAX_JOBS)));
 
 /// The `od-codegen` binary name. In the container it is on `PATH` (copied next
 /// to `od-server`); locally, an absolute path can be supplied via `OD_CODEGEN`.
@@ -98,6 +114,7 @@ fn app() -> Router {
         .route("/compile", post(compile))
         // the account.move form for the kiosk user, through OGAR's RBAC
         .route("/kiosk/account.move", get(|| async { Html(kiosk::page()) }))
+        .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
 #[tokio::main]
@@ -168,8 +185,33 @@ async fn codegen_mode(Path(mode): Path<String>, body: Bytes) -> impl IntoRespons
 /// Pipe `body` (SPO ndjson) into `od-codegen <flag> -` and return its stdout.
 /// Maps `od-codegen`'s exit-code contract (#512) onto HTTP:
 /// `0`→200, `2` (degenerate input)→422, anything else→500.
-async fn run_codegen(flag: &str, body: Bytes) -> impl IntoResponse {
-    let mut child = match Command::new(codegen_bin())
+async fn run_codegen(flag: &str, body: Bytes) -> (StatusCode, String) {
+    run_codegen_with(&codegen_bin(), flag, body, JOB_TIMEOUT).await
+}
+
+/// [`run_codegen`] with an explicit binary: the subprocess gets a cleared
+/// environment (only `PATH`, to find the binary), so nothing the server holds
+/// in its environment reaches it; it runs under the job slot and timeout and
+/// is killed if the request is dropped or times out.
+async fn run_codegen_with(
+    bin: &str,
+    flag: &str,
+    body: Bytes,
+    timeout: Duration,
+) -> (StatusCode, String) {
+    let Ok(_slot) = JOBS.acquire().await else {
+        return (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "job pool closed".to_owned(),
+        );
+    };
+    let mut cmd = Command::new(bin);
+    cmd.env_clear();
+    if let Some(path) = std::env::var_os("PATH") {
+        cmd.env("PATH", path);
+    }
+    let mut child = match cmd
+        .kill_on_drop(true)
         .arg(flag)
         .arg("-") // read the corpus from stdin
         .stdin(Stdio::piped())
@@ -182,26 +224,33 @@ async fn run_codegen(flag: &str, body: Bytes) -> impl IntoResponse {
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 format!("failed to spawn od-codegen: {e}"),
-            )
+            );
         }
     };
 
-    if let Some(mut stdin) = child.stdin.take() {
-        if let Err(e) = stdin.write_all(&body).await {
-            return (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                format!("failed to write corpus to od-codegen stdin: {e}"),
-            );
+    // The whole interaction is under one timeout: a child that never reads
+    // its stdin would otherwise block the write forever.
+    let interaction = async move {
+        if let Some(mut stdin) = child.stdin.take() {
+            stdin
+                .write_all(&body)
+                .await
+                .map_err(|e| format!("failed to write corpus to od-codegen stdin: {e}"))?;
+            // drop stdin → EOF so od-codegen finishes reading
         }
-        // drop stdin → EOF so od-codegen finishes reading
-    }
-
-    let out = match child.wait_with_output().await {
-        Ok(o) => o,
-        Err(e) => {
+        child
+            .wait_with_output()
+            .await
+            .map_err(|e| format!("od-codegen wait failed: {e}"))
+    };
+    let out = match tokio::time::timeout(timeout, interaction).await {
+        Ok(Ok(o)) => o,
+        Ok(Err(e)) => return (StatusCode::INTERNAL_SERVER_ERROR, e),
+        // the child is dropped with the future, and kill_on_drop stops it
+        Err(_) => {
             return (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                format!("od-codegen wait failed: {e}"),
+                StatusCode::GATEWAY_TIMEOUT,
+                format!("od-codegen exceeded {}s", timeout.as_secs()),
             )
         }
     };
@@ -220,6 +269,29 @@ async fn run_codegen(flag: &str, body: Bytes) -> impl IntoResponse {
             StatusCode::INTERNAL_SERVER_ERROR,
             String::from_utf8_lossy(&out.stderr).into_owned(),
         ),
+    }
+}
+
+/// Runs `job` on the blocking pool under a slot of `jobs`. The slot moves into
+/// the task and is released only when the job finishes, so a job that outlives
+/// `timeout` (504 to the caller) still counts against the cap until it ends.
+async fn run_blocking_job<T: Send + 'static>(
+    jobs: &Arc<Semaphore>,
+    timeout: Duration,
+    job: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, StatusCode> {
+    let permit = Arc::clone(jobs)
+        .acquire_owned()
+        .await
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    let task = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        job()
+    });
+    match tokio::time::timeout(timeout, task).await {
+        Ok(Ok(v)) => Ok(v),
+        Ok(Err(_)) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+        Err(_) => Err(StatusCode::GATEWAY_TIMEOUT),
     }
 }
 
@@ -264,7 +336,22 @@ async fn compile(body: Bytes) -> impl IntoResponse {
         }
     };
 
-    let classes: Vec<CompiledClassDto> = od_ontology::compile_source(src)
+    let owned = src.to_owned();
+    let compiled = match run_blocking_job(&JOBS, JOB_TIMEOUT, move || {
+        od_ontology::compile_source(&owned)
+    })
+    .await
+    {
+        Ok(c) => c,
+        Err(status) => {
+            return (
+                status,
+                "compile did not finish within its slot or time limit",
+            )
+                .into_response()
+        }
+    };
+    let classes: Vec<CompiledClassDto> = compiled
         .into_iter()
         .map(|cc| CompiledClassDto {
             name: cc.class.name,
@@ -385,6 +472,179 @@ class AccountMove(models.Model):
         }
         assert!(body.contains("Codebook page 2 (32,"));
         assert!(body.contains("Unharvested (10,"));
+    }
+
+    /// A script standing in for od-codegen, written to a fresh temp dir.
+    #[cfg(unix)]
+    fn script(name: &str, body: &str) -> String {
+        use std::os::unix::fs::PermissionsExt;
+        let dir =
+            std::env::temp_dir().join(format!("od-server-test-{}-{name}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(name);
+        std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    /// The subprocess sees no server environment beyond PATH. The test process
+    /// always holds more (cargo sets `CARGO_PKG_*` for every test run), which
+    /// the precondition checks by reading only: the environment is never
+    /// written, so this is safe alongside parallel tests.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn codegen_subprocess_gets_a_cleared_environment() {
+        assert!(
+            std::env::vars_os().any(|(k, _)| k == "CARGO_PKG_NAME"),
+            "precondition: the test process has variables beyond PATH"
+        );
+        // The child prints variable NAMES only: a failure must never print a
+        // value, because the host's environment may hold credentials.
+        let bin = script("printenv", "cat >/dev/null; env | cut -d= -f1");
+        let (status, out) = super::run_codegen_with(
+            &bin,
+            "--classids",
+            axum::body::Bytes::new(),
+            std::time::Duration::from_secs(10),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let names: Vec<&str> = out.lines().collect();
+        assert!(names.contains(&"PATH"), "PATH is passed: {names:?}");
+        let leaked: Vec<&&str> = names
+            .iter()
+            .filter(|k| !["PATH", "PWD", "SHLVL", "_"].contains(k))
+            .collect();
+        assert!(
+            leaked.is_empty(),
+            "server environment reached the child: {leaked:?}"
+        );
+    }
+
+    /// Whether `pid` still names a live process (Linux `/proc`; a zombie whose
+    /// parent has not reaped it counts as stopped).
+    #[cfg(target_os = "linux")]
+    fn alive(pid: &str) -> bool {
+        match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
+            Ok(stat) => stat
+                .rsplit_once(") ")
+                .is_some_and(|(_, rest)| !rest.starts_with('Z')),
+            Err(_) => false,
+        }
+    }
+
+    /// The child a sleeper script started, read from its pid file, and a check
+    /// that it is stopped within two seconds of the timeout.
+    #[cfg(target_os = "linux")]
+    async fn assert_stopped(pidfile: &std::path::Path) {
+        let pid = std::fs::read_to_string(pidfile).expect("the script wrote its pid");
+        let pid = pid.trim().to_owned();
+        for _ in 0..40 {
+            if !alive(&pid) {
+                return;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        // Clean up before failing, so a failed run leaves nothing behind.
+        let _ = std::process::Command::new("kill")
+            .arg("-9")
+            .arg(&pid)
+            .status();
+        panic!("the timed-out child {pid} was still running");
+    }
+
+    /// A sleeper that records its pid and then becomes the sleep itself
+    /// (`exec`), so the recorded pid is the workload.
+    #[cfg(unix)]
+    fn sleeper(name: &str) -> (String, std::path::PathBuf) {
+        let pidfile =
+            std::env::temp_dir().join(format!("od-server-test-{}-{name}.pid", std::process::id()));
+        let _ = std::fs::remove_file(&pidfile);
+        let bin = script(
+            name,
+            &format!("echo $$ > '{}'\nexec sleep 30", pidfile.display()),
+        );
+        (bin, pidfile)
+    }
+
+    /// A job that runs past the limit is stopped and reported as 504.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_codegen_job_past_the_time_limit_is_stopped() {
+        let (bin, pidfile) = sleeper("sleeper");
+        let started = std::time::Instant::now();
+        let (status, _) = super::run_codegen_with(
+            &bin,
+            "--classids",
+            axum::body::Bytes::new(),
+            std::time::Duration::from_millis(300),
+        )
+        .await;
+        assert_eq!(status, StatusCode::GATEWAY_TIMEOUT);
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        #[cfg(target_os = "linux")]
+        assert_stopped(&pidfile).await;
+        let _ = pidfile;
+    }
+
+    /// A child that never reads stdin cannot block past the limit, even when the
+    /// body is larger than the pipe buffer.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_child_that_never_reads_stdin_is_stopped_at_the_limit() {
+        let (bin, pidfile) = sleeper("deaf");
+        let started = std::time::Instant::now();
+        let (status, _) = super::run_codegen_with(
+            &bin,
+            "--classids",
+            axum::body::Bytes::from(vec![b'x'; 1024 * 1024]),
+            std::time::Duration::from_millis(300),
+        )
+        .await;
+        assert_eq!(status, StatusCode::GATEWAY_TIMEOUT);
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        #[cfg(target_os = "linux")]
+        assert_stopped(&pidfile).await;
+        let _ = pidfile;
+    }
+
+    /// A blocking job that outlives its timeout keeps its slot until it ends.
+    #[tokio::test]
+    async fn a_timed_out_blocking_job_keeps_its_slot_until_it_finishes() {
+        use std::sync::Arc;
+        use std::time::Duration;
+        let jobs = Arc::new(tokio::sync::Semaphore::new(1));
+        let r = super::run_blocking_job(&jobs, Duration::from_millis(50), || {
+            std::thread::sleep(Duration::from_millis(600));
+        })
+        .await;
+        assert_eq!(r, Err(StatusCode::GATEWAY_TIMEOUT));
+        assert_eq!(
+            jobs.available_permits(),
+            0,
+            "slot released while the job still runs"
+        );
+        tokio::time::sleep(Duration::from_millis(900)).await;
+        assert_eq!(
+            jobs.available_permits(),
+            1,
+            "slot not returned after the job ended"
+        );
+    }
+
+    /// A body over the limit is refused before any job runs.
+    #[tokio::test]
+    async fn an_oversized_body_is_refused() {
+        let big = "x".repeat(super::MAX_BODY + 1);
+        let (status, _) = post("/compile", &big).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        let (status, _) = post("/classids", &big).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        // Under the limit but over axum's 2 MB default: accepted, so the limit
+        // in force is this server's, not the framework default.
+        let mid = "x".repeat(3 * 1024 * 1024);
+        let (status, _) = post("/compile", &mid).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     }
 
     /// Non-UTF-8 body → 400.
