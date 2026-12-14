@@ -63,6 +63,10 @@ mod view_mask;
 
 /// Inert groups of fields that share a witness (ported from zammad-rs).
 pub mod class_proposer;
+/// Append-only codebook: every harvested name's fixed `(group, code)`.
+pub mod codebook;
+/// Compile-time codebook tables, generated from `data/codebook.tsv`.
+pub mod codebook_gen;
 /// The declarations a model's reads can resolve to outside its own file.
 pub mod closure;
 #[cfg(feature = "cli")]
