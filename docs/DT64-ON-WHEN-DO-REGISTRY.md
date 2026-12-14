@@ -8,6 +8,58 @@ design statement, not a finding.
 Companion: `crates/od-ontology/tests/dt64_relcomp_parity.rs` (PR #44), which
 checks one projection of this cube against `RecomputeDag`.
 
+## 0. Axes corrected (2026-12-14) — read this before §1–§4 and §9–§10
+
+> ⊘ **SUPERSEDED axes.** §1–§4 put events on ON (`depends_on`) and guards on
+> WHEN, and §3 chains DO → ON. That is the wrong cut. The lance-graph contract
+> (`.claude/knowledge/classid-on-do-call-shape.md` §0, §2) and the HIRO
+> ActionHandlers (an `Applicability` ModelFilter scopes a handler to a node
+> class; the `Capability` is what is called; the calling knowledge item decides
+> when) agree on this one:
+
+| axis | is | supplied by | Odoo |
+|---|---|---|---|
+| ON | the class scope: where, not when. In a class, the caller is the class | the classid's left side | `account_move` |
+| WHEN | the trigger: the context under which it fires | the `register` call / the calling site | `@api.depends(...)`, `onchange`, the call site `action_post` |
+| DO | the callee | the classid's right side `0xF###` | `_compute_currency_id`, `_post` |
+
+Two consequences:
+
+1. **Chaining is DO → WHEN, never DO → ON.** One method's DO (a field it
+   writes, a method it calls) is part of the context another method's WHEN
+   reads. ON stays fixed along a same-class chain. ruff's `self_calls` are
+   WHEN facts for the callee on the same ON. `calls` triples to another
+   receiver change ON. So `action_post → _post` needs no new predicate: it is
+   "DO `_post` on ON `account_move`, WHEN = called from `action_post`".
+   `POSTING_DEMANDS[0]` (`CallNotEmitted`) asks for the wrong shape and is to
+   be restated this way.
+2. **WHEN is not only a selection vector.** §3's `G` (a Boolean mask of the
+   guards that hold now) is one reading of WHEN: the degenerate one. In
+   general, WHEN is **accumulated behaviour context**. A knowledge item is a
+   method bound by class (ON :: DO). A recipe is a chain of such methods, each
+   one's DO widening the context under which the next one's WHEN fires. That
+   context can be read as:
+   - a mask of facts (today's `G`);
+   - three-valued, with unknown (Kleene, §4; fixed at registration);
+   - truth-valued (a NARS frequency and confidence per fact);
+   - version-ranged (thought-git branches, §12).
+
+   It is a lattice that grows monotonically along a chain. That is what makes
+   it usable for planning, not only for filtering:
+   - **Backward:** which DOs establish this WHEN? That is recipe planning.
+   - **Forward, Pregel-shaped:** each superstep pushes the context a DO
+     produced along the DO → WHEN edges. The fixpoint is when no WHEN gains
+     anything new. This is the same semi-naive fold relcomp already runs.
+
+   A Boolean `G` answers *does it fire now*. The context answers *under what
+   it fires, and what would make it fire*.
+
+The probe below (§9–§10) was measured with the old cut. Its ON axis (194 event
+positions) is really WHEN, and its WHEN axis (5 guards) is a sub-reading of
+WHEN. Its folds and relcomp parity still hold as algebra. The axis labels and
+the P7 "DO→ON projection" should be read as DO → WHEN. The probe is not
+re-run here; that is open.
+
 ## 1. The idea in one paragraph
 
 A method registry is a three-axis Boolean tensor. Each axis is a
