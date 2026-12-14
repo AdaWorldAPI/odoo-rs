@@ -6,20 +6,20 @@
       "column_not_in_closure": 0,
       "declared_in_model_file": 0,
       "declared_outside_model_file": 4,
-      "hit": 57,
+      "hit": 63,
       "no_column_expected": 69,
-      "nullability_drift": 6,
+      "nullability_drift": 0,
       "predicted_columns": 78,
       "predicted_not_witnessed": 14,
       "recall_exact": [
-        57,
+        63,
         68
       ],
       "recall_names": [
         64,
         68
       ],
-      "slag": 25,
+      "slag": 19,
       "type_drift": 1,
       "witness_columns": 68
     },
@@ -267,10 +267,10 @@
       },
       {
         "column": "auto_post",
-        "grade": "NullabilityDrift",
+        "grade": "Hit",
         "note": "",
         "predicted": "TEXT",
-        "predicted_not_null": false,
+        "predicted_not_null": true,
         "source": "lift:attribute",
         "witness": "character varying",
         "witness_not_null": true
@@ -387,20 +387,20 @@
       },
       {
         "column": "currency_id",
-        "grade": "NullabilityDrift",
+        "grade": "Hit",
         "note": "",
         "predicted": "INTEGER",
-        "predicted_not_null": false,
+        "predicted_not_null": true,
         "source": "lift:association:BelongsTo",
         "witness": "integer",
         "witness_not_null": true
       },
       {
         "column": "date",
-        "grade": "NullabilityDrift",
+        "grade": "Hit",
         "note": "",
         "predicted": "DATE",
-        "predicted_not_null": false,
+        "predicted_not_null": true,
         "source": "lift:attribute",
         "witness": "date",
         "witness_not_null": true
@@ -847,10 +847,10 @@
       },
       {
         "column": "journal_id",
-        "grade": "NullabilityDrift",
+        "grade": "Hit",
         "note": "",
         "predicted": "INTEGER",
-        "predicted_not_null": false,
+        "predicted_not_null": true,
         "source": "lift:association:BelongsTo",
         "witness": "integer",
         "witness_not_null": true
@@ -917,10 +917,10 @@
       },
       {
         "column": "move_type",
-        "grade": "NullabilityDrift",
+        "grade": "Hit",
         "note": "",
         "predicted": "TEXT",
-        "predicted_not_null": false,
+        "predicted_not_null": true,
         "source": "lift:attribute",
         "witness": "character varying",
         "witness_not_null": true
@@ -1337,10 +1337,10 @@
       },
       {
         "column": "state",
-        "grade": "NullabilityDrift",
+        "grade": "Hit",
         "note": "",
         "predicted": "TEXT",
-        "predicted_not_null": false,
+        "predicted_not_null": true,
         "source": "lift:attribute",
         "witness": "character varying",
         "witness_not_null": true
@@ -1541,42 +1541,6 @@
         "column": "invoice_currency_rate",
         "detail": "witness NUMERIC (numeric), predicted DOUBLE PRECISION; the lift does not carry `digits=`, which makes it NUMERIC",
         "reason": "TypeDrift",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "auto_post",
-        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
-        "reason": "NullabilityDrift",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "currency_id",
-        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=` on an association",
-        "reason": "NullabilityDrift",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "date",
-        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
-        "reason": "NullabilityDrift",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "journal_id",
-        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=` on an association",
-        "reason": "NullabilityDrift",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "move_type",
-        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
-        "reason": "NullabilityDrift",
-        "remedy": "RuffOreExtension"
-      },
-      {
-        "column": "state",
-        "detail": "witness NOT NULL, predicted nullable; the lift does not carry `required=`",
-        "reason": "NullabilityDrift",
         "remedy": "RuffOreExtension"
       },
       {

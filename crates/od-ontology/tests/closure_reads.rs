@@ -102,17 +102,17 @@ fn with_the_closure_every_read_is_placed() {
         cw.coverage.reads_by_kind.values().sum::<usize>(),
         cw.coverage.reads_field
     );
-    // Pinned at Odoo 9cd6f090, ruff ad0f825b. Against the crosswalk without a
+    // Pinned at Odoo 9cd6f090, ruff 4653ce68. Against the crosswalk without a
     // closure: the 39 unresolved reads became 29 inherited-method, 3
     // inherited-field, 2 extension-field, 1 class-attribute (`_sequence_index`)
     // and 3 relation-path reads, and `_check_company_domain` a `BaseModel`
     // name; `_name` moved from a `BaseModel` name to the model's own class
     // attribute.
     let expected: BTreeMap<ReadKind, usize> = [
-        (ReadKind::Field, 519),
+        (ReadKind::Field, 520),
         (ReadKind::AutomaticField, 21),
         (ReadKind::RelationPath, 90),
-        (ReadKind::OwnMethod, 239),
+        (ReadKind::OwnMethod, 241),
         (ReadKind::OrmApi, 303),
         (ReadKind::ExtensionField, 2),
         (ReadKind::InheritedField, 3),

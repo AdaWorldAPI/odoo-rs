@@ -1570,6 +1570,7 @@
 {"s":"odoo:account_move._inverse_amount_total","p":"reads_field","o":"odoo:account_move.line_ids.id","f":0.85,"c":0.75}
 {"s":"odoo:account_move._inverse_amount_total","p":"reads_field","o":"odoo:account_move.write","f":0.85,"c":0.75}
 {"s":"odoo:account_move._inverse_amount_total","p":"traverses_relation","o":"odoo:account_move.line_ids","f":0.85,"c":0.75}
+{"s":"odoo:account_move._inverse_amount_total","p":"writes_field","o":"odoo:account_move.line_ids","f":0.95,"c":0.9}
 {"s":"odoo:account_move._inverse_company_id","p":"raises","o":"exc:ValidationError","f":0.95,"c":0.9}
 {"s":"odoo:account_move._inverse_company_id","p":"rdf:type","o":"ogit:Function","f":1.0,"c":1.0}
 {"s":"odoo:account_move._inverse_company_id","p":"reads_field","o":"odoo:account_move._conditional_add_to_compute","f":0.85,"c":0.75}
@@ -1728,7 +1729,7 @@
 {"s":"odoo:account_move._onchange_quick_edit_total_amount","p":"reads_field","o":"odoo:account_move.quick_encoding_vals","f":0.85,"c":0.75}
 {"s":"odoo:account_move._onchange_quick_edit_total_amount","p":"writes_field","o":"odoo:account_move.invoice_line_ids","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"calls","o":"partials_to_unlink.unlink","f":0.85,"c":0.75}
-{"s":"odoo:account_move._post","p":"calls","o":"to_post.write","f":0.85,"c":0.75}
+{"s":"odoo:account_move._post","p":"calls","o":"self.write","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"calls","o":"wrong_lines.write","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"raises","o":"exc:AccessError","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"raises","o":"exc:RedirectWarning","f":0.95,"c":0.9}
@@ -1760,6 +1761,7 @@
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.is_sale_document","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.journal_id","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.line_ids","f":0.85,"c":0.75}
+{"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.line_ids.mapped","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.line_ids.matched_credit_ids","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.line_ids.matched_debit_ids","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.message_post","f":0.85,"c":0.75}
@@ -1773,11 +1775,14 @@
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.state","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.tax_cash_basis_created_move_ids","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.with_context","f":0.85,"c":0.75}
+{"s":"odoo:account_move._post","p":"reads_field","o":"odoo:account_move.write","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"traverses_relation","o":"odoo:account_move.line_ids","f":0.85,"c":0.75}
 {"s":"odoo:account_move._post","p":"writes_field","o":"odoo:account_move.auto_post","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"writes_field","o":"odoo:account_move.date","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"writes_field","o":"odoo:account_move.invoice_date","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"writes_field","o":"odoo:account_move.partner_bank_id","f":0.95,"c":0.9}
+{"s":"odoo:account_move._post","p":"writes_field","o":"odoo:account_move.posted_before","f":0.95,"c":0.9}
+{"s":"odoo:account_move._post","p":"writes_field","o":"odoo:account_move.state","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post_process_link_to_purchase_order","p":"rdf:type","o":"ogit:Function","f":1.0,"c":1.0}
 {"s":"odoo:account_move._prepare_cash_rounding_base_line_for_taxes_computation","p":"rdf:type","o":"ogit:Function","f":1.0,"c":1.0}
 {"s":"odoo:account_move._prepare_cash_rounding_base_line_for_taxes_computation","p":"reads_field","o":"odoo:account_move.direction_sign","f":0.85,"c":0.75}
@@ -2057,6 +2062,7 @@
 {"s":"odoo:account_move.action_activate_currency","p":"calls","o":"<expr>.write","f":0.85,"c":0.75}
 {"s":"odoo:account_move.action_activate_currency","p":"rdf:type","o":"ogit:Function","f":1.0,"c":1.0}
 {"s":"odoo:account_move.action_activate_currency","p":"reads_field","o":"odoo:account_move.currency_id","f":0.85,"c":0.75}
+{"s":"odoo:account_move.action_activate_currency","p":"writes_field","o":"odoo:account_move.currency_id.active","f":0.95,"c":0.9}
 {"s":"odoo:account_move.action_add_from_catalog","p":"rdf:type","o":"ogit:Function","f":1.0,"c":1.0}
 {"s":"odoo:account_move.action_add_from_catalog","p":"reads_field","o":"odoo:account_move.env","f":0.85,"c":0.75}
 {"s":"odoo:account_move.action_delete_duplicates","p":"calls","o":"duplicated_ref_ids.unlink","f":0.85,"c":0.75}
@@ -2127,6 +2133,10 @@
 {"s":"odoo:account_move.action_switch_move_type","p":"reads_field","o":"odoo:account_move.move_type","f":0.85,"c":0.75}
 {"s":"odoo:account_move.action_switch_move_type","p":"reads_field","o":"odoo:account_move.write","f":0.85,"c":0.75}
 {"s":"odoo:account_move.action_switch_move_type","p":"traverses_relation","o":"odoo:account_move.line_ids","f":0.85,"c":0.75}
+{"s":"odoo:account_move.action_switch_move_type","p":"writes_field","o":"odoo:account_move.currency_id","f":0.95,"c":0.9}
+{"s":"odoo:account_move.action_switch_move_type","p":"writes_field","o":"odoo:account_move.fiscal_position_id","f":0.95,"c":0.9}
+{"s":"odoo:account_move.action_switch_move_type","p":"writes_field","o":"odoo:account_move.line_ids","f":0.95,"c":0.9}
+{"s":"odoo:account_move.action_switch_move_type","p":"writes_field","o":"odoo:account_move.move_type","f":0.95,"c":0.9}
 {"s":"odoo:account_move.action_switch_move_type","p":"writes_field","o":"odoo:account_move.name","f":0.95,"c":0.9}
 {"s":"odoo:account_move.action_toggle_block_payment","p":"raises","o":"exc:UserError","f":0.95,"c":0.9}
 {"s":"odoo:account_move.action_toggle_block_payment","p":"rdf:type","o":"ogit:Function","f":1.0,"c":1.0}
@@ -2153,6 +2163,7 @@
 {"s":"odoo:account_move.action_validate_moves_with_confirmation","p":"raises","o":"exc:UserError","f":0.95,"c":0.9}
 {"s":"odoo:account_move.action_validate_moves_with_confirmation","p":"rdf:type","o":"ogit:Function","f":1.0,"c":1.0}
 {"s":"odoo:account_move.action_validate_moves_with_confirmation","p":"reads_field","o":"odoo:account_move._get_moves_requiring_confirmation","f":0.85,"c":0.75}
+{"s":"odoo:account_move.action_validate_moves_with_confirmation","p":"reads_field","o":"odoo:account_move._post","f":0.85,"c":0.75}
 {"s":"odoo:account_move.action_validate_moves_with_confirmation","p":"reads_field","o":"odoo:account_move.env","f":0.85,"c":0.75}
 {"s":"odoo:account_move.action_validate_moves_with_confirmation","p":"reads_field","o":"odoo:account_move.filtered","f":0.85,"c":0.75}
 {"s":"odoo:account_move.adjusting_entries_count","p":"depends_on","o":"odoo:account_move.adjusting_entries_move_ids","f":0.95,"c":0.9}
@@ -2382,6 +2393,7 @@
 {"s":"odoo:account_move.audit_trail_message_ids","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
 {"s":"odoo:account_move.audit_trail_message_ids","p":"relation_kind","o":"one2many","f":0.95,"c":0.9}
 {"s":"odoo:account_move.audit_trail_message_ids","p":"target","o":"mail.message","f":0.95,"c":0.9}
+{"s":"odoo:account_move.auto_post","p":"column_not_null","o":"true","f":0.95,"c":0.9}
 {"s":"odoo:account_move.auto_post","p":"field_type","o":"selection","f":0.95,"c":0.9}
 {"s":"odoo:account_move.auto_post","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
 {"s":"odoo:account_move.auto_post_origin_id","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
@@ -2406,6 +2418,8 @@
 {"s":"odoo:account_move.button_cancel","p":"reads_field","o":"odoo:account_move.line_ids","f":0.85,"c":0.75}
 {"s":"odoo:account_move.button_cancel","p":"reads_field","o":"odoo:account_move.payment_ids","f":0.85,"c":0.75}
 {"s":"odoo:account_move.button_cancel","p":"reads_field","o":"odoo:account_move.write","f":0.85,"c":0.75}
+{"s":"odoo:account_move.button_cancel","p":"writes_field","o":"odoo:account_move.auto_post","f":0.95,"c":0.9}
+{"s":"odoo:account_move.button_cancel","p":"writes_field","o":"odoo:account_move.state","f":0.95,"c":0.9}
 {"s":"odoo:account_move.button_draft","p":"calls","o":"<expr>.unlink","f":0.85,"c":0.75}
 {"s":"odoo:account_move.button_draft","p":"raises","o":"exc:UserError","f":0.95,"c":0.9}
 {"s":"odoo:account_move.button_draft","p":"rdf:type","o":"ogit:Function","f":1.0,"c":1.0}
@@ -2466,12 +2480,14 @@
 {"s":"odoo:account_move.create","p":"reads_field","o":"odoo:account_move._sync_dynamic_lines","f":0.85,"c":0.75}
 {"s":"odoo:account_move.create","p":"reads_field","o":"odoo:account_move.browse","f":0.85,"c":0.75}
 {"s":"odoo:account_move.create","p":"reads_field","o":"odoo:account_move.env","f":0.85,"c":0.75}
+{"s":"odoo:account_move.currency_id","p":"column_not_null","o":"true","f":0.95,"c":0.9}
 {"s":"odoo:account_move.currency_id","p":"depends_on","o":"odoo:account_move.journal_id","f":0.95,"c":0.9}
 {"s":"odoo:account_move.currency_id","p":"depends_on","o":"odoo:account_move.statement_line_id","f":0.95,"c":0.9}
 {"s":"odoo:account_move.currency_id","p":"emitted_by","o":"odoo:account_move._compute_currency_id","f":0.95,"c":0.9}
 {"s":"odoo:account_move.currency_id","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
 {"s":"odoo:account_move.currency_id","p":"relation_kind","o":"many2one","f":0.95,"c":0.9}
 {"s":"odoo:account_move.currency_id","p":"target","o":"res.currency","f":0.95,"c":0.9}
+{"s":"odoo:account_move.date","p":"column_not_null","o":"true","f":0.95,"c":0.9}
 {"s":"odoo:account_move.date","p":"depends_on","o":"odoo:account_move.company_id","f":0.95,"c":0.9}
 {"s":"odoo:account_move.date","p":"depends_on","o":"odoo:account_move.invoice_date","f":0.95,"c":0.9}
 {"s":"odoo:account_move.date","p":"depends_on","o":"odoo:account_move.move_type","f":0.95,"c":0.9}
@@ -2692,6 +2708,7 @@
 {"s":"odoo:account_move.journal_group_id","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
 {"s":"odoo:account_move.journal_group_id","p":"relation_kind","o":"many2one","f":0.95,"c":0.9}
 {"s":"odoo:account_move.journal_group_id","p":"target","o":"account.journal.group","f":0.95,"c":0.9}
+{"s":"odoo:account_move.journal_id","p":"column_not_null","o":"true","f":0.95,"c":0.9}
 {"s":"odoo:account_move.journal_id","p":"depends_on","o":"odoo:account_move.move_type","f":0.95,"c":0.9}
 {"s":"odoo:account_move.journal_id","p":"depends_on","o":"odoo:account_move.origin_payment_id","f":0.95,"c":0.9}
 {"s":"odoo:account_move.journal_id","p":"depends_on","o":"odoo:account_move.statement_line_id","f":0.95,"c":0.9}
@@ -2728,6 +2745,7 @@
 {"s":"odoo:account_move.move_sent_values","p":"emitted_by","o":"odoo:account_move.compute_move_sent_values","f":0.95,"c":0.9}
 {"s":"odoo:account_move.move_sent_values","p":"field_type","o":"selection","f":0.95,"c":0.9}
 {"s":"odoo:account_move.move_sent_values","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
+{"s":"odoo:account_move.move_type","p":"column_not_null","o":"true","f":0.95,"c":0.9}
 {"s":"odoo:account_move.move_type","p":"field_type","o":"selection","f":0.95,"c":0.9}
 {"s":"odoo:account_move.move_type","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
 {"s":"odoo:account_move.name","p":"depends_on","o":"odoo:account_move.date","f":0.95,"c":0.9}
@@ -2949,6 +2967,7 @@
 {"s":"odoo:account_move.show_taxable_supply_date","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
 {"s":"odoo:account_move.show_update_fpos","p":"field_type","o":"boolean","f":0.95,"c":0.9}
 {"s":"odoo:account_move.show_update_fpos","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
+{"s":"odoo:account_move.state","p":"column_not_null","o":"true","f":0.95,"c":0.9}
 {"s":"odoo:account_move.state","p":"field_type","o":"selection","f":0.95,"c":0.9}
 {"s":"odoo:account_move.state","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}
 {"s":"odoo:account_move.statement_id","p":"rdf:type","o":"ogit:Property","f":1.0,"c":1.0}

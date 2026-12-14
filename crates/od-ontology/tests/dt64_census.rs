@@ -283,13 +283,15 @@ fn account_move_census_with_crosswalk_reads() {
     for (b, n) in &buckets {
         eprintln!("  refused {n:>4}  {b}");
     }
-    // Pinned at Odoo 9cd6f090, ruff ad0f825b, OGAR main of 2026-12-13, against
+    // Pinned at Odoo 9cd6f090, ruff 4653ce68, OGAR main of 2026-12-13, against
     // the plain census's (360, 83): the "a method of the class" bucket (77)
     // is gone, and with the closure every read is placed, so no def is
     // refused on "another name" (160 without classification, 18 with it but
     // without the closure). Two defs that were refused on an unplaced name
-    // now reach a relation path through an inherited field.
-    assert_eq!(set_aside, 573);
+    // now reach a relation path through an inherited field. Two more method
+    // reads are set aside since ruff keeps the own recordset across a set
+    // operation (`(draft_moves - other)._post()`, `to_post.write`).
+    assert_eq!(set_aside, 575);
     assert_eq!((defs.len(), registered.len()), (360, 300));
     let expected: BTreeMap<String, usize> = [
         ("UnknownField DependsPath: a relation path", 17),

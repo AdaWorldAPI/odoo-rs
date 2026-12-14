@@ -17,20 +17,20 @@
       ],
       "trace": "data/account_move.posting.oracle.json",
       "verdicts": {
-        "emitter/not covered": 13,
+        "emitter/not covered": 15,
         "reads/not covered": 10
       }
     },
     "permission_not_harvested": 143,
-    "proposals": 23,
+    "proposals": 25,
     "proposals_by_feature": {
-      "emitter": 13,
+      "emitter": 15,
       "reads": 10
     },
     "rows": 143,
-    "unclustered": 103,
+    "unclustered": 99,
     "values_per_feature": {
-      "emitter": 205,
+      "emitter": 214,
       "guard": 0,
       "permission": 0,
       "reads": 86
@@ -41,25 +41,25 @@
       "closure_fields_not_rows": 29,
       "closure_files": 16,
       "emitted_by": 94,
-      "emitters_kept": 205,
+      "emitters_kept": 214,
       "fields": 143,
       "inherit_edges": 6,
-      "multi_emitter_fields": 91,
+      "multi_emitter_fields": 94,
       "reads_by_kind": {
         "AutomaticField": 21,
         "ClassAttribute": 2,
         "ExtensionField": 2,
-        "Field": 519,
+        "Field": 520,
         "InheritedField": 3,
         "InheritedMethod": 29,
         "OrmApi": 303,
-        "OwnMethod": 239,
+        "OwnMethod": 241,
         "RelationPath": 90
       },
-      "reads_field": 1208,
-      "slag": 7,
-      "triples": 3079,
-      "writes_field": 111
+      "reads_field": 1211,
+      "slag": 6,
+      "triples": 3098,
+      "writes_field": 120
     },
     "inherit_edges": [
       {
@@ -137,17 +137,7 @@
         "subject": "odoo:account_move.action_post calls _post"
       },
       {
-        "detail": "_post sets state to posted through to_post.write({'state': 'posted', ...})",
-        "near_miss": [
-          "odoo:account_move._post reads_field odoo:account_move.state"
-        ],
-        "reason": "WriteNotEmitted",
-        "remedy": "RuffOreExtension",
-        "source_lines": "5601-5846",
-        "subject": "odoo:account_move._post writes_field odoo:account_move.state"
-      },
-      {
-        "detail": "239 reads_field triples name a method of account_move: calls ruff records in Function::self_calls, which ruff_spo_triplet::expand does not emit",
+        "detail": "241 reads_field triples name a method of account_move: calls ruff records in Function::self_calls, which ruff_spo_triplet::expand does not emit",
         "near_miss": [],
         "reason": "SelfCallNotExpanded",
         "remedy": "RuffOreExtension",
@@ -176,6 +166,7 @@
       "emitted_by:_compute_amount_total_words",
       "writes_field:_compute_amount_total_words",
       "writes_field:_post",
+      "writes_field:button_cancel",
       "writes_field:_copy_recurring_entries",
       "emitted_by:_compute_auto_post_until",
       "writes_field:_compute_auto_post_until",
@@ -191,6 +182,7 @@
       "emitted_by:_compute_currency_id",
       "writes_field:_compute_currency_id",
       "writes_field:_onchange_invoice_vendor_bill",
+      "writes_field:action_switch_move_type",
       "emitted_by:_compute_date",
       "writes_field:_compute_date",
       "emitted_by:_compute_delivery_date",
@@ -254,12 +246,12 @@
       "writes_field:_compute_is_storno",
       "emitted_by:_compute_journal_id",
       "writes_field:_compute_journal_id",
+      "writes_field:_inverse_amount_total",
       "emitted_by:compute_move_sent_values",
       "writes_field:compute_move_sent_values",
       "emitted_by:_compute_name",
       "writes_field:_compute_name",
       "writes_field:_onchange_journal_id",
-      "writes_field:action_switch_move_type",
       "writes_field:write",
       "emitted_by:_compute_name_placeholder",
       "writes_field:_compute_name_placeholder",
@@ -416,12 +408,12 @@
   "kind": "class_proposals",
   "models": [
     {
-      "clustered": 40,
+      "clustered": 44,
       "first_in": {
         "account_move.abnormal_amount_warning": "P1",
         "account_move.abnormal_date_warning": "P1",
-        "account_move.adjusting_entry_origin_label": "P15",
-        "account_move.adjusting_entry_origin_moves_count": "P15",
+        "account_move.adjusting_entry_origin_label": "P17",
+        "account_move.adjusting_entry_origin_moves_count": "P17",
         "account_move.amount_residual": "P3",
         "account_move.amount_residual_signed": "P3",
         "account_move.amount_tax": "P3",
@@ -433,31 +425,35 @@
         "account_move.amount_untaxed_in_currency_signed": "P3",
         "account_move.amount_untaxed_signed": "P3",
         "account_move.auto_post": "P5",
-        "account_move.commercial_partner_id": "P17",
-        "account_move.currency_id": "P6",
+        "account_move.commercial_partner_id": "P19",
+        "account_move.currency_id": "P7",
         "account_move.date": "P5",
-        "account_move.direction_sign": "P18",
-        "account_move.display_link_qr_code": "P19",
-        "account_move.display_qr_code": "P19",
-        "account_move.expected_currency_rate": "P20",
-        "account_move.fiscal_position_id": "P6",
-        "account_move.invoice_currency_rate": "P20",
+        "account_move.direction_sign": "P20",
+        "account_move.display_link_qr_code": "P21",
+        "account_move.display_qr_code": "P21",
+        "account_move.expected_currency_rate": "P22",
+        "account_move.fiscal_position_id": "P7",
+        "account_move.invoice_currency_rate": "P22",
         "account_move.invoice_date": "P5",
-        "account_move.invoice_filter_type_domain": "P18",
-        "account_move.invoice_payment_term_id": "P17",
-        "account_move.invoice_vendor_bill_id": "P6",
-        "account_move.is_draft_duplicated_ref_ids": "P7",
-        "account_move.is_exact_move_duplicate": "P7",
-        "account_move.is_storno": "P18",
-        "account_move.needed_terms": "P9",
-        "account_move.needed_terms_dirty": "P9",
+        "account_move.invoice_filter_type_domain": "P20",
+        "account_move.invoice_payment_term_id": "P19",
+        "account_move.invoice_vendor_bill_id": "P7",
+        "account_move.is_draft_duplicated_ref_ids": "P9",
+        "account_move.is_exact_move_duplicate": "P9",
+        "account_move.is_storno": "P20",
+        "account_move.line_ids": "P8",
+        "account_move.move_type": "P8",
+        "account_move.name": "P8",
+        "account_move.needed_terms": "P11",
+        "account_move.needed_terms_dirty": "P11",
         "account_move.partner_bank_id": "P5",
-        "account_move.partner_shipping_id": "P17",
-        "account_move.sending_data": "P11",
-        "account_move.show_discount_details": "P12",
-        "account_move.show_payment_term_details": "P12",
-        "account_move.state": "P11",
-        "account_move.type_name": "P18"
+        "account_move.partner_shipping_id": "P19",
+        "account_move.posted_before": "P5",
+        "account_move.sending_data": "P13",
+        "account_move.show_discount_details": "P14",
+        "account_move.show_payment_term_details": "P14",
+        "account_move.state": "P5",
+        "account_move.type_name": "P20"
       },
       "model": "account_move",
       "rows": 143,
@@ -511,12 +507,9 @@
         "account_move.journal_group_id",
         "account_move.journal_id",
         "account_move.journal_line_ids",
-        "account_move.line_ids",
         "account_move.made_sequence_gap",
         "account_move.matched_payment_ids",
         "account_move.move_sent_values",
-        "account_move.move_type",
-        "account_move.name",
         "account_move.name_placeholder",
         "account_move.narration",
         "account_move.need_cancel_request",
@@ -529,7 +522,6 @@
         "account_move.payment_reference",
         "account_move.payment_state",
         "account_move.payment_term_details",
-        "account_move.posted_before",
         "account_move.preferred_payment_method_line_id",
         "account_move.qr_code_method",
         "account_move.quick_edit_mode",
@@ -683,7 +675,9 @@
         "account_move.auto_post",
         "account_move.date",
         "account_move.invoice_date",
-        "account_move.partner_bank_id"
+        "account_move.partner_bank_id",
+        "account_move.posted_before",
+        "account_move.state"
       ],
       "model": "account_move",
       "oracle": "not covered",
@@ -704,6 +698,28 @@
       "id": "P6",
       "kind": "class_split_candidate",
       "members": [
+        "account_move.auto_post",
+        "account_move.state"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 18,
+        "feature": "emitter",
+        "value": "writes_field:button_cancel"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P7",
+      "kind": "class_split_candidate",
+      "members": [
         "account_move.currency_id",
         "account_move.fiscal_position_id",
         "account_move.invoice_vendor_bill_id"
@@ -715,31 +731,9 @@
       },
       "truth": null,
       "witness": {
-        "code": 32,
+        "code": 33,
         "feature": "emitter",
         "value": "writes_field:_onchange_invoice_vendor_bill"
-      }
-    },
-    {
-      "applied": false,
-      "evidence": null,
-      "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P7",
-      "kind": "class_split_candidate",
-      "members": [
-        "account_move.is_draft_duplicated_ref_ids",
-        "account_move.is_exact_move_duplicate"
-      ],
-      "model": "account_move",
-      "oracle": "not covered",
-      "oracle_detail": {
-        "why": "no case lists two members of the proposal"
-      },
-      "truth": null,
-      "witness": {
-        "code": 88,
-        "feature": "emitter",
-        "value": "emitted_by:_compute_is_draft_duplicated_ref_ids"
       }
     },
     {
@@ -749,6 +743,31 @@
       "id": "P8",
       "kind": "class_split_candidate",
       "members": [
+        "account_move.currency_id",
+        "account_move.fiscal_position_id",
+        "account_move.line_ids",
+        "account_move.move_type",
+        "account_move.name"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 34,
+        "feature": "emitter",
+        "value": "writes_field:action_switch_move_type"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P9",
+      "kind": "class_split_candidate",
+      "members": [
         "account_move.is_draft_duplicated_ref_ids",
         "account_move.is_exact_move_duplicate"
       ],
@@ -759,31 +778,9 @@
       },
       "truth": null,
       "witness": {
-        "code": 89,
+        "code": 90,
         "feature": "emitter",
-        "value": "writes_field:_compute_is_draft_duplicated_ref_ids"
-      }
-    },
-    {
-      "applied": false,
-      "evidence": null,
-      "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P9",
-      "kind": "class_split_candidate",
-      "members": [
-        "account_move.needed_terms",
-        "account_move.needed_terms_dirty"
-      ],
-      "model": "account_move",
-      "oracle": "not covered",
-      "oracle_detail": {
-        "why": "no case lists two members of the proposal"
-      },
-      "truth": null,
-      "witness": {
-        "code": 109,
-        "feature": "emitter",
-        "value": "emitted_by:_compute_needed_terms"
+        "value": "emitted_by:_compute_is_draft_duplicated_ref_ids"
       }
     },
     {
@@ -793,6 +790,28 @@
       "id": "P10",
       "kind": "class_split_candidate",
       "members": [
+        "account_move.is_draft_duplicated_ref_ids",
+        "account_move.is_exact_move_duplicate"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 91,
+        "feature": "emitter",
+        "value": "writes_field:_compute_is_draft_duplicated_ref_ids"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P11",
+      "kind": "class_split_candidate",
+      "members": [
         "account_move.needed_terms",
         "account_move.needed_terms_dirty"
       ],
@@ -803,7 +822,29 @@
       },
       "truth": null,
       "witness": {
-        "code": 110,
+        "code": 111,
+        "feature": "emitter",
+        "value": "emitted_by:_compute_needed_terms"
+      }
+    },
+    {
+      "applied": false,
+      "evidence": null,
+      "evidence_class": "SOURCE_STRUCTURE",
+      "id": "P12",
+      "kind": "class_split_candidate",
+      "members": [
+        "account_move.needed_terms",
+        "account_move.needed_terms_dirty"
+      ],
+      "model": "account_move",
+      "oracle": "not covered",
+      "oracle_detail": {
+        "why": "no case lists two members of the proposal"
+      },
+      "truth": null,
+      "witness": {
+        "code": 112,
         "feature": "emitter",
         "value": "writes_field:_compute_needed_terms"
       }
@@ -812,7 +853,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P11",
+      "id": "P13",
       "kind": "class_split_candidate",
       "members": [
         "account_move.sending_data",
@@ -825,7 +866,7 @@
       },
       "truth": null,
       "witness": {
-        "code": 142,
+        "code": 144,
         "feature": "emitter",
         "value": "writes_field:button_draft"
       }
@@ -834,7 +875,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P12",
+      "id": "P14",
       "kind": "class_split_candidate",
       "members": [
         "account_move.show_discount_details",
@@ -847,7 +888,7 @@
       },
       "truth": null,
       "witness": {
-        "code": 145,
+        "code": 147,
         "feature": "emitter",
         "value": "emitted_by:_compute_show_payment_term_details"
       }
@@ -856,7 +897,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P13",
+      "id": "P15",
       "kind": "class_split_candidate",
       "members": [
         "account_move.show_discount_details",
@@ -869,7 +910,7 @@
       },
       "truth": null,
       "witness": {
-        "code": 146,
+        "code": 148,
         "feature": "emitter",
         "value": "writes_field:_compute_show_payment_term_details"
       }
@@ -878,7 +919,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P14",
+      "id": "P16",
       "kind": "class_split_candidate",
       "members": [
         "account_move.abnormal_amount_warning",
@@ -900,7 +941,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P15",
+      "id": "P17",
       "kind": "class_split_candidate",
       "members": [
         "account_move.adjusting_entry_origin_label",
@@ -922,7 +963,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P16",
+      "id": "P18",
       "kind": "class_split_candidate",
       "members": [
         "account_move.amount_residual",
@@ -952,7 +993,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P17",
+      "id": "P19",
       "kind": "class_split_candidate",
       "members": [
         "account_move.commercial_partner_id",
@@ -975,7 +1016,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P18",
+      "id": "P20",
       "kind": "class_split_candidate",
       "members": [
         "account_move.direction_sign",
@@ -999,7 +1040,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P19",
+      "id": "P21",
       "kind": "class_split_candidate",
       "members": [
         "account_move.display_link_qr_code",
@@ -1021,7 +1062,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P20",
+      "id": "P22",
       "kind": "class_split_candidate",
       "members": [
         "account_move.expected_currency_rate",
@@ -1043,7 +1084,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P21",
+      "id": "P23",
       "kind": "class_split_candidate",
       "members": [
         "account_move.is_draft_duplicated_ref_ids",
@@ -1065,7 +1106,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P22",
+      "id": "P24",
       "kind": "class_split_candidate",
       "members": [
         "account_move.needed_terms",
@@ -1087,7 +1128,7 @@
       "applied": false,
       "evidence": null,
       "evidence_class": "SOURCE_STRUCTURE",
-      "id": "P23",
+      "id": "P25",
       "kind": "class_split_candidate",
       "members": [
         "account_move.show_discount_details",
@@ -1145,11 +1186,11 @@
       "file": "addons/account/models/account_move.py",
       "file_sha256": "9d15996abb2264ee3e7149e9934219caae63c35e75c93eb38dd1c62643ace298",
       "harvester": "ruff_python_spo::extract_from_source + ruff_spo_triplet::expand",
-      "ruff_rev": "ad0f825b235c1385888109bcc43b9241ec2867fa",
+      "ruff_rev": "4653ce68fab00becf8456e76acaa7b4288873915",
       "source": "odoo",
       "source_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
       "source_license": "LGPL-3.0",
-      "triples": 3079
+      "triples": 3098
     }
   },
   "rows": [
@@ -1406,7 +1447,8 @@
     },
     {
       "emitter": [
-        "writes_field:_post"
+        "writes_field:_post",
+        "writes_field:button_cancel"
       ],
       "guard": "NotHarvested",
       "label": "account_move.auto_post",
@@ -1508,7 +1550,8 @@
       "emitter": [
         "emitted_by:_compute_currency_id",
         "writes_field:_compute_currency_id",
-        "writes_field:_onchange_invoice_vendor_bill"
+        "writes_field:_onchange_invoice_vendor_bill",
+        "writes_field:action_switch_move_type"
       ],
       "guard": "NotHarvested",
       "label": "account_move.currency_id",
@@ -1634,7 +1677,8 @@
       "emitter": [
         "emitted_by:_compute_fiscal_position_id",
         "writes_field:_compute_fiscal_position_id",
-        "writes_field:_onchange_invoice_vendor_bill"
+        "writes_field:_onchange_invoice_vendor_bill",
+        "writes_field:action_switch_move_type"
       ],
       "guard": "NotHarvested",
       "label": "account_move.fiscal_position_id",
@@ -2000,7 +2044,10 @@
       "reads": []
     },
     {
-      "emitter": [],
+      "emitter": [
+        "writes_field:_inverse_amount_total",
+        "writes_field:action_switch_move_type"
+      ],
       "guard": "NotHarvested",
       "label": "account_move.line_ids",
       "permission": "NotHarvested",
@@ -2033,7 +2080,9 @@
       ]
     },
     {
-      "emitter": [],
+      "emitter": [
+        "writes_field:action_switch_move_type"
+      ],
       "guard": "NotHarvested",
       "label": "account_move.move_type",
       "permission": "NotHarvested",
@@ -2236,7 +2285,9 @@
       ]
     },
     {
-      "emitter": [],
+      "emitter": [
+        "writes_field:_post"
+      ],
       "guard": "NotHarvested",
       "label": "account_move.posted_before",
       "permission": "NotHarvested",
@@ -2464,6 +2515,8 @@
     },
     {
       "emitter": [
+        "writes_field:_post",
+        "writes_field:button_cancel",
         "writes_field:button_draft"
       ],
       "guard": "NotHarvested",

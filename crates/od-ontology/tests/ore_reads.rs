@@ -35,12 +35,12 @@ fn every_read_of_the_ore_has_exactly_one_kind() {
         })
         .sum();
     assert_eq!(per_method, in_ore, "one classified read per triple");
-    // Pinned at Odoo 9cd6f090, ruff ad0f825b.
+    // Pinned at Odoo 9cd6f090, ruff 4653ce68.
     let expected: BTreeMap<ReadKind, usize> = [
-        (ReadKind::Field, 519),
+        (ReadKind::Field, 520),
         (ReadKind::AutomaticField, 21),
         (ReadKind::RelationPath, 87),
-        (ReadKind::OwnMethod, 239),
+        (ReadKind::OwnMethod, 241),
         (ReadKind::OrmApi, 303),
         (ReadKind::Unresolved, 39),
     ]
@@ -167,7 +167,7 @@ fn the_slag_and_the_read_kinds_agree() {
         .filter(|s| s.reason == SlagReason::SelfCallNotExpanded)
         .collect::<Vec<_>>();
     assert_eq!(own.len(), 1);
-    assert!(own[0].detail.starts_with("239 reads_field triples"));
+    assert!(own[0].detail.starts_with("241 reads_field triples"));
 }
 
 /// Every call ruff resolves to a method of the class body
@@ -221,5 +221,5 @@ fn every_resolved_self_call_is_an_own_method_read() {
     // Own-method reads without a resolved call are loads that are not calls on
     // the own recordset (a method passed as a value, or called on a chained
     // receiver such as `self.filtered(...)._post()`).
-    assert_eq!((calls.len(), own.len()), (232, 239));
+    assert_eq!((calls.len(), own.len()), (233, 241));
 }
