@@ -284,11 +284,13 @@ fn account_move_census_with_crosswalk_reads() {
     // now reach a relation path through an inherited field. Two more method
     // reads are set aside since ruff keeps the own recordset across a set
     // operation (`(draft_moves - other)._post()`, `to_post.write`).
+    // `_get_invoice_report_filename` registers since `name.replace` is read as
+    // the Char field `name`, not as a relation path (300 -> 301).
     assert_eq!(set_aside, 575);
-    assert_eq!((defs.len(), registered.len()), (360, 300));
+    assert_eq!((defs.len(), registered.len()), (360, 301));
     let expected: BTreeMap<String, usize> = [
         ("UnknownField DependsPath: a relation path", 17),
-        ("UnknownField Reads: a relation path", 23),
+        ("UnknownField Reads: a relation path", 22),
         ("UnportedGuard Constrains", 4),
         ("UnportedGuard Onchange", 16),
     ]

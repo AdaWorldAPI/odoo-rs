@@ -49,12 +49,12 @@
         "AutomaticField": 21,
         "ClassAttribute": 2,
         "ExtensionField": 2,
-        "Field": 520,
+        "Field": 521,
         "InheritedField": 3,
         "InheritedMethod": 29,
         "OrmApi": 303,
         "OwnMethod": 241,
-        "RelationPath": 90
+        "RelationPath": 89
       },
       "reads_field": 1211,
       "slag": 6,
