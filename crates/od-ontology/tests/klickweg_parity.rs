@@ -46,6 +46,7 @@ use ruff_python_spo::{
 const SCREENS: &[&str] = &[
     "account_move",
     "account_move_line",
+    "account_move_reversal",
     "account_account",
     "account_analytic_line",
     "account_tax",
@@ -79,15 +80,21 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
     // ── Harvest pins (2026-07-09 fuses; re-pin deliberately on change) ──
     assert_eq!(report.py_files, 1, "the vendored real account_move.py");
     assert_eq!(
-        report.xml_files, 6,
-        "form-view fixture + 4 vendored account nav files (account_move_views.xml \
-         since 2026-12-15) + the analytic parent views (data/nav/analytic/, \
-         region join)"
+        report.xml_files, 7,
+        "form-view fixture + 5 vendored account nav files (account_move_views.xml \
+         and the reversal wizard's account_move_reversal_view.xml since \
+         2026-12-15) + the analytic parent views (data/nav/analytic/, region \
+         join)"
     );
     assert_eq!(
-        report.raw_act_window_refs, 32,
+        report.raw_act_window_refs, 33,
         "act_window dicts in the .py + action records in the nav XMLs \
-         (11 + account_move_views.xml's 21)"
+         (11 + account_move_views.xml's 21 + the reversal wizard's 1)"
+    );
+    assert_eq!(
+        report.raw_button_action_refs, 3,
+        "`type=\"action\"` buttons in the vendored views; only Reverse joins an \
+         action vendored here, the other two count without an edge"
     );
     let flat: Vec<String> = edges
         .iter()
@@ -97,14 +104,24 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
         flat,
         vec![
             "account_move -> account_move [act_window_return]",
+            "account_move -> account_move_reversal [button_action]",
             "menu -> account_account [menuitem]",
             "menu -> account_analytic_line [menuitem]",
             "menu -> account_move [menuitem]",
             "menu -> account_move_line [menuitem]",
         ],
-        "Shape A (code-side) + Shape B (cross-file menu joins) — the pinned \
-         Klickweg of the committed fixture slice"
+        "Shape A (code-side) + Shape B (cross-file menu joins) + Shape C (the \
+         form's Reverse button, EXO-637) — the pinned Klickweg of the \
+         committed fixture slice"
     );
+    // The Reverse button opens the reversal wizard as a modal (`target`
+    // `new`); every other pinned edge navigates in place.
+    let popups: Vec<String> = edges
+        .iter()
+        .filter(|e| e.popup)
+        .map(|e| format!("{} -> {}", e.source, e.target))
+        .collect();
+    assert_eq!(popups, ["account_move -> account_move_reversal"]);
 
     // ── Corpus carriage: triples round-trip the closed vocabulary ──
     let triples: Vec<_> = edges.iter().map(|e| e.to_triple("odoo")).collect();
@@ -153,9 +170,11 @@ fn klickweg_menu_rooted_reachability() {
             "account_account",
             "account_analytic_line",
             "account_move",
-            "account_move_line"
+            "account_move_line",
+            "account_move_reversal"
         ],
-        "menu-rooted reachable set (2026-12-15 fuse)"
+        "menu-rooted reachable set (2026-12-15 fuse; the reversal wizard is \
+         reached through the form's Reverse button)"
     );
 
     // The Shape-A component (`account_move`'s code-side act_window return) is
@@ -284,6 +303,7 @@ fn contract_nav_brick_agrees_with_the_bfs_oracle() {
             "account_analytic_line",
             "account_move",
             "account_move_line",
+            "account_move_reversal",
             "menu"
         ],
         "contract brick must agree with the BFS oracle (root included by the brick)"
