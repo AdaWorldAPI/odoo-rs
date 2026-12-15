@@ -196,15 +196,20 @@ fn account_move_census_through_the_dt64_converter() {
     // ore-order basis registered 83, but its positions were not the codes the
     // kiosk and RBAC use. On page 1, 42 depends paths and 26 reads name a
     // field the codebook placed on page 2 (EXO-619).
+    //
+    // OGAR #443 (EXO-635): @api.onchange and @api.constrains are field
+    // triggers, no longer UnportedGuard. Without the crosswalk none of the 20
+    // registers: 9 name a page-2 field in their trigger paths, the rest are
+    // refused on a read (page 2, an own method, another name).
     assert_eq!((defs.len(), registered.len()), (360, 60));
     let expected: BTreeMap<String, usize> = [
+        ("UnknownField ConstrainsPath: a field on another page", 2),
         ("UnknownField DependsPath: a field on another page", 42),
         ("UnknownField DependsPath: a relation path", 11),
-        ("UnknownField Reads: a field on another page", 26),
-        ("UnknownField Reads: a method of the class", 49),
-        ("UnknownField Reads: another name", 152),
-        ("UnportedGuard Constrains", 4),
-        ("UnportedGuard Onchange", 16),
+        ("UnknownField OnchangePath: a field on another page", 7),
+        ("UnknownField Reads: a field on another page", 30),
+        ("UnknownField Reads: a method of the class", 54),
+        ("UnknownField Reads: another name", 154),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))
@@ -298,16 +303,20 @@ fn account_move_census_with_crosswalk_reads() {
     // automatic and closure fields appended): 137 defs touch a field on page
     // 2, the largest block, and wait on EXO-619. One read names a field the
     // ore declares but the codebook has not positioned.
+    //
+    // OGAR #443 (EXO-635): the 20 onchange/constrains defs bind as field
+    // triggers. 5 register (189 -> 194); 9 name a page-2 field in their
+    // trigger paths (2 constrains, 7 onchange) and 6 more in their reads.
     assert_eq!(set_aside, 575);
-    assert_eq!((defs.len(), registered.len()), (360, 189));
+    assert_eq!((defs.len(), registered.len()), (360, 194));
     let expected: BTreeMap<String, usize> = [
+        ("UnknownField ConstrainsPath: a field on another page", 2),
         ("UnknownField DependsPath: a field on another page", 42),
         ("UnknownField DependsPath: a relation path", 11),
-        ("UnknownField Reads: a field on another page", 95),
+        ("UnknownField OnchangePath: a field on another page", 7),
+        ("UnknownField Reads: a field on another page", 101),
         ("UnknownField Reads: a relation path", 2),
         ("UnknownField Reads: another name", 1),
-        ("UnportedGuard Constrains", 4),
-        ("UnportedGuard Onchange", 16),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))
@@ -414,9 +423,11 @@ fn class_proposals_map_onto_behaviour_arms() {
         ("P4", format!("_compute_amount {path_dep}")),
         ("P5", format!("_post {page2_read}")),
         ("P6", format!("button_cancel {page2_read}")),
+        // The first emitter group with a DO address: an onchange method binds
+        // as a field trigger since OGAR #443 (EXO-635).
         (
             "P7",
-            "_onchange_invoice_vendor_bill slag UnportedGuard Onchange".to_string(),
+            "_onchange_invoice_vendor_bill metal 0x0202F881".to_string(),
         ),
         ("P8", format!("action_switch_move_type {page2_read}")),
         (
