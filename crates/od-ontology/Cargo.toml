@@ -112,6 +112,10 @@ all = { level = "deny", priority = -1 }
 pedantic = "warn"
 
 [dev-dependencies]
+# The crate's own tests read positions through `codebook_page::CodebookPage`,
+# which is behind `fieldmask`; enabling it here keeps those tests in a plain
+# `cargo test` instead of gating them out with `required-features`.
+od-ontology = { path = ".", features = ["fieldmask"] }
 # DR64 relation composition (relcomp) for the method-ordering parity probe
 # `tests/dt64_relcomp_parity.rs`. Lab crate; test-only.
 dr-math-binding-probe = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }

@@ -278,6 +278,14 @@ impl Codebook {
             .map(|e| (e.group.as_str(), e.code))
     }
 
+    /// The `(code, name)` entries of `group`, in code order.
+    pub fn page<'a>(&'a self, group: &'a str) -> impl Iterator<Item = (u8, &'a str)> + 'a {
+        self.entries
+            .iter()
+            .filter(move |e| e.group == group)
+            .map(|e| (e.code, e.name.as_str()))
+    }
+
     /// Appends every classified name that is not yet in the codebook.
     ///
     /// Existing lines are untouched. New names go to the end of their base

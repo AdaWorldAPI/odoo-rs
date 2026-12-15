@@ -22,12 +22,14 @@
 //! counts so a change in ruff, OGAR or the converter shows up here.
 
 use std::collections::BTreeMap;
+use std::sync::LazyLock;
 
 use lance_graph_contract::class_view::{ClassId, ClassView};
-use lance_graph_contract::ontology::{DisplayTemplate, FieldRef};
 use lance_graph_dt64::{BindStore, SchemaRev};
 use od_ontology::behaviour_arms;
 use od_ontology::behaviour_ledger::PINNED_SOURCE;
+use od_ontology::codebook::Codebook;
+use od_ontology::codebook_page::CodebookPage;
 use od_ontology::compile_source;
 use od_ontology::pinned_ore;
 use ogar_action_handler::dt64::{
@@ -46,41 +48,24 @@ impl ConsumerClasses for OdooPortClasses {
     }
 }
 
-/// `account_move`'s field basis: the `has_field` objects of the pinned ore,
-/// in ore order.
-struct AccountMoveFields(Vec<FieldRef>);
-
-impl AccountMoveFields {
-    fn from_ore() -> Self {
-        let fields = pinned_ore::committed()
-            .unwrap()
-            .into_iter()
-            .filter(|t| t.s == "odoo:account_move" && t.p == "has_field")
-            .filter_map(|t| t.o.strip_prefix("odoo:account_move.").map(str::to_string))
-            .map(|f| FieldRef::new(f.clone(), f))
-            .collect();
-        AccountMoveFields(fields)
-    }
+/// `account_move`'s field basis: codebook page 1 (`account_move.field`), so a
+/// DT64 position is the field's codebook code, the same number the kiosk and
+/// RBAC use. Page-2 fields are not in it (EXO-619).
+fn page_1() -> CodebookPage {
+    CodebookPage::new(
+        &codebook(),
+        &CENSUS.fields,
+        "odoo:account_move",
+        ACCOUNT_MOVE,
+        PAGE_1,
+    )
 }
 
-impl ClassView for AccountMoveFields {
-    fn fields(&self, class: ClassId) -> &[FieldRef] {
-        if class == ACCOUNT_MOVE {
-            &self.0
-        } else {
-            &[]
-        }
-    }
-    fn template(&self, _class: ClassId) -> DisplayTemplate {
-        DisplayTemplate::Detail
-    }
-    fn dolce_category_id(&self, _class: ClassId) -> u8 {
-        0
-    }
-    fn fields_at(&self, class: ClassId, _schema_rev: u32) -> Option<&[FieldRef]> {
-        (class == ACCOUNT_MOVE).then_some(self.0.as_slice())
-    }
+fn codebook() -> Codebook {
+    Codebook::from_tsv(include_str!("../../../data/codebook.tsv")).unwrap()
 }
+
+const PAGE_1: &str = "account_move.field";
 
 /// The `ActionDef`s of `account_move` from the committed pinned source.
 fn defs() -> Vec<ActionDef> {
@@ -95,13 +80,33 @@ fn defs() -> Vec<ActionDef> {
     class.actions
 }
 
+/// Whether `name` is a field the census admits that the codebook places on
+/// a field page other than page 1. A dotted name is a path, never this.
+fn on_another_page(name: &str) -> bool {
+    !name.contains('.')
+        && CENSUS
+            .fields
+            .get(name)
+            .is_some_and(|f| f.standing() == od_ontology::field_census::Standing::Admitted)
+        && CODEBOOK
+            .code_of(&format!("odoo:account_move.{name}"))
+            .is_some_and(|(page, _)| page != PAGE_1)
+}
+
+static CENSUS: LazyLock<od_ontology::field_census::Census> =
+    LazyLock::new(od_ontology::field_census::census);
+static CODEBOOK: LazyLock<Codebook> = LazyLock::new(codebook);
+
 /// A refusal's bucket: the converter's variant, and for an unknown field
-/// whether the name is one of the class's own methods.
+/// whether the name is one of the class's own methods or a field on another
+/// codebook page.
 fn bucket(r: &ConvertRefusal, methods: &[String]) -> String {
     match r {
         ConvertRefusal::UnknownField { role, name } => {
             let kind = if methods.iter().any(|m| m == name) {
                 "a method of the class"
+            } else if on_another_page(name) {
+                "a field on another page"
             } else if name.contains('.') {
                 "a relation path"
             } else {
@@ -119,8 +124,13 @@ fn bucket(r: &ConvertRefusal, methods: &[String]) -> String {
 #[test]
 fn account_move_census_through_the_dt64_converter() {
     let defs = defs();
-    let view = AccountMoveFields::from_ore();
-    assert_eq!(view.0.len(), 143);
+    let view = page_1();
+    let positions = view.fields(ACCOUNT_MOVE);
+    let fields = positions
+        .iter()
+        .filter(|f| !f.label.starts_with('#'))
+        .count();
+    eprintln!("page 1: {} positions, {fields} fields", positions.len());
     let mut store = BindStore::new();
     let outcome = register_defs_with_arms(
         &mut store,
@@ -181,13 +191,18 @@ fn account_move_census_through_the_dt64_converter() {
     // ruff ad0f825b (stale recordset bindings fixed) moved two methods from
     // registered to `Reads: a relation path`: `_get_reconciled_amls` and
     // `open_payments` read through a relation alias they had lost before.
-    assert_eq!((defs.len(), registered.len()), (360, 83));
+    //
+    // Re-pinned when the basis became codebook page 1 (`CodebookPage`): the
+    // ore-order basis registered 83, but its positions were not the codes the
+    // kiosk and RBAC use. On page 1, 42 depends paths and 26 reads name a
+    // field the codebook placed on page 2 (EXO-619).
+    assert_eq!((defs.len(), registered.len()), (360, 60));
     let expected: BTreeMap<String, usize> = [
-        ("UnknownField DependsPath: a relation path", 17),
-        ("UnknownField DependsPath: another name", 1),
-        ("UnknownField Reads: a method of the class", 77),
-        ("UnknownField Reads: a relation path", 2),
-        ("UnknownField Reads: another name", 160),
+        ("UnknownField DependsPath: a field on another page", 42),
+        ("UnknownField DependsPath: a relation path", 11),
+        ("UnknownField Reads: a field on another page", 26),
+        ("UnknownField Reads: a method of the class", 49),
+        ("UnknownField Reads: another name", 152),
         ("UnportedGuard Constrains", 4),
         ("UnportedGuard Onchange", 16),
     ]
@@ -224,16 +239,10 @@ fn crosswalk_census() -> (Vec<ActionDef>, TableOutcome, usize) {
         set_aside += aside.len();
         d.reads = kept;
     }
-    let mut view = AccountMoveFields::from_ore();
-    for f in od_ontology::ore_crosswalk::AUTOMATIC_FIELDS
-        .iter()
-        .copied()
-        .chain(closure.fields())
-    {
-        if !view.0.iter().any(|r| r.predicate_iri == f) {
-            view.0.push(FieldRef::new(f.to_string(), f.to_string()));
-        }
-    }
+    // The automatic and closure fields are not added here: the census admits
+    // them and the codebook places them (G1b), so the page view holds the ones
+    // on page 1 and a read of one on page 2 is refused as such.
+    let view = page_1();
     let mut store = BindStore::new();
     let outcome = register_defs_with_arms(
         &mut store,
@@ -284,11 +293,19 @@ fn account_move_census_with_crosswalk_reads() {
     // now reach a relation path through an inherited field. Two more method
     // reads are set aside since ruff keeps the own recordset across a set
     // operation (`(draft_moves - other)._post()`, `to_post.write`).
+    //
+    // Re-pinned on codebook page 1 (was 300 on the ore-order basis with the
+    // automatic and closure fields appended): 137 defs touch a field on page
+    // 2, the largest block, and wait on EXO-619. One read names a field the
+    // ore declares but the codebook has not positioned.
     assert_eq!(set_aside, 575);
-    assert_eq!((defs.len(), registered.len()), (360, 300));
+    assert_eq!((defs.len(), registered.len()), (360, 189));
     let expected: BTreeMap<String, usize> = [
-        ("UnknownField DependsPath: a relation path", 17),
-        ("UnknownField Reads: a relation path", 23),
+        ("UnknownField DependsPath: a field on another page", 42),
+        ("UnknownField DependsPath: a relation path", 11),
+        ("UnknownField Reads: a field on another page", 95),
+        ("UnknownField Reads: a relation path", 2),
+        ("UnknownField Reads: another name", 1),
         ("UnportedGuard Constrains", 4),
         ("UnportedGuard Onchange", 16),
     ]
@@ -296,9 +313,9 @@ fn account_move_census_with_crosswalk_reads() {
     .map(|(k, v)| (k.to_string(), v))
     .collect();
     assert_eq!(buckets, expected);
-    // Every "another name" refusal would be a read the crosswalk could not
-    // place, and slag there: nothing set aside comes back as a refusal, and
-    // nothing unresolved is let through.
+    // Every "another name" refusal is a read the crosswalk could not place
+    // (slag there) or a closure field the codebook has not positioned: nothing
+    // set aside comes back as a refusal, and nothing unresolved is let through.
     let unresolved: Vec<String> = cw
         .slag
         .iter()
@@ -311,14 +328,21 @@ fn account_move_census_with_crosswalk_reads() {
         .collect();
     for row in &outcome.rows {
         if let Err(ConvertRefusal::UnknownField { role, name }) = &row.result {
-            if format!("{role:?}") == "Reads" && !name.contains('.') {
-                assert!(unresolved.contains(name), "{}: {name}", row.predicate);
+            if format!("{role:?}") == "Reads" && !name.contains('.') && !on_another_page(name) {
+                let unpositioned = CODEBOOK
+                    .code_of(&format!("odoo:account_move.{name}"))
+                    .is_none();
+                assert!(
+                    unresolved.contains(name) || unpositioned,
+                    "{}: {name}",
+                    row.predicate
+                );
             }
         }
     }
-    // The posting entry and the balance check convert; `_post` is refused on
-    // a relation path (`line_ids.matched_debit_ids`): `message_post`, which
-    // stopped it before, is now `mail.thread`'s inherited method.
+    // The posting entry and the balance check convert. `_post` is refused on
+    // its first page-2 read, `quick_edit_mode` (its relation path
+    // `line_ids.matched_debit_ids` comes later in its reads).
     for name in ["action_post", "create", "_check_balanced"] {
         let row = outcome.rows.iter().find(|r| r.predicate == name).unwrap();
         assert!(row.result.is_ok(), "{name}: {:?}", row.result);
@@ -329,7 +353,7 @@ fn account_move_census_with_crosswalk_reads() {
         .find(|r| r.predicate == "_post")
         .unwrap();
     assert!(
-        matches!(&post.result, Err(ConvertRefusal::UnknownField { name, .. }) if name == "line_ids.matched_debit_ids"),
+        matches!(&post.result, Err(ConvertRefusal::UnknownField { name, .. }) if name == "quick_edit_mode"),
         "{:?}",
         post.result
     );
@@ -377,44 +401,42 @@ fn class_proposals_map_onto_behaviour_arms() {
         };
         got.push((p["id"].as_str().unwrap().to_string(), line));
     }
+    // Re-pinned on codebook page 1. On the ore-order basis 10 of these were
+    // metal; on the basis the kiosk and RBAC share, 9 of their methods touch
+    // a page-2 field and wait on EXO-619.
+    let page2_dep = "slag UnknownField DependsPath: a field on another page";
+    let page2_read = "slag UnknownField Reads: a field on another page";
     let path_dep = "slag UnknownField DependsPath: a relation path";
-    let path_read = "slag UnknownField Reads: a relation path";
     let mut expected: Vec<(String, String)> = vec![
-        (
-            "P1",
-            "_compute_abnormal_warnings metal 0x0202F867".to_string(),
-        ),
-        (
-            "P2",
-            "_compute_abnormal_warnings metal 0x0202F867".to_string(),
-        ),
+        ("P1", format!("_compute_abnormal_warnings {page2_dep}")),
+        ("P2", format!("_compute_abnormal_warnings {page2_dep}")),
         ("P3", format!("_compute_amount {path_dep}")),
         ("P4", format!("_compute_amount {path_dep}")),
-        ("P5", format!("_post {path_read}")),
-        ("P6", "button_cancel metal 0x0202F91A".to_string()),
+        ("P5", format!("_post {page2_read}")),
+        ("P6", format!("button_cancel {page2_read}")),
         (
             "P7",
             "_onchange_invoice_vendor_bill slag UnportedGuard Onchange".to_string(),
         ),
-        ("P8", format!("action_switch_move_type {path_read}")),
+        ("P8", format!("action_switch_move_type {page2_read}")),
         (
             "P9",
-            "_compute_is_draft_duplicated_ref_ids metal 0x0202F85F".to_string(),
+            format!("_compute_is_draft_duplicated_ref_ids {page2_read}"),
         ),
         (
             "P10",
-            "_compute_is_draft_duplicated_ref_ids metal 0x0202F85F".to_string(),
+            format!("_compute_is_draft_duplicated_ref_ids {page2_read}"),
         ),
-        ("P11", "_compute_needed_terms metal 0x0202F839".to_string()),
-        ("P12", "_compute_needed_terms metal 0x0202F839".to_string()),
-        ("P13", "button_draft metal 0x0202F912".to_string()),
+        ("P11", format!("_compute_needed_terms {page2_read}")),
+        ("P12", format!("_compute_needed_terms {page2_read}")),
+        ("P13", format!("button_draft {page2_read}")),
         (
             "P14",
-            "_compute_show_payment_term_details metal 0x0202F84A".to_string(),
+            format!("_compute_show_payment_term_details {page2_dep}"),
         ),
         (
             "P15",
-            "_compute_show_payment_term_details metal 0x0202F84A".to_string(),
+            format!("_compute_show_payment_term_details {page2_dep}"),
         ),
     ]
     .into_iter()
