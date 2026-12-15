@@ -19,6 +19,7 @@ use lance_graph_contract::property::PrefetchDepth;
 use lance_graph_contract::rbac::{ActorId, ClassGrant, OpMask, Operation, RoleId};
 use od_ontology::behaviour_ledger::{ledger, Gap, Mapping, Row};
 use od_ontology::codebook::Codebook;
+use od_ontology::codebook_page::CodebookPage;
 use od_ontology::extract_view_fields;
 use od_ontology::field_census::{census, FieldFacts, Standing, MODEL};
 use od_ontology::method_census::{self, MethodFacts};
@@ -174,7 +175,12 @@ struct Split {
 /// minter (`mint_codebook_mask`). The page-1 basis is page 1 ∩ admitted: a
 /// position the census does not admit is never placed in a grant, whatever the
 /// policy says.
-fn split(fields: &[String], cb: &Codebook, facts: &BTreeMap<String, FieldFacts>) -> Split {
+fn split(
+    fields: &[String],
+    cb: &Codebook,
+    facts: &BTreeMap<String, FieldFacts>,
+    page: &CodebookPage,
+) -> Split {
     let m = mint_codebook_mask(cb, facts, MODEL, PAGE_1, fields);
     let mut s = Split {
         page1: Vec::new(),
@@ -189,13 +195,8 @@ fn split(fields: &[String], cb: &Codebook, facts: &BTreeMap<String, FieldFacts>)
             Refusal::NotAdmitted(st) => s.not_admitted.push((f.clone(), *st)),
         }
     }
-    for f in fields {
-        if let Some((PAGE_1, code)) = cb.code_of(&format!("{MODEL}.{f}")) {
-            if m.words.is_set(usize::from(code)) {
-                s.page1.push((code, f.clone()));
-            }
-        }
-    }
+    s.page1 = page.place(fields);
+    debug_assert!(s.page1.iter().all(|&(c, _)| m.words.is_set(usize::from(c))));
     s
 }
 
@@ -216,12 +217,13 @@ pub fn account_move_form() -> Screen {
         .expect("the account.move form view");
 
     let facts = census().fields;
+    let page = CodebookPage::new(&cb, &facts, MODEL, policy.concept, PAGE_1);
     let Split {
         page1,
         page2,
         unharvested,
         not_admitted,
-    } = split(&form.fields, &cb, &facts);
+    } = split(&form.fields, &cb, &facts, &page);
 
     let granted: Vec<String> = page1
         .iter()
@@ -242,7 +244,7 @@ pub fn account_move_form() -> Screen {
         .authorize_user(&kiosk_user(), class, read)
         .visible_fields();
 
-    let (shown, hidden): (Vec<_>, Vec<_>) = page1.into_iter().partition(|(c, _)| visible.has(*c));
+    let (shown, hidden) = page.split_visible(page1, &visible);
     let ledger = form
         .fields
         .iter()
@@ -268,7 +270,7 @@ pub fn account_move_form() -> Screen {
         .map(|(c, f)| FieldView {
             position: *c,
             label: f.clone(),
-            predicate: format!("odoo:account_move.{f}"),
+            predicate: page.predicate(f),
             value: String::new(),
         })
         .collect();
@@ -489,7 +491,8 @@ mod tests {
             .collect();
         assert!(!bad_codes.is_empty(), "some refused name sits on page 1");
 
-        let s = split(&fields, &cb, &facts);
+        let page = CodebookPage::new(&cb, &facts, MODEL, 0x0202, PAGE_1);
+        let s = split(&fields, &cb, &facts, &page);
         // A policy that grants everything on the basis still cannot reach them.
         let granted: Vec<u8> = s.page1.iter().map(|&(c, _)| c).collect();
         let mask = WideFieldMask::from_positions(&granted);
