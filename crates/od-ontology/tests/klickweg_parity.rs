@@ -38,8 +38,7 @@ use std::path::{Path, PathBuf};
 
 use od_ontology::extract_view_fields;
 use ruff_python_spo::{
-    NavVocab, ViewTarget, extract_odoo_nav_edges_with_report,
-    extract_odoo_view_field_sets,
+    extract_odoo_nav_edges_with_report, extract_odoo_view_field_sets, NavVocab, ViewTarget,
 };
 
 /// The closed screen vocabulary for the nav harvest: the corpus models plus
@@ -80,14 +79,15 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
     // ── Harvest pins (2026-07-09 fuses; re-pin deliberately on change) ──
     assert_eq!(report.py_files, 1, "the vendored real account_move.py");
     assert_eq!(
-        report.xml_files, 5,
-        "form-view fixture + 3 vendored account nav files + the analytic \
-         parent views (data/nav/analytic/, region join)"
+        report.xml_files, 6,
+        "form-view fixture + 4 vendored account nav files (account_move_views.xml \
+         since 2026-12-15) + the analytic parent views (data/nav/analytic/, \
+         region join)"
     );
     assert_eq!(
-        report.raw_act_window_refs, 11,
+        report.raw_act_window_refs, 32,
         "act_window dicts in the .py + action records in the nav XMLs \
-         (9 + the analytic file's 2)"
+         (11 + account_move_views.xml's 21)"
     );
     let flat: Vec<String> = edges
         .iter()
@@ -99,6 +99,8 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
             "account_move -> account_move [act_window_return]",
             "menu -> account_account [menuitem]",
             "menu -> account_analytic_line [menuitem]",
+            "menu -> account_move [menuitem]",
+            "menu -> account_move_line [menuitem]",
         ],
         "Shape A (code-side) + Shape B (cross-file menu joins) — the pinned \
          Klickweg of the committed fixture slice"
@@ -129,7 +131,9 @@ fn klickweg_menu_rooted_reachability() {
 
     let mut adj: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     for e in &edges {
-        adj.entry(e.source.as_str()).or_default().push(e.target.as_str());
+        adj.entry(e.source.as_str())
+            .or_default()
+            .push(e.target.as_str());
     }
     let mut reachable: BTreeSet<&str> = BTreeSet::new();
     let mut queue: VecDeque<&str> = VecDeque::from(["menu"]);
@@ -145,21 +149,24 @@ fn klickweg_menu_rooted_reachability() {
     // menu-reachable (pinned set for this fixture slice).
     assert_eq!(
         reachable.iter().copied().collect::<Vec<_>>(),
-        vec!["account_account", "account_analytic_line"],
-        "menu-rooted reachable set (2026-07-09 fuse)"
+        vec![
+            "account_account",
+            "account_analytic_line",
+            "account_move",
+            "account_move_line"
+        ],
+        "menu-rooted reachable set (2026-12-15 fuse)"
     );
 
-    // Honest residue, reported not hidden: Shape-A-only screens are NOT
-    // menu-reachable within this fixture slice — their menu wiring lives in
-    // addon files not vendored here (e.g. account_move's own actions in
-    // account_move_views.xml). The full-addon probe (ruff
-    // examples/odoo_nav_probe.rs) shows menu -> account_move there.
+    // The Shape-A component (`account_move`'s code-side act_window return) is
+    // no longer disjoint from the menu root: account_move_views.xml, vendored
+    // 2026-12-15, carries account_move's own action records, so the menu
+    // reaches the screen the kiosk serves. Until then this assertion read the
+    // other way and named that file as the missing wiring.
     let sources: BTreeSet<&str> = edges.iter().map(|e| e.source.as_str()).collect();
     assert!(
-        sources.contains("account_move") && !reachable.contains("account_move"),
-        "the Shape-A component exists and is disjoint from the menu root in \
-         THIS slice — if this starts failing, the fixture set grew menu \
-         wiring for account_move; update the reachability pin"
+        sources.contains("account_move") && reachable.contains("account_move"),
+        "account_move has its code-side edge and is menu-reachable"
     );
 }
 
@@ -212,7 +219,7 @@ fn upstream_view_skin_matches_local_top_level_fields() {
 #[test]
 fn contract_nav_brick_agrees_with_the_bfs_oracle() {
     use lance_graph_contract::class_view::{
-        ComputeEdge, WideFieldMask, nav_is_fully_connected, screens_reachable_from,
+        nav_is_fully_connected, screens_reachable_from, ComputeEdge, WideFieldMask,
     };
 
     let (edges, _) = extract_odoo_nav_edges_with_report(&data_root(), &vocab());
@@ -241,8 +248,13 @@ fn contract_nav_brick_agrees_with_the_bfs_oracle() {
         }
     }
     let pos = |name: &str| -> u8 {
-        u8::try_from(universe.iter().position(|n| *n == name).expect("in universe"))
-            .expect("fixture universe is tiny")
+        u8::try_from(
+            universe
+                .iter()
+                .position(|n| *n == name)
+                .expect("in universe"),
+        )
+        .expect("fixture universe is tiny")
     };
 
     // Map harvested edges onto the brick's `ComputeEdge` representation
@@ -267,19 +279,26 @@ fn contract_nav_brick_agrees_with_the_bfs_oracle() {
         .collect();
     assert_eq!(
         reached_names,
-        vec!["account_account", "account_analytic_line", "menu"],
+        vec![
+            "account_account",
+            "account_analytic_line",
+            "account_move",
+            "account_move_line",
+            "menu"
+        ],
         "contract brick must agree with the BFS oracle (root included by the brick)"
     );
 
     // ── Exact-equality connectivity semantics ──
-    // Full screen universe: NOT fully connected (the Shape-A account_move
-    // component is disjoint from the menu root in this fixture slice).
+    // Full screen universe: NOT fully connected. The vocabulary declares
+    // screens (account_tax, res_partner, …) whose menu wiring lives in addon
+    // files not vendored here, so the menu root does not reach them.
     let universe_refs: Vec<&str> = universe.clone();
     let all_screens = WideFieldMask::from_universe_present(&universe_refs, &universe_refs)
         .expect("fixture universe is far under the 256-SoC cap");
     assert!(
         !nav_is_fully_connected(pos("menu"), &compute_edges, &all_screens),
-        "the disjoint Shape-A component must fail full connectivity"
+        "screens without vendored menu wiring must fail full connectivity"
     );
     // Restricted to the menu-reachable screens: exactly connected.
     assert!(

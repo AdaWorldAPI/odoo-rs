@@ -407,32 +407,49 @@ fn field_count(lines: &[String]) -> usize {
 }
 
 /// Fails if the rendered frames, read back, differ from the digest by anything
-/// other than the named slag, or if the comparison is hollow (the real corpus
-/// has 16 digest lines and 82 renderable fields; one line is a popup overlay).
+/// other than the named slag, or if the comparison is hollow. The real corpus
+/// has 41 digest lines and 398 renderable controls; two lines are popup
+/// overlays. 25 lines and 316 controls are `account.move` and
+/// `account.move.line` screens from `account_move_views.xml` (vendored
+/// 2026-12-15 at Odoo 9cd6f090).
 #[test]
 fn rendered_frames_re_derive_the_region_digest() {
     let digest = real_digest();
     let digest_lines = digest_regions(&digest);
     assert_eq!(
         digest_lines.len(),
-        16,
-        "the real digest carries 16 region lines"
+        41,
+        "the real digest carries 41 region lines"
     );
     let plan = plan(&digest_lines, &zones());
     let html = render(&plan.lines, &zones());
     let back = read_back(&html, &zones());
     assert_eq!(back, expected(&plan));
-    assert_eq!(back.len(), 15, "16 digest lines minus the one popup line");
-    assert_eq!(field_count(&back), 82, "every renderable control came back");
+    assert_eq!(back.len(), 39, "41 digest lines minus the two popup lines");
+    assert_eq!(
+        field_count(&back),
+        398,
+        "every renderable control came back"
+    );
 }
 
-/// Fails if the residue is not exactly the two named items (a new slag
+/// Fails if the residue is not exactly the four named items (a new slag
 /// entry, or a silently vanished one, changes this list).
 #[test]
 fn the_real_slag_is_exactly_the_named_residue() {
     let digest_lines = digest_regions(&real_digest());
     let got = plan(&digest_lines, &zones()).slag;
     let want = vec![
+        // The "Reverse" button of the account.move form opens the reversal
+        // wizard. The producer writes the action reference as Odoo spells it,
+        // `%(xmlid)d`, unresolved; the popup line carries that raw spelling as
+        // its screen.
+        slag(
+            SlagReason::NoZone,
+            "%(action_view_account_move_reversal)d",
+            "popup",
+            "%(action_view_account_move_reversal)d",
+        ),
         slag(
             SlagReason::NoZone,
             "account",
@@ -446,6 +463,12 @@ fn the_real_slag_is_exactly_the_named_residue() {
             "account_account_views.xml#view_account_form",
             "center",
             "account.action_move_line_select",
+        ),
+        slag(
+            SlagReason::PopupOpener,
+            "account_move_views.xml#view_move_form",
+            "top_bar",
+            "%(action_view_account_move_reversal)d",
         ),
     ];
     assert_eq!(got, want);
