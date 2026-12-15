@@ -35,11 +35,12 @@ fn every_read_of_the_ore_has_exactly_one_kind() {
         })
         .sum();
     assert_eq!(per_method, in_ore, "one classified read per triple");
-    // Pinned at Odoo 9cd6f090, ruff 4653ce68.
+    // Pinned at Odoo 9cd6f090, ruff 4653ce68. `name.replace` is the Char
+    // field `name` read, not a relation path (Field 520 -> 521, 87 -> 86).
     let expected: BTreeMap<ReadKind, usize> = [
-        (ReadKind::Field, 520),
+        (ReadKind::Field, 521),
         (ReadKind::AutomaticField, 21),
-        (ReadKind::RelationPath, 87),
+        (ReadKind::RelationPath, 86),
         (ReadKind::OwnMethod, 241),
         (ReadKind::OrmApi, 303),
         (ReadKind::Unresolved, 39),
