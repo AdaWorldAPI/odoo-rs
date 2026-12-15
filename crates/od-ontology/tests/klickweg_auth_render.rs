@@ -31,7 +31,9 @@ use lance_graph_contract::ogar_codebook::{render_classid, AppPrefix};
 use lance_graph_contract::property::PrefetchDepth;
 use lance_graph_contract::rbac::{ActorId, ClassGrant, ClassId, OpMask, Operation, RoleId};
 use od_ontology::codebook::Codebook;
-use od_ontology::extract_view_fields;
+use od_ontology::codebook_page::CodebookPage;
+use od_ontology::field_census::census;
+use od_ontology::{codebook_wide_mask, extract_view_fields, mint_codebook_mask};
 use ogar_auth::federation::{establish, LoginError, TrustedIssuers};
 use ogar_auth::identity::{ExternalIdentity, ExternalSubject, Issuer};
 use ogar_auth::user::{AuthenticatedUser, LocalUserStore, ProviderId, User, UserId};
@@ -160,17 +162,25 @@ impl GrantSource for Policy {
 
 // ── the form, placed on codebook pages ──────────────────────────────────────
 
-/// The form's top-level fields, each with its codebook page and code.
-fn form_fields(cb: &Codebook) -> (Vec<(String, u8)>, Vec<String>, Vec<String>) {
+/// Codebook page 1 as the class view: the positions DT64, RBAC and the
+/// rendered markup share.
+fn page_1(cb: &Codebook) -> CodebookPage {
+    CodebookPage::new(cb, &census().fields, "odoo:account_move", CONCEPT, PAGE_1)
+}
+
+/// The form's top-level fields: the ones on page 1 with their codes, the ones
+/// on page 2, and the ones without a code.
+fn form_fields(cb: &Codebook) -> (Vec<(u8, String)>, Vec<String>, Vec<String>) {
     let views = extract_view_fields(FORM_XML);
     let form = views
         .iter()
         .find(|v| v.model == "account.move")
         .expect("the account.move form view");
-    let (mut page1, mut page2, mut missing) = (Vec::new(), Vec::new(), Vec::new());
+    let page1 = page_1(cb).place(&form.fields);
+    let (mut page2, mut missing) = (Vec::new(), Vec::new());
     for f in &form.fields {
         match cb.code_of(&format!("odoo:account_move.{f}")) {
-            Some((PAGE_1, code)) => page1.push((f.clone(), code)),
+            Some((PAGE_1, _)) => {}
             Some((_, _)) => page2.push(f.clone()),
             None => missing.push(f.clone()),
         }
@@ -179,14 +189,18 @@ fn form_fields(cb: &Codebook) -> (Vec<(String, u8)>, Vec<String>, Vec<String>) {
 }
 
 /// The policy hides every amount on the form and shows the rest of page 1.
-fn policy(page1: &[(String, u8)]) -> Policy {
-    let shown: Vec<u8> = page1
+/// The grant is minted by the codebook minter and bound to page 1, so a mask
+/// minted over another page is refused rather than reinterpreted.
+fn policy(cb: &Codebook, page1: &[(u8, String)]) -> Policy {
+    let shown: Vec<String> = page1
         .iter()
-        .filter(|(f, _)| !f.contains("amount"))
-        .map(|&(_, c)| c)
+        .filter(|(_, f)| !f.contains("amount"))
+        .map(|(_, f)| f.clone())
         .collect();
+    let grant = mint_codebook_mask(cb, &census().fields, "odoo:account_move", PAGE_1, &shown);
+    assert!(grant.refused.is_empty(), "{:?}", grant.refused);
     Policy {
-        visible: WideFieldMask::from_positions(&shown),
+        visible: codebook_wide_mask(&grant, PAGE_1).expect("minted over page 1"),
         grants: vec![ClassGrant::new(CONCEPT, OpMask::READ)],
     }
 }
@@ -197,19 +211,24 @@ fn class() -> ClassId {
 
 /// Authorizes `who`, renders the page-1 fields it may see, and reads every
 /// rendered field back from the markup as `position -> label`.
-fn render_for(who: &AuthenticatedUser, page1: &[(String, u8)]) -> BTreeMap<u8, String> {
-    let rbac = OgarRbac::new(policy(page1));
+fn render_for(
+    who: &AuthenticatedUser,
+    cb: &Codebook,
+    page1: &[(u8, String)],
+) -> BTreeMap<u8, String> {
+    let page = page_1(cb);
+    let rbac = OgarRbac::new(policy(cb, page1));
     let read = Operation::Read {
         depth: PrefetchDepth::Detail,
     };
     let visible = rbac.authorize_user(who, class(), read).visible_fields();
-    let fields: Vec<FieldView> = page1
+    let (shown, _) = page.split_visible(page1.to_vec(), &visible);
+    let fields: Vec<FieldView> = shown
         .iter()
-        .filter(|(_, c)| visible.has(*c))
-        .map(|(f, c)| FieldView {
+        .map(|(c, f)| FieldView {
             position: *c,
             label: f.clone(),
-            predicate: format!("odoo:account_move.{f}"),
+            predicate: page.predicate(f),
             value: String::new(),
         })
         .collect();
@@ -272,16 +291,16 @@ fn a_verified_viewer_sees_exactly_the_granted_positions() {
     let viewer = login("viewer-sub");
     assert_eq!(viewer.user.id, UserId(1));
 
-    let shown: BTreeSet<u8> = render_for(&viewer, &page1).into_keys().collect();
+    let shown: BTreeSet<u8> = render_for(&viewer, &cb, &page1).into_keys().collect();
     let expected: BTreeSet<u8> = page1
         .iter()
-        .filter(|(f, _)| !f.contains("amount"))
-        .map(|&(_, c)| c)
+        .filter(|(_, f)| !f.contains("amount"))
+        .map(|&(c, _)| c)
         .collect();
     let hidden: BTreeSet<u8> = page1
         .iter()
-        .filter(|(f, _)| f.contains("amount"))
-        .map(|&(_, c)| c)
+        .filter(|(_, f)| f.contains("amount"))
+        .map(|&(c, _)| c)
         .collect();
     assert_eq!(shown, expected);
     // The policy must bite: some form field is hidden, most are shown.
@@ -295,7 +314,7 @@ fn a_verified_user_without_the_role_sees_nothing() {
     let (page1, _, _) = form_fields(&cb);
     let nobody = login("nobody-sub");
     assert_eq!(nobody.user.id, UserId(2));
-    assert!(render_for(&nobody, &page1).is_empty());
+    assert!(render_for(&nobody, &cb, &page1).is_empty());
 }
 
 #[test]
@@ -316,7 +335,7 @@ fn a_token_from_an_untrusted_signer_never_reaches_authorization() {
 fn rendered_positions_are_codebook_codes_not_view_order() {
     let cb = Codebook::from_tsv(CODEBOOK).unwrap();
     let (page1, _, _) = form_fields(&cb);
-    let shown = render_for(&login("viewer-sub"), &page1);
+    let shown = render_for(&login("viewer-sub"), &cb, &page1);
     assert!(!shown.is_empty());
     // Read from the markup: each rendered field sits at the code the codebook
     // gives its own name, so a field drawn at another field's position fails.
@@ -328,7 +347,7 @@ fn rendered_positions_are_codebook_codes_not_view_order() {
         );
     }
     // And the codes are not simply 0..n in form order.
-    let in_form_order: Vec<u8> = page1.iter().map(|&(_, c)| c).collect();
+    let in_form_order: Vec<u8> = page1.iter().map(|&(c, _)| c).collect();
     let naive: Vec<u8> = (0..u8::try_from(page1.len()).unwrap()).collect();
     assert_ne!(in_form_order, naive);
 }

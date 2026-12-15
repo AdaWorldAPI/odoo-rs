@@ -2,9 +2,10 @@
 //! executor and its arm ledger live in `od_ontology::odoo_capabilities`, and
 //! OGAR activates them for this consumer only.
 
-use lance_graph_contract::class_view::{ClassId, ClassView};
-use lance_graph_contract::ontology::{DisplayTemplate, FieldRef};
+use lance_graph_contract::class_view::ClassId;
 use lance_graph_dt64::{BindStore, SchemaRev};
+use od_ontology::codebook::Codebook;
+use od_ontology::codebook_page::CodebookPage;
 use od_ontology::odoo_capabilities::{self, ACTION_NAMES, CONSUMER};
 use od_ontology::pinned_ore;
 use ogar_action_handler::dt64::{
@@ -15,39 +16,16 @@ use ogar_vocab::capability_registry::{resolve_hotplug, resolve_hotplug_with, Hot
 
 const COMMERCIAL_DOCUMENT: ClassId = 0x0202;
 
-/// `account_move`'s field basis from the pinned ore.
-struct AccountMoveFields(Vec<FieldRef>);
-
-impl AccountMoveFields {
-    fn from_ore() -> Self {
-        let fields = pinned_ore::committed()
-            .unwrap()
-            .into_iter()
-            .filter(|t| t.s == "odoo:account_move" && t.p == "has_field")
-            .filter_map(|t| t.o.strip_prefix("odoo:account_move.").map(str::to_string))
-            .map(|f| FieldRef::new(f.clone(), f))
-            .collect();
-        AccountMoveFields(fields)
-    }
-}
-
-impl ClassView for AccountMoveFields {
-    fn fields(&self, class: ClassId) -> &[FieldRef] {
-        if class == COMMERCIAL_DOCUMENT {
-            &self.0
-        } else {
-            &[]
-        }
-    }
-    fn template(&self, _class: ClassId) -> DisplayTemplate {
-        DisplayTemplate::Detail
-    }
-    fn dolce_category_id(&self, _class: ClassId) -> u8 {
-        0
-    }
-    fn fields_at(&self, class: ClassId, _schema_rev: u32) -> Option<&[FieldRef]> {
-        (class == COMMERCIAL_DOCUMENT).then_some(self.0.as_slice())
-    }
+/// `account_move`'s field basis: codebook page 1, the positions the kiosk and
+/// RBAC use.
+fn page_1() -> CodebookPage {
+    CodebookPage::new(
+        &Codebook::from_tsv(include_str!("../../../data/codebook.tsv")).unwrap(),
+        &od_ontology::field_census::census().fields,
+        "odoo:account_move",
+        COMMERCIAL_DOCUMENT,
+        "account_move.field",
+    )
 }
 
 /// Every capability in the table is a method of `account_move` in the pinned
@@ -110,7 +88,7 @@ fn the_table_activates_for_odoo_only() {
 /// through the consumer path, and is refused by OGAR's central path.
 #[test]
 fn action_post_registers_through_the_consumer_path() {
-    let view = AccountMoveFields::from_ore();
+    let view = page_1();
     let table = odoo_capabilities::table();
     let arms = odoo_capabilities::arms();
     let mut store = BindStore::new();
