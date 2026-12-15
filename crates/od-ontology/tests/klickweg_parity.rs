@@ -93,8 +93,10 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
     );
     assert_eq!(
         report.raw_button_action_refs, 3,
-        "`type=\"action\"` buttons in the vendored views; only Reverse joins an \
-         action vendored here, the other two count without an edge"
+        "`type=\"action\"` buttons in the vendored views; Reverse (`%(xml_id)d`) \
+         and the account form's Balance button (bare `account.xml_id`, since \
+         2026-12-15) join an action vendored here, the third counts without \
+         an edge"
     );
     let flat: Vec<String> = edges
         .iter()
@@ -103,6 +105,7 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
     assert_eq!(
         flat,
         vec![
+            "account_account -> account_move_line [button_action]",
             "account_move -> account_move [act_window_return]",
             "account_move -> account_move_reversal [button_action]",
             "menu -> account_account [menuitem]",
@@ -111,7 +114,7 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
             "menu -> account_move_line [menuitem]",
         ],
         "Shape A (code-side) + Shape B (cross-file menu joins) + Shape C (the \
-         form's Reverse button, EXO-637) — the pinned Klickweg of the \
+         form's Reverse button, EXO-637, and the account form's Balance button) — the pinned Klickweg of the \
          committed fixture slice"
     );
     // The Reverse button opens the reversal wizard as a modal (`target`
