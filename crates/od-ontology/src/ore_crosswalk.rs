@@ -151,7 +151,8 @@ pub enum ReadKind {
     AutomaticField,
     /// A path whose first segment is a declared or automatic field
     /// (`line_ids.balance`). Later segments are on another model and are not
-    /// checked.
+    /// checked. A path through a field the ore types as a scalar is not one:
+    /// it is that field's read (`name.replace` reads `name`).
     RelationPath,
     /// A method of the model (`has_function`): the load of a method to call or
     /// pass it. `action_post` loading `self._post` is one.
@@ -392,6 +393,11 @@ pub struct OreCrosswalk {
     fields: BTreeSet<String>,
     #[serde(skip)]
     methods: BTreeSet<String>,
+    /// Fields of the model the ore types as scalars (`field_type`, no
+    /// `relation_kind`): a path through one of them cannot reach another
+    /// model, so its tail is a value method (`name.replace`).
+    #[serde(skip)]
+    scalar_fields: BTreeSet<String>,
     #[serde(skip)]
     closure: Option<Closure>,
 }
@@ -461,6 +467,11 @@ impl OreCrosswalk {
         if is_field || is_automatic || closure_field.is_some() {
             while segments.len() > 1 && segments.last().is_some_and(|s| ORM_API.contains(s)) {
                 segments.pop();
+            }
+            // A scalar field reaches no other model: whatever follows it is a
+            // method on its value (`name.replace`), so the read is the field.
+            if is_field && self.scalar_fields.contains(head) {
+                segments.truncate(1);
             }
             if segments.len() == 1 {
                 let kind = if is_field {
@@ -579,7 +590,22 @@ fn crosswalk_impl(
         ..CrosswalkCoverage::default()
     };
     let mut methods = BTreeSet::new();
+    let mut typed: BTreeSet<String> = BTreeSet::new();
+    let mut relational: BTreeSet<String> = BTreeSet::new();
     for t in triples {
+        match t.p.as_str() {
+            "field_type" => {
+                if let Some(f) = member(&t.s, model) {
+                    typed.insert(f.to_string());
+                }
+            }
+            "relation_kind" => {
+                if let Some(f) = member(&t.s, model) {
+                    relational.insert(f.to_string());
+                }
+            }
+            _ => {}
+        }
         if t.s == model_iri && t.p == "has_field" {
             if let Some(f) = member(&t.o, model) {
                 fields.entry(f.to_string()).or_default();
@@ -722,6 +748,7 @@ fn crosswalk_impl(
         method_reads: Vec::new(),
         fields: fields.keys().cloned().collect(),
         methods,
+        scalar_fields: typed.difference(&relational).cloned().collect(),
         closure: closure.cloned(),
     };
     let prefix = format!("{model_iri}.");

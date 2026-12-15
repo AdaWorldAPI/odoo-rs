@@ -107,11 +107,12 @@ fn with_the_closure_every_read_is_placed() {
     // inherited-field, 2 extension-field, 1 class-attribute (`_sequence_index`)
     // and 3 relation-path reads, and `_check_company_domain` a `BaseModel`
     // name; `_name` moved from a `BaseModel` name to the model's own class
-    // attribute.
+    // attribute. `name.replace` moved from a relation path to the field read
+    // `name`: `name` is a Char, so `.replace` is a method on its value.
     let expected: BTreeMap<ReadKind, usize> = [
-        (ReadKind::Field, 520),
+        (ReadKind::Field, 521),
         (ReadKind::AutomaticField, 21),
-        (ReadKind::RelationPath, 90),
+        (ReadKind::RelationPath, 89),
         (ReadKind::OwnMethod, 241),
         (ReadKind::OrmApi, 303),
         (ReadKind::ExtensionField, 2),
@@ -309,4 +310,22 @@ fn proposals_render_with_the_given_closure() {
     .unwrap();
     assert!(given.contains("\"subject\": \"account_move reads message_post\""));
     assert!(!committed.contains("\"subject\": \"account_move reads message_post\""));
+}
+
+/// A path through a scalar field is a read of that field; a path through a
+/// relation stays a relation path. Both shapes, so a rule that reduced every
+/// path to its head would fail the second line.
+#[test]
+fn a_value_method_on_a_scalar_is_the_field_and_a_relation_hop_is_not() {
+    let cw = with(&committed_closure());
+    let scalar = cw.classify_read("name.replace");
+    assert_eq!(
+        (scalar.kind, scalar.target.as_str()),
+        (ReadKind::Field, "name")
+    );
+    let hop = cw.classify_read("line_ids.balance");
+    assert_eq!(
+        (hop.kind, hop.target.as_str()),
+        (ReadKind::RelationPath, "line_ids.balance")
+    );
 }
