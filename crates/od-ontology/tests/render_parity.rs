@@ -408,27 +408,29 @@ fn field_count(lines: &[String]) -> usize {
 
 /// Fails if the rendered frames, read back, differ from the digest by anything
 /// other than the named slag, or if the comparison is hollow. The real corpus
-/// has 41 digest lines and 398 renderable controls; two lines are popup
+/// has 43 digest lines and 409 renderable controls; two lines are popup
 /// overlays. 25 lines and 316 controls are `account.move` and
-/// `account.move.line` screens from `account_move_views.xml` (vendored
-/// 2026-12-15 at Odoo 9cd6f090).
+/// `account.move.line` screens from `account_move_views.xml`, and 2 lines and
+/// 11 controls are the reversal wizard's form from
+/// `account_move_reversal_view.xml` (both vendored 2026-12-15 at Odoo
+/// 9cd6f090).
 #[test]
 fn rendered_frames_re_derive_the_region_digest() {
     let digest = real_digest();
     let digest_lines = digest_regions(&digest);
     assert_eq!(
         digest_lines.len(),
-        41,
-        "the real digest carries 41 region lines"
+        43,
+        "the real digest carries 43 region lines"
     );
     let plan = plan(&digest_lines, &zones());
     let html = render(&plan.lines, &zones());
     let back = read_back(&html, &zones());
     assert_eq!(back, expected(&plan));
-    assert_eq!(back.len(), 39, "41 digest lines minus the two popup lines");
+    assert_eq!(back.len(), 41, "43 digest lines minus the two popup lines");
     assert_eq!(
         field_count(&back),
-        398,
+        409,
         "every renderable control came back"
     );
 }
