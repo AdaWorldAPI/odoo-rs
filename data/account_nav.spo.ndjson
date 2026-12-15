@@ -1,4 +1,5 @@
 {"s":"odoo:account_account","p":"navigates_to","o":"odoo:account_move_line","f":0.85,"c":0.75}
+{"s":"odoo:account_account","p":"navigates_to","o":"odoo:account_tax","f":0.85,"c":0.75}
 {"s":"odoo:account_move","p":"navigates_to","o":"odoo:account_move","f":0.85,"c":0.75}
 {"s":"odoo:account_move","p":"navigates_to","o":"odoo:account_move_reversal","f":0.85,"c":0.75}
 {"s":"odoo:menu","p":"navigates_to","o":"odoo:account_account","f":0.85,"c":0.75}

@@ -78,7 +78,11 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
     let (edges, report) = extract_odoo_nav_edges_with_report(&data_root(), &vocab());
 
     // ── Harvest pins (2026-07-09 fuses; re-pin deliberately on change) ──
-    assert_eq!(report.py_files, 1, "the vendored real account_move.py");
+    assert_eq!(
+        report.py_files, 2,
+        "the vendored real account_move.py + account_account.py (2026-12-15, \
+         the account form's Taxes stat button returns its act_window)"
+    );
     assert_eq!(
         report.xml_files, 7,
         "form-view fixture + 5 vendored account nav files (account_move_views.xml \
@@ -87,16 +91,17 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
          join)"
     );
     assert_eq!(
-        report.raw_act_window_refs, 33,
-        "act_window dicts in the .py + action records in the nav XMLs \
-         (11 + account_move_views.xml's 21 + the reversal wizard's 1)"
+        report.raw_act_window_refs, 34,
+        "act_window dicts in the .py files + action records in the nav XMLs \
+         (account_move.py's 11 + account_account.py's 1 + \
+         account_move_views.xml's 21 + the reversal wizard's 1)"
     );
     assert_eq!(
         report.raw_button_action_refs, 3,
         "`type=\"action\"` buttons in the vendored views; Reverse (`%(xml_id)d`) \
          and the account form's Balance button (bare `account.xml_id`, since \
-         2026-12-15) join an action vendored here, the third counts without \
-         an edge"
+         2026-12-15) join an action vendored here; the third is the form-view \
+         fixture's copy of Reverse, whose edge de-duplicates into the first"
     );
     let flat: Vec<String> = edges
         .iter()
@@ -106,6 +111,7 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
         flat,
         vec![
             "account_account -> account_move_line [button_action]",
+            "account_account -> account_tax [act_window_return]",
             "account_move -> account_move [act_window_return]",
             "account_move -> account_move_reversal [button_action]",
             "menu -> account_account [menuitem]",
@@ -113,9 +119,10 @@ fn klickweg_harvest_pins_and_corpus_carriage() {
             "menu -> account_move [menuitem]",
             "menu -> account_move_line [menuitem]",
         ],
-        "Shape A (code-side) + Shape B (cross-file menu joins) + Shape C (the \
-         form's Reverse button, EXO-637, and the account form's Balance button) — the pinned Klickweg of the \
-         committed fixture slice"
+        "Shape A (code-side: account_move's and the account form's Taxes \
+         act_window returns) + Shape B (cross-file menu joins) + Shape C (the \
+         move form's Reverse button, EXO-637, and the account form's Balance \
+         button) — the pinned Klickweg of the committed fixture slice"
     );
     // The Reverse button opens the reversal wizard as a modal (`target`
     // `new`); every other pinned edge navigates in place.
@@ -174,10 +181,12 @@ fn klickweg_menu_rooted_reachability() {
             "account_analytic_line",
             "account_move",
             "account_move_line",
-            "account_move_reversal"
+            "account_move_reversal",
+            "account_tax"
         ],
         "menu-rooted reachable set (2026-12-15 fuse; the reversal wizard is \
-         reached through the form's Reverse button)"
+         reached through the form's Reverse button, account_tax through the \
+         account form's Taxes button)"
     );
 
     // The Shape-A component (`account_move`'s code-side act_window return) is
@@ -307,6 +316,7 @@ fn contract_nav_brick_agrees_with_the_bfs_oracle() {
             "account_move",
             "account_move_line",
             "account_move_reversal",
+            "account_tax",
             "menu"
         ],
         "contract brick must agree with the BFS oracle (root included by the brick)"
