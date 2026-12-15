@@ -10,10 +10,13 @@
 //! so this census does not settle which class Odoo's behaviour lands on; the
 //! field basis, and so every conversion verdict, is the same for any left
 //! half that reads `account_move`'s fields. Odoo's methods are not in OGAR's canonical arm
-//! ledger, so each identity takes a consumer arm from `0xF800` upward in
-//! source order. That ledger is a fixture of this census, not a committed
-//! odoo-rs ledger: a committed one is append-only and is never recomputed
-//! from positions.
+//! ledger; each identity takes its consumer arm from the committed,
+//! append-only ledger `data/account_move.arms.tsv`
+//! ([`od_ontology::behaviour_arms`]), never from its position here.
+//!
+//! The defs come from the pinned source committed in this crate
+//! ([`od_ontology::behaviour_ledger::PINNED_SOURCE`], sha256-checked against
+//! the ore provenance), so the census runs on every build.
 //!
 //! The census registers what converts and names every refusal; it asserts the
 //! counts so a change in ruff, OGAR or the converter shows up here.
@@ -23,10 +26,13 @@ use std::collections::BTreeMap;
 use lance_graph_contract::class_view::{ClassId, ClassView};
 use lance_graph_contract::ontology::{DisplayTemplate, FieldRef};
 use lance_graph_dt64::{BindStore, SchemaRev};
+use od_ontology::behaviour_arms;
+use od_ontology::behaviour_ledger::PINNED_SOURCE;
 use od_ontology::compile_source;
 use od_ontology::pinned_ore;
-use ogar_action_handler::dt64::{register_defs_with_arms, ConsumerClasses, ConvertRefusal};
-use ogar_vocab::arm_ledger::ConsumerArms;
+use ogar_action_handler::dt64::{
+    register_defs_with_arms, ConsumerClasses, ConvertRefusal, TableOutcome,
+};
 use ogar_vocab::ActionDef;
 
 const ACCOUNT_MOVE: ClassId = 0x0202;
@@ -76,20 +82,9 @@ impl ClassView for AccountMoveFields {
     }
 }
 
-/// The `ActionDef`s of `account_move` from the pinned source. `None` without
-/// `ODOO_SRC` (the source file is not committed).
-fn defs() -> Option<Vec<ActionDef>> {
-    let Ok(src) = std::env::var("ODOO_SRC") else {
-        assert!(
-            std::env::var("REQUIRE_SOURCES").as_deref() != Ok("1"),
-            "REQUIRE_SOURCES=1 but ODOO_SRC is not set"
-        );
-        eprintln!("SKIP: ODOO_SRC not set");
-        return None;
-    };
-    let source =
-        std::fs::read_to_string(std::path::Path::new(&src).join(pinned_ore::SOURCE_FILE)).unwrap();
-    let class = compile_source(&source)
+/// The `ActionDef`s of `account_move` from the committed pinned source.
+fn defs() -> Vec<ActionDef> {
+    let class = compile_source(PINNED_SOURCE)
         .into_iter()
         .find(|c| {
             c.actions
@@ -97,7 +92,7 @@ fn defs() -> Option<Vec<ActionDef>> {
                 .is_some_and(|a| a.object_class == "account_move")
         })
         .expect("account_move compiles");
-    Some(class.actions)
+    class.actions
 }
 
 /// A refusal's bucket: the converter's variant, and for an unknown field
@@ -123,23 +118,15 @@ fn bucket(r: &ConvertRefusal, methods: &[String]) -> String {
 
 #[test]
 fn account_move_census_through_the_dt64_converter() {
-    let Some(defs) = defs() else { return };
+    let defs = defs();
     let view = AccountMoveFields::from_ore();
     assert_eq!(view.0.len(), 143);
-    let mut arms = ConsumerArms::new();
-    let mut seen: Vec<&str> = Vec::new();
-    for d in &defs {
-        if !seen.contains(&d.identity.as_str()) {
-            arms = arms.with(&d.identity, 0xF800 + u16::try_from(seen.len()).unwrap());
-            seen.push(&d.identity);
-        }
-    }
     let mut store = BindStore::new();
     let outcome = register_defs_with_arms(
         &mut store,
         &view,
         &OdooPortClasses,
-        &arms,
+        &behaviour_arms::arms(),
         "odoo account_move",
         &defs,
         SchemaRev(1),
@@ -219,15 +206,11 @@ fn account_move_census_through_the_dt64_converter() {
     }
 }
 
-/// The same census after the crosswalk's read classification with the
-/// model's closure: each def's reads are reduced to the ones that name a
-/// field (`field_reads`), and the field basis adds the automatic fields every
-/// model has and the fields the model has from other files. Method, class
-/// attribute and ORM reads are set aside, never dropped; an unresolved read is
-/// kept, so the def is still refused on it.
-#[test]
-fn account_move_census_with_crosswalk_reads() {
-    let Some(mut defs) = defs() else { return };
+/// The crosswalk census (see [`account_move_census_with_crosswalk_reads`]):
+/// the defs with their reads reduced to field reads, the outcome, and how
+/// many reads were set aside.
+fn crosswalk_census() -> (Vec<ActionDef>, TableOutcome, usize) {
+    let mut defs = defs();
     let closure = od_ontology::closure::committed().unwrap();
     let cw = od_ontology::ore_crosswalk::crosswalk_with_closure(
         &pinned_ore::committed().unwrap(),
@@ -251,25 +234,35 @@ fn account_move_census_with_crosswalk_reads() {
             view.0.push(FieldRef::new(f.to_string(), f.to_string()));
         }
     }
-    let mut arms = ConsumerArms::new();
-    let mut seen: Vec<&str> = Vec::new();
-    for d in &defs {
-        if !seen.contains(&d.identity.as_str()) {
-            arms = arms.with(&d.identity, 0xF800 + u16::try_from(seen.len()).unwrap());
-            seen.push(&d.identity);
-        }
-    }
     let mut store = BindStore::new();
     let outcome = register_defs_with_arms(
         &mut store,
         &view,
         &OdooPortClasses,
-        &arms,
+        &behaviour_arms::arms(),
         "odoo account_move",
         &defs,
         SchemaRev(1),
     )
     .expect("the table is accepted");
+    (defs, outcome, set_aside)
+}
+
+/// The same census after the crosswalk's read classification with the
+/// model's closure: each def's reads are reduced to the ones that name a
+/// field (`field_reads`), and the field basis adds the automatic fields every
+/// model has and the fields the model has from other files. Method, class
+/// attribute and ORM reads are set aside, never dropped; an unresolved read is
+/// kept, so the def is still refused on it.
+#[test]
+fn account_move_census_with_crosswalk_reads() {
+    let (defs, outcome, set_aside) = crosswalk_census();
+    let cw = od_ontology::ore_crosswalk::crosswalk_with_closure(
+        &pinned_ore::committed().unwrap(),
+        "account_move",
+        &od_ontology::closure::committed().unwrap(),
+    )
+    .unwrap();
     let methods: Vec<String> = defs.iter().map(|d| d.predicate.clone()).collect();
     let mut buckets: BTreeMap<String, usize> = BTreeMap::new();
     let mut registered = Vec::new();
@@ -340,4 +333,93 @@ fn account_move_census_with_crosswalk_reads() {
         "{:?}",
         post.result
     );
+}
+
+/// The class proposer's emitter groups read through the behaviour furnace.
+/// A proposal is a group of `account_move` fields that one witness ties
+/// together. For an emitter group the witness is the method producing them:
+/// when that method registers, the group has a DO address,
+/// `account_move :: F###`, from the committed ledger (metal); when it does
+/// not, the group carries the method's refusal (slag). A group tied by what
+/// its fields read has no emitter and no address.
+///
+/// FAILS IF an arm moves, a proposal changes, or a method's registration
+/// outcome changes.
+#[test]
+fn class_proposals_map_onto_behaviour_arms() {
+    let (_, outcome, _) = crosswalk_census();
+    let proposals: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../data/account_move.9cd6f090.proposals.json"
+    ))
+    .unwrap();
+    let methods: Vec<String> = outcome.rows.iter().map(|r| r.predicate.clone()).collect();
+    let mut got: Vec<(String, String)> = Vec::new();
+    for p in proposals["proposals"].as_array().unwrap() {
+        let w = &p["witness"];
+        let line = if w["feature"] == "emitter" {
+            let method = w["value"].as_str().unwrap().split_once(':').unwrap().1;
+            let arm = behaviour_arms::arm_of(&format!("account_move::action_def::{method}"))
+                .expect("every lifted method has an arm");
+            let row = outcome
+                .rows
+                .iter()
+                .find(|r| r.predicate == method)
+                .expect("the emitter is a lifted method");
+            match &row.result {
+                Ok(reg) => {
+                    assert_eq!(reg.arm, arm, "{method}");
+                    format!("{method} metal {:#010X}", reg.behaviour)
+                }
+                Err(e) => format!("{method} slag {}", bucket(e, &methods)),
+            }
+        } else {
+            "no emitter".to_string()
+        };
+        got.push((p["id"].as_str().unwrap().to_string(), line));
+    }
+    let path_dep = "slag UnknownField DependsPath: a relation path";
+    let path_read = "slag UnknownField Reads: a relation path";
+    let mut expected: Vec<(String, String)> = vec![
+        (
+            "P1",
+            "_compute_abnormal_warnings metal 0x0202F867".to_string(),
+        ),
+        (
+            "P2",
+            "_compute_abnormal_warnings metal 0x0202F867".to_string(),
+        ),
+        ("P3", format!("_compute_amount {path_dep}")),
+        ("P4", format!("_compute_amount {path_dep}")),
+        ("P5", format!("_post {path_read}")),
+        ("P6", "button_cancel metal 0x0202F91A".to_string()),
+        (
+            "P7",
+            "_onchange_invoice_vendor_bill slag UnportedGuard Onchange".to_string(),
+        ),
+        ("P8", format!("action_switch_move_type {path_read}")),
+        (
+            "P9",
+            "_compute_is_draft_duplicated_ref_ids metal 0x0202F85F".to_string(),
+        ),
+        (
+            "P10",
+            "_compute_is_draft_duplicated_ref_ids metal 0x0202F85F".to_string(),
+        ),
+        ("P11", "_compute_needed_terms metal 0x0202F839".to_string()),
+        ("P12", "_compute_needed_terms metal 0x0202F839".to_string()),
+        ("P13", "button_draft metal 0x0202F912".to_string()),
+        (
+            "P14",
+            "_compute_show_payment_term_details metal 0x0202F84A".to_string(),
+        ),
+        (
+            "P15",
+            "_compute_show_payment_term_details metal 0x0202F84A".to_string(),
+        ),
+    ]
+    .into_iter()
+    .map(|(id, l)| (id.to_string(), l))
+    .collect();
+    expected.extend((16..=25).map(|n| (format!("P{n}"), "no emitter".to_string())));
+    assert_eq!(got, expected);
 }

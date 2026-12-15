@@ -5,7 +5,7 @@
 use lance_graph_contract::class_view::{ClassId, ClassView};
 use lance_graph_contract::ontology::{DisplayTemplate, FieldRef};
 use lance_graph_dt64::{BindStore, SchemaRev};
-use od_ontology::odoo_capabilities::{self, ACTION_NAMES, ARMS, CONSUMER};
+use od_ontology::odoo_capabilities::{self, ACTION_NAMES, CONSUMER};
 use od_ontology::pinned_ore;
 use ogar_action_handler::dt64::{
     register_consumer_table_activated, register_domain_table_activated_with_arms, CanonicalClasses,
@@ -78,9 +78,9 @@ fn the_table_and_its_ledger_agree() {
         .into_iter()
         .map(|d| d.identity)
         .collect();
-    assert_eq!(ids.len(), ARMS.len());
+    let ledger = od_ontology::behaviour_arms::entries();
     for id in &ids {
-        let arms: Vec<u16> = ARMS
+        let arms: Vec<u16> = ledger
             .iter()
             .filter(|(i, _)| i == id)
             .map(|&(_, a)| a)

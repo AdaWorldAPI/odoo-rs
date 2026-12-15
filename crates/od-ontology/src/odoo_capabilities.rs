@@ -16,9 +16,11 @@
 //!
 //! # The arm ledger is append-only
 //!
-//! [`ARMS`] assigns each identity a consumer arm in `0xF800..=0xFFFF`. A new
-//! capability takes the next free arm; an existing pair is never renumbered or
-//! removed, because the arm is the right half of the method's DT64 address.
+//! The arms come from the consumer's ledger file
+//! (`data/account_move.arms.tsv`, [`crate::behaviour_arms`]), whose first line
+//! gives `action_post` arm `0xF800`. A new capability takes the next free arm;
+//! an existing line is never renumbered or removed, because the arm is the
+//! right half of the method's DT64 address.
 
 use ogar_vocab::arm_ledger::ConsumerArms;
 use ogar_vocab::capability_registry::{entries_from_actions, DomainTable};
@@ -29,12 +31,6 @@ pub const CONSUMER: &str = "od-ontology";
 
 /// Every capability name in the table, in table order.
 pub const ACTION_NAMES: &[&str] = &["action_post"];
-
-/// The append-only arm ledger: `(identity, consumer arm)`.
-pub const ARMS: &[(&str, u16)] = &[(
-    "ogit-erp/commercial_document::action_def::action_post",
-    0xF800,
-)];
 
 /// The table's [`ActionDef`]s, one per [`ACTION_NAMES`] entry. The subject is
 /// OGAR's canonical name for `account_move`, so the capability row's classid
@@ -76,9 +72,9 @@ pub fn table() -> DomainTable {
     }
 }
 
-/// [`ARMS`] as the ledger OGAR's DT64 registration takes.
+/// The consumer's arm ledger, [`crate::behaviour_arms`]: one append-only
+/// file for this table and for every lifted `account_move` behaviour.
 #[must_use]
 pub fn arms() -> ConsumerArms {
-    ARMS.iter()
-        .fold(ConsumerArms::new(), |arms, &(id, arm)| arms.with(id, arm))
+    crate::behaviour_arms::arms()
 }

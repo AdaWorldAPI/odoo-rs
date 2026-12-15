@@ -76,6 +76,7 @@ pub mod closure;
 #[cfg(feature = "cli")]
 pub mod effective_mro;
 /// Odoo's own capability table, plugged into OGAR from this crate.
+pub mod behaviour_arms;
 pub mod odoo_capabilities;
 /// The committed `account.move` class proposals.
 pub mod odoo_class_proposals;
