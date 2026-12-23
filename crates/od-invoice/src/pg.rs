@@ -115,8 +115,8 @@ struct Draft {
     lines: Vec<i64>,
     /// Ids from here on are of records that are new.
     new_from: i64,
-    /// What was read of the move and its lines.
-    before: BTreeMap<(&'static str, i64), BTreeMap<String, Value>>,
+    /// What was read of the move and its lines, `None` for NULL.
+    before: BTreeMap<(&'static str, i64), BTreeMap<String, Option<Value>>>,
 }
 
 /// Change a draft: its own values, then commands on its invoice lines, as
@@ -390,7 +390,10 @@ impl Draft {
                     continue;
                 }
                 let value = decode(field, &row[*name])?;
-                store.load(model, id, name, value.clone());
+                match &value {
+                    Some(value) => store.load(model, id, name, value.clone()),
+                    None => store.load_null(model, id, name),
+                }
                 values.insert((*name).to_owned(), value);
             }
             if model == LINE {
@@ -473,16 +476,24 @@ impl Draft {
                 continue;
             }
             let value = self.invoices.field(model, id, name)?;
+            let null = store
+                .is_null(model, id, name)
+                .unwrap_or_else(|| field.is_null(&value));
+            let value = (!null).then_some(value);
             let old = before.and_then(|b| b.get(name));
-            if old.is_some_and(|old| same(old, &value)) {
+            if old.is_some_and(|old| same(old.as_ref(), value.as_ref())) {
                 continue;
             }
             if let Some(relation) = &field.relation {
-                relations.push((relation, old, value));
+                relations.push((relation, old.and_then(Option::as_ref), value));
                 continue;
             }
             // What is related was not read; the database says what it was.
-            row.insert(name.to_owned(), self.encode(model, id, field, &value)?);
+            let value = match &value {
+                Some(value) => self.encode(model, id, field, value)?,
+                None => Json::Null,
+            };
+            row.insert(name.to_owned(), value);
         }
         if before.is_some() && !row.is_empty() {
             let names: Vec<String> = row.keys().map(|name| format!("\"{name}\"")).collect();
@@ -511,7 +522,7 @@ impl Draft {
             )?;
         }
         for (relation, old, value) in relations {
-            relate(tx, relation, int(stored)?, old, &value)?;
+            relate(tx, relation, int(stored)?, old, value.as_ref())?;
         }
         Ok(())
     }
@@ -534,7 +545,6 @@ impl Draft {
                 _ => json!(x),
             },
             ("boolean", Value::Bool(b)) => json!(b),
-            (_, Value::None | Value::Bool(false)) => Json::Null,
             (_, Value::Int(i)) => json!(i),
             (_, Value::Float(x)) => json!(x),
             (_, Value::Bool(b)) => json!(b),
@@ -580,8 +590,12 @@ fn int(id: i64) -> Done<i32> {
     i32::try_from(id).or_else(|_| unsupported(format!("the id {id}")))
 }
 
-fn same(a: &Value, b: &Value) -> bool {
-    a.type_name() == b.type_name() && a.py_eq(b)
+/// NULL is only the same as NULL.
+fn same(a: Option<&Value>, b: Option<&Value>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => a.type_name() == b.type_name() && a.py_eq(b),
+        (a, b) => a.is_none() && b.is_none(),
+    }
 }
 
 /// Make the rows of a many2many those of `value`.
@@ -590,7 +604,7 @@ fn relate(
     (table, one, other): &(String, String, String),
     id: i32,
     old: Option<&Value>,
-    value: &Value,
+    value: Option<&Value>,
 ) -> Done<()> {
     let ids = |value: Option<&Value>| -> Done<BTreeSet<i32>> {
         match value {
@@ -598,7 +612,7 @@ fn relate(
             _ => Ok(BTreeSet::new()),
         }
     };
-    let (old, new) = (ids(old)?, ids(Some(value))?);
+    let (old, new) = (ids(old)?, ids(value)?);
     let gone: Vec<i32> = old.difference(&new).copied().collect();
     let added: Vec<i32> = new.difference(&old).copied().collect();
     if !gone.is_empty() {
@@ -616,12 +630,14 @@ fn relate(
     Ok(())
 }
 
-/// A column's value as Odoo keeps it.
-fn decode(field: &Field, value: &Json) -> R {
+/// A column's value as Odoo keeps it, `None` for NULL.
+fn decode(field: &Field, value: &Json) -> R<Option<Value>> {
+    if value.is_null() {
+        return Ok(None);
+    }
     let env = || Rc::new(Env::default());
     let refused = || Exc::not_lowered(format!("{value} in the {} {}", field.kind, field.name));
-    Ok(match (field.kind.as_str(), value) {
-        ("many2one", Json::Null) => Value::records(&field.comodel, Vec::new(), env()),
+    Ok(Some(match (field.kind.as_str(), value) {
         ("many2one", id) => Value::records(
             &field.comodel,
             id.as_i64().filter(|id| *id != 0).into_iter().collect(),
@@ -634,17 +650,14 @@ fn decode(field: &Field, value: &Json) -> R {
                 .collect::<R<_>>()?;
             Value::records(&field.comodel, ids, env())
         }
-        ("float" | "monetary", Json::Null) => Value::Float(0.0),
         ("float" | "monetary", x) => Value::Float(x.as_f64().ok_or_else(refused)?),
-        ("integer", Json::Null) => Value::Int(0),
         ("integer", x) => Value::Int(x.as_i64().ok_or_else(refused)?),
-        (_, Json::Null) => Value::Bool(false),
         (_, Json::Bool(b)) => Value::Bool(*b),
         ("date", Json::String(s)) => Value::Date(Date::parse(s)?),
         ("json", x) => decode_json(x),
         (_, Json::String(s)) => Value::str(s.as_str()),
         _ => return Err(refused()),
-    })
+    }))
 }
 
 /// JSON as a Python value.

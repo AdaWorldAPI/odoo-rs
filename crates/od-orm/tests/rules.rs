@@ -400,3 +400,78 @@ fn what_is_not_known_is_refused() {
         "sizes",
     );
 }
+
+#[test]
+fn a_deletion_clears_the_record_and_keeps_its_place() {
+    let boxes = Boxes::new();
+    let next = boxes.store.next_id();
+    ops::call_method(&boxes.ctx, &Boxes::of("item", 2), "unlink", Args::new()).unwrap();
+    assert_eq!(boxes.store.ids("item"), [1]);
+    assert_eq!(boxes.store.is_null("item", 2, "qty"), None, "not even NULL");
+    refused(
+        get(&boxes.ctx, &Boxes::of("item", 2), "qty"),
+        "item(2) is not loaded",
+    );
+    assert_eq!(number(&boxes.read("total").unwrap()), 3.0);
+    // What is written to it goes nowhere, and no other record gets its id.
+    boxes.write("item", 2, "rank", Value::Int(1));
+    assert_eq!(boxes.store.ids("item"), [1]);
+    assert_eq!(boxes.store.begin("item"), next);
+
+    // The same for one that was never stored.
+    let none = Value::records("box", Vec::new(), Rc::new(Env::default()));
+    let new = || {
+        let given = Args::new().pos(dict([("owner", Value::str("me"))]));
+        match ops::call_method(&boxes.ctx, &none, "new", given).unwrap() {
+            Value::Records(r) => r.ids[0],
+            other => panic!("{other:?}"),
+        }
+    };
+    let first = new();
+    boxes.store.forget_new("box");
+    assert!(!boxes.store.has("box", first, "owner"));
+    assert_eq!(new(), first - 1);
+}
+
+#[test]
+fn null_reads_as_zero_and_is_none() {
+    let boxes = Boxes::new();
+    let null = |field| boxes.store.is_null("box", 1, field);
+    boxes.store.load_null("box", 1, "digits");
+    boxes.store.load("box", 1, "owner", Value::Bool(false));
+    assert_eq!(number(&boxes.read("digits").unwrap()), 0.0);
+    assert!(matches!(boxes.read("owner").unwrap(), Value::Bool(false)));
+    assert_eq!([null("digits"), null("owner")], [Some(true); 2]);
+    boxes.write("box", 1, "digits", Value::Float(0.0));
+    boxes.write("box", 1, "owner", Value::str(""));
+    assert_eq!([null("digits"), null("owner")], [Some(false); 2]);
+    // Of what has no value nothing is known.
+    assert_eq!(null("split"), None);
+}
+
+#[test]
+fn a_zero_in_place_of_null_is_a_change() {
+    let boxes = Boxes::new();
+    boxes.store.load_null("box", 1, "total");
+    let one = Boxes::of("box", 1);
+    // An assignment, which unlike `write` only changes what is different.
+    let assign = || {
+        let zero = Value::Float(0.0);
+        ops::setitem(&boxes.ctx, &one, Value::str("total"), zero).unwrap();
+        boxes.read("text").unwrap();
+        boxes.ran()
+    };
+    assert_eq!(assign(), ["text", "twice"]);
+    assert_eq!(assign(), [""; 0]);
+}
+
+#[test]
+fn null_comes_last_in_an_order() {
+    let boxes = Boxes::new();
+    // It reads as 0, which would come first.
+    boxes.store.load_null("item", 2, "rank");
+    let Value::Records(lines) = boxes.read("lines").unwrap() else {
+        panic!("no records")
+    };
+    assert_eq!(*lines.ids, [1, 2]);
+}

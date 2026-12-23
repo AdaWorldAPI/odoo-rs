@@ -3,6 +3,12 @@
 //! changed, a related field reads through, a one2many is the other side of its
 //! many2one, and amounts are rounded when they are assigned.
 //!
+//! What is there is said by a presence bit, on each record and on each value,
+//! as in `lance-graph-quack`: `value 0, present` is a zero, `value 0, not
+//! present` is SQL's NULL, and there is no other NULL. A deletion clears the
+//! bits and the values and leaves every position where it was, so no id is ever
+//! given to another record.
+//!
 //! The store never fills a gap. Reading a field of a loaded record that was
 //! not loaded, one whose compute method is not compiled, or a default that was
 //! not given is an error that names it.
@@ -18,20 +24,102 @@ use ruff_python_polyfill::{
 
 use crate::registry::{Field, Registry};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum State {
+    Current,
+    /// Computed, and something it depends on changed since.
+    Stale,
+    /// Nothing is known here any more, not even that it is NULL.
+    Cleared,
+}
+
 #[derive(Debug, Clone)]
 struct Slot {
+    /// Zero when it is not present. Read it through [`Slot::shown`].
     value: Value,
-    /// Computed, and something it depends on changed since.
-    stale: bool,
+    /// Clear for NULL.
+    present: bool,
+    state: State,
     /// Given by whoever loaded the record, not computed or written here.
     loaded: bool,
 }
 
+const ZERO: Value = Value::Int(0);
+
+impl Slot {
+    /// A value as the column of the field takes it: NULL where Odoo stores that.
+    fn of(field: Option<&Field>, value: Value) -> Self {
+        if field.is_some_and(|f| f.is_null(&value)) {
+            return Self::null();
+        }
+        Self {
+            value,
+            present: true,
+            state: State::Current,
+            loaded: false,
+        }
+    }
+
+    fn null() -> Self {
+        Self {
+            value: ZERO,
+            present: false,
+            state: State::Current,
+            loaded: false,
+        }
+    }
+
+    fn clear(&mut self) {
+        *self = Self {
+            state: State::Cleared,
+            ..Self::null()
+        };
+    }
+
+    fn stale(&self) -> bool {
+        self.state == State::Stale
+    }
+
+    /// The value as Python sees it: NULL is the empty value of its field.
+    fn shown(self, field: &Field, env: &Rc<Env>) -> Value {
+        if self.present {
+            self.value
+        } else {
+            Store::empty(field, env)
+        }
+    }
+}
+
 #[derive(Debug, Default)]
 struct Row {
+    /// Clear for a deleted record.
+    present: bool,
     slots: BTreeMap<String, Slot>,
     /// Created here, so a field without a value is empty, not unknown.
     created: bool,
+}
+
+impl Row {
+    fn new() -> Self {
+        Self {
+            present: true,
+            created: true,
+            ..Self::default()
+        }
+    }
+
+    /// The slot of a field of which something is known.
+    fn slot(&self, field: &str) -> Option<&Slot> {
+        self.slots
+            .get(field)
+            .filter(|slot| self.present && slot.state != State::Cleared)
+    }
+
+    /// Delete the record. Its position stays.
+    fn clear(&mut self) {
+        self.present = false;
+        self.slots.values_mut().for_each(Slot::clear);
+    }
 }
 
 type Rows = BTreeMap<String, BTreeMap<i64, Row>>;
@@ -136,6 +224,16 @@ impl Store {
     /// Put a stored value of a record that exists. Ids of new records start
     /// after the highest.
     pub fn load(&self, model: &str, id: i64, field: &str, value: Value) {
+        let known = self.0.registry.field(model, field);
+        self.load_slot(model, id, field, Slot::of(known, value));
+    }
+
+    /// Put the NULL of a record that exists, which also a number can be.
+    pub fn load_null(&self, model: &str, id: i64, field: &str) {
+        self.load_slot(model, id, field, Slot::null());
+    }
+
+    fn load_slot(&self, model: &str, id: i64, field: &str, slot: Slot) {
         self.0.next_id.set(self.0.next_id.get().max(id + 1));
         let mut rows = self.0.rows.borrow_mut();
         let row = rows
@@ -143,30 +241,32 @@ impl Store {
             .or_default()
             .entry(id)
             .or_default();
+        row.present = true;
         row.slots.insert(
             field.to_owned(),
             Slot {
-                value,
-                stale: false,
                 loaded: true,
+                ..slot
             },
         );
     }
 
     /// The ids of a model, ascending, without those `new()` made.
     pub fn ids(&self, model: &str) -> Vec<i64> {
-        let rows = self.0.rows.borrow();
-        rows.get(model)
-            .map(|rows| rows.range(1..).map(|(id, _)| *id).collect())
-            .unwrap_or_default()
+        let mut ids = self.all_ids(model);
+        ids.retain(|id| *id > 0);
+        ids
     }
 
     /// The ids of a model with those `new()` made, which are negative.
     fn all_ids(&self, model: &str) -> Vec<i64> {
         let rows = self.0.rows.borrow();
         rows.get(model)
-            .map(|rows| rows.keys().copied().collect())
-            .unwrap_or_default()
+            .into_iter()
+            .flatten()
+            .filter(|(_, row)| row.present)
+            .map(|(id, _)| *id)
+            .collect()
     }
 
     /// The host's answer to a method of a model.
@@ -186,10 +286,15 @@ impl Store {
         self.slot(model, id, field).is_some()
     }
 
+    /// Whether what a field of a record has is NULL. `None`: it has nothing.
+    pub fn is_null(&self, model: &str, id: i64, field: &str) -> Option<bool> {
+        self.slot(model, id, field).map(|slot| !slot.present)
+    }
+
     /// Forget the records `new()` made of a model.
     pub fn forget_new(&self, model: &str) {
         if let Some(rows) = self.0.rows.borrow_mut().get_mut(model) {
-            rows.retain(|id, _| *id > 0);
+            rows.range_mut(..0).for_each(|(_, row)| row.clear());
         }
     }
 
@@ -199,27 +304,25 @@ impl Store {
             .borrow()
             .get(model)?
             .get(&id)?
-            .slots
-            .get(field)
+            .slot(field)
             .cloned()
     }
 
     fn put(&self, model: &str, id: i64, field: &str, value: Value) {
+        let known = self.0.registry.field(model, field);
+        self.put_slot(model, id, field, Slot::of(known, value));
+    }
+
+    fn put_slot(&self, model: &str, id: i64, field: &str, slot: Slot) {
         if let Some(row) = self
             .0
             .rows
             .borrow_mut()
             .get_mut(model)
             .and_then(|rows| rows.get_mut(&id))
+            .filter(|row| row.present)
         {
-            row.slots.insert(
-                field.to_owned(),
-                Slot {
-                    value,
-                    stale: false,
-                    loaded: false,
-                },
-            );
+            row.slots.insert(field.to_owned(), slot);
         }
     }
 
@@ -258,6 +361,7 @@ impl Store {
                 .contains_key(format!("{model}.{method}").as_str())
     }
 
+    /// What NULL reads as.
     fn empty(field: &Field, env: &Rc<Env>) -> Value {
         match field.kind.as_str() {
             "integer" => Value::Int(0),
@@ -277,7 +381,8 @@ impl Store {
             .borrow()
             .get(model)
             .and_then(|rows| rows.get(&id))
-            .map(|r| r.created)
+            .filter(|row| row.present)
+            .map(|row| row.created)
         else {
             return Err(Exc::not_lowered(format!(
                 "{model}({id}) is not loaded, {name} is needed"
@@ -298,9 +403,9 @@ impl Store {
             !field.compute.is_empty() && self.0.computing.borrow().contains(&place(&field.compute));
         match slot {
             Some(slot)
-                if !slot.stale || running || self.0.protected.borrow().contains(&place(name)) =>
+                if !slot.stale() || running || self.0.protected.borrow().contains(&place(name)) =>
             {
-                return Ok(slot.value);
+                return Ok(slot.shown(field, env));
             }
             None if running => return Ok(Self::empty(field, env)),
             _ => {}
@@ -369,7 +474,7 @@ impl Store {
     /// The records of a one2many: those whose many2one is this one, by id.
     fn lines(&self, field: &Field, id: i64) -> Vec<i64> {
         let rows = self.0.rows.borrow();
-        let leads_here = |row: &Row| match row.slots.get(&field.inverse_name) {
+        let leads_here = |row: &Row| match row.slot(&field.inverse_name) {
             Some(Slot {
                 value: Value::Records(r),
                 ..
@@ -421,21 +526,23 @@ impl Store {
         self.0.computing.borrow_mut().remove(&place);
         done?;
         for other in &group {
-            if self.slot(model, id, other).is_some_and(|s| !s.stale) {
+            let slot = self.slot(model, id, other);
+            if slot.as_ref().is_some_and(|s| !s.stale()) {
                 continue;
             }
-            let kept = match self.slot(model, id, other) {
-                Some(slot) => slot.value,
-                None => Self::empty(self.known(model, other)?, env),
-            };
             // A stored field may be left as it was; any other must be assigned.
             if self.known(model, other)?.stored {
-                self.put(model, id, other, kept);
+                let kept = Slot {
+                    state: State::Current,
+                    loaded: false,
+                    ..slot.unwrap_or_else(Slot::null)
+                };
+                self.put_slot(model, id, other, kept);
             }
         }
         let slot = self
             .slot(model, id, name)
-            .filter(|s| !s.stale)
+            .filter(|s| !s.stale())
             .ok_or_else(|| {
                 Exc::new(
                     "ValueError",
@@ -447,18 +554,14 @@ impl Store {
                 self.forget(model, id, other);
             }
         }
-        Ok(slot.value)
+        Ok(slot.shown(field, env))
     }
 
     fn forget(&self, model: &str, id: i64, field: &str) {
-        if let Some(row) = self
-            .0
-            .rows
-            .borrow_mut()
-            .get_mut(model)
-            .and_then(|rows| rows.get_mut(&id))
-        {
-            row.slots.remove(field);
+        let mut rows = self.0.rows.borrow_mut();
+        let row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
+        if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
+            slot.clear();
         }
     }
 
@@ -531,7 +634,9 @@ impl Store {
         let mut rows = self.0.rows.borrow_mut();
         let row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
         if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
-            slot.stale = true;
+            if slot.state == State::Current {
+                slot.state = State::Stale;
+            }
         }
     }
 
@@ -681,9 +786,14 @@ impl Store {
             .flat_map(|s| moved(&s.value))
             .chain(moved(&value))
             .collect();
-        let same = before
-            .is_some_and(|s| s.value.py_eq(&value) && s.value.type_name() == value.type_name());
-        self.put(model, id, name, value);
+        let slot = Slot::of(Some(field), value);
+        // NULL is no zero: one that replaces the other is a change.
+        let same = before.is_some_and(|s| {
+            s.present == slot.present
+                && s.value.py_eq(&slot.value)
+                && s.value.type_name() == slot.value.type_name()
+        });
+        self.put_slot(model, id, name, slot);
         // What a method computes was marked with its dependents when that on
         // which it depends changed.
         let computed =
@@ -811,34 +921,34 @@ impl Store {
     pub fn begin(&self, model: &str) -> i64 {
         let id = self.0.next_id.get();
         self.0.next_id.set(id + 1);
-        let row = Row {
-            created: true,
-            ..Row::default()
-        };
         self.0
             .rows
             .borrow_mut()
             .entry(model.to_owned())
             .or_default()
-            .insert(id, row);
+            .insert(id, Row::new());
         id
     }
 
     fn unlink(&self, model: &str, id: i64) {
-        let Some(row) = self
+        let mut led = Vec::new();
+        if let Some(row) = self
             .0
             .rows
             .borrow_mut()
             .get_mut(model)
-            .and_then(|rows| rows.remove(&id))
-        else {
-            return;
-        };
-        for (name, slot) in &row.slots {
-            if let Value::Records(r) = &slot.value {
-                for (owner, lines) in self.0.registry.backwards(model, name) {
-                    r.ids.iter().for_each(|id| self.changed(owner, *id, lines));
+            .and_then(|rows| rows.get_mut(&id))
+        {
+            for (name, slot) in &row.slots {
+                if let Value::Records(r) = &slot.value {
+                    led.push((name.clone(), Rc::clone(r)));
                 }
+            }
+            row.clear();
+        }
+        for (name, r) in led {
+            for (owner, lines) in self.0.registry.backwards(model, &name) {
+                r.ids.iter().for_each(|id| self.changed(owner, *id, lines));
             }
         }
     }
@@ -868,9 +978,9 @@ impl Store {
             .iter()
             .filter(|(model, _)| only.is_none_or(|only| only == *model))
         {
-            for (id, row) in rows.range(1..) {
+            for (id, row) in rows.range(1..).filter(|(_, row)| row.present) {
                 for (name, field) in self.0.registry.fields(model) {
-                    let missing = row.slots.get(name).map_or(row.created, |slot| slot.stale);
+                    let missing = row.slot(name).map_or(row.created, Slot::stale);
                     // What is held or being computed now is due after that:
                     // to read it here would not change it.
                     let held = |set: &RefCell<HashSet<Place>>, what: &str| {
@@ -878,7 +988,7 @@ impl Store {
                             .contains(&(model.clone(), *id, what.to_owned()))
                     };
                     if missing
-                        && !(row.slots.contains_key(name) && held(&self.0.protected, name))
+                        && !(row.slot(name).is_some() && held(&self.0.protected, name))
                         && !held(&self.0.computing, &field.compute)
                         && field.stored
                         && !field.compute.is_empty()
@@ -905,10 +1015,12 @@ impl Store {
         // What has no column is computed again when it is needed again.
         for (model, rows) in self.0.rows.borrow_mut().iter_mut() {
             for row in rows.values_mut() {
-                row.slots.retain(|name, slot| {
+                for (name, slot) in &mut row.slots {
                     let field = self.0.registry.field(model, name);
-                    slot.loaded || field.is_none_or(|f| f.stored || f.compute.is_empty())
-                });
+                    if !slot.loaded && field.is_some_and(|f| !f.stored && !f.compute.is_empty()) {
+                        slot.clear();
+                    }
+                }
             }
         }
         self.reload();
@@ -923,7 +1035,7 @@ impl Store {
             for field in &relations {
                 let Some(Slot {
                     value: Value::Records(r),
-                    stale: false,
+                    state: State::Current,
                     ..
                 }) = self.slot(model, id, &field.name)
                 else {
@@ -978,17 +1090,24 @@ impl Store {
         for id in records.ids.iter() {
             let mut key = Vec::with_capacity(order.len());
             for (field, _) in order {
-                key.push(match field.as_str() {
+                let value = match field.as_str() {
                     "id" => Value::Int(*id),
                     field => self.read(ctx, model, *id, field, &records.env)?,
-                });
+                };
+                let null = self.is_null(model, *id, field) == Some(true);
+                key.push((!null).then_some(value));
             }
             keyed.push((key, *id));
         }
         let mut failed = None;
         keyed.sort_by(|(a, x), (b, y)| {
             for ((p, q), (_, descending)) in a.iter().zip(b).zip(order) {
-                match ops::compare(p, q) {
+                // PostgreSQL takes NULL for greater than any value.
+                let found = match (p, q) {
+                    (Some(p), Some(q)) => ops::compare(p, q),
+                    (p, q) => Ok(Some(p.is_none().cmp(&q.is_none()))),
+                };
+                match found {
                     Ok(Some(Ordering::Equal)) => {}
                     Ok(Some(found)) => return if *descending { found.reverse() } else { found },
                     Ok(None) => {}
@@ -1204,7 +1323,7 @@ impl Host for Store {
         if &*records.model == CACHE {
             return match (name, &*args.pos) {
                 ("contains", [Value::Records(r), Value::Field(f)]) => {
-                    let held = |id: &i64| self.slot(&r.model, *id, &f.1).is_some_and(|s| !s.stale);
+                    let held = |id: &i64| self.slot(&r.model, *id, &f.1).is_some_and(|s| !s.stale());
                     Ok(Value::Bool(r.ids.iter().all(held)))
                 }
                 _ => Err(Exc::not_lowered(format!("env.cache.{name}()"))),
@@ -1265,16 +1384,12 @@ impl Store {
                     .get(&*records.model)
                     .and_then(|rows| rows.keys().next().copied());
                 let id = below.unwrap_or(0).min(0) - 1;
-                let row = Row {
-                    created: true,
-                    ..Row::default()
-                };
                 self.0
                     .rows
                     .borrow_mut()
                     .entry(records.model.to_string())
                     .or_default()
-                    .insert(id, row);
+                    .insert(id, Row::new());
                 let one = single(&records.model, id, &records.env);
                 for item in
                     iter(&ops::call_method(ctx, values, "items", Args::new())?)?.collect()?

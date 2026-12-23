@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use ruff_python_polyfill::FieldType;
+use ruff_python_polyfill::{FieldType, Value};
 
 /// The values a one2many's lines must have: field, accepted values.
 pub type Leaves = Vec<(String, Vec<serde_json::Value>)>;
@@ -45,6 +45,16 @@ pub struct Field {
 impl Field {
     pub fn is_relation(&self) -> bool {
         matches!(self.kind.as_str(), "many2one" | "one2many" | "many2many")
+    }
+
+    /// Whether Odoo stores this value of the field as NULL. A zero is stored as
+    /// one, and so is a boolean's `False`.
+    pub fn is_null(&self, value: &Value) -> bool {
+        match (self.kind.as_str(), value) {
+            ("integer" | "float" | "monetary" | "boolean", _) => false,
+            ("many2one", Value::Records(r)) => r.ids.is_empty(),
+            (_, value) => matches!(value, Value::None | Value::Bool(false)),
+        }
     }
 
     pub fn field_type(&self) -> FieldType {
