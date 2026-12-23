@@ -23,6 +23,12 @@ const FIELDS: &[&str] = &[
     "model=box field=owner type=char store=1",
     "model=item field=box_id type=many2one comodel=box store=1",
     "model=item field=qty type=float store=1",
+    "model=item field=rank type=integer store=1",
+    "model=item field=parts type=one2many comodel=part inverse_name=item_id",
+    "model=part field=item_id type=many2one comodel=item store=1",
+    "model=part field=name type=char store=1",
+    "model=box field=part type=char related=lines.parts.name",
+    "model=box field=label type=char store=1 inverse=_label",
 ];
 
 /// The table as the registry is exported.
@@ -118,12 +124,33 @@ struct Boxes {
 impl Boxes {
     /// Box 1 with items 1 and 2 of 3 and 4, everything computed.
     fn new() -> Self {
-        let registry = Registry::parse(&table(), "model\torder\nbox\tid\nitem\tid\n").unwrap();
+        let registry = Registry::parse(
+            &table(),
+            "model\torder\nbox\tid\nitem\trank, id\npart\tid\n",
+        )
+        .unwrap();
         let store = Store::new(Setup {
             registry,
             float_round: Some(|_, args| {
                 Ok(Value::Float((number(&args.pos[0]) * 100.0).round() / 100.0))
             }),
+            answers: [
+                (
+                    "_label",
+                    (|_, _, _, _| panic!("the answer of another model")) as od_orm::Answer,
+                ),
+                ("box._label", |store, ctx, boxes, _| {
+                    store.write(
+                        ctx,
+                        "box",
+                        boxes.ids[0],
+                        &dict([("owner", Value::str("labelled"))]),
+                        &boxes.env,
+                    )?;
+                    Ok(Value::None)
+                }),
+            ]
+            .into(),
             ..Setup::default()
         });
         for (field, value) in [("total", 7.0), ("size", 7.0)] {
@@ -132,6 +159,7 @@ impl Boxes {
         store.load("box", 1, "text", Value::str("14"));
         for (id, qty) in [(1, 3.0), (2, 4.0)] {
             store.load("item", id, "qty", Value::Float(qty));
+            store.load("item", id, "rank", Value::Int(10 - id));
             store.load("item", id, "box_id", Self::of("box", 1));
         }
         RUN.with_borrow_mut(Vec::clear);
@@ -281,6 +309,73 @@ fn a_transaction_ends_with_what_the_columns_give_back() {
         .map(|(k, v)| format!("{:?} {:?}", k.0, v))
         .collect();
     assert_eq!(split, [r"'2' 2.0", r"'9' 0.0", r"'10' 1.0"]);
+}
+
+#[test]
+fn a_flush_leaves_what_is_held() {
+    let boxes = Boxes::new();
+    boxes.write("item", 1, "qty", Value::Float(5.0));
+    let held = boxes.store.protecting("box", &[1], &["size".into()], || {
+        boxes.store.settle(&boxes.ctx, "box")?;
+        boxes.read("size")
+    });
+    assert_eq!(number(&held.unwrap()), 7.0);
+    assert_eq!(number(&boxes.read("size").unwrap()), 9.0);
+}
+
+#[test]
+fn a_one2many_is_in_the_order_of_its_model() {
+    let boxes = Boxes::new();
+    let Value::Records(lines) = boxes.read("lines").unwrap() else {
+        panic!("no records")
+    };
+    assert_eq!(*lines.ids, [2, 1]);
+}
+
+#[test]
+fn a_related_field_follows_the_first_record_of_each_relation() {
+    let boxes = Boxes::new();
+    boxes.store.load("part", 1, "item_id", Boxes::of("item", 1));
+    boxes
+        .store
+        .load("part", 1, "name", Value::str("of the second item"));
+    assert!(!boxes.read("part").unwrap().truthy());
+    boxes.store.load("part", 2, "item_id", Boxes::of("item", 2));
+    boxes
+        .store
+        .load("part", 2, "name", Value::str("of the first item"));
+    assert!(boxes
+        .read("part")
+        .unwrap()
+        .py_eq(&Value::str("of the first item")));
+}
+
+#[test]
+fn a_record_that_is_not_stored_follows_the_same_rules() {
+    let boxes = Boxes::new();
+    let none = Value::records("box", Vec::new(), Rc::new(Env::default()));
+    let given = dict([("total", Value::Float(7.0))]);
+    let new = ops::call_method(&boxes.ctx, &none, "new", Args::new().pos(given)).unwrap();
+    assert_eq!(number(&get(&boxes.ctx, &new, "twice").unwrap()), 14.0);
+    let Value::Records(r) = &new else {
+        panic!("no record")
+    };
+    boxes.write("box", r.ids[0], "total", Value::Float(9.0));
+    assert_eq!(number(&get(&boxes.ctx, &new, "twice").unwrap()), 18.0);
+    let exists = |of: &Value| {
+        ops::call_method(&boxes.ctx, of, "exists", Args::new())
+            .unwrap()
+            .truthy()
+    };
+    assert!(exists(&new));
+    assert!(!exists(&Boxes::of("box", 99)));
+}
+
+#[test]
+fn an_inverse_is_answered_for_its_model_first() {
+    let boxes = Boxes::new();
+    boxes.write("box", 1, "label", Value::str("x"));
+    assert!(boxes.read("owner").unwrap().py_eq(&Value::str("labelled")));
 }
 
 #[test]

@@ -148,6 +148,21 @@ impl Store {
             .unwrap_or_default()
     }
 
+    /// The ids of a model with those `new()` made, which are negative.
+    fn all_ids(&self, model: &str) -> Vec<i64> {
+        let rows = self.0.rows.borrow();
+        rows.get(model)
+            .map(|rows| rows.keys().copied().collect())
+            .unwrap_or_default()
+    }
+
+    /// The host's answer to a method of a model.
+    fn answer(&self, model: &str, method: &str) -> Option<&Answer> {
+        let answers = &self.0.answers;
+        let own = answers.get(format!("{model}.{method}").as_str());
+        own.or_else(|| answers.get(method))
+    }
+
     /// Forget the records `new()` made of a model.
     pub fn forget_new(&self, model: &str) {
         if let Some(rows) = self.0.rows.borrow_mut().get_mut(model) {
@@ -242,15 +257,12 @@ impl Store {
         }
         if let Some((last, relations)) = field.related.split_last() {
             let mut at = single(model, id, env);
-            for part in relations {
-                at = ops::getitem(ctx, &at, &Value::str(part.as_str()))?;
-            }
             // `related` follows the first record of each relation.
-            return ops::getitem(
-                ctx,
-                &ops::slice(&at, &Value::None, &Value::Int(1))?,
-                &Value::str(last.as_str()),
-            );
+            let first = |of: &Value| ops::slice(of, &Value::None, &Value::Int(1));
+            for part in relations {
+                at = ops::getitem(ctx, &first(&at)?, &Value::str(part.as_str()))?;
+            }
+            return ops::getitem(ctx, &first(&at)?, &Value::str(last.as_str()));
         }
         if field.kind == "one2many" && field.compute.is_empty() {
             let mut lines = Vec::new();
@@ -259,7 +271,15 @@ impl Store {
                     lines.push(line);
                 }
             }
-            return Ok(Value::records(&field.comodel, lines, Rc::clone(env)));
+            let lines = Value::records(&field.comodel, lines, Rc::clone(env));
+            return match &lines {
+                // They are read in the order of their model.
+                Value::Records(r) if !created && r.ids.len() > 1 => {
+                    let ids = self.ordered(ctx, &field.comodel, r)?;
+                    Ok(Value::records(&field.comodel, ids, Rc::clone(env)))
+                }
+                _ => Ok(lines),
+            };
         }
         if !field.compute.is_empty()
             && (created || !field.stored || self.slot(model, id, name).is_some())
@@ -418,10 +438,10 @@ impl Store {
                     continue;
                 };
                 // Without a path the record itself depends on its field.
-                let others = if dependent.path.is_empty() && id > 0 {
+                let others = if dependent.path.is_empty() {
                     vec![id]
                 } else {
-                    self.ids(&dependent.model)
+                    self.all_ids(&dependent.model)
                 };
                 for other in others {
                     let place = (dependent.model.clone(), other, dependent.field.clone());
@@ -701,7 +721,7 @@ impl Store {
                     ids: vec![id].into(),
                     env: Rc::clone(env),
                 };
-                if let Some(answer) = self.0.answers.get(&**inverse) {
+                if let Some(answer) = self.answer(model, inverse) {
                     answer(self, ctx, &record, Args::new())?;
                 } else if let Some(method) = ctx.method(model, inverse) {
                     (method.f)(ctx, Args::new().pos(Value::Records(Rc::new(record))))?;
@@ -787,7 +807,15 @@ impl Store {
             for (id, row) in rows.range(1..) {
                 for (name, field) in self.0.registry.fields(model) {
                     let missing = row.slots.get(name).map_or(row.created, |slot| slot.stale);
+                    // What is held or being computed now is due after that:
+                    // to read it here would not change it.
+                    let held = |set: &RefCell<HashSet<Place>>, what: &str| {
+                        set.borrow()
+                            .contains(&(model.clone(), *id, what.to_owned()))
+                    };
                     if missing
+                        && !(row.slots.contains_key(name) && held(&self.0.protected, name))
+                        && !held(&self.0.computing, &field.compute)
                         && field.stored
                         && !field.compute.is_empty()
                         && ctx.method(model, &field.compute).is_some()
@@ -1093,13 +1121,7 @@ impl Host for Store {
         if &*records.model == CURSOR {
             return self.cursor(ctx, name, &args);
         }
-        let own = format!("{}.{name}", records.model);
-        if let Some(answer) = self
-            .0
-            .answers
-            .get(&*own)
-            .or_else(|| self.0.answers.get(name))
-        {
+        if let Some(answer) = self.answer(&records.model, name) {
             return answer(self, ctx, records, args);
         }
         self.orm(ctx, records, name, args)
@@ -1173,7 +1195,8 @@ impl Store {
                 Ok(one)
             }
             ("exists", None) => {
-                let there = self.ids(&records.model);
+                // A record that is not stored exists as well.
+                let there = self.all_ids(&records.model);
                 let ids = records
                     .ids
                     .iter()

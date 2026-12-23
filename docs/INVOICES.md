@@ -53,6 +53,8 @@ cash rounding.
   a posted invoice, reversing and paying one are not here.
 - Odoo itself refused about 7% of the random invoices, and some changes. Those
   are not recorded, so whether they are refused here too is not checked.
+- The caller gives a new invoice and its lines with their defaults filled in.
+  The comparison takes them from Odoo, so how Odoo chooses them is not checked.
 - In memory. Rows are neither read from nor written to PostgreSQL yet;
   `od-posting` posts what Odoo wrote.
 - Only `account`'s methods and fields. A field, default or method that is not

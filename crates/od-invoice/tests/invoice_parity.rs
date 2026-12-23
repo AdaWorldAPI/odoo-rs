@@ -252,6 +252,25 @@ fn replay(recording: &Recording, case: &Json) -> (usize, Option<String>) {
 }
 
 #[test]
+fn nothing_can_be_done_after_a_change_that_failed() {
+    let recording = recording();
+    let invoices = company(&recording, &recording.cases[0]);
+    let create = |given: Json| {
+        invoices
+            .create(&values(&given), &[], Vec::new())
+            .unwrap_err()
+    };
+    assert_eq!(
+        &*create(json!({ "no_such_field": 1 })).kind,
+        "AttributeError"
+    );
+    assert_eq!(
+        &*create(json!({})).message,
+        "a change after one that failed"
+    );
+}
+
+#[test]
 fn every_invoice_is_as_odoo_has_it() {
     let recording = recording();
     let mut agreed = 0;

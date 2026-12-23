@@ -7,6 +7,7 @@
 //! `create` and `write` of a move and of a journal item, and the order in which
 //! `_sync_dynamic_lines` stacks the context managers.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use od_orm::{Registry, Setup, Store};
@@ -21,9 +22,14 @@ const FIELDS: &str = include_str!("../../../harvest/registry/fields.tsv");
 const MODELS: &str = include_str!("../../../harvest/registry/models.tsv");
 
 /// Drafts in a store of records.
+///
+/// A change is made step by step and not undone when one fails. After an error
+/// from `create` or `write` the records are of no use, and every later change
+/// is an error too: start again from what was loaded.
 pub struct Invoices {
     pub store: Store,
     pub ctx: Ctx,
+    failed: Cell<bool>,
 }
 
 /// A command on an invoice line.
@@ -358,7 +364,11 @@ impl Invoices {
             ],
         });
         let ctx = Ctx::new(store.host(), od_generated::METHODS, python_minor);
-        Ok(Self { store, ctx })
+        Ok(Self {
+            store,
+            ctx,
+            failed: Cell::new(false),
+        })
     }
 
     fn records(&self, model: &str, ids: Vec<i64>) -> Value {
@@ -385,6 +395,20 @@ impl Invoices {
     /// are the move's as they are once its defaults are filled in; `given` are
     /// the names of those the user gave.
     pub fn create(&self, values: &Value, given: &[Rc<str>], lines: Vec<Value>) -> R<i64> {
+        self.change(|| self.create_draft(values, given, lines))
+    }
+
+    /// Make a change, unless an earlier one failed half way.
+    fn change<T>(&self, body: impl FnOnce() -> R<T>) -> R<T> {
+        if self.failed.get() {
+            return Err(Exc::not_lowered("a change after one that failed"));
+        }
+        let done = body();
+        self.failed.set(done.is_err());
+        done
+    }
+
+    fn create_draft(&self, values: &Value, given: &[Rc<str>], lines: Vec<Value>) -> R<i64> {
         let moves = container(&self.records(MOVE, Vec::new()))?;
         let id = self.store.begin(MOVE);
         let record = self.records(MOVE, vec![id]);
@@ -414,6 +438,10 @@ impl Invoices {
 
     /// `account.move.write` on a draft.
     pub fn write(&self, id: i64, values: &Value, changes: Vec<Change>) -> R<()> {
+        self.change(|| self.write_draft(id, values, changes))
+    }
+
+    fn write_draft(&self, id: i64, values: &Value, changes: Vec<Change>) -> R<()> {
         let record = self.records(MOVE, vec![id]);
         let (ctx, store, given) = (self.ctx.clone(), self.store.clone(), names(values)?);
         let (values, record_) = (values.clone(), record.clone());
