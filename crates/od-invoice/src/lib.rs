@@ -83,6 +83,18 @@ fn distribution(store: &Store, _: &Ctx, _: &Records, _: Args) -> R {
     }
 }
 
+/// The branches of a company its user may use: a company has none here.
+fn itself(_: &Store, _: &Ctx, records: &Records, _: Args) -> R {
+    Ok(Value::Records(Rc::new(records.clone())))
+}
+
+/// Whether a user is one of the company's own, not of its portal.
+fn internal(_: &Store, ctx: &Ctx, users: &Records, _: Args) -> R {
+    let users = Value::Records(Rc::new(users.clone()));
+    let share = ops::getitem(ctx, &users, &Value::str("share"))?;
+    Ok(Value::Bool(!share.truthy()))
+}
+
 /// Which of a product's suppliers apply. The lines Odoo adds have no product.
 fn suppliers(_: &Store, _: &Ctx, records: &Records, _: Args) -> R {
     if records.ids.is_empty() {
@@ -376,12 +388,13 @@ impl Invoices {
     /// Invoices of `company`, seen on `today`, computed as Python 3.`python_minor`
     /// would. Load the records they refer to into `store`.
     pub fn new(company: i64, today: Option<Date>, python_minor: u8) -> Result<Self, String> {
-        Self::with(company, today, python_minor, None)
+        Self::with(company, 1, today, python_minor, None)
     }
 
     /// The same when only the one2many fields `complete` names are loaded.
     fn with(
         company: i64,
+        user: i64,
         today: Option<Date>,
         python_minor: u8,
         complete: Option<BTreeSet<(String, String)>>,
@@ -389,6 +402,7 @@ impl Invoices {
         let store = Store::new(Setup {
             registry: Registry::parse(FIELDS, MODELS)?,
             company,
+            user,
             today,
             float_round: Some(od_generated::odoo_tools_float_utils__float_round),
             answers: [
@@ -400,6 +414,10 @@ impl Invoices {
                 ("_update_sequence_made_gap", no_gap),
                 ("account.move._compute_split_sequence", no_number),
                 ("_get_distribution", distribution),
+                ("_accessible_branches", itself),
+                ("_is_internal", internal),
+                // `pg` refuses the company that has some.
+                ("account.move._compute_narration", none),
                 ("precision_get", precision),
                 // Analytic lines are made of posted items.
                 ("_inverse_analytic_distribution", none),
@@ -482,6 +500,7 @@ impl Invoices {
         self.store.protecting(MOVE, &[id], given, || {
             self.sync(&self.records(MOVE, Vec::new()), &moves, Rc::new(body))
         })?;
+        self.store.load(MOVE, id, "is_manually_modified", Value::Bool(false));
         self.store.settle(&self.ctx, LINE)?;
         Ok(id)
     }

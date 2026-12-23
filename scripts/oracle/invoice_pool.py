@@ -62,4 +62,5 @@ def settings():
         "account_discount_expense_allocation_id": rng.choice([False, False, discounts.id]), "account_discount_income_allocation_id": rng.choice([False, False, rebates.id]),
     }
 
+partners, products = [partner], [product]
 exec(open(os.path.join(os.environ["ORACLE"], "invoice_moves.py")).read())

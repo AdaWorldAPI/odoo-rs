@@ -23,7 +23,9 @@ LINE_OUT = """display_type name account_id partner_id currency_id balance amount
     tax_group_id group_tax_id tax_ids tax_tag_ids date_maturity discount_date discount_balance discount_amount_currency price_unit quantity discount price_subtotal
     price_total sequence amount_residual amount_residual_currency reconciled is_storno analytic_distribution currency_rate is_refund""".split()
 MOVE_IN = """move_type state company_id journal_id partner_id commercial_partner_id currency_id invoice_date date invoice_payment_term_id invoice_cash_rounding_id
-    fiscal_position_id payment_reference ref taxable_supply_date inalterable_hash is_storno reversed_entry_id""".split()
+    fiscal_position_id payment_reference ref taxable_supply_date inalterable_hash is_storno reversed_entry_id
+    partner_shipping_id invoice_user_id narration invoice_incoterm_id incoterm_location invoice_partner_display_name auto_post_until checked
+    delivery_date preferred_payment_method_line_id partner_bank_id""".split()
 MOVE_OUT = """amount_untaxed amount_tax amount_total amount_residual amount_untaxed_signed amount_untaxed_in_currency_signed amount_tax_signed amount_total_signed
     amount_total_in_currency_signed amount_residual_signed invoice_date_due invoice_currency_rate direction_sign tax_totals""".split()
 

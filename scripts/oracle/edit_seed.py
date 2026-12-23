@@ -11,6 +11,30 @@ from odoo.exceptions import UserError, ValidationError
 rng = random.Random(int(os.environ["EDIT_SEED"]))
 exec(open(os.path.join(os.environ["ORACLE"], "invoice_pool.py")).read())
 company.write(settings())
+
+# ── more kinds of partners and products than the recorder has ───────────────
+
+Partner = env["res.partner"].with_company(company)
+bank = env["res.bank"].create({"name": "Bank"})
+
+
+def account_at(owner, number, **vals):
+    return env["res.partner.bank"].create({"partner_id": owner.id, "acc_number": number, "bank_id": bank.id, **vals})
+
+
+account_at(company.partner_id, "COMPANY-1", company_id=company.id)
+money = env["account.journal"].create({"name": "Bank", "code": "OBNK", "type": "bank", "company_id": company.id, "bank_account_id": account_at(company.partner_id, "COMPANY-2", company_id=company.id, currency_id=usd.id).id})
+firm = Partner.create({"name": "A firm", "is_company": True, "property_payment_term_id": terms[1].id, "property_supplier_payment_term_id": terms[2].id})
+contact = Partner.create({"name": "A contact", "parent_id": firm.id})
+Partner.create({"name": "Goods in", "type": "delivery", "parent_id": firm.id})
+account_at(firm, "FIRM-1", currency_id=usd.id, allow_out_payment=True)
+account_at(firm, "FIRM-2")
+account_at(firm, "FIRM-3", active=False, currency_id=eur.id)
+methodical = Partner.create({"name": "Pays by method", "property_inbound_payment_method_line_id": money.inbound_payment_method_line_ids[:1].id, "property_outbound_payment_method_line_id": money.outbound_payment_method_line_ids[:1].id, "user_id": env.ref("base.user_admin").id})
+partners += [firm, contact, methodical]
+plain_product = env["product.product"].create({"name": "Coded", "default_code": "C-1", "description_sale": "As sold", "description_purchase": "As bought"})
+products += [plain_product]
+env.flush_all()
 made = 0
 while made < int(os.environ["EDIT_CASES"]):
     try:
@@ -44,5 +68,5 @@ for what, move in branch.items():
 known = {
     "company": company, "partner": partner, "product": product, "cash": cash, "terms": terms, "analytic": analytic, "income": income, "expense": expense,
 }
-print("SEEDED", json.dumps({"leave": [m.id for m in branch.values()], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies]}))
+print("SEEDED", json.dumps({"leave": [m.id for m in branch.values()], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products]}))
 env.cr.commit()

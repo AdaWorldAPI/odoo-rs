@@ -23,6 +23,8 @@ struct Slot {
     value: Value,
     /// Computed, and something it depends on changed since.
     stale: bool,
+    /// Given by whoever loaded the record, not computed or written here.
+    loaded: bool,
 }
 
 #[derive(Debug, Default)]
@@ -55,6 +57,7 @@ struct Inner {
     fetched: RefCell<Vec<Value>>,
     today: Option<Date>,
     company: i64,
+    user: i64,
     /// `odoo.tools.float_round`.
     float_round: Option<fn(&Ctx, Args) -> R>,
 }
@@ -69,13 +72,16 @@ pub struct Setup {
     pub registry: Registry,
     /// The company of an environment that names none.
     pub company: i64,
+    /// Whose environment it is; 0 for Odoo's own user.
+    pub user: i64,
     pub today: Option<Date>,
     pub float_round: Option<fn(&Ctx, Args) -> R>,
     /// By method name, or by `model.method`, which wins.
     pub answers: BTreeMap<&'static str, Answer>,
     pub queries: Vec<(&'static str, Query)>,
     /// The one2many fields, by model and name, whose records are all loaded
-    /// with it. Reading another one is an error. `None`: every one is.
+    /// with it, and `search` for each model that can be searched. Reading
+    /// another list is an error. `None`: all are complete.
     pub complete: Option<BTreeSet<(String, String)>>,
 }
 
@@ -117,6 +123,7 @@ impl Store {
             complete: setup.complete,
             today: setup.today,
             company: setup.company,
+            user: if setup.user == 0 { 1 } else { setup.user },
             float_round: setup.float_round,
             ..Inner::default()
         }))
@@ -141,6 +148,7 @@ impl Store {
             Slot {
                 value,
                 stale: false,
+                loaded: true,
             },
         );
     }
@@ -209,6 +217,7 @@ impl Store {
                 Slot {
                     value,
                     stale: false,
+                    loaded: false,
                 },
             );
         }
@@ -381,7 +390,8 @@ impl Store {
             Some(Ok(leaves)) => {
                 for (name, accepted) in leaves {
                     let value = self.read(ctx, &field.comodel, line, name, env)?;
-                    if !matches!(&value, Value::Str(s) if accepted.iter().any(|a| **a == **s)) {
+                    let accepted = accepted.iter().map(constant).collect::<R<Vec<_>>>()?;
+                    if !accepted.iter().any(|a| a.py_eq(&value)) {
                         return Ok(false);
                     }
                 }
@@ -887,14 +897,17 @@ impl Store {
     /// were given.
     pub fn settle(&self, ctx: &Ctx, model: &str) -> R<()> {
         self.flush(ctx, None)?;
+        self.read_again(ctx, model)
+    }
+
+    /// Forget what is only in memory.
+    fn read_again(&self, ctx: &Ctx, model: &str) -> R<()> {
         // What has no column is computed again when it is needed again.
         for (model, rows) in self.0.rows.borrow_mut().iter_mut() {
-            for row in rows.values_mut().filter(|row| row.created) {
-                row.slots.retain(|name, _| {
-                    self.0
-                        .registry
-                        .field(model, name)
-                        .is_none_or(|f| f.stored || f.compute.is_empty())
+            for row in rows.values_mut() {
+                row.slots.retain(|name, slot| {
+                    let field = self.0.registry.field(model, name);
+                    slot.loaded || field.is_none_or(|f| f.stored || f.compute.is_empty())
                 });
             }
         }
@@ -911,6 +924,7 @@ impl Store {
                 let Some(Slot {
                     value: Value::Records(r),
                     stale: false,
+                    ..
                 }) = self.slot(model, id, &field.name)
                 else {
                     continue;
@@ -1044,10 +1058,11 @@ fn apply(ids: &mut Vec<i64>, command: &Value) -> R<()> {
     Ok(())
 }
 
-/// Whether a record meets one leaf of a domain, `(field, 'in', values)`.
+/// Whether a record meets one leaf of a domain, `(field, 'in', values)` or
+/// `(field, '=', value)`.
 fn holds(ctx: &Ctx, record: &Value, leaf: &Value) -> R<bool> {
     let parts = iter(leaf)?.collect()?;
-    let [field @ Value::Str(_), Value::Str(op), Value::List(accepted)] = &*parts else {
+    let [field @ Value::Str(_), Value::Str(op), wanted] = &*parts else {
         return Err(Exc::not_lowered(format!("the domain leaf {leaf:?}")));
     };
     let value = match ops::getitem(ctx, record, field)? {
@@ -1058,11 +1073,11 @@ fn holds(ctx: &Ctx, record: &Value, leaf: &Value) -> R<bool> {
         Value::Records(_) => return Err(Exc::not_lowered(format!("the domain leaf {leaf:?}"))),
         value => value,
     };
-    if &**op != "in" {
-        return Err(Exc::not_lowered(format!("the domain leaf {leaf:?}")));
+    match (&**op, wanted) {
+        ("in", Value::List(accepted)) => Ok(accepted.borrow().iter().any(|v| v.py_eq(&value))),
+        ("=", wanted) => Ok(wanted.py_eq(&value)),
+        _ => Err(Exc::not_lowered(format!("the domain leaf {leaf:?}"))),
     }
-    let found = accepted.borrow().iter().any(|v| v.py_eq(&value));
-    Ok(found)
 }
 
 /// The model `env.cr` stands for.
@@ -1153,8 +1168,12 @@ impl Host for Store {
                 env.company.unwrap_or(self.0.company),
                 &env,
             )),
-            "user" => Ok(single("res.users", 1, &env)),
+            "user" => Ok(single("res.users", self.0.user, &env)),
             "cr" => Ok(single(CURSOR, 1, &env)),
+            "lang" => {
+                let lang = env.context.get(&Value::str("lang")).cloned();
+                Ok(lang.filter(Value::truthy).unwrap_or(Value::None))
+            }
             "cache" => Ok(single(CACHE, 1, &env)),
             "execute_query_dict" => Ok(func(name, move |ctx, args| match &*args.pos {
                 [Value::Sql(sql)] => {
@@ -1233,6 +1252,8 @@ impl Store {
                     .ids
                     .iter()
                     .for_each(|id| self.unlink(&records.model, *id));
+                // And forgets everything it knew.
+                self.read_again(ctx, &records.model)?;
                 Ok(Value::Bool(true))
             }
             // A record that is not stored: only what it is given is of use.
@@ -1293,24 +1314,10 @@ impl Store {
                 Ok(Value::list(vec![Value::tuple(leaf)]))
             }
             ("filtered_domain", Some(domain)) => {
-                let leaves = iter(domain)?.collect()?;
-                let mut kept = Vec::new();
-                for id in records.ids.iter() {
-                    let one = single(&records.model, *id, &records.env);
-                    let mut all = true;
-                    for leaf in &leaves {
-                        all = all && holds(ctx, &one, leaf)?;
-                    }
-                    if all {
-                        kept.push(*id);
-                    }
-                }
-                Ok(Value::records(
-                    &records.model,
-                    kept,
-                    Rc::clone(&records.env),
-                ))
+                let kept = self.meeting(ctx, records, &iter(domain)?.collect()?)?;
+                Ok(Value::records(&records.model, kept, Rc::clone(&records.env)))
             }
+            ("search", Some(domain)) => self.search(ctx, records, domain, &args),
             // There is no database behind the records to fetch from or flush to.
             ("flush_model" | "flush_recordset", _) => {
                 self.flush(ctx, Some(&records.model)).map(|()| Value::None)
@@ -1318,6 +1325,47 @@ impl Store {
             ("fetch" | "invalidate_recordset", _) => Ok(Value::None),
             _ => Err(Exc::not_lowered(format!("{}.{name}()", records.model))),
         }
+    }
+
+    /// The records that meet every leaf.
+    fn meeting(&self, ctx: &Ctx, records: &Records, leaves: &[Value]) -> R<Vec<i64>> {
+        let mut kept = Vec::new();
+        for id in records.ids.iter() {
+            let one = single(&records.model, *id, &records.env);
+            let mut all = true;
+            for leaf in leaves {
+                all = all && holds(ctx, &one, leaf)?;
+            }
+            if all {
+                kept.push(*id);
+            }
+        }
+        Ok(kept)
+    }
+
+    /// `model.search(domain, limit=n)` among the records loaded.
+    fn search(&self, ctx: &Ctx, records: &Records, domain: &Value, args: &Args) -> R {
+        let model = &*records.model;
+        let whole = (model.to_owned(), "search".to_owned());
+        if self.0.complete.as_ref().is_some_and(|c| !c.contains(&whole)) {
+            return Err(Exc::not_lowered(format!("not all {model} are loaded to search")));
+        }
+        let limit = match &*args.kw {
+            [] => usize::MAX,
+            [(name, Value::Int(n))] if &**name == "limit" => usize::try_from(*n).unwrap_or(0),
+            _ => return Err(Exc::not_lowered(format!("{model}.search() with more than a limit"))),
+        };
+        let mut leaves = iter(domain)?.collect()?;
+        // Archived records are found only when asked for.
+        let test = records.env.context.get(&Value::str("active_test"));
+        if self.0.registry.field(model, "active").is_some() && test.is_none_or(Value::truthy) {
+            leaves.push(Value::tuple(vec![Value::str("active"), Value::str("="), Value::Bool(true)]));
+        }
+        let all = Records { ids: self.ids(model).into(), ..records.clone() };
+        let kept = Records { ids: self.meeting(ctx, &all, &leaves)?.into(), ..all };
+        let mut ids = self.ordered(ctx, model, &kept)?;
+        ids.truncate(limit);
+        Ok(Value::records(model, ids, Rc::clone(&records.env)))
     }
 
     fn query(&self, ctx: &Ctx, sql: &str, parameters: &Value) -> R<Vec<Value>> {

@@ -22,7 +22,9 @@ fn every_row_names_a_model_and_a_field() {
         assert!(registry.fields(model).next().is_some(), "{model}");
         let read = |m: &str| rows.iter().any(|r| r[0] == m && r[1] == "*");
         assert!(read(model), "{model} is not read");
-        if let Some(name) = field.strip_prefix("one2many ") {
+        if field == "search" {
+            assert_eq!(sql, "", "{model}");
+        } else if let Some(name) = field.strip_prefix("one2many ") {
             let field = registry
                 .field(model, name)
                 .unwrap_or_else(|| panic!("{model}.{name}"));
@@ -38,7 +40,7 @@ fn every_row_names_a_model_and_a_field() {
             );
         } else {
             assert!(
-                field == "*" || registry.field(model, field).is_some(),
+                field == "*" || registry.field(model, field.trim_end_matches('?')).is_some(),
                 "{model}.{field}"
             );
             assert!(!sql.is_empty(), "{row:?}");

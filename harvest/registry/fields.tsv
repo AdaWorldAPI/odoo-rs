@@ -115,6 +115,229 @@ account.analytic.distribution.model	product_id	many2one	product.product					1
 account.analytic.distribution.model	sequence	integer						1					10				
 account.analytic.distribution.model	write_date	datetime						1									
 account.analytic.distribution.model	write_uid	many2one	res.users					1									
+account.bank.statement	attachment_ids	many2many	ir.attachment					1									account_bank_statement_ir_attachment_rel:account_bank_statement_id:ir_attachment_id
+account.bank.statement	balance_end	monetary					_compute_balance_end	1			currency_id					balance_start,line_ids.amount,line_ids.state	
+account.bank.statement	balance_end_real	monetary					_compute_balance_end_real	1	1		currency_id					balance_start	
+account.bank.statement	balance_start	monetary					_compute_balance_start	1	1		currency_id					create_date	
+account.bank.statement	company_id	many2one	res.company			journal_id.company_id		1								journal_id.company_id	
+account.bank.statement	create_date	datetime						1									
+account.bank.statement	create_uid	many2one	res.users					1									
+account.bank.statement	currency_id	many2one	res.currency				_compute_currency_id	1								journal_id.currency_id,company_id.currency_id	
+account.bank.statement	date	date					_compute_date	1	1							line_ids.internal_index,line_ids.state	
+account.bank.statement	display_name	char					_compute_display_name									name	
+account.bank.statement	first_line_index	char					_compute_first_line_index	1								line_ids.internal_index,line_ids.state	
+account.bank.statement	is_complete	boolean					_compute_is_complete	1								balance_end,balance_end_real,line_ids.amount,line_ids.state	
+account.bank.statement	is_valid	boolean					_compute_is_valid									balance_end,balance_end_real	
+account.bank.statement	journal_has_invalid_statements	boolean				journal_id.has_invalid_statements										journal_id.has_invalid_statements	
+account.bank.statement	journal_id	many2one	account.journal				_compute_journal_id	1								line_ids.journal_id	
+account.bank.statement	line_ids	one2many	account.bank.statement.line	statement_id				1									
+account.bank.statement	name	char					_compute_name	1	1							create_date	
+account.bank.statement	problem_description	text					_compute_problem_description									is_valid,is_complete	
+account.bank.statement	reference	char						1									
+account.bank.statement	write_date	datetime						1									
+account.bank.statement	write_uid	many2one	res.users					1									
+account.bank.statement.line	abnormal_amount_warning	text				move_id.abnormal_amount_warning										move_id.abnormal_amount_warning	
+account.bank.statement.line	abnormal_date_warning	text				move_id.abnormal_date_warning										move_id.abnormal_date_warning	
+account.bank.statement.line	access_token	char				move_id.access_token										move_id.access_token	
+account.bank.statement.line	access_url	char				move_id.access_url										move_id.access_url	
+account.bank.statement.line	access_warning	text				move_id.access_warning										move_id.access_warning	
+account.bank.statement.line	account_fiscal_country_group_codes	json				move_id.account_fiscal_country_group_codes										move_id.account_fiscal_country_group_codes	
+account.bank.statement.line	account_number	char						1									
+account.bank.statement.line	activity_date_deadline	date				move_id.activity_date_deadline										move_id.activity_date_deadline	
+account.bank.statement.line	activity_exception_decoration	selection				move_id.activity_exception_decoration										move_id.activity_exception_decoration	
+account.bank.statement.line	activity_exception_icon	char				move_id.activity_exception_icon										move_id.activity_exception_icon	
+account.bank.statement.line	activity_ids	one2many	mail.activity			move_id.activity_ids										move_id.activity_ids	
+account.bank.statement.line	activity_state	selection				move_id.activity_state										move_id.activity_state	
+account.bank.statement.line	activity_summary	char				move_id.activity_summary										move_id.activity_summary	
+account.bank.statement.line	activity_type_icon	char				move_id.activity_type_icon										move_id.activity_type_icon	
+account.bank.statement.line	activity_type_id	many2one	mail.activity.type			move_id.activity_type_id										move_id.activity_type_id	
+account.bank.statement.line	activity_user_id	many2one	res.users			move_id.activity_user_id										move_id.activity_user_id	
+account.bank.statement.line	adjusting_entries_count	integer				move_id.adjusting_entries_count										move_id.adjusting_entries_count	
+account.bank.statement.line	adjusting_entries_move_ids	many2many	account.move			move_id.adjusting_entries_move_ids										move_id.adjusting_entries_move_ids	
+account.bank.statement.line	adjusting_entry_origin_label	char				move_id.adjusting_entry_origin_label									lang	move_id.adjusting_entry_origin_label	
+account.bank.statement.line	adjusting_entry_origin_move_ids	many2many	account.move			move_id.adjusting_entry_origin_move_ids										move_id.adjusting_entry_origin_move_ids	
+account.bank.statement.line	adjusting_entry_origin_moves_count	integer				move_id.adjusting_entry_origin_moves_count										move_id.adjusting_entry_origin_moves_count	
+account.bank.statement.line	alerts	json				move_id.alerts										move_id.alerts	
+account.bank.statement.line	always_tax_exigible	boolean				move_id.always_tax_exigible										move_id.always_tax_exigible	
+account.bank.statement.line	amount	monetary						1			currency_id						
+account.bank.statement.line	amount_currency	monetary					_compute_amount_currency	1	1		foreign_currency_id					foreign_currency_id,date,amount,company_id	
+account.bank.statement.line	amount_paid	monetary				move_id.amount_paid					currency_id					move_id.amount_paid	
+account.bank.statement.line	amount_residual	float					_compute_is_reconciled	1								journal_id,currency_id,amount,foreign_currency_id,amount_currency,move_id.checked,move_id.line_ids.account_id,move_id.line_ids.amount_currency,move_id.line_ids.amount_residual_currency,move_id.line_ids.currency_id,move_id.line_ids.matched_debit_ids,move_id.line_ids.matched_credit_ids	
+account.bank.statement.line	amount_residual_signed	monetary				move_id.amount_residual_signed					company_currency_id					move_id.amount_residual_signed	
+account.bank.statement.line	amount_tax	monetary				move_id.amount_tax					currency_id					move_id.amount_tax	
+account.bank.statement.line	amount_tax_signed	monetary				move_id.amount_tax_signed					company_currency_id					move_id.amount_tax_signed	
+account.bank.statement.line	amount_total	monetary				move_id.amount_total					currency_id					move_id.amount_total	
+account.bank.statement.line	amount_total_in_currency_signed	monetary				move_id.amount_total_in_currency_signed					currency_id					move_id.amount_total_in_currency_signed	
+account.bank.statement.line	amount_total_signed	monetary				move_id.amount_total_signed					company_currency_id					move_id.amount_total_signed	
+account.bank.statement.line	amount_total_words	char				move_id.amount_total_words										move_id.amount_total_words	
+account.bank.statement.line	amount_untaxed	monetary				move_id.amount_untaxed					currency_id					move_id.amount_untaxed	
+account.bank.statement.line	amount_untaxed_in_currency_signed	monetary				move_id.amount_untaxed_in_currency_signed					currency_id					move_id.amount_untaxed_in_currency_signed	
+account.bank.statement.line	amount_untaxed_signed	monetary				move_id.amount_untaxed_signed					company_currency_id					move_id.amount_untaxed_signed	
+account.bank.statement.line	attachment_ids	one2many	ir.attachment		[["res_model", "=", "account.move"]]	move_id.attachment_ids										move_id.attachment_ids	
+account.bank.statement.line	audit_trail_message_ids	one2many	mail.message		[["model", "=", "account.move"], ["message_type", "=", "notification"]]	move_id.audit_trail_message_ids										move_id.audit_trail_message_ids	
+account.bank.statement.line	authorized_transaction_ids	many2many	payment.transaction			move_id.authorized_transaction_ids										move_id.authorized_transaction_ids	
+account.bank.statement.line	auto_post	selection				move_id.auto_post										move_id.auto_post	
+account.bank.statement.line	auto_post_origin_id	many2one	account.move			move_id.auto_post_origin_id										move_id.auto_post_origin_id	
+account.bank.statement.line	auto_post_until	date				move_id.auto_post_until										move_id.auto_post_until	
+account.bank.statement.line	bank_partner_id	many2one	res.partner			move_id.bank_partner_id										move_id.bank_partner_id	
+account.bank.statement.line	checked	boolean				move_id.checked										move_id.checked	
+account.bank.statement.line	commercial_partner_id	many2one	res.partner			move_id.commercial_partner_id										move_id.commercial_partner_id	
+account.bank.statement.line	company_currency_id	many2one	res.currency			move_id.company_currency_id										move_id.company_currency_id	
+account.bank.statement.line	company_id	many2one	res.company			move_id.company_id		1								move_id.company_id	
+account.bank.statement.line	company_price_include	selection				move_id.company_price_include										move_id.company_price_include	
+account.bank.statement.line	country_code	char				company_id.account_fiscal_country_id.code										company_id.account_fiscal_country_id.code	
+account.bank.statement.line	create_date	datetime						1									
+account.bank.statement.line	create_uid	many2one	res.users					1									
+account.bank.statement.line	currency_id	many2one	res.currency				_compute_currency_id	1								journal_id.currency_id	
+account.bank.statement.line	date	date				move_id.date										move_id.date	
+account.bank.statement.line	delivery_date	date				move_id.delivery_date										move_id.delivery_date	
+account.bank.statement.line	direction_sign	integer				move_id.direction_sign										move_id.direction_sign	
+account.bank.statement.line	display_inactive_currency_warning	boolean				move_id.display_inactive_currency_warning										move_id.display_inactive_currency_warning	
+account.bank.statement.line	display_link_qr_code	boolean				move_id.display_link_qr_code										move_id.display_link_qr_code	
+account.bank.statement.line	display_name	char					_compute_display_name									name	
+account.bank.statement.line	display_qr_code	boolean				move_id.display_qr_code										move_id.display_qr_code	
+account.bank.statement.line	display_send_button	boolean				move_id.display_send_button										move_id.display_send_button	
+account.bank.statement.line	duplicated_ref_ids	many2many	account.move			move_id.duplicated_ref_ids										move_id.duplicated_ref_ids	
+account.bank.statement.line	exchange_diff_partial_ids	one2many	account.partial.reconcile			move_id.exchange_diff_partial_ids										move_id.exchange_diff_partial_ids	
+account.bank.statement.line	expected_currency_rate	float				move_id.expected_currency_rate										move_id.expected_currency_rate	
+account.bank.statement.line	fiscal_position_id	many2one	account.fiscal.position			move_id.fiscal_position_id										move_id.fiscal_position_id	
+account.bank.statement.line	foreign_currency_id	many2one	res.currency					1									
+account.bank.statement.line	has_message	boolean				move_id.has_message										move_id.has_message	
+account.bank.statement.line	has_reconciled_entries	boolean				move_id.has_reconciled_entries										move_id.has_reconciled_entries	
+account.bank.statement.line	hide_post_button	boolean				move_id.hide_post_button										move_id.hide_post_button	
+account.bank.statement.line	highest_name	char				move_id.highest_name										move_id.highest_name	
+account.bank.statement.line	highlight_send_button	boolean				move_id.highlight_send_button										move_id.highlight_send_button	
+account.bank.statement.line	inalterable_hash	char				move_id.inalterable_hash										move_id.inalterable_hash	
+account.bank.statement.line	incoterm_location	char				move_id.incoterm_location										move_id.incoterm_location	
+account.bank.statement.line	internal_index	char					_compute_internal_index	1								date,sequence	
+account.bank.statement.line	invoice_cash_rounding_id	many2one	account.cash.rounding			move_id.invoice_cash_rounding_id										move_id.invoice_cash_rounding_id	
+account.bank.statement.line	invoice_currency_rate	float				move_id.invoice_currency_rate										move_id.invoice_currency_rate	
+account.bank.statement.line	invoice_date	date				move_id.invoice_date										move_id.invoice_date	
+account.bank.statement.line	invoice_date_due	date				move_id.invoice_date_due										move_id.invoice_date_due	
+account.bank.statement.line	invoice_filter_type_domain	char				move_id.invoice_filter_type_domain										move_id.invoice_filter_type_domain	
+account.bank.statement.line	invoice_has_outstanding	boolean				move_id.invoice_has_outstanding										move_id.invoice_has_outstanding	
+account.bank.statement.line	invoice_incoterm_id	many2one	account.incoterms			move_id.invoice_incoterm_id										move_id.invoice_incoterm_id	
+account.bank.statement.line	invoice_incoterm_placeholder	char				move_id.invoice_incoterm_placeholder										move_id.invoice_incoterm_placeholder	
+account.bank.statement.line	invoice_line_ids	one2many	account.move.line		[["display_type", "in", ["product", "line_section", "line_subsection", "line_note"]]]	move_id.invoice_line_ids										move_id.invoice_line_ids	
+account.bank.statement.line	invoice_origin	char				move_id.invoice_origin										move_id.invoice_origin	
+account.bank.statement.line	invoice_outstanding_credits_debits_widget	binary				move_id.invoice_outstanding_credits_debits_widget									bin_size	move_id.invoice_outstanding_credits_debits_widget	
+account.bank.statement.line	invoice_partner_display_name	char				move_id.invoice_partner_display_name										move_id.invoice_partner_display_name	
+account.bank.statement.line	invoice_payment_term_id	many2one	account.payment.term			move_id.invoice_payment_term_id										move_id.invoice_payment_term_id	
+account.bank.statement.line	invoice_payments_widget	binary				move_id.invoice_payments_widget									bin_size	move_id.invoice_payments_widget	
+account.bank.statement.line	invoice_pdf_report_file	binary				move_id.invoice_pdf_report_file									bin_size	move_id.invoice_pdf_report_file	
+account.bank.statement.line	invoice_pdf_report_id	many2one	ir.attachment			move_id.invoice_pdf_report_id										move_id.invoice_pdf_report_id	
+account.bank.statement.line	invoice_source_email	char				move_id.invoice_source_email										move_id.invoice_source_email	
+account.bank.statement.line	invoice_user_id	many2one	res.users			move_id.invoice_user_id										move_id.invoice_user_id	
+account.bank.statement.line	invoice_vendor_bill_id	many2one	account.move			move_id.invoice_vendor_bill_id										move_id.invoice_vendor_bill_id	
+account.bank.statement.line	is_being_sent	boolean				move_id.is_being_sent										move_id.is_being_sent	
+account.bank.statement.line	is_draft_duplicated_ref_ids	boolean				move_id.is_draft_duplicated_ref_ids										move_id.is_draft_duplicated_ref_ids	
+account.bank.statement.line	is_exact_move_duplicate	boolean				move_id.is_exact_move_duplicate										move_id.is_exact_move_duplicate	
+account.bank.statement.line	is_manually_modified	boolean				move_id.is_manually_modified										move_id.is_manually_modified	
+account.bank.statement.line	is_move_sent	boolean				move_id.is_move_sent										move_id.is_move_sent	
+account.bank.statement.line	is_reconciled	boolean					_compute_is_reconciled	1								journal_id,currency_id,amount,foreign_currency_id,amount_currency,move_id.checked,move_id.line_ids.account_id,move_id.line_ids.amount_currency,move_id.line_ids.amount_residual_currency,move_id.line_ids.currency_id,move_id.line_ids.matched_debit_ids,move_id.line_ids.matched_credit_ids	
+account.bank.statement.line	is_sale_installed	boolean				move_id.is_sale_installed										move_id.is_sale_installed	
+account.bank.statement.line	is_storno	boolean				move_id.is_storno										move_id.is_storno	
+account.bank.statement.line	journal_group_id	many2one	account.journal.group			move_id.journal_group_id										move_id.journal_group_id	
+account.bank.statement.line	journal_id	many2one	account.journal			move_id.journal_id		1								move_id.journal_id	
+account.bank.statement.line	journal_line_ids	one2many	account.move.line		[["display_type", "not in", ["line_section", "line_subsection", "line_note"]]]	move_id.journal_line_ids										move_id.journal_line_ids	
+account.bank.statement.line	line_ids	one2many	account.move.line			move_id.line_ids										move_id.line_ids	
+account.bank.statement.line	made_sequence_gap	boolean				move_id.made_sequence_gap										move_id.made_sequence_gap	
+account.bank.statement.line	matched_payment_ids	many2many	account.payment			move_id.matched_payment_ids										move_id.matched_payment_ids	
+account.bank.statement.line	message_attachment_count	integer				move_id.message_attachment_count										move_id.message_attachment_count	
+account.bank.statement.line	message_follower_ids	one2many	mail.followers			move_id.message_follower_ids										move_id.message_follower_ids	
+account.bank.statement.line	message_has_error	boolean				move_id.message_has_error										move_id.message_has_error	
+account.bank.statement.line	message_has_error_counter	integer				move_id.message_has_error_counter										move_id.message_has_error_counter	
+account.bank.statement.line	message_has_sms_error	boolean				move_id.message_has_sms_error										move_id.message_has_sms_error	
+account.bank.statement.line	message_ids	one2many	mail.message		?	move_id.message_ids										move_id.message_ids	
+account.bank.statement.line	message_is_follower	boolean				move_id.message_is_follower										move_id.message_is_follower	
+account.bank.statement.line	message_main_attachment_id	many2one	ir.attachment			move_id.message_main_attachment_id										move_id.message_main_attachment_id	
+account.bank.statement.line	message_needaction	boolean				move_id.message_needaction										move_id.message_needaction	
+account.bank.statement.line	message_needaction_counter	integer				move_id.message_needaction_counter										move_id.message_needaction_counter	
+account.bank.statement.line	message_partner_ids	many2many	res.partner			move_id.message_partner_ids										move_id.message_partner_ids	
+account.bank.statement.line	move_id	many2one	account.move					1									
+account.bank.statement.line	move_sent_values	selection				move_id.move_sent_values										move_id.move_sent_values	
+account.bank.statement.line	move_type	selection				move_id.move_type										move_id.move_type	
+account.bank.statement.line	my_activity_date_deadline	date				move_id.my_activity_date_deadline									uid	move_id.my_activity_date_deadline	
+account.bank.statement.line	name	char				move_id.name										move_id.name	
+account.bank.statement.line	name_placeholder	char				move_id.name_placeholder										move_id.name_placeholder	
+account.bank.statement.line	narration	html				move_id.narration										move_id.narration	
+account.bank.statement.line	need_cancel_request	boolean				move_id.need_cancel_request										move_id.need_cancel_request	
+account.bank.statement.line	needed_terms	binary				move_id.needed_terms									bin_size	move_id.needed_terms	
+account.bank.statement.line	needed_terms_dirty	boolean				move_id.needed_terms_dirty										move_id.needed_terms_dirty	
+account.bank.statement.line	next_payment_date	date				move_id.next_payment_date										move_id.next_payment_date	
+account.bank.statement.line	no_followup	boolean				move_id.no_followup										move_id.no_followup	
+account.bank.statement.line	origin_payment_id	many2one	account.payment			move_id.origin_payment_id										move_id.origin_payment_id	
+account.bank.statement.line	partner_bank_id	many2one	res.partner.bank			move_id.partner_bank_id										move_id.partner_bank_id	
+account.bank.statement.line	partner_credit_warning	text				move_id.partner_credit_warning										move_id.partner_credit_warning	
+account.bank.statement.line	partner_id	many2one	res.partner					1									
+account.bank.statement.line	partner_name	char						1									
+account.bank.statement.line	partner_shipping_id	many2one	res.partner			move_id.partner_shipping_id										move_id.partner_shipping_id	
+account.bank.statement.line	payment_count	integer				move_id.payment_count										move_id.payment_count	
+account.bank.statement.line	payment_ids	many2many	account.payment					1									account_payment_account_bank_statement_line_rel:account_bank_statement_line_id:account_payment_id
+account.bank.statement.line	payment_ref	char						1									
+account.bank.statement.line	payment_reference	char				move_id.payment_reference										move_id.payment_reference	
+account.bank.statement.line	payment_state	selection				move_id.payment_state										move_id.payment_state	
+account.bank.statement.line	payment_term_details	binary				move_id.payment_term_details									bin_size	move_id.payment_term_details	
+account.bank.statement.line	posted_before	boolean				move_id.posted_before										move_id.posted_before	
+account.bank.statement.line	preferred_payment_method_line_id	many2one	account.payment.method.line			move_id.preferred_payment_method_line_id										move_id.preferred_payment_method_line_id	
+account.bank.statement.line	qr_code_method	selection				move_id.qr_code_method										move_id.qr_code_method	
+account.bank.statement.line	quick_edit_mode	boolean				move_id.quick_edit_mode										move_id.quick_edit_mode	
+account.bank.statement.line	quick_edit_total_amount	monetary				move_id.quick_edit_total_amount					currency_id					move_id.quick_edit_total_amount	
+account.bank.statement.line	quick_encoding_vals	json				move_id.quick_encoding_vals										move_id.quick_encoding_vals	
+account.bank.statement.line	reconciled_payment_ids	many2many	account.payment			move_id.reconciled_payment_ids										move_id.reconciled_payment_ids	
+account.bank.statement.line	ref	char				move_id.ref										move_id.ref	
+account.bank.statement.line	restrict_mode_hash_table	boolean				move_id.restrict_mode_hash_table										move_id.restrict_mode_hash_table	
+account.bank.statement.line	reversal_move_ids	one2many	account.move			move_id.reversal_move_ids										move_id.reversal_move_ids	
+account.bank.statement.line	reversed_entry_id	many2one	account.move			move_id.reversed_entry_id										move_id.reversed_entry_id	
+account.bank.statement.line	running_balance	monetary					_compute_running_balance				currency_id						
+account.bank.statement.line	sanitize_payment_reference	char				move_id.sanitize_payment_reference										move_id.sanitize_payment_reference	
+account.bank.statement.line	secure_sequence_number	integer				move_id.secure_sequence_number										move_id.secure_sequence_number	
+account.bank.statement.line	secured	boolean				move_id.secured										move_id.secured	
+account.bank.statement.line	sending_data	json				move_id.sending_data										move_id.sending_data	
+account.bank.statement.line	sequence	integer						1					1				
+account.bank.statement.line	sequence_number	integer				move_id.sequence_number										move_id.sequence_number	
+account.bank.statement.line	sequence_prefix	char				move_id.sequence_prefix										move_id.sequence_prefix	
+account.bank.statement.line	show_delivery_date	boolean				move_id.show_delivery_date										move_id.show_delivery_date	
+account.bank.statement.line	show_discount_details	boolean				move_id.show_discount_details										move_id.show_discount_details	
+account.bank.statement.line	show_journal	boolean				move_id.show_journal										move_id.show_journal	
+account.bank.statement.line	show_name_warning	boolean				move_id.show_name_warning										move_id.show_name_warning	
+account.bank.statement.line	show_payment_term_details	boolean				move_id.show_payment_term_details										move_id.show_payment_term_details	
+account.bank.statement.line	show_reset_to_draft_button	boolean				move_id.show_reset_to_draft_button										move_id.show_reset_to_draft_button	
+account.bank.statement.line	show_taxable_supply_date	boolean				move_id.show_taxable_supply_date										move_id.show_taxable_supply_date	
+account.bank.statement.line	show_update_fpos	boolean				move_id.show_update_fpos										move_id.show_update_fpos	
+account.bank.statement.line	state	selection				move_id.state										move_id.state	
+account.bank.statement.line	statement_balance_end_real	monetary				statement_id.balance_end_real					currency_id					statement_id.balance_end_real	
+account.bank.statement.line	statement_complete	boolean				statement_id.is_complete										statement_id.is_complete	
+account.bank.statement.line	statement_id	many2one	account.bank.statement					1									
+account.bank.statement.line	statement_line_id	many2one	account.bank.statement.line			move_id.statement_line_id										move_id.statement_line_id	
+account.bank.statement.line	statement_line_ids	one2many	account.bank.statement.line			move_id.statement_line_ids										move_id.statement_line_ids	
+account.bank.statement.line	statement_name	char				statement_id.name										statement_id.name	
+account.bank.statement.line	statement_valid	boolean				statement_id.is_valid										statement_id.is_valid	
+account.bank.statement.line	status_in_payment	selection				move_id.status_in_payment										move_id.status_in_payment	
+account.bank.statement.line	suitable_journal_ids	many2many	account.journal			move_id.suitable_journal_ids										move_id.suitable_journal_ids	
+account.bank.statement.line	tax_calculation_rounding_method	selection				move_id.tax_calculation_rounding_method										move_id.tax_calculation_rounding_method	
+account.bank.statement.line	tax_cash_basis_created_move_ids	one2many	account.move			move_id.tax_cash_basis_created_move_ids										move_id.tax_cash_basis_created_move_ids	
+account.bank.statement.line	tax_cash_basis_origin_move_id	many2one	account.move			move_id.tax_cash_basis_origin_move_id										move_id.tax_cash_basis_origin_move_id	
+account.bank.statement.line	tax_cash_basis_rec_id	many2one	account.partial.reconcile			move_id.tax_cash_basis_rec_id										move_id.tax_cash_basis_rec_id	
+account.bank.statement.line	tax_country_code	char				move_id.tax_country_code										move_id.tax_country_code	
+account.bank.statement.line	tax_country_id	many2one	res.country			move_id.tax_country_id										move_id.tax_country_id	
+account.bank.statement.line	tax_lock_date_message	char				move_id.tax_lock_date_message										move_id.tax_lock_date_message	
+account.bank.statement.line	tax_totals	binary				move_id.tax_totals									bin_size	move_id.tax_totals	
+account.bank.statement.line	taxable_supply_date	date				move_id.taxable_supply_date										move_id.taxable_supply_date	
+account.bank.statement.line	taxable_supply_date_placeholder	char				move_id.taxable_supply_date_placeholder										move_id.taxable_supply_date_placeholder	
+account.bank.statement.line	taxes_legal_notes	html				move_id.taxes_legal_notes									lang	move_id.taxes_legal_notes	
+account.bank.statement.line	transaction_count	integer				move_id.transaction_count										move_id.transaction_count	
+account.bank.statement.line	transaction_details	json						1									
+account.bank.statement.line	transaction_ids	many2many	payment.transaction			move_id.transaction_ids										move_id.transaction_ids	
+account.bank.statement.line	transaction_type	char						1									
+account.bank.statement.line	type_name	char				move_id.type_name									lang	move_id.type_name	
+account.bank.statement.line	ubl_cii_xml_file	binary				move_id.ubl_cii_xml_file									bin_size	move_id.ubl_cii_xml_file	
+account.bank.statement.line	ubl_cii_xml_filename	char				move_id.ubl_cii_xml_filename										move_id.ubl_cii_xml_filename	
+account.bank.statement.line	ubl_cii_xml_id	many2one	ir.attachment			move_id.ubl_cii_xml_id										move_id.ubl_cii_xml_id	
+account.bank.statement.line	user_id	many2one	res.users			move_id.user_id										move_id.user_id	
+account.bank.statement.line	website_message_ids	one2many	mail.message		?	move_id.website_message_ids										move_id.website_message_ids	
+account.bank.statement.line	write_date	datetime						1									
+account.bank.statement.line	write_uid	many2one	res.users					1									
 account.cash.rounding	create_date	datetime						1									
 account.cash.rounding	create_uid	many2one	res.users					1									
 account.cash.rounding	display_name	char					_compute_display_name								lang	name	
@@ -528,6 +751,23 @@ account.move.line	term_key	binary					_compute_term_key								bin_size	date_mat
 account.move.line	translated_product_name	text					_compute_translated_product_name									product_id	
 account.move.line	write_date	datetime						1									
 account.move.line	write_uid	many2one	res.users					1									
+account.payment.method.line	available_payment_method_ids	many2many	account.payment.method			journal_id.available_payment_method_ids										journal_id.available_payment_method_ids	
+account.payment.method.line	code	char				payment_method_id.code										payment_method_id.code	
+account.payment.method.line	company_id	many2one	res.company			journal_id.company_id										journal_id.company_id	
+account.payment.method.line	create_date	datetime						1									
+account.payment.method.line	create_uid	many2one	res.users					1									
+account.payment.method.line	default_account_id	many2one	account.account			journal_id.default_account_id										journal_id.default_account_id	
+account.payment.method.line	display_name	char					_compute_display_name								hide_payment_journal_id	journal_id,name	
+account.payment.method.line	journal_id	many2one	account.journal					1									
+account.payment.method.line	name	char					_compute_name	1	1							payment_provider_id.name,payment_method_id.name	
+account.payment.method.line	payment_account_id	many2one	account.account					1									
+account.payment.method.line	payment_method_id	many2one	account.payment.method					1									
+account.payment.method.line	payment_provider_id	many2one	payment.provider				_compute_payment_provider_id	1	1							payment_method_id	
+account.payment.method.line	payment_provider_state	selection				payment_provider_id.state										payment_provider_id.state	
+account.payment.method.line	payment_type	selection				payment_method_id.payment_type										payment_method_id.payment_type	
+account.payment.method.line	sequence	integer						1					10				
+account.payment.method.line	write_date	datetime						1									
+account.payment.method.line	write_uid	many2one	res.users					1									
 account.payment.term	active	boolean						1					true				
 account.payment.term	company_id	many2one	res.company					1									
 account.payment.term	create_date	datetime						1									
@@ -1278,3 +1518,209 @@ res.partner.category	parent_path	char						1
 res.partner.category	partner_ids	many2many	res.partner					1									res_partner_res_partner_category_rel:category_id:partner_id
 res.partner.category	write_date	datetime						1									
 res.partner.category	write_uid	many2one	res.users					1									
+res.users	accesses_count	integer					_compute_accesses_count									all_group_ids	
+res.users	account_move_count	integer				partner_id.account_move_count										partner_id.account_move_count	
+res.users	action_id	many2one	ir.actions.actions					1									
+res.users	active	boolean						1					true				
+res.users	active_lang_count	integer				partner_id.active_lang_count										partner_id.active_lang_count	
+res.users	active_partner	boolean				partner_id.active										partner_id.active	
+res.users	activity_date_deadline	date				partner_id.activity_date_deadline										partner_id.activity_date_deadline	
+res.users	activity_exception_decoration	selection				partner_id.activity_exception_decoration										partner_id.activity_exception_decoration	
+res.users	activity_exception_icon	char				partner_id.activity_exception_icon										partner_id.activity_exception_icon	
+res.users	activity_ids	one2many	mail.activity			partner_id.activity_ids										partner_id.activity_ids	
+res.users	activity_state	selection				partner_id.activity_state										partner_id.activity_state	
+res.users	activity_summary	char				partner_id.activity_summary										partner_id.activity_summary	
+res.users	activity_type_icon	char				partner_id.activity_type_icon										partner_id.activity_type_icon	
+res.users	activity_type_id	many2one	mail.activity.type			partner_id.activity_type_id										partner_id.activity_type_id	
+res.users	activity_user_id	many2one	res.users			partner_id.activity_user_id										partner_id.activity_user_id	
+res.users	all_group_ids	many2many	res.groups				_compute_all_group_ids									group_ids.all_implied_ids	
+res.users	api_key_ids	one2many	res.users.apikeys	user_id				1									
+res.users	application_statistics	json				partner_id.application_statistics										partner_id.application_statistics	
+res.users	auth_passkey_key_ids	one2many	auth.passkey.key	create_uid				1									
+res.users	autopost_bills	selection				partner_id.autopost_bills										partner_id.autopost_bills	
+res.users	available_invoice_template_pdf_report_ids	one2many	ir.actions.report			partner_id.available_invoice_template_pdf_report_ids										partner_id.available_invoice_template_pdf_report_ids	
+res.users	available_peppol_eas	json				partner_id.available_peppol_eas									company	partner_id.available_peppol_eas	
+res.users	avatar_1024	binary				partner_id.avatar_1024									bin_size	partner_id.avatar_1024	
+res.users	avatar_128	binary				partner_id.avatar_128									bin_size	partner_id.avatar_128	
+res.users	avatar_1920	binary				partner_id.avatar_1920									bin_size	partner_id.avatar_1920	
+res.users	avatar_256	binary				partner_id.avatar_256									bin_size	partner_id.avatar_256	
+res.users	avatar_512	binary				partner_id.avatar_512									bin_size	partner_id.avatar_512	
+res.users	bank_account_count	integer				partner_id.bank_account_count										partner_id.bank_account_count	
+res.users	bank_ids	one2many	res.partner.bank			partner_id.bank_ids										partner_id.bank_ids	
+res.users	barcode	char				partner_id.barcode									company	partner_id.barcode	
+res.users	can_edit_role	boolean					_compute_can_edit_role								uid		
+res.users	category_id	many2many	res.partner.category			partner_id.category_id										partner_id.category_id	
+res.users	channel_ids	many2many	discuss.channel			partner_id.channel_ids										partner_id.channel_ids	
+res.users	channel_member_ids	one2many	discuss.channel.member			partner_id.channel_member_ids										partner_id.channel_member_ids	
+res.users	child_ids	one2many	res.partner		[["active", "=", true]]	partner_id.child_ids										partner_id.child_ids	
+res.users	city	char				partner_id.city										partner_id.city	
+res.users	color	integer				partner_id.color										partner_id.color	
+res.users	comment	html				partner_id.comment										partner_id.comment	
+res.users	commercial_company_name	char				partner_id.commercial_company_name										partner_id.commercial_company_name	
+res.users	commercial_partner_id	many2one	res.partner			partner_id.commercial_partner_id										partner_id.commercial_partner_id	
+res.users	companies_count	integer					_compute_companies_count									company_id	
+res.users	company_id	many2one	res.company					1					?				
+res.users	company_ids	many2many	res.company					1					?				res_company_users_rel:user_id:cid
+res.users	company_name	char				partner_id.company_name										partner_id.company_name	
+res.users	company_registry	char				partner_id.company_registry										partner_id.company_registry	
+res.users	company_registry_label	char				partner_id.company_registry_label										partner_id.company_registry_label	
+res.users	company_registry_placeholder	char				partner_id.company_registry_placeholder										partner_id.company_registry_placeholder	
+res.users	company_type	selection				partner_id.company_type										partner_id.company_type	
+res.users	complete_name	char				partner_id.complete_name										partner_id.complete_name	
+res.users	contact_address	char				partner_id.contact_address										partner_id.contact_address	
+res.users	contact_address_inline	char				partner_id.contact_address_inline										partner_id.contact_address_inline	
+res.users	contract_ids	one2many	account.analytic.account			partner_id.contract_ids										partner_id.contract_ids	
+res.users	country_code	char				partner_id.country_code										partner_id.country_code	
+res.users	country_id	many2one	res.country			partner_id.country_id										partner_id.country_id	
+res.users	create_date	datetime						1									
+res.users	create_uid	many2one	res.users					1									
+res.users	credit	monetary				partner_id.credit					currency_id				company	partner_id.credit	
+res.users	credit_limit	float				partner_id.credit_limit									company	partner_id.credit_limit	
+res.users	credit_to_invoice	monetary				partner_id.credit_to_invoice					currency_id				company	partner_id.credit_to_invoice	
+res.users	currency_id	many2one	res.currency			partner_id.currency_id										partner_id.currency_id	
+res.users	customer_rank	integer				partner_id.customer_rank										partner_id.customer_rank	
+res.users	days_sales_outstanding	float				partner_id.days_sales_outstanding										partner_id.days_sales_outstanding	
+res.users	debit	monetary				partner_id.debit					currency_id				company	partner_id.debit	
+res.users	device_ids	one2many	res.device	user_id				1									
+res.users	display_invoice_edi_format	boolean				partner_id.display_invoice_edi_format										partner_id.display_invoice_edi_format	
+res.users	display_invoice_template_pdf_report_id	boolean				partner_id.display_invoice_template_pdf_report_id										partner_id.display_invoice_template_pdf_report_id	
+res.users	display_name	char					_compute_display_name									name	
+res.users	duplicate_bank_partner_ids	many2many	res.partner			partner_id.duplicate_bank_partner_ids										partner_id.duplicate_bank_partner_ids	
+res.users	email	char				partner_id.email										partner_id.email	
+res.users	email_domain_placeholder	char					_compute_email_domain_placeholder								uid		
+res.users	email_formatted	char				partner_id.email_formatted										partner_id.email_formatted	
+res.users	email_normalized	char				partner_id.email_normalized										partner_id.email_normalized	
+res.users	employee	boolean				partner_id.employee										partner_id.employee	
+res.users	fiscal_country_codes	char				partner_id.fiscal_country_codes									allowed_company_ids	partner_id.fiscal_country_codes	
+res.users	fiscal_country_group_codes	json				partner_id.fiscal_country_group_codes									allowed_company_ids	partner_id.fiscal_country_group_codes	
+res.users	function	char				partner_id.function										partner_id.function	
+res.users	global_location_number	char				partner_id.global_location_number										partner_id.global_location_number	
+res.users	group_ids	many2many	res.groups					1					?				res_groups_users_rel:uid:gid
+res.users	groups_count	integer					_compute_accesses_count									all_group_ids	
+res.users	has_external_mail_server	boolean					_compute_has_external_mail_server										
+res.users	has_message	boolean				partner_id.has_message										partner_id.has_message	
+res.users	ignore_abnormal_invoice_amount	boolean				partner_id.ignore_abnormal_invoice_amount									company	partner_id.ignore_abnormal_invoice_amount	
+res.users	ignore_abnormal_invoice_date	boolean				partner_id.ignore_abnormal_invoice_date									company	partner_id.ignore_abnormal_invoice_date	
+res.users	im_status	char					_compute_im_status									manual_im_status,presence_ids.status	
+res.users	image_1024	binary				partner_id.image_1024									bin_size	partner_id.image_1024	
+res.users	image_128	binary				partner_id.image_128									bin_size	partner_id.image_128	
+res.users	image_1920	binary				partner_id.image_1920									bin_size	partner_id.image_1920	
+res.users	image_256	binary				partner_id.image_256									bin_size	partner_id.image_256	
+res.users	image_512	binary				partner_id.image_512									bin_size	partner_id.image_512	
+res.users	industry_id	many2one	res.partner.industry			partner_id.industry_id										partner_id.industry_id	
+res.users	invoice_edi_format	selection				partner_id.invoice_edi_format									company	partner_id.invoice_edi_format	
+res.users	invoice_edi_format_store	char				partner_id.invoice_edi_format_store									company	partner_id.invoice_edi_format_store	
+res.users	invoice_ids	one2many	account.move			partner_id.invoice_ids										partner_id.invoice_ids	
+res.users	invoice_sending_method	selection				partner_id.invoice_sending_method									company	partner_id.invoice_sending_method	
+res.users	invoice_template_pdf_report_id	many2one	ir.actions.report			partner_id.invoice_template_pdf_report_id										partner_id.invoice_template_pdf_report_id	
+res.users	is_blacklisted	boolean				partner_id.is_blacklisted										partner_id.is_blacklisted	
+res.users	is_company	boolean				partner_id.is_company										partner_id.is_company	
+res.users	is_in_call	boolean				partner_id.is_in_call										partner_id.is_in_call	
+res.users	is_out_of_office	boolean					_compute_is_out_of_office									out_of_office_from,out_of_office_to	
+res.users	is_peppol_edi_format	boolean				partner_id.is_peppol_edi_format									company	partner_id.is_peppol_edi_format	
+res.users	is_public	boolean				partner_id.is_public										partner_id.is_public	
+res.users	is_ubl_format	boolean				partner_id.is_ubl_format									company	partner_id.is_ubl_format	
+res.users	lang	selection				partner_id.lang										partner_id.lang	
+res.users	log_ids	one2many	res.users.log	create_uid				1									
+res.users	login	char						1									
+res.users	login_date	datetime				log_ids.create_date										log_ids.create_date	
+res.users	main_user_id	many2one	res.users			partner_id.main_user_id									uid	partner_id.main_user_id	
+res.users	manual_im_status	selection						1									
+res.users	message_attachment_count	integer				partner_id.message_attachment_count										partner_id.message_attachment_count	
+res.users	message_bounce	integer				partner_id.message_bounce										partner_id.message_bounce	
+res.users	message_follower_ids	one2many	mail.followers			partner_id.message_follower_ids										partner_id.message_follower_ids	
+res.users	message_has_error	boolean				partner_id.message_has_error										partner_id.message_has_error	
+res.users	message_has_error_counter	integer				partner_id.message_has_error_counter										partner_id.message_has_error_counter	
+res.users	message_has_sms_error	boolean				partner_id.message_has_sms_error										partner_id.message_has_sms_error	
+res.users	message_ids	one2many	mail.message		?	partner_id.message_ids										partner_id.message_ids	
+res.users	message_is_follower	boolean				partner_id.message_is_follower										partner_id.message_is_follower	
+res.users	message_needaction	boolean				partner_id.message_needaction										partner_id.message_needaction	
+res.users	message_needaction_counter	integer				partner_id.message_needaction_counter										partner_id.message_needaction_counter	
+res.users	message_partner_ids	many2many	res.partner			partner_id.message_partner_ids										partner_id.message_partner_ids	
+res.users	my_activity_date_deadline	date				partner_id.my_activity_date_deadline									uid	partner_id.my_activity_date_deadline	
+res.users	name	char				partner_id.name										partner_id.name	
+res.users	new_password	char					_compute_password		1					_set_new_password			
+res.users	notification_type	selection					_compute_notification_type	1	1				"email"	_inverse_notification_type		share,all_group_ids	
+res.users	odoobot_failed	boolean						1									
+res.users	odoobot_state	selection						1									
+res.users	offline_since	datetime				partner_id.offline_since										partner_id.offline_since	
+res.users	out_of_office_from	datetime						1									
+res.users	out_of_office_message	html						1									
+res.users	out_of_office_to	datetime						1									
+res.users	outgoing_mail_server_id	many2one	ir.mail_server				_compute_outgoing_mail_server_id									email	
+res.users	outgoing_mail_server_type	selection					_compute_outgoing_mail_server_id						"default"			email	
+res.users	parent_id	many2one	res.partner			partner_id.parent_id										partner_id.parent_id	
+res.users	parent_name	char				partner_id.parent_name										partner_id.parent_name	
+res.users	partner_company_registry_placeholder	char				partner_id.partner_company_registry_placeholder										partner_id.partner_company_registry_placeholder	
+res.users	partner_id	many2one	res.partner					1									
+res.users	partner_latitude	float				partner_id.partner_latitude				7						partner_id.partner_latitude	
+res.users	partner_longitude	float				partner_id.partner_longitude				7						partner_id.partner_longitude	
+res.users	partner_share	boolean				partner_id.partner_share										partner_id.partner_share	
+res.users	partner_vat_placeholder	char				partner_id.partner_vat_placeholder										partner_id.partner_vat_placeholder	
+res.users	password	char					_compute_password		1					_set_password			
+res.users	payment_token_count	integer				partner_id.payment_token_count										partner_id.payment_token_count	
+res.users	payment_token_ids	one2many	payment.token			partner_id.payment_token_ids										partner_id.payment_token_ids	
+res.users	peppol_eas	selection				partner_id.peppol_eas										partner_id.peppol_eas	
+res.users	peppol_endpoint	char				partner_id.peppol_endpoint										partner_id.peppol_endpoint	
+res.users	phone	char				partner_id.phone										partner_id.phone	
+res.users	phone_blacklisted	boolean				partner_id.phone_blacklisted										partner_id.phone_blacklisted	
+res.users	phone_mobile_search	char				partner_id.phone_mobile_search										partner_id.phone_mobile_search	
+res.users	phone_sanitized	char				partner_id.phone_sanitized										partner_id.phone_sanitized	
+res.users	phone_sanitized_blacklisted	boolean				partner_id.phone_sanitized_blacklisted										partner_id.phone_sanitized_blacklisted	
+res.users	presence_ids	one2many	mail.presence	user_id				1									
+res.users	properties	properties				partner_id.properties										partner_id.properties	
+res.users	properties_base_definition_id	many2one	properties.base.definition			partner_id.properties_base_definition_id										partner_id.properties_base_definition_id	
+res.users	property_account_payable_id	many2one	account.account			partner_id.property_account_payable_id									company	partner_id.property_account_payable_id	
+res.users	property_account_position_id	many2one	account.fiscal.position			partner_id.property_account_position_id									company	partner_id.property_account_position_id	
+res.users	property_account_receivable_id	many2one	account.account			partner_id.property_account_receivable_id									company	partner_id.property_account_receivable_id	
+res.users	property_inbound_payment_method_line_id	many2one	account.payment.method.line			partner_id.property_inbound_payment_method_line_id									company	partner_id.property_inbound_payment_method_line_id	
+res.users	property_outbound_payment_method_line_id	many2one	account.payment.method.line			partner_id.property_outbound_payment_method_line_id									company	partner_id.property_outbound_payment_method_line_id	
+res.users	property_payment_term_id	many2one	account.payment.term			partner_id.property_payment_term_id									company	partner_id.property_payment_term_id	
+res.users	property_product_pricelist	many2one	product.pricelist			partner_id.property_product_pricelist									company,country_code	partner_id.property_product_pricelist	
+res.users	property_supplier_payment_term_id	many2one	account.payment.term			partner_id.property_supplier_payment_term_id									company	partner_id.property_supplier_payment_term_id	
+res.users	ref	char				partner_id.ref										partner_id.ref	
+res.users	ref_company_ids	one2many	res.company			partner_id.ref_company_ids										partner_id.ref_company_ids	
+res.users	res_users_settings_id	many2one	res.users.settings				_compute_res_users_settings_id									res_users_settings_ids	
+res.users	res_users_settings_ids	one2many	res.users.settings	user_id				1									
+res.users	resource_calendar_id	many2one	resource.calendar			resource_ids.calendar_id										resource_ids.calendar_id	
+res.users	resource_ids	one2many	resource.resource	user_id				1									
+res.users	role	selection					_compute_role		1							group_ids	
+res.users	role_ids	many2many	res.role					1									res_role_res_users_rel:res_users_id:res_role_id
+res.users	rtc_session_ids	one2many	discuss.channel.rtc.session			partner_id.rtc_session_ids										partner_id.rtc_session_ids	
+res.users	rules_count	integer					_compute_accesses_count									all_group_ids	
+res.users	same_company_registry_partner_id	many2one	res.partner			partner_id.same_company_registry_partner_id										partner_id.same_company_registry_partner_id	
+res.users	same_vat_partner_id	many2one	res.partner			partner_id.same_vat_partner_id										partner_id.same_vat_partner_id	
+res.users	self	many2one	res.partner			partner_id.self										partner_id.self	
+res.users	share	boolean					_compute_share	1								all_group_ids	
+res.users	show_credit_limit	boolean				partner_id.show_credit_limit									company	partner_id.show_credit_limit	
+res.users	signature	html					_compute_signature	1	1							name	
+res.users	signup_type	char				partner_id.signup_type										partner_id.signup_type	
+res.users	specific_property_product_pricelist	many2one	product.pricelist			partner_id.specific_property_product_pricelist									company	partner_id.specific_property_product_pricelist	
+res.users	state	selection					_compute_state										
+res.users	state_id	many2one	res.country.state			partner_id.state_id										partner_id.state_id	
+res.users	street	char				partner_id.street										partner_id.street	
+res.users	street2	char				partner_id.street2										partner_id.street2	
+res.users	supplier_invoice_count	integer				partner_id.supplier_invoice_count									allowed_company_ids	partner_id.supplier_invoice_count	
+res.users	supplier_rank	integer				partner_id.supplier_rank										partner_id.supplier_rank	
+res.users	total_invoiced	monetary				partner_id.total_invoiced					currency_id					partner_id.total_invoiced	
+res.users	totp_enabled	boolean					_compute_totp_enabled									totp_secret	
+res.users	totp_last_counter	integer						1									
+res.users	totp_secret	char					_compute_totp_secret		1					_inverse_token			
+res.users	totp_trusted_device_ids	one2many	auth_totp.device	user_id				1									
+res.users	tour_enabled	boolean					_compute_tour_enabled	1	1							create_date	
+res.users	trust	selection				partner_id.trust									company	partner_id.trust	
+res.users	type	selection				partner_id.type										partner_id.type	
+res.users	type_address_label	char				partner_id.type_address_label										partner_id.type_address_label	
+res.users	tz	selection				partner_id.tz										partner_id.tz	
+res.users	tz_offset	char					_compute_tz_offset									tz	
+res.users	use_partner_credit_limit	boolean				partner_id.use_partner_credit_limit									company	partner_id.use_partner_credit_limit	
+res.users	user_id	many2one	res.users			partner_id.user_id										partner_id.user_id	
+res.users	user_ids	one2many	res.users			partner_id.user_ids										partner_id.user_ids	
+res.users	vat	char				partner_id.vat										partner_id.vat	
+res.users	vat_label	char				partner_id.vat_label									company	partner_id.vat_label	
+res.users	view_group_hierarchy	json											?				
+res.users	website	char				partner_id.website										partner_id.website	
+res.users	website_message_ids	one2many	mail.message		?	partner_id.website_message_ids										partner_id.website_message_ids	
+res.users	write_date	datetime						1									
+res.users	write_uid	many2one	res.users					1									
+res.users	zip	char				partner_id.zip										partner_id.zip	

@@ -6,18 +6,22 @@
 //!
 //! `edits` is a file with a JSON array per line: the id of a move, what is
 //! written to it, and the commands on its invoice lines, `["create", {...}]`,
-//! `["update", id, {...}]` or `["delete", id]`. Each line is a transaction of
-//! its own. The exit status is 1 when any was not made.
+//! `["update", id, {...}]` or `["delete", id]`. For a new invoice it is
+//! `{"company": id}`, its values and a list with the values of each line. Each
+//! line is a transaction of its own. The exit status is 1 when any was not made.
 
 use std::process::ExitCode;
 
-use od_invoice::pg::{decode_json, edit, Context, EditError};
+use od_invoice::pg::{create, decode_json, edit, Context, EditError};
 use od_invoice::Change;
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
 use serde_json::Value as Json;
 
-type Edit = (i32, Json, Vec<Change>);
+enum Edit {
+    New(i32, Json, Vec<Json>),
+    Old(i32, Json, Vec<Change>),
+}
 
 fn change(command: &Json) -> Option<Change> {
     let id = || command.get(1)?.as_i64();
@@ -31,21 +35,26 @@ fn change(command: &Json) -> Option<Change> {
 
 fn parse(line: &str) -> Option<Edit> {
     let line: Json = serde_json::from_str(line).ok()?;
-    let id = i32::try_from(line.get(0)?.as_i64()?).ok()?;
+    let id = |of: &Json| i32::try_from(of.as_i64()?).ok();
+    if let Some(company) = line.get(0)?.get("company") {
+        let lines = line.get(2)?.as_array()?.clone();
+        return Some(Edit::New(id(company)?, line.get(1)?.clone(), lines));
+    }
+    let id = id(line.get(0)?)?;
     let changes = line
         .get(2)?
         .as_array()?
         .iter()
         .map(change)
         .collect::<Option<_>>()?;
-    Some((id, line.get(1)?.clone(), changes))
+    Some(Edit::Old(id, line.get(1)?.clone(), changes))
 }
 
 fn run(args: &[String]) -> Result<bool, String> {
     let [url, user, minor, path] = args else {
         return Err("usage: od-edit <connection string> <user id> <Python 3 minor> <edits>".into());
     };
-    let user = user.parse().map_err(|_| "the user is an id")?;
+    let user: i32 = user.parse().map_err(|_| "the user is an id")?;
     let python_minor = minor
         .parse()
         .map_err(|_| "the Python version is a number")?;
@@ -56,7 +65,13 @@ fn run(args: &[String]) -> Result<bool, String> {
         .collect::<Result<_, _>>()?;
     let mut client = Client::connect(url, NoTls).map_err(|e| format!("cannot connect: {e}"))?;
     let today: String = client
-        .query_one("SELECT (now() AT TIME ZONE 'UTC')::date::text", &[])
+        // The day is the user's.
+        .query_one(
+            "SELECT (now() AT TIME ZONE COALESCE(
+               (SELECT NULLIF(p.tz, '') FROM res_users u JOIN res_partner p ON p.id = u.partner_id WHERE u.id = $1),
+               'UTC'))::date::text",
+            &[&user],
+        )
         .map_err(|e| e.to_string())?
         .get(0);
     let today = Date::parse(&today).map_err(|e| e.to_string())?;
@@ -66,12 +81,25 @@ fn run(args: &[String]) -> Result<bool, String> {
         python_minor,
     };
     let mut all = true;
-    for (id, values, changes) in edits {
+    for change in edits {
         let mut tx = client.transaction().map_err(|e| e.to_string())?;
-        let done = edit(&mut tx, context, id, &decode_json(&values), changes)
-            .and_then(|()| tx.commit().map_err(EditError::from));
+        let (id, done) = match change {
+            Edit::Old(id, values, changes) => {
+                let done = edit(&mut tx, context, id, &decode_json(&values), changes);
+                (id, done.map(|()| format!("{id}\tedited")))
+            }
+            Edit::New(company, values, lines) => {
+                let lines = lines.iter().map(decode_json).collect();
+                let done = create(&mut tx, context, company, &decode_json(&values), lines);
+                (0, done.map(|id| format!("{id}\tcreated")))
+            }
+        };
+        let done = done.and_then(|text| {
+            tx.commit()?;
+            Ok::<_, EditError>(text)
+        });
         match done {
-            Ok(()) => println!("{id}\tedited"),
+            Ok(text) => println!("{text}"),
             Err(e) => {
                 println!("{id}\t{}", e.to_string().replace('\n', " | "));
                 all = false;

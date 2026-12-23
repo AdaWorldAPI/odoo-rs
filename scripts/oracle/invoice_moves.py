@@ -21,7 +21,7 @@ def line_vals(purchase):
         "tax_ids": [Command.set(Tax.union(*rng.sample(pool, rng.choice([0, 1, 1, 1, 2, 3]))).ids)],
     }
     if rng.random() < 0.2:
-        vals["product_id"] = product.id
+        vals["product_id"] = rng.choice(products).id
     if rng.random() < 0.2:
         split = rng.choice([100, 60, 25.5])
         vals["analytic_distribution"] = {str(analytic[0].id): split, str(analytic[rng.randint(1, 2)].id): 100 - split} if split < 100 else {str(analytic[0].id): 100}
@@ -34,7 +34,7 @@ def move_vals():
     kind = rng.choice(["out_invoice", "out_invoice", "in_invoice", "in_invoice", "out_refund", "in_refund", "out_receipt", "in_receipt"])
     day = datetime.date(2024, 1, 1) + datetime.timedelta(rng.randint(0, 300))
     return {
-        "move_type": kind, "partner_id": partner.id, "invoice_date": day, "date": day, "currency_id": rng.choice(currencies).id,
+        "move_type": kind, "partner_id": rng.choice(partners).id, "invoice_date": day, "date": day, "currency_id": rng.choice(currencies).id,
         "invoice_payment_term_id": rng.choice([False, *terms.ids]), "invoice_cash_rounding_id": rng.choice([False, False, False, *cash.ids]),
         "ref": rng.choice([False, "R-1"]), "payment_reference": rng.choice([False, False, "PAY 1"]),
         "invoice_line_ids": [Command.create(line_vals(kind.startswith("in_"))) for _ in range(rng.choice([1, 1, 2, 3, 5]))],
@@ -53,11 +53,13 @@ def edit(move):
     commands on its lines by their place among the invoice lines."""
     lines = move.invoice_line_ids.sorted("id")
     purchase = move.is_purchase_document(include_receipts=True)
-    products = [i for i, line in enumerate(lines) if line.display_type == "product"]
-    kind = rng.choice(["price", "price", "taxes", "add", "remove", "currency", "term", "date", "rounding", "discount"])
-    if kind in ("price", "taxes", "discount") and products:
+    own = [i for i, line in enumerate(lines) if line.display_type == "product"]
+    kind = rng.choice(["price", "price", "taxes", "add", "remove", "currency", "term", "date", "rounding", "discount"] + ["partner"] * (len(partners) > 1))
+    if kind == "partner":
+        return {"partner_id": rng.choice(partners).id}, []
+    if kind in ("price", "taxes", "discount") and own:
         vals = {"price": {"price_unit": price()}, "discount": {"discount": rng.choice([0.0, 12.5])}, "taxes": {"tax_ids": [Command.set(Tax.union(*rng.sample(pool, rng.randint(0, 2))).ids)]}}[kind]
-        return {}, [["update", rng.choice(products), vals]]
+        return {}, [["update", rng.choice(own), vals]]
     if kind == "add":
         return {}, [["create", None, line_vals(purchase)]]
     if kind == "remove" and len(lines) > 1:

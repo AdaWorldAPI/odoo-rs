@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use ruff_python_polyfill::FieldType;
 
 /// The values a one2many's lines must have: field, accepted values.
-pub type Leaves = Vec<(String, Vec<String>)>;
+pub type Leaves = Vec<(String, Vec<serde_json::Value>)>;
 
 /// A field as the registry has it.
 #[derive(Debug, Clone, Default)]
@@ -87,11 +87,8 @@ fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
             .into_iter()
             .map(|(field, op, value)| {
                 let values = match (op.as_str(), value) {
-                    ("=", serde_json::Value::String(v)) => vec![v],
-                    ("in", serde_json::Value::Array(vs)) => vs
-                        .iter()
-                        .map(|v| v.as_str().map(str::to_owned))
-                        .collect::<Option<_>>()?,
+                    ("=", v @ (serde_json::Value::String(_) | serde_json::Value::Bool(_))) => vec![v],
+                    ("in", serde_json::Value::Array(vs)) if vs.iter().all(serde_json::Value::is_string) => vs,
                     _ => return None,
                 };
                 Some((field, values))

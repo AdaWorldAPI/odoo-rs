@@ -14,7 +14,7 @@ use postgres::Transaction;
 use ruff_python_polyfill::{ops, Date, Dict, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
-use crate::{Change, Invoices, LINE, MOVE};
+use crate::{names, Change, Invoices, LINE, MOVE};
 
 const ROWS: &str = include_str!("rows.tsv");
 const REFUSED: &str = include_str!("refused.tsv");
@@ -131,27 +131,52 @@ pub fn edit(
     changes: Vec<Change>,
 ) -> Done<()> {
     let id = i64::from(id);
-    let draft = read(tx, context, id, &changes)?;
+    let draft = read(tx, context, id, values, &changes)?;
     // Any `write` on a move marks it so.
     let mut all = Dict::default();
     ops::update(&mut all, values)?;
     all.insert(Value::str("is_manually_modified"), Value::Bool(true))?;
     draft.invoices.write(id, &Value::dict(all), changes)?;
-    draft.write_back(tx, context, id)
+    draft.write_back(tx, context, id).map(|_| ())
 }
 
-fn read(tx: &mut Transaction<'_>, context: Context, id: i64, changes: &[Change]) -> Done<Draft> {
-    let id = i32::try_from(id).or_else(|_| unsupported(format!("move {id}")))?;
-    let Some(row) = tx.query_opt(
-        "SELECT company_id FROM account_move WHERE id = $1 FOR UPDATE",
-        &[&id],
-    )?
-    else {
-        return unsupported(format!("move {id} does not exist"));
+/// Create a draft invoice of a company with the values a user gives it and its
+/// lines, as `account.move.create` takes them. The answer is its id.
+///
+/// The transaction is the caller's. After an error it must be rolled back.
+pub fn create(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    company: i32,
+    values: &Value,
+    lines: Vec<Value>,
+) -> Done<i32> {
+    let given = names(values)?;
+    let lines: Vec<Change> = lines.into_iter().map(Change::Create).collect();
+    let mut partners = ids_given(&lines, "partner_id");
+    partners.extend(id_given(values, "partner_id"));
+    let read = Read {
+        move_id: 0,
+        company,
+        products: ids_given(&lines, "product_id"),
+        partners,
+        user: context.user,
+        defaults: defaults(tx, company)?,
     };
-    let Some(company) = row.get::<_, Option<i32>>(0) else {
-        return unsupported(format!("move {id} has no company"));
-    };
+    let draft = open(tx, context, &read)?;
+    let lines = lines.into_iter().filter_map(|line| match line {
+        Change::Create(values) => Some(values),
+        _ => None,
+    });
+    let id = draft.invoices.create(values, &given, lines.collect())?;
+    let stored = int(draft.write_back(tx, context, id)?)?;
+    // Whether it is one of those left alone is known now that it is there.
+    check(tx, stored)?;
+    Ok(stored)
+}
+
+/// Refuse the drafts of `refused.tsv`.
+fn check(tx: &mut Transaction<'_>, id: i32) -> Done<()> {
     for line in table_rows(REFUSED) {
         let [what, condition] = line[..] else {
             return unsupported(format!("refused.tsv: {line:?}"));
@@ -165,29 +190,60 @@ fn read(tx: &mut Transaction<'_>, context: Context, id: i64, changes: &[Change])
             return unsupported(format!("an invoice {what} (move {id})"));
         }
     }
-    let mut products: Vec<i32> = tx
-        .query(
-            "SELECT DISTINCT product_id FROM account_move_line WHERE move_id = $1 AND product_id IS NOT NULL",
-            &[&id],
-        )?
-        .iter()
-        .map(|r| r.get(0))
-        .collect();
-    products.extend(new_products(changes));
+    Ok(())
+}
+
+fn read(tx: &mut Transaction<'_>, context: Context, id: i64, values: &Value, changes: &[Change]) -> Done<Draft> {
+    let id = int(id)?;
+    let Some(row) = tx.query_opt(
+        "SELECT company_id FROM account_move WHERE id = $1 FOR UPDATE",
+        &[&id],
+    )?
+    else {
+        return unsupported(format!("move {id} does not exist"));
+    };
+    let Some(company) = row.get::<_, Option<i32>>(0) else {
+        return unsupported(format!("move {id} has no company"));
+    };
+    check(tx, id)?;
+    let row = tx.query_one(
+        "SELECT array_remove(array_agg(DISTINCT l.product_id), NULL),
+                array_remove(array_agg(DISTINCT l.partner_id) || m.partner_id || m.commercial_partner_id, NULL)
+           FROM account_move m LEFT JOIN account_move_line l ON l.move_id = m.id
+          WHERE m.id = $1 GROUP BY m.id",
+        &[&id],
+    )?;
+    let (mut products, mut partners): (Vec<i32>, Vec<i32>) = (row.get(0), row.get(1));
+    products.extend(ids_given(changes, "product_id"));
+    partners.extend(ids_given(changes, "partner_id"));
+    partners.extend(id_given(values, "partner_id"));
+    let read = Read {
+        move_id: id,
+        company,
+        products,
+        partners,
+        user: context.user,
+        defaults: defaults(tx, company)?,
+    };
+    open(tx, context, &read)
+}
+
+/// Load what `rows.tsv` says.
+fn open(tx: &mut Transaction<'_>, context: Context, read: &Read) -> Done<Draft> {
     let columns = columns(tx)?;
-    let complete: BTreeSet<(String, String)> = table_rows(ROWS)
-        .filter_map(|line| {
-            Some((
-                line[0].to_owned(),
-                line[1].strip_prefix("one2many ")?.to_owned(),
-            ))
-        })
-        .collect();
+    let whole = |line: Vec<&str>| {
+        let list = match line[1] {
+            "search" => "search",
+            field => field.strip_prefix("one2many ")?,
+        };
+        Some((line[0].to_owned(), list.to_owned()))
+    };
     let invoices = Invoices::with(
-        i64::from(company),
+        i64::from(read.company),
+        i64::from(read.user),
         Some(context.today),
         context.python_minor,
-        Some(complete),
+        Some(table_rows(ROWS).filter_map(whole).collect()),
     )
     .map_err(EditError::Unsupported)?;
     let mut draft = Draft {
@@ -197,31 +253,28 @@ fn read(tx: &mut Transaction<'_>, context: Context, id: i64, changes: &[Change])
         new_from: 0,
         before: BTreeMap::new(),
     };
-    let read = Read {
-        move_id: id,
-        company,
-        products,
-        defaults: defaults(tx, company)?,
-    };
     for line in table_rows(ROWS).filter(|line| line[1] == "*") {
-        draft.load(tx, &read, line[0], line[2])?;
+        draft.load(tx, read, line[0], line[2])?;
     }
     draft.new_from = draft.invoices.store.next_id();
     Ok(draft)
 }
 
-fn new_products(changes: &[Change]) -> Vec<i32> {
-    let given = |change: &Change| {
-        let (Change::Create(values) | Change::Update(_, values)) = change else {
-            return None;
-        };
-        match values.with_dict(|d| d.get(&Value::str("product_id")).cloned())? {
-            Value::Int(id) => i32::try_from(id).ok(),
-            Value::Records(r) => r.ids.first().and_then(|id| i32::try_from(*id).ok()),
-            _ => None,
-        }
-    };
-    changes.iter().filter_map(given).collect()
+/// The record a many2one is given.
+fn id_given(values: &Value, name: &str) -> Option<i32> {
+    match values.with_dict(|d| d.get(&Value::str(name)).cloned())? {
+        Value::Int(id) => i32::try_from(id).ok(),
+        Value::Records(r) => r.ids.first().and_then(|id| i32::try_from(*id).ok()),
+        _ => None,
+    }
+}
+
+fn ids_given(changes: &[Change], name: &str) -> Vec<i32> {
+    let values = changes.iter().filter_map(|change| match change {
+        Change::Create(values) | Change::Update(_, values) => Some(values),
+        Change::Delete(_) => None,
+    });
+    values.filter_map(|values| id_given(values, name)).collect()
 }
 
 /// The values of company dependent fields where a record has none, by model
@@ -246,6 +299,8 @@ struct Read {
     move_id: i32,
     company: i32,
     products: Vec<i32>,
+    partners: Vec<i32>,
+    user: i32,
     defaults: Defaults,
 }
 
@@ -296,39 +351,44 @@ impl Draft {
     ) -> Done<()> {
         let store = self.invoices.store.clone();
         let own: BTreeMap<&str, &str> = table_rows(ROWS)
-            .filter(|line| line[0] == model && line[1] != "*" && !line[1].starts_with("one2many "))
+            .filter(|line| line[0] == model && line[1] != "*" && line[1] != "search" && !line[1].starts_with("one2many "))
             .map(|line| (line[1], line[2]))
             .collect();
-        let fields: Vec<(&str, &Field, String)> = store
+        let fields: Vec<(&str, &Field, String, bool)> = store
             .registry()
             .fields(model)
             .filter(|(_, field)| !NOT_READ.contains(&field.kind.as_str()))
             .filter_map(|(name, field)| {
-                let sql = match own.get(name) {
+                let unknown = own.get(format!("{name}?").as_str());
+                let sql = match own.get(name).or(unknown) {
                     Some(sql) => (*sql).to_owned(),
                     None if !field.stored || !field.related.is_empty() => return None,
                     None => self.expression(read, model, name, field)?,
                 };
-                Some((name, field, sql))
+                Some((name, field, sql, unknown.is_some()))
             })
             .collect();
         let list: String = fields
             .iter()
-            .map(|(name, _, sql)| format!(", ({sql}) AS \"{name}\""))
+            .map(|(name, _, sql, _)| format!(", ({sql}) AS \"{name}\""))
             .collect();
         // Every parameter has a use, whichever the condition names.
         let sql = format!(
             "SELECT row_to_json(q)::text FROM (SELECT t.id{list} FROM {} t
               WHERE ({condition}) AND $1::int IS NOT NULL AND $2::int IS NOT NULL AND $3::int[] IS NOT NULL
+                AND $4::int[] IS NOT NULL AND $5::int IS NOT NULL
               ORDER BY t.id) q",
             table_of(model)
         );
-        for row in tx.query(&sql, &[&read.move_id, &read.company, &read.products])? {
+        for row in tx.query(&sql, &[&read.move_id, &read.company, &read.products, &read.partners, &read.user])? {
             let row: Map<String, Json> = serde_json::from_str(row.get(0))
                 .map_err(|e| EditError::Unsupported(format!("a row of {model}: {e}")))?;
             let id = row["id"].as_i64().unwrap_or_default();
             let mut values = BTreeMap::new();
-            for (name, field, _) in &fields {
+            for (name, field, _, unknown) in &fields {
+                if *unknown && row[*name].is_null() {
+                    continue;
+                }
                 let value = decode(field, &row[*name])?;
                 store.load(model, id, name, value.clone());
                 values.insert((*name).to_owned(), value);
@@ -343,7 +403,7 @@ impl Draft {
         Ok(())
     }
 
-    fn write_back(&self, tx: &mut Transaction<'_>, context: Context, id: i64) -> Done<()> {
+    fn write_back(&self, tx: &mut Transaction<'_>, context: Context, id: i64) -> Done<i64> {
         let now = self.invoices.lines(id)?;
         let gone: Vec<i32> = self
             .lines
@@ -354,32 +414,29 @@ impl Draft {
         if !gone.is_empty() {
             tx.execute("DELETE FROM account_move_line WHERE id = ANY($1)", &[&gone])?;
         }
-        // Odoo took an id for every line it created, also for one it deleted.
+        // Odoo took an id for every record it created, also for a line it
+        // deleted again. A new move comes before its lines.
         let mut ids = BTreeMap::new();
         for new in self.new_from..self.invoices.store.next_id() {
+            let table = table_of(if new == id { MOVE } else { LINE });
             let taken: i64 = tx
                 .query_one(
-                    "SELECT nextval(pg_get_serial_sequence('account_move_line', 'id'))",
-                    &[],
+                    "SELECT nextval(pg_get_serial_sequence($1, 'id'))",
+                    &[&table],
                 )?
                 .get(0);
             ids.insert(new, taken);
         }
-        self.store_row(tx, context, MOVE, id, id)?;
+        let stored = |id: i64| ids.get(&id).copied().unwrap_or(id);
+        self.store_row(tx, context, MOVE, id, stored(id), stored(id))?;
         for line in now {
-            self.store_row(
-                tx,
-                context,
-                LINE,
-                line,
-                ids.get(&line).copied().unwrap_or(line),
-            )?;
+            self.store_row(tx, context, LINE, line, stored(line), stored(id))?;
         }
-        Ok(())
+        Ok(stored(id))
     }
 
     /// Insert or update one row and its many2many rows. `stored` is its id in
-    /// the database.
+    /// the database, `owner` that of the move.
     fn store_row(
         &self,
         tx: &mut Transaction<'_>,
@@ -387,6 +444,7 @@ impl Draft {
         model: &'static str,
         id: i64,
         stored: i64,
+        owner: i64,
     ) -> Done<()> {
         let store = &self.invoices.store;
         let table = table_of(model);
@@ -439,6 +497,9 @@ impl Draft {
             )?;
         } else if before.is_none() {
             row.insert("id".into(), stored.into());
+            if model == LINE {
+                row.insert("move_id".into(), owner.into());
+            }
             row.insert("create_uid".into(), context.user.into());
             row.insert("write_uid".into(), context.user.into());
             tx.execute(
