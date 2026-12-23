@@ -105,6 +105,8 @@ def scenario_references(b):
     post("installments with ref", b.invoice("out_invoice", sale, "2025-02-02", [(1, 99.99)], invoice_payment_term_id=terms.id, ref="PO 7"))
     post("ref", b.invoice("out_invoice", sale, "2025-02-03", ref="PO 8"))
     post("own payment reference", b.invoice("out_invoice", sale, "2025-02-04", payment_reference="+++1/2+++"))
+    post("ref with a space first", b.invoice("out_invoice", sale, "2025-02-04", ref="  PO 10"))
+    post("installments with a space first", b.invoice("out_invoice", sale, "2025-02-04", ref="  PO 11", invoice_payment_term_id=terms.id))
     for i, (model, kind) in enumerate([("odoo", "partner"), ("number", "invoice"), ("number", "partner"), ("euro", "invoice")]):
         j = b.journal("sale", f"RF{i}", invoice_reference_model=model, invoice_reference_type=kind)
         post(f"reference {model}/{kind}", b.invoice("out_invoice", j, "2025-02-05"))

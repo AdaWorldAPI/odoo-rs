@@ -1038,11 +1038,11 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
     terms.sort_by_key(|l| (l.maturity.unwrap_or(NaiveDate::MAX), l.id));
     for (i, line) in terms.iter().enumerate() {
         let text = if installments > 1 {
-            format!("{label} installment #{}", i + 1)
+            let numbered = format!("{label} installment #{}", i + 1);
+            numbered.trim_start().to_owned()
         } else {
             label.clone()
         };
-        let text = text.trim_start();
         // Without a label the line keeps the one it has.
         if text.is_empty() {
             continue;
