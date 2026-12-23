@@ -127,6 +127,15 @@ def scenario_names(b):
             post(f"  after {first}: {date}", b.entry(j, date))
     drafts = [b.entry(b.journal("general", "DUP"), "2025-03-05", name="DUP/2025/03/0001") for _ in range(1)]
     post("duplicate base", *drafts)
+    gaps = b.journal("general", "HOL")
+    post("first of a gapped journal", b.entry(gaps, "2025-03-05", name="HOL/2025/03/0001"))
+    post("own name leaves a gap behind it", b.entry(gaps, "2025-03-06", name="HOL/2025/03/0005"))
+    post("follows the gap", b.entry(gaps, "2025-03-07"))
+    mixed = b.journal("general", "MIX")
+    post("yearly name", b.entry(mixed, "2025-01-10", name="MIX/2025/0005"))
+    post("monthly name in a yearly journal", b.entry(mixed, "2025-01-20", name="MIX/2025/01/0002"))
+    post("continues the yearly one", b.entry(mixed, "2025-01-15"))
+    post("continues the monthly one", b.entry(mixed, "2025-01-25"))
     refund = b.journal("sale", "OWN", refund_sequence=False)
     post("shared refund numbering", b.invoice("out_invoice", refund, "2025-01-01"))
     post("shared refund numbering 2", b.invoice("out_refund", refund, "2025-01-02"))
@@ -190,6 +199,7 @@ def scenario_locks(b, tag, posted_first, **locks):
     drafts = [
         ("misc", b.entry(general, "2025-01-15")), ("misc open", b.entry(general, "2025-08-15")),
         ("misc today", b.entry(general, "2026-12-20")),
+        ("on the last locked day", b.entry(general, "2025-03-31")), ("on the first open day", b.entry(general, "2025-04-01")),
         ("invoice", b.invoice("out_invoice", sale, "2025-01-15")), ("invoice without tax", b.invoice("out_invoice", sale, "2025-01-16", tax=False)),
         ("bill", b.invoice("in_invoice", buy, "2025-01-15", ref="L1")), ("bill without tax", b.invoice("in_invoice", buy, "2025-01-16", tax=False, ref="L2")),
         ("named", b.entry(general, "2025-01-17", name=f"{general.code}/2025/01/0009")),
