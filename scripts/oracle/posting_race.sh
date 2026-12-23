@@ -5,6 +5,7 @@
 #
 # usage: scripts/oracle/posting_race.sh     (see lib.sh)
 source "$(dirname "$0")/lib.sh"
+set -m
 install_base account
 db="${run}_base"
 odoo_shell "$db" "$here/race_seed.py" >"$work/seed.log" 2>&1

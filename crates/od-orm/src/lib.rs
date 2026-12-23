@@ -1,0 +1,12 @@
+//! The part of Odoo's ORM that compiled business methods run on.
+//!
+//! `ruff_python_lower` turns methods into Rust that asks a
+//! [`Host`](ruff_python_polyfill::Host) for data. [`Store`] is that host:
+//! records in memory which follow what Odoo's registry declares of their
+//! fields ([`Registry`]).
+
+mod registry;
+mod store;
+
+pub use registry::{Field, Registry};
+pub use store::{Answer, Query, Setup, Store};

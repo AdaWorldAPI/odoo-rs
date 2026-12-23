@@ -1,0 +1,12 @@
+#version 1
+#schema path	fnv64
+addons/account/models/account_cash_rounding.py	b6cd91bd6a037f34
+addons/account/models/account_move.py	7b3dc81a01873add
+addons/account/models/account_move_line.py	f0586e66862b7ca3
+addons/account/models/account_payment_term.py	13a87dd8351f9b6b
+addons/account/models/account_tax.py	24465dc202a83ffa
+addons/analytic/models/analytic_mixin.py	063b7216d81807b9
+odoo/addons/base/models/res_currency.py	2eea95efff72bde3
+odoo/tools/date_utils.py	4361a3a4cb672e4a
+odoo/tools/float_utils.py	9c95806b713a2e9c
+odoo/tools/misc.py	da7f63a082360556

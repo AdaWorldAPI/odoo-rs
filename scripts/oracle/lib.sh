@@ -20,6 +20,9 @@ odoo_shell() { # database, script; its log goes to stdout
 }
 clone() { createdb -T "$1" "$2"; }
 cleanup() {
+  # A script that starts background jobs uses `set -m`, so each has a group.
+  for job in $(jobs -p); do kill -- "-$job" 2>/dev/null || true; done
+  wait
   for db in $(psql -d postgres -XAtc "select datname from pg_database where datname like '${run}\_%'"); do
     dropdb --if-exists --force "$db"
   done

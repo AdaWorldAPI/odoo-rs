@@ -1,0 +1,16 @@
+[package]
+name = "od-generated"
+version = "0.1.0"
+edition = "2021"
+license = "LGPL-3.0-only"
+description = "Rust generated from Odoo's Python by ruff_python_lower, for the slice odoo.toml declares. Never edited by hand."
+repository = "https://github.com/AdaWorldAPI/odoo-rs"
+
+[dependencies]
+ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
+
+[dev-dependencies]
+serde_json = "1"
+flate2 = "1"
+# Reads the committed call graph back (`tests/codegraph.rs`). Test-only.
+lance-graph-codegraph = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }

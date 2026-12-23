@@ -1,0 +1,16 @@
+[package]
+name = "od-invoice"
+version = "0.1.0"
+edition = "2021"
+license = "LGPL-3.0-only"
+description = "Invoices as Odoo keeps them: the taxes, discounts, roundings and payment terms of the lines a user gives, and the totals. The methods are od-generated's, the records od-orm's."
+repository.workspace = true
+
+[dependencies]
+od-generated = { path = "../od-generated" }
+od-orm = { path = "../od-orm" }
+ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
+
+[dev-dependencies]
+serde_json = "1"
+flate2 = "1"

@@ -1,0 +1,143 @@
+# The slice of Odoo that ruff_python_lower compiles to Rust. This file is the
+# only Odoo-specific input: which files, which entry points, and what the names
+# that leave them mean. Edit here, never in the generated crate.
+#
+#   ODOO_SRC=<checkout> cargo run -p ruff_python_lower -- <this file>
+
+namespace = "odoo"
+source_env = "ODOO_SRC"
+source_revision = "9cd6f090a8a21d9531c70ceec7f5c51271e24168"
+output = "crates/od-generated/src"
+harvest = "harvest/lower"
+
+[slice]
+# What an invoice needs for its tax, discount, rounding and payment term lines and its totals.
+roots = [
+    "account.tax._prepare_base_line_for_taxes_computation",
+    "account.tax._add_tax_details_in_base_lines",
+    "account.tax._round_base_lines_tax_details",
+    "account.tax._add_accounting_data_in_base_lines_tax_details",
+    "account.tax._prepare_tax_lines",
+    "account.tax._get_tax_totals_summary",
+    "account.tax._prepare_tax_line_for_taxes_computation",
+    "account.tax._export_base_line_extra_tax_data",
+    "odoo.tools.float_utils.float_compare",
+    "account.payment.term._compute_terms",
+    "analytic.mixin._sanitize_values",
+    "account.cash.rounding.compute_difference",
+    "account.move._get_product_base_line_currency_rate",
+    "account.move._get_rounded_base_and_tax_lines",
+    "account.move._prepare_product_base_line_for_taxes_computation",
+    "account.move.line._compute_totals",
+    "account.move._compute_amount",
+    "account.move._compute_needed_terms",
+    "account.move._sync_dynamic_line",
+    "account.move._sync_unbalanced_lines",
+    "account.move._sync_rounding_lines",
+    "account.move._sync_tax_lines",
+    "account.move._sync_non_deductible_base_lines",
+    "account.move._sync_invoice",
+    "account.move.line._sync_invoice",
+    "account.move._get_protected_vals",
+    "account.move._compute_tax_totals",
+    "account.move._compute_expected_currency_rate",
+    "account.move._compute_invoice_currency_rate",
+    "account.move._compute_payment_reference",
+    "account.move.line._compute_partner_id",
+    "account.move.line._compute_currency_id",
+    "account.move.line._compute_display_type",
+    "account.move.line._compute_discount_allocation_key",
+    "account.move.line._compute_epd_key",
+    "account.move.line._compute_balance",
+    "account.move.line._compute_tax_ids",
+    "account.move.line._compute_price_unit",
+    "account.move.line._compute_quantity",
+    "account.move.line._compute_analytic_distribution",
+    "account.move.line._compute_product_uom_id",
+    "account.move._field_will_change",
+    "account.move._inverse_currency_id",
+    "account.move._inverse_invoice_payment_term_id",
+    "account.move._inverse_partner_id",
+    "account.move.line._inverse_account_id",
+    "account.move.line._inverse_amount_currency",
+    "account.move.line._inverse_credit",
+    "account.move.line._inverse_debit",
+    "account.move.line._inverse_partner_id",
+    "account.move.line._inverse_product_id",
+    "res.currency._compute_current_rate",
+    "res.currency._compute_decimal_places",
+    "account.move._sync_dynamic_line_needed_values",
+    "account.move._compute_direction_sign",
+    "account.move._compute_invoice_date_due",
+    "account.move._compute_always_tax_exigible",
+    "account.move.line._compute_epd_needed",
+    "account.move.line._compute_discount_allocation_needed",
+    "account.move.line._compute_debit_credit",
+    "account.move.line._compute_amount_currency",
+    "account.move.line._compute_currency_rate",
+    "account.move.line._compute_sequence",
+    "account.move.line._compute_name",
+    "account.move.line._compute_account_id",
+    "account.move.line._compute_term_key",
+    "account.move.line._compute_is_storno",
+    "account.move.line._compute_is_refund",
+    "account.move.line._compute_amount_residual",
+    "odoo.tools.float_utils.float_repr",
+    "odoo.tools.float_utils.float_round",
+]
+# In load order: a later file's method overrides an earlier one's.
+modules = [
+    { name = "odoo.tools.float_utils", path = "odoo/tools/float_utils.py" },
+    { name = "odoo.tools.date_utils", path = "odoo/tools/date_utils.py" },
+    { name = "odoo.tools.misc", path = "odoo/tools/misc.py" },
+    { name = "odoo.addons.base.models.res_currency", path = "odoo/addons/base/models/res_currency.py" },
+    { name = "odoo.addons.analytic.models.analytic_mixin", path = "addons/analytic/models/analytic_mixin.py" },
+    { name = "odoo.addons.account.models.account_tax", path = "addons/account/models/account_tax.py" },
+    { name = "odoo.addons.account.models.account_payment_term", path = "addons/account/models/account_payment_term.py" },
+    { name = "odoo.addons.account.models.account_cash_rounding", path = "addons/account/models/account_cash_rounding.py" },
+    { name = "odoo.addons.account.models.account_move", path = "addons/account/models/account_move.py" },
+    { name = "odoo.addons.account.models.account_move_line", path = "addons/account/models/account_move_line.py" },
+]
+
+# What a name outside the slice means: a primitive of ruff_python_polyfill, or
+# the module of the slice that defines it (Odoo re-exports most of its tools).
+[aliases]
+"odoo._" = "odoo.translate"
+"odoo.models.Model" = "odoo.Model"
+"odoo.fields.Command" = "odoo.Command"
+"odoo.tools.frozendict" = "odoo.frozendict"
+"odoo.tools.clean_context" = "odoo.tools.misc.clean_context"
+"odoo.tools.float_round" = "odoo.tools.float_utils.float_round"
+"odoo.tools.float_repr" = "odoo.tools.float_utils.float_repr"
+"odoo.tools.float_is_zero" = "odoo.tools.float_utils.float_is_zero"
+"odoo.tools.float_compare" = "odoo.tools.float_utils.float_compare"
+
+# These generators run to their end before the loop over them starts. That is
+# the same as interleaving them, because of what the loop does.
+[generators.eager]
+"account.tax._propagate_extra_taxes_base.get_tax_before" = "reads self and each tax's 'batch'; the loop over it writes only 'extra_base_for_tax' and 'extra_base_for_base'"
+"account.tax._propagate_extra_taxes_base.get_tax_after" = "reads self and each tax's 'batch'; the loop over it writes only 'extra_base_for_tax' and 'extra_base_for_base'"
+
+"account.move._sync_tax_lines.get_changed_lines.<genexpr>" = "reads only; its consumers any() and list() cannot tell"
+"account.move._sync_unbalanced_lines.<genexpr>" = "reads each move's state, which the loop over it does not change"
+
+# Answered by od-orm or by the crate that uses it, also where the slice defines
+# them: the ORM's own methods, SQL, and what an invoice under test does not reach.
+[boundary]
+calls = [
+    # the ORM
+    "add_to_compute", "contains", "convert_to_cache", "convert_to_write", "create", "execute", "exists", "fetch", "fetchall",
+    "filtered_domain", "flush_model", "get_currency_field", "invalidate_recordset", "is_protected", "new", "unlink", "write",
+    # SQL behind a method
+    "_get_company_ids", "_get_filtered_supplier", "_get_most_frequent_account_for_partner", "_get_rates", "_get_unbalanced_moves",
+    # defaults of an invoice line, taken as given
+    "_check_company_domain", "_get_distribution", "_get_tax_included_unit_price", "get_product_accounts", "map_account", "map_tax", "precision_get",
+    # analytic lines
+    "_inverse_analytic_distribution",
+    # a field of account.account that shares its name with a method of the journal item
+    "reconcile",
+]
+
+[exceptions]
+"odoo.exceptions.UserError" = "Exception"
+"odoo.exceptions.ValidationError" = "odoo.exceptions.UserError"
