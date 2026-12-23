@@ -51,6 +51,7 @@ struct Inner {
     protected: RefCell<HashSet<Place>>,
     answers: BTreeMap<&'static str, Answer>,
     queries: Vec<(&'static str, Query)>,
+    complete: Option<BTreeSet<(String, String)>>,
     fetched: RefCell<Vec<Value>>,
     today: Option<Date>,
     company: i64,
@@ -73,6 +74,9 @@ pub struct Setup {
     /// By method name, or by `model.method`, which wins.
     pub answers: BTreeMap<&'static str, Answer>,
     pub queries: Vec<(&'static str, Query)>,
+    /// The one2many fields, by model and name, whose records are all loaded
+    /// with it. Reading another one is an error. `None`: every one is.
+    pub complete: Option<BTreeSet<(String, String)>>,
 }
 
 fn text(value: &Value) -> R<Rc<str>> {
@@ -110,6 +114,7 @@ impl Store {
             next_id: Cell::new(1),
             answers: setup.answers,
             queries: setup.queries,
+            complete: setup.complete,
             today: setup.today,
             company: setup.company,
             float_round: setup.float_round,
@@ -163,6 +168,16 @@ impl Store {
         own.or_else(|| answers.get(method))
     }
 
+    /// The id the next new record gets.
+    pub fn next_id(&self) -> i64 {
+        self.0.next_id.get()
+    }
+
+    /// Whether a field of a record has a value, be it a stale one.
+    pub fn has(&self, model: &str, id: i64, field: &str) -> bool {
+        self.slot(model, id, field).is_some()
+    }
+
     /// Forget the records `new()` made of a model.
     pub fn forget_new(&self, model: &str) {
         if let Some(rows) = self.0.rows.borrow_mut().get_mut(model) {
@@ -200,12 +215,38 @@ impl Store {
     }
 
     fn known(&self, model: &str, name: &str) -> R<&Field> {
-        self.0.registry.field(model, name).ok_or_else(|| {
-            Exc::new(
-                "AttributeError",
-                format!("'{model}' object has no attribute '{name}'"),
-            )
+        let registry = &self.0.registry;
+        registry.field(model, name).ok_or_else(|| {
+            if registry.fields(model).next().is_none() {
+                return Exc::not_lowered(format!("{model}.{name}: the registry has no such model"));
+            }
+            let message = format!("'{model}' object has no attribute '{name}'");
+            Exc::new("AttributeError", message)
         })
+    }
+
+    /// Run the method that computes a field: a compiled one, or the host's.
+    fn run_compute(&self, ctx: &Ctx, model: &str, id: i64, method: &str, env: &Rc<Env>) -> R {
+        if let Some(method) = ctx.method(model, method) {
+            return (method.f)(ctx, Args::new().pos(single(model, id, env)));
+        }
+        let own = format!("{model}.{method}");
+        let answer = self.0.answers.get(own.as_str());
+        let answer = answer.ok_or_else(|| Exc::not_lowered(own.as_str()))?;
+        let record = Records {
+            model: model.into(),
+            ids: vec![id].into(),
+            env: Rc::clone(env),
+        };
+        answer(self, ctx, &record, Args::new())
+    }
+
+    fn can_compute(&self, ctx: &Ctx, model: &str, method: &str) -> bool {
+        ctx.method(model, method).is_some()
+            || self
+                .0
+                .answers
+                .contains_key(format!("{model}.{method}").as_str())
     }
 
     fn empty(field: &Field, env: &Rc<Env>) -> Value {
@@ -261,10 +302,23 @@ impl Store {
             let first = |of: &Value| ops::slice(of, &Value::None, &Value::Int(1));
             for part in relations {
                 at = ops::getitem(ctx, &first(&at)?, &Value::str(part.as_str()))?;
+                // Nothing at the end of an empty relation, whatever its model.
+                if !at.truthy() {
+                    return Ok(Self::empty(field, env));
+                }
             }
             return ops::getitem(ctx, &first(&at)?, &Value::str(last.as_str()));
         }
-        if field.kind == "one2many" && field.compute.is_empty() {
+        // One that Odoo computes for a new record is read like any other later.
+        let kept = !created && field.stored && slot.is_none();
+        if field.kind == "one2many" && (field.compute.is_empty() || kept) {
+            let known = self.0.complete.as_ref();
+            if !created && known.is_some_and(|k| !k.contains(&(model.to_owned(), name.to_owned())))
+            {
+                return Err(Exc::not_lowered(format!(
+                    "not all {name} of {model}({id}) are loaded"
+                )));
+            }
             let mut lines = Vec::new();
             for line in self.lines(field, id) {
                 if self.in_domain(ctx, field, line, env)? {
@@ -338,12 +392,12 @@ impl Store {
 
     fn compute(&self, ctx: &Ctx, model: &str, id: i64, name: &str, env: &Rc<Env>) -> R {
         let field = self.known(model, name)?;
-        let Some(method) = ctx.method(model, &field.compute) else {
+        if !self.can_compute(ctx, model, &field.compute) {
             return Err(Exc::not_lowered(format!(
                 "{model}.{name} is computed by {}",
                 field.compute
             )));
-        };
+        }
         let place = (model.to_owned(), id, field.compute.clone());
         // Everything the method computes is current once it ran.
         let group: Vec<String> = self
@@ -353,7 +407,7 @@ impl Store {
             .map(|(n, _)| n.to_owned())
             .collect();
         self.0.computing.borrow_mut().insert(place.clone());
-        let done = (method.f)(ctx, Args::new().pos(single(model, id, env)));
+        let done = self.run_compute(ctx, model, id, &field.compute, env);
         self.0.computing.borrow_mut().remove(&place);
         done?;
         for other in &group {
@@ -818,7 +872,7 @@ impl Store {
                         && !held(&self.0.computing, &field.compute)
                         && field.stored
                         && !field.compute.is_empty()
-                        && ctx.method(model, &field.compute).is_some()
+                        && self.can_compute(ctx, model, &field.compute)
                     {
                         due.push((model.clone(), *id, name.to_owned()));
                     }
@@ -1013,6 +1067,8 @@ fn holds(ctx: &Ctx, record: &Value, leaf: &Value) -> R<bool> {
 
 /// The model `env.cr` stands for.
 const CURSOR: &str = "odoo.sql_db.Cursor";
+/// `env.cache`, likewise.
+const CACHE: &str = "odoo.orm.Cache";
 
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
@@ -1099,6 +1155,14 @@ impl Host for Store {
             )),
             "user" => Ok(single("res.users", 1, &env)),
             "cr" => Ok(single(CURSOR, 1, &env)),
+            "cache" => Ok(single(CACHE, 1, &env)),
+            "execute_query_dict" => Ok(func(name, move |ctx, args| match &*args.pos {
+                [Value::Sql(sql)] => {
+                    let parameters = Value::list(sql.params.clone());
+                    store.query(ctx, &sql.code, &parameters).map(Value::list)
+                }
+                _ => Err(Exc::type_error("execute_query_dict() takes SQL")),
+            })),
             "is_protected" => Ok(func(name, move |_, args| {
                 let (field, r) = place(&args)?;
                 let held = store.0.protected.borrow();
@@ -1118,6 +1182,15 @@ impl Host for Store {
     }
 
     fn call(&self, ctx: &Ctx, records: &Records, name: &str, args: Args) -> R {
+        if &*records.model == CACHE {
+            return match (name, &*args.pos) {
+                ("contains", [Value::Records(r), Value::Field(f)]) => {
+                    let held = |id: &i64| self.slot(&r.model, *id, &f.1).is_some_and(|s| !s.stale);
+                    Ok(Value::Bool(r.ids.iter().all(held)))
+                }
+                _ => Err(Exc::not_lowered(format!("env.cache.{name}()"))),
+            };
+        }
         if &*records.model == CURSOR {
             return self.cursor(ctx, name, &args);
         }
@@ -1247,14 +1320,17 @@ impl Store {
         }
     }
 
+    fn query(&self, ctx: &Ctx, sql: &str, parameters: &Value) -> R<Vec<Value>> {
+        match self.0.queries.iter().find(|(part, _)| sql.contains(part)) {
+            Some((_, query)) => query(self, ctx, parameters),
+            None => Err(Exc::not_lowered(format!("the query {sql}"))),
+        }
+    }
+
     fn cursor(&self, ctx: &Ctx, name: &str, args: &Args) -> R {
         match (name, &*args.pos) {
             ("execute", [Value::Str(sql), parameters]) => {
-                let Some((_, query)) = self.0.queries.iter().find(|(part, _)| sql.contains(part))
-                else {
-                    return Err(Exc::not_lowered(format!("the query {sql}")));
-                };
-                let rows = query(self, ctx, parameters)?;
+                let rows = self.query(ctx, sql, parameters)?;
                 *self.0.fetched.borrow_mut() = rows;
                 Ok(Value::None)
             }

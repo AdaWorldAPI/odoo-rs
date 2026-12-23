@@ -12,8 +12,12 @@ CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_account_id
 CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_amount_currency
 CALLEE_NOT_NAMED	odoo::account.move.line::_sync_invoice
 CALLEE_NOT_NAMED	odoo::account.move::_compute_amount
+CALLEE_NOT_NAMED	odoo::account.move::_compute_name
+CALLEE_NOT_NAMED	odoo::account.move::_compute_partner_bank_id
+CALLEE_NOT_NAMED	odoo::account.move::_compute_payment_state
 CALLEE_NOT_NAMED	odoo::account.move::_conditional_add_to_compute
 CALLEE_NOT_NAMED	odoo::account.move::_field_will_change
+CALLEE_NOT_NAMED	odoo::account.move::_inverse_name
 CALLEE_NOT_NAMED	odoo::account.move::_recompute_cash_rounding_lines
 CALLEE_NOT_NAMED	odoo::account.move::_sync_dynamic_line
 CALLEE_NOT_NAMED	odoo::account.move::_sync_dynamic_line_needed_values

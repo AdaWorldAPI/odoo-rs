@@ -11,8 +11,8 @@ ODOO_SRC=<checkout> cargo run -p ruff_python_lower -- ../odoo-rs/odoo.toml   # i
 It computes what an invoice needs from its lines: tax amounts and bases per line,
 the rounding over the document, the tax lines with accounts and tags, and the
 totals. It also has the methods that keep those lines right when an invoice
-changes; [INVOICES.md](INVOICES.md) describes what runs them. 152 functions are
-reached from the 71 roots, and all 152 were lowered.
+changes; [INVOICES.md](INVOICES.md) describes what runs them. 165 functions are
+reached from the 82 roots, and all 165 were lowered.
 
 ## What was compared (2026-12-23)
 
@@ -50,7 +50,7 @@ checks that the roots reach exactly the functions that were compiled.
   Odoo on 3.10 or 3.11 can round differently; `Ctx::python_minor` selects it.
 - Only `account`'s own definitions. An addon that overrides one of these methods
   (`l10n_account_withholding_tax` does) needs its file in `odoo.toml`.
-- It reads records through a `Host`. `od-orm` is one, with records in memory; a
-  host over PostgreSQL does not exist yet, and nothing writes invoice rows yet.
+- It reads records through a `Host`. `od-orm` is one, with records in memory,
+  which `od-invoice` can fill from PostgreSQL.
 - The code is a translation of Odoo's source, so the crate carries Odoo's
   licence, LGPL-3.0, and not this repository's.

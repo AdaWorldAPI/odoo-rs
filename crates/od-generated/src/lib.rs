@@ -314,6 +314,46 @@ Ok(rt::Value::None)
     run(ctx, args).map_err(|e| e.at("account.move._compute_amount"))
 }
 
+/// `account.move._compute_bank_partner_id`, addons/account/models/account_move.py:1942-1948
+pub fn account_move___compute_bank_partner_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_bank_partner_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_move = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_move = v2;
+if (rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_inbound", rt::Args::new())?).truthy() {
+{
+let v3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "partner_id")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "bank_partner_id", v3.clone())?;
+}
+} else {
+{
+let v4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "commercial_partner_id")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "bank_partner_id", v4.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_bank_partner_id"))
+}
+
+/// `account.move._compute_delivery_date`, addons/account/models/account_move.py:1100-1101
+pub fn account_move___compute_delivery_date(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_delivery_date", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_delivery_date"))
+}
+
 /// `account.move._compute_direction_sign`, addons/account/models/account_move.py:1161-1167
 pub fn account_move___compute_direction_sign(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -420,6 +460,48 @@ rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "invoice_date_due", v9.
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.move._compute_invoice_date_due"))
+}
+
+/// `account.move._compute_name`, addons/account/models/account_move.py:951-968
+pub fn account_move___compute_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_move = rt::Value::Unbound;
+let mut l_move_has_name = rt::Value::Unbound;
+l_self = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sorted", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_m = p.required("m")?;
+p.finish()?;
+Ok(rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "date")?, { let b1 = rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "ref")?; if b1.truthy() { b1 } else { rt::Value::str("") } }, rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "_origin")?, "id")?]))
+})
+}))?;
+{
+let mut it2 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v3) = it2.next()? {
+l_move = v3;
+if { let c4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c5 = rt::Value::str("cancel"); c4.py_eq(&c5) } {
+continue;
+}
+l_move_has_name = { let b6 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?; if !b6.truthy() { b6 } else { rt::Value::Bool({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?; let c8 = rt::Value::str("/"); !c7.py_eq(&c8) }) } };
+if ((!((rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "posted_before")?).truthy())) && (!((rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_sequence_matches_date", rt::Args::new())?).truthy()))) {
+{
+let v9 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "name", v9.clone())?;
+}
+continue;
+}
+if (((rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?).truthy()) && (!((rt::call::load(&l_move_has_name, "move_has_name")?).truthy())) && ({ let c10 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c11 = rt::Value::str("draft"); !c10.py_eq(&c11) })) {
+rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_set_next_sequence", rt::Args::new())?;
+}
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_inverse_name", rt::Args::new())?;
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_name"))
 }
 
 /// `account.move._compute_needed_terms`, addons/account/models/account_move.py:1408-1477
@@ -547,6 +629,54 @@ Ok(rt::Value::None)
     run(ctx, args).map_err(|e| e.at("account.move._compute_needed_terms"))
 }
 
+/// `account.move._compute_partner_bank_id`, addons/account/models/account_move.py:1052-1078
+pub fn account_move___compute_partner_bank_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_partner_bank_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l__bank_selection_key = rt::Value::Unbound;
+let l_move = rt::unbound();
+let mut l_payment_method = rt::Value::Unbound;
+l__bank_selection_key = {
+let l_move = l_move.clone();
+rt::func("_bank_selection_key", move |ctx, args| {
+let mut p = rt::Params::new("_bank_selection_key", args);
+let mut l_bank = p.required("bank")?;
+p.finish()?;
+let mut l_currency_priority = rt::Value::Unbound;
+if (({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_bank, "bank")?, "currency_id")?; let c2 = rt::ops::attr(ctx, &l_move.get("move")?, "currency_id")?; c1.py_eq(&c2) }) || (!((rt::ops::attr(ctx, &rt::call::load(&l_bank, "bank")?, "currency_id")?).truthy()))) {
+l_currency_priority = rt::Value::Int(0);
+} else {
+l_currency_priority = rt::Value::Int(1);
+}
+return Ok(rt::Value::tuple(vec![rt::call::load(&l_currency_priority, "currency_priority")?, rt::Value::Bool(!((rt::ops::attr(ctx, &rt::call::load(&l_bank, "bank")?, "allow_out_payment")?).truthy()))]));
+Ok(rt::Value::None)
+})
+};
+{
+let mut it3 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v4) = it3.next()? {
+l_move.set(v4);
+if (((rt::ops::call_method(ctx, &l_move.get("move")?, "is_inbound", rt::Args::new())?).truthy()) && (({ let w6 = { let b5 = rt::ops::attr(ctx, &l_move.get("move")?, "preferred_payment_method_line_id")?; if b5.truthy() { b5 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "bank_partner_id")?, "property_inbound_payment_method_line_id")? } }; l_payment_method = w6.clone();
+w6 }).truthy()) && ((rt::ops::attr(ctx, &rt::call::load(&l_payment_method, "payment_method")?, "journal_id")?).truthy())) {
+{
+let v7 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_method, "payment_method")?, "journal_id")?, "bank_account_id")?;
+rt::ops::setattr(ctx, &l_move.get("move")?, "partner_bank_id", v7.clone())?;
+}
+continue;
+}
+{
+let v9 = rt::ops::slice(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "bank_partner_id")?, "bank_ids")?, "filtered_domain", rt::Args::new().pos(rt::Value::list({ let mut x8: Vec<rt::Value> = Vec::new(); x8.extend(rt::iter(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner.bank"))?, "_check_company_domain", rt::Args::new().pos(rt::ops::attr(ctx, &l_move.get("move")?, "company_id")?))?)?.collect()?); x8.push(rt::Value::tuple(vec![rt::Value::str("active"), rt::Value::str("="), rt::Value::Bool(true)])); x8 })))?, "sorted", rt::Args::new().kw("key", rt::call::load(&l__bank_selection_key, "_bank_selection_key")?))?, &rt::Value::None, &rt::Value::Int(1))?;
+rt::ops::setattr(ctx, &l_move.get("move")?, "partner_bank_id", v9.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_partner_bank_id"))
+}
+
 /// `account.move._compute_payment_reference`, addons/account/models/account_move.py:843-850
 pub fn account_move___compute_payment_reference(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -575,6 +705,192 @@ rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_inverse_payment_r
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.move._compute_payment_reference"))
+}
+
+/// `account.move._compute_payment_state`, addons/account/models/account_move.py:1249-1342
+pub fn account_move___compute_payment_state(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_payment_state", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let l_self = rt::Cell::new(l_self);
+let l__invoice_qualifies = rt::unbound();
+let mut l_counterpart_field = rt::Value::Unbound;
+let mut l_currency = rt::Value::Unbound;
+let mut l_groups = rt::Value::Unbound;
+let mut l_in_reverse = rt::Value::Unbound;
+let mut l_invoice = rt::Value::Unbound;
+let mut l_invoices = rt::Value::Unbound;
+let mut l_misc_reverse = rt::Value::Unbound;
+let mut l_move_type = rt::Value::Unbound;
+let mut l_new_pmt_state = rt::Value::Unbound;
+let mut l_out_reverse = rt::Value::Unbound;
+let mut l_payment_data = rt::Value::Unbound;
+let mut l_queries = rt::Value::Unbound;
+let mut l_reconciliation_vals = rt::Value::Unbound;
+let mut l_reverse_move_types = rt::Value::Unbound;
+let mut l_row = rt::Value::Unbound;
+let mut l_source_field = rt::Value::Unbound;
+let mut l_stored_ids = rt::Value::Unbound;
+let mut l_x = rt::Value::Unbound;
+l__invoice_qualifies.set({
+let l_self = l_self.clone();
+rt::func("_invoice_qualifies", move |ctx, args| {
+let mut p = rt::Params::new("_invoice_qualifies", args);
+let mut l_move = p.required("move")?;
+p.finish()?;
+let mut l_currency = rt::Value::Unbound;
+l_currency = { let b1 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?; if b1.truthy() { b1 } else { let b2 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "currency_id")?; if b2.truthy() { b2 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "company")?, "currency_id")? } } };
+return Ok({ let b3 = rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_invoice", rt::Args::new().pos(rt::Value::Bool(true)))?; if !b3.truthy() { b3 } else { { let b4 = rt::Value::Bool({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c6 = rt::Value::str("posted"); c5.py_eq(&c6) }); if b4.truthy() { b4 } else { { let b7 = rt::Value::Bool({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c9 = rt::Value::str("draft"); c8.py_eq(&c9) }); if !b7.truthy() { b7 } else { rt::Value::Bool(!((rt::ops::call_method(ctx, &rt::call::load(&l_currency, "currency")?, "is_zero", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "amount_total")?))?).truthy())) } } } } } });
+Ok(rt::Value::None)
+})
+});
+l_groups = rt::ops::call_method(ctx, &l_self.get("self")?, "grouped", rt::Args::new().pos({
+let l__invoice_qualifies = l__invoice_qualifies.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_move = p.required("move")?;
+p.finish()?;
+Ok(if { let c10 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "payment_state")?; let c11 = rt::Value::str("invoicing_legacy"); c10.py_eq(&c11) } { rt::Value::str("legacy") } else { if { let c12 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "payment_state")?; let c13 = rt::Value::str("blocked"); c12.py_eq(&c13) } { rt::Value::str("blocked") } else { if (rt::call::call(ctx, &l__invoice_qualifies.get("_invoice_qualifies")?, rt::Args::new().pos(rt::call::load(&l_move, "move")?))?).truthy() { rt::Value::str("invoices") } else { rt::Value::str("unpaid") } } })
+})
+}))?;
+{
+let v14 = rt::Value::str("not_paid");
+rt::ops::setattr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_groups, "groups")?, "get", rt::Args::new().pos(rt::Value::str("unpaid")).pos(rt::ops::call_method(ctx, &l_self.get("self")?, "browse", rt::Args::new())?))?, "payment_state", v14.clone())?;
+}
+l_invoices = rt::ops::call_method(ctx, &rt::call::load(&l_groups, "groups")?, "get", rt::Args::new().pos(rt::Value::str("invoices")).pos(rt::ops::call_method(ctx, &l_self.get("self")?, "browse", rt::Args::new())?))?;
+l_stored_ids = rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_invoices, "invoices")?, "ids")?))?;
+if (rt::call::load(&l_stored_ids, "stored_ids")?).truthy() {
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("account.partial.reconcile"))?, "flush_model", rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("account.payment"))?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("is_matched")])))?;
+l_queries = rt::Value::list(vec![]);
+{
+let mut it15 = rt::iter(&rt::Value::tuple(vec![rt::Value::tuple(vec![rt::Value::str("debit_move_id"), rt::Value::str("credit_move_id")]), rt::Value::tuple(vec![rt::Value::str("credit_move_id"), rt::Value::str("debit_move_id")])]))?;
+while let Some(v16) = it15.next()? {
+let mut u17 = rt::ops::unpack(&v16, 2)?;
+let i18 = u17.next().unwrap_or(rt::Value::None);
+l_source_field = i18;
+let i19 = u17.next().unwrap_or(rt::Value::None);
+l_counterpart_field = i19;
+rt::ops::call_method(ctx, &rt::call::load(&l_queries, "queries")?, "append", rt::Args::new().pos(rt::builtins::call(ctx, "odoo.SQL", rt::Args::new().pos(rt::Value::str("\n                    SELECT\n                        source_line.id AS source_line_id,\n                        source_line.move_id AS source_move_id,\n                        account.account_type AS source_line_account_type,\n                        ARRAY_AGG(counterpart_move.move_type) AS counterpart_move_types,\n                        COALESCE(BOOL_AND(COALESCE(pay.is_matched, FALSE))\n                            FILTER (WHERE counterpart_move.origin_payment_id IS NOT NULL), TRUE) AS all_payments_matched,\n                        BOOL_OR(COALESCE(BOOL(pay.id), FALSE)) as has_payment,\n                        BOOL_OR(COALESCE(BOOL(counterpart_move.statement_line_id), FALSE)) as has_st_line\n                    FROM account_partial_reconcile part\n                    JOIN account_move_line source_line ON source_line.id = part.%s\n                    JOIN account_account account ON account.id = source_line.account_id\n                    JOIN account_move_line counterpart_line ON counterpart_line.id = part.%s\n                    JOIN account_move counterpart_move ON counterpart_move.id = counterpart_line.move_id\n                    LEFT JOIN account_payment pay ON pay.id = counterpart_move.origin_payment_id\n                    WHERE source_line.move_id IN %s AND counterpart_line.move_id != source_line.move_id\n                    GROUP BY source_line.id, source_line.move_id, account.account_type\n                ")).pos(rt::builtins::call(ctx, "odoo.SQL.identifier", rt::Args::new().pos(rt::call::load(&l_source_field, "source_field")?))?).pos(rt::builtins::call(ctx, "odoo.SQL.identifier", rt::Args::new().pos(rt::call::load(&l_counterpart_field, "counterpart_field")?))?).pos(rt::call::load(&l_stored_ids, "stored_ids")?))?))?;
+}
+}
+l_payment_data = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("list")))?;
+{
+let mut it20 = rt::iter(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "execute_query_dict", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::builtins::call(ctx, "odoo.SQL", rt::Args::new().pos(rt::Value::str(" UNION ALL ")))?, "join", rt::Args::new().pos(rt::call::load(&l_queries, "queries")?))?))?)?;
+while let Some(v21) = it20.next()? {
+l_row = v21;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_payment_data, "payment_data")?, &rt::ops::getitem(ctx, &rt::call::load(&l_row, "row")?, &rt::Value::str("source_move_id"))?)?, "append", rt::Args::new().pos(rt::call::load(&l_row, "row")?))?;
+}
+}
+} else {
+l_payment_data = { let mut d22 = rt::Dict::default(); rt::Value::dict(d22) };
+}
+{
+let mut it23 = rt::iter(&rt::call::load(&l_invoices, "invoices")?)?;
+while let Some(v24) = it23.next()? {
+l_invoice = v24;
+l_currency = { let b25 = rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "currency_id")?; if b25.truthy() { b25 } else { let b26 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "company_id")?, "currency_id")?; if b26.truthy() { b26 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "company")?, "currency_id")? } } };
+l_reconciliation_vals = rt::ops::call_method(ctx, &rt::call::load(&l_payment_data, "payment_data")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "id")?).pos(rt::Value::list(vec![])))?;
+l_reconciliation_vals = { let mut x27: Vec<rt::Value> = Vec::new(); let mut it28 = rt::iter(&rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?)?; let mut l_x = rt::Value::Unbound;
+while let Some(v29) = it28.next()? { l_x = v29;
+if { let c30 = rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("source_line_account_type"))?; let c31 = rt::Value::tuple(vec![rt::Value::str("asset_receivable"), rt::Value::str("liability_payable")]); rt::ops::contains(ctx, &c31, &c30)? } { x27.push(rt::call::load(&l_x, "x")?); } } rt::Value::list(x27) };
+l_new_pmt_state = rt::Value::str("not_paid");
+if (rt::ops::call_method(ctx, &rt::call::load(&l_currency, "currency")?, "is_zero", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "amount_residual")?))?).truthy() {
+if ('g32: { let mut it33 = rt::iter(&rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?)?; let mut l_x = rt::Value::Unbound;
+while let Some(v34) = it33.next()? { l_x = v34;
+if ({ let b35 = rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("has_payment"))?; if b35.truthy() { b35 } else { rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("has_st_line"))? } }).truthy() { break 'g32 rt::Value::Bool(true); } } rt::Value::Bool(false) }).truthy() {
+if ('g36: { let mut it37 = rt::iter(&rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?)?; let mut l_x = rt::Value::Unbound;
+while let Some(v38) = it37.next()? { l_x = v38;
+if !(rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("all_payments_matched"))?).truthy() { break 'g36 rt::Value::Bool(false); } } rt::Value::Bool(true) }).truthy() {
+l_new_pmt_state = rt::Value::str("paid");
+} else {
+l_new_pmt_state = rt::ops::call_method(ctx, &rt::call::load(&l_invoice, "invoice")?, "_get_invoice_in_payment_state", rt::Args::new())?;
+}
+} else {
+l_new_pmt_state = rt::Value::str("paid");
+l_reverse_move_types = rt::builtins::call(ctx, "set", rt::Args::new())?;
+{
+let mut it39 = rt::iter(&rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?)?;
+while let Some(v40) = it39.next()? {
+l_x = v40;
+{
+let mut it41 = rt::iter(&rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("counterpart_move_types"))?)?;
+while let Some(v42) = it41.next()? {
+l_move_type = v42;
+rt::ops::call_method(ctx, &rt::call::load(&l_reverse_move_types, "reverse_move_types")?, "add", rt::Args::new().pos(rt::call::load(&l_move_type, "move_type")?))?;
+}
+}
+}
+}
+l_in_reverse = { let b43 = rt::Value::Bool({ let c44 = rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "move_type")?; let c45 = rt::Value::tuple(vec![rt::Value::str("in_invoice"), rt::Value::str("in_receipt")]); rt::ops::contains(ctx, &c45, &c44)? }); if !b43.truthy() { b43 } else { { let b46 = rt::Value::Bool({ let c47 = rt::call::load(&l_reverse_move_types, "reverse_move_types")?; let c48 = rt::Value::set(rt::Set::collect(vec![rt::Value::str("in_refund")])?); c47.py_eq(&c48) }); if b46.truthy() { b46 } else { rt::Value::Bool({ let c49 = rt::call::load(&l_reverse_move_types, "reverse_move_types")?; let c50 = rt::Value::set(rt::Set::collect(vec![rt::Value::str("in_refund"), rt::Value::str("entry")])?); c49.py_eq(&c50) }) } } } };
+l_out_reverse = { let b51 = rt::Value::Bool({ let c52 = rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "move_type")?; let c53 = rt::Value::tuple(vec![rt::Value::str("out_invoice"), rt::Value::str("out_receipt")]); rt::ops::contains(ctx, &c53, &c52)? }); if !b51.truthy() { b51 } else { { let b54 = rt::Value::Bool({ let c55 = rt::call::load(&l_reverse_move_types, "reverse_move_types")?; let c56 = rt::Value::set(rt::Set::collect(vec![rt::Value::str("out_refund")])?); c55.py_eq(&c56) }); if b54.truthy() { b54 } else { rt::Value::Bool({ let c57 = rt::call::load(&l_reverse_move_types, "reverse_move_types")?; let c58 = rt::Value::set(rt::Set::collect(vec![rt::Value::str("out_refund"), rt::Value::str("entry")])?); c57.py_eq(&c58) }) } } } };
+l_misc_reverse = { let b59 = rt::Value::Bool({ let c60 = rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "move_type")?; let c61 = rt::Value::tuple(vec![rt::Value::str("entry"), rt::Value::str("out_refund"), rt::Value::str("in_refund")]); rt::ops::contains(ctx, &c61, &c60)? }); if !b59.truthy() { b59 } else { rt::Value::Bool({ let c62 = rt::call::load(&l_reverse_move_types, "reverse_move_types")?; let c63 = rt::Value::set(rt::Set::collect(vec![rt::Value::str("entry")])?); c62.py_eq(&c63) }) } };
+if (((rt::call::load(&l_in_reverse, "in_reverse")?).truthy()) || ((rt::call::load(&l_out_reverse, "out_reverse")?).truthy()) || ((rt::call::load(&l_misc_reverse, "misc_reverse")?).truthy())) {
+l_new_pmt_state = rt::Value::str("reversed");
+}
+}
+} else if (({ let c64 = rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "state")?; let c65 = rt::Value::str("posted"); c64.py_eq(&c65) }) && ((rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "matched_payment_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_p = p.required("p")?;
+p.finish()?;
+Ok({ let b66 = rt::Value::Bool(!((rt::ops::attr(ctx, &rt::call::load(&l_p, "p")?, "move_id")?).truthy())); if !b66.truthy() { b66 } else { rt::Value::Bool({ let c67 = rt::ops::attr(ctx, &rt::call::load(&l_p, "p")?, "state")?; let c68 = rt::Value::str("in_process"); c67.py_eq(&c68) }) } })
+})
+}))?).truthy())) {
+l_new_pmt_state = rt::ops::call_method(ctx, &rt::call::load(&l_invoice, "invoice")?, "_get_invoice_in_payment_state", rt::Args::new())?;
+} else if (rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?).truthy() {
+l_new_pmt_state = rt::Value::str("partial");
+} else if (({ let c69 = rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "state")?; let c70 = rt::Value::str("posted"); c69.py_eq(&c70) }) && ((rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "matched_payment_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_p = p.required("p")?;
+p.finish()?;
+Ok({ let b71 = rt::Value::Bool(!((rt::ops::attr(ctx, &rt::call::load(&l_p, "p")?, "move_id")?).truthy())); if !b71.truthy() { b71 } else { rt::Value::Bool({ let c72 = rt::ops::attr(ctx, &rt::call::load(&l_p, "p")?, "state")?; let c73 = rt::Value::str("paid"); c72.py_eq(&c73) }) } })
+})
+}))?).truthy())) {
+l_new_pmt_state = rt::ops::call_method(ctx, &rt::call::load(&l_invoice, "invoice")?, "_get_invoice_in_payment_state", rt::Args::new())?;
+}
+{
+let v74 = rt::call::load(&l_new_pmt_state, "new_pmt_state")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_invoice, "invoice")?, "payment_state", v74.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_payment_state"))
+}
+
+/// `account.move._compute_preferred_payment_method_line_id`, addons/account/models/account_move.py:1553-1560
+pub fn account_move___compute_preferred_payment_method_line_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_preferred_payment_method_line_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_move = rt::Value::Unbound;
+let mut l_partner = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_move = v2;
+l_partner = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "with_company", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?))?;
+if (rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_sale_document", rt::Args::new())?).truthy() {
+{
+let v3 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "property_inbound_payment_method_line_id")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "preferred_payment_method_line_id", v3.clone())?;
+}
+} else {
+{
+let v4 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "property_outbound_payment_method_line_id")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "preferred_payment_method_line_id", v4.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_preferred_payment_method_line_id"))
 }
 
 /// `account.move._compute_tax_totals`, addons/account/models/account_move.py:1845-1877
@@ -618,6 +934,17 @@ rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "tax_totals", v14.clone
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.move._compute_tax_totals"))
+}
+
+/// `account.move._compute_taxable_supply_date`, addons/account/models/account_move.py:1108-1109
+pub fn account_move___compute_taxable_supply_date(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_taxable_supply_date", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_taxable_supply_date"))
 }
 
 /// `account.move._conditional_add_to_compute`, addons/account/models/account_move.py:7365-7373
@@ -773,6 +1100,18 @@ return Ok({ let b1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "invo
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.move._get_invoice_currency_rate_date"))
+}
+
+/// `account.move._get_invoice_in_payment_state`, addons/account/models/account_move.py:7417-7422
+pub fn account_move___get_invoice_in_payment_state(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_invoice_in_payment_state", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::Value::str("paid"));
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._get_invoice_in_payment_state"))
 }
 
 /// `account.move._get_product_base_line_currency_rate`, addons/account/models/account_move.py:1606-1609
@@ -971,6 +1310,26 @@ Ok(rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "d
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.move._inverse_invoice_payment_term_id"))
+}
+
+/// `account.move._inverse_name`, addons/account/models/account_move.py:2669-2673
+pub fn account_move___inverse_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_inverse_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_conditional_add_to_compute", rt::Args::new().pos(rt::Value::str("payment_reference")).pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_move = p.required("move")?;
+p.finish()?;
+Ok({ let b1 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?; if !b1.truthy() { b1 } else { rt::Value::Bool({ let c2 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?; let c3 = rt::Value::str("/"); !c2.py_eq(&c3) }) } })
+})
+}))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_update_sequence_made_gap", rt::Args::new())?;
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._inverse_name"))
 }
 
 /// `account.move._inverse_partner_id`, addons/account/models/account_move.py:2619-2626
@@ -3682,6 +4041,28 @@ Ok(rt::Value::None)
     run(ctx, args).map_err(|e| e.at("account.move.line._compute_name"))
 }
 
+/// `account.move.line._compute_no_followup`, addons/account/models/account_move_line.py:1357-1360
+pub fn account_move_line___compute_no_followup(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_no_followup", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_aml = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_aml = v2;
+{
+let v5 = rt::Value::Bool({ let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_aml, "aml")?, "journal_id")?, "type")?; let c4 = rt::Value::str("general"); c3.py_eq(&c4) });
+rt::ops::setattr(ctx, &rt::call::load(&l_aml, "aml")?, "no_followup", v5.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move.line._compute_no_followup"))
+}
+
 /// `account.move.line._compute_partner_id`, addons/account/models/account_move_line.py:537-539
 pub fn account_move_line___compute_partner_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -5291,6 +5672,66 @@ return Ok(rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self,
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.tax._can_be_discounted"))
+}
+
+/// `account.tax._compute_has_negative_factor`, addons/account/models/account_tax.py:524-528
+pub fn account_tax___compute_has_negative_factor(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_has_negative_factor", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_tax = rt::Value::Unbound;
+let mut l_tax_reps = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_tax = v2;
+l_tax_reps = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "invoice_repartition_line_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_x = p.required("x")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "repartition_type")?; let c4 = rt::Value::str("tax"); c3.py_eq(&c4) }))
+})
+}))?;
+{
+let v7 = rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_tax_reps, "tax_reps")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_tax_rep = p.required("tax_rep")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_tax_rep, "tax_rep")?, "factor")?; let c6 = rt::Value::Float(0.0f64); rt::ops::lt(&c5, &c6)? }))
+})
+}))?))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_tax, "tax")?, "has_negative_factor", v7.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.tax._compute_has_negative_factor"))
+}
+
+/// `account.tax._compute_price_include`, addons/account/models/account_tax.py:330-337
+pub fn account_tax___compute_price_include(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_price_include", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_tax = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_tax = v2;
+{
+let v9 = { let b3 = rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "price_include_override")?; let c5 = rt::Value::str("tax_included"); c4.py_eq(&c5) }); if b3.truthy() { b3 } else { { let b6 = rt::Value::Bool({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "company_price_include")?; let c8 = rt::Value::str("tax_included"); c7.py_eq(&c8) }); if !b6.truthy() { b6 } else { rt::Value::Bool(!((rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "price_include_override")?).truthy())) } } } };
+rt::ops::setattr(ctx, &rt::call::load(&l_tax, "tax")?, "price_include", v9.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.tax._compute_price_include"))
 }
 
 /// `account.tax._dispatch_taxes_into_new_base_lines`, addons/account/models/account_tax.py:4089-4245
@@ -8140,6 +8581,28 @@ Ok(rt::Value::None)
     run(ctx, args).map_err(|e| e.at("account.tax.flatten_taxes_hierarchy"))
 }
 
+/// `account.tax.repartition.line._compute_factor`, addons/account/models/account_tax.py:5392-5395
+pub fn account_tax_repartition_line___compute_factor(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_factor", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_record = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_record = v2;
+{
+let v3 = rt::ops::binary(rt::ops::Op::Div, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "factor_percent")?, &rt::Value::Float(100.0f64))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_record, "record")?, "factor", v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.tax.repartition.line._compute_factor"))
+}
+
 /// `account.tax.repartition.line._get_aml_target_tax_account`, addons/account/models/account_tax.py:5402-5411
 pub fn account_tax_repartition_line___get_aml_target_tax_account(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -8660,13 +9123,20 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_collect_tax_cash_basis_values", f: account_move___collect_tax_cash_basis_values },
     rt::Method { model: "account.move", name: "_compute_always_tax_exigible", f: account_move___compute_always_tax_exigible },
     rt::Method { model: "account.move", name: "_compute_amount", f: account_move___compute_amount },
+    rt::Method { model: "account.move", name: "_compute_bank_partner_id", f: account_move___compute_bank_partner_id },
+    rt::Method { model: "account.move", name: "_compute_delivery_date", f: account_move___compute_delivery_date },
     rt::Method { model: "account.move", name: "_compute_direction_sign", f: account_move___compute_direction_sign },
     rt::Method { model: "account.move", name: "_compute_expected_currency_rate", f: account_move___compute_expected_currency_rate },
     rt::Method { model: "account.move", name: "_compute_invoice_currency_rate", f: account_move___compute_invoice_currency_rate },
     rt::Method { model: "account.move", name: "_compute_invoice_date_due", f: account_move___compute_invoice_date_due },
+    rt::Method { model: "account.move", name: "_compute_name", f: account_move___compute_name },
     rt::Method { model: "account.move", name: "_compute_needed_terms", f: account_move___compute_needed_terms },
+    rt::Method { model: "account.move", name: "_compute_partner_bank_id", f: account_move___compute_partner_bank_id },
     rt::Method { model: "account.move", name: "_compute_payment_reference", f: account_move___compute_payment_reference },
+    rt::Method { model: "account.move", name: "_compute_payment_state", f: account_move___compute_payment_state },
+    rt::Method { model: "account.move", name: "_compute_preferred_payment_method_line_id", f: account_move___compute_preferred_payment_method_line_id },
     rt::Method { model: "account.move", name: "_compute_tax_totals", f: account_move___compute_tax_totals },
+    rt::Method { model: "account.move", name: "_compute_taxable_supply_date", f: account_move___compute_taxable_supply_date },
     rt::Method { model: "account.move", name: "_conditional_add_to_compute", f: account_move___conditional_add_to_compute },
     rt::Method { model: "account.move", name: "_field_will_change", f: account_move___field_will_change },
     rt::Method { model: "account.move", name: "_get_automatic_balancing_account", f: account_move___get_automatic_balancing_account },
@@ -8674,11 +9144,13 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_get_expected_currency_rate_at", f: account_move___get_expected_currency_rate_at },
     rt::Method { model: "account.move", name: "_get_invoice_computed_reference", f: account_move___get_invoice_computed_reference },
     rt::Method { model: "account.move", name: "_get_invoice_currency_rate_date", f: account_move___get_invoice_currency_rate_date },
+    rt::Method { model: "account.move", name: "_get_invoice_in_payment_state", f: account_move___get_invoice_in_payment_state },
     rt::Method { model: "account.move", name: "_get_product_base_line_currency_rate", f: account_move___get_product_base_line_currency_rate },
     rt::Method { model: "account.move", name: "_get_protected_vals", f: account_move___get_protected_vals },
     rt::Method { model: "account.move", name: "_get_rounded_base_and_tax_lines", f: account_move___get_rounded_base_and_tax_lines },
     rt::Method { model: "account.move", name: "_inverse_currency_id", f: account_move___inverse_currency_id },
     rt::Method { model: "account.move", name: "_inverse_invoice_payment_term_id", f: account_move___inverse_invoice_payment_term_id },
+    rt::Method { model: "account.move", name: "_inverse_name", f: account_move___inverse_name },
     rt::Method { model: "account.move", name: "_inverse_partner_id", f: account_move___inverse_partner_id },
     rt::Method { model: "account.move", name: "_inverse_payment_reference", f: account_move___inverse_payment_reference },
     rt::Method { model: "account.move", name: "_prepare_cash_rounding_base_line_for_taxes_computation", f: account_move___prepare_cash_rounding_base_line_for_taxes_computation },
@@ -8722,6 +9194,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_compute_is_refund", f: account_move_line___compute_is_refund },
     rt::Method { model: "account.move.line", name: "_compute_is_storno", f: account_move_line___compute_is_storno },
     rt::Method { model: "account.move.line", name: "_compute_name", f: account_move_line___compute_name },
+    rt::Method { model: "account.move.line", name: "_compute_no_followup", f: account_move_line___compute_no_followup },
     rt::Method { model: "account.move.line", name: "_compute_partner_id", f: account_move_line___compute_partner_id },
     rt::Method { model: "account.move.line", name: "_compute_price_unit", f: account_move_line___compute_price_unit },
     rt::Method { model: "account.move.line", name: "_compute_product_uom_id", f: account_move_line___compute_product_uom_id },
@@ -8752,6 +9225,8 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_aggregate_base_lines_tax_details", f: account_tax___aggregate_base_lines_tax_details },
     rt::Method { model: "account.tax", name: "_batch_for_taxes_computation", f: account_tax___batch_for_taxes_computation },
     rt::Method { model: "account.tax", name: "_can_be_discounted", f: account_tax___can_be_discounted },
+    rt::Method { model: "account.tax", name: "_compute_has_negative_factor", f: account_tax___compute_has_negative_factor },
+    rt::Method { model: "account.tax", name: "_compute_price_include", f: account_tax___compute_price_include },
     rt::Method { model: "account.tax", name: "_dispatch_taxes_into_new_base_lines", f: account_tax___dispatch_taxes_into_new_base_lines },
     rt::Method { model: "account.tax", name: "_distribute_delta_amount_smoothly", f: account_tax___distribute_delta_amount_smoothly },
     rt::Method { model: "account.tax", name: "_eval_tax_amount_fixed_amount", f: account_tax___eval_tax_amount_fixed_amount },
@@ -8787,6 +9262,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_round_tax_details_tax_amounts_from_tax_lines", f: account_tax___round_tax_details_tax_amounts_from_tax_lines },
     rt::Method { model: "account.tax", name: "_split_tax_data", f: account_tax___split_tax_data },
     rt::Method { model: "account.tax", name: "flatten_taxes_hierarchy", f: account_tax__flatten_taxes_hierarchy },
+    rt::Method { model: "account.tax.repartition.line", name: "_compute_factor", f: account_tax_repartition_line___compute_factor },
     rt::Method { model: "account.tax.repartition.line", name: "_get_aml_target_tax_account", f: account_tax_repartition_line___get_aml_target_tax_account },
     rt::Method { model: "analytic.mixin", name: "_sanitize_values", f: analytic_mixin___sanitize_values },
     rt::Method { model: "res.currency", name: "_compute_current_rate", f: res_currency___compute_current_rate },

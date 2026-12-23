@@ -8,7 +8,7 @@ import os
 
 from odoo import release
 
-COLUMNS = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends".split()
+COLUMNS = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation".split()
 
 
 def flag(v):
@@ -46,6 +46,7 @@ for model in sorted(os.environ["REGISTRY_MODELS"].split()):
             domain(f) if f.type == "one2many" else "", f.related or "", compute, flag(f.store), flag(f.compute and not f.related and not f.readonly),
             digits and str(digits[1]) or "", f.get_currency_field(env[model]) if f.type == "monetary" else "", flag(f.company_dependent), default(f),
             f.inverse if isinstance(f.inverse, str) else flag(f.inverse and not f.related) and "?", ",".join(env.registry.field_depends_context[f]), ",".join(env.registry.field_depends[f]),
+            f"{f.relation}:{f.column1}:{f.column2}" if f.type == "many2many" and f.store else "",
         ])
 for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order"], orders)):
     out = open(os.path.join(os.environ["REGISTRY_OUT"], name), "w")

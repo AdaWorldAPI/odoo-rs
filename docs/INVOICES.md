@@ -47,6 +47,33 @@ distributions and partly deductible bills. The changes are a price, a discount,
 taxes, a new or removed line, the currency, the date, the payment term and the
 cash rounding.
 
+## In PostgreSQL
+
+`od_invoice::pg::edit` changes a draft in Odoo's own database, and the command
+`od-edit` does it from a shell. It reads the draft with what it refers to,
+changes it as above, and writes back what became different, in one transaction.
+
+- `src/rows.tsv` says which rows are read. Columns, their types and the tables
+  of many2many fields come from the registry. A list that was not read
+  completely is an error when a rule asks for it, never a short list.
+- `src/refused.tsv` says which drafts are left alone, for example one with a
+  fiscal position.
+- A stored field that is due to be computed by a method that is not compiled is
+  an error, and nothing is written.
+
+`scripts/oracle/edit_parity.sh [invoices] [seed]` lets Odoo and `od-edit` make
+the same changes in two copies of a database and compares all 378 tables, less
+Odoo's chatter and the times of writing. Row ids must be the same too, and
+numbers have the same value.
+
+| Seed | Invoices | Changes | Rows compared | Differences |
+| --- | --- | --- | --- | --- |
+| 101 | 300 | 615 | 43,243 | 0 |
+| 102 | 300 | 604 | 43,756 | 0 |
+
+Numbers can differ in trailing zeros (`634.60` and `634.600`): Odoo writes an
+amount again when the currency changes, even if its value stays.
+
 ## Limits
 
 - Drafts only, one company and one partner without a fiscal position. Resetting
@@ -55,8 +82,10 @@ cash rounding.
   are not recorded, so whether they are refused here too is not checked.
 - The caller gives a new invoice and its lines with their defaults filled in.
   The comparison takes them from Odoo, so how Odoo chooses them is not checked.
-- In memory. Rows are neither read from nor written to PostgreSQL yet;
-  `od-posting` posts what Odoo wrote.
+- A new invoice is made in memory only. PostgreSQL has the changes to an
+  existing one, and `od-posting` posts it.
+- An edit writes no chatter, and reads all taxes, accounts and currencies of
+  the company each time.
 - Only `account`'s methods and fields. A field, default or method that is not
   known is an error that names it, never a guess.
 - About a quarter of a second per invoice in a debug build. Marking what depends

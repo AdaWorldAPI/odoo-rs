@@ -1,0 +1,608 @@
+//! Drafts in Odoo's own PostgreSQL schema: read one with what it refers to,
+//! change it, and write back what became different.
+//!
+//! Which rows are read is a table (`rows.tsv`), and so is which drafts are
+//! refused (`refused.tsv`). Columns, their kinds and the tables of many2many
+//! fields come from Odoo's registry.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+use std::rc::Rc;
+
+use od_orm::Field;
+use postgres::Transaction;
+use ruff_python_polyfill::{ops, Date, Dict, Env, Exc, Value, R};
+use serde_json::{json, Map, Value as Json};
+
+use crate::{Change, Invoices, LINE, MOVE};
+
+const ROWS: &str = include_str!("rows.tsv");
+const REFUSED: &str = include_str!("refused.tsv");
+
+/// Kinds of fields that no rule for a draft reads. One that does is an error.
+const NOT_READ: &[&str] = &["datetime", "properties", "properties_definition", "binary"];
+
+/// Why a draft was not changed. Nothing is written then.
+#[derive(Debug)]
+pub enum EditError {
+    /// Odoo raises this too.
+    Refused(Exc),
+    /// Odoo does something here that is not here.
+    Unsupported(String),
+    Database(postgres::Error),
+}
+
+impl fmt::Display for EditError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Refused(e) => write!(f, "refused: {e}"),
+            Self::Unsupported(what) => write!(f, "unsupported: {what}"),
+            Self::Database(e) => match e.as_db_error() {
+                Some(e) => write!(f, "database: {e}"),
+                None => write!(f, "database: {e}"),
+            },
+        }
+    }
+}
+
+impl std::error::Error for EditError {}
+
+impl From<postgres::Error> for EditError {
+    fn from(e: postgres::Error) -> Self {
+        Self::Database(e)
+    }
+}
+
+impl From<Exc> for EditError {
+    fn from(e: Exc) -> Self {
+        // Any other exception is a fault here, not Odoo's answer.
+        if e.kind.starts_with("odoo.exceptions.") || &*e.kind == "ZeroDivisionError" {
+            Self::Refused(e)
+        } else {
+            Self::Unsupported(e.to_string())
+        }
+    }
+}
+
+type Done<T> = Result<T, EditError>;
+
+/// Who changes a draft, and when.
+#[derive(Debug, Clone, Copy)]
+pub struct Context {
+    pub user: i32,
+    pub today: Date,
+    /// Python 3.x adds and rounds as this one does.
+    pub python_minor: u8,
+}
+
+fn unsupported<T>(what: impl Into<String>) -> Done<T> {
+    Err(EditError::Unsupported(what.into()))
+}
+
+fn table_rows(table: &'static str) -> impl Iterator<Item = Vec<&'static str>> {
+    table
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').collect())
+}
+
+/// The columns of the tables in use, with their types.
+type Columns = BTreeMap<String, BTreeMap<String, String>>;
+
+fn columns(tx: &mut Transaction<'_>) -> Done<Columns> {
+    let mut out = Columns::new();
+    for row in tx.query(
+        "SELECT table_name::text, column_name::text, udt_name::text
+           FROM information_schema.columns WHERE table_schema = current_schema",
+        &[],
+    )? {
+        out.entry(row.get(0))
+            .or_default()
+            .insert(row.get(1), row.get(2));
+    }
+    Ok(out)
+}
+
+fn table_of(model: &str) -> String {
+    model.replace('.', "_")
+}
+
+/// A draft read from the database.
+struct Draft {
+    invoices: Invoices,
+    columns: Columns,
+    /// The lines there were.
+    lines: Vec<i64>,
+    /// Ids from here on are of records that are new.
+    new_from: i64,
+    /// What was read of the move and its lines.
+    before: BTreeMap<(&'static str, i64), BTreeMap<String, Value>>,
+}
+
+/// Change a draft: its own values, then commands on its invoice lines, as
+/// `account.move.write` takes them.
+///
+/// The transaction is the caller's. After an error it must be rolled back.
+pub fn edit(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    id: i32,
+    values: &Value,
+    changes: Vec<Change>,
+) -> Done<()> {
+    let id = i64::from(id);
+    let draft = read(tx, context, id, &changes)?;
+    // Any `write` on a move marks it so.
+    let mut all = Dict::default();
+    ops::update(&mut all, values)?;
+    all.insert(Value::str("is_manually_modified"), Value::Bool(true))?;
+    draft.invoices.write(id, &Value::dict(all), changes)?;
+    draft.write_back(tx, context, id)
+}
+
+fn read(tx: &mut Transaction<'_>, context: Context, id: i64, changes: &[Change]) -> Done<Draft> {
+    let id = i32::try_from(id).or_else(|_| unsupported(format!("move {id}")))?;
+    let Some(row) = tx.query_opt(
+        "SELECT company_id FROM account_move WHERE id = $1 FOR UPDATE",
+        &[&id],
+    )?
+    else {
+        return unsupported(format!("move {id} does not exist"));
+    };
+    let Some(company) = row.get::<_, Option<i32>>(0) else {
+        return unsupported(format!("move {id} has no company"));
+    };
+    for line in table_rows(REFUSED) {
+        let [what, condition] = line[..] else {
+            return unsupported(format!("refused.tsv: {line:?}"));
+        };
+        let sql = format!(
+            "SELECT COALESCE(({condition}), FALSE) FROM account_move m
+               JOIN account_journal j ON j.id = m.journal_id JOIN res_company c ON c.id = m.company_id
+               LEFT JOIN res_partner p ON p.id = m.partner_id WHERE m.id = $1"
+        );
+        if tx.query_one(&sql, &[&id])?.get(0) {
+            return unsupported(format!("an invoice {what} (move {id})"));
+        }
+    }
+    let mut products: Vec<i32> = tx
+        .query(
+            "SELECT DISTINCT product_id FROM account_move_line WHERE move_id = $1 AND product_id IS NOT NULL",
+            &[&id],
+        )?
+        .iter()
+        .map(|r| r.get(0))
+        .collect();
+    products.extend(new_products(changes));
+    let columns = columns(tx)?;
+    let complete: BTreeSet<(String, String)> = table_rows(ROWS)
+        .filter_map(|line| {
+            Some((
+                line[0].to_owned(),
+                line[1].strip_prefix("one2many ")?.to_owned(),
+            ))
+        })
+        .collect();
+    let invoices = Invoices::with(
+        i64::from(company),
+        Some(context.today),
+        context.python_minor,
+        Some(complete),
+    )
+    .map_err(EditError::Unsupported)?;
+    let mut draft = Draft {
+        invoices,
+        columns,
+        lines: Vec::new(),
+        new_from: 0,
+        before: BTreeMap::new(),
+    };
+    let read = Read {
+        move_id: id,
+        company,
+        products,
+        defaults: defaults(tx, company)?,
+    };
+    for line in table_rows(ROWS).filter(|line| line[1] == "*") {
+        draft.load(tx, &read, line[0], line[2])?;
+    }
+    draft.new_from = draft.invoices.store.next_id();
+    Ok(draft)
+}
+
+fn new_products(changes: &[Change]) -> Vec<i32> {
+    let given = |change: &Change| {
+        let (Change::Create(values) | Change::Update(_, values)) = change else {
+            return None;
+        };
+        match values.with_dict(|d| d.get(&Value::str("product_id")).cloned())? {
+            Value::Int(id) => i32::try_from(id).ok(),
+            Value::Records(r) => r.ids.first().and_then(|id| i32::try_from(*id).ok()),
+            _ => None,
+        }
+    };
+    changes.iter().filter_map(given).collect()
+}
+
+/// The values of company dependent fields where a record has none, by model
+/// and field, as JSON text.
+type Defaults = BTreeMap<(String, String), String>;
+
+fn defaults(tx: &mut Transaction<'_>, company: i32) -> Done<Defaults> {
+    let rows = tx.query(
+        "SELECT DISTINCT ON (f.model, f.name) f.model::text, f.name::text, d.json_value::text
+           FROM ir_default d JOIN ir_model_fields f ON f.id = d.field_id
+          WHERE d.user_id IS NULL AND d.condition IS NULL AND COALESCE(d.company_id, $1) = $1
+          ORDER BY f.model, f.name, d.company_id NULLS LAST, d.id",
+        &[&company],
+    )?;
+    Ok(rows
+        .iter()
+        .map(|r| ((r.get(0), r.get(1)), r.get(2)))
+        .collect())
+}
+
+struct Read {
+    move_id: i32,
+    company: i32,
+    products: Vec<i32>,
+    defaults: Defaults,
+}
+
+impl Draft {
+    /// The SQL of a field, when it is kept in a column or a table of its own.
+    fn expression(&self, read: &Read, model: &str, name: &str, field: &Field) -> Option<String> {
+        let columns = self.columns.get(&table_of(model))?;
+        if let Some((relation, one, other)) = &field.relation {
+            let comodel = table_of(&field.comodel);
+            let order = self.invoices.store.registry().order(&field.comodel)?;
+            let known = self.columns.get(&comodel)?;
+            let order: Vec<String> = order
+                .iter()
+                .filter(|(f, _)| known.contains_key(f))
+                .map(|(f, down)| format!("x.{f}{}", if *down { " DESC" } else { "" }))
+                .collect();
+            return Some(format!(
+                "(SELECT COALESCE(json_agg(x.id ORDER BY {}), '[]') FROM {relation} r
+                    JOIN {comodel} x ON x.id = r.{other} WHERE r.{one} = t.id)",
+                order.join(", ")
+            ));
+        }
+        let kind = columns.get(name)?;
+        Some(if field.company_dependent {
+            let key = (model.to_owned(), name.to_owned());
+            let default = read
+                .defaults
+                .get(&key)
+                .map_or("null", String::as_str)
+                .replace('\'', "''");
+            format!(
+                "COALESCE(t.{name} -> '{}', '{default}'::jsonb)",
+                read.company
+            )
+        } else if kind == "jsonb" && matches!(field.kind.as_str(), "char" | "text" | "html") {
+            format!("t.{name} ->> 'en_US'")
+        } else {
+            format!("t.{name}")
+        })
+    }
+
+    fn load(
+        &mut self,
+        tx: &mut Transaction<'_>,
+        read: &Read,
+        model: &'static str,
+        condition: &str,
+    ) -> Done<()> {
+        let store = self.invoices.store.clone();
+        let own: BTreeMap<&str, &str> = table_rows(ROWS)
+            .filter(|line| line[0] == model && line[1] != "*" && !line[1].starts_with("one2many "))
+            .map(|line| (line[1], line[2]))
+            .collect();
+        let fields: Vec<(&str, &Field, String)> = store
+            .registry()
+            .fields(model)
+            .filter(|(_, field)| !NOT_READ.contains(&field.kind.as_str()))
+            .filter_map(|(name, field)| {
+                let sql = match own.get(name) {
+                    Some(sql) => (*sql).to_owned(),
+                    None if !field.stored || !field.related.is_empty() => return None,
+                    None => self.expression(read, model, name, field)?,
+                };
+                Some((name, field, sql))
+            })
+            .collect();
+        let list: String = fields
+            .iter()
+            .map(|(name, _, sql)| format!(", ({sql}) AS \"{name}\""))
+            .collect();
+        // Every parameter has a use, whichever the condition names.
+        let sql = format!(
+            "SELECT row_to_json(q)::text FROM (SELECT t.id{list} FROM {} t
+              WHERE ({condition}) AND $1::int IS NOT NULL AND $2::int IS NOT NULL AND $3::int[] IS NOT NULL
+              ORDER BY t.id) q",
+            table_of(model)
+        );
+        for row in tx.query(&sql, &[&read.move_id, &read.company, &read.products])? {
+            let row: Map<String, Json> = serde_json::from_str(row.get(0))
+                .map_err(|e| EditError::Unsupported(format!("a row of {model}: {e}")))?;
+            let id = row["id"].as_i64().unwrap_or_default();
+            let mut values = BTreeMap::new();
+            for (name, field, _) in &fields {
+                let value = decode(field, &row[*name])?;
+                store.load(model, id, name, value.clone());
+                values.insert((*name).to_owned(), value);
+            }
+            if model == LINE {
+                self.lines.push(id);
+            }
+            if model == LINE || model == MOVE {
+                self.before.insert((model, id), values);
+            }
+        }
+        Ok(())
+    }
+
+    fn write_back(&self, tx: &mut Transaction<'_>, context: Context, id: i64) -> Done<()> {
+        let now = self.invoices.lines(id)?;
+        let gone: Vec<i32> = self
+            .lines
+            .iter()
+            .filter(|l| !now.contains(l))
+            .map(|l| int(*l))
+            .collect::<Done<_>>()?;
+        if !gone.is_empty() {
+            tx.execute("DELETE FROM account_move_line WHERE id = ANY($1)", &[&gone])?;
+        }
+        // Odoo took an id for every line it created, also for one it deleted.
+        let mut ids = BTreeMap::new();
+        for new in self.new_from..self.invoices.store.next_id() {
+            let taken: i64 = tx
+                .query_one(
+                    "SELECT nextval(pg_get_serial_sequence('account_move_line', 'id'))",
+                    &[],
+                )?
+                .get(0);
+            ids.insert(new, taken);
+        }
+        self.store_row(tx, context, MOVE, id, id)?;
+        for line in now {
+            self.store_row(
+                tx,
+                context,
+                LINE,
+                line,
+                ids.get(&line).copied().unwrap_or(line),
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Insert or update one row and its many2many rows. `stored` is its id in
+    /// the database.
+    fn store_row(
+        &self,
+        tx: &mut Transaction<'_>,
+        context: Context,
+        model: &'static str,
+        id: i64,
+        stored: i64,
+    ) -> Done<()> {
+        let store = &self.invoices.store;
+        let table = table_of(model);
+        let columns = &self.columns[&table];
+        let before = self.before.get(&(model, id));
+        let mut row = Map::new();
+        let mut relations = Vec::new();
+        for (name, field) in store.registry().fields(model) {
+            if !field.stored
+                || NOT_READ.contains(&field.kind.as_str())
+                || (field.relation.is_none() && !columns.contains_key(name))
+                || matches!(name, "create_uid" | "write_uid")
+            {
+                continue;
+            }
+            // A field nobody gave a value stays without one.
+            let nothing = !store.has(model, id, name)
+                && field.compute.is_empty()
+                && field.related.is_empty()
+                && field.default.is_none();
+            if before.is_none() && nothing {
+                continue;
+            }
+            // Of a relation that was not read, nothing here changes.
+            if before.is_some() && field.relation.is_some() && !store.has(model, id, name) {
+                continue;
+            }
+            let value = self.invoices.field(model, id, name)?;
+            let old = before.and_then(|b| b.get(name));
+            if old.is_some_and(|old| same(old, &value)) {
+                continue;
+            }
+            if let Some(relation) = &field.relation {
+                relations.push((relation, old, value));
+                continue;
+            }
+            // What is related was not read; the database says what it was.
+            row.insert(name.to_owned(), self.encode(model, id, field, &value)?);
+        }
+        if before.is_some() && !row.is_empty() {
+            let names: Vec<String> = row.keys().map(|name| format!("\"{name}\"")).collect();
+            let list = names.join(", ");
+            tx.execute(
+                &format!(
+                    "UPDATE {table} t SET ({list}, write_uid, write_date) =
+                       (SELECT {list}, $3::int, now() AT TIME ZONE 'UTC' FROM jsonb_populate_record(t, $2::text::jsonb))
+                      WHERE t.id = $1 AND to_jsonb(t) IS DISTINCT FROM to_jsonb(jsonb_populate_record(t, $2::text::jsonb))"
+                ),
+                &[&int(stored)?, &Json::Object(row).to_string(), &context.user],
+            )?;
+        } else if before.is_none() {
+            row.insert("id".into(), stored.into());
+            row.insert("create_uid".into(), context.user.into());
+            row.insert("write_uid".into(), context.user.into());
+            tx.execute(
+                &format!(
+                    "INSERT INTO {table} SELECT (jsonb_populate_record(NULL::{table},
+                       $1::text::jsonb || jsonb_build_object('create_date', now() AT TIME ZONE 'UTC', 'write_date', now() AT TIME ZONE 'UTC'))).*"
+                ),
+                &[&Json::Object(row).to_string()],
+            )?;
+        }
+        for (relation, old, value) in relations {
+            relate(tx, relation, int(stored)?, old, &value)?;
+        }
+        Ok(())
+    }
+
+    /// A value as its column takes it.
+    fn encode(&self, model: &str, id: i64, field: &Field, value: &Value) -> Done<Json> {
+        let digits = match field.kind.as_str() {
+            "monetary" => {
+                let currency = self.invoices.field(model, id, &field.currency_field)?;
+                match ops::attr(&self.invoices.ctx, &currency, "decimal_places")? {
+                    Value::Int(digits) if currency.truthy() => Some(digits),
+                    _ => None,
+                }
+            }
+            _ => field.digits,
+        };
+        Ok(match (field.kind.as_str(), value) {
+            ("float" | "monetary", Value::Float(x)) => match digits.map(usize::try_from) {
+                Some(Ok(digits)) => format!("{x:.digits$}").into(),
+                _ => json!(x),
+            },
+            ("boolean", Value::Bool(b)) => json!(b),
+            (_, Value::None | Value::Bool(false)) => Json::Null,
+            (_, Value::Int(i)) => json!(i),
+            (_, Value::Float(x)) => json!(x),
+            (_, Value::Bool(b)) => json!(b),
+            (_, Value::Str(s)) => json!(&**s),
+            (_, Value::Date(d)) => json!(d.to_string()),
+            ("many2one", Value::Records(r)) => r.ids.first().map_or(Json::Null, |id| json!(id)),
+            ("json", value) => encode_json(value)?,
+            (kind, value) => {
+                return unsupported(format!("a '{}' in a column of {kind}", value.type_name()))
+            }
+        })
+    }
+}
+
+fn encode_json(value: &Value) -> Done<Json> {
+    Ok(match value {
+        Value::Dict(_) | Value::FrozenDict(_) => {
+            let items: Vec<(Value, Value)> = value.with_dict(|d| {
+                d.map
+                    .iter()
+                    .map(|(k, v)| (k.0.clone(), v.clone()))
+                    .collect()
+            });
+            let mut out = Map::new();
+            for (key, value) in items {
+                let Value::Str(key) = key else {
+                    return unsupported("a key in JSON that is no string");
+                };
+                out.insert(key.to_string(), encode_json(&value)?);
+            }
+            Json::Object(out)
+        }
+        Value::Int(i) => json!(i),
+        Value::Float(x) => json!(x),
+        Value::Str(s) => json!(&**s),
+        Value::Bool(b) => json!(b),
+        Value::None => Json::Null,
+        other => return unsupported(format!("a '{}' in JSON", other.type_name())),
+    })
+}
+
+fn int(id: i64) -> Done<i32> {
+    i32::try_from(id).or_else(|_| unsupported(format!("the id {id}")))
+}
+
+fn same(a: &Value, b: &Value) -> bool {
+    a.type_name() == b.type_name() && a.py_eq(b)
+}
+
+/// Make the rows of a many2many those of `value`.
+fn relate(
+    tx: &mut Transaction<'_>,
+    (table, one, other): &(String, String, String),
+    id: i32,
+    old: Option<&Value>,
+    value: &Value,
+) -> Done<()> {
+    let ids = |value: Option<&Value>| -> Done<BTreeSet<i32>> {
+        match value {
+            Some(Value::Records(r)) => r.ids.iter().map(|id| int(*id)).collect(),
+            _ => Ok(BTreeSet::new()),
+        }
+    };
+    let (old, new) = (ids(old)?, ids(Some(value))?);
+    let gone: Vec<i32> = old.difference(&new).copied().collect();
+    let added: Vec<i32> = new.difference(&old).copied().collect();
+    if !gone.is_empty() {
+        tx.execute(
+            &format!("DELETE FROM {table} WHERE {one} = $1 AND {other} = ANY($2)"),
+            &[&id, &gone],
+        )?;
+    }
+    if !added.is_empty() {
+        tx.execute(
+            &format!("INSERT INTO {table} ({one}, {other}) SELECT $1, unnest($2::int[])"),
+            &[&id, &added],
+        )?;
+    }
+    Ok(())
+}
+
+/// A column's value as Odoo keeps it.
+fn decode(field: &Field, value: &Json) -> R {
+    let env = || Rc::new(Env::default());
+    let refused = || Exc::not_lowered(format!("{value} in the {} {}", field.kind, field.name));
+    Ok(match (field.kind.as_str(), value) {
+        ("many2one", Json::Null) => Value::records(&field.comodel, Vec::new(), env()),
+        ("many2one", id) => Value::records(
+            &field.comodel,
+            id.as_i64().filter(|id| *id != 0).into_iter().collect(),
+            env(),
+        ),
+        ("many2many", Json::Array(ids)) => {
+            let ids = ids
+                .iter()
+                .map(|id| id.as_i64().ok_or_else(refused))
+                .collect::<R<_>>()?;
+            Value::records(&field.comodel, ids, env())
+        }
+        ("float" | "monetary", Json::Null) => Value::Float(0.0),
+        ("float" | "monetary", x) => Value::Float(x.as_f64().ok_or_else(refused)?),
+        ("integer", Json::Null) => Value::Int(0),
+        ("integer", x) => Value::Int(x.as_i64().ok_or_else(refused)?),
+        (_, Json::Null) => Value::Bool(false),
+        (_, Json::Bool(b)) => Value::Bool(*b),
+        ("date", Json::String(s)) => Value::Date(Date::parse(s)?),
+        ("json", x) => decode_json(x),
+        (_, Json::String(s)) => Value::str(s.as_str()),
+        _ => return Err(refused()),
+    })
+}
+
+/// JSON as a Python value.
+pub fn decode_json(value: &Json) -> Value {
+    match value {
+        Json::Null => Value::None,
+        Json::Bool(b) => Value::Bool(*b),
+        Json::Number(n) => n
+            .as_i64()
+            .map_or_else(|| Value::Float(n.as_f64().unwrap_or(f64::NAN)), Value::Int),
+        Json::String(s) => Value::str(s.as_str()),
+        Json::Array(items) => Value::list(items.iter().map(decode_json).collect()),
+        Json::Object(items) => {
+            let mut dict = Dict::default();
+            for (key, value) in items {
+                // A string can always be a key.
+                let _ = dict.insert(Value::str(key.as_str()), decode_json(value));
+            }
+            Value::dict(dict)
+        }
+    }
+}

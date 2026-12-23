@@ -28,6 +28,11 @@ pub struct Field {
     /// Decimal places of a float; `None` keeps every digit.
     pub digits: Option<i64>,
     pub currency_field: String,
+    /// Kept once per company.
+    pub company_dependent: bool,
+    /// For a stored many2many: its table, the column of this model and that of
+    /// the comodel.
+    pub relation: Option<(String, String, String)>,
     /// The value a new record gets. `Err` holds what only Odoo can compute.
     pub default: Option<Result<serde_json::Value, ()>>,
     pub inverse: String,
@@ -131,6 +136,12 @@ impl Registry {
                         n => Some(n.parse().map_err(|_| format!("digits in: {line}"))?),
                     },
                     currency_field: get("currency_field")?.to_owned(),
+                    company_dependent: get("company_dependent")? == "1",
+                    relation: match split(get("relation")?, ':').as_slice() {
+                        [] => None,
+                        [table, one, other] => Some((table.clone(), one.clone(), other.clone())),
+                        _ => return Err(format!("relation in: {line}")),
+                    },
                     default: match get("default")? {
                         "" => None,
                         "?" => Some(Err(())),
@@ -216,7 +227,7 @@ impl Registry {
             .map(|(n, f)| (n.as_str(), f))
     }
 
-    pub(crate) fn order(&self, model: &str) -> Option<&[(String, bool)]> {
+    pub fn order(&self, model: &str) -> Option<&[(String, bool)]> {
         self.orders.get(model).map(Vec::as_slice)
     }
 

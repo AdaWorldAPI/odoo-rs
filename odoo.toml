@@ -82,6 +82,18 @@ roots = [
     "account.move.line._compute_is_storno",
     "account.move.line._compute_is_refund",
     "account.move.line._compute_amount_residual",
+    # What a stored draft needs besides: read as columns, or due when one changes.
+    "account.move.line._compute_no_followup",
+    "account.move._compute_name",
+    "account.move._compute_partner_bank_id",
+    "account.move._compute_bank_partner_id",
+    "account.move._compute_preferred_payment_method_line_id",
+    "account.move._compute_payment_state",
+    "account.move._compute_delivery_date",
+    "account.move._compute_taxable_supply_date",
+    "account.tax._compute_price_include",
+    "account.tax._compute_has_negative_factor",
+    "account.tax.repartition.line._compute_factor",
     "odoo.tools.float_utils.float_repr",
     "odoo.tools.float_utils.float_round",
 ]
@@ -104,6 +116,7 @@ modules = [
 [aliases]
 "odoo._" = "odoo.translate"
 "odoo.models.Model" = "odoo.Model"
+"odoo.tools.SQL" = "odoo.SQL"
 "odoo.fields.Command" = "odoo.Command"
 "odoo.tools.frozendict" = "odoo.frozendict"
 "odoo.tools.clean_context" = "odoo.tools.misc.clean_context"
@@ -130,6 +143,9 @@ calls = [
     "filtered_domain", "flush_model", "get_currency_field", "invalidate_recordset", "is_protected", "new", "unlink", "write",
     # SQL behind a method
     "_get_company_ids", "_get_filtered_supplier", "_get_most_frequent_account_for_partner", "_get_rates", "_get_unbalanced_moves",
+    "execute_query_dict",
+    # numbers, which od-posting gives
+    "_sequence_matches_date", "_set_next_sequence", "_update_sequence_made_gap",
     # defaults of an invoice line, taken as given
     "_check_company_domain", "_get_distribution", "_get_tax_included_unit_price", "get_product_accounts", "map_account", "map_tax", "precision_get",
     # analytic lines

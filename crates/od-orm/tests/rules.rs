@@ -8,7 +8,7 @@ use std::rc::Rc;
 use od_orm::{Registry, Setup, Store};
 use ruff_python_polyfill::{iter, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
 
-const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends";
+const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation";
 
 /// A box whose items add up: `twice` has no column, `text` depends on it, and
 /// `size` is a method's result that a given value replaces.

@@ -7,7 +7,10 @@
 //! `create` and `write` of a move and of a journal item, and the order in which
 //! `_sync_dynamic_lines` stacks the context managers.
 
+pub mod pg;
+
 use std::cell::Cell;
+use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use od_orm::{Registry, Setup, Store};
@@ -46,6 +49,38 @@ fn none(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
 
 fn no_ids(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
     Ok(Value::list(Vec::new()))
+}
+
+/// Whether a move's name fits its date. A draft has no name yet.
+fn unnumbered(_: &Store, ctx: &Ctx, records: &Records, _: Args) -> R {
+    let moves = Value::Records(Rc::new(records.clone()));
+    if ops::getitem(ctx, &moves, &Value::str("name"))?.truthy() {
+        return Err(Exc::not_lowered("the name of a draft"));
+    }
+    Ok(Value::Bool(true))
+}
+
+/// Whether numbers are missing around a move: not around one without a number.
+fn no_gap(store: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
+    unnumbered(store, ctx, records, args).map(|_| Value::None)
+}
+
+/// The prefix and number of a name that is not there yet.
+fn no_number(store: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
+    unnumbered(store, ctx, records, args)?;
+    let moves = Value::Records(Rc::new(records.clone()));
+    ops::setitem(ctx, &moves, Value::str("sequence_prefix"), Value::str(""))?;
+    ops::setitem(ctx, &moves, Value::str("sequence_number"), Value::Int(0))?;
+    Ok(Value::None)
+}
+
+/// What the analytic distribution models give a line: nothing without models.
+fn distribution(store: &Store, _: &Ctx, _: &Records, _: Args) -> R {
+    if store.ids("account.analytic.distribution.model").is_empty() {
+        Ok(Value::dict(Dict::default()))
+    } else {
+        Err(Exc::not_lowered("an analytic distribution model"))
+    }
 }
 
 /// Which of a product's suppliers apply. The lines Odoo adds have no product.
@@ -341,6 +376,16 @@ impl Invoices {
     /// Invoices of `company`, seen on `today`, computed as Python 3.`python_minor`
     /// would. Load the records they refer to into `store`.
     pub fn new(company: i64, today: Option<Date>, python_minor: u8) -> Result<Self, String> {
+        Self::with(company, today, python_minor, None)
+    }
+
+    /// The same when only the one2many fields `complete` names are loaded.
+    fn with(
+        company: i64,
+        today: Option<Date>,
+        python_minor: u8,
+        complete: Option<BTreeSet<(String, String)>>,
+    ) -> Result<Self, String> {
         let store = Store::new(Setup {
             registry: Registry::parse(FIELDS, MODELS)?,
             company,
@@ -351,6 +396,10 @@ impl Invoices {
                 // Only decides whether a rate is read with other rights.
                 ("_get_company_ids", no_ids),
                 ("_get_filtered_supplier", suppliers),
+                ("_sequence_matches_date", unnumbered),
+                ("_update_sequence_made_gap", no_gap),
+                ("account.move._compute_split_sequence", no_number),
+                ("_get_distribution", distribution),
                 ("precision_get", precision),
                 // Analytic lines are made of posted items.
                 ("_inverse_analytic_distribution", none),
@@ -362,6 +411,7 @@ impl Invoices {
                 ("FROM account_partial_reconcile part", partials),
                 ("WITH previous AS", term_accounts),
             ],
+            complete,
         });
         let ctx = Ctx::new(store.host(), od_generated::METHODS, python_minor);
         Ok(Self {
@@ -579,6 +629,14 @@ impl Invoices {
 fn apply(ctx: &Ctx, id: i64, changes: &[Change]) -> R<()> {
     let env = Rc::new(Env::default());
     let lines = |ids| Value::records(LINE, ids, Rc::clone(&env));
+    // The lines of another move would be changed without what follows from it.
+    let own = |line: i64| -> R<Value> {
+        let line_ = lines(vec![line]);
+        match ops::getitem(ctx, &line_, &Value::str("move_id"))? {
+            Value::Records(r) if *r.ids == [id] => Ok(line_),
+            _ => Err(Exc::not_lowered(format!("line {line} is not of move {id}"))),
+        }
+    };
     for change in changes {
         match change {
             Change::Create(values) => {
@@ -593,15 +651,10 @@ fn apply(ctx: &Ctx, id: i64, changes: &[Change]) -> R<()> {
                 )?;
             }
             Change::Update(line, values) => {
-                ops::call_method(
-                    ctx,
-                    &lines(vec![*line]),
-                    "write",
-                    Args::new().pos(values.clone()),
-                )?;
+                ops::call_method(ctx, &own(*line)?, "write", Args::new().pos(values.clone()))?;
             }
             Change::Delete(line) => {
-                ops::call_method(ctx, &lines(vec![*line]), "unlink", Args::new())?;
+                ops::call_method(ctx, &own(*line)?, "unlink", Args::new())?;
             }
         }
     }
