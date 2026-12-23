@@ -1,11 +1,11 @@
 {
 "provenance": {
+ "cases": "[fy month, fy day, date, name, period start, period end, first name of the period, name fits the date]",
+ "kind": "OBSERVED",
+ "recorder": "scripts/oracle/record_sequence.py",
  "source": "odoo",
  "source_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
  "source_license": "LGPL-3.0",
- "kind": "OBSERVED",
- "recorder": "scripts/oracle/record_sequence.py",
- "cases": "[fy month, fy day, date, name, period start, period end, first name of the period, name fits the date]",
  "start": "[fy month, fy day, date, journal type, journal code, starting name]"
 },
 "names": {

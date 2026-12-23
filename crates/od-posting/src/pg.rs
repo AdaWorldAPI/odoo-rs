@@ -14,13 +14,11 @@ use std::fmt;
 /// Installed addons that change `_post` or the numbering in a way this host
 /// does not implement (every `_post`, `_get_starting_sequence`,
 /// `_get_last_sequence_domain` and `_deduce_sequence_number_reset` override in
-/// the Odoo tree, less `l10n_de`, which is implemented).
+/// the Odoo tree, less `l10n_de`, which is implemented, and
+/// [`ADDON_CONDITIONS`]).
 const OVERRIDING_ADDONS: &[&str] = &[
-    "account_debit_note",
     "account_edi",
     "account_fleet",
-    "account_payment_interco",
-    "account_peppol_response",
     "l10n_ar",
     "l10n_br",
     "l10n_cl",
@@ -46,8 +44,34 @@ const OVERRIDING_ADDONS: &[&str] = &[
     "l10n_vn_edi_viettel",
     "product_email_template",
     "purchase_stock",
-    "sale",
     "stock_account",
+];
+
+/// Installed addons whose override only matters to some moves: the addon, what
+/// it does, and the moves it does it to.
+const ADDON_CONDITIONS: &[(&str, &str, &str)] = &[
+    (
+        "account_debit_note",
+        "a journal that numbers its debit notes apart",
+        "COALESCE(j.debit_sequence, FALSE)",
+    ),
+    (
+        "account_payment_interco",
+        "clearing an invoice between companies",
+        "EXISTS (SELECT 1 FROM account_invoice_transaction_rel r WHERE r.invoice_id = m.id)",
+    ),
+    (
+        "account_peppol_response",
+        "answering a bill received over Peppol",
+        "m.move_type LIKE 'in_%' AND m.peppol_message_uuid IS NOT NULL",
+    ),
+    (
+        "sale",
+        "an invoice of a sales order or with online payments",
+        "EXISTS (SELECT 1 FROM account_invoice_transaction_rel r WHERE r.invoice_id = m.id)
+         OR EXISTS (SELECT 1 FROM sale_order_line_invoice_rel r
+                      JOIN account_move_line l ON l.id = r.invoice_line_id WHERE l.move_id = m.id)",
+    ),
 ];
 
 /// Who posts, and when.
@@ -162,7 +186,7 @@ struct Move {
     id: i32,
     name: Option<String>,
     state: String,
-    move_type: String,
+    kind: String,
     date: NaiveDate,
     invoice_date: Option<NaiveDate>,
     reference: Option<String>,
@@ -202,19 +226,19 @@ struct Line {
 
 impl Move {
     fn is_sale(&self) -> bool {
-        matches!(self.move_type.as_str(), "out_invoice" | "out_refund")
+        matches!(self.kind.as_str(), "out_invoice" | "out_refund")
     }
     fn is_purchase(&self) -> bool {
-        matches!(self.move_type.as_str(), "in_invoice" | "in_refund")
+        matches!(self.kind.as_str(), "in_invoice" | "in_refund")
     }
     fn is_refund(&self) -> bool {
-        matches!(self.move_type.as_str(), "out_refund" | "in_refund")
+        matches!(self.kind.as_str(), "out_refund" | "in_refund")
     }
     fn is_invoice(&self) -> bool {
-        self.move_type != "entry"
+        self.kind != "entry"
     }
     fn is_receipt(&self) -> bool {
-        matches!(self.move_type.as_str(), "out_receipt" | "in_receipt")
+        matches!(self.kind.as_str(), "out_receipt" | "in_receipt")
     }
 }
 
@@ -253,10 +277,12 @@ fn post_in(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) -> Result<Vec<P
             &[&m.id, &checked, &ctx.uid],
         )?;
         if m.country_de && m.is_sale() {
-            // l10n_de: the delivery date is mandatory on German invoices.
+            // l10n_de: the delivery date is mandatory on German invoices. It is
+            // a write of its own there, which marks the move as edited.
             tx.execute(
-                "UPDATE account_move SET delivery_date = COALESCE(delivery_date, invoice_date, $2)
-                  WHERE id = $1",
+                "UPDATE account_move
+                    SET delivery_date = COALESCE(invoice_date, $2), is_manually_modified = TRUE
+                  WHERE id = $1 AND delivery_date IS NULL",
                 &[&m.id, &ctx.today],
             )?;
         }
@@ -333,17 +359,21 @@ fn unchecked_until(tx: &mut Transaction<'_>) -> Result<NaiveDate> {
         .unwrap_or_default())
 }
 
-fn refuse_overriding_addons(tx: &mut Transaction<'_>) -> Result<()> {
-    let found: Vec<String> = tx
+fn installed(tx: &mut Transaction<'_>, addons: &[&str]) -> Result<Vec<String>> {
+    Ok(tx
         .query(
             "SELECT name FROM ir_module_module
               WHERE name = ANY($1) AND state IN ('installed', 'to upgrade', 'to remove')
               ORDER BY name",
-            &[&OVERRIDING_ADDONS],
+            &[&addons],
         )?
         .iter()
         .map(|r| r.get(0))
-        .collect();
+        .collect())
+}
+
+fn refuse_overriding_addons(tx: &mut Transaction<'_>) -> Result<()> {
+    let found = installed(tx, OVERRIDING_ADDONS)?;
     if found.is_empty() {
         Ok(())
     } else {
@@ -398,7 +428,7 @@ fn read_move(r: &Row, lines: Vec<Line>) -> Move {
         id: r.get("id"),
         name: r.get("name"),
         state: r.get("state"),
-        move_type: r.get("move_type"),
+        kind: r.get("move_type"),
         date: r.get("date"),
         invoice_date: r.get("invoice_date"),
         reference: r.get("ref"),
@@ -528,7 +558,7 @@ fn check(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
                 broken.insert(Guard::NoVendor);
             }
         }
-        if (m.is_purchase() || m.move_type == "in_receipt") && m.invoice_date.is_none() {
+        if (m.is_purchase() || m.kind == "in_receipt") && m.invoice_date.is_none() {
             broken.insert(Guard::NoBillDate);
         }
     }
@@ -575,7 +605,13 @@ fn check(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
     if !broken.is_empty() {
         return Err(PostError::Refused(broken));
     }
-    for (what, condition) in UNSUPPORTED {
+    let mut conditions = UNSUPPORTED.to_vec();
+    for (addon, what, condition) in ADDON_CONDITIONS {
+        if !installed(tx, &[addon])?.is_empty() {
+            conditions.push((what, condition));
+        }
+    }
+    for (what, condition) in conditions {
         let hit = tx.query_opt(
             &format!(
                 "SELECT m.id FROM account_move m
@@ -705,7 +741,7 @@ fn date_after_lock(
     let year_end = NaiveDate::from_ymd_opt(open.year(), 12, 31).unwrap_or(open);
     let highest = highest.filter(|n| !n.is_empty());
     let reset = deduce_reset(highest.unwrap_or_default());
-    if m.is_sale() || m.move_type == "out_receipt" {
+    if m.is_sale() || m.kind == "out_receipt" {
         return match reset {
             _ if highest.is_none() => today.min(month_end),
             Reset::Month => today.min(month_end),
@@ -766,8 +802,8 @@ fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option
         if model.is_none() {
             model = tx.query_opt(&near("", "ASC"), params)?;
         }
-        let model: String = model.map(|r| r.get(0)).unwrap_or_default();
-        let reset = deduce_reset(&model);
+        let model: Option<String> = model.map(|r| r.get(0));
+        let reset = deduce_reset(model.as_deref().unwrap_or_default());
         (start, end) = period(reset, m.date, m.fiscal);
         excluded = anti_regex(reset);
     }
@@ -906,7 +942,7 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
         .payment_reference
         .as_deref()
         .is_some_and(|r| !r.is_empty());
-    if m.move_type != "out_invoice" || has {
+    if m.kind != "out_invoice" || has {
         return Ok(());
     }
     let name = m.name.clone().unwrap_or_default();
