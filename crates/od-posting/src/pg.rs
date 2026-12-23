@@ -1,0 +1,1119 @@
+//! The posting host on Odoo's own `PostgreSQL` schema.
+
+use crate::integrity::{float_repr, Chain, Record};
+use crate::sequence::{
+    anti_regex, deduce_reset, last_day_of_month, period, split, starting_name, FiscalYearEnd,
+    Format, Reset, Start,
+};
+use chrono::{Datelike, Days, NaiveDate};
+use postgres::error::SqlState;
+use postgres::{Client, Row, Transaction};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
+
+/// Installed addons that change `_post` or the numbering in a way this host
+/// does not implement (every `_post`, `_get_starting_sequence`,
+/// `_get_last_sequence_domain` and `_deduce_sequence_number_reset` override in
+/// the Odoo tree, less `l10n_de`, which is implemented).
+const OVERRIDING_ADDONS: &[&str] = &[
+    "account_debit_note",
+    "account_edi",
+    "account_fleet",
+    "account_payment_interco",
+    "account_peppol_response",
+    "l10n_ar",
+    "l10n_br",
+    "l10n_cl",
+    "l10n_dk_nemhandel_response",
+    "l10n_ec",
+    "l10n_fr_pdp",
+    "l10n_fr_pdp_penalty_rate",
+    "l10n_hr_edi",
+    "l10n_hu",
+    "l10n_in",
+    "l10n_in_edi",
+    "l10n_it_edi",
+    "l10n_it_edi_doi",
+    "l10n_jo_edi",
+    "l10n_latam_invoice_document",
+    "l10n_lk_invoice",
+    "l10n_my_edi",
+    "l10n_my_edi_pos",
+    "l10n_sa",
+    "l10n_tr_gib_invoice_scenarios",
+    "l10n_tr_nilvera_einvoice",
+    "l10n_uy",
+    "l10n_vn_edi_viettel",
+    "product_email_template",
+    "purchase_stock",
+    "sale",
+    "stock_account",
+];
+
+/// Who posts, and when.
+#[derive(Debug, Clone, Copy)]
+pub struct Context {
+    /// The current date in the user's time zone.
+    pub today: NaiveDate,
+    /// `res.users` id, written to `write_uid`.
+    pub uid: i32,
+    /// The user may review entries (`_is_user_able_to_review`); otherwise only
+    /// moves of general journals are posted as checked.
+    pub can_review: bool,
+}
+
+/// A rule of Odoo that a draft breaks.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[non_exhaustive]
+pub enum Guard {
+    /// The move is posted or cancelled already.
+    NotDraft {
+        /// The move's name.
+        name: String,
+        /// The move's id.
+        id: i32,
+    },
+    /// The move has no accounting line.
+    Empty,
+    /// Debit and credit differ.
+    Unbalanced,
+    /// The journal is archived.
+    ArchivedJournal(String),
+    /// A line uses an archived account.
+    ArchivedAccount,
+    /// A line uses an account of another company.
+    ForeignAccount,
+    /// The document currency is inactive.
+    InactiveCurrency(String),
+    /// The invoice total is negative.
+    NegativeTotal,
+    /// A customer document has no partner.
+    NoCustomer,
+    /// A vendor document has no partner.
+    NoVendor,
+    /// A vendor document has no invoice date.
+    NoBillDate,
+    /// The move's own name does not fit its date.
+    NameDateMismatch(String),
+    /// The accounting date is in a locked period, also after the shift.
+    Locked,
+    /// The numbering of a hashed journal has a gap, or a later number is
+    /// hashed already.
+    ChainGap,
+}
+
+/// Why nothing was posted.
+#[derive(Debug)]
+#[non_exhaustive]
+pub enum PostError {
+    /// Odoo would refuse these drafts too.
+    Refused(BTreeSet<Guard>),
+    /// Odoo would do something here that this host does not implement.
+    Unsupported(String),
+    /// The database failed.
+    Db(postgres::Error),
+}
+
+impl From<postgres::Error> for PostError {
+    fn from(e: postgres::Error) -> Self {
+        Self::Db(e)
+    }
+}
+
+impl fmt::Display for PostError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Refused(guards) => write!(f, "refused: {guards:?}"),
+            Self::Unsupported(what) => write!(f, "not implemented: {what}"),
+            Self::Db(e) => write!(f, "database: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for PostError {}
+
+/// A posted move.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Posted {
+    /// `account.move` id.
+    pub id: i32,
+    /// The assigned name.
+    pub name: String,
+    /// The integrity hash, in a journal that secures its entries.
+    pub inalterable_hash: Option<String>,
+}
+
+type Result<T> = std::result::Result<T, PostError>;
+
+/// Posts drafts as `action_post` does on the same recordset: all of them, or
+/// none, in one transaction of its own.
+///
+/// # Errors
+///
+/// See [`PostError`]. No error leaves a change in the database.
+pub fn post(client: &mut Client, ctx: &Context, ids: &[i32]) -> Result<Vec<Posted>> {
+    let mut tx = client.transaction()?;
+    let posted = post_in(&mut tx, ctx, ids)?;
+    tx.commit()?;
+    Ok(posted)
+}
+
+struct Move {
+    id: i32,
+    name: Option<String>,
+    state: String,
+    move_type: String,
+    date: NaiveDate,
+    invoice_date: Option<NaiveDate>,
+    reference: Option<String>,
+    payment_reference: Option<String>,
+    posted_before: bool,
+    is_payment: bool,
+    partner: Option<i32>,
+    company_path: Vec<i32>,
+    journal: Journal,
+    fiscal: FiscalYearEnd,
+    country_de: bool,
+    lines: Vec<Line>,
+}
+
+struct Journal {
+    id: i32,
+    code: String,
+    kind: String,
+    refund_sequence: bool,
+    payment_sequence: bool,
+    hashed: bool,
+    reference_model: String,
+    reference_type: String,
+}
+
+struct Line {
+    id: i32,
+    display_type: String,
+    account: Option<i32>,
+    account_type: Option<String>,
+    partner: Option<i32>,
+    debit: f64,
+    credit: f64,
+    digits: usize,
+    maturity: Option<NaiveDate>,
+}
+
+impl Move {
+    fn is_sale(&self) -> bool {
+        matches!(self.move_type.as_str(), "out_invoice" | "out_refund")
+    }
+    fn is_purchase(&self) -> bool {
+        matches!(self.move_type.as_str(), "in_invoice" | "in_refund")
+    }
+    fn is_refund(&self) -> bool {
+        matches!(self.move_type.as_str(), "out_refund" | "in_refund")
+    }
+    fn is_invoice(&self) -> bool {
+        self.move_type != "entry"
+    }
+    fn is_receipt(&self) -> bool {
+        matches!(self.move_type.as_str(), "out_receipt" | "in_receipt")
+    }
+}
+
+fn named(name: Option<&str>) -> Option<&str> {
+    name.filter(|n| !n.is_empty() && *n != "/")
+}
+
+fn post_in(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) -> Result<Vec<Posted>> {
+    refuse_overriding_addons(tx)?;
+    // The journal row serializes posters: the next one reads the last number
+    // and the last hash only after this transaction has ended. Odoo takes no
+    // such lock; against an Odoo server the unique index on (name, journal)
+    // decides, see `assign_name`.
+    tx.execute(
+        "SELECT id FROM account_journal
+          WHERE id IN (SELECT journal_id FROM account_move WHERE id = ANY($1))
+          ORDER BY id FOR NO KEY UPDATE",
+        &[&ids],
+    )?;
+    tx.execute(
+        "SELECT id FROM account_move WHERE id = ANY($1) ORDER BY id FOR UPDATE",
+        &[&ids],
+    )?;
+    let mut moves = load(tx, ids)?;
+    check(tx, &moves)?;
+    shift_out_of_locked_periods(tx, ctx, &mut moves)?;
+
+    let now = "now() AT TIME ZONE 'UTC'";
+    for m in &moves {
+        let checked = m.journal.kind == "general" || ctx.can_review;
+        tx.execute(
+            &format!(
+                "UPDATE account_move SET state = 'posted', posted_before = TRUE, checked = $2,
+                        write_uid = $3, write_date = {now} WHERE id = $1"
+            ),
+            &[&m.id, &checked, &ctx.uid],
+        )?;
+        if m.country_de && m.is_sale() {
+            // l10n_de: the delivery date is mandatory on German invoices.
+            tx.execute(
+                "UPDATE account_move SET delivery_date = COALESCE(delivery_date, invoice_date, $2)
+                  WHERE id = $1",
+                &[&m.id, &ctx.today],
+            )?;
+        }
+    }
+
+    let unchecked_until = unchecked_until(tx)?;
+    // Numbers are given in this order, whatever the order of the ids.
+    let mut order: Vec<usize> = (0..moves.len()).collect();
+    order.sort_by_key(|&i| {
+        let m = &moves[i];
+        (m.date, m.reference.clone().unwrap_or_default(), m.id)
+    });
+    for i in order {
+        let own_name = named(moves[i].name.as_deref()).is_some();
+        let name = if own_name {
+            moves[i].name.clone().unwrap_or_default()
+        } else {
+            assign_name(tx, &moves[i])?
+        };
+        // Also for a number given here: a journal may continue a name whose
+        // years are not this company's fiscal year.
+        if moves[i].date > unchecked_until
+            && !Format::parse(&name).matches_date(moves[i].date, moves[i].fiscal)
+        {
+            return Err(PostError::Refused([Guard::NameDateMismatch(name)].into()));
+        }
+        let (prefix, number) = split(&name);
+        tx.execute(
+            "UPDATE account_move SET sequence_prefix = $2, sequence_number = $3 WHERE id = $1",
+            &[&moves[i].id, &prefix, &number],
+        )?;
+        moves[i].name = Some(name);
+        update_gap_flags(tx, &moves[i], !own_name)?;
+        write_reference(tx, &mut moves[i])?;
+    }
+    for m in &moves {
+        tx.execute(
+            &format!(
+                "UPDATE account_move_line SET parent_state = 'posted', move_name = $2,
+                        write_uid = $3, write_date = {now} WHERE move_id = $1"
+            ),
+            &[&m.id, &m.name, &ctx.uid],
+        )?;
+    }
+    raise_partner_ranks(tx, &moves)?;
+    hash_chains(tx, &moves)?;
+
+    let rows = tx.query(
+        "SELECT id, name, inalterable_hash FROM account_move WHERE id = ANY($1)
+          ORDER BY array_position($1, id)",
+        &[&ids],
+    )?;
+    Ok(rows
+        .iter()
+        .map(|r| Posted {
+            id: r.get(0),
+            name: r.get(1),
+            inalterable_hash: r.get(2),
+        })
+        .collect())
+}
+
+/// The date up to which names need not fit their dates
+/// (`sequence.mixin.constraint_start_date`).
+fn unchecked_until(tx: &mut Transaction<'_>) -> Result<NaiveDate> {
+    let row = tx.query_opt(
+        "SELECT value FROM ir_config_parameter
+          WHERE key = 'sequence.mixin.constraint_start_date'",
+        &[],
+    )?;
+    Ok(row
+        .and_then(|r| r.get::<_, Option<String>>(0))
+        .and_then(|v| v.parse().ok())
+        .unwrap_or_default())
+}
+
+fn refuse_overriding_addons(tx: &mut Transaction<'_>) -> Result<()> {
+    let found: Vec<String> = tx
+        .query(
+            "SELECT name FROM ir_module_module
+              WHERE name = ANY($1) AND state IN ('installed', 'to upgrade', 'to remove')
+              ORDER BY name",
+            &[&OVERRIDING_ADDONS],
+        )?
+        .iter()
+        .map(|r| r.get(0))
+        .collect();
+    if found.is_empty() {
+        Ok(())
+    } else {
+        Err(PostError::Unsupported(format!(
+            "posting with these addons installed: {}",
+            found.join(", ")
+        )))
+    }
+}
+
+const MOVE_SQL: &str = "
+SELECT m.id, m.name, m.state, m.move_type, m.date, m.invoice_date, m.ref, m.payment_reference,
+       COALESCE(m.posted_before, FALSE) AS posted_before,
+       m.origin_payment_id IS NOT NULL AS is_payment,
+       m.partner_id,
+       string_to_array(trim(both '/' from c.parent_path), '/')::int4[] AS company_path,
+       j.id AS journal_id, j.code, j.type AS journal_type,
+       COALESCE(j.refund_sequence, FALSE) AS refund_sequence,
+       COALESCE(j.payment_sequence, FALSE) AS payment_sequence,
+       COALESCE(j.restrict_mode_hash_table, FALSE) AS hashed,
+       COALESCE(j.invoice_reference_model, '') AS reference_model,
+       COALESCE(j.invoice_reference_type, '') AS reference_type,
+       c.fiscalyear_last_month::int4 AS fy_month, c.fiscalyear_last_day AS fy_day,
+       COALESCE(country.code = 'DE', FALSE)
+         AND EXISTS (SELECT 1 FROM ir_module_module
+                      WHERE name = 'l10n_de' AND state = 'installed') AS country_de
+  FROM account_move m
+  JOIN account_journal j ON j.id = m.journal_id
+  JOIN res_company c ON c.id = m.company_id
+  LEFT JOIN res_country country ON country.id = c.account_fiscal_country_id
+ WHERE m.id = ANY($1)
+ ORDER BY array_position($1, m.id)";
+
+fn load(tx: &mut Transaction<'_>, ids: &[i32]) -> Result<Vec<Move>> {
+    let rows = tx.query(MOVE_SQL, &[&ids])?;
+    if rows.len() != ids.len() {
+        return Err(PostError::Unsupported(
+            "a move id is missing or listed twice".to_string(),
+        ));
+    }
+    let mut moves = Vec::with_capacity(rows.len());
+    for r in &rows {
+        let id: i32 = r.get("id");
+        moves.push(read_move(r, load_lines(tx, id)?));
+    }
+    Ok(moves)
+}
+
+fn read_move(r: &Row, lines: Vec<Line>) -> Move {
+    let unsigned = |column: &str| u32::try_from(r.get::<_, i32>(column)).unwrap_or(1);
+    Move {
+        id: r.get("id"),
+        name: r.get("name"),
+        state: r.get("state"),
+        move_type: r.get("move_type"),
+        date: r.get("date"),
+        invoice_date: r.get("invoice_date"),
+        reference: r.get("ref"),
+        payment_reference: r.get("payment_reference"),
+        posted_before: r.get("posted_before"),
+        is_payment: r.get("is_payment"),
+        partner: r.get("partner_id"),
+        company_path: r.get("company_path"),
+        journal: Journal {
+            id: r.get("journal_id"),
+            code: r.get("code"),
+            kind: r.get("journal_type"),
+            refund_sequence: r.get("refund_sequence"),
+            payment_sequence: r.get("payment_sequence"),
+            hashed: r.get("hashed"),
+            reference_model: r.get("reference_model"),
+            reference_type: r.get("reference_type"),
+        },
+        fiscal: FiscalYearEnd {
+            month: unsigned("fy_month"),
+            day: unsigned("fy_day"),
+        },
+        country_de: r.get("country_de"),
+        lines,
+    }
+}
+
+fn load_lines(tx: &mut Transaction<'_>, move_id: i32) -> Result<Vec<Line>> {
+    let rows = tx.query(
+        "SELECT l.id, COALESCE(l.display_type, 'product') AS display_type, l.account_id,
+                a.account_type, l.partner_id,
+                COALESCE(l.debit, 0)::float8 AS debit, COALESCE(l.credit, 0)::float8 AS credit,
+                cur.decimal_places, l.date_maturity
+           FROM account_move_line l
+           JOIN res_currency cur ON cur.id = l.currency_id
+           LEFT JOIN account_account a ON a.id = l.account_id
+          WHERE l.move_id = $1 ORDER BY l.id",
+        &[&move_id],
+    )?;
+    Ok(rows
+        .iter()
+        .map(|r| Line {
+            id: r.get(0),
+            display_type: r.get(1),
+            account: r.get(2),
+            account_type: r.get(3),
+            partner: r.get(4),
+            debit: r.get(5),
+            credit: r.get(6),
+            digits: usize::try_from(r.get::<_, i32>(7)).unwrap_or(0),
+            maturity: r.get(8),
+        })
+        .collect())
+}
+
+/// Conditions under which Odoo's `_post` does more than this host.
+const UNSUPPORTED: &[(&str, &str)] = &[
+    ("a recurring or auto-posted move", "m.auto_post <> 'no'"),
+    (
+        "reconciling a draft reversal with its posted original",
+        "EXISTS (SELECT 1 FROM account_move o WHERE o.id = m.reversed_entry_id AND o.state = 'posted')",
+    ),
+    ("a self-billing journal", "COALESCE(j.is_self_billing, FALSE)"),
+    (
+        "a journal with its own sequence regex",
+        "COALESCE(j.sequence_override_regex, '') <> ''",
+    ),
+    (
+        "analytic lines",
+        "EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id
+                    AND COALESCE(l.analytic_distribution, '{}'::jsonb) NOT IN ('{}'::jsonb, 'false'::jsonb, 'null'::jsonb))",
+    ),
+    (
+        "a draft that is reconciled already",
+        "EXISTS (SELECT 1 FROM account_move_line l JOIN account_partial_reconcile p
+                     ON l.id IN (p.debit_move_id, p.credit_move_id) WHERE l.move_id = m.id)",
+    ),
+    (
+        "private shares of an expense",
+        "EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id
+                    AND (l.display_type LIKE 'non_deductible%' OR COALESCE(l.deductible_amount, 100) <> 100))",
+    ),
+    (
+        "an invoice with a total of zero",
+        "m.move_type <> 'entry' AND COALESCE(m.amount_total, 0) = 0",
+    ),
+    (
+        "a customer document without an invoice date",
+        "m.move_type LIKE 'out_%' AND m.invoice_date IS NULL",
+    ),
+    (
+        "a bank account that is archived or not trusted",
+        "m.move_type <> 'entry' AND EXISTS (SELECT 1 FROM res_partner_bank b
+            WHERE b.id = m.partner_bank_id AND NOT (b.active AND COALESCE(b.allow_out_payment, FALSE)))",
+    ),
+    (
+        "lines whose partner is not the invoice's",
+        "m.move_type IN ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')
+          AND EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id
+                         AND l.display_type NOT IN ('line_section', 'line_subsection', 'line_note')
+                         AND l.partner_id IS DISTINCT FROM m.commercial_partner_id)",
+    ),
+    (
+        "a quick-edit total",
+        "COALESCE(m.quick_edit_total_amount, 0) <> 0 AND c.quick_edit_mode IS NOT NULL",
+    ),
+    ("a bank statement line", "m.statement_line_id IS NOT NULL"),
+];
+
+fn check(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
+    let ids: Vec<i32> = moves.iter().map(|m| m.id).collect();
+    let mut broken = BTreeSet::new();
+    for m in moves {
+        if m.state != "draft" {
+            broken.insert(Guard::NotDraft {
+                name: m.name.clone().unwrap_or_default(),
+                id: m.id,
+            });
+        }
+        if !m.lines.iter().any(|l| !l.display_type.starts_with("line_")) {
+            broken.insert(Guard::Empty);
+        }
+        if m.partner.is_none() {
+            if m.is_sale() {
+                broken.insert(Guard::NoCustomer);
+            } else if m.is_purchase() {
+                broken.insert(Guard::NoVendor);
+            }
+        }
+        if (m.is_purchase() || m.move_type == "in_receipt") && m.invoice_date.is_none() {
+            broken.insert(Guard::NoBillDate);
+        }
+    }
+    let rows = tx.query(
+        "SELECT NOT COALESCE(j.active, FALSE), COALESCE(j.name->>'en_US', j.code),
+                NOT cur.active, cur.name, m.move_type <> 'entry' AND m.amount_total < 0,
+                (SELECT ROUND(SUM(l.balance), cc.decimal_places) FROM account_move_line l
+                  WHERE l.move_id = m.id) <> 0,
+                EXISTS (SELECT 1 FROM account_move_line l JOIN account_account a
+                          ON a.id = l.account_id WHERE l.move_id = m.id AND NOT a.active),
+                EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id
+                           AND l.account_id IS NOT NULL AND NOT EXISTS (
+                             SELECT 1 FROM account_account_res_company_rel rel
+                              WHERE rel.account_account_id = l.account_id
+                                AND rel.res_company_id = ANY(
+                                  string_to_array(trim(both '/' from c.parent_path), '/')::int4[])))
+           FROM account_move m
+           JOIN account_journal j ON j.id = m.journal_id
+           JOIN res_company c ON c.id = m.company_id
+           JOIN res_currency cc ON cc.id = c.currency_id
+           JOIN res_currency cur ON cur.id = m.currency_id
+          WHERE m.id = ANY($1)",
+        &[&ids],
+    )?;
+    for r in rows {
+        let is = |i: usize| r.get::<_, Option<bool>>(i).unwrap_or(false);
+        if is(0) {
+            broken.insert(Guard::ArchivedJournal(r.get(1)));
+        }
+        if is(2) {
+            broken.insert(Guard::InactiveCurrency(r.get(3)));
+        }
+        for (i, guard) in [
+            (4, Guard::NegativeTotal),
+            (5, Guard::Unbalanced),
+            (6, Guard::ArchivedAccount),
+            (7, Guard::ForeignAccount),
+        ] {
+            if is(i) {
+                broken.insert(guard);
+            }
+        }
+    }
+    if !broken.is_empty() {
+        return Err(PostError::Refused(broken));
+    }
+    for (what, condition) in UNSUPPORTED {
+        let hit = tx.query_opt(
+            &format!(
+                "SELECT m.id FROM account_move m
+                   JOIN account_journal j ON j.id = m.journal_id
+                   JOIN res_company c ON c.id = m.company_id
+                  WHERE m.id = ANY($1) AND ({condition}) ORDER BY m.id LIMIT 1"
+            ),
+            &[&ids],
+        )?;
+        if let Some(row) = hit {
+            let id: i32 = row.get(0);
+            return Err(PostError::Unsupported(format!("{what} (move {id})")));
+        }
+    }
+    Ok(())
+}
+
+/// The latest lock date that `date` violates, of those that apply.
+fn violated_lock(
+    tx: &mut Transaction<'_>,
+    m: &Move,
+    date: NaiveDate,
+    with_tax: bool,
+) -> Result<Option<NaiveDate>> {
+    let row = tx.query_one(
+        "SELECT GREATEST(MAX(fiscalyear_lock_date), MAX(hard_lock_date)),
+                MAX(sale_lock_date), MAX(purchase_lock_date), MAX(tax_lock_date)
+           FROM res_company WHERE id = ANY($1)",
+        &[&m.company_path],
+    )?;
+    let applies = [
+        true,
+        m.journal.kind == "sale",
+        m.journal.kind == "purchase",
+        with_tax,
+    ];
+    Ok(applies
+        .iter()
+        .enumerate()
+        .filter(|(_, applies)| **applies)
+        .filter_map(|(i, _)| row.get::<_, Option<NaiveDate>>(i))
+        .filter(|lock| date <= *lock)
+        .max())
+}
+
+fn affects_tax_report(tx: &mut Transaction<'_>, move_id: i32) -> Result<bool> {
+    let row = tx.query_one(
+        "SELECT EXISTS (
+           SELECT 1 FROM account_move_line l WHERE l.move_id = $1 AND (
+             l.tax_line_id IS NOT NULL
+             OR EXISTS (SELECT 1 FROM account_move_line_account_tax_rel r
+                         WHERE r.account_move_line_id = l.id)
+             OR EXISTS (SELECT 1 FROM account_account_tag_account_move_line_rel r
+                          JOIN account_account_tag t ON t.id = r.account_account_tag_id
+                         WHERE r.account_move_line_id = l.id AND t.applicability = 'taxes')))",
+        &[&move_id],
+    )?;
+    Ok(row.get(0))
+}
+
+/// Moves the accounting date of a draft behind the lock dates, as `_post`
+/// does, and refuses it when the new date is locked too.
+fn shift_out_of_locked_periods(
+    tx: &mut Transaction<'_>,
+    ctx: &Context,
+    moves: &mut [Move],
+) -> Result<()> {
+    for m in moves {
+        let with_tax = affects_tax_report(tx, m.id)?;
+        let Some(lock) = violated_lock(tx, m, m.date, with_tax)? else {
+            continue;
+        };
+        let special = tx.query_one(
+            "SELECT EXISTS (SELECT 1 FROM account_lock_exception e
+                             WHERE e.company_id = ANY($1) AND e.active
+                               AND (e.end_datetime IS NULL
+                                    OR e.end_datetime > now() AT TIME ZONE 'UTC')),
+                    EXISTS (SELECT 1 FROM account_move_line l
+                             JOIN res_company c ON c.id = l.company_id
+                            WHERE l.move_id = $2 AND l.currency_id <> c.currency_id),
+                    (SELECT taxable_supply_date IS NOT NULL FROM account_move WHERE id = $2)",
+            &[&m.company_path, &m.id],
+        )?;
+        for (i, what) in [
+            (0, "an exception to a lock date"),
+            (1, "shifting the date of a foreign-currency move"),
+            (2, "shifting the date of a move with a taxable supply date"),
+        ] {
+            if special.get::<_, Option<bool>>(i).unwrap_or(false) {
+                return Err(PostError::Unsupported(format!("{what} (move {})", m.id)));
+            }
+        }
+        let highest = match last_name(tx, m, false)? {
+            Some(name) => Some(name),
+            None => last_name(tx, m, true)?,
+        };
+        m.date = date_after_lock(m, lock, highest.as_deref(), ctx.today);
+        tx.execute(
+            "UPDATE account_move SET date = $2 WHERE id = $1",
+            &[&m.id, &m.date],
+        )?;
+        tx.execute(
+            "UPDATE account_move_line SET date = $2 WHERE move_id = $1",
+            &[&m.id, &m.date],
+        )?;
+        if let Some(name) = named(m.name.as_deref()) {
+            if !m.posted_before && !Format::parse(name).matches_date(m.date, m.fiscal) {
+                m.name = None;
+            }
+        }
+        if violated_lock(tx, m, m.date, with_tax)?.is_some() {
+            return Err(PostError::Refused([Guard::Locked].into()));
+        }
+    }
+    Ok(())
+}
+
+/// `_get_accounting_date` for a violated lock date.
+fn date_after_lock(
+    m: &Move,
+    lock: NaiveDate,
+    highest: Option<&str>,
+    today: NaiveDate,
+) -> NaiveDate {
+    let open = lock + Days::new(1);
+    let month_end = last_day_of_month(open.year(), open.month());
+    let year_end = NaiveDate::from_ymd_opt(open.year(), 12, 31).unwrap_or(open);
+    let highest = highest.filter(|n| !n.is_empty());
+    let reset = deduce_reset(highest.unwrap_or_default());
+    if m.is_sale() || m.move_type == "out_receipt" {
+        return match reset {
+            _ if highest.is_none() => today.min(month_end),
+            Reset::Month => today.min(month_end),
+            Reset::Year => today.min(year_end),
+            _ => open,
+        };
+    }
+    let monthly = matches!(reset, Reset::Month | Reset::YearRangeMonth);
+    if highest.is_none() || monthly {
+        if (today.year(), today.month()) > (open.year(), open.month()) {
+            month_end
+        } else {
+            open.max(today)
+        }
+    } else if reset == Reset::Year {
+        if today.year() > open.year() {
+            year_end
+        } else {
+            open.max(today)
+        }
+    } else {
+        open
+    }
+}
+
+/// `_get_last_sequence`: the name to continue, or with `relaxed` a name of an
+/// earlier period to take the shape from.
+fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option<String>> {
+    let mut kinds = String::new();
+    if m.journal.refund_sequence {
+        let not = if m.is_refund() { "" } else { "NOT " };
+        kinds = format!(" AND move_type {not}IN ('out_refund', 'in_refund')");
+    }
+    let payments = if m.is_payment {
+        " AND origin_payment_id IS NOT NULL"
+    } else {
+        " AND origin_payment_id IS NULL"
+    };
+    let mut start = NaiveDate::from_ymd_opt(1, 1, 1).unwrap_or(m.date);
+    let mut end = NaiveDate::from_ymd_opt(9999, 12, 31).unwrap_or(m.date);
+    let mut excluded = None;
+    if !relaxed {
+        let both = if m.journal.payment_sequence {
+            format!("{kinds}{payments}")
+        } else {
+            kinds.clone()
+        };
+        let near = |filter: &str, order: &str| {
+            format!(
+                "SELECT name FROM account_move
+                  WHERE journal_id = $1 AND id <> $2 AND name IS NOT NULL
+                    AND name NOT IN ('/', '') AND ($3::date IS NOT NULL{filter}){both}
+                  ORDER BY date {order} LIMIT 1"
+            )
+        };
+        let params: &[&(dyn postgres::types::ToSql + Sync)] = &[&m.journal.id, &m.id, &m.date];
+        let mut model = tx.query_opt(&near(" AND date <= $3", "DESC"), params)?;
+        if model.is_none() {
+            model = tx.query_opt(&near("", "ASC"), params)?;
+        }
+        let model: String = model.map(|r| r.get(0)).unwrap_or_default();
+        let reset = deduce_reset(&model);
+        (start, end) = period(reset, m.date, m.fiscal);
+        excluded = anti_regex(reset);
+    }
+    if !m.journal.refund_sequence && m.journal.payment_sequence {
+        kinds = payments.to_string();
+    }
+    let scope = format!(
+        "journal_id = $1 AND name <> '/' AND id <> $2 AND date BETWEEN $3 AND $4
+           AND ($5::text IS NULL OR sequence_prefix !~ $5){kinds}"
+    );
+    let row = tx.query_opt(
+        &format!(
+            "SELECT name FROM account_move WHERE {scope}
+                AND sequence_prefix = (SELECT sequence_prefix FROM account_move
+                                        WHERE {scope} ORDER BY id DESC LIMIT 1)
+              ORDER BY sequence_number DESC LIMIT 1"
+        ),
+        &[&m.journal.id, &m.id, &start, &end, &excluded],
+    )?;
+    Ok(row.and_then(|r| r.get(0)))
+}
+
+/// Gives a move the next free number of its journal.
+fn assign_name(tx: &mut Transaction<'_>, m: &Move) -> Result<String> {
+    let format = if let Some(last) = last_name(tx, m, false)? {
+        Format::parse(&last)
+    } else {
+        let model = match last_name(tx, m, true)? {
+            Some(name) if !name.is_empty() => name,
+            _ => starting_name(
+                Start {
+                    journal_code: &m.journal.code,
+                    yearly: matches!(m.journal.kind.as_str(), "sale" | "bank" | "cash" | "credit"),
+                    refund: m.journal.refund_sequence && m.is_refund(),
+                    payment: m.journal.payment_sequence && m.is_payment,
+                },
+                m.date,
+                m.fiscal,
+            ),
+        };
+        Format::parse(&model).restarted(m.date, m.fiscal)
+    };
+    let mut number = format.seq;
+    loop {
+        number += 1;
+        let name = format.print(number);
+        // An Odoo server does not take the journal lock. If it holds this
+        // number in an open transaction, the unique index makes this update
+        // wait for it, and fail when it commits; the next number is then free
+        // or contested in the same way.
+        let mut attempt = tx.transaction()?;
+        match attempt.execute(
+            "UPDATE account_move SET name = $2 WHERE id = $1",
+            &[&m.id, &name],
+        ) {
+            Ok(_) => {
+                attempt.commit()?;
+                return Ok(name);
+            }
+            Err(e) if e.code() == Some(&SqlState::UNIQUE_VIOLATION) => attempt.rollback()?,
+            Err(e) => return Err(e.into()),
+        }
+    }
+}
+
+struct Neighbour {
+    id: i32,
+    number: i32,
+    posted: bool,
+    flagged: bool,
+}
+
+fn neighbours(tx: &mut Transaction<'_>, m: &Move, before: bool) -> Result<Vec<Neighbour>> {
+    let name = m.name.as_deref().unwrap_or_default();
+    let (prefix, number) = split(name);
+    let suffix = Format::parse(name).suffix().to_string();
+    let (compare, order) = if before { ("<", "DESC") } else { (">", "ASC") };
+    let rows = tx.query(
+        &format!(
+            "SELECT id, sequence_number, state = 'posted', COALESCE(made_sequence_gap, FALSE)
+               FROM account_move
+              WHERE journal_id = $1 AND sequence_prefix = $2 AND sequence_number {compare} $3
+                AND right(name, length(sequence_number || $4)) = sequence_number || $4
+              ORDER BY sequence_number {order} LIMIT 2"
+        ),
+        &[&m.journal.id, &prefix, &number, &suffix],
+    )?;
+    Ok(rows
+        .iter()
+        .map(|r| Neighbour {
+            id: r.get(0),
+            number: r.get(1),
+            posted: r.get(2),
+            flagged: r.get(3),
+        })
+        .collect())
+}
+
+/// `_update_sequence_made_gap` for a move that was just posted. `numbered`:
+/// the host chose the number, so the move itself cannot have made a gap.
+fn update_gap_flags(tx: &mut Transaction<'_>, m: &Move, numbered: bool) -> Result<()> {
+    let number = split(m.name.as_deref().unwrap_or_default()).1;
+    let before = neighbours(tx, m, true)?;
+    let after = neighbours(tx, m, false)?;
+    let mut set = |id: i32, was: Option<bool>, gap: bool| -> Result<()> {
+        if was != Some(gap) {
+            tx.execute(
+                "UPDATE account_move SET made_sequence_gap = $2
+                  WHERE id = $1 AND COALESCE(made_sequence_gap, FALSE) <> $2",
+                &[&id, &gap],
+            )?;
+        }
+        Ok(())
+    };
+    let gap = !numbered && before.first().is_some_and(|p| number != p.number + 1);
+    set(m.id, None, gap)?;
+    if let Some(next) = after.first() {
+        let gap = next.number != number + 1 || (after.len() > 1 && !next.posted);
+        set(next.id, Some(next.flagged), gap)?;
+    }
+    if let Some(previous) = before.first() {
+        if !numbered || !previous.posted {
+            let gap = before
+                .get(1)
+                .is_some_and(|p| previous.number != p.number + 1 || (!previous.posted && p.posted));
+            set(previous.id, Some(previous.flagged), gap)?;
+        }
+    }
+    Ok(())
+}
+
+/// Gives a customer invoice its payment reference, and its receivable lines
+/// the label that follows from it.
+fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
+    let has = m
+        .payment_reference
+        .as_deref()
+        .is_some_and(|r| !r.is_empty());
+    if m.move_type != "out_invoice" || has {
+        return Ok(());
+    }
+    let name = m.name.clone().unwrap_or_default();
+    let customer = |tx: &mut Transaction<'_>| -> Result<String> {
+        let id = m.partner.unwrap_or_default();
+        let own: Option<String> = tx
+            .query_one("SELECT ref FROM res_partner WHERE id = $1", &[&id])?
+            .get(0);
+        let own = own.filter(|r| !r.is_empty());
+        Ok(format!("CUST/{}", own.unwrap_or_else(|| id.to_string())))
+    };
+    let model = (
+        m.journal.reference_model.as_str(),
+        m.journal.reference_type.as_str(),
+    );
+    let reference = match model {
+        ("odoo", "invoice") => name,
+        ("odoo", "partner") => customer(tx)?,
+        ("number", "invoice") => crate::reference::digits(&name),
+        ("number", "partner") => crate::reference::digits(&customer(tx)?),
+        ("euro", "invoice") => {
+            let code = &m.journal.code;
+            let journal = if !code.is_empty() && code.chars().all(|c| c.is_ascii_alphanumeric()) {
+                code.clone()
+            } else {
+                m.journal.id.to_string()
+            };
+            crate::reference::iso_11649(&format!("{journal}{:06}", m.id))
+        }
+        (model, kind) => {
+            return Err(PostError::Unsupported(format!(
+                "the payment reference {model}/{kind} (move {})",
+                m.id
+            )))
+        }
+    };
+    tx.execute(
+        "UPDATE account_move SET payment_reference = $2 WHERE id = $1",
+        &[&m.id, &reference],
+    )?;
+
+    let label = match m.reference.as_deref().filter(|r| !r.is_empty()) {
+        Some(own) if own != reference => format!("{own} - {reference}"),
+        _ => reference.clone(),
+    };
+    let installments: i64 = tx
+        .query_one(
+            "SELECT count(*) FROM account_payment_term_line l
+               JOIN account_move m ON m.invoice_payment_term_id = l.payment_id WHERE m.id = $1",
+            &[&m.id],
+        )?
+        .get(0);
+    let mut terms: Vec<&Line> = m
+        .lines
+        .iter()
+        .filter(|l| l.display_type == "payment_term")
+        .collect();
+    terms.sort_by_key(|l| (l.maturity.unwrap_or(NaiveDate::MAX), l.id));
+    for (i, line) in terms.iter().enumerate() {
+        let text = if installments > 1 {
+            format!("{label} installment #{}", i + 1)
+        } else {
+            label.clone()
+        };
+        tx.execute(
+            "UPDATE account_move_line SET name = $2 WHERE id = $1",
+            &[&line.id, &text],
+        )?;
+    }
+    m.payment_reference = Some(reference);
+    Ok(())
+}
+
+/// Counts the posted documents on their partners (`_increase_rank`).
+fn raise_partner_ranks(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
+    let mut counts: BTreeMap<(&str, i32), i32> = BTreeMap::new();
+    for m in moves {
+        if m.is_receipt() {
+            continue;
+        }
+        let mut count = |rank: &'static str, partner: i32| {
+            *counts.entry((rank, partner)).or_default() += 1;
+        };
+        if m.is_invoice() {
+            if let Some(partner) = m.partner {
+                let rank = if m.is_sale() {
+                    "customer_rank"
+                } else {
+                    "supplier_rank"
+                };
+                count(rank, partner);
+            }
+            continue;
+        }
+        for (rank, account_type) in [
+            ("customer_rank", "asset_receivable"),
+            ("supplier_rank", "liability_payable"),
+        ] {
+            let partners: BTreeSet<i32> = m
+                .lines
+                .iter()
+                .filter(|l| l.account_type.as_deref() == Some(account_type))
+                .filter_map(|l| l.partner)
+                .collect();
+            for partner in partners {
+                count(rank, partner);
+            }
+        }
+    }
+    for ((rank, partner), n) in counts {
+        tx.execute(
+            &format!(
+                "UPDATE res_partner SET {rank} = COALESCE({rank}, 0) + $2
+                  WHERE id = $1 OR id = (SELECT commercial_partner_id FROM res_partner WHERE id = $1)"
+            ),
+            &[&partner, &n],
+        )?;
+    }
+    Ok(())
+}
+
+/// Hashes what is posted and not hashed yet in each hashed journal and
+/// sequence prefix, up to the last move of this call (`_hash_moves`).
+fn hash_chains(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
+    let mut last: BTreeMap<(i32, String), (i32, &Move)> = BTreeMap::new();
+    for m in moves.iter().filter(|m| m.journal.hashed) {
+        let (prefix, number) = split(m.name.as_deref().unwrap_or_default());
+        let entry = last.entry((m.journal.id, prefix)).or_insert((number, m));
+        if number > entry.0 {
+            *entry = (number, m);
+        }
+    }
+    for ((journal, prefix), (number, m)) in last {
+        let reset = deduce_reset(m.name.as_deref().unwrap_or_default());
+        let (start, end) = period(reset, m.date, m.fiscal);
+        let hashed = tx.query_opt(
+            "SELECT sequence_number, inalterable_hash FROM account_move
+              WHERE journal_id = $1 AND sequence_prefix = $2 AND inalterable_hash IS NOT NULL
+                AND date BETWEEN $3 AND $4
+              ORDER BY sequence_number DESC LIMIT 1",
+            &[&journal, &prefix, &start, &end],
+        )?;
+        let after: Option<i32> = hashed.as_ref().map(|r| r.get(0));
+        let previous: Option<String> = hashed.as_ref().map(|r| r.get(1));
+        let open = tx.query(
+            "SELECT id, name, sequence_number, date::text, journal_id, company_id,
+                    statement_line_id IS NOT NULL
+               FROM account_move
+              WHERE journal_id = $1 AND sequence_prefix = $2 AND state = 'posted'
+                AND inalterable_hash IS NULL AND sequence_number <= $3
+                AND sequence_number > COALESCE($4::int4, -1)
+              ORDER BY sequence_number",
+            &[&journal, &prefix, &number, &after],
+        )?;
+        let numbers: Vec<i32> = open.iter().map(|r| r.get(2)).collect();
+        let first = after.map_or_else(|| numbers.first().copied(), |n| Some(n + 1));
+        let contiguous = first.is_some_and(|first| numbers.iter().copied().eq(first..=number));
+        // Nothing to hash: a later number is hashed already.
+        if !contiguous || numbers.is_empty() {
+            return Err(PostError::Refused([Guard::ChainGap].into()));
+        }
+        if open.iter().any(|r| r.get(6)) {
+            return Err(PostError::Unsupported(
+                "hashing a bank statement line".to_string(),
+            ));
+        }
+        let mut chain = Chain::after(previous.as_deref());
+        for r in open {
+            let id: i32 = r.get(0);
+            let record = hash_record(tx, &r)?;
+            tx.execute(
+                "UPDATE account_move SET inalterable_hash = $2 WHERE id = $1",
+                &[&id, &chain.push(&record)],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// The fields of hash version 4, each as Python's `str` prints it.
+fn hash_record(tx: &mut Transaction<'_>, m: &Row) -> Result<Record> {
+    // `str(False)`: an empty field of a record reads as False.
+    let or_false = |v: Option<String>| v.unwrap_or_else(|| "False".to_string());
+    let id = |v: Option<i32>| or_false(v.map(|i| i.to_string()));
+    let mut record = Record::from([
+        ("name".to_string(), or_false(m.get(1))),
+        ("date".to_string(), m.get(3)),
+        ("journal_id".to_string(), id(m.get(4))),
+        ("company_id".to_string(), id(m.get(5))),
+    ]);
+    let names: BTreeMap<i32, Option<String>> = tx
+        .query(
+            "SELECT id, name FROM account_move_line WHERE move_id = $1",
+            &[&m.get::<_, i32>(0)],
+        )?
+        .iter()
+        .map(|r| (r.get(0), r.get(1)))
+        .collect();
+    for line in load_lines(tx, m.get(0))? {
+        let mut put = |field: &str, value: String| {
+            record.insert(format!("line_{}_{field}", line.id), value);
+        };
+        put("name", or_false(names.get(&line.id).cloned().flatten()));
+        put("debit", float_repr(line.debit, line.digits));
+        put("credit", float_repr(line.credit, line.digits));
+        put("account_id", id(line.account));
+        put("partner_id", id(line.partner));
+    }
+    Ok(record)
+}
