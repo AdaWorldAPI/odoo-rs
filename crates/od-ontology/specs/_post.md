@@ -13,7 +13,15 @@
 > **deprecated, see this note** — and describe the reasoning trail that
 > led to the resolved mechanism, not the live target.
 >
-> **Status:** `ROUTE-RESOLVED` / parity `CONJECTURE` (2026-06-17).
+> **Status:** `IMPLEMENTED` / parity `MEASURED` (2026-12-23) in
+> `crates/od-posting`; see [`docs/POSTING-PARITY.md`](../../../docs/POSTING-PARITY.md)
+> for what was compared and what is refused. Two points of this spec turned out
+> differently: the host writes Odoo's own `account_move` rows and not a facet
+> table, so that value parity is a row comparison; and Odoo keeps no counter
+> row, so the lock is on the journal row, and the unique index on
+> `(name, journal_id)` decides against an Odoo server that takes no such lock.
+>
+> Status before that: `ROUTE-RESOLVED` / parity `CONJECTURE` (2026-06-17).
 > The **route** (HAND-PORT) and the **gapless-numbering mechanism**
 > (Option C, single-transaction pessimistic counter) are RESOLVED by an
 > 8-agent council — see [`DECISIONS/D-POST-SEQ.md`](./DECISIONS/D-POST-SEQ.md)

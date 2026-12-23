@@ -1,0 +1,38 @@
+# Shared by the oracle drivers. Needs:
+#   ODOO_SRC  a checkout of odoo/odoo at 9cd6f090 (nothing is written to it)
+#   ODOO_PY   a Python with Odoo's requirements
+#   PGHOST PGPORT PGUSER  a PostgreSQL role that may create databases
+set -euo pipefail
+: "${ODOO_SRC:?}" "${ODOO_PY:?}" "${PGHOST:?}" "${PGPORT:?}" "${PGUSER:?}"
+export PGHOST PGPORT PGUSER PYTHONDONTWRITEBYTECODE=1
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(cd "$here/../.." && pwd)"
+work="$(mktemp -d)"
+run="odposting_$$"
+odoo() { # database, further arguments
+  local db="$1"; shift
+  (cd "$ODOO_SRC" && "$ODOO_PY" ./odoo-bin "$@" --addons-path=addons,odoo/addons -d "$db" \
+    --db_host "$PGHOST" --db_port "$PGPORT" --db_user "$PGUSER" --log-level=error)
+}
+odoo_shell() { # database, script; its log goes to stdout
+  (cd "$ODOO_SRC" && "$ODOO_PY" ./odoo-bin shell --addons-path=addons,odoo/addons -d "$1" \
+    --db_host "$PGHOST" --db_port "$PGPORT" --db_user "$PGUSER" --no-http --log-level=error <"$2")
+}
+clone() { createdb -T "$1" "$2"; }
+cleanup() {
+  for db in $(psql -d postgres -XAtc "select datname from pg_database where datname like '${run}\_%'"); do
+    dropdb --if-exists --force "$db"
+  done
+  rm -rf "$work"
+}
+trap cleanup EXIT
+install_base() { # module
+  createdb "${run}_base"
+  odoo "${run}_base" -i "$1" --without-demo=True --stop-after-init >"$work/install.log" 2>&1 ||
+    { tail -20 "$work/install.log" >&2; exit 1; }
+}
+build_poster() {
+  (cd "$root" && cargo build -q -p od-posting)
+  poster="${CARGO_TARGET_DIR:-$root/target}/debug/od-post"
+}
+connection() { echo "host=$PGHOST port=$PGPORT user=$PGUSER dbname=$1"; }
