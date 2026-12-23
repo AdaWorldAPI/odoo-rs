@@ -141,6 +141,20 @@ fn matching_shape(name: &str) -> (&'static Shape, Captures<'_>) {
     unreachable!("the `never` shape matches every one-line name")
 }
 
+/// Whether this module reads `name` as Odoo does. It does not when the name
+/// has a digit outside ASCII, which Python's `\d` and `int()` accept, or a
+/// number longer than the nine digits Odoo stores in `sequence_number`.
+#[must_use]
+pub fn is_supported(name: &str) -> bool {
+    let (_, caps) = matching_shape(first_line(name));
+    has_only_ascii_digits(name) && group(&caps, "seq").is_none_or(|s| s.len() <= 9)
+}
+
+/// Whether every digit of `text` is an ASCII digit.
+pub(crate) fn has_only_ascii_digits(text: &str) -> bool {
+    !text.chars().any(|c| c.is_numeric() && !c.is_ascii_digit())
+}
+
 /// `_deduce_sequence_number_reset`.
 #[must_use]
 pub fn deduce_reset(name: &str) -> Reset {

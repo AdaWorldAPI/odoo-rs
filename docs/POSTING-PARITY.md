@@ -26,8 +26,8 @@ Not compared: `write_date` and `create_date`, and Odoo's chatter
 
 | Run | Posted | Refused by both | Rows | Differences |
 | --- | --- | --- | --- | --- |
-| `account` | 193 | 15 | 46,051 in 366 tables | 0 |
-| `account` + `l10n_de` | 214 | 15 | 53,604 in 378 tables | 0 |
+| `account` | 197 | 15 | 46,091 in 366 tables | 0 |
+| `account` + `l10n_de` | 218 | 15 | 53,642 in 378 tables | 0 |
 
 The drafts cover: journal entries, invoices, refunds, bills and receipts;
 calendar, March-end and mid-month fiscal years; secured journals with Unicode,
@@ -52,6 +52,9 @@ numbering and the hash chain against answers recorded from Odoo
 - a recurring or auto-posted move;
 - a draft reversal of a posted move (Odoo reconciles the two);
 - an invoice with a total of zero, or a customer document without an invoice date;
+- lines an import marked for reconciliation (a matching number `I…`);
+- a name whose number has more than nine digits or digits outside ASCII, which
+  Odoo reads and this host does not;
 - analytic distributions, private expense shares, bank statement lines, drafts
   that are reconciled already;
 - self-billing journals and journals with a sequence regex of their own;

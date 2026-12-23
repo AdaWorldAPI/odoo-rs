@@ -17,7 +17,13 @@ jobs=($!)
 (for _ in $(seq 120); do psql -XqAt -d "$db" -f "$here/race_saboteur.sql" >/dev/null 2>&1 || true; done) &
 jobs+=($!)
 # Start once Odoo is posting, or nothing would race.
-until [ "$(psql -XAt -d "$db" -c "select count(*) from account_move where state = 'posted'")" -gt 0 ]; do sleep 0.2; done
+started=
+for _ in $(seq 1500); do
+  [ "$(psql -XAt -d "$db" -c "select count(*) from account_move where state = 'posted'")" -gt 0 ] && started=1 && break
+  kill -0 "${jobs[0]}" 2>/dev/null || break
+  sleep 0.2
+done
+[ -n "$started" ] || { tail -20 "$work/odoo.log" >&2; echo "Odoo posted nothing" >&2; exit 1; }
 for worker in 0 1 2 3 4 5; do
   (for ((i = worker; i < 60; i += 6)); do
     "$poster" "$(connection "$db")" 1 "${rust[i]}"
@@ -28,4 +34,4 @@ done
 for job in "${jobs[@]}"; do wait "$job"; done
 tail -1 "$work/odoo.log"
 odoo_shell "$db" "$here/race_check.py" 2>&1 | tee "$work/check.log" | grep -E "^(RC|\{)"
-[ "$(grep -c "posted 40 gapless True" "$work/check.log")" -eq 2 ] && grep -q "'status': 'verified'" "$work/check.log"
+[ "$(grep -c "posted 40 gapless True" "$work/check.log")" -eq 2 ] && grep -q "^RCH .* hashed 40 " "$work/check.log" && grep -q "'status': 'verified'" "$work/check.log"

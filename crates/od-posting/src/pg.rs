@@ -2,8 +2,8 @@
 
 use crate::integrity::{float_repr, Chain, Record};
 use crate::sequence::{
-    anti_regex, deduce_reset, last_day_of_month, period, split, starting_name, FiscalYearEnd,
-    Format, Reset, Start,
+    anti_regex, deduce_reset, has_only_ascii_digits, is_supported, last_day_of_month, period,
+    split, starting_name, FiscalYearEnd, Format, Reset, Start,
 };
 use chrono::{Datelike, Days, NaiveDate};
 use postgres::error::SqlState;
@@ -264,6 +264,9 @@ fn post_in(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) -> Result<Vec<P
     )?;
     let mut moves = load(tx, ids)?;
     check(tx, &moves)?;
+    for m in &moves {
+        readable(m.name.as_deref())?;
+    }
     shift_out_of_locked_periods(tx, ctx, &mut moves)?;
 
     let now = "now() AT TIME ZONE 'UTC'";
@@ -507,6 +510,10 @@ const UNSUPPORTED: &[(&str, &str)] = &[
                      ON l.id IN (p.debit_move_id, p.credit_move_id) WHERE l.move_id = m.id)",
     ),
     (
+        "reconciling lines marked for it by an import",
+        "EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id AND l.matching_number LIKE 'I%')",
+    ),
+    (
         "private shares of an expense",
         "EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id
                     AND (l.display_type LIKE 'non_deductible%' OR COALESCE(l.deductible_amount, 100) <> 100))",
@@ -720,6 +727,12 @@ fn shift_out_of_locked_periods(
         if let Some(name) = named(m.name.as_deref()) {
             if !m.posted_before && !Format::parse(name).matches_date(m.date, m.fiscal) {
                 m.name = None;
+                // The move is posted before it is numbered, and as a posted
+                // move the old name could clash with another one.
+                tx.execute(
+                    "UPDATE account_move SET name = NULL WHERE id = $1",
+                    &[&m.id],
+                )?;
             }
         }
         if violated_lock(tx, m, m.date, with_tax)?.is_some() {
@@ -769,6 +782,16 @@ fn date_after_lock(
 
 /// `_get_last_sequence`: the name to continue, or with `relaxed` a name of an
 /// earlier period to take the shape from.
+/// Refuses a name [`crate::sequence`] would read differently from Odoo.
+fn readable(name: Option<&str>) -> Result<()> {
+    match name {
+        Some(name) if !is_supported(name) => Err(PostError::Unsupported(format!(
+            "the number in the name {name:?}"
+        ))),
+        _ => Ok(()),
+    }
+}
+
 fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option<String>> {
     let mut kinds = String::new();
     if m.journal.refund_sequence {
@@ -803,6 +826,7 @@ fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option
             model = tx.query_opt(&near("", "ASC"), params)?;
         }
         let model: Option<String> = model.map(|r| r.get(0));
+        readable(model.as_deref())?;
         let reset = deduce_reset(model.as_deref().unwrap_or_default());
         (start, end) = period(reset, m.date, m.fiscal);
         excluded = anti_regex(reset);
@@ -823,7 +847,9 @@ fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option
         ),
         &[&m.journal.id, &m.id, &start, &end, &excluded],
     )?;
-    Ok(row.and_then(|r| r.get(0)))
+    let name: Option<String> = row.and_then(|r| r.get(0));
+    readable(name.as_deref())?;
+    Ok(name)
 }
 
 /// Gives a move the next free number of its journal.
@@ -962,7 +988,16 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
         ("odoo", "invoice") => name,
         ("odoo", "partner") => customer(tx)?,
         ("number", "invoice") => crate::reference::digits(&name),
-        ("number", "partner") => crate::reference::digits(&customer(tx)?),
+        ("number", "partner") => {
+            let customer = customer(tx)?;
+            if !has_only_ascii_digits(&customer) {
+                return Err(PostError::Unsupported(format!(
+                    "the digits of the reference {customer:?} (move {})",
+                    m.id
+                )));
+            }
+            crate::reference::digits(&customer)
+        }
         ("euro", "invoice") => {
             let code = &m.journal.code;
             let journal = if !code.is_empty() && code.chars().all(|c| c.is_ascii_alphanumeric()) {
@@ -985,7 +1020,7 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
     )?;
 
     let label = match m.reference.as_deref().filter(|r| !r.is_empty()) {
-        Some(own) if own != reference => format!("{own} - {reference}"),
+        Some(own) if !reference.is_empty() && own != reference => format!("{own} - {reference}"),
         _ => reference.clone(),
     };
     let installments: i64 = tx
@@ -1007,6 +1042,11 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
         } else {
             label.clone()
         };
+        let text = text.trim_start();
+        // Without a label the line keeps the one it has.
+        if text.is_empty() {
+            continue;
+        }
         tx.execute(
             "UPDATE account_move_line SET name = $2 WHERE id = $1",
             &[&line.id, &text],

@@ -3,7 +3,7 @@
 
 use chrono::NaiveDate;
 use od_posting::sequence::{
-    deduce_reset, period, split, starting_name, FiscalYearEnd, Format, Reset, Start,
+    deduce_reset, is_supported, period, split, starting_name, FiscalYearEnd, Format, Reset, Start,
 };
 use serde_json::Value;
 
@@ -102,5 +102,25 @@ fn starting_names_agree() {
             text(&case[5]),
             "{case}"
         );
+    }
+}
+
+#[test]
+fn a_number_this_module_would_misread_is_not_supported() {
+    for name in [
+        "INV/2025/00001",
+        "INV/2025/999999999",
+        "ABC",
+        "",
+        "2025-4711/01/0003",
+    ] {
+        assert!(is_supported(name), "{name}");
+    }
+    for name in [
+        "INV/2025/2147483648",
+        "INV/2025/\u{660}\u{661}",
+        "A\u{b2}/0001",
+    ] {
+        assert!(!is_supported(name), "{name}");
     }
 }

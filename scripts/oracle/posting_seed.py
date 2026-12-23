@@ -110,6 +110,14 @@ def scenario_references(b):
         post(f"reference {model}/{kind}", b.invoice("out_invoice", j, "2025-02-05"))
 
 
+    # The own name has no digit, so there is no reference and no label.
+    plain = b.journal("sale", "RFX", invoice_reference_model="number", invoice_reference_type="invoice")
+    for ref in (False, "PO 9"):
+        invoice = b.invoice("out_invoice", plain, "2025-02-05", name=f"ABC{ref or ''}".replace(" 9", ""), ref=ref)
+        invoice.line_ids.filtered(lambda l: l.display_type == "payment_term").name = "kept"
+        post(f"no digits to refer to, ref {ref}", invoice)
+
+
 def scenario_names(b):
     j = b.journal("general", "NAM")
     post("own monthly name", b.entry(j, "2025-01-05", name="NAM/2025/01/0010"))
@@ -204,6 +212,11 @@ def scenario_locks(b, tag, posted_first, **locks):
         ("bill", b.invoice("in_invoice", buy, "2025-01-15", ref="L1")), ("bill without tax", b.invoice("in_invoice", buy, "2025-01-16", tax=False, ref="L2")),
         ("named", b.entry(general, "2025-01-17", name=f"{general.code}/2025/01/0009")),
     ]
+    if posted_first and "fiscalyear_lock_date" in locks:
+        # The draft has the name of a posted move and loses it by the shift.
+        taken = b.journal("general", "TKN")
+        b.entry(taken, "2025-01-17", name="TKN/2025/01/0001").action_post()
+        drafts.append(("name of a posted move", b.entry(taken, "2025-01-18", name="TKN/2025/01/0001")))
     for label, m in drafts:
         post(f"{tag}: {label}", m)
     env.flush_all()
@@ -221,6 +234,16 @@ def scenario_unsupported(b):
     original.action_post()
     post("unsupported: draft reversal of a posted move", original._reverse_moves([{"date": "2025-01-20"}]))
     post("unsupported: zero invoice", b.invoice("out_invoice", sale, "2025-01-15", [(1, 0)]))
+    for sign in (1, -1):
+        exp, rec = b.account("income"), b.account("asset_receivable")
+        amounts = (5, 0) if sign > 0 else (0, 5)
+        post("unsupported: marked for reconciliation", b.entry(general, "2025-01-15", lines=[
+            Command.create({"account_id": rec.id, "name": "r", "debit": amounts[0], "credit": amounts[1], "matching_number": "I7", "partner_id": b.partner.id}),
+            Command.create({"account_id": exp.id, "name": "i", "debit": amounts[1], "credit": amounts[0]})]))
+    digits = b.journal("general", "DIG")
+    post("unsupported: digits outside ASCII", b.entry(digits, "2025-01-15", name="DIG/2025/٠٠٠٧"))
+    long = b.journal("general", "LNG")
+    post("unsupported: a number of ten digits", b.entry(long, "2025-01-15", name="LNG/2025/2147483648"))
     post("unsupported: invoice without a date", b.invoice("out_invoice", sale, False))
 
 
