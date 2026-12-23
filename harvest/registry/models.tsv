@@ -1,0 +1,21 @@
+# Odoo 19.0 at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.
+model	order
+account.account	code, placeholder_code, id
+account.account.tag	id
+account.cash.rounding	id
+account.fiscal.position	sequence, id
+account.journal	sequence, type, code
+account.move	date desc, name desc, invoice_date desc, id desc
+account.move.line	date desc, move_name desc, id
+account.payment.term	sequence, id
+account.payment.term.line	id
+account.tax	sequence,id
+account.tax.group	sequence asc, id
+account.tax.repartition.line	document_type, repartition_type, sequence, id
+decimal.precision	id
+product.product	default_code, name, id
+product.supplierinfo	sequence, min_qty DESC, price, id
+res.company	sequence, name
+res.currency	active desc, name
+res.currency.rate	name desc, id
+res.partner	complete_name ASC, id DESC

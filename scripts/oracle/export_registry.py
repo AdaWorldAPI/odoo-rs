@@ -1,0 +1,59 @@
+# Writes what Odoo's registry knows of the fields od-orm works with, as TSV.
+# Read from the running registry, after every module has had its say.
+#
+# Run through `odoo-bin shell` on a database with `account` installed.
+# REGISTRY_OUT is the directory, REGISTRY_MODELS a space-separated list of models.
+import json
+import os
+
+from odoo import release
+
+COLUMNS = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends".split()
+
+
+def flag(v):
+    return "1" if v else ""
+
+
+def domain(field):
+    """A one2many's domain when it is a literal, for the reader to accept or refuse."""
+    d = getattr(field, "domain", None)
+    if not d:
+        return ""
+    return json.dumps(d) if isinstance(d, list) else "?"
+
+
+def default(field):
+    """A default that is a value, as JSON; `?` for one that is computed."""
+    if field.default is None:
+        return ""
+    value = field.default(None) if field.default.__code__.co_filename.endswith("odoo/orm/fields.py") else field.default
+    return json.dumps(value) if isinstance(value, (bool, int, float, str)) else "?"
+
+
+rows, orders = [], []
+for model in sorted(os.environ["REGISTRY_MODELS"].split()):
+    orders.append([model, env[model]._order])
+    for name, f in sorted(env[model]._fields.items()):
+        if name == "id":
+            continue
+        compute = f.compute if isinstance(f.compute, str) else flag(f.compute) and "?"
+        if f.related:
+            compute = ""
+        digits = f.get_digits(env) if f.type == "float" else None
+        rows.append([
+            model, name, f.type, f.comodel_name if f.relational else "", getattr(f, "inverse_name", "") if f.type == "one2many" else "",
+            domain(f) if f.type == "one2many" else "", f.related or "", compute, flag(f.store), flag(f.compute and not f.related and not f.readonly),
+            digits and str(digits[1]) or "", f.get_currency_field(env[model]) if f.type == "monetary" else "", flag(f.company_dependent), default(f),
+            f.inverse if isinstance(f.inverse, str) else flag(f.inverse and not f.related) and "?", ",".join(env.registry.field_depends_context[f]), ",".join(env.registry.field_depends[f]),
+        ])
+for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order"], orders)):
+    out = open(os.path.join(os.environ["REGISTRY_OUT"], name), "w")
+    out.write(f"# Odoo {release.version} at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.\n")
+    out.write("\t".join(columns) + "\n")
+    for row in ([c or "" for c in r] for r in table):
+        assert not any("\t" in c or "\n" in c for c in row), row
+        out.write("\t".join(row) + "\n")
+    out.close()
+print("EXPORTED", len(rows))
+env.cr.rollback()

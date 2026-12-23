@@ -1,0 +1,11 @@
+[package]
+name = "od-orm"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+description = "The part of Odoo's ORM that compiled business methods run on: records in memory, with computed, related and inverse fields as Odoo's registry declares them."
+repository.workspace = true
+
+[dependencies]
+ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
+serde_json = "1"

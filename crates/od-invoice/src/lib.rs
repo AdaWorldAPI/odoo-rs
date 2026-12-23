@@ -1,0 +1,581 @@
+//! Invoices as Odoo keeps them.
+//!
+//! A user gives an invoice its lines; Odoo adds the tax, discount, rounding,
+//! early payment and payment term lines, and keeps them right through every
+//! later change. That logic is Odoo's own, compiled into `od_generated`. What
+//! is written here is the frame around it, which the compiler does not take:
+//! `create` and `write` of a move and of a journal item, and the order in which
+//! `_sync_dynamic_lines` stacks the context managers.
+
+use std::rc::Rc;
+
+use od_orm::{Registry, Setup, Store};
+use ruff_python_polyfill::{func, iter, ops, Args, Ctx, Date, Dict, Env, Exc, Records, Value, R};
+
+const MOVE: &str = "account.move";
+const LINE: &str = "account.move.line";
+
+/// The fields of the models an invoice touches, as Odoo's registry has them.
+const FIELDS: &str = include_str!("../../../harvest/registry/fields.tsv");
+/// And the order of their records.
+const MODELS: &str = include_str!("../../../harvest/registry/models.tsv");
+
+/// Drafts in a store of records.
+pub struct Invoices {
+    pub store: Store,
+    pub ctx: Ctx,
+}
+
+/// A command on an invoice line.
+#[derive(Debug, Clone)]
+pub enum Change {
+    Create(Value),
+    Update(i64, Value),
+    Delete(i64),
+}
+
+fn none(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
+    Ok(Value::None)
+}
+
+fn no_ids(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
+    Ok(Value::list(Vec::new()))
+}
+
+/// Which of a product's suppliers apply. The lines Odoo adds have no product.
+fn suppliers(_: &Store, _: &Ctx, records: &Records, _: Args) -> R {
+    if records.ids.is_empty() {
+        Ok(Value::Records(Rc::new(records.clone())))
+    } else {
+        Err(Exc::not_lowered("the supplier of a product"))
+    }
+}
+
+/// `res.currency._get_rates(company, date)`: for each currency the rate of the
+/// latest day up to `date`, or else of the earliest day; a rate of the company
+/// before one of no company.
+fn rates(store: &Store, ctx: &Ctx, currencies: &Records, args: Args) -> R {
+    let [Value::Records(company), day] = &*args.pos else {
+        return Err(Exc::type_error("_get_rates() takes a company and a date"));
+    };
+    let day = match day {
+        Value::Str(s) => Date::parse(s)?,
+        Value::Date(d) => *d,
+        _ => return Err(Exc::type_error("_get_rates() takes a date")),
+    };
+    let field = |id: i64, name: &str| {
+        let rate = Value::records("res.currency.rate", vec![id], Rc::clone(&currencies.env));
+        ops::getitem(ctx, &rate, &Value::str(name))
+    };
+    let first = |value: &Value| match value {
+        Value::Records(r) => r.ids.first().copied(),
+        _ => None,
+    };
+    let mut out = Dict::default();
+    for currency in currencies.ids.iter() {
+        let mut known = Vec::new();
+        for id in store.ids("res.currency.rate") {
+            let owner = first(&field(id, "company_id")?);
+            if first(&field(id, "currency_id")?) != Some(*currency)
+                || !(owner.is_none() || owner == company.ids.first().copied())
+            {
+                continue;
+            }
+            let Value::Date(name) = field(id, "name")? else {
+                return Err(Exc::type_error("a rate without its day"));
+            };
+            known.push((owner.is_none(), name, field(id, "rate")?));
+        }
+        let latest = known
+            .iter()
+            .filter(|(_, name, _)| *name <= day)
+            .min_by_key(|(shared, name, _)| (*shared, std::cmp::Reverse(*name)));
+        let rate = latest.or_else(|| {
+            known
+                .iter()
+                .min_by_key(|(shared, name, _)| (*shared, *name))
+        });
+        out.insert(
+            Value::Int(*currency),
+            rate.map_or(Value::Float(1.0), |(.., rate)| rate.clone()),
+        )?;
+    }
+    Ok(Value::dict(out))
+}
+
+/// The amounts reconciled with journal items. Nothing is while they are drafts.
+fn partials(store: &Store, _: &Ctx, _: &Value) -> R<Vec<Value>> {
+    if store.ids("account.partial.reconcile").is_empty() {
+        Ok(Vec::new())
+    } else {
+        Err(Exc::not_lowered(
+            "the residual of a reconciled journal item",
+        ))
+    }
+}
+
+/// The candidates for the account of a payment term line: the one its move
+/// already uses, and the company's first receivable and payable account.
+fn term_accounts(store: &Store, ctx: &Ctx, parameters: &Value) -> R<Vec<Value>> {
+    let env = Rc::new(Env::default());
+    let ids = |name: &str| -> R<Vec<Value>> {
+        iter(&ops::getitem(ctx, parameters, &Value::str(name))?)?.collect()
+    };
+    let row = |model: &str, id: &Value, kind: Value, account: Value| {
+        Value::tuple(vec![Value::str(model), id.clone(), kind, account])
+    };
+    let field = |model: &str, id: i64, name: &str| {
+        ops::getitem(
+            ctx,
+            &Value::records(model, vec![id], Rc::clone(&env)),
+            &Value::str(name),
+        )
+    };
+    let is = |value: &Value, id: &Value| matches!((value, id), (Value::Records(r), Value::Int(id)) if r.ids.first() == Some(id));
+    let account_id = |value: &Value| ops::attr(ctx, value, "id");
+    let mut rows = Vec::new();
+    let current = ids("current_ids")?;
+    for of in ids("move_ids")? {
+        for line in store.ids(LINE) {
+            if current.iter().any(|c| c.py_eq(&Value::Int(line)))
+                || !is(&field(LINE, line, "move_id")?, &of)
+                || !field(LINE, line, "display_type")?.py_eq(&Value::str("payment_term"))
+            {
+                continue;
+            }
+            rows.push(row(
+                MOVE,
+                &of,
+                Value::None,
+                account_id(&field(LINE, line, "account_id")?)?,
+            ));
+            break;
+        }
+    }
+    for company in ids("company_ids")? {
+        for kind in ["asset_receivable", "liability_payable"] {
+            for account in store.ids("account.account") {
+                if field("account.account", account, "active")?.truthy()
+                    && field("account.account", account, "account_type")?.py_eq(&Value::str(kind))
+                {
+                    rows.push(row(
+                        "res.company",
+                        &company,
+                        Value::str(kind),
+                        Value::Int(account),
+                    ));
+                    break;
+                }
+            }
+        }
+    }
+    Ok(rows)
+}
+
+/// `{'records': records}`, which the context managers read again after the body.
+fn container(records: &Value) -> R {
+    let mut dict = Dict::default();
+    dict.insert(Value::str("records"), records.clone())?;
+    Ok(Value::dict(dict))
+}
+
+fn names(values: &Value) -> R<Vec<Rc<str>>> {
+    iter(values)?
+        .collect()?
+        .into_iter()
+        .map(|name| match name {
+            Value::Str(name) => Ok(name),
+            _ => Err(Exc::type_error("a field name must be a string")),
+        })
+        .collect()
+}
+
+/// `with lines._sync_invoice(container): body`.
+fn sync_line_amounts(
+    ctx: &Ctx,
+    lines: &Value,
+    container: &Value,
+    body: impl Fn() -> R<()> + 'static,
+) -> R<()> {
+    let body = func("with", move |_, _| body().map(|()| Value::None));
+    ops::call_method(
+        ctx,
+        lines,
+        "_sync_invoice",
+        Args::new().pos(container.clone()).kw("yield", body),
+    )
+    .map(|_| ())
+}
+
+/// `analytic.mixin`'s part of `create` and `write`: percentages are rounded.
+fn sanitized(ctx: &Ctx, lines: &Records, values: &Value) -> R {
+    let of = |model: &str| Value::records(model, Vec::new(), Rc::clone(&lines.env));
+    let args = Args::new().pos(Value::str("Percentage Analytic"));
+    let digits = ops::call_method(ctx, &of("decimal.precision"), "precision_get", args)?;
+    let mut copy = Dict::default();
+    ops::update(&mut copy, values)?;
+    ops::call_method(
+        ctx,
+        &of("analytic.mixin"),
+        "_sanitize_values",
+        Args::new().pos(Value::dict(copy)).pos(digits),
+    )
+}
+
+/// `decimal.precision.precision_get(name)`.
+fn precision(store: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
+    let Some(wanted) = args.pos.first() else {
+        return Err(Exc::type_error("precision_get() takes a name"));
+    };
+    for id in store.ids("decimal.precision") {
+        let one = Value::records("decimal.precision", vec![id], Rc::clone(&records.env));
+        if ops::getitem(ctx, &one, &Value::str("name"))?.py_eq(wanted) {
+            return ops::getitem(ctx, &one, &Value::str("digits"));
+        }
+    }
+    Err(Exc::not_lowered(format!(
+        "the decimal precision {wanted:?} is not loaded"
+    )))
+}
+
+/// `account.move.line.create`.
+fn create_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
+    let none = Value::records(LINE, Vec::new(), Rc::clone(&lines.env));
+    let all = match args.pos.first() {
+        Some(Value::List(all)) => all.borrow().clone(),
+        Some(one) => vec![one.clone()],
+        None => return Err(Exc::type_error("create() takes values")),
+    };
+    let mut created = Vec::new();
+    for values in all {
+        let values = sanitized(ctx, lines, &values)?;
+        let made = store.orm(ctx, lines, "create", Args::new().pos(values.clone()));
+        let _ = &made;
+        created.push((made?, values));
+    }
+    let mut records = none.clone();
+    for (made, _) in &created {
+        records = ops::binary(ops::Op::BitOr, &records, made)?;
+    }
+    let held = container(&none)?;
+    let (inner, inner_records, inner_ctx) = (held.clone(), records.clone(), ctx.clone());
+    // The lines exist before the context manager looks for the ones before
+    // them, but it only looks into the container, which is empty until then.
+    let sync = || {
+        let (inner_ctx, inner, inner_records) =
+            (inner_ctx.clone(), inner.clone(), inner_records.clone());
+        sync_line_amounts(ctx, &none, &held, move || {
+            ops::setitem(
+                &inner_ctx,
+                &inner,
+                Value::str("records"),
+                inner_records.clone(),
+            )
+        })
+    };
+    protect_each(store, &created, &sync)?;
+    Ok(records)
+}
+
+/// Protect what each new line was given while `body` runs.
+fn protect_each(store: &Store, created: &[(Value, Value)], body: &dyn Fn() -> R<()>) -> R<()> {
+    let Some(((made, values), rest)) = created.split_first() else {
+        return body();
+    };
+    let Value::Records(made) = made else {
+        return Err(Exc::type_error("create() made no record"));
+    };
+    store.protecting(LINE, &made.ids, &names(values)?, || {
+        protect_each(store, rest, body)
+    })
+}
+
+/// `account.move.line.write`.
+fn write_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
+    let Some(values) = args.pos.first() else {
+        return Err(Exc::type_error("write() takes values"));
+    };
+    let values = sanitized(ctx, lines, values)?;
+    let given = names(&values)?;
+    let records = Value::records(LINE, lines.ids.to_vec(), Rc::clone(&lines.env));
+    // A line that would keep its values is left alone. An amount keeps its
+    // value while the difference is below the rounding of its currency.
+    let mut changing = Vec::new();
+    for id in lines.ids.iter() {
+        let line = Value::records(LINE, vec![*id], Rc::clone(&lines.env));
+        for name in &given {
+            let args = Args::new()
+                .pos(line.clone())
+                .pos(values.clone())
+                .pos(Value::Str(Rc::clone(name)));
+            let moves = Value::records(MOVE, Vec::new(), Rc::clone(&lines.env));
+            if ops::call_method(ctx, &moves, "_field_will_change", args)?.truthy() {
+                changing.push(*id);
+                break;
+            }
+        }
+    }
+    store.forget_new(LINE);
+    let (inner_store, inner_ctx) = (store.clone(), ctx.clone());
+    let inner = Records {
+        ids: changing.into(),
+        ..lines.clone()
+    };
+    store.protecting(LINE, &lines.ids, &given, || {
+        sync_line_amounts(ctx, &records, &container(&records)?, move || {
+            inner_store
+                .orm(&inner_ctx, &inner, "write", Args::new().pos(values.clone()))
+                .map(|_| ())
+        })
+    })?;
+    Ok(Value::Bool(true))
+}
+
+impl Invoices {
+    /// Invoices of `company`, seen on `today`, computed as Python 3.`python_minor`
+    /// would. Load the records they refer to into `store`.
+    pub fn new(company: i64, today: Option<Date>, python_minor: u8) -> Result<Self, String> {
+        let store = Store::new(Setup {
+            registry: Registry::parse(FIELDS, MODELS)?,
+            company,
+            today,
+            float_round: Some(od_generated::odoo_tools_float_utils__float_round),
+            answers: [
+                ("_get_rates", rates as od_orm::Answer),
+                // Only decides whether a rate is read with other rights.
+                ("_get_company_ids", no_ids),
+                ("_get_filtered_supplier", suppliers),
+                ("precision_get", precision),
+                // Analytic lines are made of posted items.
+                ("_inverse_analytic_distribution", none),
+                ("account.move.line.create", create_lines),
+                ("account.move.line.write", write_lines),
+            ]
+            .into(),
+            queries: vec![
+                ("FROM account_partial_reconcile part", partials),
+                ("WITH previous AS", term_accounts),
+            ],
+        });
+        let ctx = Ctx::new(store.host(), od_generated::METHODS, python_minor);
+        Ok(Self { store, ctx })
+    }
+
+    fn records(&self, model: &str, ids: Vec<i64>) -> Value {
+        Value::records(model, ids, Rc::new(Env::default()))
+    }
+
+    /// A field of a move or a journal item.
+    pub fn field(&self, model: &str, id: i64, name: &str) -> R {
+        ops::getitem(&self.ctx, &self.records(model, vec![id]), &Value::str(name))
+    }
+
+    /// The journal items of a move.
+    pub fn lines(&self, id: i64) -> R<Vec<i64>> {
+        match self.field(MOVE, id, "line_ids")? {
+            Value::Records(r) => Ok(r.ids.to_vec()),
+            other => Err(Exc::type_error(format!(
+                "line_ids is a '{}'",
+                other.type_name()
+            ))),
+        }
+    }
+
+    /// `account.move.create`: a draft with these values and lines. `values`
+    /// are the move's as they are once its defaults are filled in; `given` are
+    /// the names of those the user gave.
+    pub fn create(&self, values: &Value, given: &[Rc<str>], lines: Vec<Value>) -> R<i64> {
+        let moves = container(&self.records(MOVE, Vec::new()))?;
+        let id = self.store.begin(MOVE);
+        let record = self.records(MOVE, vec![id]);
+        let (ctx, store, held) = (self.ctx.clone(), self.store.clone(), moves.clone());
+        let values = values.clone();
+        let changes = lines.into_iter().map(Change::Create).collect::<Vec<_>>();
+        let record_ = record.clone();
+        let body = move || -> R<()> {
+            for name in names(&values)? {
+                let value = ops::getitem(&ctx, &values, &Value::Str(Rc::clone(&name)))?;
+                store.load(
+                    MOVE,
+                    id,
+                    &name,
+                    store.convert(&ctx, &record_, &name, &value)?,
+                );
+            }
+            apply(&ctx, id, &changes)?;
+            ops::setitem(&ctx, &held, Value::str("records"), record_.clone())
+        };
+        self.store.protecting(MOVE, &[id], given, || {
+            self.sync(&self.records(MOVE, Vec::new()), &moves, Rc::new(body))
+        })?;
+        self.store.settle(&self.ctx, LINE)?;
+        Ok(id)
+    }
+
+    /// `account.move.write` on a draft.
+    pub fn write(&self, id: i64, values: &Value, changes: Vec<Change>) -> R<()> {
+        let record = self.records(MOVE, vec![id]);
+        let (ctx, store, given) = (self.ctx.clone(), self.store.clone(), names(values)?);
+        let (values, record_) = (values.clone(), record.clone());
+        let body = move || -> R<()> {
+            let Value::Records(r) = &record_ else {
+                return Err(Exc::type_error("a move is a record"));
+            };
+            if values.truthy() {
+                store.orm(&ctx, r, "write", Args::new().pos(values.clone()))?;
+            }
+            apply(&ctx, id, &changes)
+        };
+        self.store.protecting(MOVE, &[id], &given, || {
+            self.sync(&record, &container(&record)?, Rc::new(body))
+        })?;
+        self.store.settle(&self.ctx, LINE)
+    }
+
+    /// `with moves._sync_dynamic_lines(container): body`. Each entry of the
+    /// stack wraps the next, so after the body the last one acts first.
+    fn sync(&self, moves: &Value, container: &Value, body: Rc<dyn Fn() -> R<()>>) -> R<()> {
+        let ctx = &self.ctx;
+        let empty = || self::container(&self.records(MOVE, Vec::new()));
+        let (tax, invoice, misc) = (empty()?, empty()?, empty()?);
+        let split = {
+            let (ctx, container) = (ctx.clone(), container.clone());
+            let (tax, invoice, misc) = (tax.clone(), invoice.clone(), misc.clone());
+            move || -> R<()> {
+                let key = Value::str("records");
+                let all = ops::getitem(&ctx, &container, &key)?;
+                let mut sides = [Vec::new(), Vec::new(), Vec::new()];
+                for one in iter(&all)?.collect()? {
+                    let is = |name| {
+                        ops::call_method(&ctx, &one, name, Args::new().pos(Value::Bool(true)))
+                    };
+                    let is_invoice = is("is_invoice")?.truthy();
+                    let read = |name: &str| ops::getitem(&ctx, &one, &Value::str(name));
+                    let lines = read("line_ids")?;
+                    let has = |name: &str| {
+                        ops::getitem(&ctx, &lines, &Value::str(name)).map(|v| v.truthy())
+                    };
+                    let id = ops::attr(&ctx, &one, "id")?;
+                    if is_invoice || has("tax_ids")? || has("tax_repartition_line_id")? {
+                        sides[0].push(id.clone());
+                    }
+                    if is_invoice {
+                        sides[1].push(id.clone());
+                    }
+                    if ops::call_method(&ctx, &one, "is_entry", Args::new())?.truthy()
+                        && !read("tax_cash_basis_origin_move_id")?.truthy()
+                    {
+                        sides[2].push(id);
+                    }
+                }
+                for (side, ids) in [&tax, &invoice, &misc].into_iter().zip(sides) {
+                    let records =
+                        ops::call_method(&ctx, &all, "browse", Args::new().pos(Value::list(ids)))?;
+                    ops::setitem(&ctx, side, key.clone(), records)?;
+                }
+                Ok(())
+            }
+        };
+        split()?;
+        let dynamic = |key: &str, needed: &str, dirty: &str, kind: &str| {
+            let text = |name: &str, value: &str| (name.to_owned(), Value::str(value));
+            let words = [
+                text("existing_key_fname", key),
+                text("needed_vals_fname", needed),
+                text("needed_dirty_fname", dirty),
+                text("line_type", kind),
+                ("container".to_owned(), invoice.clone()),
+            ];
+            (
+                "_sync_dynamic_line",
+                words
+                    .into_iter()
+                    .fold(Args::new(), |args, (name, value)| args.kw(&name, value)),
+            )
+        };
+        let on = |name, side: &Value| (name, Args::new().pos(side.clone()));
+        let stack = [
+            dynamic(
+                "term_key",
+                "needed_terms",
+                "needed_terms_dirty",
+                "payment_term",
+            ),
+            on("_sync_unbalanced_lines", &misc),
+            on("_sync_rounding_lines", &invoice),
+            dynamic(
+                "discount_allocation_key",
+                "line_ids.discount_allocation_needed",
+                "line_ids.discount_allocation_dirty",
+                "discount",
+            ),
+            on("_sync_tax_lines", &tax),
+            on("_sync_non_deductible_base_lines", &invoice),
+            dynamic(
+                "epd_key",
+                "line_ids.epd_needed",
+                "line_ids.epd_dirty",
+                "epd",
+            ),
+            on("_sync_invoice", &invoice),
+        ];
+        // The innermost: the amounts of the lines there were, then the body.
+        let lines = ops::getitem(ctx, moves, &Value::str("line_ids"))?;
+        let mut run: Rc<dyn Fn() -> R<()>> = {
+            let (ctx, moves) = (ctx.clone(), moves.clone());
+            Rc::new(move || {
+                let held = self::container(&lines)?;
+                let (body, moves, inner_ctx, inner) =
+                    (Rc::clone(&body), moves.clone(), ctx.clone(), held.clone());
+                sync_line_amounts(&ctx, &lines, &held, move || {
+                    body()?;
+                    let now = ops::getitem(&inner_ctx, &moves, &Value::str("line_ids"))?;
+                    ops::setitem(&inner_ctx, &inner, Value::str("records"), now)
+                })?;
+                split()
+            })
+        };
+        for (name, args) in stack.into_iter().rev() {
+            let (ctx, moves, inner) = (ctx.clone(), moves.clone(), run);
+            run = Rc::new(move || {
+                let inner = Rc::clone(&inner);
+                let body = func("with", move |_, _| inner().map(|()| Value::None));
+                ops::call_method(&ctx, &moves, name, args.clone().kw("yield", body)).map(|_| ())
+            });
+        }
+        run()
+    }
+}
+
+/// The commands on `invoice_line_ids`.
+fn apply(ctx: &Ctx, id: i64, changes: &[Change]) -> R<()> {
+    let env = Rc::new(Env::default());
+    let lines = |ids| Value::records(LINE, ids, Rc::clone(&env));
+    for change in changes {
+        match change {
+            Change::Create(values) => {
+                let mut line = Dict::default();
+                ops::update(&mut line, values)?;
+                line.insert(Value::str("move_id"), Value::Int(id))?;
+                ops::call_method(
+                    ctx,
+                    &lines(Vec::new()),
+                    "create",
+                    Args::new().pos(Value::dict(line)),
+                )?;
+            }
+            Change::Update(line, values) => {
+                ops::call_method(
+                    ctx,
+                    &lines(vec![*line]),
+                    "write",
+                    Args::new().pos(values.clone()),
+                )?;
+            }
+            Change::Delete(line) => {
+                ops::call_method(ctx, &lines(vec![*line]), "unlink", Args::new())?;
+            }
+        }
+    }
+    Ok(())
+}

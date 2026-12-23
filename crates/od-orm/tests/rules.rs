@@ -1,0 +1,307 @@
+//! The rules of Odoo's ORM that the invoices of `od-invoice` depend on, each on
+//! its own. The recordings there show that Odoo has them; these say which one
+//! broke.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use od_orm::{Registry, Setup, Store};
+use ruff_python_polyfill::{iter, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
+
+const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends";
+
+/// A box whose items add up: `twice` has no column, `text` depends on it, and
+/// `size` is a method's result that a given value replaces.
+const FIELDS: &[&str] = &[
+    "model=box field=lines type=one2many comodel=item inverse_name=box_id",
+    "model=box field=total type=float compute=_total store=1 depends=lines.qty",
+    "model=box field=twice type=float compute=_twice depends=total",
+    "model=box field=text type=char compute=_text store=1 depends=twice",
+    "model=box field=size type=float compute=_size store=1 given=1 depends=total",
+    "model=box field=digits type=float store=1 digits=2",
+    "model=box field=split type=json store=1",
+    "model=box field=owner type=char store=1",
+    "model=item field=box_id type=many2one comodel=box store=1",
+    "model=item field=qty type=float store=1",
+];
+
+/// The table as the registry is exported.
+fn table() -> String {
+    let columns: Vec<&str> = COLUMNS.split(' ').collect();
+    let rows = FIELDS.iter().map(|field| {
+        let given: Vec<(&str, &str)> = field
+            .split(' ')
+            .map(|cell| cell.split_once('=').unwrap())
+            .collect();
+        assert!(
+            given.iter().all(|(name, _)| columns.contains(name)),
+            "{field}"
+        );
+        let cell = |column: &&str| {
+            given
+                .iter()
+                .find(|(name, _)| name == column)
+                .map_or("", |(_, value)| *value)
+        };
+        columns.iter().map(cell).collect::<Vec<_>>().join("\t")
+    });
+    std::iter::once(columns.join("\t"))
+        .chain(rows)
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+thread_local!(static RUN: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) });
+
+fn compute(ctx: &Ctx, args: &Args, field: &'static str, from: fn(&Ctx, &Value) -> R) -> R {
+    RUN.with_borrow_mut(|run| run.push(field));
+    let one = &args.pos[0];
+    ops::setitem(ctx, one, Value::str(field), from(ctx, one)?)?;
+    Ok(Value::None)
+}
+
+fn get(ctx: &Ctx, record: &Value, field: &str) -> R {
+    ops::getitem(ctx, record, &Value::str(field))
+}
+
+fn number(value: &Value) -> f64 {
+    match value {
+        Value::Float(x) => *x,
+        other => panic!("{other:?} is no float"),
+    }
+}
+
+static METHODS: &[Method] = &[
+    Method {
+        model: "box",
+        name: "_size",
+        f: |ctx, args| compute(ctx, &args, "size", |ctx, one| get(ctx, one, "total")),
+    },
+    Method {
+        model: "box",
+        name: "_text",
+        f: |ctx, args| {
+            compute(ctx, &args, "text", |ctx, one| {
+                Ok(Value::str(format!("{}", number(&get(ctx, one, "twice")?))))
+            })
+        },
+    },
+    Method {
+        model: "box",
+        name: "_total",
+        f: |ctx, args| {
+            compute(ctx, &args, "total", |ctx, one| {
+                let mut sum = 0.0;
+                for line in iter(&get(ctx, one, "lines")?)?.collect()? {
+                    sum += number(&get(ctx, &line, "qty")?);
+                }
+                Ok(Value::Float(sum))
+            })
+        },
+    },
+    Method {
+        model: "box",
+        name: "_twice",
+        f: |ctx, args| {
+            compute(ctx, &args, "twice", |ctx, one| {
+                Ok(Value::Float(2.0 * number(&get(ctx, one, "total")?)))
+            })
+        },
+    },
+];
+
+struct Boxes {
+    store: Store,
+    ctx: Ctx,
+}
+
+impl Boxes {
+    /// Box 1 with items 1 and 2 of 3 and 4, everything computed.
+    fn new() -> Self {
+        let registry = Registry::parse(&table(), "model\torder\nbox\tid\nitem\tid\n").unwrap();
+        let store = Store::new(Setup {
+            registry,
+            float_round: Some(|_, args| {
+                Ok(Value::Float((number(&args.pos[0]) * 100.0).round() / 100.0))
+            }),
+            ..Setup::default()
+        });
+        for (field, value) in [("total", 7.0), ("size", 7.0)] {
+            store.load("box", 1, field, Value::Float(value));
+        }
+        store.load("box", 1, "text", Value::str("14"));
+        for (id, qty) in [(1, 3.0), (2, 4.0)] {
+            store.load("item", id, "qty", Value::Float(qty));
+            store.load("item", id, "box_id", Self::of("box", 1));
+        }
+        RUN.with_borrow_mut(Vec::clear);
+        let ctx = Ctx::new(store.host(), METHODS, 12);
+        Self { store, ctx }
+    }
+
+    fn of(model: &str, id: i64) -> Value {
+        Value::records(model, vec![id], Rc::new(Env::default()))
+    }
+
+    fn read(&self, field: &str) -> R {
+        get(&self.ctx, &Self::of("box", 1), field)
+    }
+
+    fn write(&self, model: &str, id: i64, field: &str, value: Value) {
+        self.store
+            .write(
+                &self.ctx,
+                model,
+                id,
+                &dict([(field, value)]),
+                &Rc::new(Env::default()),
+            )
+            .unwrap();
+    }
+
+    /// The fields computed since the last call.
+    fn ran(&self) -> Vec<&'static str> {
+        RUN.with_borrow_mut(std::mem::take)
+    }
+}
+
+fn dict<const N: usize>(items: [(&str, Value); N]) -> Value {
+    let mut dict = Dict::default();
+    for (key, value) in items {
+        dict.insert(Value::str(key), value).unwrap();
+    }
+    Value::dict(dict)
+}
+
+#[track_caller]
+fn refused(result: R, what: &str) {
+    let error: Exc = result.unwrap_err();
+    assert!(error.to_string().contains(what), "{error}");
+}
+
+#[test]
+fn a_change_reaches_what_depends_on_it_through_a_field_nobody_read() {
+    let boxes = Boxes::new();
+    boxes.write("item", 1, "qty", Value::Float(5.0));
+    assert_eq!(
+        boxes.ran(),
+        [""; 0],
+        "nothing is computed before it is read"
+    );
+    assert!(boxes.read("text").unwrap().py_eq(&Value::str("18")));
+    assert_eq!(boxes.ran(), ["text", "twice", "total"]);
+}
+
+#[test]
+fn what_is_current_is_not_computed_again() {
+    let boxes = Boxes::new();
+    boxes.write("box", 1, "owner", Value::str("me"));
+    for field in ["total", "text", "size"] {
+        boxes.read(field).unwrap();
+    }
+    // `twice` has no column, so it had no value; computing it changes nothing.
+    boxes.read("twice").unwrap();
+    boxes.read("text").unwrap();
+    assert_eq!(boxes.ran(), ["twice"]);
+}
+
+#[test]
+fn a_value_written_again_is_still_a_change() {
+    let boxes = Boxes::new();
+    boxes.write("box", 1, "total", Value::Float(7.0));
+    boxes.read("text").unwrap();
+    assert_eq!(boxes.ran(), ["text", "twice"]);
+}
+
+#[test]
+fn a_field_is_computed_on_request_without_what_depends_on_it() {
+    let boxes = Boxes::new();
+    let env = Rc::new(Env::default());
+    let field = Value::Field(Rc::new(("box".into(), "total".into())));
+    let request = boxes.store.env_attr(&env, "add_to_compute").unwrap();
+    ruff_python_polyfill::call::call(
+        &boxes.ctx,
+        &request,
+        Args::new().pos(field).pos(Boxes::of("box", 1)),
+    )
+    .unwrap();
+    for field in ["text", "size", "total"] {
+        boxes.read(field).unwrap();
+    }
+    assert_eq!(boxes.ran(), ["total"]);
+}
+
+#[test]
+fn a_protected_value_survives_changes() {
+    let boxes = Boxes::new();
+    let held = boxes.store.protecting("box", &[1], &["size".into()], || {
+        boxes.write("item", 1, "qty", Value::Float(5.0));
+        boxes.read("size")
+    });
+    assert_eq!(number(&held.unwrap()), 7.0);
+    assert_eq!(
+        number(&boxes.read("size").unwrap()),
+        7.0,
+        "it was held when the change came"
+    );
+    boxes.write("item", 1, "qty", Value::Float(6.0));
+    assert_eq!(number(&boxes.read("size").unwrap()), 10.0);
+}
+
+#[test]
+fn a_transaction_ends_with_what_the_columns_give_back() {
+    let boxes = Boxes::new();
+    boxes.write("box", 1, "digits", Value::Float(-0.001));
+    assert!(
+        number(&boxes.read("digits").unwrap()).is_sign_negative(),
+        "rounded to a negative zero"
+    );
+    boxes.store.load("item", 1, "qty", Value::Float(-0.0));
+    boxes.write(
+        "box",
+        1,
+        "split",
+        dict([
+            ("10", Value::Float(1.0)),
+            ("9", Value::Float(-0.0)),
+            ("2", Value::Float(2.0)),
+        ]),
+    );
+    boxes.store.settle(&boxes.ctx, "box").unwrap();
+    // `numeric` has no negative zero, a double keeps its sign.
+    assert!(number(&boxes.read("digits").unwrap()).is_sign_positive());
+    assert!(number(&get(&boxes.ctx, &Boxes::of("item", 1), "qty").unwrap()).is_sign_negative());
+    let Value::Dict(split) = boxes.read("split").unwrap() else {
+        panic!("no dict")
+    };
+    let split: Vec<String> = split
+        .borrow()
+        .map
+        .iter()
+        .map(|(k, v)| format!("{:?} {:?}", k.0, v))
+        .collect();
+    assert_eq!(split, [r"'2' 2.0", r"'9' 0.0", r"'10' 1.0"]);
+}
+
+#[test]
+fn what_is_not_known_is_refused() {
+    let boxes = Boxes::new();
+    refused(boxes.read("owner"), "box(1).owner is not loaded");
+    refused(boxes.read("colour"), "no attribute 'colour'");
+    refused(
+        get(&boxes.ctx, &Boxes::of("box", 2), "total"),
+        "box(2) is not loaded",
+    );
+    let mut context = Dict::default();
+    context
+        .insert(Value::str("bin_size"), Value::Bool(true))
+        .unwrap();
+    let sizes = Rc::new(Env {
+        context: Rc::new(context),
+        ..Env::default()
+    });
+    refused(
+        get(&boxes.ctx, &Value::records("box", vec![1], sizes), "total"),
+        "sizes",
+    );
+}
