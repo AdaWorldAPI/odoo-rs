@@ -8,7 +8,7 @@ use std::rc::Rc;
 use od_orm::{Registry, Setup, Store};
 use ruff_python_polyfill::{iter, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
 
-const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute copy ondelete readonly search";
+const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute copy ondelete readonly search class own";
 
 /// A box whose items add up: `twice` has no column, `text` depends on it, and
 /// `size` is a method's result that a given value replaces.
@@ -35,6 +35,9 @@ const FIELDS: &[&str] = &[
     "model=note field=body type=float compute=_body store=1 precompute=2",
     "model=note field=title type=float compute=_title store=1 precompute=1",
     "model=note field=read type=float compute=_read store=1",
+    "model=wizard field=box type=many2one comodel=box store=1",
+    "model=wizard field=factor type=float store=1",
+    "model=wizard field=product type=float compute=_product store=1 depends=factor,box.total",
 ];
 
 /// The table as the registry is exported.
@@ -162,6 +165,16 @@ static METHODS: &[Method] = &[
         name: "_title",
         f: |ctx, args| compute(ctx, &args, "title", |_, _| Ok(Value::Float(1.0))),
     },
+    Method {
+        model: "wizard",
+        name: "_product",
+        f: |ctx, args| {
+            compute(ctx, &args, "product", |ctx, one| {
+                let total = number(&get(ctx, &get(ctx, one, "box")?, "total")?);
+                Ok(Value::Float(number(&get(ctx, one, "factor")?) * total))
+            })
+        },
+    },
 ];
 
 struct Boxes {
@@ -174,7 +187,7 @@ impl Boxes {
     fn new() -> Self {
         let registry = Registry::parse(
             &table(),
-            "model\torder\nbox\tid\nitem\trank, id\npart\tid\nnote\tid\n",
+            "model\torder\ttransient\nbox\tid\t\nitem\trank, id\t\npart\tid\t\nnote\tid\t\nwizard\tid\t1\n",
             "model\tmethod\tfields\nbox\t_no_large\tcount,total\nnote\t_complete\tbody,title\n",
             "model\tmethod\n",
         )
@@ -626,4 +639,24 @@ fn a_deletion_does_what_the_foreign_key_says() {
     // PostgreSQL would delete the items too, which nothing here does.
     refused(delete("box", 1), "deleting what item(2).box_id leads to");
     assert_eq!(boxes.store.ids("box"), [1]);
+}
+
+/// What a wizard computed changes with the wizard, not with the records that it
+/// is about.
+#[test]
+fn a_wizard_keeps_what_it_computed_of_other_records() {
+    let boxes = Boxes::new();
+    let wizard = Boxes::of("wizard", 1);
+    let product = || number(&get(&boxes.ctx, &wizard, "product").unwrap());
+    for (field, value) in [
+        ("box", Boxes::of("box", 1)),
+        ("factor", Value::Float(2.0)),
+        ("product", Value::Float(14.0)),
+    ] {
+        boxes.store.load("wizard", 1, field, value);
+    }
+    boxes.write("item", 1, "qty", Value::Float(5.0));
+    assert_eq!(product(), 14.0);
+    boxes.write("wizard", 1, "factor", Value::Float(3.0));
+    assert_eq!(product(), 27.0);
 }

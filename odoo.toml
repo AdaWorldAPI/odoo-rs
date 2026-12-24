@@ -15,6 +15,10 @@ harvest = "harvest/lower"
 others = ["addons/*/models/*.py", "addons/*/wizard/*.py"]
 # What an invoice needs for its tax, discount, rounding and payment term lines and its totals.
 roots = [
+    # What the registry names as the search of a field.
+    "account.account._search_account_root", "account.account._search_code", "account.account._search_display_name", "account.account._search_include_initial_balance", "account.account._search_internal_group", "account.account._search_placeholder_code", "account.account._search_used", "account.analytic.line._search_analytic_profitability", "account.analytic.line._search_fiscal_date", "account.analytic.plan._search_root_id", "account.group._search_display_name", "account.move._search_journal_group_id", "account.move._search_move_sent_values", "account.move._search_next_payment_date", "account.move._search_reconciled_payment_ids", "account.move._search_secured", "account.move.line._search_account_id", "account.move.line._search_journal_group_id", "account.move.line._search_payment_date", "account.tax._search_price_include", "product.product._search_all_product_tag_ids", "product.product._search_display_name", "product.product._search_is_in_selected_section_of_order", "res.company._search_display_name", "res.currency.rate._search_display_name", "res.groups._search_all_implied_by_ids", "res.groups._search_all_implied_ids", "res.groups._search_all_user_ids", "res.groups._search_full_name", "res.partner.bank._search_acc_number", "res.partner.category._search_display_name", "res.users._search_all_group_ids", "res.users._search_display_name", "res.users._search_res_users_settings_id",
+    # The fields of a model are of these, as the registry says.
+    "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_temporal.Datetime",
     "account.tax._prepare_base_line_for_taxes_computation",
     "account.tax._add_tax_details_in_base_lines",
     "account.tax._round_base_lines_tax_details",
@@ -521,6 +525,99 @@ roots = [
     "res.partner.bank._compute_sanitized_acc_number",
     "res.partner.category._check_parent_id",
     "res.partner.category._compute_display_name",
+    # The sequence that numbers a payment, and one for each year of another.
+    "ir.sequence._get_number_next_actual",
+    "ir.sequence._set_number_next_actual",
+    "ir.sequence.date_range._get_number_next_actual",
+    "ir.sequence.date_range._set_number_next_actual",
+    "account.move.unlink_snailmail_letters",
+    # Searching.
+    "base._search",
+    "base.search",
+    "base.search_fetch",
+    "base.search_count",
+    "base.filtered_domain",
+    "res.currency._get_rates",
+    "account.account._field_to_sql",
+    "account.move.line._field_to_sql",
+    # Paying: a payment, its method, and the wizard that makes it for invoices.
+    "account.payment._check_move_id",
+    "account.payment._check_payment_method_line_id",
+    "account.payment._compute_amount_available_for_refund",
+    "account.payment._compute_amount_company_currency_signed",
+    "account.payment._compute_amount_signed",
+    "account.payment._compute_available_journal_ids",
+    "account.payment._compute_available_partner_bank_ids",
+    "account.payment._compute_company_id",
+    "account.payment._compute_currency_id",
+    "account.payment._compute_destination_account_id",
+    "account.payment._compute_display_name",
+    "account.payment._compute_duplicate_payment_ids",
+    "account.payment._compute_journal_id",
+    "account.payment._compute_name",
+    "account.payment._compute_outstanding_account_id",
+    "account.payment._compute_partner_bank_id",
+    "account.payment._compute_payment_method_line_fields",
+    "account.payment._compute_payment_method_line_id",
+    "account.payment._compute_payment_receipt_title",
+    "account.payment._compute_qr_code",
+    "account.payment._compute_reconciliation_status",
+    "account.payment._compute_refunds_count",
+    "account.payment._compute_show_require_partner_bank",
+    "account.payment._compute_stat_buttons_from_reconciliation",
+    "account.payment._compute_state",
+    "account.payment._compute_suitable_payment_token_ids",
+    "account.payment._compute_use_electronic_payment_method",
+    "account.payment._inverse_memo",
+    "account.payment._search_reconciled_invoice_ids",
+    "account.payment.action_cancel",
+    "account.payment.action_draft",
+    "account.payment.action_post",
+    "account.payment.action_reject",
+    "account.payment.action_validate",
+    "account.payment.copy_data",
+    "account.payment.create",
+    "account.payment.mark_as_sent",
+    "account.payment.method.line._compute_display_name",
+    "account.payment.method.line._compute_name",
+    "account.payment.method.line._compute_payment_provider_id",
+    "account.payment.method.line._ensure_unique_name_for_journal",
+    "account.payment.method.line._unlink_except_active_provider",
+    "account.payment.register._compute_actionable_errors",
+    "account.payment.register._compute_amount",
+    "account.payment.register._compute_available_journal_ids",
+    "account.payment.register._compute_available_partner_bank_ids",
+    "account.payment.register._compute_batches",
+    "account.payment.register._compute_can_group_payments",
+    "account.payment.register._compute_communication",
+    "account.payment.register._compute_currency_id",
+    "account.payment.register._compute_duplicate_moves",
+    "account.payment.register._compute_early_payment_discount_mode",
+    "account.payment.register._compute_from_lines",
+    "account.payment.register._compute_group_payment",
+    "account.payment.register._compute_hide_writeoff_section",
+    "account.payment.register._compute_installments_mode",
+    "account.payment.register._compute_installments_switch_values",
+    "account.payment.register._compute_is_register_payment_on_draft",
+    "account.payment.register._compute_journal_id",
+    "account.payment.register._compute_partner_bank_id",
+    "account.payment.register._compute_payment_difference",
+    "account.payment.register._compute_payment_difference_handling",
+    "account.payment.register._compute_payment_method_line_fields",
+    "account.payment.register._compute_payment_method_line_id",
+    "account.payment.register._compute_payment_token_id",
+    "account.payment.register._compute_qr_code",
+    "account.payment.register._compute_show_payment_difference",
+    "account.payment.register._compute_show_require_partner_bank",
+    "account.payment.register._compute_suitable_payment_token_ids",
+    "account.payment.register._compute_trust_values",
+    "account.payment.register._compute_use_electronic_payment_method",
+    "account.payment.register._compute_writeoff_is_exchange_account",
+    "account.payment.register.action_create_payments",
+    "account.payment.register.default_get",
+    "account.payment.unlink",
+    "account.payment.unmark_as_sent",
+    "account.payment.write",
     "class_cases.case_commands",
     "class_cases.case_domain_combined",
     "class_cases.case_domain_conditions",
@@ -538,6 +635,9 @@ classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
     "odoo.tools.set_expression",
+    # What a field is, by its type.
+    "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference",
+    "odoo.orm.fields_temporal.BaseDate", "odoo.orm.fields_temporal.Datetime",
 ]
 modules = [
     # Python's own, for the mixins of what derives from its abstract classes.
@@ -549,14 +649,27 @@ modules = [
     { name = "odoo.tools.query", path = "odoo/tools/query.py" },
     { name = "odoo.orm.models", path = "odoo/orm/models.py" },
     { name = "odoo.tools.set_expression", path = "odoo/tools/set_expression.py" },
+    { name = "odoo.orm.fields", path = "odoo/orm/fields.py" },
+    { name = "odoo.orm.fields_misc", path = "odoo/orm/fields_misc.py" },
+    { name = "odoo.orm.fields_numeric", path = "odoo/orm/fields_numeric.py" },
+    { name = "odoo.orm.fields_textual", path = "odoo/orm/fields_textual.py" },
+    { name = "odoo.orm.fields_selection", path = "odoo/orm/fields_selection.py" },
+    { name = "odoo.orm.fields_relational", path = "odoo/orm/fields_relational.py" },
+    { name = "odoo.orm.fields_binary", path = "odoo/orm/fields_binary.py" },
+    { name = "odoo.orm.fields_reference", path = "odoo/orm/fields_reference.py" },
+    { name = "odoo.orm.fields_temporal", path = "odoo/orm/fields_temporal.py" },
     { name = "odoo.orm.utils", path = "odoo/orm/utils.py" },
     { name = "odoo.tools.float_utils", path = "odoo/tools/float_utils.py" },
     { name = "odoo.tools.date_utils", path = "odoo/tools/date_utils.py" },
     { name = "odoo.tools.misc", path = "odoo/tools/misc.py" },
+    { name = "odoo.tools.json", path = "odoo/tools/json.py" },
     { name = "odoo.addons.base.models.decimal_precision", path = "odoo/addons/base/models/decimal_precision.py" },
     # What the tests compare of Odoo's own classes.
     { name = "class_cases", path = "crates/od-generated/tests/class_cases.py", beside = true },
     { name = "odoo.addons.base.models.ir_model", path = "odoo/addons/base/models/ir_model.py" },
+    { name = "odoo.addons.base.models.ir_sequence", path = "odoo/addons/base/models/ir_sequence.py" },
+    { name = "odoo.addons.snailmail.models.snailmail_letter", path = "addons/snailmail/models/snailmail_letter.py" },
+    { name = "odoo.addons.base.models.ir_default", path = "odoo/addons/base/models/ir_default.py" },
     { name = "odoo.addons.base.models.ir_config_parameter", path = "odoo/addons/base/models/ir_config_parameter.py" },
     { name = "odoo.addons.base.models.res_company", path = "odoo/addons/base/models/res_company.py" },
     { name = "odoo.addons.base.models.res_groups", path = "odoo/addons/base/models/res_groups.py" },
@@ -586,6 +699,10 @@ modules = [
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
     { name = "odoo.addons.account.models.account_move", path = "addons/account/models/account_move.py" },
     { name = "odoo.addons.account.models.account_move_line", path = "addons/account/models/account_move_line.py" },
+    { name = "odoo.addons.account.models.chart_template", path = "addons/account/models/chart_template.py" },
+    { name = "odoo.addons.account.models.account_payment_method", path = "addons/account/models/account_payment_method.py" },
+    { name = "odoo.addons.account.models.account_payment", path = "addons/account/models/account_payment.py" },
+    { name = "odoo.addons.account.wizard.account_payment_register", path = "addons/account/wizard/account_payment_register.py" },
     { name = "odoo.addons.account.wizard.account_move_reversal", path = "addons/account/wizard/account_move_reversal.py" },
     { name = "odoo.addons.account.tools.structured_reference", path = "addons/account/tools/structured_reference.py" },
     { name = "odoo.addons.l10n_be.models.account_move", path = "addons/l10n_be/models/account_move.py" },
@@ -596,6 +713,14 @@ modules = [
     { name = "odoo.addons.product.models.product_template_attribute_line", path = "addons/product/models/product_template_attribute_line.py" },
     { name = "odoo.addons.product.models.product_template_attribute_value", path = "addons/product/models/product_template_attribute_value.py" },
     { name = "odoo.addons.account.models.account_full_reconcile", path = "addons/account/models/account_full_reconcile.py" },
+    { name = "odoo.addons.payment.models.payment_transaction", path = "addons/payment/models/payment_transaction.py" },
+    { name = "odoo.addons.account_payment.models.payment_transaction", path = "addons/account_payment/models/payment_transaction.py" },
+    { name = "odoo.addons.snailmail_account.models.account_move", path = "addons/snailmail_account/models/account_move.py" },
+    { name = "odoo.addons.account_payment.models.account_journal", path = "addons/account_payment/models/account_journal.py" },
+    { name = "odoo.addons.account_payment.models.account_payment_method_line", path = "addons/account_payment/models/account_payment_method_line.py" },
+    { name = "odoo.addons.account_payment.models.account_payment_method", path = "addons/account_payment/models/account_payment_method.py" },
+    { name = "odoo.addons.account_payment.models.account_payment", path = "addons/account_payment/models/account_payment.py" },
+    { name = "odoo.addons.account_payment.wizards.account_payment_register", path = "addons/account_payment/wizards/account_payment_register.py" },
     { name = "odoo.addons.account.models.account_partial_reconcile", path = "addons/account/models/account_partial_reconcile.py" },
 ]
 
@@ -617,8 +742,13 @@ model = "base"
 "odoo.tools.Query" = "odoo.tools.query.Query"
 "odoo.tools.SetDefinitions" = "odoo.tools.set_expression.SetDefinitions"
 "odoo.tools.OrderedSet" = "odoo.tools.misc.OrderedSet"
+"odoo.tools.json_default" = "odoo.tools.json.json_default"
+"odoo.fields.parse_field_expr" = "odoo.orm.utils.parse_field_expr"
 "odoo.tools.partition" = "odoo.tools.misc.partition"
 "odoo.tools.str2bool" = "odoo.tools.misc.str2bool"
+"odoo.fields.Datetime" = "odoo.orm.fields_temporal.Datetime"
+"odoo.tools.DEFAULT_SERVER_DATE_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATE_FORMAT"
+"odoo.tools.DEFAULT_SERVER_DATETIME_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATETIME_FORMAT"
 "odoo.fields.Command" = "odoo.orm.commands.Command"
 "odoo.fields.Domain" = "odoo.orm.domains.Domain"
 "odoo.orm.decorators" = "odoo.api"
@@ -658,6 +788,15 @@ model = "base"
 "odoo.orm.domains.DomainCondition.iter_conditions" = "a domain does not change"
 "odoo.orm.domains.DomainNary.iter_conditions" = "a domain does not change"
 "odoo.orm.domains.DomainNot.iter_conditions" = "a domain does not change"
+"odoo.orm.domains.DomainAnd._as_predicate.<genexpr>" = "makes the functions that are asked later, whatever the first of them answer"
+"odoo.orm.domains.DomainOr._as_predicate.<genexpr>" = "makes the functions that are asked later, whatever the first of them answer"
+"odoo.orm.domains.DomainNary._optimize_step.<genexpr>" = "what flattens them reads it to its end at once"
+"odoo.orm.domains.DomainCondition._optimize_field_search_method.<genexpr>" = "what is made of it reads it to its end at once"
+"base._fetch_query.<genexpr>" = "SQL() keeps all of them at once"
+"odoo.orm.domains._value_to_date.<genexpr>" = "a set takes all of them at once"
+"odoo.orm.domains._value_to_datetime.<genexpr>" = "zip() takes all of them at once"
+"base._table_sql.<genexpr>" = "reads what nothing changes"
+"odoo.orm.fields.Field.filter_function.build_like_regex" = "reads its arguments, and join() takes all of it"
 "odoo.orm.domains.Domain.AND.<genexpr>" = "what is made of it reads it to its end at once"
 "odoo.orm.domains.Domain.OR.<genexpr>" = "what is made of it reads it to its end at once"
 "odoo.orm.domains._operator_child_of_domain.<genexpr>" = "what is made of it reads it to its end at once"
@@ -688,26 +827,27 @@ model = "base"
 
 "account.move._sync_tax_lines.get_changed_lines.<genexpr>" = "reads only; its consumers any() and list() cannot tell"
 "account.move._get_sync_stack.<genexpr>" = "makes empty dictionaries"
+"account.payment._seek_for_lines.<genexpr>" = "reads only, and what unpacks it takes all of it"
 "account.move._sync_unbalanced_lines.<genexpr>" = "reads each move's state, which the loop over it does not change"
 
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.formatLang", "odoo.tools.get_lang", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.format_date", "markupsafe.Markup", "odoo.fields.parse_field_expr"]
+functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.formatLang", "odoo.tools.get_lang", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.format_date", "markupsafe.Markup", "markupsafe.escape"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
-base = ["_order", "_rec_name", "_active_name", "_check_access", "_read_group", "exists", "fetch", "search", "search_count", "with_prefetch", "_field_to_sql", "_mail_track", "_message_log", "_search", "copy", "copy_data", "create", "default_get", "fields_get", "filtered_domain", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "search_fetch", "unlink", "write"]
+base = ["_order", "_rec_name", "_active_name", "_check_access", "_read_group", "exists", "fetch", "with_prefetch", "_mail_track", "_message_log", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
 calls = [
     # not here yet
     # who may do what
-    "_user_can_trust", "_get_records_action", "_activate_group_account_secured",
+    "_user_can_trust", "_compute_domain", "_get_records_action", "_activate_group_account_secured",
     # what `ormcache` keeps is forgotten
     "clear_cache",
     # hashing, and a table that groups rows
     "encode", "hexdigest",
     # what else has no place here
-    "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "account.tax._search", "_get_most_frequent_account_for_partner", "_description_string", "date", "message_post", "map_conditions",
-    "account.account._field_to_sql", "account.move.line._field_to_sql", "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
+    "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "_get_most_frequent_account_for_partner", "date", "message_post",
+    "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
     # master data
     "account.account.create", "account.account.write", "account.account.copy_data", "account.journal.copy_data", "account.tax.copy_data", "account.payment.term.copy_data", "res.partner.copy_data", "account.group.create", "account.group.write", "account.group.unlink",
     "account.analytic.applicability.create", "account.analytic.applicability.write", "account.analytic.plan.create", "account.analytic.plan.unlink", "account.analytic.plan.write", "account.fiscal.position.create", "account.fiscal.position.write", "account.journal.create", "account.journal.unlink", "account.journal.write", "account.tax.create", "account.tax.write", "res.company.create", "res.company.write", "res.currency.create", "res.currency.rate.create", "res.currency.rate.write", "res.currency.unlink", "res.currency.write", "res.partner.create", "res.partner.write",
@@ -715,11 +855,11 @@ calls = [
     "ir.model.create", "ir.model.write", "ir.model.unlink", "ir.model.fields.create", "ir.model.fields.write", "ir.model.fields.unlink", "ir.model.fields.selection.create", "ir.model.fields.selection.write", "ir.model.fields.selection.unlink", "ir.model.data.create", "ir.model.data.write", "ir.model.data.unlink", "ir.model.data.copy_data",
     # the ORM
     "execute_query", "fetchone", "rollback", "savepoint",
-    "add_to_compute", "protecting", "contains", "convert_to_cache", "convert_to_write", "execute", "fetchall",
-    "get_currency_field", "is_protected",
+    "add_to_compute", "protecting", "contains", "execute", "fetchall",
+    "is_protected",
     # SQL behind a method
 
-    "execute_query_dict", "_get_rates",
+    "execute_query_dict",
     # grouping by matching number, and writing one, in SQL
     "execute_values",
     # what is said of a move in its chatter
@@ -727,7 +867,7 @@ calls = [
     # payments and bank statements that follow their entry
     "_synchronize_from_moves", "action_undo_reconciliation",
     # who and where
-    "_build_no_journal_error_msg", "ref",
+    "_build_no_journal_error_msg",
     # defaults of an invoice line, taken as given
     "_get_tax_included_unit_price", "get_product_accounts",
     # analytic lines and the columns of their plans
@@ -750,7 +890,6 @@ calls = [
 "ir.model.data.write" = "the schema does not change here"
 "ir.model.data.unlink" = "the schema does not change here"
 "ir.model.data.copy_data" = "the schema does not change here"
-_get_rates = "asks with the queries of _search, which od-orm answers with records"
 "account.analytic.applicability.create" = "invoices change no master data"
 "account.analytic.applicability.write" = "invoices change no master data"
 "account.analytic.plan.create" = "invoices change no master data"
@@ -775,12 +914,9 @@ _user_can_trust = "who may do what"
 _detach_attachments = "the files of a move are not here"
 _get_most_frequent_account_for_partner = "a query of its own"
 _increase_rank = "in a transaction of its own, after this one"
-"account.account._field_to_sql" = "a query of its own"
-"account.move.line._field_to_sql" = "a query of its own"
 "account.move.line.invalidate_model" = "od-orm forgets the moves too"
 "account.move.line.invalidate_recordset" = "od-orm forgets the moves too"
 "account.tax._message_log_repartition_lines" = "nothing is said in the chatter here"
-"account.tax._search" = "nobody searches a tax by its name"
 "odoo.tools.misc.format_date" = "dates in the user's language"
 "account.tax.create" = "invoices change no master data"
 "account.tax.write" = "invoices change no master data"
@@ -794,6 +930,28 @@ _increase_rank = "in a transaction of its own, after this one"
 "res.partner.create" = "invoices change no master data"
 "res.partner.write" = "invoices change no master data"
 _sync_all_plan_column = "changes the schema"
+
+# What od-orm answers of a field: it keeps the values of records itself.
+[boundary.members."odoo.orm.fields.Field"]
+__get__ = "od-orm keeps the values of records"
+__set__ = "od-orm keeps the values of records"
+_get_cache = "od-orm keeps the values of records"
+_get_cache_impl = "od-orm keeps the values of records"
+_invalidate_cache = "od-orm keeps the values of records"
+_get_all_cache_ids = "od-orm keeps the values of records"
+_cache_missing_ids = "od-orm keeps the values of records"
+_filter_not_equal = "od-orm keeps the values of records"
+_to_prefetch = "od-orm keeps the values of records"
+_insert_cache = "od-orm keeps the values of records"
+_update_cache = "od-orm keeps the values of records"
+_update_inverse = "od-orm keeps the values of records"
+read = "od-orm reads the database"
+create = "od-orm writes the database"
+write = "od-orm writes the database"
+recompute = "od-orm computes what is due"
+compute_value = "od-orm computes what is due"
+_description_string = "the database has the label"
+_description_selection = "the database has the labels"
 
 # Where the others are defined, which says what shape their answer has.
 [boundary.intake]

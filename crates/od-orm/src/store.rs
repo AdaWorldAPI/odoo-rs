@@ -24,14 +24,13 @@ use ruff_python_polyfill::{
 };
 
 use crate::database::{decode_json, Cell as Column, Database};
-use crate::registry::{Field, Registry};
+use crate::registry::{Dependent, Field, Registry};
 
 /// Values by the name of their field.
 type Named = Vec<(Rc<str>, Value)>;
 /// The commands for a list, by the record that has it.
 type Lists = Vec<(i64, Value)>;
 
-mod domain;
 mod live;
 
 use live::Live;
@@ -142,9 +141,6 @@ type Rows = BTreeMap<String, BTreeMap<i64, Row>>;
 type Place = (String, i64, String);
 /// Answers a method the slice leaves to its host.
 pub type Answer = fn(&Store, &Ctx, &Records, Args) -> R;
-/// Answers an SQL query that contains a text: the store, the parameters.
-pub type Query = fn(&Store, &Ctx, &Value) -> R<Vec<Value>>;
-
 /// Answers a function that is not compiled.
 pub type Function = fn(&Store, &Ctx, Args) -> R;
 
@@ -159,11 +155,9 @@ struct Inner {
     protected: RefCell<HashSet<Place>>,
     answers: BTreeMap<&'static str, Answer>,
     functions: BTreeMap<&'static str, Function>,
-    queries: Vec<(&'static str, Query)>,
     complete: Option<BTreeSet<(String, String)>>,
     /// The database behind the records, if there is one.
     live: Option<Live>,
-    fetched: RefCell<Vec<Value>>,
     notes: RefCell<BTreeMap<(&'static str, i64), Value>>,
     /// `env.cr.cache`, a dictionary that lives as long as the transaction.
     cache: OnceCell<Value>,
@@ -171,6 +165,7 @@ struct Inner {
     field_computed: OnceCell<Value>,
     field_triggers: OnceCell<Value>,
     field_inverses: OnceCell<Value>,
+    not_null_fields: OnceCell<Value>,
     env: Rc<Env>,
     today: Option<Date>,
     company: i64,
@@ -199,10 +194,8 @@ pub struct Setup {
     pub answers: BTreeMap<&'static str, Answer>,
     /// By qualified name.
     pub functions: BTreeMap<&'static str, Function>,
-    pub queries: Vec<(&'static str, Query)>,
     /// The one2many fields, by model and name, whose records are all loaded
-    /// with it, and `search` for each model that can be searched. Reading
-    /// another list is an error. `None`: all are complete.
+    /// with it. Reading another list is an error. `None`: all are complete.
     pub complete: Option<BTreeSet<(String, String)>>,
     /// The transaction the records are read from and written to. Without one
     /// there is only what is loaded.
@@ -233,6 +226,43 @@ fn constant(value: &serde_json::Value) -> R {
     })
 }
 
+/// A plain value of a field, in which Odoo has tuples or lists alike.
+fn plain(value: &serde_json::Value) -> R {
+    match value {
+        serde_json::Value::Null => Ok(Value::None),
+        serde_json::Value::Array(all) => all.iter().map(plain).collect::<R<_>>().map(Value::tuple),
+        serde_json::Value::Object(all) => {
+            let mut dict = Dict::default();
+            for (key, value) in all {
+                dict.insert(Value::str(key.as_str()), plain(value)?)?;
+            }
+            Ok(Value::dict(dict))
+        }
+        value => constant(value),
+    }
+}
+
+/// What a field has that the table of the registry leaves out.
+const NOT_KNOWN: &[&str] = &[
+    "_args__",
+    "_base_fields__",
+    "_depends",
+    "_depends_context",
+    "_direct",
+    "_explicit",
+    "_extra_keys__",
+    "_module",
+    "_modules",
+    "_sequence",
+    "_setup_done",
+    "_toplevel",
+    "default",
+    "help",
+    "inherited_field",
+    "related_field",
+    "string",
+];
+
 fn single(model: &str, id: i64, env: &Rc<Env>) -> Value {
     Value::records(model, vec![id], Rc::clone(env))
 }
@@ -245,7 +275,6 @@ impl Store {
             next_id: Cell::new(1),
             answers: setup.answers,
             functions: setup.functions,
-            queries: setup.queries,
             complete: setup.complete,
             live: setup.database.map(|database| Live::new(database, models)),
             today: setup.today,
@@ -484,6 +513,9 @@ impl Store {
     fn read(&self, ctx: &Ctx, model: &str, id: i64, name: &str, env: &Rc<Env>) -> R {
         let field = self.known(model, name)?;
         if let Some(live) = self.live() {
+            if field.stored && self.may_be_due(live, model, name) {
+                self.settle_later(ctx, live)?;
+            }
             if !self.is_there(model, id)? {
                 let what = format!(
                     "Record does not exist or has been deleted.\n(Record: {model}({id},), User: {})",
@@ -598,7 +630,7 @@ impl Store {
             Some(Ok(value)) => {
                 Some(self.convert_field(ctx, field, &single(model, id, env), &constant(value)?)?)
             }
-            Some(Err(())) => None,
+            Some(Err(_)) => None,
         };
         if let (true, Some(value)) = (created, given) {
             return Ok(value);
@@ -896,8 +928,11 @@ impl Store {
     /// Mark everything that depends on a field of a record, through fields that
     /// have no value or are held as they are too.
     pub fn changed(&self, model: &str, id: i64, name: &str) {
-        let mut seen = HashSet::new();
-        let mut queue = vec![(model.to_owned(), id, name.to_owned())];
+        self.spread(&mut HashSet::new(), (model.to_owned(), id, name.to_owned()));
+    }
+
+    fn spread(&self, seen: &mut HashSet<Place>, from: Place) {
+        let mut queue = vec![from];
         while let Some((model, id, name)) = queue.pop() {
             for dependent in self.0.registry.dependents(&model, &name) {
                 let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) else {
@@ -910,30 +945,43 @@ impl Store {
                         self.load_dependents(live, dependent, id);
                     }
                 }
-                // Without a path the record itself depends on its field.
-                let others = if dependent.path.is_empty() {
-                    vec![id]
-                } else {
-                    self.all_ids(&dependent.model)
-                };
-                for other in others {
-                    let place = (dependent.model.clone(), other, dependent.field.clone());
-                    let running = (place.0.clone(), other, field.compute.clone());
-                    if seen.contains(&place)
-                        || !self.walk(&place.0, other, &dependent.path).1.contains(&id)
-                    {
-                        continue;
-                    }
-                    if !self.0.protected.borrow().contains(&place)
-                        && !self.0.computing.borrow().contains(&running)
-                    {
-                        self.add_to_compute(&place.0, other, &place.2);
-                    }
-                    seen.insert(place.clone());
-                    queue.push(place);
-                }
+                queue.extend(self.mark(dependent, field, id, seen));
             }
         }
+    }
+
+    /// Mark a field to be computed again on the records that lead to this one,
+    /// and answer where that was.
+    fn mark(
+        &self,
+        dependent: &Dependent,
+        field: &Field,
+        id: i64,
+        seen: &mut HashSet<Place>,
+    ) -> Vec<Place> {
+        // Without a path the record itself depends on its field.
+        let others = if dependent.path.is_empty() {
+            vec![id]
+        } else {
+            self.all_ids(&dependent.model)
+        };
+        let mut marked = Vec::new();
+        for other in others {
+            let place = (dependent.model.clone(), other, dependent.field.clone());
+            let running = (place.0.clone(), other, field.compute.clone());
+            if seen.contains(&place) || !self.walk(&place.0, other, &dependent.path).1.contains(&id)
+            {
+                continue;
+            }
+            if !self.0.protected.borrow().contains(&place)
+                && !self.0.computing.borrow().contains(&running)
+            {
+                self.add_to_compute(&place.0, other, &place.2);
+            }
+            seen.insert(place.clone());
+            marked.push(place);
+        }
+        marked
     }
 
     /// `env.add_to_compute(field, record)`: compute it again, and nothing that
@@ -1082,7 +1130,7 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let field = self.known(model, name)?;
-        if field.company_dependent && self.live().is_some() {
+        if field.company_dependent && id > 0 && self.live().is_some() {
             return Err(Exc::not_lowered(format!(
                 "writing {model}.{name}, which each company has its own of"
             )));
@@ -1410,7 +1458,12 @@ impl Store {
                 None => continue,
                 Some(Ok(value)) => constant(value)?,
                 // Odoo computes it; so does whoever knows how.
-                Some(Err(())) => {
+                Some(Err(by)) if by == "odoo.orm.fields_temporal.Date.context_today" => {
+                    let record = Value::Records(Rc::new(records.clone()));
+                    let given = Args::new().pos(record);
+                    builtins::call(ctx, "odoo.fields.Date.context_today", given)?
+                }
+                Some(Err(_)) => {
                     let known = format!("default {model}.{}", field.name);
                     match self.0.answers.get(known.as_str()) {
                         Some(answer) => answer(self, ctx, records, Args::new())?,
@@ -1463,6 +1516,9 @@ impl Store {
         names: Option<&[Rc<str>]>,
         env: &Rc<Env>,
     ) -> R<()> {
+        if let Some(live) = self.live() {
+            self.settle_later(ctx, live)?;
+        }
         // What one method assigns can make due what another computed before.
         loop {
             let mut due = self.due(ctx, only);
@@ -1758,70 +1814,6 @@ fn apply(ids: &mut Vec<i64>, command: &Value) -> R<()> {
     Ok(())
 }
 
-/// Whether a record meets the next condition of a domain, in which `&`, `|` and
-/// `!` come before what they join. As in Python, what no longer matters is not
-/// looked at.
-fn meets(ctx: &Ctx, record: &Value, rest: &mut std::slice::Iter<'_, Value>) -> R<bool> {
-    /// Go past a condition.
-    fn pass(rest: &mut std::slice::Iter<'_, Value>) -> R<()> {
-        match rest.next() {
-            Some(Value::Str(op)) if &**op == "!" => pass(rest),
-            Some(Value::Str(_)) => pass(rest).and_then(|()| pass(rest)),
-            Some(_) => Ok(()),
-            None => Err(Exc::new("ValueError", "Domain() malformed domain")),
-        }
-    }
-    let Some(item) = rest.next() else {
-        return Err(Exc::new("ValueError", "Domain() malformed domain"));
-    };
-    match item {
-        Value::Str(op) if &**op == "!" => Ok(!meets(ctx, record, rest)?),
-        Value::Str(op) if matches!(&**op, "&" | "|") => {
-            let first = meets(ctx, record, rest)?;
-            if first == (&**op == "|") {
-                return pass(rest).map(|()| first);
-            }
-            meets(ctx, record, rest)
-        }
-        leaf => holds(ctx, record, leaf),
-    }
-}
-
-/// Whether a record meets one leaf of a domain, `(field, 'in', values)`,
-/// `(field, '=', value)` or the opposite of one.
-fn holds(ctx: &Ctx, record: &Value, leaf: &Value) -> R<bool> {
-    let parts = iter(leaf)?.collect()?;
-    if let [Value::Int(a), Value::Str(op), Value::Int(b)] = &*parts {
-        if &**op == "=" {
-            return Ok(a == b);
-        }
-    }
-    let [field @ Value::Str(_), Value::Str(op), wanted] = &*parts else {
-        return Err(Exc::not_lowered(format!("the domain leaf {leaf:?}")));
-    };
-    // The negative ones are the others the other way round, as in Odoo.
-    let (op, negative) = match &**op {
-        "not in" => ("in", true),
-        "!=" => ("=", true),
-        op => (op, false),
-    };
-    // One value stands for a list of it.
-    let wanted = match (op, wanted) {
-        ("in", Value::List(wanted)) => wanted.borrow().clone(),
-        ("in" | "=", Value::Int(_) | Value::Str(_) | Value::Bool(_)) => vec![wanted.clone()],
-        ("=", wanted) => vec![wanted.clone()],
-        _ => return Err(Exc::not_lowered(format!("the domain leaf {leaf:?}"))),
-    };
-    let accepts = |value: &Value| wanted.iter().any(|v| v.py_eq(value));
-    // Of a relation one of its records is enough, and none is `False`.
-    let meets = match ops::getitem(ctx, record, field)? {
-        Value::Records(r) if r.ids.is_empty() => accepts(&Value::Bool(false)),
-        Value::Records(r) => r.ids.iter().any(|id| accepts(&Value::Int(*id))),
-        value => accepts(&value),
-    };
-    Ok(meets != negative)
-}
-
 /// The model `env.cr` stands for.
 const CURSOR: &str = "odoo.sql_db.Cursor";
 /// `env.cache`, likewise.
@@ -1836,12 +1828,13 @@ const POOL: &str = "odoo.orm.Registry";
 
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
-        const OWN: [(&str, &str); 5] = [
+        const OWN: [(&str, &str); 6] = [
             (CURSOR, "cache"),
             (POOL, "_init_modules"),
             (POOL, "field_computed"),
             (POOL, "_field_triggers"),
             (POOL, "field_inverses"),
+            (POOL, "not_null_fields"),
         ];
         if OWN.contains(&(model, name)) {
             return Some(FieldType::Scalar);
@@ -1864,6 +1857,7 @@ impl Host for Store {
         if &*record.model == POOL {
             return match name {
                 "field_computed" => self.field_computed(),
+                "not_null_fields" => self.not_null_fields(ctx),
                 "_field_triggers" => self.field_triggers(),
                 // The modules that are loaded: those that are installed.
                 "_init_modules" => {
@@ -1911,50 +1905,92 @@ impl Host for Store {
         ops::call_method(ctx, &others, "write", values).map(|_| ())
     }
 
-    fn field_attr(&self, model: &str, name: &str, attr: &str) -> R {
-        let field = self.known(model, name)?;
+    fn field_class(&self, model: &str, name: &str) -> Option<&str> {
+        if name == "id" {
+            return Some("odoo.orm.fields_misc.Id");
+        }
+        let field = self.0.registry.field(model, name)?;
+        (!field.class.is_empty()).then_some(&*field.class)
+    }
+
+    fn field_own(&self, ctx: &Ctx, model: &str, name: &str, attr: &str) -> R<Option<Value>> {
+        let unknown = || Exc::not_lowered(format!("{model}.{name}'s field.{attr}"));
         match attr {
-            "type" => Ok(Value::str(field.kind.as_str())),
-            "name" => Ok(Value::str(name)),
-            "store" => Ok(Value::Bool(field.stored)),
-            "comodel_name" => Ok(Value::str(field.comodel.as_str())),
-            "compute" if !field.related.is_empty() => Ok(Value::str("_compute_related")),
-            "compute" => Ok(Value::str(field.compute.as_str())),
-            "inverse" => Ok(Value::str(field.inverse.as_str())),
-            "readonly" => Ok(Value::Bool(field.readonly)),
-            "convert_to_read" | "convert_to_display_name" => {
-                let (store, of, name) = (self.clone(), model.to_owned(), name.to_owned());
-                let method = attr.to_owned();
-                Ok(func(attr, move |ctx, args| {
-                    store.field_call(ctx, &of, &name, &method, args)
+            "name" => return Ok(Some(Value::str(name))),
+            "model_name" => return Ok(Some(Value::str(model))),
+            _ if NOT_KNOWN.contains(&attr) => return Err(unknown()),
+            _ if name == "id" => return Ok(None),
+            _ => {}
+        }
+        let field = self.known(model, name)?;
+        let named = |text: &str| match text {
+            "" => Ok(Value::None),
+            "?" => Err(unknown()),
+            text => Ok(Value::str(text)),
+        };
+        Ok(Some(match attr {
+            "store" => Value::Bool(field.stored),
+            "readonly" => Value::Bool(field.readonly),
+            "copy" => Value::Bool(field.copied),
+            "precompute" => Value::Bool(field.precompute != 0),
+            "company_dependent" => Value::Bool(field.company_dependent),
+            "comodel_name" if field.is_relation() => Value::str(field.comodel.as_str()),
+            "inverse_name" if field.kind == "one2many" => Value::str(field.inverse_name.as_str()),
+            "currency_field" if field.kind == "monetary" => named(&field.currency_field)?,
+            "ondelete" if field.kind == "many2one" => named(&field.ondelete)?,
+            "relation" | "column1" | "column2" if field.kind == "many2many" => {
+                match (&field.relation, attr) {
+                    (Some((table, _, _)), "relation") => Value::str(table.as_str()),
+                    (Some((_, one, _)), "column1") => Value::str(one.as_str()),
+                    (Some((_, _, other)), _) => Value::str(other.as_str()),
+                    (None, _) => Value::None,
+                }
+            }
+            "related" if field.related.is_empty() => Value::None,
+            "related" => Value::str(field.related.join(".")),
+            // The store follows the path itself.
+            "compute" if !field.related.is_empty() => func("_compute_related", |_, _| {
+                Err(Exc::not_lowered("field._compute_related()"))
+            }),
+            "compute" => named(&field.compute)?,
+            "inverse" => named(&field.inverse)?,
+            "search" if !field.related.is_empty() && !field.search.is_empty() => {
+                // A method of its class.
+                let this = Value::Field(Rc::new((model.into(), name.into())));
+                ops::attr(ctx, &this, "_search_related")?
+            }
+            "search" => named(&field.search)?,
+            _ => {
+                if let Some(value) = field.own.get(attr) {
+                    return plain(value).map(Some);
+                }
+                let others = field.own.get("?").and_then(|others| others.as_array());
+                return match others.is_some_and(|o| o.iter().any(|o| o == attr)) {
+                    true => Err(unknown()),
+                    false => Ok(None),
+                };
+            }
+        }))
+    }
+
+    fn field_attr(&self, model: &str, name: &str, attr: &str) -> R {
+        self.known(model, name)?;
+        match attr {
+            // The value of a record, or of all of them for a relation.
+            "__get__" => {
+                let name = Value::str(name);
+                Ok(func(attr, move |ctx, args| match &*args.pos {
+                    [records @ Value::Records(_)] => ops::getitem(ctx, records, &name),
+                    _ => Err(Exc::type_error("__get__() takes records")),
                 }))
             }
             _ => Err(Exc::not_lowered(format!("{model}.{name}'s field.{attr}"))),
         }
     }
 
-    fn field_call(&self, ctx: &Ctx, model: &str, name: &str, method: &str, args: Args) -> R {
-        let field = self.known(model, name)?;
+    fn field_call(&self, _: &Ctx, model: &str, name: &str, method: &str, args: Args) -> R {
+        self.known(model, name)?;
         match (method, &*args.pos) {
-            ("convert_to_cache", [value, record]) if args.kw.is_empty() => {
-                self.convert_field(ctx, field, record, value)
-            }
-            ("get_currency_field", [_]) => Ok(Value::str(field.currency_field.as_str())),
-            ("convert_to_write", [value, _]) if args.kw.is_empty() => Ok(to_write(field, value)),
-            ("convert_to_display_name", [value, _]) => match value {
-                Value::Records(_) => ops::attr(ctx, value, "display_name"),
-                Value::Str(_) | Value::Int(_) if value.truthy() => {
-                    Ok(Value::str(ruff_python_polyfill::format::str(value)))
-                }
-                value if !value.truthy() => Ok(Value::Bool(false)),
-                _ => Err(Exc::not_lowered(format!("the display name of {value:?}"))),
-            },
-            // What is read of a record is what a caller outside gets.
-            ("convert_to_read", [value, _, _])
-                if matches!(value, Value::Bool(_) | Value::Int(_) | Value::Str(_)) =>
-            {
-                Ok(value.clone())
-            }
             ("_description_string", [_]) if self.live().is_some() => {
                 let sql = "SELECT field_description ->> 'en_US' FROM ir_model_fields WHERE model = %s AND name = %s";
                 let label =
@@ -1980,6 +2016,17 @@ impl Host for Store {
             .ok_or_else(|| Exc::not_lowered("the current day"))
     }
 
+    /// The database's clock, which is the one of the transaction.
+    fn now(&self, zone: Option<&Value>) -> R<DateTime> {
+        let sql = "SELECT to_char(now() AT TIME ZONE %s, 'YYYY-MM-DD HH24:MI:SS.US')";
+        let zone = zone.cloned().unwrap_or_else(|| Value::str("UTC"));
+        let now = self.ask(sql, &Value::list(vec![zone]))?;
+        match now.into_iter().flatten().next() {
+            Some(Value::Str(now)) => DateTime::parse(&now),
+            _ => Err(Exc::not_lowered("the current time")),
+        }
+    }
+
     fn env_attr(&self, env: &Env, name: &str) -> R {
         let env = Rc::new(env.clone());
         let store = self.clone();
@@ -1996,7 +2043,7 @@ impl Host for Store {
                 env.company.unwrap_or(self.0.company),
                 &env,
             )),
-            "user" => Ok(single("res.users", self.0.user, &env)),
+            "user" => Ok(single("res.users", env.user.unwrap_or(self.0.user), &env)),
             // Those that the context allows, with the one that `with_company` puts
             // first. Without any it would be those of the user.
             "companies" => {
@@ -2016,7 +2063,21 @@ impl Host for Store {
                 }
                 Ok(Value::records("res.company", ids, env))
             }
-            "uid" => Ok(Value::Int(self.0.user)),
+            "uid" => Ok(Value::Int(env.user.unwrap_or(self.0.user))),
+            // By its name, for `now`.
+            "tz" if self.live().is_some() => {
+                let given = env.context.get(&Value::str("tz")).cloned();
+                if let Some(zone) = given.filter(Value::truthy) {
+                    return Ok(zone);
+                }
+                let sql = "SELECT p.tz FROM res_users u JOIN res_partner p ON p.id = u.partner_id WHERE u.id = %s";
+                let own = self.ask(
+                    sql,
+                    &Value::list(vec![Value::Int(env.user.unwrap_or(self.0.user))]),
+                )?;
+                let own = own.into_iter().flatten().next().filter(Value::truthy);
+                Ok(own.unwrap_or_else(|| Value::str("UTC")))
+            }
             "cr" => Ok(single(CURSOR, 1, &env)),
             "registry" => Ok(single(POOL, 1, &env)),
             "lang" => {
@@ -2027,7 +2088,7 @@ impl Host for Store {
             "execute_query" | "execute_query_dict" if self.live().is_some() => {
                 let named = name == "execute_query_dict";
                 Ok(func("execute_query", move |ctx, args| match &*args.pos {
-                    [sql] => store.answer_query(ctx, &Sql::of(ctx, sql)?, named),
+                    [sql] => store.answer_query(ctx, sql, named, &env),
                     _ => Err(Exc::type_error("execute_query() takes SQL")),
                 }))
             }
@@ -2039,15 +2100,19 @@ impl Host for Store {
                 let (module, own) = of.split_once('.').unwrap_or(("", of));
                 let sql = "SELECT model, res_id FROM ir_model_data WHERE module = %s AND name = %s";
                 let given = Value::list(vec![Value::str(module), Value::str(own)]);
-                match store.ask(sql, &given)?.first().map(Vec::as_slice) {
+                let what = match store.ask(sql, &given)?.first().map(Vec::as_slice) {
                     Some([Value::Str(model), Value::Int(id)]) if store.is_there(model, *id)? => {
-                        Ok(single(model, *id, &env))
+                        return Ok(single(model, *id, &env));
                     }
-                    _ if by_name(&args, "raise_if_not_found").is_none_or(Value::truthy) => {
-                        let what = format!("External ID not found in the system: {of}");
-                        Err(Exc::new("ValueError", what))
+                    Some(_) => {
+                        format!("No record found for unique ID {of}. It may have been deleted.")
                     }
-                    _ => Ok(Value::None),
+                    None => format!("External ID not found in the system: {of}"),
+                };
+                let raises = args.pos.get(1).or(by_name(&args, "raise_if_not_found"));
+                match raises.is_none_or(Value::truthy) {
+                    true => Err(Exc::new("ValueError", what)),
+                    false => Ok(Value::None),
                 }
             })),
             "flush_all" => Ok(func(name, move |ctx, _| {
@@ -2062,13 +2127,6 @@ impl Host for Store {
                     store.with_live(|live| store.renew(live, model, None, None))?;
                 }
                 Ok(Value::None)
-            })),
-            "execute_query_dict" => Ok(func(name, move |ctx, args| match &*args.pos {
-                [sql] => {
-                    let sql = Sql::of(ctx, sql)?;
-                    store.query(ctx, &sql.code, &sql.params).map(Value::list)
-                }
-                _ => Err(Exc::type_error("execute_query_dict() takes SQL")),
             })),
             "protecting" => Ok(func(name, move |_, args| {
                 let places = held_places(&args)?;
@@ -2107,7 +2165,7 @@ impl Host for Store {
         }
     }
 
-    fn call(&self, ctx: &Ctx, records: &Records, name: &str, args: Args) -> R {
+    fn call(&self, ctx: &Ctx, records: &Records, name: &str, mut args: Args) -> R {
         if &*records.model == CACHE {
             return match (name, &*args.pos) {
                 ("contains", [Value::Records(r), Value::Field(f)]) => {
@@ -2121,6 +2179,13 @@ impl Host for Store {
         if (&*records.model, name) == (SAVEPOINT, "rollback") {
             self.roll_back(*records.ids == [FLUSHING])?;
             return Ok(Value::None);
+        }
+        if &*records.model == POOL && matches!(name, "unaccent" | "unaccent_python") {
+            let sql = "SELECT 1 FROM pg_proc WHERE proname = 'unaccent' AND pronamespace = current_schema::regnamespace AND pronargs = 1";
+            return match (self.ask(sql, &Value::None)?.is_empty(), args.pos.pop()) {
+                (true, Some(value)) => Ok(value),
+                _ => Err(Exc::not_lowered("a database with unaccent()")),
+            };
         }
         if &*records.model == CURSOR {
             return self.cursor(ctx, name, &args);
@@ -2165,6 +2230,15 @@ fn held_places(args: &Args) -> R<Vec<Place>> {
         }
     }
     Ok(places)
+}
+
+/// A row of a query, as a dictionary.
+fn by_column(names: &[String], row: &[Column]) -> R {
+    let mut dict = Dict::default();
+    for (name, cell) in names.iter().zip(row) {
+        dict.insert(Value::str(name.as_str()), cell.value()?)?;
+    }
+    Ok(Value::dict(dict))
 }
 
 /// Ids that are written to a many2many are all that it has afterwards, where
@@ -2252,7 +2326,11 @@ impl Store {
             return Ok(known.clone());
         }
         let of = |model: &str, name: &str| Value::Field(Rc::new((model.into(), name.into())));
-        let mut all = Dict::default();
+        // A field without an inverse has none, instead of being an error.
+        let mut all = Dict {
+            factory: Some(Value::Builtin("tuple")),
+            ..Dict::default()
+        };
         for model in self.0.registry.models() {
             for (name, field) in self.0.registry.fields(model) {
                 if field.kind != "one2many" {
@@ -2268,6 +2346,41 @@ impl Store {
         }
         let new = || Value::dict(all);
         Ok(self.0.field_inverses.get_or_init(new).clone())
+    }
+
+    /// `registry.not_null_fields`: the required ones whose column holds no NULL.
+    fn not_null_fields(&self, ctx: &Ctx) -> R {
+        if let Some(known) = self.0.not_null_fields.get() {
+            return Ok(known.clone());
+        }
+        let sql = "SELECT c.relname, a.attname FROM pg_attribute a JOIN pg_class c ON a.attrelid = c.oid
+            WHERE c.relnamespace = current_schema::regnamespace AND a.attnotnull = true AND a.attnum > 0";
+        let columns: BTreeSet<(String, String)> = self
+            .ask(sql, &Value::None)?
+            .iter()
+            .filter_map(|row| match &**row {
+                [Value::Str(table), Value::Str(column)] => {
+                    Some((table.to_string(), column.to_string()))
+                }
+                _ => None,
+            })
+            .collect();
+        let mut all = Vec::new();
+        for model in self.0.registry.models() {
+            let of = |name: &str| Value::Field(Rc::new((model.into(), name.into())));
+            all.push(of("id"));
+            let table = live::table_of(model);
+            for (name, field) in self.0.registry.fields(model) {
+                let required = field.own.get("required") == Some(&true.into());
+                let listed = matches!(field.kind.as_str(), "one2many" | "many2many");
+                let place = (table.clone(), name.to_owned());
+                if required && field.stored && !listed && columns.contains(&place) {
+                    all.push(of(name));
+                }
+            }
+        }
+        let all = builtins::call(ctx, "set", Args::new().pos(Value::list(all)))?;
+        Ok(self.0.not_null_fields.get_or_init(|| all).clone())
     }
 
     fn field_computed(&self) -> R {
@@ -2305,19 +2418,7 @@ impl Store {
             }
             ("create", Some(values)) => self.create_all(ctx, records, std::slice::from_ref(values)),
             ("write", Some(values)) => {
-                let (model, env) = (&*records.model, &records.env);
-                let (plain, lists) = self.split(model, values)?;
-                for id in records.ids.iter() {
-                    let mut names = self.set(ctx, model, *id, &plain, env)?;
-                    for (name, commands) in &lists {
-                        let of = [(*id, commands.clone())];
-                        self.command(ctx, records, name, &of, false)?;
-                        self.changed(model, *id, name);
-                        names.push(Rc::clone(name));
-                    }
-                    let names: Vec<&str> = names.iter().map(|n| &**n).collect();
-                    self.validate(ctx, model, *id, &names, env)?;
-                }
+                self.write_all(ctx, records, values)?;
                 Ok(Value::Bool(true))
             }
             ("unlink", None) if records.ids.is_empty() => Ok(Value::Bool(true)),
@@ -2332,6 +2433,19 @@ impl Store {
                     for id in records.ids.iter() {
                         self.is_there(&records.model, *id)?;
                     }
+                    // What depends on them in any way is computed again, once
+                    // they are gone.
+                    let names = self.0.registry.fields(&records.model);
+                    let names: Vec<Rc<str>> = names.map(|(name, _)| name.into()).collect();
+                    self.protecting(&records.model, &records.ids, &names, || {
+                        for id in records.ids.iter() {
+                            for name in &names {
+                                self.changed(&records.model, *id, name);
+                            }
+                        }
+                        // What is searched for is found only while they are there.
+                        self.settle_later(ctx, live)
+                    })?;
                     let gone = records.ids.iter();
                     gone.for_each(|id| self.unlink(&records.model, *id));
                     self.delete(live, &records.model, &records.ids)?;
@@ -2411,25 +2525,8 @@ impl Store {
                 }
                 Ok(Value::dict(all))
             }
-            ("filtered_domain", Some(domain)) => {
-                let kept = self.meeting(ctx, records, &iter(domain)?.collect()?)?;
-                Ok(Value::records(
-                    &records.model,
-                    kept,
-                    Rc::clone(&records.env),
-                ))
-            }
-            ("search" | "search_fetch", domain)
-                if self.live().is_some() && domain.or(by_name(&args, "domain")).is_some() =>
-            {
-                let none = Value::None;
-                let domain = domain.or(by_name(&args, "domain")).unwrap_or(&none);
-                self.with_live(|live| self.found(ctx, live, records, domain, &args, name))
-            }
-            ("search_count", Some(domain)) if self.live().is_some() => {
-                self.with_live(|live| self.found(ctx, live, records, domain, &args, name))
-            }
-            ("search", Some(domain)) => self.search(ctx, records, domain, &args),
+            // A search finds records, which are read when somebody asks.
+            ("_determine_fields_to_fetch", _) => Ok(Value::list(Vec::new())),
             // There is no database behind the records to fetch from or flush to.
             ("flush_model" | "flush_recordset", names) if self.live().is_some() => {
                 let names = self.names_of(names.or(by_name(&args, "fnames")))?;
@@ -2505,12 +2602,77 @@ impl Store {
         Ok((Value::dict(plain), lists))
     }
 
+    /// `records.write(values)`: every record has its values before anybody looks
+    /// at one of them, which are then checked and passed on together.
+    fn write_all(&self, ctx: &Ctx, records: &Records, values: &Value) -> R<()> {
+        let (model, env) = (&*records.model, &records.env);
+        let (plain, lists) = self.split(model, values)?;
+        let mut names = Vec::new();
+        for name in iter(values)?.collect()? {
+            names.push(text(&name)?);
+        }
+        let mut inverses: Vec<(&str, &Rc<str>)> = Vec::new();
+        for name in &names {
+            let inverse = self.known(model, name)?.inverse.as_str();
+            if !inverse.is_empty() && !inverses.iter().any(|(known, _)| *known == inverse) {
+                inverses.push((inverse, name));
+            }
+        }
+        let (mut last, mut first): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
+        for name in &names {
+            match self.known(model, name)?.inverse.is_empty() {
+                true => first.push(name),
+                false => last.push(name),
+            }
+        }
+        self.protecting(model, &records.ids, &names, || {
+            for id in records.ids.iter() {
+                self.assign_all(ctx, model, *id, &plain, env)?;
+            }
+            for (name, commands) in &lists {
+                let of: Vec<_> = records
+                    .ids
+                    .iter()
+                    .map(|id| (*id, commands.clone()))
+                    .collect();
+                self.command(ctx, records, name, &of, false)?;
+                records
+                    .ids
+                    .iter()
+                    .for_each(|id| self.changed(model, *id, name));
+            }
+            if let Some(live) = self.live() {
+                self.settle_later(ctx, live)?;
+            }
+            self.validate_all(ctx, records, &first)?;
+            for (_, name) in &inverses {
+                self.inverse(ctx, model, &records.ids, name, env)?;
+            }
+            Ok(())
+        })?;
+        self.validate_all(ctx, records, &last)
+    }
+
+    /// Run the checks of these fields on all of the records at once.
+    fn validate_all(&self, ctx: &Ctx, records: &Records, names: &[&str]) -> R<()> {
+        // Records that are not stored are not checked.
+        let ids: Vec<i64> = records.ids.iter().copied().filter(|id| *id > 0).collect();
+        if ids.is_empty() {
+            return Ok(());
+        }
+        for check in self.0.registry.checks(&records.model, names) {
+            self.run_on(ctx, &records.model, ids.clone(), check, &records.env)?;
+        }
+        Ok(())
+    }
+
     /// `model.create([values, ...])`.
     fn create_all(&self, ctx: &Ctx, records: &Records, all: &[Value]) -> R {
         let (model, env) = (&*records.model, &records.env);
         // All of them are there before an inverse method sees one.
         let mut made = Vec::new();
         let mut commands: Vec<(Rc<str>, Lists)> = Vec::new();
+        let making = self.live().map(Live::making);
         for values in all {
             let values = &self.with_defaults(ctx, model, values, env)?;
             let all = self.precomputed(ctx, model, values, env)?;
@@ -2539,6 +2701,10 @@ impl Store {
                 }
             }
             made.push((id, names));
+        }
+        drop(making);
+        if let Some(live) = self.live() {
+            self.settle_later(ctx, live)?;
         }
         self.protecting_each(model, &made, &|| {
             for (name, of) in &commands {
@@ -2683,92 +2849,32 @@ impl Store {
         Ok(empty)
     }
 
-    /// The records that meet every leaf.
-    fn meeting(&self, ctx: &Ctx, records: &Records, leaves: &[Value]) -> R<Vec<i64>> {
-        let mut kept = Vec::new();
-        for id in records.ids.iter() {
-            let one = single(&records.model, *id, &records.env);
-            let mut rest = leaves.iter();
-            let mut all = true;
-            while all && !rest.as_slice().is_empty() {
-                all = meets(ctx, &one, &mut rest)?;
-            }
-            if all {
-                kept.push(*id);
-            }
-        }
-        Ok(kept)
-    }
-
-    /// `model.search(domain, limit=n)` among the records loaded.
-    fn search(&self, ctx: &Ctx, records: &Records, domain: &Value, args: &Args) -> R {
-        let model = &*records.model;
-        let whole = (model.to_owned(), "search".to_owned());
-        if self
-            .0
-            .complete
-            .as_ref()
-            .is_some_and(|c| !c.contains(&whole))
-        {
-            return Err(Exc::not_lowered(format!(
-                "not all {model} are loaded to search"
-            )));
-        }
-        let limit = match &*args.kw {
-            [] => usize::MAX,
-            [(name, Value::Int(n))] if &**name == "limit" => usize::try_from(*n).unwrap_or(0),
-            _ => {
-                return Err(Exc::not_lowered(format!(
-                    "{model}.search() with more than a limit"
-                )))
-            }
-        };
-        let mut leaves = iter(domain)?.collect()?;
-        // Archived records are found only when asked for.
-        let test = records.env.context.get(&Value::str("active_test"));
-        if self.0.registry.field(model, "active").is_some() && test.is_none_or(Value::truthy) {
-            leaves.push(Value::tuple(vec![
-                Value::str("active"),
-                Value::str("="),
-                Value::Bool(true),
-            ]));
-        }
-        let all = Records {
-            ids: self.ids(model).into(),
-            ..records.clone()
-        };
-        let kept = Records {
-            ids: self.meeting(ctx, &all, &leaves)?.into(),
-            ..all
-        };
-        let mut ids = self.ordered(ctx, model, &kept)?;
-        ids.truncate(limit);
-        Ok(Value::records(model, ids, Rc::clone(&records.env)))
-    }
-
-    fn query(&self, ctx: &Ctx, sql: &str, parameters: &Value) -> R<Vec<Value>> {
-        match self.0.queries.iter().find(|(part, _)| sql.contains(part)) {
-            Some((_, query)) => query(self, ctx, parameters),
-            None => Err(Exc::not_lowered(format!("the query {sql}"))),
-        }
-    }
-
     /// `env.execute_query(sql)`, or `env.execute_query_dict(sql)`.
-    fn answer_query(&self, _: &Ctx, sql: &Sql, named: bool) -> R {
+    fn answer_query(&self, ctx: &Ctx, sql: &Value, named: bool, env: &Rc<Env>) -> R {
+        // What it reads is written first.
+        let mut reads: BTreeMap<Rc<str>, Vec<Rc<str>>> = BTreeMap::new();
+        for field in iter(&ops::attr(ctx, sql, "to_flush")?)?.collect()? {
+            let Value::Field(field) = field else {
+                return Err(Exc::type_error("SQL reads fields"));
+            };
+            reads
+                .entry(Rc::clone(&field.0))
+                .or_default()
+                .push(Rc::clone(&field.1));
+        }
+        for (model, names) in reads {
+            self.flush_fields(ctx, &model, &names, env)?;
+        }
+        let sql = Sql::of(ctx, sql)?;
         let found = self.with_live(|live| self.execute(live, &sql.code, &sql.params))?;
         let mut out = Vec::new();
         for row in found.rows {
-            let cells = row.iter().map(crate::database::Cell::value);
-            let cells = cells.collect::<R<Vec<_>>>()?;
-            out.push(if named {
-                let mut dict = Dict::default();
-                for (name, value) in found.names.iter().zip(cells) {
-                    dict.insert(Value::str(name.as_str()), value)?;
-                }
-                Value::dict(dict)
-            } else {
-                Value::tuple(cells)
-            });
+            if named {
+                out.push(by_column(&found.names, &row)?);
+                continue;
+            }
+            let cells = row.iter().map(Column::value);
+            out.push(Value::tuple(cells.collect::<R<Vec<_>>>()?));
         }
         Ok(Value::list(out))
     }
@@ -2837,13 +2943,13 @@ impl Store {
             ("execute", [sql @ Value::Instance(_)]) => {
                 let sql = Sql::of(ctx, sql)?;
                 let rows = self.execute(live, &sql.code, &sql.params)?;
-                live.fetched.replace(rows.rows.into());
+                live.fetched.replace((rows.names, rows.rows.into()));
                 Ok(Value::None)
             }
             ("execute", [Value::Str(sql), parameters @ ..]) if parameters.len() < 2 => {
                 let none = Value::None;
                 let rows = self.execute(live, sql, parameters.first().unwrap_or(&none))?;
-                live.fetched.replace(rows.rows.into());
+                live.fetched.replace((rows.names, rows.rows.into()));
                 Ok(Value::None)
             }
             ("execute_values", [Value::Str(sql), rows]) => {
@@ -2855,15 +2961,20 @@ impl Store {
                 let all = all.iter().map(crate::database::literal);
                 let all = all.collect::<R<Vec<_>>>()?.join(", ");
                 let rows = live.run(&sql.replacen("%s", &all, 1))?;
-                live.fetched.replace(rows.rows.into());
+                live.fetched.replace((rows.names, rows.rows.into()));
                 Ok(Value::None)
             }
             ("fetchone", []) => {
-                let next = live.fetched.borrow_mut().pop_front();
+                let next = live.fetched.borrow_mut().1.pop_front();
                 next.map_or(Ok(Value::None), row)
             }
             ("fetchall", []) => {
-                let all = live.fetched.take().into_iter().map(row);
+                let all = live.fetched.take().1.into_iter().map(row);
+                Ok(Value::list(all.collect::<R<_>>()?))
+            }
+            ("dictfetchall", []) => {
+                let (names, rows) = live.fetched.take();
+                let all = rows.iter().map(|row| by_column(&names, row));
                 Ok(Value::list(all.collect::<R<_>>()?))
             }
             // When the transaction began.
@@ -2883,20 +2994,11 @@ impl Store {
     }
 
     fn cursor(&self, ctx: &Ctx, name: &str, args: &Args) -> R {
-        if let Some(live) = self.live() {
-            return self.statement(ctx, live, name, args);
-        }
-        match (name, &*args.pos) {
-            ("execute", [Value::Str(sql), parameters]) => {
-                let rows = self.query(ctx, sql, parameters)?;
-                *self.0.fetched.borrow_mut() = rows;
-                Ok(Value::None)
-            }
-            ("execute_values", [Value::Str(sql), rows]) => {
-                self.query(ctx, sql, rows).map(|_| Value::None)
-            }
-            ("fetchall", []) => Ok(Value::list(self.0.fetched.take())),
-            _ => Err(Exc::not_lowered(format!("env.cr.{name}()"))),
+        match self.live() {
+            Some(live) => self.statement(ctx, live, name, args),
+            None => Err(Exc::not_lowered(format!(
+                "env.cr.{name}() without a database"
+            ))),
         }
     }
 }

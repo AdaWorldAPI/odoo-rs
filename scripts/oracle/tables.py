@@ -13,11 +13,9 @@ from decimal import Decimal
 
 import psycopg2
 
-# Odoo's chatter, which is not written here; the records of a wizard, which Odoo
-# deletes after a while; and when a row was written.
+# Odoo's chatter, which is not written here, and when a row was written.
 IGNORED_TABLES = {
     "mail_message", "mail_tracking_value", "mail_notification", "mail_mail",
-    "account_move_reversal", "account_move_reversal_move", "account_move_reversal_new_move",
 }
 IGNORED_COLUMNS = {"write_date", "create_date"}
 

@@ -144,30 +144,29 @@ fn is_same_file(a: &str, b: &str) -> bool {
     }
 }
 
-/// How far the sequences are that a change takes ids from.
-fn taken(client: &mut Client) -> Result<Vec<(String, Option<i64>)>, String> {
-    let rows = client.query(
-        "SELECT sequencename::text, last_value FROM pg_sequences
-          WHERE schemaname = current_schema AND sequencename = ANY($1)",
-        &[&vec![
-            "account_analytic_line_id_seq",
-            "account_full_reconcile_id_seq",
-            "account_move_id_seq",
-            "account_move_line_id_seq",
-            "account_partial_reconcile_id_seq",
-        ]],
-    );
-    let rows = rows.map_err(|e| e.to_string())?;
-    Ok(rows.iter().map(|r| (r.get(0), r.get(1))).collect())
+/// How far each sequence is: its last value, and whether anybody had it.
+fn taken(client: &mut Client) -> Result<Vec<(String, i64, bool)>, String> {
+    let all = "SELECT string_agg(format('SELECT %L::text, last_value, is_called FROM %I',
+            sequencename, sequencename), ' UNION ALL ')
+          FROM pg_sequences WHERE schemaname = current_schema";
+    let all = client.query_one(all, &[]).map_err(|e| e.to_string())?;
+    let Some(all) = all.get::<_, Option<String>>(0) else {
+        return Ok(Vec::new());
+    };
+    let rows = client.query(&all, &[]).map_err(|e| e.to_string())?;
+    Ok(rows
+        .iter()
+        .map(|r| (r.get(0), r.get(1), r.get(2)))
+        .collect())
 }
 
-fn give_back(client: &mut Client, sequences: &[(String, Option<i64>)]) -> Result<(), String> {
-    for (name, last) in sequences {
-        let used = last.is_some();
+fn give_back(client: &mut Client, sequences: &[(String, i64, bool)]) -> Result<(), String> {
+    let now = taken(client)?;
+    for (name, last, used) in sequences.iter().filter(|known| !now.contains(known)) {
         client
             .execute(
                 "SELECT setval($1::text::regclass, $2, $3)",
-                &[name, &last.unwrap_or(1), &used],
+                &[name, last, used],
             )
             .map_err(|e| e.to_string())?;
     }

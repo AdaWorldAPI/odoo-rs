@@ -7,11 +7,11 @@ use std::rc::Rc;
 
 use od_orm::database::{literal, Cell, Database, Failure, Rows};
 use od_orm::{Registry, Setup, Store};
-use ruff_python_polyfill::{context, ops, Args, Ctx, Dict, Env, Host, Value, R};
+use ruff_python_polyfill::{call, context, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
 use serde_json::json;
 
 const FIELDS: &str = "\
-model\tfield\ttype\tcomodel\tinverse_name\tdomain\trelated\tcompute\tstore\tgiven\tdigits\tcurrency_field\tcompany_dependent\tdefault\tinverse\tcontext\tdepends\trelation\tprecompute\tcopy\tondelete\treadonly\tsearch
+model\tfield\ttype\tcomodel\tinverse_name\tdomain\trelated\tcompute\tstore\tgiven\tdigits\tcurrency_field\tcompany_dependent\tdefault\tinverse\tcontext\tdepends\trelation\tprecompute\tcopy\tondelete\treadonly\tsearch\tclass\town
 doc\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\tname\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\tshown\tchar\t\t\t\t\t_shown\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t
@@ -19,6 +19,9 @@ doc\ttag_ids\tmany2many\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_tag:doc_id:tag_id\t
 doc\taccount\tchar\t\t\t\t\t\t1\t\t\t\t1\t\t\t\t\t\t\t\t\t\t
 doc\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\"declared\"\t\t\t\t\t\t\t\t\t
 doc\tlines\tone2many\tline\tdoc_id\t[[\"kind\", \"=\", \"shown\"]]\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+doc\tfound_ids\tmany2many\ttag\t\t\t\t_found\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t_search_found
+doc\ttotal\tchar\t\t\t\t\t_total\t1\t\t\t\t\t\t\t\tfound_ids.code
+doc\tsized\tmany2one\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\tset null\t1\t\tfields_relational.Many2one\t{\"index\":true,\"sizes\":[1,[2]],\"?\":[\"domain\"]}
 line\tactive\tboolean\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tdoc_id\tmany2one\tdoc\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
@@ -67,7 +70,13 @@ impl Database for Asked {
         }
         let text = |s: &str| Cell::Text(s.into());
         let column = |t: &str, c: &str, kind: &str| vec![text(t), text(c), text(kind)];
-        let there = || ids(sql).into_iter().filter(|id| (1..=2).contains(id));
+        let deleted = |id: &i64| {
+            let all = self.statements.borrow();
+            let mut gone = all.iter().filter(|s| s.starts_with("DELETE FROM tag"));
+            sql.contains("FROM tag") && gone.any(|s| ids(s).contains(id))
+        };
+        let is_there = |id: &i64| (1..=2).contains(id) && !deleted(id);
+        let there = || ids(sql).into_iter().filter(is_there);
         let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2] });
         let rows = if sql.starts_with("SELECT table_name") {
             vec![
@@ -76,6 +85,8 @@ impl Database for Asked {
                 column("doc", "kind", "varchar"),
                 column("doc", "id", "int4"),
                 column("doc", "name", "jsonb"),
+                column("doc", "sized", "int4"),
+                column("doc", "total", "varchar"),
                 column("line", "active", "bool"),
                 column("line", "doc_id", "int4"),
                 column("line", "id", "int4"),
@@ -85,6 +96,12 @@ impl Database for Asked {
             ]
         } else if sql.starts_with("SELECT row_to_json") {
             there().map(|id| vec![Cell::Json(row(id))]).collect()
+        } else if sql.starts_with("SELECT model, res_id") && sql.contains("'known'") {
+            vec![vec![text("doc"), Cell::Int(2)]]
+        } else if sql.starts_with("SELECT model, res_id") && sql.contains("'deleted'") {
+            vec![vec![text("doc"), Cell::Int(7)]]
+        } else if sql.starts_with("SELECT id FROM") {
+            there().map(|id| vec![Cell::Int(id)]).collect()
         } else if sql.starts_with("SELECT DISTINCT ON") {
             let set = |field: &str| vec![text("doc"), text(field), Cell::Json(json!("set"))];
             vec![set("account"), set("kind")]
@@ -102,15 +119,30 @@ impl Database for Asked {
     }
 }
 
+/// The table, with an empty cell where a row says nothing.
+fn fields() -> String {
+    let columns = FIELDS.lines().next().unwrap().split('\t').count();
+    let mut lines = FIELDS.lines().map(|line| {
+        let cells = line.split('\t').count();
+        format!("{line}{}", "\t".repeat(columns - cells))
+    });
+    let first = lines.next().unwrap();
+    lines.fold(first, |all, line| all + "\n" + &line)
+}
+
 fn open() -> (Rc<Asked>, Store, Ctx) {
+    open_with(&[])
+}
+
+fn open_with(methods: &'static [Method]) -> (Rc<Asked>, Store, Ctx) {
     let asked = Rc::new(Asked::default());
     let store = Store::new(Setup {
-        registry: Registry::parse(FIELDS, MODELS, "", "").unwrap(),
+        registry: Registry::parse(&fields(), MODELS, "", "").unwrap(),
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
     });
-    let ctx = Ctx::new(store.host(), &[], 12);
+    let ctx = Ctx::new(store.host(), methods, 12);
     (asked, store, ctx)
 }
 
@@ -183,30 +215,6 @@ fn a_new_record_and_a_stored_one_both_exist() {
 }
 
 #[test]
-fn a_count_needs_no_order_and_keeps_to_its_limit() {
-    let (asked, _, ctx) = open();
-    let domain = |op: &str, value: &str| {
-        let leaf = vec![Value::str("name"), Value::str(op), Value::str(value)];
-        Value::list(vec![Value::tuple(leaf)])
-    };
-    let count = |args| ops::call_method(&ctx, &docs(&[]), "search_count", args).unwrap();
-    // The order of the model is by a field without a column.
-    assert!(count(Args::new().pos(domain("=", "Old"))).py_eq(&Value::Int(2)));
-    count(
-        Args::new()
-            .pos(domain("=", "Old"))
-            .kw("limit", Value::Int(1)),
-    );
-    let counts = asked.since("SELECT count");
-    let found = r#"SELECT FROM doc t0 WHERE ((t0."name" ->> 'en_US') = 'Old')"#;
-    assert_eq!(counts[0], format!("SELECT count(*) FROM ({found}) t"));
-    assert_eq!(
-        counts[1],
-        format!("SELECT count(*) FROM ({found} LIMIT 1) t")
-    );
-}
-
-#[test]
 fn a_savepoint_takes_back_what_it_cannot_write() {
     let (asked, store, ctx) = open();
     let entered = savepoint(&store, &ctx, true);
@@ -256,64 +264,6 @@ fn a_negative_zero_begins_no_comment() {
     assert_eq!(literal(&Value::Float(0.0)).unwrap(), "0.0");
 }
 
-fn found(ctx: &Ctx, asked: &Asked, method: &'static str, args: Args) -> String {
-    asked.statements.borrow_mut().clear();
-    ops::call_method(ctx, &docs(&[]), method, args).unwrap();
-    asked.since("SELECT t0.id").remove(0)
-}
-
-fn leaf(name: &str, op: &str, value: Value) -> Value {
-    Value::tuple(vec![Value::str(name), Value::str(op), value])
-}
-
-#[test]
-fn a_search_through_a_list_sees_what_the_list_shows() {
-    let (asked, _, ctx) = open();
-    let search = |domain: Vec<Value>| {
-        let args = Args::new().pos(Value::list(domain));
-        found(&ctx, &asked, "search", args.kw("order", Value::str("id")))
-    };
-    let line = || leaf("lines.kind", "!=", Value::str("x"));
-    let sql = search(vec![line()]);
-    assert!(sql.contains("t1.\"kind\" IN ('shown')"), "{sql}");
-    assert!(sql.contains("t1.active = true"), "{sql}");
-    let archived = leaf("lines.active", "=", Value::Bool(false));
-    let sql = search(vec![archived]);
-    assert!(!sql.contains("active = true"), "{sql}");
-    // As a method that searches gives it.
-    let ids = ruff_python_polyfill::Set::collect(vec![Value::Int(1)]).unwrap();
-    let sql = search(vec![leaf("tag_ids", "in", Value::set(ids))]);
-    assert!(sql.contains("r.tag_id IN (1)"), "{sql}");
-}
-
-#[test]
-fn a_search_takes_its_arguments_by_name_or_by_place() {
-    let (asked, _, ctx) = open();
-    let (offset, limit, order) = (Value::Int(2), Value::Int(3), Value::str("id desc"));
-    let all = || Args::new().pos(Value::list(Vec::new()));
-    let named = |args: Args| {
-        let args = args.kw("offset", offset.clone()).kw("limit", limit.clone());
-        args.kw("order", order.clone())
-    };
-    let placed = |args: Args| {
-        args.pos(offset.clone())
-            .pos(limit.clone())
-            .pos(order.clone())
-    };
-    for (method, args) in [
-        ("search", named(all())),
-        ("search", placed(all())),
-        ("search_fetch", named(all())),
-        ("search_fetch", placed(all().pos(Value::None))),
-    ] {
-        let sql = found(&ctx, &asked, method, args);
-        assert!(
-            sql.ends_with("ORDER BY t0.\"id\" DESC LIMIT 3 OFFSET 2"),
-            "{method}: {sql}"
-        );
-    }
-}
-
 #[test]
 fn a_default_that_somebody_set_goes_before_that_of_the_field() {
     let (_, _, ctx) = open();
@@ -336,4 +286,159 @@ fn what_each_company_has_its_own_of_is_read_again_and_not_written() {
     assert!(account().py_eq(&Value::str("second")));
     let refused = write(&ctx, &[1], "account", Value::str("x")).unwrap_err();
     assert_eq!(&*refused.kind, "NotLoweredError");
+}
+
+/// What the store says of a field that a class answers for.
+#[test]
+fn a_field_has_of_its_own_what_the_registry_says() {
+    let (_, store, ctx) = open();
+    assert_eq!(
+        store.field_class("doc", "sized"),
+        Some("odoo.orm.fields_relational.Many2one")
+    );
+    assert_eq!(
+        store.field_class("doc", "id"),
+        Some("odoo.orm.fields_misc.Id")
+    );
+    assert_eq!(store.field_class("doc", "code"), None);
+    let own = |attr| store.field_own(&ctx, "doc", "sized", attr);
+    let shown = |attr| {
+        own(attr)
+            .unwrap()
+            .map(|v| ruff_python_polyfill::format::repr(&v))
+    };
+    for (attr, expected) in [
+        ("model_name", "'doc'"),
+        ("comodel_name", "'tag'"),
+        ("ondelete", "'set null'"),
+        ("readonly", "True"),
+        ("index", "True"),
+        ("sizes", "(1, (2,))"),
+        ("compute", "None"),
+    ] {
+        assert_eq!(shown(attr).as_deref(), Some(expected), "{attr}");
+    }
+    // The class has it, or else nobody here knows.
+    assert_eq!(shown("bypass_search_access"), None);
+    for attr in ["domain", "string"] {
+        assert_eq!(&*own(attr).unwrap_err().kind, "NotLoweredError", "{attr}");
+    }
+}
+
+thread_local! {
+    /// Whether the next search is refused.
+    static REFUSES: Flag<bool> = const { Flag::new(false) };
+}
+
+/// The document 2 leads to the tag 1 by a relation that is computed.
+const LEADING: &[Method] = &[
+    Method {
+        model: "doc",
+        name: "_found",
+        f: |ctx, args| {
+            let tags = Value::records("tag", vec![1], Rc::new(Env::default()));
+            ops::setattr(ctx, &args.pos[0], "found_ids", tags)?;
+            Ok(Value::None)
+        },
+    },
+    Method {
+        model: "doc",
+        name: "_total",
+        f: |ctx, args| {
+            ops::setattr(ctx, &args.pos[0], "total", Value::str("again"))?;
+            Ok(Value::None)
+        },
+    },
+    Method {
+        model: "doc",
+        name: "search",
+        f: |_, args| {
+            if REFUSES.take() {
+                return Err(Exc::new("odoo.exceptions.UserError", "not now"));
+            }
+            let domain = ruff_python_polyfill::format::repr(&args.pos[1]);
+            assert_eq!(domain, "[('found_ids', 'in', [1])]");
+            Ok(docs(&[2]))
+        },
+    },
+];
+
+/// The documents whose total was written after `ask`.
+fn totalled(ask: &dyn Fn(&Ctx, &Value)) -> Vec<String> {
+    let (asked, store, ctx) = open_with(LEADING);
+    let tag = Value::records("tag", vec![1], Rc::new(Env::default()));
+    ask(&ctx, &tag);
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let mut changes = asked.since("");
+    changes.retain(|sql| sql.starts_with("UPDATE") && sql.contains(r#"{"total":"again"}"#));
+    changes
+}
+
+/// Which records a computed relation leads from is asked with a search, once
+/// the record that changed is whole.
+#[test]
+fn what_a_computed_relation_leads_from_is_searched_for() {
+    let changes = totalled(&|ctx, tag| {
+        let given = Args::new().pos(dict("code", Value::str("new")));
+        ops::call_method(ctx, tag, "write", given).unwrap();
+    });
+    assert!(
+        changes.len() == 1 && changes[0].contains("t.id = 2"),
+        "{changes:?}"
+    );
+}
+
+/// What leads to a record that is deleted is searched for while it is there.
+#[test]
+fn a_deletion_is_told_to_what_a_search_finds() {
+    let changes = totalled(&|ctx, tag| {
+        ops::call_method(ctx, tag, "unlink", Args::new()).unwrap();
+    });
+    assert!(
+        changes.len() == 1 && changes[0].contains("t.id = 2"),
+        "{changes:?}"
+    );
+}
+
+/// What a refused search was to find is still due after a savepoint is taken
+/// back, which keeps what was changed.
+#[test]
+fn a_refused_search_is_asked_again() {
+    let changes = totalled(&|ctx, tag| {
+        let given = Args::new().pos(dict("code", Value::str("new")));
+        REFUSES.set(true);
+        let refused = ops::call_method(ctx, tag, "write", given).unwrap_err();
+        assert_eq!(&*refused.message, "not now");
+    });
+    assert!(
+        changes.len() == 1 && changes[0].contains("t.id = 2"),
+        "{changes:?}"
+    );
+}
+
+#[test]
+fn an_external_id_is_looked_up() {
+    let (_, store, _) = open();
+    let find = |name: &str, more: fn(Args) -> Args| {
+        let found = store.env_attr(&store.env(), "ref").unwrap();
+        let ctx = Ctx::new(store.host(), &[], 12);
+        call::call(&ctx, &found, more(Args::new().pos(Value::str(name))))
+    };
+    assert!(find("m.known", |args| args).unwrap().py_eq(&docs(&[2])));
+    for (name, why) in [
+        ("m.other", "External ID not found in the system: m.other"),
+        (
+            "m.deleted",
+            "No record found for unique ID m.deleted. It may have been deleted.",
+        ),
+    ] {
+        assert_eq!(&*find(name, |args| args).unwrap_err().message, why);
+        let quiet: [fn(Args) -> Args; 2] = [
+            |args| args.pos(Value::Bool(false)),
+            |args| args.kw("raise_if_not_found", Value::Bool(false)),
+        ];
+        for quiet in quiet {
+            assert!(find(name, quiet).unwrap().is_none());
+        }
+    }
 }

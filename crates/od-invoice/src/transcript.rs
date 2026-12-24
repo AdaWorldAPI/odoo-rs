@@ -7,7 +7,7 @@ use std::collections::VecDeque;
 use od_orm::database::{Cell, Database, Failure, Rows};
 use serde_json::{json, Value as Json};
 
-use crate::{Action, Given, Line};
+use crate::{Action, Given, Line, Press};
 
 fn id(of: &Json) -> Option<i32> {
     i32::try_from(of.as_i64()?).ok()
@@ -36,9 +36,38 @@ impl Action {
     ///   `["delete", id]`.
     /// - `["post", [ids]]`, and so `reset`, `cancel`, `unlink`, and of journal
     ///   items `reconcile` and `unreconcile`.
-    /// - `["reverse", [ids], {values}, anew]`, with the values of the wizard.
+    /// - `["reverse", [ids], {values}, anew]` and `["pay", [ids], {values}]`,
+    ///   with the values of the wizard.
+    /// - `["payment", {"company": id}, {values}]`: a new payment;
+    ///   `["payment", [id], {values}]`: a change of one;
+    ///   `["payment", [ids], "post"]`, and so `draft`, `validate`, `reject`,
+    ///   `cancel` and `unlink`: a button on payments.
     pub fn parse(of: &Json) -> Option<Self> {
         let first = of.get(0)?;
+        if first.as_str() == Some("payment") {
+            let (of, what) = (of.get(1)?, of.get(2)?);
+            if let Some(company) = of.get("company") {
+                let (company, values) = (id(company)?, given(what)?);
+                return Some(Self::CreatePayment { company, values });
+            }
+            let ids = of.as_array()?.iter().map(id).collect::<Option<Vec<_>>>()?;
+            let press = match what.as_str() {
+                Some("post") => Press::Post,
+                Some("draft") => Press::Draft,
+                Some("validate") => Press::Validate,
+                Some("reject") => Press::Reject,
+                Some("cancel") => Press::Cancel,
+                Some("unlink") => Press::Unlink,
+                Some(_) => return None,
+                None => {
+                    let ([id], values) = (&ids[..], given(what)?) else {
+                        return None;
+                    };
+                    return Some(Self::WritePayment { id: *id, values });
+                }
+            };
+            return (!ids.is_empty()).then_some(Self::Payment(press, ids));
+        }
         if let Some(step) = first.as_str() {
             let ids = of.get(1)?.as_array()?.iter().map(id);
             let ids: Vec<i32> = ids.collect::<Option<_>>()?;
@@ -50,6 +79,10 @@ impl Action {
                 "unlink" => Some(Self::Unlink(ids)),
                 "reconcile" => Some(Self::Reconcile(ids)),
                 "unreconcile" => Some(Self::Unreconcile(ids)),
+                "pay" => Some(Self::Pay {
+                    ids,
+                    values: given(of.get(2)?)?,
+                }),
                 "reverse" => Some(Self::Reverse {
                     ids,
                     values: given(of.get(2)?)?,

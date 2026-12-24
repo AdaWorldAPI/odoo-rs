@@ -35,7 +35,7 @@ pub struct Field {
     /// the comodel.
     pub relation: Option<(String, String, String)>,
     /// The value a new record gets. `Err` holds what only Odoo can compute.
-    pub default: Option<Result<serde_json::Value, ()>>,
+    pub default: Option<Result<serde_json::Value, String>>,
     pub inverse: String,
     /// Its value depends on the environment, so it is not kept. `bin_size` does
     /// not count: the store refuses to read with it.
@@ -54,6 +54,11 @@ pub struct Field {
     /// The method that turns a condition on a field without a column into one
     /// on others.
     pub search: String,
+    /// The class of the field, by its qualified name.
+    pub class: String,
+    /// What it has besides, where that is not what its class has. Under `?` are
+    /// the names of what the table cannot hold.
+    pub own: serde_json::Map<String, serde_json::Value>,
 }
 
 impl Field {
@@ -183,7 +188,7 @@ impl Registry {
                     },
                     default: match get("default")? {
                         "" => None,
-                        "?" => Some(Err(())),
+                        by if by.starts_with('?') => Some(Err(by[1..].to_owned())),
                         text => Some(Ok(serde_json::from_str(text)
                             .map_err(|_| format!("default in: {line}"))?)),
                     },
@@ -205,6 +210,14 @@ impl Registry {
                     ondelete: get("ondelete")?.to_owned(),
                     readonly: get("readonly")? == "1",
                     search: get("search")?.to_owned(),
+                    class: match get("class")? {
+                        "" => String::new(),
+                        class => format!("odoo.orm.{class}"),
+                    },
+                    own: match get("own")? {
+                        "" => serde_json::Map::new(),
+                        own => serde_json::from_str(own).map_err(|e| format!("{e} in: {line}"))?,
+                    },
                 };
             registry
                 .models
@@ -212,7 +225,6 @@ impl Registry {
                 .or_default()
                 .insert(get("field")?.to_owned(), field);
         }
-        registry.link();
         let mut lines = models.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
         for line in lines {
@@ -221,7 +233,8 @@ impl Registry {
                 return Err(format!("no order in: {line}"));
             };
             let attributes = columns.iter().zip(&cells).skip(1);
-            let attributes = attributes.map(|(name, cell)| (format!("_{name}"), (*cell).to_owned()));
+            let attributes =
+                attributes.map(|(name, cell)| (format!("_{name}"), (*cell).to_owned()));
             registry
                 .attributes
                 .insert(model.to_owned(), attributes.collect());
@@ -250,6 +263,7 @@ impl Registry {
             let of_model = registry.deletions.entry(model.to_owned()).or_default();
             of_model.push(method.to_owned());
         }
+        registry.link();
         Ok(registry)
     }
 
@@ -278,6 +292,10 @@ impl Registry {
                 for path in &field.depends {
                     let mut at = model.as_str();
                     for (step, part) in path.iter().enumerate() {
+                        // No change of a record that stays reaches a wizard.
+                        if self.is_transient(model) && !self.is_transient(at) {
+                            break;
+                        }
                         let entry = Dependent {
                             model: model.clone(),
                             field: name.clone(),
@@ -322,6 +340,10 @@ impl Registry {
     /// An attribute of a model, empty for `None`.
     pub(crate) fn attribute(&self, model: &str, name: &str) -> Option<&str> {
         self.attributes.get(model)?.get(name).map(String::as_str)
+    }
+
+    fn is_transient(&self, model: &str) -> bool {
+        self.attribute(model, "_transient") == Some("1")
     }
 
     /// What runs before records of a model are deleted.

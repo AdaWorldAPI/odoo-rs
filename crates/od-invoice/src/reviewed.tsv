@@ -8,6 +8,10 @@ account_peppol	account.move	peppol_move_state	only for a company that sends over
 account_peppol	res.partner	invoice_sending_method	more choices of a selection
 account_peppol_response	account.move	_post	answers a bill received over Peppol, which is refused
 account_peppol_response	account.move	button_cancel	answers a bill received over Peppol, which is refused
+account_qr_code_sepa	res.partner.bank	_check_for_qr_code_errors	a picture on the form of a payment
+account_qr_code_sepa	res.partner.bank	_get_available_qr_methods	a picture on the form of a payment
+account_qr_code_sepa	res.partner.bank	_get_error_messages_for_qr	a picture on the form of a payment
+account_qr_code_sepa	res.partner.bank	_get_qr_code_generation_params	a picture on the form of a payment
 analytic	ir.config_parameter	write	no parameter is written here
 auth_passkey	res.users	_get_session_token_fields	says which caches are forgotten, and nothing is kept here
 auth_passkey	res.users.identitycheck	auth_method	a way to log in
@@ -38,5 +42,4 @@ microsoft_outlook	res.users	outgoing_mail_server_type	how mail is sent
 resource	res.users	write	asks for tz, and only the groups of a user are written here
 snailmail	res.partner	_get_address_format	only on a letter
 snailmail	res.partner	_get_country_name	only on a letter
-snailmail_account	account.move	unlink_snailmail_letters	a move with a letter is refused
 snailmail_account	res.partner	invoice_sending_method	more choices of a selection
