@@ -14,7 +14,8 @@ PostgreSQL ◄── COPY text ◄── selection ◄── Quack filter ◄─
   the concept on the left, Odoo's `0x0002` on the right. Nothing is minted.
 - **Shape.** The type of a column is what PostgreSQL's catalog says. No table of
   types is written here.
-- **Snapshot.** All tables are read in one `REPEATABLE READ` transaction.
+- **Snapshot.** The lanes hold what the caller's transaction sees. It has to be
+  `REPEATABLE READ`, and what is compared with the lanes is asked in it too.
 - **NULL** is an absent value (presence 0 and value 0). A question is read with
   SQL's three values, and a row is kept when it is true.
 - **Join.** A many2one is read through the key map of the other table. No row is
@@ -33,8 +34,12 @@ holds. A sum over such a column has no lane to fold.
 |---|---|
 | `numeric`, `double precision` | by value |
 | `timestamp` with parts of a second | by time |
-| texts | by bytes, if that is the database's collation; else only equal or not |
-| `jsonb` | equal or not |
+| texts | by bytes, if that is the column's collation; else only equal or not |
+| `jsonb` | equal or not, its numbers by value |
+
+A comparison is refused where it is not known when values are equal: under a
+collation that is not deterministic, and for types such as `json` that
+PostgreSQL does not compare either.
 
 ## Compared with PostgreSQL
 

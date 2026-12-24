@@ -16,23 +16,63 @@ pub enum Order {
     Decimal,
     /// `double precision` and `real`.
     Float,
-    /// Equal or not, and no more: `jsonb`, and texts under another collation.
+    /// `jsonb`: equal or not, and no more.
+    Json,
+    /// Equal or not, and no more: texts under another collation.
     None,
+    /// Not even that: a type without `=`, or a collation under which different
+    /// texts are equal.
+    Unknown,
+}
+
+/// What the collation of a column does with its texts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Texts {
+    /// It orders them by their bytes.
+    Bytes,
+    /// Those that are equal have the same bytes, and that is all.
+    Distinct,
+    /// Texts of different bytes can be equal.
+    Unknown,
+}
+
+impl Texts {
+    /// By the name of the collation at the C library, `unknown` for one that is
+    /// not deterministic, and anything else for one of another provider.
+    #[must_use]
+    pub fn of(collation: &str) -> Self {
+        match collation {
+            "C" | "POSIX" | "C.UTF-8" | "C.utf8" => Texts::Bytes,
+            "unknown" => Texts::Unknown,
+            _ => Texts::Distinct,
+        }
+    }
 }
 
 impl Order {
-    /// The order of the values of the SQL type `ty`; `bytewise` says that the
-    /// database orders texts by their bytes.
+    /// The order of the values of the SQL type `ty` under a collation.
     #[must_use]
-    pub fn of(ty: &str, bytewise: bool) -> Self {
+    pub fn of(ty: &str, texts: Texts) -> Self {
         match ty.split('(').next().unwrap_or(ty) {
             "numeric" => Order::Decimal,
             "double precision" | "real" => Order::Float,
-            "text" | "character varying" if bytewise => Order::Bytes,
+            "text" | "character varying" => match texts {
+                Texts::Bytes => Order::Bytes,
+                Texts::Distinct => Order::None,
+                Texts::Unknown => Order::Unknown,
+            },
+            "jsonb" => Order::Json,
+            // As they are printed, equal ones are the same text.
+            "boolean" | "smallint" | "integer" | "bigint" | "bytea" | "uuid" => Order::None,
             // `2024-01-31 10:00:00.5`. An end that is missing is less, as here.
             "timestamp" | "timestamp without time zone" | "date" => Order::Bytes,
-            _ => Order::None,
+            _ => Order::Unknown,
         }
+    }
+
+    /// Whether its values are less or more than others.
+    pub(crate) fn is_ordered(self) -> bool {
+        !matches!(self, Order::Json | Order::None | Order::Unknown)
     }
 
     /// `None` when the two do not compare, or one is no value of the type.
@@ -47,9 +87,47 @@ impl Order {
             }
             Order::Decimal => Some(decimal(a)?.compare(&decimal(b)?)),
             Order::Float => a.parse::<f64>().ok()?.partial_cmp(&b.parse().ok()?),
+            Order::Json => (json(a) == json(b)).then_some(Ordering::Equal),
             Order::None => (a == b).then_some(Ordering::Equal),
+            Order::Unknown => None,
         }
     }
+}
+
+/// A `jsonb` with its numbers without the zeros that say nothing. PostgreSQL
+/// prints all else of equal ones alike, the keys in one order.
+fn json(text: &str) -> String {
+    let (mut out, mut rest) = (String::with_capacity(text.len()), text);
+    while let Some(c) = rest.chars().next() {
+        let is_number = |c: char| c.is_ascii_digit() || matches!(c, '-' | '.');
+        let len = if c == '"' {
+            let mut escaped = false;
+            let end = rest[1..].find(|c| {
+                let ends = c == '"' && !escaped;
+                escaped = c == '\\' && !escaped;
+                ends
+            });
+            end.map_or(rest.len(), |end| end + 2)
+        } else if is_number(c) {
+            rest.find(|c| !is_number(c)).unwrap_or(rest.len())
+        } else {
+            c.len_utf8()
+        };
+        let (token, after) = rest.split_at(len);
+        match decimal(token).filter(|_| is_number(c)) {
+            Some(Decimal {
+                negative,
+                whole,
+                fraction,
+            }) => {
+                out.push_str(if negative { "-" } else { "" });
+                out.extend([whole, ".", fraction]);
+            }
+            None => out.push_str(token),
+        }
+        rest = after;
+    }
+    out
 }
 
 /// Where PostgreSQL has the values that are no number, of all others: `NaN` is
@@ -145,11 +223,29 @@ mod tests {
     }
 
     #[test]
-    fn texts_have_an_order_only_where_the_database_goes_by_bytes() {
-        assert_eq!(Order::of("character varying(8)", true), Order::Bytes);
-        assert_eq!(Order::of("character varying(8)", false), Order::None);
-        assert_eq!(Order::of("numeric(12,6)", false), Order::Decimal);
-        assert_eq!(Order::of("jsonb", true), Order::None);
+    fn a_collation_says_how_texts_compare() {
+        let of = |collation| Order::of("character varying(8)", Texts::of(collation));
+        assert_eq!(of("C"), Order::Bytes);
+        assert_eq!(of("en_US.utf8"), Order::None);
+        assert_eq!(of("other"), Order::None);
+        assert_eq!(of("unknown"), Order::Unknown);
+        assert_eq!(Order::of("numeric(12,6)", Texts::Unknown), Order::Decimal);
+        assert_eq!(Order::of("json", Texts::Bytes), Order::Unknown);
         assert_eq!(Order::None.compare("a", "b"), None);
+        assert_eq!(Order::Unknown.compare("a", "a"), None);
+    }
+
+    #[test]
+    fn numbers_in_jsonb_are_equal_by_value() {
+        let equal = |a, b| Order::Json.compare(a, b).is_some();
+        assert!(equal(r#"{"n": 1.0}"#, r#"{"n": 1.00}"#));
+        assert!(equal(r#"[1, -0.50, 0.0]"#, r#"[1.0, -0.5, 0]"#));
+        assert!(!equal(r#"{"n": 1.0}"#, r#"{"n": 10}"#));
+        assert!(!equal(r#"{"n": -1}"#, r#"{"n": 1}"#));
+        // In a text they are no numbers, also after an escaped quote.
+        assert!(!equal(r#""1.0""#, r#""1.00""#));
+        assert!(!equal(r#"["\" 1.0"]"#, r#"["\" 1.00"]"#));
+        assert!(equal(r#"["\\", 1.0]"#, r#"["\\", 1.00]"#));
+        assert!(!equal(r#""1""#, "1"));
     }
 }

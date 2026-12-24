@@ -24,9 +24,9 @@ use std::fmt;
 use lance_graph_contract::pg_row::PgType;
 use lance_graph_intake::{ColumnConfig, IntakeRefusal, ShapeConfig, Table};
 use ogar_vocab::ports::{OdooPort, PortSpec};
-use postgres::{Client, SimpleQueryMessage};
+use postgres::{GenericClient, SimpleQueryMessage, Transaction};
 
-pub use order::Order;
+pub use order::{Order, Texts};
 pub use question::{Op, Refused, Test};
 
 /// `lance_graph_intake` reserves one tile of 64 fields for every class.
@@ -111,7 +111,10 @@ impl From<postgres::Error> for Error {
 }
 
 /// The rows of a statement, as PostgreSQL prints them.
-pub fn rows(client: &mut Client, sql: &str) -> Result<Vec<Vec<Option<String>>>, postgres::Error> {
+pub fn rows(
+    client: &mut impl GenericClient,
+    sql: &str,
+) -> Result<Vec<Vec<Option<String>>>, postgres::Error> {
     let answer = client.simple_query(sql)?;
     let rows = answer.iter().filter_map(|message| match message {
         SimpleQueryMessage::Row(row) => Some(
@@ -139,28 +142,20 @@ pub fn literal(text: &str) -> String {
 impl Lanes {
     /// Places the tables of `models`, in this order.
     ///
-    /// The rows are read in one snapshot, so the tables agree with each other.
-    pub fn read(client: &mut Client, models: &[&str]) -> Result<Self, Error> {
-        client.batch_execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")?;
-        let out = Self::read_in(client, models);
-        client.batch_execute("COMMIT")?;
-        out
-    }
-
-    fn read_in(client: &mut Client, models: &[&str]) -> Result<Self, Error> {
+    /// What the lanes hold is what the transaction sees. For the tables to agree
+    /// with each other it has to be `REPEATABLE READ`, and whoever compares the
+    /// lanes with the database has to ask in the same one. For the rest of it
+    /// PostgreSQL prints times and floats as the lanes read them.
+    pub fn read(tx: &mut Transaction<'_>, models: &[&str]) -> Result<Self, Error> {
+        tx.batch_execute("SET LOCAL datestyle = 'ISO'; SET LOCAL extra_float_digits = 1")?;
         let mut lanes = Lanes::default();
-        // Whether texts are ordered by their bytes, as the codebook's are.
-        let collation = "SELECT datcollate FROM pg_database WHERE datname = current_database()";
-        let collation = rows(client, collation)?;
-        let bytewise = collation.first().and_then(|row| row[0].as_deref());
-        let bytewise = bytewise.is_some_and(|c| matches!(c, "C" | "POSIX" | "C.UTF-8" | "C.utf8"));
         for &model in models {
             let Some(class) = classid_of(model) else {
                 let model = model.to_owned();
                 lanes.slag.push(Slag::NoClass { model });
                 continue;
             };
-            let columns = catalog(client, &table_of(model), bytewise)?;
+            let columns = catalog(tx, &table_of(model))?;
             if columns.is_empty() {
                 let model = model.to_owned();
                 lanes.slag.push(Slag::NoTable { model });
@@ -178,7 +173,7 @@ impl Lanes {
                 continue;
             }
             let sql = format!("SELECT * FROM {} ORDER BY id", ident(&table_of(model)));
-            let texts = rows(client, &sql)?;
+            let texts = rows(tx, &sql)?;
             let texts: Vec<Vec<Option<&str>>> = texts
                 .iter()
                 .map(|row| row.iter().map(Option::as_deref).collect())
@@ -205,10 +200,18 @@ pub fn table_of(model: &str) -> String {
 
 /// The columns of a table as PostgreSQL's catalog has them; none when there is
 /// no such table.
-fn catalog(client: &mut Client, table: &str, bytewise: bool) -> Result<Vec<Column>, Error> {
+fn catalog(client: &mut impl GenericClient, table: &str) -> Result<Vec<Column>, Error> {
+    // A column has a collation of its own or that of the database, which can be
+    // ICU's (from PostgreSQL 15 on, where the column that says so is).
     let sql = format!(
-        "SELECT a.attname, format_type(a.atttypid, a.atttypmod) \
+        "SELECT a.attname, format_type(a.atttypid, a.atttypmod), CASE \
+                WHEN NOT COALESCE(l.collisdeterministic, true) THEN 'unknown' \
+                WHEN l.collname = 'default' AND COALESCE(to_jsonb(d)->>'datlocprovider', 'c') = 'c' THEN d.datcollate \
+                WHEN l.collname <> 'default' AND l.collprovider = 'c' THEN l.collcollate \
+                ELSE 'other' END \
            FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid \
+           JOIN pg_database d ON d.datname = current_database() \
+           LEFT JOIN pg_collation l ON l.oid = a.attcollation \
           WHERE c.relkind = 'r' AND c.relnamespace = current_schema()::regnamespace \
             AND c.relname = {} AND a.attnum > 0 AND NOT a.attisdropped \
           ORDER BY a.attnum",
@@ -216,8 +219,8 @@ fn catalog(client: &mut Client, table: &str, bytewise: bool) -> Result<Vec<Colum
     );
     let column = |row: Vec<Option<String>>| {
         let mut row = row.into_iter().flatten();
-        let (name, ty) = (row.next()?, row.next()?);
-        let order = Order::of(&ty, bytewise);
+        let (name, ty, collation) = (row.next()?, row.next()?, row.next()?);
+        let order = Order::of(&ty, Texts::of(&collation));
         Some(Column { name, ty, order })
     };
     Ok(rows(client, &sql)?.into_iter().filter_map(column).collect())
