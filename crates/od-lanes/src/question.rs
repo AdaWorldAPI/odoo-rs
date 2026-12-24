@@ -70,7 +70,8 @@ pub enum Refused {
     NoColumn(String),
     /// The text is no value of the column's type.
     NoValue(String, String),
-    /// The values of the column's type have no order.
+    /// The values of the column's type have no order, or it is not known when
+    /// they are equal.
     NoOrder(String),
     Read(PgRowRefusal),
 }
@@ -137,6 +138,9 @@ impl Resident {
             Test::Like(column, pattern) => {
                 let k = self.column(column)?;
                 nullable.push((Col(k), bound_validity(k)));
+                if self.columns[usize::from(k)].order == Order::Unknown {
+                    return Err(Refused::NoOrder(column.clone()));
+                }
                 let no = || Refused::NoValue(column.clone(), pattern.clone());
                 let pattern = Pattern::like(pattern).ok_or_else(no)?;
                 let codes = self.codes(k, &pattern).ok_or_else(no)?;
@@ -175,8 +179,21 @@ impl Resident {
                 Ok(unsigned(k, op, v.into()))
             }
             LaneEncoding::EpochSeconds => {
-                let v = parse_epoch_seconds(value).ok_or_else(no)?;
-                Ok(unsigned(k, op, v.into()))
+                let (whole, part) = value.split_once('.').unwrap_or((value, "0"));
+                let v = parse_epoch_seconds(whole).ok_or_else(no)?;
+                if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) {
+                    return Err(no());
+                }
+                if part.bytes().all(|b| b == b'0') {
+                    return Ok(unsigned(k, op, v.into()));
+                }
+                // It is between two seconds, and the lane has only whole ones.
+                Ok(match op {
+                    Op::Eq => never(k),
+                    Op::Ne => always(k),
+                    Op::Lt | Op::Le => unsigned(k, Op::Le, v.into()),
+                    Op::Gt | Op::Ge => unsigned(k, Op::Gt, v.into()),
+                })
             }
             LaneEncoding::Bool => {
                 let v = match value {
@@ -193,10 +210,10 @@ impl Resident {
             LaneEncoding::TextCode => {
                 let order = self.columns[usize::from(k)].order;
                 let equality = matches!(op, Op::Eq | Op::Ne);
-                if order == Order::None && !equality {
+                if order == Order::Unknown || !order.is_ordered() && !equality {
                     return Err(Refused::NoOrder(shape.name.clone()));
                 }
-                if order != Order::None && order.compare(value, value).is_none() {
+                if order.compare(value, value).is_none() {
                     return Err(no());
                 }
                 let every = Pattern::like("%").ok_or_else(no)?;

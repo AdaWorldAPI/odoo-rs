@@ -1,7 +1,7 @@
 //! Which rows a question keeps, without a database. The binary `od-lanes`
 //! compares the same with PostgreSQL.
 
-use od_lanes::{classid_of, Column, Op, Order, Refused, Resident, Test};
+use od_lanes::{classid_of, Column, Op, Order, Refused, Resident, Test, Texts};
 
 const CLASS: u32 = 0x020A_0002;
 
@@ -17,20 +17,21 @@ fn resident() -> Resident {
         ("rate", "double precision"),
         ("label", "jsonb"),
         ("at", "timestamp without time zone"),
+        ("since", "timestamp without time zone"),
     ];
     let column = |(name, ty): (&str, &str)| Column {
         name: name.to_owned(),
         ty: ty.to_owned(),
-        order: Order::of(ty, true),
+        order: Order::of(ty, Texts::Bytes),
     };
     #[rustfmt::skip]
     let rows = vec![
-        vec![Some("1"), Some("10.00"), Some("2024-01-31"), Some("a"),  Some("t"), Some("-5"), Some("1e-05"), Some("{\"de\": \"x\"}"), Some("2024-01-31 10:00:00")],
-        vec![Some("2"), Some("9.5"),   Some("2024-02-01"), Some("b"),  Some("f"), Some("0"),  Some("0"),     Some("{\"de\": \"y\"}"), Some("2024-01-31 10:00:00.5")],
-        vec![Some("3"), Some("10"),    Some("1970-01-01"), Some(""),   Some("t"), Some("7"),  Some("0.5"),   None,                    Some("2024-01-31 10:00:01")],
-        vec![Some("4"), None,          None,               None,       None,      None,       None,          None,                    None],
-        vec![Some("5"), Some("-3.25"), Some("2025-12-31"), Some("ab"), Some("f"), Some("7"),  Some("-2"),    Some("{\"de\": \"x\"}"), None],
-        vec![Some("6"), Some("0.00"),  Some("2024-02-29"), Some("B"),  Some("t"), Some("2147483647"), Some("12"), None,               None],
+        vec![Some("1"), Some("10.00"), Some("2024-01-31"), Some("a"),  Some("t"), Some("-5"), Some("1e-05"), Some("{\"de\": \"x\"}"), Some("2024-01-31 10:00:00"), Some("2024-01-31 10:00:00")],
+        vec![Some("2"), Some("9.5"),   Some("2024-02-01"), Some("b"),  Some("f"), Some("0"),  Some("0"),     Some("{\"de\": \"y\"}"), Some("2024-01-31 10:00:00.5"), Some("2024-01-31 10:00:01")],
+        vec![Some("3"), Some("10"),    Some("1970-01-01"), Some(""),   Some("t"), Some("7"),  Some("0.5"),   None,                    Some("2024-01-31 10:00:01"), None],
+        vec![Some("4"), None,          None,               None,       None,      None,       None,          None,                    None, None],
+        vec![Some("5"), Some("-3.25"), Some("2025-12-31"), Some("ab"), Some("f"), Some("7"),  Some("-2"),    Some("{\"de\": \"x\"}"), None, None],
+        vec![Some("6"), Some("0.00"),  Some("2024-02-29"), Some("B"),  Some("t"), Some("2147483647"), Some("12"), None,               None, None],
     ];
     Resident::place(
         "a.model",
@@ -80,6 +81,27 @@ fn dates_have_an_order_in_an_unsigned_lane() {
 fn a_part_of_a_second_is_kept() {
     assert_eq!(ids(&is("at", Op::Gt, "2024-01-31 10:00:00")), [2, 3]);
     assert_eq!(ids(&is("at", Op::Lt, "2024-01-31 10:00:01")), [1, 2]);
+}
+
+/// All of `since` are whole seconds, so it has a lane of them.
+#[test]
+fn a_part_of_a_second_is_between_two_whole_ones() {
+    for (op, wanted) in [
+        (Op::Lt, vec![1]),
+        (Op::Le, vec![1]),
+        (Op::Eq, vec![]),
+        (Op::Ne, vec![1, 2]),
+        (Op::Gt, vec![2]),
+        (Op::Ge, vec![2]),
+    ] {
+        let of = |value| ids(&is("since", op, value));
+        assert_eq!(of("2024-01-31 10:00:00.5"), wanted, "{op:?}");
+        assert_eq!(
+            of("2024-01-31 10:00:00.0"),
+            of("2024-01-31 10:00:00"),
+            "{op:?}"
+        );
+    }
 }
 
 #[test]
@@ -150,6 +172,8 @@ fn what_has_no_answer_is_refused() {
         ("day", "2024-02-30"),
         ("open", "yes"),
         ("level", "1.5"),
+        ("since", "2024-01-31 10:00:00."),
+        ("since", "2024-01-31 10:00:00.x"),
     ] {
         assert_eq!(refused(&is(column, Op::Eq, value)), no_value(column, value));
     }

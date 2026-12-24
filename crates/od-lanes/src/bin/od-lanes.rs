@@ -17,7 +17,7 @@ use std::process::ExitCode;
 
 use lance_graph_intake::pg::{write_selection, CopyText};
 use od_lanes::{ident, literal, models, rows, table_of, Lanes, Op, Order, Refused, Resident, Test};
-use postgres::{Client, NoTls};
+use postgres::{Client, IsolationLevel, NoTls, Transaction};
 
 type Row = Vec<Option<String>>;
 
@@ -67,7 +67,12 @@ fn values(all: &[Row], k: usize) -> Vec<String> {
     distinct.into_iter().step_by(step).cloned().collect()
 }
 
-fn ask(client: &mut Client, r: &Resident, all: &[Row], tally: &mut Tally) -> Result<(), String> {
+fn ask(
+    tx: &mut Transaction<'_>,
+    r: &Resident,
+    all: &[Row],
+    tally: &mut Tally,
+) -> Result<(), String> {
     let table = ident(&table_of(&r.model));
     let id = r
         .columns
@@ -77,7 +82,7 @@ fn ask(client: &mut Client, r: &Resident, all: &[Row], tally: &mut Tally) -> Res
     let mut put = |test: &Test, sql: &str, tally: &mut Tally| -> Result<(), String> {
         let found = ids(r, all, id, test).map_err(|e| format!("{} {test:?}: {e:?}", r.model))?;
         let statement = format!("SELECT id FROM {table} WHERE {sql} ORDER BY id");
-        let wanted = rows(client, &statement).map_err(|e| format!("{statement}: {e}"))?;
+        let wanted = rows(tx, &statement).map_err(|e| format!("{statement}: {e}"))?;
         tally.compare(&statement, &found, &wanted);
         Ok(())
     };
@@ -89,8 +94,11 @@ fn ask(client: &mut Client, r: &Resident, all: &[Row], tally: &mut Tally) -> Res
             tally,
         )?;
         let of = |v: &str| format!("{}::{}", literal(v), column.ty);
+        if column.order == Order::Unknown {
+            continue;
+        }
         let some = values(all, k);
-        let ordered = column.ty != "boolean" && column.order != Order::None
+        let ordered = !matches!(column.order, Order::Json | Order::None | Order::Unknown)
             || matches!(&*column.ty, "integer" | "bigint" | "smallint");
         for value in &some {
             for op in OPS.iter().take(if ordered { 6 } else { 2 }) {
@@ -130,22 +138,23 @@ fn ask(client: &mut Client, r: &Resident, all: &[Row], tally: &mut Tally) -> Res
 }
 
 /// The many2one columns between two tables: column, table.
-fn foreign(client: &mut Client, table: &str) -> Result<Vec<(String, String)>, String> {
+fn foreign(tx: &mut Transaction<'_>, table: &str) -> Result<Vec<(String, String)>, String> {
     let sql = format!(
         "SELECT a.attname, f.relname FROM pg_constraint c \
            JOIN pg_class t ON t.oid = c.conrelid JOIN pg_class f ON f.oid = c.confrelid \
            JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = c.conkey[1] \
           WHERE c.contype = 'f' AND cardinality(c.conkey) = 1 AND t.relname = {} \
+            AND t.relnamespace = current_schema()::regnamespace AND f.relnamespace = t.relnamespace \
           ORDER BY a.attname",
         literal(table),
     );
     let pair = |row: Row| Some((row.first()?.clone()?, row.get(1)?.clone()?));
-    let rows = rows(client, &sql).map_err(|e| e.to_string())?;
+    let rows = rows(tx, &sql).map_err(|e| e.to_string())?;
     Ok(rows.into_iter().filter_map(pair).collect())
 }
 
 fn write_out(
-    client: &mut Client,
+    tx: &mut Transaction<'_>,
     r: &mut Resident,
     ids: &[u64],
     tally: &mut Tally,
@@ -154,21 +163,18 @@ fn write_out(
     let kept = r.select(ids).map_err(|e| format!("{e:?}"))?;
     let mut sink = CopyText::new();
     write_selection(&r.table, &kept, &mut sink).map_err(|e| format!("{e:?}"))?;
-    let run = |client: &mut Client| -> Result<Vec<Row>, postgres::Error> {
-        client.batch_execute(&format!("CREATE TEMP TABLE od_lanes_out (LIKE {table})"))?;
-        let mut copy = client.copy_in("COPY od_lanes_out FROM STDIN")?;
+    let run = |tx: &mut Transaction<'_>| -> Result<Vec<Row>, postgres::Error> {
+        tx.batch_execute(&format!("CREATE TEMP TABLE od_lanes_out (LIKE {table})"))?;
+        let mut copy = tx.copy_in("COPY od_lanes_out FROM STDIN")?;
         copy.write_all(&sink.out).expect("the connection takes it");
         copy.finish()?;
         // The columns go by their order, which `LIKE` keeps.
-        let found = rows(client, "SELECT o::text FROM od_lanes_out o ORDER BY id")?;
-        client.batch_execute("DROP TABLE od_lanes_out")?;
+        let found = rows(tx, "SELECT o::text FROM od_lanes_out o ORDER BY id")?;
+        tx.batch_execute("DROP TABLE od_lanes_out")?;
         Ok(found)
     };
-    let found = run(client).map_err(|e| format!("{table}: {e}"))?;
-    let wanted = rows(
-        client,
-        &format!("SELECT o::text FROM {table} o ORDER BY id"),
-    );
+    let found = run(tx).map_err(|e| format!("{table}: {e}"))?;
+    let wanted = rows(tx, &format!("SELECT o::text FROM {table} o ORDER BY id"));
     let wanted = wanted.map_err(|e| e.to_string())?;
     tally.compare(&format!("{table} written out"), &found, &wanted);
     Ok(())
@@ -176,8 +182,12 @@ fn write_out(
 
 fn run(url: &str) -> Result<bool, String> {
     let mut client = Client::connect(url, NoTls).map_err(|e| e.to_string())?;
+    // The lanes and what they are compared with are of one snapshot.
+    let of_one = client.build_transaction();
+    let of_one = of_one.isolation_level(IsolationLevel::RepeatableRead);
+    let mut tx = of_one.start().map_err(|e| e.to_string())?;
     let names: Vec<&str> = models().collect();
-    let mut lanes = Lanes::read(&mut client, &names).map_err(|e| e.to_string())?;
+    let mut lanes = Lanes::read(&mut tx, &names).map_err(|e| e.to_string())?;
     for slag in &lanes.slag {
         println!("{slag:?}");
     }
@@ -190,14 +200,14 @@ fn run(url: &str) -> Result<bool, String> {
     for r in &lanes.residents {
         let table = table_of(&r.model);
         let wanted = rows(
-            &mut client,
+            &mut tx,
             &format!("SELECT * FROM {} ORDER BY id", ident(&table)),
         );
         let wanted = wanted.map_err(|e| e.to_string())?;
         let found = r.table.select_all().map_err(|e| format!("{e:?}"))?;
         whole.compare(&table, &found.rows, &wanted);
-        ask(&mut client, r, &wanted, &mut asked)?;
-        for (column, to) in foreign(&mut client, &table)? {
+        ask(&mut tx, r, &wanted, &mut asked)?;
+        for (column, to) in foreign(&mut tx, &table)? {
             let Some(right) = lanes.residents.iter().find(|r| table_of(&r.model) == to) else {
                 continue;
             };
@@ -211,13 +221,13 @@ fn run(url: &str) -> Result<bool, String> {
                 ident(&to),
                 ident(&column),
             );
-            let wanted = rows(&mut client, &sql).map_err(|e| e.to_string())?;
+            let wanted = rows(&mut tx, &sql).map_err(|e| e.to_string())?;
             joined.compare(&sql, &found.rows, &wanted);
         }
     }
     for r in &mut lanes.residents {
         let ids = rows(
-            &mut client,
+            &mut tx,
             &format!("SELECT id FROM {} ORDER BY id", ident(&table_of(&r.model))),
         );
         let ids: Vec<u64> = ids
@@ -225,7 +235,7 @@ fn run(url: &str) -> Result<bool, String> {
             .iter()
             .filter_map(|row| row[0].as_ref()?.parse().ok())
             .collect();
-        write_out(&mut client, r, &ids, &mut written)?;
+        write_out(&mut tx, r, &ids, &mut written)?;
     }
     let mut good = true;
     for (what, t) in [
