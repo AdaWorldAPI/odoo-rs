@@ -1,0 +1,15 @@
+[package]
+name = "od-lanes"
+version = "0.1.0"
+edition = "2021"
+license.workspace = true
+description = "Odoo's PostgreSQL tables in lance-graph's resident lanes, under the classids Odoo's port already has, and answered by Quack. PostgreSQL is the oracle."
+repository.workspace = true
+
+[dependencies]
+lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+lance-graph-intake = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+lance-graph-pg-row = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+lance-graph-quack = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+ogar-vocab = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+postgres = "0.19"
