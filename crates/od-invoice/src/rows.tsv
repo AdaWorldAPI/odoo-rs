@@ -35,7 +35,7 @@ product.product	display_name?	(SELECT CASE WHEN COALESCE(t.default_code, '') = '
 product.template	*	t.id IN (SELECT product_tmpl_id FROM product_product WHERE id = ANY($3))
 product.template	one2many seller_ids	
 product.supplierinfo	*	t.product_tmpl_id IN (SELECT product_tmpl_id FROM product_product WHERE id = ANY($3))
-account.analytic.account	*	COALESCE(t.company_id, $2) = $2
+account.analytic.account	*	COALESCE(t.company_id, $2) = $2 OR t.id IN (SELECT unnest(string_to_array(k.ids, ',')::int[]) FROM account_move_line l, jsonb_object_keys(CASE jsonb_typeof(l.analytic_distribution) WHEN 'object' THEN l.analytic_distribution ELSE '{}' END) AS k(ids) WHERE l.move_id = $1)
 account.analytic.plan	*	TRUE
 account.analytic.plan	root_id	split_part(t.parent_path, '/', 1)::int
 account.analytic.distribution.model	*	COALESCE(t.company_id, $2) = $2

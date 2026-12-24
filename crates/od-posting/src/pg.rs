@@ -413,12 +413,13 @@ fn set_posted(tx: &mut Transaction<'_>, ctx: &Context, moves: &[Move]) -> Result
     Ok(())
 }
 
-/// What has nothing left to pay is paid when it is posted.
+/// What has nothing left to pay is paid when it is posted. A draft whose
+/// residual was never stored still owes its total.
 fn settle_zero(tx: &mut Transaction<'_>, move_id: i32) -> Result<()> {
     tx.execute(
         "UPDATE account_move m SET payment_state = 'paid' FROM res_currency c
           WHERE m.id = $1 AND c.id = m.currency_id
-            AND ROUND(COALESCE(m.amount_residual, 0), c.decimal_places) = 0
+            AND ROUND(COALESCE(m.amount_residual, m.amount_total, 0), c.decimal_places) = 0
             AND COALESCE(m.payment_state, '') NOT IN ('invoicing_legacy', 'blocked')",
         &[&move_id],
     )?;
@@ -680,7 +681,7 @@ fn check(
                                jsonb_object_keys(CASE jsonb_typeof(l.analytic_distribution)
                                  WHEN 'object' THEN l.analytic_distribution ELSE '{}' END) AS k(ids)
                           JOIN account_analytic_account a
-                            ON a.id::text = ANY(string_to_array(k.ids, ','))
+                            ON a.id = ANY(string_to_array(k.ids, ',')::int[])
                          WHERE l.move_id = m.id AND NOT COALESCE(a.active, FALSE)),
                 m.move_type <> 'entry' AND EXISTS (SELECT 1 FROM res_partner_bank b
                          WHERE b.id = m.partner_bank_id AND NOT COALESCE(b.active, FALSE))
