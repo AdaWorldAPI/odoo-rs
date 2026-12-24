@@ -282,6 +282,11 @@ impl Store {
         self.0.next_id.get()
     }
 
+    /// Give new records no id below this one.
+    pub fn number_from(&self, id: i64) {
+        self.0.next_id.set(self.0.next_id.get().max(id));
+    }
+
     /// The model of a record, by an id that a new record got.
     pub fn model_of(&self, id: i64) -> Option<String> {
         let rows = self.0.rows.borrow();

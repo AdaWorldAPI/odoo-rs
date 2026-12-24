@@ -31,6 +31,10 @@ const NOT_READ: &[&str] = &["datetime", "properties", "properties_definition", "
 /// numbers it, approves it or moves its tax amounts.
 const NOT_WRITTEN: &[&str] = &["checked", "name", "posted_before", "state", "tax_totals"];
 
+/// New records have ids from here on until they are stored. PostgreSQL has none
+/// that high, so none is mistaken for one that was not loaded.
+const NEW: i64 = 1 << 32;
+
 /// Why a draft was not changed. Nothing is written then.
 #[derive(Debug)]
 pub enum EditError {
@@ -687,6 +691,7 @@ fn open(tx: &mut Transaction<'_>, context: Context, read: &Read) -> Done<Draft> 
     })?;
     let unchecked = Value::Date(Date::parse(&unchecked.to_string())?);
     draft.invoices.store.note(UNCHECKED, 0, unchecked);
+    draft.invoices.store.number_from(NEW);
     draft.new_from = draft.invoices.store.next_id();
     Ok(draft)
 }
