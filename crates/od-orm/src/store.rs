@@ -787,6 +787,19 @@ impl Store {
         })
     }
 
+    /// Whether a field of a record is computed or protected now.
+    fn is_held(&self, model: &str, id: i64, name: &str) -> bool {
+        let compute = self
+            .0
+            .registry
+            .field(model, name)
+            .map(|f| f.compute.clone());
+        let place = |what: String| (model.to_owned(), id, what);
+        self.0.protected.borrow().contains(&place(name.to_owned()))
+            || compute
+                .is_some_and(|c| !c.is_empty() && self.0.computing.borrow().contains(&place(c)))
+    }
+
     fn assign(
         &self,
         ctx: &Ctx,
@@ -1346,8 +1359,22 @@ impl Host for Store {
     }
 
     fn set_field(&self, ctx: &Ctx, record: &Records, name: &str, value: Value) -> R<()> {
+        let model = &*record.model;
+        // Outside of what computes it, an assignment is a `write`, which the
+        // host may have rules for.
+        let write = self.0.answers.get(format!("{model}.__set__").as_str());
         for id in record.ids.iter() {
-            self.assign(ctx, &record.model, *id, name, &value, &record.env)?;
+            let Some(write) = write.filter(|_| *id > 0 && !self.is_held(model, *id, name)) else {
+                self.assign(ctx, model, *id, name, &value, &record.env)?;
+                continue;
+            };
+            let mut values = Dict::default();
+            values.insert(Value::str(name), to_write(self.known(model, name)?, &value))?;
+            let one = Records {
+                ids: vec![*id].into(),
+                ..record.clone()
+            };
+            write(self, ctx, &one, Args::new().pos(Value::dict(values)))?;
         }
         Ok(())
     }
@@ -1369,19 +1396,7 @@ impl Host for Store {
                 self.convert_field(ctx, field, record, value)
             }
             ("get_currency_field", [_]) => Ok(Value::str(field.currency_field.as_str())),
-            ("convert_to_write", [value, _]) if args.kw.is_empty() => {
-                Ok(match (field.kind.as_str(), value) {
-                    ("many2one", Value::Records(r)) => r
-                        .ids
-                        .first()
-                        .map_or(Value::Bool(false), |id| Value::Int(*id)),
-                    ("one2many" | "many2many", Value::Records(r)) => {
-                        let ids = Value::list(r.ids.iter().map(|id| Value::Int(*id)).collect());
-                        Value::list(vec![Value::tuple(vec![Value::Int(6), Value::Int(0), ids])])
-                    }
-                    (_, value) => value.clone(),
-                })
-            }
+            ("convert_to_write", [value, _]) if args.kw.is_empty() => Ok(to_write(field, value)),
             _ => Err(Exc::not_lowered(format!(
                 "{model}.{name}'s field.{method}()"
             ))),
@@ -1462,11 +1477,38 @@ impl Host for Store {
         }
         self.orm(ctx, records, name, args)
     }
+
+    fn call_super(&self, ctx: &Ctx, records: &Records, name: &str, args: Args) -> R {
+        self.orm(ctx, records, name, args)
+    }
 }
+
+/// `field.convert_to_write(value, record)`: a record as its id, several as a
+/// command.
+fn to_write(field: &Field, value: &Value) -> Value {
+    match (field.kind.as_str(), value) {
+        ("many2one", Value::Records(r)) => r
+            .ids
+            .first()
+            .map_or(Value::Bool(false), |id| Value::Int(*id)),
+        ("one2many" | "many2many", Value::Records(r)) => {
+            let ids = Value::list(r.ids.iter().map(|id| Value::Int(*id)).collect());
+            Value::list(vec![Value::tuple(vec![Value::Int(6), Value::Int(0), ids])])
+        }
+        (_, value) => value.clone(),
+    }
+}
+
+fn by_name<'a>(args: &'a Args, name: &str) -> Option<&'a Value> {
+    args.kw.iter().find(|(n, _)| &**n == name).map(|(_, v)| v)
+}
+
+/// Fields that every record has of its own.
+const OWN: &[&str] = &["create_date", "create_uid", "id", "write_date", "write_uid"];
 
 impl Store {
     /// The ORM's own `create`, `write` and `unlink`, as `super()` reaches them
-    /// from an answer that wraps one.
+    /// from an answer or a compiled method that wraps one.
     pub fn orm(&self, ctx: &Ctx, records: &Records, name: &str, args: Args) -> R {
         let given = args.pos.first();
         match (name, given) {
@@ -1517,9 +1559,21 @@ impl Store {
                     .ids
                     .iter()
                     .for_each(|id| self.unlink(&records.model, *id));
+                self.leave(&records.model, &records.ids)?;
                 // And forgets everything it knew.
                 self.read_again(ctx, &records.model)?;
                 Ok(Value::Bool(true))
+            }
+            ("copy_data", given) => {
+                self.copy_data(ctx, records, given.or(by_name(&args, "default")))
+            }
+            ("copy", given) => {
+                let given = given.or(by_name(&args, "default")).cloned();
+                let given = Args::new().pos(given.unwrap_or(Value::None));
+                let one = Value::Records(Rc::new(records.clone()));
+                let all = ops::call_method(ctx, &one, "copy_data", given)?;
+                let none = Value::records(&records.model, Vec::new(), Rc::clone(&records.env));
+                ops::call_method(ctx, &none, "create", Args::new().pos(all))
             }
             // A record that is not stored: only what it is given is of use.
             ("new", Some(values)) => {
@@ -1590,6 +1644,78 @@ impl Store {
             ("fetch" | "invalidate_recordset", _) => Ok(Value::None),
             _ => Err(Exc::not_lowered(format!("{}.{name}()", records.model))),
         }
+    }
+
+    /// `records.copy_data(default)`: the values to create a copy of each with.
+    fn copy_data(&self, ctx: &Ctx, records: &Records, default: Option<&Value>) -> R {
+        let mut own = Dict::default();
+        if let Some(default) = default.filter(|d| d.truthy()) {
+            ops::update(&mut own, default)?;
+        }
+        let fields: Vec<(&str, &Field)> = self
+            .0
+            .registry
+            .fields(&records.model)
+            .filter(|(name, field)| {
+                // One that is only a form's has no value to take over.
+                let kept = field.stored || !field.compute.is_empty() || !field.related.is_empty();
+                let given = own.get(&Value::str(*name)).is_some();
+                field.copied && kept && !given && !OWN.contains(name)
+            })
+            .collect();
+        let mut all = Vec::new();
+        for id in records.ids.iter() {
+            let one = single(&records.model, *id, &records.env);
+            let mut values = own.clone();
+            for (name, field) in &fields {
+                let value = ops::getitem(ctx, &one, &Value::str(*name))?;
+                let value = match (field.kind.as_str(), &value) {
+                    ("one2many", Value::Records(r)) => {
+                        let mut ids = r.ids.to_vec();
+                        ids.sort_unstable();
+                        let lines = Value::records(&r.model, ids, Rc::clone(&r.env));
+                        let lines = ops::call_method(ctx, &lines, "copy_data", Args::new())?;
+                        let lines = iter(&lines)?.collect()?.into_iter();
+                        let create = |line| Value::tuple(vec![Value::Int(0), Value::Int(0), line]);
+                        Value::list(lines.map(create).collect())
+                    }
+                    _ => to_write(field, &value),
+                };
+                values.insert(Value::str(*name), value)?;
+            }
+            all.push(Value::dict(values));
+        }
+        Ok(Value::list(all))
+    }
+
+    /// What becomes of the records that lead to deleted ones, as the foreign
+    /// keys of the database say.
+    fn leave(&self, model: &str, gone: &[i64]) -> R<()> {
+        let mut empty = Vec::new();
+        for (from, rows) in self.0.rows.borrow().iter() {
+            for (name, field) in self.0.registry.fields(from) {
+                if field.ondelete.is_empty() || field.comodel != model {
+                    continue;
+                }
+                for (id, row) in rows.iter().filter(|(_, row)| row.present) {
+                    let leads = matches!(row.slot(name), Some(Slot { value: Value::Records(r), .. })
+                        if r.ids.iter().any(|id| gone.contains(id)));
+                    if !leads {
+                        continue;
+                    }
+                    if field.ondelete != "set null" {
+                        return Err(Exc::not_lowered(format!(
+                            "deleting what {from}({id}).{name} leads to"
+                        )));
+                    }
+                    empty.push((from.clone(), *id, name.to_owned()));
+                }
+            }
+        }
+        for (model, id, name) in empty {
+            self.load_null(&model, id, &name);
+        }
+        Ok(())
     }
 
     /// The records that meet every leaf.

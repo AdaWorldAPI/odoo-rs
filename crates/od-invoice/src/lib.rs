@@ -56,10 +56,12 @@ const NOT_ONCE_POSTED: &[&str] = &[
 /// The note of a move whose name was computed.
 const RENUMBERED: &str = "renumbered";
 /// The note of a move that leaves its place among the numbers of its journal.
+/// Whether it gives up its number as well.
 const LEAVING: &str = "leaving";
-/// The note, on id 0, of the last number a rule asked for.
+/// The note, on id 0, of the last number a rule asked for, or of the move whose
+/// payment reference it asked for.
 const WANTED: &str = "wanted";
-/// The note, on id 0, of the last numbers found so far.
+/// The note, on id 0, of what was found of these so far.
 const NUMBERS: &str = "numbers";
 
 /// The fields of the models an invoice touches, as Odoo's registry has them.
@@ -255,6 +257,20 @@ fn last_number(store: &Store, ctx: &Ctx, moves: &Records, args: Args) -> R {
     Err(Exc::not_lowered(format!(
         "the last number of journal {journal}"
     )))
+}
+
+/// What a customer is asked to pay a posted invoice with. The journal decides
+/// how it is written, by rules of the database's host.
+fn computed_reference(store: &Store, _: &Ctx, moves: &Records, _: Args) -> R {
+    let [id] = *moves.ids else {
+        return Err(Exc::type_error("a reference is that of one move"));
+    };
+    let known = store.noted(NUMBERS, 0);
+    if let Some(found) = known.and_then(|k| k.with_dict(|d| d.get(&Value::Int(id)).cloned())) {
+        return Ok(found);
+    }
+    store.note(WANTED, 0, Value::Int(id));
+    Err(Exc::not_lowered("the payment reference of an invoice"))
 }
 
 /// When the numbers of this format start again.
@@ -628,6 +644,7 @@ fn write_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
         }
     }
     store.forget_new(LINE);
+    reconcile::break_changed(store, ctx, lines, values)?;
     // Percentages are compared as they are given and rounded when written.
     let values = sanitized(ctx, lines, values)?;
     let (inner_store, inner_ctx) = (store.clone(), ctx.clone());
@@ -686,6 +703,7 @@ impl Invoices {
                 ("_sequence_matches_date", name_fits),
                 ("_update_sequence_made_gap", gap_later),
                 ("_get_last_sequence", last_number),
+                ("_get_invoice_computed_reference", computed_reference),
                 ("account.lock_exception.search", lock_exception),
                 ("_deduce_sequence_number_reset", number_reset),
                 ("account.move._compute_split_sequence", split_name),
@@ -703,6 +721,8 @@ impl Invoices {
                 ("_inverse_analytic_distribution", none),
                 ("account.move.line.create", create_lines),
                 ("account.move.line.write", write_lines),
+                ("account.move.line.__set__", write_lines),
+                ("account.move.line.unlink", reconcile::delete_lines),
                 ("_reconciled_by_number", reconcile::by_number),
                 (
                     "account.partial.reconcile.create",
@@ -711,6 +731,10 @@ impl Invoices {
                 ("account.full.reconcile.create", reconcile::create_fulls),
                 ("account.move.create", reconcile::entries),
                 ("account.move._post", reconcile::post_later),
+                ("account.move.search", reconcile::cash_basis_entries),
+                ("account.move.write", reconcile::write_moves),
+                ("account.move.unlink", reconcile::no_deletion),
+                ("account.move.line.reconcile", reconcile::all_together),
                 ("_reconcile_plan", reconcile::plan),
                 // Who reconciles may read what is reconciled.
                 ("_filtered_access", itself),
@@ -781,6 +805,48 @@ impl Invoices {
             let lines = self.records(LINE, lines.to_vec());
             self.reconcile_plan(&lines, Value::list(vec![lines.clone()]))
         })
+    }
+
+    /// `lines.remove_move_reconcile()`.
+    pub fn unreconcile(&self, lines: &[i64]) -> R<()> {
+        self.change(|| {
+            let lines = self.records(LINE, lines.to_vec());
+            ops::call_method(&self.ctx, &lines, "remove_move_reconcile", Args::new())?;
+            self.store.settle(&self.ctx, LINE)
+        })
+    }
+
+    /// Reconcile posted moves with those that were just posted to reverse them,
+    /// in this order.
+    fn reconcile_reversed(&self, reverses: &[i64], cancels: bool) -> R<()> {
+        self.change(|| {
+            let reverses = self.records(MOVE, reverses.to_vec());
+            let of = ops::getitem(&self.ctx, &reverses, &Value::str("reversed_entry_id"))?;
+            let args = Args::new().pos(reverses).pos(Value::Bool(cancels));
+            ops::call_method(&self.ctx, &of, "_reconcile_reversed_moves", args)?;
+            self.store.settle(&self.ctx, LINE)
+        })
+    }
+
+    /// Write journal items of a move through the move.
+    fn write_items(&self, env: &Rc<Env>, id: i64, changes: Vec<(i64, Value)>) -> R<()> {
+        let (ctx, record) = (self.ctx.clone(), self.records(MOVE, vec![id]));
+        let by_hand = Value::str("is_manually_modified");
+        let (own, env) = (record.clone(), Rc::clone(env));
+        let quiet = skips_sync(&env);
+        let body = move || -> R<()> {
+            for (line, values) in &changes {
+                let line = Value::records(LINE, vec![*line], Rc::clone(&env));
+                ops::call_method(&ctx, &line, "write", Args::new().pos(values.clone()))?;
+            }
+            ops::setitem(&ctx, &own, by_hand.clone(), Value::Bool(true))
+        };
+        if quiet {
+            body()?;
+        } else {
+            self.sync(&record, &container(&record)?, Rc::new(body))?;
+        }
+        self.balanced(id)
     }
 
     /// `lines._reconcile_plan(plan)`.
@@ -863,7 +929,7 @@ impl Invoices {
         let values = values.clone();
         let changes = lines.into_iter().map(Change::Create).collect::<Vec<_>>();
         let record_ = record.clone();
-        let env = Rc::clone(env);
+        let (env, quiet) = (Rc::clone(env), skips_sync(env));
         let body = move || -> R<()> {
             for name in names(&values)? {
                 let value = ops::getitem(&ctx, &values, &Value::Str(Rc::clone(&name)))?;
@@ -883,6 +949,9 @@ impl Invoices {
             ops::setitem(&ctx, &held, Value::str("records"), record_.clone())
         };
         self.store.protecting(MOVE, &[id], given, || {
+            if quiet {
+                return body();
+            }
             self.sync(&self.records(MOVE, Vec::new()), &moves, Rc::new(body))
         })?;
         self.balanced(id)?;
@@ -937,7 +1006,7 @@ impl Invoices {
             && self.field(MOVE, id, "name")?.truthy()
             && !self.field(MOVE, id, "posted_before")?.truthy();
         if given.iter().any(|n| &**n == "journal_id") {
-            store.note(LEAVING, id, Value::Bool(true));
+            store.note(LEAVING, id, Value::Bool(renamed));
         }
         if given.iter().any(|n| &**n == "is_manually_modified") {
             store.note(BY_HAND, id, Value::Bool(true));
@@ -1205,6 +1274,12 @@ impl Invoices {
         }
         run()
     }
+}
+
+/// Whether nothing brings the lines of a move up to date after a change.
+fn skips_sync(env: &Env) -> bool {
+    let skips = env.context.get(&Value::str("skip_invoice_sync"));
+    skips.is_some_and(Value::truthy)
 }
 
 /// `_prevent_automatic_line_deletion`: a user does not delete what Odoo adds.

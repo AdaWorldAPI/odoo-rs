@@ -34,6 +34,6 @@ mod reference;
 pub mod sequence;
 
 pub use pg::{
-    last_number, mark_gaps, post, post_within, unchecked_until, Context, Drafts, Guard, Near,
-    PostError, Posted,
+    last_number, mark_gaps, payment_reference, post, post_within, unchecked_until, Context, Drafts,
+    Guard, Near, PostError, Posted,
 };

@@ -215,6 +215,14 @@ pub trait Drafts {
     ///
     /// See [`PostError`].
     fn book(&mut self, tx: &mut Transaction<'_>, ids: &[i32]) -> Result<()>;
+
+    /// Reconcile these moves, posted just now, with the posted moves they
+    /// reverse.
+    ///
+    /// # Errors
+    ///
+    /// See [`PostError`].
+    fn reverse(&mut self, tx: &mut Transaction<'_>, ids: &[i32]) -> Result<()>;
 }
 
 /// [`post`] in a transaction of the caller, who must roll it back after an
@@ -352,7 +360,8 @@ fn post_in(
             fits(m, name)?;
         }
     }
-    if let Some(drafts) = drafts {
+    let reversing = reversing(tx, ids)?;
+    if let Some(drafts) = &mut drafts {
         drafts.book(tx, ids)?;
     }
 
@@ -380,21 +389,17 @@ fn post_in(
         update_gap_flags(tx, &moves[i], !own_name)?;
         write_reference(tx, &mut moves[i])?;
     }
-    for m in &moves {
-        tx.execute(
-            "UPDATE account_move_line SET parent_state = 'posted', move_name = $2,
-                        write_uid = $3, write_date = now() AT TIME ZONE 'UTC' WHERE move_id = $1",
-            &[&m.id, &m.name, &ctx.uid],
-        )?;
-        tx.execute(
-            "UPDATE account_move_line SET name = $2 || CASE display_type
-                      WHEN 'non_deductible_tax' THEN ' - private part (taxes)' ELSE ' - private part' END
-              WHERE move_id = $1 AND display_type IN ('non_deductible_tax', 'non_deductible_product_total')",
-            &[&m.id, &m.name],
-        )?;
-    }
+    name_lines(tx, ctx, &moves)?;
     allow_private_shares(tx, ctx, ids)?;
+    let matched = entries_of(tx, ids)?;
+    if let Some(drafts) = drafts.filter(|_| !reversing.is_empty()) {
+        drafts.reverse(tx, &reversing)?;
+    }
+    // The exchange difference entries of what they are reconciled with count
+    // once more.
+    moves.extend(load(tx, &matched)?);
     raise_partner_ranks(tx, &moves)?;
+    moves.truncate(ids.len());
     hash_chains(tx, &moves)?;
 
     let rows = tx.query(
@@ -410,6 +415,24 @@ fn post_in(
             inalterable_hash: r.get(2),
         })
         .collect())
+}
+
+/// The items of posted moves have their name and state.
+fn name_lines(tx: &mut Transaction<'_>, ctx: &Context, moves: &[Move]) -> Result<()> {
+    for m in moves {
+        tx.execute(
+            "UPDATE account_move_line SET parent_state = 'posted', move_name = $2,
+                        write_uid = $3, write_date = now() AT TIME ZONE 'UTC' WHERE move_id = $1",
+            &[&m.id, &m.name, &ctx.uid],
+        )?;
+        tx.execute(
+            "UPDATE account_move_line SET name = $2 || CASE display_type
+                      WHEN 'non_deductible_tax' THEN ' - private part (taxes)' ELSE ' - private part' END
+              WHERE move_id = $1 AND display_type IN ('non_deductible_tax', 'non_deductible_product_total')",
+            &[&m.id, &m.name],
+        )?;
+    }
+    Ok(())
 }
 
 /// Date the customer documents that have no invoice date. Whether any was.
@@ -631,6 +654,8 @@ fn load_lines(tx: &mut Transaction<'_>, move_id: i32) -> Result<Vec<Line>> {
 }
 
 const ANALYTIC: &str = "analytic lines";
+const RECONCILED: &str = "a draft that is reconciled already";
+const REVERSAL: &str = "reconciling a draft reversal with its posted original";
 
 /// Money comes in, to a bank account of the company that nobody has trusted.
 const UNTRUSTED: &str = "m.move_type IN ('out_invoice', 'in_refund', 'out_receipt')
@@ -644,7 +669,7 @@ const SUPERUSER: i32 = 1;
 const UNSUPPORTED: &[(&str, &str)] = &[
     ("a recurring move", "m.auto_post NOT IN ('no', 'at_date')"),
     (
-        "reconciling a draft reversal with its posted original",
+        REVERSAL,
         "EXISTS (SELECT 1 FROM account_move o WHERE o.id = m.reversed_entry_id AND o.state = 'posted')",
     ),
     ("a self-billing journal", "COALESCE(j.is_self_billing, FALSE)"),
@@ -658,10 +683,20 @@ const UNSUPPORTED: &[(&str, &str)] = &[
                     AND COALESCE(l.analytic_distribution, '{}'::jsonb) NOT IN ('{}'::jsonb, 'false'::jsonb, 'null'::jsonb))",
     ),
     (
-        "a draft that is reconciled already",
+        RECONCILED,
         "EXISTS (SELECT 1 FROM account_move_line l JOIN account_partial_reconcile p
                      ON l.id IN (p.debit_move_id, p.credit_move_id) WHERE l.move_id = m.id
                     AND (m.move_type <> 'entry' OR p.exchange_move_id IS NOT NULL OR p.draft_caba_move_vals IS NOT NULL))",
+    ),
+    (
+        "a reconciled draft with a tax that is due on payment",
+        "EXISTS (SELECT 1 FROM account_move_line l JOIN account_partial_reconcile p
+                     ON l.id IN (p.debit_move_id, p.credit_move_id)
+                   JOIN account_move_line o ON o.id IN (p.debit_move_id, p.credit_move_id)
+                   JOIN account_move_line t ON t.move_id = o.move_id
+              LEFT JOIN account_move_line_account_tax_rel r ON r.account_move_line_id = t.id
+              LEFT JOIN account_tax x ON x.id IN (r.account_tax_id, t.tax_line_id)
+                  WHERE l.move_id = m.id AND (p.draft_caba_move_vals IS NOT NULL OR x.tax_exigibility = 'on_payment'))",
     ),
     (
         "reconciling lines marked for it by an import",
@@ -685,12 +720,7 @@ const UNSUPPORTED: &[(&str, &str)] = &[
     ("a bank statement line", "m.statement_line_id IS NOT NULL"),
 ];
 
-fn check(
-    tx: &mut Transaction<'_>,
-    ctx: &Context,
-    moves: &[Move],
-    with_analytic: bool,
-) -> Result<()> {
+fn check(tx: &mut Transaction<'_>, ctx: &Context, moves: &[Move], with_drafts: bool) -> Result<()> {
     let ids: Vec<i32> = moves.iter().map(|m| m.id).collect();
     let mut broken = BTreeSet::new();
     for m in moves {
@@ -770,7 +800,7 @@ fn check(
     if !broken.is_empty() {
         return Err(PostError::Refused(broken));
     }
-    refuse_unsupported(tx, ctx, &ids, with_analytic)
+    refuse_unsupported(tx, ctx, &ids, with_drafts)
 }
 
 /// Refuse what Odoo does more for than this host, and leave out the bank
@@ -779,11 +809,11 @@ fn refuse_unsupported(
     tx: &mut Transaction<'_>,
     ctx: &Context,
     ids: &[i32],
-    with_analytic: bool,
+    with_drafts: bool,
 ) -> Result<()> {
     let mut conditions = UNSUPPORTED.to_vec();
-    if with_analytic {
-        conditions.retain(|(what, _)| *what != ANALYTIC);
+    if with_drafts {
+        conditions.retain(|(what, _)| ![ANALYTIC, REVERSAL, RECONCILED].contains(what));
     }
     if ctx.uid != SUPERUSER {
         conditions.push(("asking to trust the bank account of the company", UNTRUSTED));
@@ -1283,6 +1313,19 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
     name_installments(tx, m)
 }
 
+/// The reference that posting gives an invoice which has none.
+///
+/// # Errors
+///
+/// See [`PostError`].
+pub fn payment_reference(tx: &mut Transaction<'_>, id: i32) -> Result<String> {
+    let moves = load(tx, &[id])?;
+    let of = moves.first().ok_or_else(|| {
+        PostError::Unsupported(format!("a reference of move {id}, which does not exist"))
+    })?;
+    reference(tx, of)
+}
+
 /// The reference a customer is asked to pay with
 /// (`_get_invoice_computed_reference`).
 fn reference(tx: &mut Transaction<'_>, m: &Move) -> Result<String> {
@@ -1387,6 +1430,32 @@ fn name_installments(tx: &mut Transaction<'_>, m: &Move) -> Result<()> {
         )?;
     }
     Ok(())
+}
+
+/// Which of these reverse a posted move. That is asked before they are posted
+/// too.
+fn reversing(tx: &mut Transaction<'_>, ids: &[i32]) -> Result<Vec<i32>> {
+    let row = tx.query_one(
+        "SELECT COALESCE(array_agg(m.id ORDER BY array_position($1, m.id)), '{}')
+               FROM account_move m JOIN account_move o ON o.id = m.reversed_entry_id
+              WHERE m.id = ANY($1) AND o.state = 'posted'",
+        &[&ids],
+    )?;
+    Ok(row.get(0))
+}
+
+/// The posted exchange difference entries of what these moves are reconciled
+/// with.
+fn entries_of(tx: &mut Transaction<'_>, ids: &[i32]) -> Result<Vec<i32>> {
+    let row = tx.query_one(
+            "SELECT COALESCE(array_agg(DISTINCT p.exchange_move_id), '{}')
+               FROM account_move_line l
+               JOIN account_partial_reconcile p ON l.id IN (p.debit_move_id, p.credit_move_id)
+               JOIN account_move_line o ON o.id IN (p.debit_move_id, p.credit_move_id) AND o.id <> l.id
+              WHERE l.move_id = ANY($1) AND o.parent_state = 'posted' AND p.exchange_move_id <> ALL($1)",
+            &[&ids],
+        )?;
+    Ok(row.get(0))
 }
 
 /// Counts the posted documents on their partners (`_increase_rank`).

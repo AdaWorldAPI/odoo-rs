@@ -264,7 +264,8 @@ pub(crate) fn create_fulls(store: &Store, ctx: &Ctx, fulls: &Records, args: Args
     Ok(Value::records(FULL, made, Rc::clone(&fulls.env)))
 }
 
-/// The note of an entry that is posted once it is stored.
+/// The note of an entry that is posted once it is stored: the first of those
+/// that are posted with it, and whether they cancel the ones they reverse.
 pub(crate) const POSTED: &str = "posted later";
 
 /// `account.move.create` for the entries that reconciling makes.
@@ -294,10 +295,143 @@ pub(crate) fn entries(store: &Store, ctx: &Ctx, moves: &Records, args: Args) -> 
 
 /// `account.move._post`: numbers are the database's, so `pg` posts them.
 pub(crate) fn post_later(store: &Store, _: &Ctx, moves: &Records, _: Args) -> R {
+    let cancels = asked(moves, "move_reverse_cancel");
     for id in moves.ids.iter() {
-        store.note(POSTED, *id, Value::Bool(true));
+        let batch = vec![Value::Int(moves.ids[0]), Value::Bool(cancels)];
+        store.note(POSTED, *id, Value::tuple(batch));
     }
     Ok(Value::Records(Rc::new(moves.clone())))
+}
+
+/// Undo the reconciliations of journal items that a change of theirs would make
+/// wrong. The account of all that are reconciled together may change.
+pub(crate) fn break_changed(store: &Store, ctx: &Ctx, lines: &Records, values: &Value) -> R<()> {
+    let none = Value::records(MOVE, Vec::new(), Rc::clone(&lines.env));
+    let all = Value::Records(Rc::new(lines.clone()));
+    let fields = ops::call_method(ctx, &all, "_get_lock_date_protected_fields", Args::new())?;
+    let fields = iter(&read(ctx, &fields, "reconciliation")?)?.collect()?;
+    let mut broken = Vec::new();
+    for id in lines.ids.iter() {
+        let line = one(lines, LINE, *id);
+        let number = read(ctx, &line, "matching_number")?;
+        if !number.truthy() {
+            continue;
+        }
+        let (mut any, mut other) = (false, false);
+        for field in &fields {
+            let change = Args::new().pos(line.clone()).pos(values.clone());
+            let change = change.pos(field.clone());
+            if ops::call_method(ctx, &none, "_field_will_change", change)?.truthy() {
+                any = true;
+                other |= !field.py_eq(&Value::str("account_id"));
+            }
+        }
+        let together = || -> R<bool> {
+            let same = ops::getitem(ctx, &by_number(store, ctx, lines, Args::new())?, &number)?;
+            Ok(ids(&same)?.iter().all(|id| lines.ids.contains(id)))
+        };
+        if any && (other || !together()?) {
+            for side in ["matched_debit_ids", "matched_credit_ids"] {
+                let partials = read(ctx, &line, side)?;
+                for (_, there, _) in SIDES {
+                    let item = read(ctx, &partials, there)?;
+                    if read(ctx, &item, "statement_line_id")?.truthy() {
+                        return Err(Exc::not_lowered("undoing what a bank statement did"));
+                    }
+                }
+            }
+            broken.push(*id);
+        }
+    }
+    if broken.is_empty() {
+        return Ok(());
+    }
+    let broken = Value::records(LINE, broken, Rc::clone(&lines.env));
+    ops::call_method(ctx, &broken, "remove_move_reconcile", Args::new()).map(|_| ())
+}
+
+/// `account.move.line.unlink` of drafts.
+pub(crate) fn delete_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
+    let all = Value::Records(Rc::new(lines.clone()));
+    if !lines.ids.is_empty() {
+        ops::call_method(ctx, &all, "remove_move_reconcile", Args::new())?;
+    }
+    store.orm(ctx, lines, "unlink", args)
+}
+
+/// Whether the context of the records says so.
+pub(crate) fn asked(records: &Records, what: &str) -> bool {
+    let of = records.env.context.get(&Value::str(what));
+    of.is_some_and(Value::truthy)
+}
+
+/// `account.move.search`: only for the cash basis entries of partials.
+pub(crate) fn cash_basis_entries(store: &Store, ctx: &Ctx, moves: &Records, args: Args) -> R {
+    let leaves = match args.pos.first() {
+        Some(domain) => iter(domain)?.collect()?,
+        None => Vec::new(),
+    };
+    let [Value::Tuple(leaf)] = &*leaves else {
+        return Err(Exc::not_lowered("a search for moves"));
+    };
+    let [Value::Str(field), Value::Str(op), partials] = &**leaf else {
+        return Err(Exc::not_lowered("a search for moves"));
+    };
+    if (&**field, &**op) != ("tax_cash_basis_rec_id", "in") {
+        return Err(Exc::not_lowered(format!("a search for moves by {field}")));
+    }
+    let (partials, mut found) = (ids(partials)?, Vec::new());
+    for id in store.ids(MOVE) {
+        let of = first(&read(ctx, &one(moves, MOVE, id), field)?);
+        if of.is_some_and(|of| partials.contains(&of)) {
+            found.push(id);
+        }
+    }
+    Ok(Value::records(MOVE, found, Rc::clone(&moves.env)))
+}
+
+/// `account.move.write`, as reversing a move uses it: with nothing but changes
+/// of journal items.
+pub(crate) fn write_moves(store: &Store, ctx: &Ctx, moves: &Records, args: Args) -> R {
+    let Some(values) = args.pos.first() else {
+        return Err(Exc::type_error("write() takes values"));
+    };
+    if names(values)?.iter().any(|name| &**name != "line_ids") {
+        return Err(Exc::not_lowered("writing more than the lines of a move"));
+    }
+    let mut changes: Vec<(i64, i64, Value)> = Vec::new();
+    for command in iter(&read(ctx, values, "line_ids")?)?.collect()? {
+        let Value::Tuple(parts) = &command else {
+            return Err(Exc::type_error("a command is a tuple"));
+        };
+        let [Value::Int(1), Value::Int(line), values] = &**parts else {
+            return Err(Exc::not_lowered("a command for the lines of a move"));
+        };
+        let of = first(&read(ctx, &one(moves, LINE, *line), "move_id")?);
+        changes.push((of.unwrap_or_default(), *line, values.clone()));
+    }
+    let frame = Invoices::inside(store, ctx);
+    for id in moves.ids.iter() {
+        let own = changes.iter().filter(|(of, ..)| of == id);
+        let own = own.map(|(_, line, values)| (*line, values.clone()));
+        frame.write_items(&moves.env, *id, own.collect())?;
+    }
+    Ok(Value::Bool(true))
+}
+
+/// `account.move.unlink`: nothing here deletes a move yet.
+pub(crate) fn no_deletion(_: &Store, _: &Ctx, moves: &Records, _: Args) -> R {
+    if moves.ids.is_empty() {
+        return Ok(Value::Bool(true));
+    }
+    Err(Exc::not_lowered("deleting a move"))
+}
+
+/// `account.move.line.reconcile`.
+pub(crate) fn all_together(store: &Store, ctx: &Ctx, lines: &Records, _: Args) -> R {
+    let lines = Value::Records(Rc::new(lines.clone()));
+    Invoices::inside(store, ctx).reconcile_plan(&lines, Value::list(vec![lines.clone()]))?;
+    Ok(Value::None)
 }
 
 /// `account.move.line._reconcile_plan`.

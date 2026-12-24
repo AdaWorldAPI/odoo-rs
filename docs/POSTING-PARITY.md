@@ -50,12 +50,11 @@ numbering and the hash chain against answers recorded from Odoo
 `PostError::Unsupported` names the reason and nothing is written:
 
 - a recurring move;
-- a draft reversal of a posted move (Odoo reconciles the two);
 - lines an import marked for reconciliation (a matching number `I…`);
 - a name whose number has more than nine digits or digits outside ASCII, which
   Odoo reads and this host does not;
-- bank statement lines, invoices that are reconciled already, and entries that
-  are reconciled already with an exchange difference or a cash basis tax;
+- bank statement lines, and drafts that are reconciled already and have a tax
+  that is due on payment;
 - self-billing journals and journals with a sequence regex of their own;
 - an invoice to a bank account of the company that is not trusted, unless Odoo's
   own user posts it: Odoo then leaves the account out;
@@ -65,10 +64,11 @@ numbering and the hash chain against answers recorded from Odoo
   `account_peppol_response`, `account_debit_note` and `account_payment_interco`
   only the moves their override acts on.
 
-Three more need rules that `od-posting` does not have, and `od-invoice` gives
+Five more need rules that `od-posting` does not have, and `od-invoice` gives
 them to it (`od_posting::Drafts`): analytic lines, an invoice in foreign
-currency that leaves a locked period, and a customer document without an invoice
-date, which gets today's. `od_posting::post` alone refuses all three.
+currency that leaves a locked period, a customer document without an invoice
+date, which gets today's, a draft that reverses a posted move, and one that is
+reconciled already. `od_posting::post` alone refuses all five.
 
 A move that waits for its date (`auto_post` is `at_date`) is posted from that
 day on, and refused before it as in Odoo.

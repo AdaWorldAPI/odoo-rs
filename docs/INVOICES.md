@@ -93,6 +93,16 @@ What is reconciled with the items already, near or far, is read with them. The
 exchange difference entry is a new move, which `od-posting` numbers and posts
 once it is stored.
 
+`unreconcile` undoes that, as `remove_move_reconcile` does. An exchange
+difference entry is reversed then: `_reverse_moves` and `copy_data` are Odoo's
+own, `od-posting` posts the copy, and the two are reconciled. An invoice that is
+reset keeps its reconciliation. It goes when an amount, a date, a currency or an
+account of a reconciled item changes, and when the invoice is cancelled.
+
+An assignment such as `line.balance = x` is a `write` in Odoo, except in the
+method that computes the field, and `od-orm` treats it so where a model has
+rules for `write`.
+
 - `src/rows.tsv` says which rows are read. Columns, their types and the tables
   of many2many fields come from the registry. A list that was not read
   completely is an error when a rule asks for it, never a short list.
@@ -160,10 +170,30 @@ counterparts in the same move, the order in which several new items get their
 values, and bringing the lines of the invoice up to date afterwards. No case
 here needs them.
 
+Undoing, and changing, cancelling and posting reconciled invoices:
+
+| Seeds | Reconciled | Undone | Rows compared | Differences |
+| --- | --- | --- | --- | --- |
+| 571–574 | 103 | 32 | 153,518 | 0 |
+| 581–584 | 84 | 22 | 153,637 | 0 |
+| 591–594 | 90 | 22 | 154,717 | 0 |
+| 611–614 | 103 | 29 | 155,301 | 0 |
+| 621–624 | 104 | 31 | 155,375 | 0 |
+
+Seeds 621–624 were made after the last change and agreed on their first run.
+Seed 613 had found one difference, which was fixed: each group of entries that
+Odoo posts together gets its numbers as a group. Seed 572 had found another: an
+exchange entry that gives up its name while it is a draft leaves a gap.
+
+Twelve rules of undoing were switched off one at a time on 582, 584, 592 and 594.
+Eight made the comparison fail. Four did not: changing the account of all
+reconciled lines together, counting exchange entries again on partner ranks,
+reversing without bringing the lines up to date, and the gap of an exchange
+entry. Only seed 572 shows the last one.
+
 ## Limits
 
-- One company, no fiscal position. Reversing and paying an invoice are not here,
-  nor is undoing a reconciliation.
+- One company, no fiscal position. Reversing an invoice and paying it are not here.
 - Items of a payment or a bank statement line, and items with a tax that is due
   on payment, are not reconciled here.
 - An invoice with a PDF, or one that recurs, is not reset.
