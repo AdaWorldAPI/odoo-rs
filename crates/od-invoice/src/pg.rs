@@ -466,7 +466,7 @@ impl Draft {
         for row in tx.query(
             "SELECT c.id, EXISTS (SELECT 1 FROM account_lock_exception e
                                    WHERE e.company_id = c.id AND COALESCE(e.active, FALSE)
-                                     AND (e.end_datetime IS NULL OR e.end_datetime > now() AT TIME ZONE 'UTC'))
+                                     AND (e.end_datetime IS NULL OR e.end_datetime >= now() AT TIME ZONE 'UTC'))
                FROM res_company c",
             &[],
         )? {

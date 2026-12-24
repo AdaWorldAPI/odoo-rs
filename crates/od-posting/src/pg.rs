@@ -695,7 +695,7 @@ fn shift_out_of_locked_periods(
             "SELECT EXISTS (SELECT 1 FROM account_lock_exception e
                              WHERE e.company_id = ANY($1) AND e.active
                                AND (e.end_datetime IS NULL
-                                    OR e.end_datetime > now() AT TIME ZONE 'UTC')),
+                                    OR e.end_datetime >= now() AT TIME ZONE 'UTC')),
                     EXISTS (SELECT 1 FROM account_move_line l
                              JOIN res_company c ON c.id = l.company_id
                             WHERE l.move_id = $2 AND l.currency_id <> c.currency_id),
