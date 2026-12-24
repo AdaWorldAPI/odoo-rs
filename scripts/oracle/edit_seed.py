@@ -64,6 +64,9 @@ def another(vals=None, **move):
     return env["account.move"].create({"move_type": "out_invoice", "partner_id": partner.id, "invoice_date": day, "date": day, "invoice_line_ids": [Command.create(line)], **move})
 
 
+if rng.random() < 0.8:
+    gains, losses = [env["account.account"].create({"name": name, "code": code, "account_type": kind, "company_ids": [Command.set(company.ids)]}) for name, code, kind in [("Gains", "GAIN", "income"), ("Losses", "LOSS", "expense")]]
+    company.write({"currency_exchange_journal_id": env["account.journal"].create({"name": "Exchange", "code": "OEXC", "type": "general", "company_id": company.id}).id, "income_currency_exchange_account_id": gains.id, "expense_currency_exchange_account_id": losses.id})
 # Invoices of a period that closes, and two journals more to change to.
 closing = env["account.move"].union(*[another(invoice_date=datetime.date(2024, month, 10), date=datetime.date(2024, month, 10)) for month in (1, 1, 1, 3, 4)])
 closing.action_post()

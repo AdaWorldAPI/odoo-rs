@@ -30,7 +30,7 @@ def plain(v):
     return v.isoformat() if isinstance(v, datetime.date) else v
 
 
-SEQUENCES = ("account_move_id_seq", "account_move_line_id_seq", "account_analytic_line_id_seq")
+SEQUENCES = ("account_move_id_seq", "account_move_line_id_seq", "account_analytic_line_id_seq", "account_partial_reconcile_id_seq", "account_full_reconcile_id_seq")
 
 
 def sequences(set_to=None):
@@ -44,7 +44,7 @@ def sequences(set_to=None):
     return out
 
 
-counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "refused": 0}
+counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "refused": 0}
 
 
 def attempt(action, what, printed):
@@ -149,9 +149,9 @@ def wrong(move):
     attempt(lambda: move.write(write), "made", [move.id, values, [given] if given else []])
 
 
-def new():
+def new(vals=None):
     """An invoice from what a user fills in, with some of it left to Odoo."""
-    vals = move_vals()
+    vals = dict(vals or move_vals())
     lines = vals.pop("invoice_line_ids")
     for name in ("currency_id", "invoice_payment_term_id", "invoice_cash_rounding_id", "ref", "payment_reference"):
         if rng.random() < 0.3:
@@ -189,4 +189,24 @@ for at, move in enumerate(rng.sample(list(foreign), min(len(foreign), 4))):
     for values in [{"invoice_date": False}, {"invoice_currency_rate": 1.7}][:1 + at % 2]:
         attempt(lambda: move.write(dict(values)), "made", [move.id, values, []])
     post(move)
-print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "refused", counts["refused"])
+# An invoice and what takes all or a part of it back.
+REFUND = {"out_invoice": "out_refund", "in_invoice": "in_refund"}
+for _ in range(8):
+    vals = move_vals()
+    if vals["move_type"] not in REFUND:
+        continue
+    pair = [new(vals), new({**vals, "move_type": REFUND[vals["move_type"]]})]
+    if all(pair):
+        post(pair[0] + pair[1])
+        lines = (pair[0] + pair[1]).line_ids.filtered(lambda l: l.display_type == "payment_term" and l.parent_state == "posted")
+        if lines and rng.random() < 0.8:
+            attempt(lines.reconcile, "reconciled", ["reconcile", lines.ids])
+# Journal items against each other, some more than once.
+for _ in range(14):
+    open_ = env["account.move.line"].search([("company_id", "=", company_ids[0]), ("parent_state", "=", "posted"), ("account_id.reconcile", "=", True), ("reconciled", "=", False)], order="id")
+    for lines in open_.grouped("account_id").values():
+        sides = [lines.filtered(lambda l: l.balance > 0), lines.filtered(lambda l: l.balance < 0)]
+        some = env["account.move.line"].union(*[line for side in sides for line in rng.sample(list(side), min(len(side), rng.choice([1, 1, 2])))]).sorted("id")
+        if len(some) > 1:
+            attempt(some.reconcile, "reconciled", ["reconcile", some.ids])
+print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "refused", counts["refused"])

@@ -83,6 +83,9 @@ roots = [
     "account.move.line._compute_is_storno",
     "account.move.line._compute_is_refund",
     "account.move.line._compute_amount_residual",
+    "account.move.line._compute_reconciled_lines_ids",
+    "account.move.line._inverse_reconciled_lines_ids",
+    "account.journal._compute_accounting_date",
     # What a stored draft needs besides: read as columns, or due when one changes.
     "account.move.line._compute_no_followup",
     "account.move._compute_name",
@@ -116,9 +119,22 @@ roots = [
     "account.move._compute_partner_shipping_id",
     # What posting makes of an analytic distribution.
     "account.move.line._prepare_analytic_lines",
+    # Debit and credit are a balance.
+    "account.move.line._sanitize_vals",
     # What a reset to draft asks.
     "account.move._check_fiscal_lock_dates",
     "account.move.line._check_tax_lock_date",
+    # What reconciling journal items does, once their order is known.
+    "account.move.line._optimize_reconciliation_plan",
+    "account.move.line._reconcile_plan_with_sync",
+    "account.partial.reconcile._collect_tax_cash_basis_values",
+    "account.move._collect_tax_cash_basis_values",
+    "account.partial.reconcile._compute_max_date",
+    "account.partial.reconcile._compute_company_id",
+    "account.partial.reconcile._get_to_update_payments",
+    "account.partial.reconcile._update_matching_number",
+    "account.partial.reconcile._check_required_computed_currencies",
+    "account.move.line._check_reconciliation",
     # What `@api.constrains` checks.
     "account.move._check_invoice_currency_rate",
     "account.move._compute_quick_edit_mode",
@@ -150,8 +166,10 @@ modules = [
     { name = "odoo.addons.account.models.account_cash_rounding", path = "addons/account/models/account_cash_rounding.py" },
     { name = "odoo.addons.account.models.company", path = "addons/account/models/company.py" },
     { name = "odoo.addons.account.models.partner", path = "addons/account/models/partner.py" },
+    { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
     { name = "odoo.addons.account.models.account_move", path = "addons/account/models/account_move.py" },
     { name = "odoo.addons.account.models.account_move_line", path = "addons/account/models/account_move_line.py" },
+    { name = "odoo.addons.account.models.account_partial_reconcile", path = "addons/account/models/account_partial_reconcile.py" },
 ]
 
 # What a name outside the slice means: a primitive of ruff_python_polyfill, or
@@ -159,6 +177,7 @@ modules = [
 [aliases]
 "odoo._" = "odoo.translate"
 "odoo.models.Model" = "odoo.Model"
+"odoo.models.BaseModel" = "odoo.Model"
 "odoo.tools.SQL" = "odoo.SQL"
 "odoo.fields.Command" = "odoo.Command"
 "odoo.tools.frozendict" = "odoo.frozendict"
@@ -184,10 +203,14 @@ modules = [
 calls = [
     # the ORM
     "add_to_compute", "contains", "convert_to_cache", "convert_to_write", "create", "execute", "exists", "fetch", "fetchall",
-    "filtered_domain", "flush_model", "get_currency_field", "invalidate_recordset", "is_protected", "new", "unlink", "write",
+    "copy", "filtered_domain", "flush_model", "get_currency_field", "invalidate_recordset", "is_protected", "new", "unlink", "write",
     # SQL behind a method
     "_get_all_plans", "_get_company_ids", "_get_filtered_supplier", "_get_most_frequent_account_for_partner", "_get_rates", "_get_unbalanced_moves",
     "execute_query_dict",
+    # grouping by matching number, and writing one, in SQL
+    "_reconciled_by_number", "execute_values", "flush_recordset",
+    # entries that reconciling creates
+    "_create_tax_cash_basis_moves", "_post", "_reconcile_plan", "_filtered_access", "_invoice_paid_hook", "_set_draft_caba_move_vals",
     # numbers, which od-posting gives
     "_deduce_sequence_number_reset", "_get_last_sequence", "_sequence_matches_date", "_set_next_sequence", "_update_sequence_made_gap",
     # who and where, and how it is written there

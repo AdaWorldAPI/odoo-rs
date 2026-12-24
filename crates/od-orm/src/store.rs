@@ -282,6 +282,13 @@ impl Store {
         self.0.next_id.get()
     }
 
+    /// The model of a record, by an id that a new record got.
+    pub fn model_of(&self, id: i64) -> Option<String> {
+        let rows = self.0.rows.borrow();
+        let of = rows.iter().find(|(_, rows)| rows.contains_key(&id));
+        of.map(|(model, _)| model.clone())
+    }
+
     /// Keep something about a record that is no field, for the host's answers.
     pub fn note(&self, what: &'static str, id: i64, value: Value) {
         self.0.notes.borrow_mut().insert((what, id), value);
@@ -904,6 +911,29 @@ impl Store {
         values: &Value,
         env: &Rc<Env>,
     ) -> R<Vec<Rc<str>>> {
+        let mut names = Vec::new();
+        for name in iter(values)?.collect()? {
+            names.push(text(&name)?);
+        }
+        self.protecting(model, &[id], &names, || {
+            self.assign_all(ctx, model, id, values, env)?;
+            names
+                .iter()
+                .try_for_each(|name| self.inverse(ctx, model, id, name, env))
+        })?;
+        Ok(names)
+    }
+
+    /// Give a record values, and mark what depends on them. The names are in
+    /// the order they were given in.
+    fn assign_all(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        values: &Value,
+        env: &Rc<Env>,
+    ) -> R<Vec<Rc<str>>> {
         let mut pairs = Vec::new();
         for item in iter(&ops::call_method(ctx, values, "items", Args::new())?)?.collect()? {
             let mut pair = ops::unpack(&item, 2)?;
@@ -911,6 +941,7 @@ impl Store {
                 pairs.push((text(&name)?, value));
             }
         }
+        let given: Vec<Rc<str>> = pairs.iter().map(|(n, _)| Rc::clone(n)).collect();
         // An amount is rounded by its currency, which may depend on what kind
         // of line this is and on its move, so amounts come last.
         pairs.sort_by_key(|(name, _)| {
@@ -940,29 +971,47 @@ impl Store {
                     }
                 }
             }
-            for name in &names {
-                let inverse = &self.known(model, name)?.inverse;
-                if inverse.is_empty() {
-                    continue;
-                }
-                let record = Records {
-                    model: model.into(),
-                    ids: vec![id].into(),
-                    env: Rc::clone(env),
-                };
-                if let Some(answer) = self.answer(model, inverse) {
-                    answer(self, ctx, &record, Args::new())?;
-                } else if let Some(method) = ctx.method(model, inverse) {
-                    (method.f)(ctx, Args::new().pos(Value::Records(Rc::new(record))))?;
-                } else {
-                    return Err(Exc::not_lowered(format!(
-                        "{model}.{name} is written through {inverse}"
-                    )));
-                }
-            }
             Ok(())
         })?;
-        Ok(names)
+        Ok(given)
+    }
+
+    /// Protect of each new record what it was given while `body` runs.
+    fn protecting_each(
+        &self,
+        model: &str,
+        made: &[(i64, Vec<Rc<str>>)],
+        body: &dyn Fn() -> R<()>,
+    ) -> R<()> {
+        match made.split_first() {
+            None => body(),
+            Some(((id, names), rest)) => self.protecting(model, &[*id], names, || {
+                self.protecting_each(model, rest, body)
+            }),
+        }
+    }
+
+    /// Run the inverse method of a field that a record was given, if it has one.
+    fn inverse(&self, ctx: &Ctx, model: &str, id: i64, name: &str, env: &Rc<Env>) -> R<()> {
+        let inverse = &self.known(model, name)?.inverse;
+        if inverse.is_empty() {
+            return Ok(());
+        }
+        let record = Records {
+            model: model.into(),
+            ids: vec![id].into(),
+            env: Rc::clone(env),
+        };
+        if let Some(answer) = self.answer(model, inverse) {
+            answer(self, ctx, &record, Args::new())?;
+        } else if let Some(method) = ctx.method(model, inverse) {
+            (method.f)(ctx, Args::new().pos(Value::Records(Rc::new(record))))?;
+        } else {
+            return Err(Exc::not_lowered(format!(
+                "{model}.{name} is written through {inverse}"
+            )));
+        }
+        Ok(())
     }
 
     /// `model.create(values)`.
@@ -1417,12 +1466,33 @@ impl Store {
         let given = args.pos.first();
         match (name, given) {
             ("create", Some(Value::List(all))) => {
-                let mut ids = Vec::new();
+                let (model, env) = (&*records.model, &records.env);
                 let all = all.borrow().clone();
+                // All of them are there before an inverse method sees one.
+                let mut made = Vec::new();
                 for values in &all {
-                    ids.push(self.create(ctx, &records.model, values, &records.env)?);
+                    let id = self.begin(model);
+                    made.push((id, self.assign_all(ctx, model, id, values, env)?));
                 }
-                Ok(Value::records(&records.model, ids, Rc::clone(&records.env)))
+                self.protecting_each(model, &made, &|| {
+                    let mut order: Vec<&Rc<str>> = Vec::new();
+                    for name in made.iter().flat_map(|(_, names)| names) {
+                        if !order.contains(&name) {
+                            order.push(name);
+                        }
+                    }
+                    for name in order {
+                        for (id, _) in made.iter().filter(|(_, names)| names.contains(name)) {
+                            self.inverse(ctx, model, *id, name, env)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+                for (id, names) in &made {
+                    self.validate_new(ctx, model, *id, names)?;
+                }
+                let ids = made.into_iter().map(|(id, _)| id).collect();
+                Ok(Value::records(model, ids, Rc::clone(env)))
             }
             ("create", Some(values)) => {
                 let id = self.create(ctx, &records.model, values, &records.env)?;
@@ -1592,6 +1662,9 @@ impl Store {
                 let rows = self.query(ctx, sql, parameters)?;
                 *self.0.fetched.borrow_mut() = rows;
                 Ok(Value::None)
+            }
+            ("execute_values", [Value::Str(sql), rows]) => {
+                self.query(ctx, sql, rows).map(|_| Value::None)
             }
             ("fetchall", []) => Ok(Value::list(self.0.fetched.take())),
             _ => Err(Exc::not_lowered(format!("env.cr.{name}()"))),

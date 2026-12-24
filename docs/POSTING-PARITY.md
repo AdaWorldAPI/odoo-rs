@@ -54,7 +54,8 @@ numbering and the hash chain against answers recorded from Odoo
 - lines an import marked for reconciliation (a matching number `I…`);
 - a name whose number has more than nine digits or digits outside ASCII, which
   Odoo reads and this host does not;
-- bank statement lines, drafts that are reconciled already;
+- bank statement lines, invoices that are reconciled already, and entries that
+  are reconciled already with an exchange difference or a cash basis tax;
 - self-billing journals and journals with a sequence regex of their own;
 - an invoice to a bank account of the company that is not trusted, unless Odoo's
   own user posts it: Odoo then leaves the account out;

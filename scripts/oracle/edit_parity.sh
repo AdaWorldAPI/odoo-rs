@@ -20,12 +20,12 @@ sed -n 's/^EDIT //p' "$work/odoo.log" >"$work/edits.ndjson"
 minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
 (cd "$root" && cargo build -q -p od-invoice)
 status=0
-"${CARGO_TARGET_DIR:-$root/target}/debug/od-edit" "$(connection "${run}_rust")" 1 "$minor" "$work/edits.ndjson" >"$work/rust.log" || true
+"${CARGO_TARGET_DIR:-$root/target}/debug/od-edit" --take-back-ids "$(connection "${run}_rust")" 1 "$minor" "$work/edits.ndjson" >"$work/rust.log" || true
 "$ODOO_PY" "$here/edit_outcomes.py" "$work/edits.ndjson" "$work/rust.log" || status=1
 # And the invoices it must refuse, each for its own reason.
 sed -n 's/^LEAVE \["\(.*\)", \([0-9]*\)\]$/\2\t\1/p' "$work/seed.log" >"$work/leave.tsv"
 cut -f1 "$work/leave.tsv" | sed 's/.*/[&, {"ref": "changed"}, []]/' >"$work/leave.ndjson"
-"${CARGO_TARGET_DIR:-$root/target}/debug/od-edit" "$(connection "${run}_rust")" 1 "$minor" "$work/leave.ndjson" >"$work/leave.log" || true
+"${CARGO_TARGET_DIR:-$root/target}/debug/od-edit" --take-back-ids "$(connection "${run}_rust")" 1 "$minor" "$work/leave.ndjson" >"$work/leave.log" || true
 while IFS=$'\t' read -r id what; do
   grep -qF "$id"$'\t'"unsupported: an invoice $what (move $id)" "$work/leave.log" || { echo "not refused: $what"; status=1; }
 done <"$work/leave.tsv"

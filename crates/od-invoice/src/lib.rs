@@ -8,6 +8,7 @@
 //! `_sync_dynamic_lines` stacks the context managers.
 
 pub mod pg;
+mod reconcile;
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -315,11 +316,15 @@ fn plans(store: &Store, ctx: &Ctx, plans: &Records, _: Args) -> R {
     Ok(Value::tuple(vec![of(vec![projects]), of(others)]))
 }
 
-/// Whether the matching number of journal items fits: a draft has none.
+/// Whether the matching number of journal items fits: here only reconciling
+/// gives one.
 fn unmatched(_: &Store, ctx: &Ctx, lines: &Records, _: Args) -> R {
     let lines = Value::Records(Rc::new(lines.clone()));
-    if ops::getitem(ctx, &lines, &Value::str("matching_number"))?.truthy() {
-        return Err(Exc::not_lowered("the matching number of a draft"));
+    let has = |name: &str| ops::getitem(ctx, &lines, &Value::str(name)).map(|v| v.truthy());
+    if has("matching_number")? && !has("matched_debit_ids")? && !has("matched_credit_ids")? {
+        return Err(Exc::not_lowered(
+            "a matching number without a reconciliation",
+        ));
     }
     Ok(Value::None)
 }
@@ -404,17 +409,6 @@ fn rates(store: &Store, ctx: &Ctx, currencies: &Records, args: Args) -> R {
         )?;
     }
     Ok(Value::dict(out))
-}
-
-/// The amounts reconciled with journal items. Nothing is while they are drafts.
-fn partials(store: &Store, _: &Ctx, _: &Value) -> R<Vec<Value>> {
-    if store.ids("account.partial.reconcile").is_empty() {
-        Ok(Vec::new())
-    } else {
-        Err(Exc::not_lowered(
-            "the residual of a reconciled journal item",
-        ))
-    }
 }
 
 /// The candidates for the account of a payment term line: the one its move
@@ -510,13 +504,18 @@ fn sync_line_amounts(
     .map(|_| ())
 }
 
-/// `analytic.mixin`'s part of `create` and `write`: percentages are rounded.
+/// What `create` and `write` make of the values of a journal item: a balance of
+/// debit and credit, and in `analytic.mixin` rounded percentages.
 fn sanitized(ctx: &Ctx, lines: &Records, values: &Value) -> R {
     let of = |model: &str| Value::records(model, Vec::new(), Rc::clone(&lines.env));
     let args = Args::new().pos(Value::str("Percentage Analytic"));
     let digits = ops::call_method(ctx, &of("decimal.precision"), "precision_get", args)?;
     let mut copy = Dict::default();
     ops::update(&mut copy, values)?;
+    let own = Args::new().pos(Value::dict(copy));
+    let values = ops::call_method(ctx, &of(LINE), "_sanitize_vals", own)?;
+    let mut copy = Dict::default();
+    ops::update(&mut copy, &values)?;
     ops::call_method(
         ctx,
         &of("analytic.mixin"),
@@ -549,17 +548,17 @@ fn create_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
         Some(one) => vec![one.clone()],
         None => return Err(Exc::type_error("create() takes values")),
     };
-    let mut created = Vec::new();
-    for values in all {
-        let values = sanitized(ctx, lines, &values)?;
-        let made = store.orm(ctx, lines, "create", Args::new().pos(values.clone()));
-        let _ = &made;
-        created.push((made?, values));
-    }
-    let mut records = none.clone();
-    for (made, _) in &created {
-        records = ops::binary(ops::Op::BitOr, &records, made)?;
-    }
+    let all: Vec<Value> = all
+        .iter()
+        .map(|v| sanitized(ctx, lines, v))
+        .collect::<R<_>>()?;
+    let records = store.orm(
+        ctx,
+        lines,
+        "create",
+        Args::new().pos(Value::list(all.clone())),
+    )?;
+    let created: Vec<(Value, Value)> = iter(&records)?.collect()?.into_iter().zip(all).collect();
     let held = container(&none)?;
     let (inner, inner_records, inner_ctx) = (held.clone(), records.clone(), ctx.clone());
     // The lines exist before the context manager looks for the ones before
@@ -704,20 +703,42 @@ impl Invoices {
                 ("_inverse_analytic_distribution", none),
                 ("account.move.line.create", create_lines),
                 ("account.move.line.write", write_lines),
+                ("_reconciled_by_number", reconcile::by_number),
+                (
+                    "account.partial.reconcile.create",
+                    reconcile::create_partials,
+                ),
+                ("account.full.reconcile.create", reconcile::create_fulls),
+                ("account.move.create", reconcile::entries),
+                ("account.move._post", reconcile::post_later),
+                ("_reconcile_plan", reconcile::plan),
+                // Who reconciles may read what is reconciled.
+                ("_filtered_access", itself),
+                ("_create_tax_cash_basis_moves", reconcile::no_cash_basis),
+                ("_set_draft_caba_move_vals", reconcile::no_cash_basis_values),
+                // Empty in `account`; `sale` and `point_of_sale` have one.
+                ("_invoice_paid_hook", none),
             ]
             .into(),
             queries: vec![
-                ("FROM account_partial_reconcile part", partials),
+                ("counterpart_move.move_type", reconcile::counterparts),
+                ("FROM account_partial_reconcile part", reconcile::amounts),
+                ("SET matching_number = CASE", reconcile::number_lines),
                 ("WITH previous AS", term_accounts),
             ],
             complete,
         });
         let ctx = Ctx::new(store.host(), od_generated::METHODS, python_minor);
-        Ok(Self {
-            store,
-            ctx,
+        Ok(Self::inside(&store, &ctx))
+    }
+
+    /// The same invoices, for a method that is called while they change.
+    fn inside(store: &Store, ctx: &Ctx) -> Self {
+        Self {
+            store: store.clone(),
+            ctx: ctx.clone(),
             failed: Cell::new(false),
-        })
+        }
     }
 
     fn records(&self, model: &str, ids: Vec<i64>) -> Value {
@@ -754,6 +775,51 @@ impl Invoices {
         })
     }
 
+    /// `lines.reconcile()`.
+    pub fn reconcile(&self, lines: &[i64]) -> R<()> {
+        self.change(|| {
+            let lines = self.records(LINE, lines.to_vec());
+            self.reconcile_plan(&lines, Value::list(vec![lines.clone()]))
+        })
+    }
+
+    /// `lines._reconcile_plan(plan)`.
+    fn reconcile_plan(&self, lines: &Value, plan: Value) -> R<()> {
+        let ctx = &self.ctx;
+        let plan = Args::new().pos(plan);
+        let plan = ops::call_method(ctx, lines, "_optimize_reconciliation_plan", plan)?;
+        let mut pair = ops::unpack(&plan, 2)?;
+        let (Some(plan), Some(all)) = (pair.next(), pair.next()) else {
+            return Err(Exc::type_error("a plan and its lines"));
+        };
+        let moves = ops::getitem(ctx, &all, &Value::str("move_id"))?;
+        // Taking up the terms of an invoice again is a `write`, and any
+        // `write` on a move marks it so.
+        for one in iter(&moves)?.collect()? {
+            let invoice = Args::new().pos(Value::Bool(true));
+            if ops::call_method(ctx, &one, "is_invoice", invoice)?.truthy()
+                && ops::getitem(ctx, &one, &Value::str("needed_terms_dirty"))?.truthy()
+            {
+                let name = Value::str("is_manually_modified");
+                ops::setitem(ctx, &one, name, Value::Bool(true))?;
+            }
+        }
+        let body = {
+            let (ctx, lines) = (ctx.clone(), lines.clone());
+            move || -> R<()> {
+                let args = Args::new().pos(plan.clone()).pos(all.clone());
+                ops::call_method(&ctx, &lines, "_reconcile_plan_with_sync", args).map(|_| ())
+            }
+        };
+        self.sync(&moves, &container(&moves)?, Rc::new(body))?;
+        if let Value::Records(moves) = &moves {
+            for id in moves.ids.iter() {
+                self.balanced(*id)?;
+            }
+        }
+        self.store.settle(ctx, LINE)
+    }
+
     /// The values of the analytic lines of a journal item.
     fn analytic_lines(&self, line: i64) -> R<Vec<Value>> {
         let line = self.records(LINE, vec![line]);
@@ -770,7 +836,7 @@ impl Invoices {
     /// are the move's as they are once its defaults are filled in; `given` are
     /// the names of those the user gave.
     pub fn create(&self, values: &Value, given: &[Rc<str>], lines: Vec<Value>) -> R<i64> {
-        self.change(|| self.create_draft(values, given, lines))
+        self.change(|| self.create_draft(&Rc::default(), values, given, lines))
     }
 
     /// Make a change, unless an earlier one failed half way.
@@ -783,7 +849,13 @@ impl Invoices {
         done
     }
 
-    fn create_draft(&self, values: &Value, given: &[Rc<str>], lines: Vec<Value>) -> R<i64> {
+    fn create_draft(
+        &self,
+        env: &Rc<Env>,
+        values: &Value,
+        given: &[Rc<str>],
+        lines: Vec<Value>,
+    ) -> R<i64> {
         let moves = container(&self.records(MOVE, Vec::new()))?;
         let id = self.store.begin(MOVE);
         let record = self.records(MOVE, vec![id]);
@@ -791,6 +863,7 @@ impl Invoices {
         let values = values.clone();
         let changes = lines.into_iter().map(Change::Create).collect::<Vec<_>>();
         let record_ = record.clone();
+        let env = Rc::clone(env);
         let body = move || -> R<()> {
             for name in names(&values)? {
                 let value = ops::getitem(&ctx, &values, &Value::Str(Rc::clone(&name)))?;
@@ -801,7 +874,7 @@ impl Invoices {
                     store.convert(&ctx, &record_, &name, &value)?,
                 );
             }
-            apply(&ctx, id, &changes)?;
+            apply(&ctx, &env, id, &changes)?;
             let own: Vec<Rc<str>> = names(&values)?
                 .into_iter()
                 .chain(["line_ids".into(), "invoice_line_ids".into()])
@@ -883,7 +956,7 @@ impl Invoices {
             };
             let mut names = store.set(&ctx, MOVE, id, &values, &r.env)?;
             if !changes.is_empty() {
-                apply(&ctx, id, &changes)?;
+                apply(&ctx, &Rc::default(), id, &changes)?;
                 store.changed(MOVE, id, "invoice_line_ids");
                 names.push("invoice_line_ids".into());
             }
@@ -1151,9 +1224,8 @@ fn keep_automatic(ctx: &Ctx, line: &Value) -> R<()> {
 }
 
 /// The commands on `invoice_line_ids`.
-fn apply(ctx: &Ctx, id: i64, changes: &[Change]) -> R<()> {
-    let env = Rc::new(Env::default());
-    let lines = |ids| Value::records(LINE, ids, Rc::clone(&env));
+fn apply(ctx: &Ctx, env: &Rc<Env>, id: i64, changes: &[Change]) -> R<()> {
+    let lines = |ids| Value::records(LINE, ids, Rc::clone(env));
     // The lines of another move would be changed without what follows from it.
     let own = |line: i64| -> R<Value> {
         let line_ = lines(vec![line]);
@@ -1162,18 +1234,24 @@ fn apply(ctx: &Ctx, id: i64, changes: &[Change]) -> R<()> {
             _ => Err(Exc::not_lowered(format!("line {line} is not of move {id}"))),
         }
     };
+    let mut new = Vec::new();
+    let create = |new: &mut Vec<Value>| -> R<()> {
+        if !new.is_empty() {
+            let all = Args::new().pos(Value::list(std::mem::take(new)));
+            ops::call_method(ctx, &lines(Vec::new()), "create", all)?;
+        }
+        Ok(())
+    };
     for change in changes {
+        if !matches!(change, Change::Create(_)) {
+            create(&mut new)?;
+        }
         match change {
             Change::Create(values) => {
                 let mut line = Dict::default();
                 ops::update(&mut line, values)?;
                 line.insert(Value::str("move_id"), Value::Int(id))?;
-                ops::call_method(
-                    ctx,
-                    &lines(Vec::new()),
-                    "create",
-                    Args::new().pos(Value::dict(line)),
-                )?;
+                new.push(Value::dict(line));
             }
             Change::Update(line, values) => {
                 ops::call_method(ctx, &own(*line)?, "write", Args::new().pos(values.clone()))?;
@@ -1185,5 +1263,5 @@ fn apply(ctx: &Ctx, id: i64, changes: &[Change]) -> R<()> {
             }
         }
     }
-    Ok(())
+    create(&mut new)
 }
