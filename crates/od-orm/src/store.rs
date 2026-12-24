@@ -529,7 +529,12 @@ impl Store {
             if field.company_dependent && id > 0 {
                 return self.of_company(live, model, id, field, env);
             }
-            if let Some(language) = self.other_language(field, env).filter(|_| id > 0) {
+            // What is due is computed first, as in any language.
+            let is_due = || self.slot(model, id, name).is_some_and(|slot| slot.stale());
+            if let Some(language) = self
+                .other_language(field, env)
+                .filter(|_| id > 0 && !is_due())
+            {
                 return self.of_language(live, model, id, field, &language, env);
             }
         }

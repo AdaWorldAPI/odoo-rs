@@ -23,6 +23,7 @@ doc\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\"declared\"\t\t\t\t\t\t\t\t\t
 doc\tlines\tone2many\tline\tdoc_id\t[[\"kind\", \"=\", \"shown\"]]\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\tfound_ids\tmany2many\ttag\t\t\t\t_found\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t_search_found
 doc\ttotal\tchar\t\t\t\t\t_total\t1\t\t\t\t\t\t\t\tfound_ids.code
+doc\ttitle\tchar\t\t\t\t\t_title\t1\t\t\t\t\t\t\t\tkind\t\t\t\t\t\t\tfields_textual.Char\t{\"translate\":true}
 doc\tsized\tmany2one\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\tset null\t1\t\tfields_relational.Many2one\t{\"index\":true,\"sizes\":[1,[2]],\"?\":[\"domain\"]}
 doc\tkinds\tmany2many\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_kind:doc_id:tag_id\t\t\t\t\t\tfields_relational.Many2many\t{\"context\":{\"lang\":\"x\"},\"domain\":[[\"code\",\"=\",\"kind\"]]}
 line\tactive\tboolean\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
@@ -89,6 +90,7 @@ impl Database for Asked {
                 column("doc", "id", "int4"),
                 column("doc", "name", "jsonb"),
                 column("doc", "sized", "int4"),
+                column("doc", "title", "jsonb"),
                 column("doc", "total", "varchar"),
                 column("line", "active", "bool"),
                 column("line", "doc_id", "int4"),
@@ -523,4 +525,28 @@ fn a_text_with_other_languages_is_not_changed() {
     let refused = store.flush_all(&ctx, &store.env()).unwrap_err();
     assert_eq!(&*refused.kind, "NotLoweredError");
     assert!(asked.since("UPDATE").is_empty());
+}
+
+/// A text that is due is computed, whoever reads it, and not taken from the
+/// database for ever.
+#[test]
+fn a_text_that_is_due_is_computed_in_any_language() {
+    const METHODS: &[Method] = &[Method {
+        model: "doc",
+        name: "_title",
+        f: |ctx, args| {
+            ops::setattr(ctx, &args.pos[0], "title", Value::str("Computed"))?;
+            Ok(Value::None)
+        },
+    }];
+    let (_, store, ctx) = open_with(METHODS);
+    write(&ctx, &[1], "kind", Value::str("new")).unwrap();
+    let context = Args::new().pos(dict("lang", Value::str("fr_FR")));
+    let read = ops::call_method(&ctx, &docs(&[1]), "with_context", context).unwrap();
+    let Value::Records(read) = read else {
+        panic!("no record")
+    };
+    // Its column would lose the other languages.
+    let refused = store.flush_all(&ctx, &read.env).unwrap_err();
+    assert!(refused.to_string().contains("doc.title"), "{refused}");
 }
