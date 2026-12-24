@@ -8,7 +8,7 @@ use std::rc::Rc;
 use od_orm::{Registry, Setup, Store};
 use ruff_python_polyfill::{iter, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
 
-const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends";
+const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute";
 
 /// A box whose items add up: `twice` has no column, `text` depends on it, and
 /// `size` is a method's result that a given value replaces.
@@ -17,7 +17,10 @@ const FIELDS: &[&str] = &[
     "model=box field=total type=float compute=_total store=1 depends=lines.qty",
     "model=box field=twice type=float compute=_twice depends=total",
     "model=box field=text type=char compute=_text store=1 depends=twice",
-    "model=box field=size type=float compute=_size store=1 given=1 depends=total",
+    "model=box field=size type=float compute=_size store=1 given=1 depends=total,count",
+    "model=box field=count type=integer store=1",
+    "model=box field=early type=float compute=_nothing store=1 precompute=1",
+    "model=box field=late type=float compute=_nothing store=1",
     "model=box field=digits type=float store=1 digits=2",
     "model=box field=split type=json store=1",
     "model=box field=owner type=char store=1",
@@ -80,6 +83,22 @@ fn number(value: &Value) -> f64 {
 static METHODS: &[Method] = &[
     Method {
         model: "box",
+        name: "_no_large",
+        f: |ctx, args| {
+            let is = |field, limit| Ok(number(&get(ctx, &args.pos[0], field)?) > limit);
+            if is("total", 100.0)? {
+                return Err(Exc::new("odoo.exceptions.ValidationError", "too large"));
+            }
+            Ok(Value::None)
+        },
+    },
+    Method {
+        model: "box",
+        name: "_nothing",
+        f: |_, _| Ok(Value::None),
+    },
+    Method {
+        model: "box",
         name: "_size",
         f: |ctx, args| compute(ctx, &args, "size", |ctx, one| get(ctx, one, "total")),
     },
@@ -127,6 +146,7 @@ impl Boxes {
         let registry = Registry::parse(
             &table(),
             "model\torder\nbox\tid\nitem\trank, id\npart\tid\n",
+            "model\tmethod\tfields\nbox\t_no_large\tcount,total\n",
         )
         .unwrap();
         let store = Store::new(Setup {
@@ -239,6 +259,10 @@ fn a_value_written_again_is_still_a_change() {
     boxes.write("box", 1, "total", Value::Float(7.0));
     boxes.read("text").unwrap();
     assert_eq!(boxes.ran(), ["text", "twice"]);
+    // The box of an item is the items of the box.
+    boxes.write("item", 1, "box_id", Boxes::of("box", 1));
+    boxes.read("total").unwrap();
+    assert_eq!(boxes.ran(), ["total"]);
 }
 
 #[test]
@@ -399,4 +423,116 @@ fn what_is_not_known_is_refused() {
         get(&boxes.ctx, &Value::records("box", vec![1], sizes), "total"),
         "sizes",
     );
+}
+
+#[test]
+fn a_deletion_clears_the_record_and_keeps_its_place() {
+    let boxes = Boxes::new();
+    let next = boxes.store.next_id();
+    ops::call_method(&boxes.ctx, &Boxes::of("item", 2), "unlink", Args::new()).unwrap();
+    assert_eq!(boxes.store.ids("item"), [1]);
+    assert_eq!(boxes.store.is_null("item", 2, "qty"), None, "not even NULL");
+    refused(
+        get(&boxes.ctx, &Boxes::of("item", 2), "qty"),
+        "item(2) is not loaded",
+    );
+    assert_eq!(number(&boxes.read("total").unwrap()), 3.0);
+    // What is written to it goes nowhere, and no other record gets its id.
+    boxes.write("item", 2, "rank", Value::Int(1));
+    assert_eq!(boxes.store.ids("item"), [1]);
+    assert_eq!(boxes.store.begin("item"), next);
+    boxes.store.load("item", 2, "qty", Value::Float(1.0));
+    assert!(!boxes.store.has("item", 2, "rank"), "its value is zero too");
+
+    // The same for one that was never stored.
+    let none = Value::records("box", Vec::new(), Rc::new(Env::default()));
+    let new = || {
+        let given = Args::new().pos(dict([("owner", Value::str("me"))]));
+        match ops::call_method(&boxes.ctx, &none, "new", given).unwrap() {
+            Value::Records(r) => r.ids[0],
+            other => panic!("{other:?}"),
+        }
+    };
+    let first = new();
+    boxes.store.forget_new("box");
+    assert!(!boxes.store.has("box", first, "owner"));
+    assert_eq!(new(), first - 1);
+}
+
+#[test]
+fn null_reads_as_zero_and_is_none() {
+    let boxes = Boxes::new();
+    let null = |field| boxes.store.is_null("box", 1, field);
+    boxes.store.load_null("box", 1, "digits");
+    boxes.store.load("box", 1, "owner", Value::Bool(false));
+    assert_eq!(number(&boxes.read("digits").unwrap()), 0.0);
+    assert!(matches!(boxes.read("owner").unwrap(), Value::Bool(false)));
+    assert_eq!([null("digits"), null("owner")], [Some(true); 2]);
+    boxes.write("box", 1, "digits", Value::Float(0.0));
+    boxes.write("box", 1, "owner", Value::str(""));
+    assert_eq!([null("digits"), null("owner")], [Some(false); 2]);
+    // Of what has no value nothing is known.
+    assert_eq!(null("split"), None);
+}
+
+#[test]
+fn a_zero_in_place_of_null_is_a_change() {
+    let boxes = Boxes::new();
+    // NULL is kept as 0 as well: only its presence differs.
+    boxes.store.load_null("box", 1, "count");
+    let one = Boxes::of("box", 1);
+    // An assignment, which unlike `write` only changes what is different.
+    let assign = || {
+        ops::setitem(&boxes.ctx, &one, Value::str("count"), Value::Int(0)).unwrap();
+        boxes.read("size").unwrap();
+        boxes.ran()
+    };
+    assert_eq!(assign(), ["size"]);
+    assert_eq!(assign(), [""; 0]);
+}
+
+#[test]
+fn null_comes_last_in_an_order() {
+    let boxes = Boxes::new();
+    // It reads as 0, which would come first.
+    boxes.store.load_null("item", 2, "rank");
+    let Value::Records(lines) = boxes.read("lines").unwrap() else {
+        panic!("no records")
+    };
+    assert_eq!(*lines.ids, [1, 2]);
+}
+
+#[test]
+fn a_constraint_is_checked_after_a_change_of_its_fields() {
+    let boxes = Boxes::new();
+    let env = Rc::new(Env::default());
+    let write = |model, id, field, value| {
+        let values = dict([(field, value)]);
+        boxes.store.write(&boxes.ctx, model, id, &values, &env)
+    };
+    let refused = |result: R<()>| result.unwrap_err().to_string().contains("too large");
+    assert!(refused(write("box", 1, "total", Value::Float(101.0))));
+    // It is not asked when another field changes.
+    write("box", 1, "owner", Value::str("me")).unwrap();
+    assert!(refused(write("box", 1, "count", Value::Int(1))));
+    // A computed value is checked where it is computed.
+    write("box", 1, "total", Value::Float(1.0)).unwrap();
+    write("item", 1, "qty", Value::Float(200.0)).unwrap();
+    let read = boxes.read("total").unwrap_err();
+    assert!(read.to_string().contains("too large"), "{read}");
+}
+
+#[test]
+fn what_a_new_record_has_unassigned_depends_on_when_it_is_computed() {
+    let boxes = Boxes::new();
+    let id = boxes.store.begin("box");
+    let read = |field| {
+        let value = get(&boxes.ctx, &Boxes::of("box", id), field).unwrap();
+        assert_eq!(number(&value), 0.0);
+        boxes.store.is_null("box", id, field)
+    };
+    // Before it is stored, so it is stored as the zero it reads as.
+    assert_eq!(read("early"), Some(false));
+    // Afterwards: what no method assigned stays without a value.
+    assert_eq!(read("late"), Some(true));
 }

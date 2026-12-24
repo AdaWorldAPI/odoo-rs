@@ -271,6 +271,32 @@ fn nothing_can_be_done_after_a_change_that_failed() {
 }
 
 #[test]
+fn a_line_of_another_invoice_is_left_alone() {
+    let recording = recording();
+    let case = &recording.cases[0];
+    let line = || values(&case["lines"][0]);
+    for change in [Change::Delete, |id| {
+        Change::Update(id, Value::dict(Default::default()))
+    }] {
+        let invoices = company(&recording, case);
+        let create = || {
+            invoices
+                .create(&values(&case["move"]), &[], vec![line()])
+                .unwrap()
+        };
+        let (one, other) = (create(), create());
+        let theirs = invoices.lines(other).unwrap()[0];
+        let error = invoices
+            .write(one, &values(&json!({})), vec![change(theirs)])
+            .unwrap_err();
+        assert_eq!(
+            *error.message,
+            format!("line {theirs} is not of move {one}")
+        );
+    }
+}
+
+#[test]
 fn every_invoice_is_as_odoo_has_it() {
     let recording = recording();
     let mut agreed = 0;

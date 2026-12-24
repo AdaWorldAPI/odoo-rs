@@ -8,7 +8,7 @@ import os
 
 from odoo import release
 
-COLUMNS = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends".split()
+COLUMNS = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute".split()
 
 
 def flag(v):
@@ -31,9 +31,13 @@ def default(field):
     return json.dumps(value) if isinstance(value, (bool, int, float, str)) else "?"
 
 
-rows, orders = [], []
+rows, orders, checks = [], [], []
 for model in sorted(os.environ["REGISTRY_MODELS"].split()):
     orders.append([model, env[model]._order])
+    for check in env[model]._constraint_methods:
+        # One whose fields a function names is wrapped once they are known.
+        inner = [c.cell_contents for c in check.__closure__ or () if callable(c.cell_contents)] if check.__name__ == "wrapper" else []
+        checks.append([model, (inner or [check])[0].__name__, ",".join(sorted(check._constrains))])
     for name, f in sorted(env[model]._fields.items()):
         if name == "id":
             continue
@@ -46,8 +50,9 @@ for model in sorted(os.environ["REGISTRY_MODELS"].split()):
             domain(f) if f.type == "one2many" else "", f.related or "", compute, flag(f.store), flag(f.compute and not f.related and not f.readonly),
             digits and str(digits[1]) or "", f.get_currency_field(env[model]) if f.type == "monetary" else "", flag(f.company_dependent), default(f),
             f.inverse if isinstance(f.inverse, str) else flag(f.inverse and not f.related) and "?", ",".join(env.registry.field_depends_context[f]), ",".join(env.registry.field_depends[f]),
+            f"{f.relation}:{f.column1}:{f.column2}" if f.type == "many2many" and f.store else "", flag(f.precompute),
         ])
-for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order"], orders)):
+for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order"], orders), ("constraints.tsv", ["model", "method", "fields"], checks)):
     out = open(os.path.join(os.environ["REGISTRY_OUT"], name), "w")
     out.write(f"# Odoo {release.version} at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.\n")
     out.write("\t".join(columns) + "\n")

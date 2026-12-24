@@ -9,8 +9,11 @@ repository.workspace = true
 [dependencies]
 od-generated = { path = "../od-generated" }
 od-orm = { path = "../od-orm" }
+od-posting = { path = "../od-posting" }
+postgres = "0.19"
 ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
 
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
 [dev-dependencies]
-serde_json = "1"
 flate2 = "1"

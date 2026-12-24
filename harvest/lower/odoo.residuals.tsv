@@ -1,5 +1,6 @@
 #version 1
 #schema reason	subject
+CALLEE_NOT_NAMED	odoo::account.fiscal.position::_get_fiscal_position
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_account_id
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_amount_residual
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_analytic_distribution
@@ -12,13 +13,26 @@ CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_account_id
 CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_amount_currency
 CALLEE_NOT_NAMED	odoo::account.move.line::_sync_invoice
 CALLEE_NOT_NAMED	odoo::account.move::_compute_amount
+CALLEE_NOT_NAMED	odoo::account.move::_compute_company_id
+CALLEE_NOT_NAMED	odoo::account.move::_compute_date
+CALLEE_NOT_NAMED	odoo::account.move::_compute_highest_name
+CALLEE_NOT_NAMED	odoo::account.move::_compute_invoice_default_sale_person
+CALLEE_NOT_NAMED	odoo::account.move::_compute_name
+CALLEE_NOT_NAMED	odoo::account.move::_compute_partner_bank_id
+CALLEE_NOT_NAMED	odoo::account.move::_compute_payment_state
+CALLEE_NOT_NAMED	odoo::account.move::_compute_tax_country_id
 CALLEE_NOT_NAMED	odoo::account.move::_conditional_add_to_compute
 CALLEE_NOT_NAMED	odoo::account.move::_field_will_change
+CALLEE_NOT_NAMED	odoo::account.move::_get_accounting_date
+CALLEE_NOT_NAMED	odoo::account.move::_inverse_name
 CALLEE_NOT_NAMED	odoo::account.move::_recompute_cash_rounding_lines
+CALLEE_NOT_NAMED	odoo::account.move::_search_default_journal
 CALLEE_NOT_NAMED	odoo::account.move::_sync_dynamic_line
 CALLEE_NOT_NAMED	odoo::account.move::_sync_dynamic_line_needed_values
 CALLEE_NOT_NAMED	odoo::account.move::_sync_non_deductible_base_lines
 CALLEE_NOT_NAMED	odoo::account.move::_sync_tax_lines
 CALLEE_NOT_NAMED	odoo::account.move::_sync_unbalanced_lines
+CALLEE_NOT_NAMED	odoo::res.company::_get_user_lock_date
 CALLEE_NOT_NAMED	odoo::res.currency::_compute_current_rate
 CALLEE_NOT_NAMED	odoo::res.currency::_get_conversion_rate
+CALLEE_NOT_NAMED	odoo::res.partner::address_get

@@ -3,10 +3,10 @@
 
 use std::collections::BTreeMap;
 
-use ruff_python_polyfill::FieldType;
+use ruff_python_polyfill::{FieldType, Value};
 
 /// The values a one2many's lines must have: field, accepted values.
-pub type Leaves = Vec<(String, Vec<String>)>;
+pub type Leaves = Vec<(String, Vec<serde_json::Value>)>;
 
 /// A field as the registry has it.
 #[derive(Debug, Clone, Default)]
@@ -28,6 +28,11 @@ pub struct Field {
     /// Decimal places of a float; `None` keeps every digit.
     pub digits: Option<i64>,
     pub currency_field: String,
+    /// Kept once per company.
+    pub company_dependent: bool,
+    /// For a stored many2many: its table, the column of this model and that of
+    /// the comodel.
+    pub relation: Option<(String, String, String)>,
     /// The value a new record gets. `Err` holds what only Odoo can compute.
     pub default: Option<Result<serde_json::Value, ()>>,
     pub inverse: String,
@@ -35,11 +40,24 @@ pub struct Field {
     /// not count: the store refuses to read with it.
     pub by_context: bool,
     pub depends: Vec<Vec<String>>,
+    /// Computed before a new record is stored, which then has a value of it,
+    /// be it an empty one.
+    pub precompute: bool,
 }
 
 impl Field {
     pub fn is_relation(&self) -> bool {
         matches!(self.kind.as_str(), "many2one" | "one2many" | "many2many")
+    }
+
+    /// Whether Odoo stores this value of the field as NULL. A zero is stored as
+    /// one, and so is a boolean's `False`.
+    pub fn is_null(&self, value: &Value) -> bool {
+        match (self.kind.as_str(), value) {
+            ("integer" | "float" | "monetary" | "boolean", _) => false,
+            ("many2one", Value::Records(r)) => r.ids.is_empty(),
+            (_, value) => matches!(value, Value::None | Value::Bool(false)),
+        }
     }
 
     pub fn field_type(&self) -> FieldType {
@@ -70,6 +88,9 @@ pub struct Registry {
     /// By model, the fields its records are read in order of, and whether each
     /// descends.
     orders: BTreeMap<String, Vec<(String, bool)>>,
+    /// By model, the methods that check its records and the fields after whose
+    /// change they do.
+    checks: BTreeMap<String, Vec<(String, Vec<String>)>>,
 }
 
 fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
@@ -82,11 +103,14 @@ fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
             .into_iter()
             .map(|(field, op, value)| {
                 let values = match (op.as_str(), value) {
-                    ("=", serde_json::Value::String(v)) => vec![v],
-                    ("in", serde_json::Value::Array(vs)) => vs
-                        .iter()
-                        .map(|v| v.as_str().map(str::to_owned))
-                        .collect::<Option<_>>()?,
+                    ("=", v @ (serde_json::Value::String(_) | serde_json::Value::Bool(_))) => {
+                        vec![v]
+                    }
+                    ("in", serde_json::Value::Array(vs))
+                        if vs.iter().all(serde_json::Value::is_string) =>
+                    {
+                        vs
+                    }
                     _ => return None,
                 };
                 Some((field, values))
@@ -98,7 +122,7 @@ fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
 
 impl Registry {
     /// Parses the exported tables. The error names the line.
-    pub fn parse(fields: &str, models: &str) -> Result<Self, String> {
+    pub fn parse(fields: &str, models: &str, checks: &str) -> Result<Self, String> {
         let mut lines = fields.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<&str> = lines.next().ok_or("an empty table")?.split('\t').collect();
         let mut registry = Self::default();
@@ -131,6 +155,12 @@ impl Registry {
                         n => Some(n.parse().map_err(|_| format!("digits in: {line}"))?),
                     },
                     currency_field: get("currency_field")?.to_owned(),
+                    company_dependent: get("company_dependent")? == "1",
+                    relation: match split(get("relation")?, ':').as_slice() {
+                        [] => None,
+                        [table, one, other] => Some((table.clone(), one.clone(), other.clone())),
+                        _ => return Err(format!("relation in: {line}")),
+                    },
                     default: match get("default")? {
                         "" => None,
                         "?" => Some(Err(())),
@@ -145,6 +175,7 @@ impl Registry {
                         .iter()
                         .map(|p| split(p, '.'))
                         .collect(),
+                    precompute: get("precompute")? == "1",
                 };
             registry
                 .models
@@ -166,6 +197,14 @@ impl Registry {
                 )
             });
             registry.orders.insert(model.to_owned(), parts.collect());
+        }
+        for line in checks.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let [model, method, fields] = line.split('\t').collect::<Vec<_>>()[..] else {
+                return Err(format!("no constraint: {line}"));
+            };
+            let fields = fields.split(',').map(str::to_owned).collect();
+            let of_model = registry.checks.entry(model.to_owned()).or_default();
+            of_model.push((method.to_owned(), fields));
         }
         Ok(registry)
     }
@@ -216,8 +255,20 @@ impl Registry {
             .map(|(n, f)| (n.as_str(), f))
     }
 
-    pub(crate) fn order(&self, model: &str) -> Option<&[(String, bool)]> {
+    pub fn order(&self, model: &str) -> Option<&[(String, bool)]> {
         self.orders.get(model).map(Vec::as_slice)
+    }
+
+    /// The methods that check a record after a change of these fields.
+    pub(crate) fn checks<'a>(
+        &'a self,
+        model: &str,
+        names: &'a [&str],
+    ) -> impl Iterator<Item = &'a str> {
+        let of_model = self.checks.get(model).into_iter().flatten();
+        of_model
+            .filter(|(_, fields)| fields.iter().any(|f| names.contains(&f.as_str())))
+            .map(|(method, _)| method.as_str())
     }
 
     /// The fields one method computes.
