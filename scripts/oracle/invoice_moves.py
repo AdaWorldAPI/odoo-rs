@@ -22,6 +22,11 @@ def line_vals(purchase):
     }
     if rng.random() < 0.2:
         vals["product_id"] = rng.choice(products).id
+    if positions and rng.random() < 0.5:
+        # What it does not say comes from the product, by the fiscal position.
+        vals["product_id"] = rng.choice(products).id
+        for name in rng.choice([["tax_ids"], ["account_id"], ["tax_ids", "account_id"], ["tax_ids", "account_id", "price_unit", "name"]]):
+            del vals[name]
     if rng.random() < 0.2:
         split = rng.choice([100, 60, 25.5])
         vals["analytic_distribution"] = {str(analytic[0].id): split, str(analytic[rng.randint(1, 2)].id): 100 - split} if split < 100 else {str(analytic[0].id): 100}
@@ -36,6 +41,7 @@ def move_vals():
     return {
         "move_type": kind, "partner_id": rng.choice(partners).id, "invoice_date": day, "date": day, "currency_id": rng.choice(currencies).id,
         "invoice_payment_term_id": rng.choice([False, *terms.ids]), "invoice_cash_rounding_id": rng.choice([False, False, False, *cash.ids]),
+        **({"fiscal_position_id": rng.choice(positions).id} if positions and rng.random() < 0.2 else {}),
         "ref": rng.choice([False, "R-1"]), "payment_reference": rng.choice([False, False, "PAY 1"]),
         "invoice_line_ids": [Command.create(line_vals(kind.startswith("in_"))) for _ in range(rng.choice([1, 1, 2, 3, 5]))],
     }
@@ -55,6 +61,8 @@ def edit(move):
     purchase = move.is_purchase_document(include_receipts=True)
     own = [i for i, line in enumerate(lines) if line.display_type == "product"]
     kind = rng.choice(["price", "price", "taxes", "add", "remove", "currency", "term", "date", "rounding", "discount"] + ["partner"] * (len(partners) > 1))
+    if positions and rng.random() < 0.15:
+        return {"fiscal_position_id": rng.choice([False, *(p.id for p in positions)])}, []
     if kind == "partner":
         return {"partner_id": rng.choice(partners).id}, []
     if kind in ("price", "taxes", "discount") and own:

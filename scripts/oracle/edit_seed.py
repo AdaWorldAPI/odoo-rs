@@ -1,7 +1,9 @@
 # Creates and commits random draft invoices for edit_odoo.py to change.
 #
 # Run through `odoo-bin shell` on a database with `account` installed.
-# EDIT_SEED and EDIT_CASES are the seed and how many.
+# EDIT_SEED and EDIT_CASES are the seed and how many. With EDIT_DUE, most taxes
+# are due on payment; with EDIT_POSITIONS, there are fiscal positions that give
+# other taxes and accounts; with EDIT_LANGUAGES, partners read others than English.
 import json
 import os
 import random
@@ -36,6 +38,64 @@ for kind, code, active in [("income", "OLD1", False), ("off_balance", "OFF1", Tr
 partners += [firm, contact, methodical]
 plain_product = env["product.product"].create({"name": "Coded", "default_code": "C-1", "description_sale": "As sold", "description_purchase": "As bought"})
 products += [plain_product]
+if os.environ.get("EDIT_DUE"):
+    waiting = account("451090", "liability_current", reconcile=True)
+    late = {"tax_exigibility": "on_payment"}
+    pool += [t for t in pool if t.tax_exigibility == "on_payment"] * 12 + [
+        tax("on payment 9%", 9, sequence=30, cash_basis_transition_account_id=waiting.id, **late),
+        tax("on payment 19%", 19, sequence=32, parts=split, cash_basis_transition_account_id=transition.id, **late),
+        tax("on payment 6%", 6, sequence=33, include_base_amount=True, cash_basis_transition_account_id=transition.id, **late, **incl),
+    ] * 6
+    company.write({
+        "tax_cash_basis_journal_id": rng.random() < 0.9 and env["account.journal"].create({"name": "Due", "code": "ODUE", "type": "general", "company_id": company.id}).id,
+        "account_cash_basis_base_account_id": rng.random() < 0.5 and account("451091", "liability_current").id,
+    })
+if os.environ.get("EDIT_POSITIONS"):
+    Position = env["account.fiscal.position"].with_company(company)
+    abroad, away = account("700200", "income"), account("600200", "expense")
+    be, nl, fr = (env.ref(f"base.{code}") for code in ("be", "nl", "fr"))
+    owed = account("400200", "asset_receivable", reconcile=True)
+    maps = [{"account_src_id": income.id, "account_dest_id": abroad.id}, {"account_src_id": expense.id, "account_dest_id": away.id}]
+    positions = [
+        Position.create({"name": name, "company_id": company.id, "sequence": at, "account_ids": [Command.create(m) for m in accounts], **vals})
+        for at, (name, accounts, vals) in enumerate([
+            ("At home", [], {"auto_apply": True, "country_id": be.id}),
+            ("With a number", maps, {"auto_apply": True, "country_id": nl.id, "vat_required": True}),
+            ("Near", maps[:1], {"auto_apply": True, "country_id": nl.id, "zip_from": "1000", "zip_to": "2999"}),
+            ("Europe", [*maps, {"account_src_id": receivable.id, "account_dest_id": owed.id}], {"auto_apply": True, "country_group_id": env.ref("base.europe").id}),
+            ("By hand", maps[1:], {}),
+        ])
+    ]
+    home, number, near, europe, by_hand = positions
+    replaced = [t for t in pool if t.name in ("21%", "6%", "21% incl")]
+    for name, amount, at, of in [("0% number", 0, [number, europe], replaced[:2]), ("9% near", 9, [near], replaced[:1]), ("19% near", 19, [near], replaced[:1]), ("0% by hand", 0, [by_hand], replaced)]:
+        pool.append(tax(name, amount, sequence=50 + amount, fiscal_position_ids=[Command.set([p.id for p in at])], original_tax_ids=[Command.set([t.id for t in of])]))
+    partners += [
+        Partner.create({"name": name, "country_id": country.id, **vals})
+        for name, country, vals in [("Numbered", nl, {"vat": "NL123456782B90"}), ("Near", nl, {"zip": "1500"}), ("Far", nl, {"zip": "9000"}), ("French", fr, {}), ("Home", be, {}), ("Fixed", fr, {"property_account_position_id": by_hand.id})]
+    ]
+    products += [
+        env["product.product"].create({"name": f"Taxed {t.name}", "taxes_id": [Command.set(t.ids)], "supplier_taxes_id": [Command.set(t.ids)], "property_account_income_id": income.id, "property_account_expense_id": expense.id, "list_price": 12.34, "standard_price": 5.6})
+        for t in replaced
+    ]
+if os.environ.get("EDIT_LANGUAGES"):
+    for code in ("fr_FR", "nl_NL"):
+        env["res.lang"]._activate_lang(code)
+    in_french, in_dutch = (dict(lang=code) for code in ("fr_FR", "nl_NL"))
+    for product in products[1:]:
+        # Not each has each text in each language.
+        product.with_context(**in_french).name = f"{product.name} (fr)"
+        if rng.random() < 0.6:
+            product.write({"description_sale": "Sold", "description_purchase": "Bought"})
+            product.with_context(**in_french).description_sale = "Vendu"
+        if rng.random() < 0.6:
+            product.with_context(**in_dutch).write({"name": "Een product", "description_purchase": "Gekocht"})
+    for record in [*pool, *terms, *cash]:
+        if rng.random() < 0.5:
+            record.with_context(**in_french).name = f"{record.name} (fr)"
+    partners += [Partner.create({"name": name, "lang": lang}) for name, lang in [("Un client", "fr_FR"), ("Een klant", "nl_NL"), ("Sans langue", False)]]
+    partners[1].lang = "fr_FR"
+    products += products[1:]
 env.flush_all()
 made = 0
 while made < int(os.environ["EDIT_CASES"]):
@@ -57,7 +117,6 @@ for table, columns in {
         for column in columns:
             if rng.random() < 0.15:
                 env.cr.execute(f"UPDATE {table} SET {column} = NULL WHERE id = %s", [id_])
-# Invoices od-edit must leave alone, by what refused.tsv calls them.
 def another(vals=None, **move):
     line = {"name": "Work", "price_unit": 100, "account_id": income.id, "tax_ids": [Command.set(pool[0].ids)], **(vals or {})}
     day = datetime.date(2024, 5, 1)
@@ -98,19 +157,13 @@ for number, month in [(1, 6), (2, 6), (3, 6), (1, 7), (1, 8), (1, 9), (3, 9), (1
     another(name=f"INV/2024/{month:02}/000{number}", invoice_date=datetime.date(2024, month, 1), date=datetime.date(2024, month, 1))
 (posted | reset).action_post()
 reset.button_draft()
-env["res.lang"]._activate_lang("fr_FR")
 position = env["account.fiscal.position"].create({"name": "Elsewhere", "company_id": company.id})
 env["account.move"].create({"move_type": "entry", "date": datetime.date(2024, 5, 1), "journal_id": env["account.journal"].create({"name": "Misc", "code": "OMIS", "type": "general", "company_id": company.id}).id})
 another(fiscal_position_id=position.id)
-branch = {
-    "to a partner who reads another language than English": another(partner_id=env["res.partner"].create({"name": "Un client", "lang": "fr_FR"}).id),
-}
-for what, move in branch.items():
-    print("LEAVE", json.dumps([what, move.id]))
 
 # What invoice_moves.py calls by name, for the process that edits.
 known = {
     "company": company, "partner": partner, "product": product, "cash": cash, "terms": terms, "analytic": analytic, "income": income, "expense": expense,
 }
-print("SEEDED", json.dumps({"leave": [posted.id] + [m.id for m in branch.values()], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products]}))
+print("SEEDED", json.dumps({"leave": [posted.id], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products], "positions": [p.id for p in positions]}))
 env.cr.commit()

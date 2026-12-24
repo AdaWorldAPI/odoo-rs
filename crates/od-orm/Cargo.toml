@@ -9,3 +9,7 @@ repository.workspace = true
 [dependencies]
 ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+
+[dev-dependencies]
+# For the classes of the fields.
+od-generated = { path = "../od-generated" }

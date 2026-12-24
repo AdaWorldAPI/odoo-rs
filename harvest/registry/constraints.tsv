@@ -51,6 +51,7 @@ account.tax	validate_tax_group_id	tax_group_id
 ir.attachment	_check_circular_attachment	res_id,res_model
 payment.provider	_check_manual_capture_supported_by_payment_methods	capture_manually
 payment.token	_check_partner_is_never_public	partner_id
+product.category	_check_category_recursion	parent_id
 product.product	_check_barcode_uniqueness	barcode
 product.product	_check_company_id	company_id
 product.template	_check_barcode_uniqueness	company_id

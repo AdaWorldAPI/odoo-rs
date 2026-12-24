@@ -17,6 +17,10 @@ others = ["addons/*/models/*.py", "addons/*/wizard/*.py"]
 roots = [
     # What the registry names as the search of a field.
     "account.account._search_account_root", "account.account._search_code", "account.account._search_display_name", "account.account._search_include_initial_balance", "account.account._search_internal_group", "account.account._search_placeholder_code", "account.account._search_used", "account.analytic.line._search_analytic_profitability", "account.analytic.line._search_fiscal_date", "account.analytic.plan._search_root_id", "account.group._search_display_name", "account.move._search_journal_group_id", "account.move._search_move_sent_values", "account.move._search_next_payment_date", "account.move._search_reconciled_payment_ids", "account.move._search_secured", "account.move.line._search_account_id", "account.move.line._search_journal_group_id", "account.move.line._search_payment_date", "account.tax._search_price_include", "product.product._search_all_product_tag_ids", "product.product._search_display_name", "product.product._search_is_in_selected_section_of_order", "res.company._search_display_name", "res.currency.rate._search_display_name", "res.groups._search_all_implied_by_ids", "res.groups._search_all_implied_ids", "res.groups._search_all_user_ids", "res.groups._search_full_name", "res.partner.bank._search_acc_number", "res.partner.category._search_display_name", "res.users._search_all_group_ids", "res.users._search_display_name", "res.users._search_res_users_settings_id",
+    # What fields of products, units and countries are computed by.
+    "product.category._compute_complete_name", "product.category._compute_display_name", "product.category._compute_product_count", "product.product._compute_all_product_tag_ids", "product.product._compute_combination_indices", "product.product._compute_is_product_variant", "product.product._compute_partner_ref", "product.product._compute_product_code", "product.product._compute_product_lst_price", "product.product._compute_product_price_extra", "product.product._compute_tax_string", "product.product._compute_write_date", "product.template._compute_barcode", "product.template._compute_cost_currency_id", "product.template._compute_currency_id", "product.template._compute_default_code", "product.template._compute_display_name", "product.template._compute_fiscal_country_codes", "product.template._compute_has_configurable_attributes", "product.template._compute_is_dynamically_created", "product.template._compute_is_product_variant", "product.template._compute_product_variant_count", "product.template._compute_product_variant_id", "product.template._compute_purchase_ok", "product.template._compute_service_tracking", "product.template._compute_standard_price", "product.template._compute_tax_string", "product.template._compute_valid_product_template_attribute_line_ids", "product.template._compute_volume", "product.template._compute_volume_uom_name", "product.template._compute_weight", "product.template._compute_weight_uom_name", "product.template.attribute.value._compute_display_name", "res.country._compute_country_group_codes", "res.country.state._compute_display_name", "uom.uom._compute_display_name", "uom.uom._compute_factor", "uom.uom._compute_fiscal_country_codes", "uom.uom._compute_rounding", "uom.uom._compute_sequence",
+    # How an amount is written, for od-orm.
+    "odoo.orm.fields_numeric.Monetary.convert_to_column_insert",
     # The fields of a model are of these, as the registry says.
     "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_temporal.Datetime",
     "account.tax._prepare_base_line_for_taxes_computation",
@@ -709,6 +713,14 @@ modules = [
     { name = "odoo.addons.l10n_de.models.account_move", path = "addons/l10n_de/models/account_move.py" },
     { name = "odoo.addons.l10n_de.models.res_company", path = "addons/l10n_de/models/res_company.py" },
     { name = "odoo.addons.account.models.account_lock_exception", path = "addons/account/models/account_lock_exception.py" },
+    { name = "odoo.addons.account.models.account_account_tag", path = "addons/account/models/account_account_tag.py" },
+    { name = "odoo.addons.account.models.product", path = "addons/account/models/product.py" },
+    { name = "odoo.addons.l10n_de.models.datev", path = "addons/l10n_de/models/datev.py" },
+    { name = "odoo.addons.product.models.product_category", path = "addons/product/models/product_category.py" },
+    { name = "odoo.addons.product.models.product_template", path = "addons/product/models/product_template.py" },
+    { name = "odoo.addons.base.models.res_country", path = "odoo/addons/base/models/res_country.py" },
+    { name = "odoo.addons.uom.models.uom_uom", path = "addons/uom/models/uom_uom.py" },
+    { name = "odoo.addons.account.models.uom_uom", path = "addons/account/models/uom_uom.py" },
     { name = "odoo.addons.product.models.product_product", path = "addons/product/models/product_product.py" },
     { name = "odoo.addons.product.models.product_template_attribute_line", path = "addons/product/models/product_template_attribute_line.py" },
     { name = "odoo.addons.product.models.product_template_attribute_value", path = "addons/product/models/product_template_attribute_value.py" },
@@ -868,8 +880,6 @@ calls = [
     "_synchronize_from_moves", "action_undo_reconciliation",
     # who and where
     "_build_no_journal_error_msg",
-    # defaults of an invoice line, taken as given
-    "_get_tax_included_unit_price", "get_product_accounts",
     # analytic lines and the columns of their plans
     "_sync_all_plan_column",
 ]
@@ -952,6 +962,9 @@ recompute = "od-orm computes what is due"
 compute_value = "od-orm computes what is due"
 _description_string = "the database has the label"
 _description_selection = "the database has the labels"
+
+[boundary.members."odoo.orm.fields_textual.Html"]
+_convert = "Odoo has lxml parse a text and write it anew without what is not safe"
 
 # Where the others are defined, which says what shape their answer has.
 [boundary.intake]

@@ -62,6 +62,13 @@ pub struct Field {
 }
 
 impl Field {
+    /// Whether it is a text that each language has its own of.
+    pub(crate) fn is_translated(&self) -> bool {
+        let others = self.own.get("?").and_then(|others| others.as_array());
+        let by_terms = others.is_some_and(|others| others.iter().any(|o| o == "translate"));
+        by_terms || self.own.get("translate").is_some_and(|by| by == true)
+    }
+
     pub fn is_relation(&self) -> bool {
         matches!(self.kind.as_str(), "many2one" | "one2many" | "many2many")
     }

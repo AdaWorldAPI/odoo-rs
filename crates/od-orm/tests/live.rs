@@ -2,6 +2,8 @@
 //! few statements and writes all of them down; that the answers of a real one
 //! lead to Odoo's rows is what `scripts/oracle` compares.
 
+mod common;
+
 use std::cell::{Cell as Flag, RefCell};
 use std::rc::Rc;
 
@@ -13,7 +15,7 @@ use serde_json::json;
 const FIELDS: &str = "\
 model\tfield\ttype\tcomodel\tinverse_name\tdomain\trelated\tcompute\tstore\tgiven\tdigits\tcurrency_field\tcompany_dependent\tdefault\tinverse\tcontext\tdepends\trelation\tprecompute\tcopy\tondelete\treadonly\tsearch\tclass\town
 doc\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
-doc\tname\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+doc\tname\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tfields_textual.Char\t{\"translate\":true}
 doc\tshown\tchar\t\t\t\t\t_shown\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\ttag_ids\tmany2many\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_tag:doc_id:tag_id\t\t\t\t\t
 doc\taccount\tchar\t\t\t\t\t\t1\t\t\t\t1\t\t\t\t\t\t\t\t\t\t
@@ -21,7 +23,9 @@ doc\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\"declared\"\t\t\t\t\t\t\t\t\t
 doc\tlines\tone2many\tline\tdoc_id\t[[\"kind\", \"=\", \"shown\"]]\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\tfound_ids\tmany2many\ttag\t\t\t\t_found\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t_search_found
 doc\ttotal\tchar\t\t\t\t\t_total\t1\t\t\t\t\t\t\t\tfound_ids.code
+doc\ttitle\tchar\t\t\t\t\t_title\t1\t\t\t\t\t\t\t\tkind\t\t\t\t\t\t\tfields_textual.Char\t{\"translate\":true}
 doc\tsized\tmany2one\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\tset null\t1\t\tfields_relational.Many2one\t{\"index\":true,\"sizes\":[1,[2]],\"?\":[\"domain\"]}
+doc\tkinds\tmany2many\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_kind:doc_id:tag_id\t\t\t\t\t\tfields_relational.Many2many\t{\"context\":{\"lang\":\"x\"},\"domain\":[[\"code\",\"=\",\"kind\"]]}
 line\tactive\tboolean\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tdoc_id\tmany2one\tdoc\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
@@ -86,6 +90,7 @@ impl Database for Asked {
                 column("doc", "id", "int4"),
                 column("doc", "name", "jsonb"),
                 column("doc", "sized", "int4"),
+                column("doc", "title", "jsonb"),
                 column("doc", "total", "varchar"),
                 column("line", "active", "bool"),
                 column("line", "doc_id", "int4"),
@@ -100,6 +105,8 @@ impl Database for Asked {
             vec![vec![text("doc"), Cell::Int(2)]]
         } else if sql.starts_with("SELECT model, res_id") && sql.contains("'deleted'") {
             vec![vec![text("doc"), Cell::Int(7)]]
+        } else if sql.starts_with("SELECT tag_id FROM doc_kind") {
+            vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
         } else if sql.starts_with("SELECT id FROM") {
             there().map(|id| vec![Cell::Int(id)]).collect()
         } else if sql.starts_with("SELECT DISTINCT ON") {
@@ -107,6 +114,10 @@ impl Database for Asked {
             vec![set("account"), set("kind")]
         } else if sql.starts_with(r#"SELECT "account" -> '1'"#) {
             vec![vec![Cell::Json(json!(self.account.borrow().clone()))]]
+        } else if sql.starts_with(r#"SELECT COALESCE("name" ->> 'fr_FR', "name" ->> 'en_US')"#) {
+            vec![vec![text("Vieux")]]
+        } else if sql.starts_with("SELECT nextval") {
+            vec![vec![Cell::Int(3)]]
         } else if sql.starts_with("SELECT count") {
             vec![vec![Cell::Int(2)]]
         } else {
@@ -119,12 +130,18 @@ impl Database for Asked {
     }
 }
 
-/// The table, with an empty cell where a row says nothing.
+/// The table, with an empty cell where a row says nothing, and the class of each
+/// field.
 fn fields() -> String {
-    let columns = FIELDS.lines().next().unwrap().split('\t').count();
+    let columns: Vec<&str> = FIELDS.lines().next().unwrap().split('\t').collect();
+    let class = columns.iter().position(|c| *c == "class").unwrap();
     let mut lines = FIELDS.lines().map(|line| {
-        let cells = line.split('\t').count();
-        format!("{line}{}", "\t".repeat(columns - cells))
+        let mut cells: Vec<&str> = line.split('\t').collect();
+        cells.resize(columns.len(), "");
+        if cells[class].is_empty() {
+            cells[class] = common::class_of(cells[2]);
+        }
+        cells.join("\t")
     });
     let first = lines.next().unwrap();
     lines.fold(first, |all, line| all + "\n" + &line)
@@ -142,7 +159,7 @@ fn open_with(methods: &'static [Method]) -> (Rc<Asked>, Store, Ctx) {
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
     });
-    let ctx = Ctx::new(store.host(), methods, 12);
+    let ctx = Ctx::new(store.host(), methods, 12).with_classes(od_generated::CLASSES);
     (asked, store, ctx)
 }
 
@@ -300,7 +317,7 @@ fn a_field_has_of_its_own_what_the_registry_says() {
         store.field_class("doc", "id"),
         Some("odoo.orm.fields_misc.Id")
     );
-    assert_eq!(store.field_class("doc", "code"), None);
+    assert_eq!(store.field_class("doc", "missing"), None);
     let own = |attr| store.field_own(&ctx, "doc", "sized", attr);
     let shown = |attr| {
         own(attr)
@@ -441,4 +458,105 @@ fn an_external_id_is_looked_up() {
             assert!(find(name, quiet).unwrap().is_none());
         }
     }
+}
+
+/// A relation with a domain is read with a search, and what the domain leaves
+/// out stays linked.
+#[test]
+fn a_relation_shows_what_its_domain_says() {
+    const METHODS: &[Method] = &[Method {
+        model: "tag",
+        name: "search",
+        f: |ctx, args| {
+            let shown = ruff_python_polyfill::format::repr;
+            assert_eq!(
+                shown(&args.pos[1]),
+                "[('id', 'in', [1, 2]), ('code', '=', 'kind')]"
+            );
+            let context = ops::attr(ctx, &ops::attr(ctx, &args.pos[0], "env")?, "context")?;
+            for (key, value) in [("active_test", "False"), ("lang", "'x'")] {
+                let known = ops::getitem(ctx, &context, &Value::str(key))?;
+                assert_eq!(shown(&known), value, "{key}");
+            }
+            Ok(Value::records("tag", vec![2], Rc::new(Env::default())))
+        },
+    }];
+    let (asked, store, ctx) = open_with(METHODS);
+    let kinds = ops::getitem(&ctx, &docs(&[1]), &Value::str("kinds")).unwrap();
+    assert!(
+        matches!(&kinds, Value::Records(r) if *r.ids == [2]),
+        "{kinds:?}"
+    );
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let statements = asked.statements.borrow();
+    let is_change = |sql: &&String| !sql.starts_with("SELECT");
+    assert_eq!(
+        statements.iter().filter(is_change).count(),
+        0,
+        "{statements:?}"
+    );
+}
+
+/// The same record has a text for each language that somebody reads.
+#[test]
+fn a_text_is_that_of_the_language() {
+    let (asked, store, ctx) = open();
+    let name = |context: Value| {
+        let args = Args::new().pos(context);
+        let read = ops::call_method(&ctx, &docs(&[1]), "with_context", args).unwrap();
+        let name = ops::getitem(&ctx, &read, &Value::str("name")).unwrap();
+        ruff_python_polyfill::format::repr(&name)
+    };
+    let reads = |language: &str| dict("lang", Value::str(language));
+    assert_eq!(name(reads("fr_FR")), "'Vieux'");
+    assert_eq!(name(reads("en_US")), "'Old'");
+    assert_eq!(name(reads("fr_FR")), "'Vieux'");
+    assert_eq!(name(dict("lang", Value::Bool(false))), "'Old'");
+    let all = asked.since("");
+    let asks = all.iter().filter(|sql| sql.contains("fr_FR")).count();
+    assert_eq!(asks, 1, "{all:?}");
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert!(asked.since("UPDATE").is_empty());
+}
+
+/// A change in one language would lose the others.
+#[test]
+fn a_text_with_other_languages_is_not_changed() {
+    let (asked, store, ctx) = open();
+    write(&ctx, &[1], "name", Value::str("New")).unwrap();
+    let refused = store.flush_all(&ctx, &store.env()).unwrap_err();
+    assert_eq!(&*refused.kind, "NotLoweredError");
+    assert!(asked.since("UPDATE").is_empty());
+}
+
+/// A text that is due is computed, whoever reads it, and not taken from the
+/// database for ever.
+#[test]
+fn a_text_that_is_due_is_computed_in_any_language() {
+    const METHODS: &[Method] = &[Method {
+        model: "doc",
+        name: "_title",
+        f: |ctx, args| {
+            ops::setattr(ctx, &args.pos[0], "title", Value::str("Computed"))?;
+            Ok(Value::None)
+        },
+    }];
+    let (_, store, ctx) = open_with(METHODS);
+    write(&ctx, &[1], "kind", Value::str("new")).unwrap();
+    let context = Args::new().pos(dict("lang", Value::str("fr_FR")));
+    let read = ops::call_method(&ctx, &docs(&[1]), "with_context", context).unwrap();
+    let Value::Records(read) = read else {
+        panic!("no record")
+    };
+    // Its column would lose the other languages.
+    let refused = store.flush_all(&ctx, &read.env).unwrap_err();
+    assert!(refused.to_string().contains("doc.title"), "{refused}");
+    // The same of a new record, which has none yet.
+    let (asked, _, ctx) = open_with(METHODS);
+    let all = Value::records("doc", Vec::new(), Rc::clone(&read.env));
+    let given = Args::new().pos(dict("code", Value::str("new")));
+    let made = ops::call_method(&ctx, &all, "create", given).unwrap();
+    let title = ops::getitem(&ctx, &made, &Value::str("title")).unwrap();
+    assert!(title.py_eq(&Value::str("Computed")), "{title:?}");
+    assert!(!asked.since("INSERT INTO doc").is_empty());
 }

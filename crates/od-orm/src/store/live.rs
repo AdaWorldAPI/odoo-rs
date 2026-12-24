@@ -12,7 +12,7 @@ use std::rc::Rc;
 use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
-use super::{single, Place, Row, Slot, State, Store};
+use super::{plain, single, Place, Row, Slot, State, Store};
 use crate::database::{bound, decode_json, quoted, Cell, Database, Rows};
 use crate::registry::{Dependent, Field};
 
@@ -149,6 +149,12 @@ pub(super) fn table_of(model: &str) -> String {
     model.replace('.', "_")
 }
 
+/// Whether a many2many field has a domain that is asked for when it is read. One
+/// that is a text is for the form only.
+fn has_domain(field: &Field) -> bool {
+    field.relation.is_some() && field.own.get("domain").is_some_and(Json::is_array)
+}
+
 fn list(ids: &[i64]) -> String {
     let ids: Vec<String> = ids.iter().map(ToString::to_string).collect();
     format!("'{{{}}}'::int[]", ids.join(","))
@@ -267,6 +273,9 @@ impl Store {
             return Ok(None);
         }
         if let Some((relation, one, other)) = &field.relation {
+            if has_domain(field) {
+                return Ok(None);
+            }
             let comodel = table_of(&field.comodel);
             let order = self.0.registry.order(&field.comodel).unwrap_or_default();
             let known = live.columns(&field.comodel)?;
@@ -320,6 +329,54 @@ impl Store {
                 self.take(model, id, name, value);
             }
         }
+        Ok(())
+    }
+
+    /// Load a many2many field that shows only what its domain says, which Odoo
+    /// asks for with a search.
+    pub(super) fn load_shown(
+        &self,
+        ctx: &Ctx,
+        live: &Live,
+        (model, id): (&str, i64),
+        field: &Field,
+    ) -> R<()> {
+        let Some((relation, one, other)) = field.relation.as_ref().filter(|_| has_domain(field))
+        else {
+            return Ok(());
+        };
+        let linked = ids_of(live.run(&format!(
+            "SELECT {other} FROM {relation} WHERE {one} = {id}"
+        ))?)?;
+        let mut context = (*self.0.env.context).clone();
+        context.insert(Value::str("active_test"), Value::Bool(false))?;
+        if let Some(own) = field.own.get("context") {
+            ops::update(&mut context, &plain(own)?)?;
+        }
+        let env = Rc::new(Env {
+            context: Rc::new(context),
+            ..(*self.0.env).clone()
+        });
+        let linked = Value::list(linked.into_iter().map(Value::Int).collect());
+        let mut domain = vec![Value::tuple(vec![
+            Value::str("id"),
+            Value::str("in"),
+            linked,
+        ])];
+        if let Value::Tuple(own) = plain(&field.own["domain"])? {
+            domain.extend(own.iter().cloned());
+        }
+        let all = Value::records(&field.comodel, Vec::new(), env);
+        let domain = Args::new().pos(Value::list(domain));
+        let Value::Records(found) = ops::call_method(ctx, &all, "search", domain)? else {
+            return Err(Exc::type_error("search() finds records"));
+        };
+        let shown = Value::records(&field.comodel, found.ids.to_vec(), Rc::clone(&self.0.env));
+        let mut kept = live.kept.borrow_mut();
+        let kept = kept.entry(model.to_owned()).or_default().entry(id);
+        kept.or_default()
+            .insert(field.name.clone(), Some(shown.clone()));
+        self.take(model, id, &field.name, Some(shown));
         Ok(())
     }
 
@@ -415,6 +472,55 @@ impl Store {
         };
         let value = own_value.or_else(default).unwrap_or(Json::Null);
         self.take(model, id, &own, decode(field, &value)?);
+        let slot = self.slot(model, id, &own);
+        Ok(slot.map_or_else(|| Self::empty(field, env), |slot| slot.shown(field, env)))
+    }
+
+    /// The language of an environment, for a stored text that English is not the
+    /// answer for.
+    pub(super) fn other_language(&self, field: &Field, env: &Env) -> Option<Rc<str>> {
+        if !field.stored || !field.is_translated() {
+            return None;
+        }
+        match env.context.get(&Value::str("lang")) {
+            Some(Value::Str(lang)) if !lang.is_empty() && **lang != *"en_US" => Some(lang.clone()),
+            _ => None,
+        }
+    }
+
+    /// The text of a record in a language, or in English where it has none.
+    pub(super) fn of_language(
+        &self,
+        live: &Live,
+        model: &str,
+        id: i64,
+        field: &Field,
+        language: &str,
+        env: &Rc<Env>,
+    ) -> R {
+        let name = &field.name;
+        if self
+            .unwritten(live, model, id)?
+            .iter()
+            .any(|(n, _)| n == name)
+        {
+            return Err(Exc::not_lowered(format!(
+                "{model}.{name} in {language} while it changes"
+            )));
+        }
+        let own = format!("{name}@{language}");
+        if self.slot(model, id, &own).is_none() {
+            let rows = live.run(&format!(
+                "SELECT COALESCE(\"{name}\" ->> {}, \"{name}\" ->> 'en_US') FROM {} WHERE id = {id}",
+                quoted(language)?,
+                table_of(model)
+            ))?;
+            let value = match rows.rows.first().and_then(|row| row.first()) {
+                Some(Cell::Text(value)) => Json::String(value.clone()),
+                _ => Json::Null,
+            };
+            self.take(model, id, &own, decode(field, &value)?);
+        }
         let slot = self.slot(model, id, &own);
         Ok(slot.map_or_else(|| Self::empty(field, env), |slot| slot.shown(field, env)))
     }
@@ -686,36 +792,37 @@ impl Store {
             .ok_or_else(|| Exc::type_error(format!("{model} has no sequence")))
     }
 
-    /// A value as its column takes it.
+    /// A value as its column takes it, which its class says.
     fn encode(&self, ctx: &Ctx, model: &str, id: i64, field: &Field, value: &Value) -> R<Json> {
-        let digits = match field.kind.as_str() {
-            "monetary" => {
-                let record = single(model, id, &self.0.env);
-                let currency = Value::str(field.currency_field.as_str());
-                let currency = ops::getitem(ctx, &record, &currency)?;
-                match ops::attr(ctx, &currency, "decimal_places")? {
-                    Value::Int(digits) if currency.truthy() => Some(digits),
-                    _ => None,
-                }
+        match (field.kind.as_str(), value) {
+            ("many2one", Value::Records(r)) => {
+                return Ok(r.ids.first().map_or(Json::Null, |id| json!(id)));
             }
-            _ => field.digits,
+            ("json", value) => return encode_json(value),
+            _ => {}
+        }
+        let this = Value::Field(Rc::new((model.into(), field.name.as_str().into())));
+        // Only an amount has its own way, by the currency of the record.
+        let method = match field.kind.as_str() {
+            "monetary" => "convert_to_column_insert",
+            _ => "convert_to_column",
         };
-        Ok(match (field.kind.as_str(), value) {
-            ("float" | "monetary", Value::Float(x)) => match digits.map(usize::try_from) {
-                Some(Ok(digits)) => format!("{x:.digits$}").into(),
-                _ => json!(x),
-            },
-            (_, Value::Int(i)) => json!(i),
-            (_, Value::Float(x)) => json!(x),
-            (_, Value::Bool(b)) => json!(b),
-            (_, Value::Str(s)) => json!(&**s),
-            (_, Value::Date(d)) => json!(d.to_string()),
-            ("many2one", Value::Records(r)) => r.ids.first().map_or(Json::Null, |id| json!(id)),
-            ("json", value) => encode_json(value)?,
-            (kind, value) => {
+        let args = Args::new()
+            .pos(value.clone())
+            .pos(single(model, id, &self.0.env))
+            .kw("validate", Value::Bool(false));
+        Ok(match ops::call_method(ctx, &this, method, args)? {
+            Value::None => Json::Null,
+            Value::Int(i) => json!(i),
+            Value::Float(x) => json!(x),
+            Value::Bool(b) => json!(b),
+            Value::Str(s) => json!(&*s),
+            Value::Date(d) => json!(d.to_string()),
+            other => {
                 return Err(Exc::not_lowered(format!(
-                    "a '{}' in a column of {kind}",
-                    value.type_name()
+                    "a '{}' in a column of {}",
+                    other.type_name(),
+                    field.kind
                 )))
             }
         })
@@ -790,6 +897,13 @@ impl Store {
                 .and_then(|columns| columns.get(name))
                 .is_some_and(|kind| kind == "jsonb")
                 && field.kind != "json";
+            // The column has the other languages too, and what Odoo makes of
+            // them is not here.
+            if translated && !new {
+                return Err(Exc::not_lowered(format!(
+                    "changing {model}.{name}, which has a text for each language"
+                )));
+            }
             let value = match value {
                 Json::String(text) if translated => json!({ "en_US": text }),
                 value => value,

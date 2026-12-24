@@ -13,6 +13,7 @@ account.cash.rounding	id	name
 account.chart.template	id			
 account.code.mapping	id			
 account.fiscal.position	sequence, id	name	active	
+account.fiscal.position.account	id	position_id		
 account.full.reconcile	id			
 account.group	code_prefix_start	name		
 account.journal	sequence, type, code	name	active	
@@ -40,6 +41,7 @@ payment.provider	module_state, state desc, sequence, name	name
 payment.token	partner_id, id desc		active	
 product.attribute	sequence, id	name	active	
 product.attribute.value	attribute_id, sequence, id	name	active	
+product.category	complete_name	complete_name		
 product.product	default_code, name, id	name	active	
 product.supplierinfo	sequence, min_qty DESC, price, id	partner_id		
 product.template	is_favorite desc, name	name	active	
@@ -47,6 +49,8 @@ product.template.attribute.line	sequence, attribute_id, id	attribute_id	active
 product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name		
 res.company	sequence, name	name	active	
 res.country	name, id	name		
+res.country.group	id	name		
+res.country.state	code, id	name		
 res.currency	active desc, name	name	active	
 res.currency.rate	name desc, id	name		
 res.groups	privilege_id, sequence, name, id	full_name		

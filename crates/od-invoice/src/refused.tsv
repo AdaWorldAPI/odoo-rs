@@ -1,12 +1,10 @@
 # What is refused although no compiled rule refuses it: of a company, a move or a payment, the addon that has the rule when it is not `account`, with `!` one that is compiled here and must not be missing, what it is, and a condition on the company `c` and the move `m` with its journal `j` or the payment `p`.
 company		of a company with branches	c.parent_id IS NOT NULL OR EXISTS (SELECT 1 FROM res_company b WHERE b.parent_id = c.id)
-move		to a partner who reads another language than English	EXISTS (SELECT 1 FROM res_partner p WHERE p.id = m.partner_id AND p.lang <> 'en_US')
 move	account_debit_note	in a journal that numbers its debit notes apart	j.debit_sequence
 move	account_payment_interco	that clears another between companies	EXISTS (SELECT 1 FROM account_invoice_transaction_rel r WHERE r.invoice_id = m.id)
 company	account_peppol	of a company that sends over Peppol	COALESCE(c.account_peppol_proxy_state, 'not_registered') NOT IN ('not_registered', 'rejected')
 move	account_peppol_response	that Peppol wants an answer to	m.move_type LIKE 'in_%' AND m.peppol_message_uuid IS NOT NULL
 move	snailmail_account	that a letter was made of	EXISTS (SELECT 1 FROM snailmail_letter l WHERE l.model = 'account.move' AND l.res_id = m.id)
 company	!l10n_de	of a German company without the German localization	'DE' IN (SELECT o.code FROM res_country o LEFT JOIN res_partner p ON p.id = c.partner_id WHERE o.id IN (c.account_fiscal_country_id, p.country_id))
-payment		to a partner who reads another language than English	EXISTS (SELECT 1 FROM res_partner r WHERE r.id = p.partner_id AND r.lang <> 'en_US')
 payment	account_payment	by a provider of payments	p.payment_token_id IS NOT NULL OR p.payment_transaction_id IS NOT NULL
 payment	!account_payment	in a database without account_payment, which Odoo installs with account	TRUE
