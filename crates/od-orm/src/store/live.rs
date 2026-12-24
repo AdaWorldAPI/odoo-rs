@@ -97,6 +97,17 @@ impl Live {
         Ok(())
     }
 
+    /// Whether the store has every record of `model` whose `name` is `owner`.
+    pub(super) fn is_whole(&self, model: &str, name: &str, owner: i64) -> bool {
+        let place = (model.to_owned(), owner, name.to_owned());
+        self.whole.borrow().contains(&place)
+    }
+
+    /// Whether there is a search to do for what is due.
+    pub(super) fn has_later(&self) -> bool {
+        !self.later.borrow().is_empty()
+    }
+
     /// Forget everything, also what was not written, and what went wrong with it.
     pub(super) fn forget(&self) {
         self.failed.borrow_mut().take();
@@ -556,7 +567,7 @@ impl Store {
     /// Load every record of `model` whose many2one `name` is `owner`.
     pub(super) fn load_lines(&self, live: &Live, model: &str, name: &str, owner: i64) -> R<()> {
         let place = (model.to_owned(), owner, name.to_owned());
-        if owner <= 0 || live.whole.borrow().contains(&place) {
+        if owner <= 0 || live.is_whole(model, name, owner) {
             return Ok(());
         }
         let columns = live.columns(model)?;
@@ -694,6 +705,15 @@ impl Store {
     /// Search for what depends on the changes so far. A search writes out what
     /// it reads, so there must be no record that is only half made.
     pub(super) fn settle_later(&self, ctx: &Ctx, live: &Live) -> R<()> {
+        let searched = self.search_later(ctx, live);
+        self.turns_by(&self.0.deferred.borrow());
+        if !live.has_later() {
+            self.0.deferred.borrow_mut().clear();
+        }
+        searched
+    }
+
+    fn search_later(&self, ctx: &Ctx, live: &Live) -> R<()> {
         let mut done = BTreeSet::new();
         while live.unfinished.get() == 0 {
             let next = live.later.borrow_mut().pop_first();

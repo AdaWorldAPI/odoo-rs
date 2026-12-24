@@ -19,9 +19,10 @@ pub mod transcript;
 
 use std::fmt;
 use std::rc::Rc;
+use std::sync::OnceLock;
 
 use od_orm::database::{decode_json, Cell, Database, Failure};
-use od_orm::{Field, Registry, Setup, Store};
+use od_orm::{Field, Registry, Setup, Store, Triggers};
 use postgres::Transaction;
 use ruff_python_polyfill::{ops, Args, Ctx, Date, Dict, Env, Exc, Value, R};
 use serde_json::Value as Json;
@@ -46,6 +47,8 @@ const MODELS: &str = include_str!("../../../harvest/registry/models.tsv");
 const CHECKS: &str = include_str!("../../../harvest/registry/constraints.tsv");
 /// And what is checked before a deletion.
 const DELETIONS: &str = include_str!("../../../harvest/registry/ondelete.tsv");
+/// What a change makes due, in Odoo's order.
+const TRIGGERS: &str = include_str!("../../../harvest/registry/triggers.tsv");
 
 /// What is given to a record, by field.
 pub type Given = Vec<(String, Json)>;
@@ -368,8 +371,12 @@ impl Session {
         let registry = Registry::parse(FIELDS, MODELS, CHECKS, DELETIONS);
         let mut registry = registry.map_err(ActionError::Unsupported)?;
         registry.extend(own_fields(&**database)?);
+        static KNOWN: OnceLock<Result<Triggers, String>> = OnceLock::new();
+        let triggers = KNOWN.get_or_init(|| Triggers::parse(TRIGGERS)).as_ref();
+        let triggers = triggers.map_err(|e| ActionError::Unsupported(e.clone()))?;
         let store = Store::new(Setup {
             registry,
+            triggers: Some(triggers),
             company: company.into(),
             user: context.user.into(),
             today: Some(context.today),

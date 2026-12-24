@@ -43,7 +43,10 @@ pub struct Field {
     pub depends: Vec<Vec<String>>,
     /// Computed before a new record is stored, which then has a value of it,
     /// be it an empty one.
-    pub precompute: u32,
+    pub precompute: bool,
+    /// Which of the fields of its model it is, as they are declared. What is
+    /// due is computed in this order.
+    pub place: usize,
     /// Whether a copy of the record takes the value over.
     pub copied: bool,
     /// For a stored many2one, what becomes of the record when the one it leads
@@ -207,12 +210,8 @@ impl Registry {
                         .iter()
                         .map(|p| split(p, '.'))
                         .collect(),
-                    precompute: match get("precompute")? {
-                        "" => 0,
-                        place => place
-                            .parse()
-                            .map_err(|_| format!("precompute in: {line}"))?,
-                    },
+                    precompute: get("precompute")? == "1",
+                    place: 0,
                     copied: get("copy")? == "1",
                     ondelete: get("ondelete")?.to_owned(),
                     readonly: get("readonly")? == "1",
@@ -226,11 +225,9 @@ impl Registry {
                         own => serde_json::from_str(own).map_err(|e| format!("{e} in: {line}"))?,
                     },
                 };
-            registry
-                .models
-                .entry(get("model")?.to_owned())
-                .or_default()
-                .insert(get("field")?.to_owned(), field);
+            let fields = registry.models.entry(get("model")?.to_owned()).or_default();
+            let place = fields.len();
+            fields.insert(get("field")?.to_owned(), Field { place, ..field });
         }
         let mut lines = models.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
