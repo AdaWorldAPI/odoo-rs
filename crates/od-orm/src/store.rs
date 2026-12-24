@@ -15,7 +15,7 @@
 
 use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Ordering;
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 
 use ruff_python_polyfill::{
@@ -25,6 +25,7 @@ use ruff_python_polyfill::{
 
 use crate::database::{decode_json, Cell as Column, Database};
 use crate::registry::{Dependent, Field, Registry};
+use crate::triggers::{Id, Triggers};
 
 /// Values by the name of their field.
 type Named = Vec<(Rc<str>, Value)>;
@@ -147,6 +148,9 @@ pub type Texts = fn(module: &str, language: &str, term: &str) -> Option<&'static
 /// Answers a function that is not compiled.
 pub type Function = fn(&Store, &Ctx, Args) -> R;
 
+/// Where a field is in the order of what a change makes due.
+type Places = HashMap<Id, usize>;
+
 #[derive(Default)]
 struct Inner {
     registry: Registry,
@@ -170,6 +174,15 @@ struct Inner {
     field_triggers: OnceCell<Value>,
     field_inverses: OnceCell<Value>,
     not_null_fields: OnceCell<Value>,
+    triggers: Option<&'static Triggers>,
+    /// What is due by field, and which of them was the first to be so.
+    due: RefCell<BTreeMap<Id, (usize, BTreeSet<i64>)>>,
+    turns: Cell<usize>,
+    /// Marked by the change that goes on now.
+    marked: RefCell<Vec<Place>>,
+    /// The order of what is due after changes that there were, by the model and
+    /// the fields.
+    places: RefCell<HashMap<Vec<String>, Places>>,
     env: Rc<Env>,
     today: Option<Date>,
     company: i64,
@@ -184,6 +197,8 @@ pub struct Store(Rc<Inner>);
 #[derive(Default)]
 pub struct Setup {
     pub registry: Registry,
+    /// Without them, what is due is computed as the fields are declared.
+    pub triggers: Option<&'static Triggers>,
     /// The company of an environment that names none.
     pub company: i64,
     /// Whose environment it is; 0 for Odoo's own user.
@@ -275,6 +290,7 @@ impl Store {
         let models = setup.registry.models().map(str::to_owned).collect();
         Self(Rc::new(Inner {
             registry: setup.registry,
+            triggers: setup.triggers,
             next_id: Cell::new(1),
             answers: setup.answers,
             functions: setup.functions,
@@ -605,8 +621,12 @@ impl Store {
             }
         }
         if field.kind == "one2many" && (field.compute.is_empty() || kept) {
+            // It is in order since it was read, which Odoo does not look at again.
+            let mut in_order = false;
             if let (Some(live), true) = (self.live(), id > 0) {
-                self.load_lines(live, &field.comodel, &field.inverse_name, id)?;
+                let (lines, by) = (&field.comodel, &field.inverse_name);
+                in_order = live.is_whole(lines, by, id);
+                self.load_lines(live, lines, by, id)?;
             }
             let known = self.0.complete.as_ref();
             if !created && known.is_some_and(|k| !k.contains(&(model.to_owned(), name.to_owned())))
@@ -625,7 +645,7 @@ impl Store {
             return match &lines {
                 // They are read in the order of their model.
                 Value::Records(r) if !created && r.ids.len() > 1 => {
-                    let ids = self.ordered(ctx, &field.comodel, r)?;
+                    let ids = self.ordered(ctx, &field.comodel, r, in_order)?;
                     Ok(Value::records(&field.comodel, ids, Rc::clone(env)))
                 }
                 _ => Ok(lines),
@@ -744,10 +764,10 @@ impl Store {
         let mut all = Dict::default();
         ops::update(&mut all, values)?;
         let fields = self.0.registry.fields(model);
-        let mut early: Vec<(u32, &str)> = fields
-            .filter(|(name, f)| f.precompute > 0 && all.get(&Value::str(*name)).is_none())
+        let mut early: Vec<(usize, &str)> = fields
+            .filter(|(name, f)| f.precompute && all.get(&Value::str(*name)).is_none())
             .filter(|(_, f)| !f.related.is_empty() || self.can_compute(ctx, model, &f.compute))
-            .map(|(name, f)| (f.precompute, name))
+            .map(|(name, f)| (f.place, name))
             .collect();
         early.sort_unstable();
         if early.is_empty() {
@@ -877,7 +897,7 @@ impl Store {
                     loaded: false,
                     ..slot.unwrap_or_else(|| {
                         let field = self.0.registry.field(model, other);
-                        match field.filter(|f| f.precompute > 0) {
+                        match field.filter(|f| f.precompute) {
                             Some(f) => Slot::of(Some(f), Self::empty(f, &Rc::default())),
                             None => Slot::null(),
                         }
@@ -939,7 +959,75 @@ impl Store {
     /// Mark everything that depends on a field of a record, through fields that
     /// have no value or are held as they are too.
     pub fn changed(&self, model: &str, id: i64, name: &str) {
-        self.spread(&mut HashSet::new(), (model.to_owned(), id, name.to_owned()));
+        self.all_changed(model, id, &[name]);
+    }
+
+    /// The same for some fields that change together.
+    fn all_changed(&self, model: &str, id: i64, names: &[&str]) {
+        for name in names {
+            let place = (model.to_owned(), id, (*name).to_owned());
+            self.spread(&mut HashSet::new(), place);
+        }
+        self.give_turns(model, names);
+    }
+
+    /// Put what was marked behind what is due already, in the order that Odoo
+    /// marks it in after a change of these fields.
+    fn give_turns(&self, model: &str, names: &[&str]) {
+        let mut marked = self.0.marked.take();
+        if marked.len() > 1 {
+            let of = [&model].into_iter().chain(names);
+            let of = of.map(|name| (*name).to_owned()).collect();
+            let mut places = self.0.places.borrow_mut();
+            let places = places.entry(of).or_insert_with(|| {
+                let triggers = self.0.triggers;
+                triggers.map_or_else(HashMap::new, |all| all.places(model, names))
+            });
+            marked.sort_by_cached_key(|(model, _, name)| {
+                let place = places.get(&(model.clone(), name.clone()));
+                let field = self.0.registry.field(model, name);
+                (place.copied().unwrap_or(usize::MAX), field.map(|f| f.place))
+            });
+        }
+        let mut due = self.0.due.borrow_mut();
+        for (model, id, name) in marked {
+            let field = (model, name);
+            let ids = due.get(&field).map(|(_, ids)| ids);
+            // One that was computed on all records in between is new.
+            let mut known = ids.into_iter().flatten();
+            if !known.any(|other| *other != id && self.is_due(&field.0, *other, &field.1)) {
+                self.0.turns.set(self.0.turns.get() + 1);
+                due.insert(field.clone(), (self.0.turns.get(), BTreeSet::new()));
+            }
+            if let Some((_, ids)) = due.get_mut(&field) {
+                ids.insert(id);
+            }
+        }
+    }
+
+    /// Whether a stored field is still to be computed on a record.
+    fn is_due(&self, model: &str, id: i64, name: &str) -> bool {
+        let rows = self.0.rows.borrow();
+        let row = rows.get(model).and_then(|rows| rows.get(&id));
+        row.is_some_and(|row| row.present && row.slot(name).map_or(row.created, Slot::stale))
+    }
+
+    /// Give what a new record was not given its turn to be computed.
+    fn begin_turns(&self, model: &str, id: i64) {
+        let names: Vec<&str> = self
+            .0
+            .registry
+            .fields(model)
+            .map(|(name, _)| name)
+            .collect();
+        for (name, field) in self.0.registry.fields(model) {
+            let is_computed = !field.compute.is_empty() || !field.related.is_empty();
+            if field.stored && is_computed && self.is_due(model, id, name) {
+                let place = (model.to_owned(), id, name.to_owned());
+                self.0.marked.borrow_mut().push(place);
+            }
+        }
+        self.give_turns(model, &names);
     }
 
     fn spread(&self, seen: &mut HashSet<Place>, from: Place) {
@@ -995,13 +1083,6 @@ impl Store {
         marked
     }
 
-    /// Whether a stored field is still to be computed on a record.
-    fn is_due(&self, model: &str, id: i64, name: &str) -> bool {
-        let rows = self.0.rows.borrow();
-        let row = rows.get(model).and_then(|rows| rows.get(&id));
-        row.is_some_and(|row| row.present && row.slot(name).map_or(row.created, Slot::stale))
-    }
-
     /// `env.add_to_compute(field, record)`: compute it again, and nothing that
     /// depends on it unless it changes.
     pub fn add_to_compute(&self, model: &str, id: i64, field: &str) {
@@ -1011,6 +1092,8 @@ impl Store {
         if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
             if slot.state == State::Current {
                 slot.state = State::Stale;
+                let place = (model.to_owned(), id, field.to_owned());
+                self.0.marked.borrow_mut().push(place);
             }
         }
     }
@@ -1290,8 +1373,9 @@ impl Store {
             }
             // Written is changed, also when the value is the same, and so is the
             // list on the other side of a many2one.
+            let changed: Vec<&str> = names.iter().map(|name| &**name).collect();
+            self.all_changed(model, id, &changed);
             for name in &names {
-                self.changed(model, id, name);
                 let slot = self.slot(model, id, name);
                 if let Some(Value::Records(r)) = slot.map(|s| s.value) {
                     for (owner, lines) in self.0.registry.backwards(model, name) {
@@ -1361,7 +1445,7 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let fields = self.0.registry.fields(model);
-        let had = fields.filter(|(_, f)| f.precompute > 0 || f.default.is_some());
+        let had = fields.filter(|(_, f)| f.precompute || f.default.is_some());
         let names: Vec<&str> = had
             .map(|(name, _)| name)
             .chain(given.iter().map(|n| &**n))
@@ -1582,6 +1666,15 @@ impl Store {
                 }
             }
         }
+        // As Odoo goes through them: one field after the other, of all records. Those
+        // of a model are taken as they are declared, and all as they came to be due.
+        let turns = self.0.due.borrow();
+        due.sort_by_cached_key(|(model, id, name)| {
+            let turn = || turns.get(&(model.clone(), name.clone()));
+            let turn = only.map_or_else(|| turn().map_or(usize::MAX, |(turn, _)| *turn), |_| 0);
+            let field = self.0.registry.field(model, name);
+            (turn, model.clone(), field.map(|f| f.place), *id)
+        });
         due
     }
 
@@ -1625,7 +1718,7 @@ impl Store {
                     continue;
                 };
                 if r.ids.len() > 1 {
-                    let ids = self.ordered(ctx, &field.comodel, &r)?;
+                    let ids = self.ordered(ctx, &field.comodel, &r, false)?;
                     self.put(
                         model,
                         id,
@@ -1663,7 +1756,9 @@ impl Store {
         }
     }
 
-    fn ordered(&self, ctx: &Ctx, model: &str, records: &Records) -> R<Vec<i64>> {
+    /// Records in the order of their model. What of it is due is computed, but
+    /// not for those that were `in_order` before.
+    fn ordered(&self, ctx: &Ctx, model: &str, records: &Records, in_order: bool) -> R<Vec<i64>> {
         let order = self
             .0
             .registry
@@ -1675,7 +1770,10 @@ impl Store {
             for (field, _) in order {
                 let value = match field.as_str() {
                     "id" => Value::Int(*id),
-                    field => self.read(ctx, model, *id, field, &records.env)?,
+                    field => match self.slot(model, *id, field) {
+                        Some(slot) if in_order && slot.stale() => slot.value,
+                        _ => self.read(ctx, model, *id, field, &records.env)?,
+                    },
                 };
                 let null = self.is_null(model, *id, field) == Some(true);
                 key.push((!null).then_some(value));
@@ -1908,7 +2006,7 @@ impl Host for Store {
             "store" => Value::Bool(field.stored),
             "readonly" => Value::Bool(field.readonly),
             "copy" => Value::Bool(field.copied),
-            "precompute" => Value::Bool(field.precompute != 0),
+            "precompute" => Value::Bool(field.precompute),
             "company_dependent" => Value::Bool(field.company_dependent),
             "comodel_name" if field.is_relation() => Value::str(field.comodel.as_str()),
             "inverse_name" if field.kind == "one2many" => Value::str(field.inverse_name.as_str()),
@@ -2160,6 +2258,7 @@ impl Host for Store {
                 for id in r.ids.iter() {
                     store.add_to_compute(&r.model, *id, &field);
                 }
+                store.give_turns(&r.model, &[]);
                 Ok(Value::None)
             })),
             _ => Err(Exc::not_lowered(format!("env.{name}"))),
@@ -2440,9 +2539,8 @@ impl Store {
                     let names: Vec<Rc<str>> = names.map(|(name, _)| name.into()).collect();
                     self.protecting(&records.model, &records.ids, &names, || {
                         for id in records.ids.iter() {
-                            for name in &names {
-                                self.changed(&records.model, *id, name);
-                            }
+                            let names: Vec<&str> = names.iter().map(|name| &**name).collect();
+                            self.all_changed(&records.model, *id, &names);
                         }
                         // What is searched for is found only while they are there.
                         self.settle_later(ctx, live)
@@ -2694,6 +2792,7 @@ impl Store {
             if let Some(live) = self.live() {
                 self.insert(ctx, live, model, id)?;
             }
+            self.begin_turns(model, id);
             for (name, list) in lists {
                 names.push(Rc::clone(&name));
                 match commands.iter_mut().find(|(known, _)| *known == name) {

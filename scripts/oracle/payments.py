@@ -5,7 +5,7 @@
 def pay(moves):
     """As the wizard does it, with what a user may fill in."""
     Register = env["account.payment.register"].with_context(active_model="account.move", active_ids=moves.ids, allowed_company_ids=company_ids)
-    journals = env["account.journal"].search([("company_id", "=", company_ids[0]), ("type", "in", ("bank", "cash"))])
+    journals = env["account.journal"].search([("company_id", "parent_of", company_ids[0]), ("type", "in", ("bank", "cash"))])
     amount = moves[:1].amount_residual
     values = {
         **({"journal_id": rng.choice(journals).id} if journals and rng.random() < 0.5 else {}),
@@ -17,7 +17,7 @@ def pay(moves):
     if len(moves) == 1 and rng.random() < 0.5:
         values["amount"] = round(amount * rng.choice([0.25, 0.5, 0.99, 1.0, 1.1]), 2)
         if rng.random() < 0.5:
-            difference = env["account.account"].search([("company_ids", "in", company_ids), ("account_type", "in", ("expense", "income"))], limit=4)
+            difference = env["account.account"].search([("company_ids", "parent_of", company_ids), ("account_type", "in", ("expense", "income"))], limit=4)
             values.update(payment_difference_handling="reconcile", writeoff_account_id=rng.choice(difference).id, writeoff_label=rng.choice(["Write-Off", "Bank fees"]))
     attempt(lambda: Register.create(dict(values)).action_create_payments(), "paid", ["pay", moves.ids, {k: plain(v) for k, v in values.items()}])
 
@@ -43,7 +43,7 @@ for _ in range(20):
         some = [move for move in some if (move.partner_id, move.move_type) == (some[0].partner_id, some[0].move_type)]
     pay(env["account.move"].union(*some))
 for _ in range(10):
-    journal = rng.choice(env["account.journal"].search([("company_id", "=", company_ids[0]), ("type", "in", ("bank", "cash"))]))
+    journal = rng.choice(env["account.journal"].search([("company_id", "parent_of", company_ids[0]), ("type", "in", ("bank", "cash"))]))
     values = {
         "payment_type": rng.choice(["inbound", "outbound"]), "partner_type": rng.choice(["customer", "supplier"]), "amount": rng.choice([0.0, 10.0, 99.99, 1500.0]),
         **({"partner_id": rng.choice(partners).id} if rng.random() < 0.8 else {}),

@@ -90,7 +90,7 @@ def reverse(moves, anew):
     # The form fills in the journal, which the user may change.
     journal = moves.journal_id[:1]
     if rng.random() < 0.3:
-        journal = env["account.journal"].search([("company_id", "=", company_ids[0]), ("type", "=" if rng.random() < 0.8 else "!=", journal.type), ("id", "!=", journal.id)], limit=1) or journal
+        journal = env["account.journal"].search([("company_id", "parent_of", company_ids[0]), ("type", "=" if rng.random() < 0.8 else "!=", journal.type), ("id", "!=", journal.id)], limit=1) or journal
     values["journal_id"] = journal.id
     wizard = env["account.move.reversal"].with_context(active_model="account.move", active_ids=moves.ids, allowed_company_ids=company_ids)
     attempt(lambda: wizard.create(dict(values)).reverse_moves(is_modify=anew), "reversed", ["reverse", moves.ids, {k: plain(v) for k, v in values.items()}, anew])
@@ -116,7 +116,7 @@ def go_on(move):
         elif what == "post":
             post(move)
         elif what == "journal":
-            journal = env["account.journal"].search([("company_id", "=", company_ids[0]), ("type", "=", move.journal_id.type), ("id", "!=", move.journal_id.id)], limit=1)
+            journal = env["account.journal"].search([("company_id", "parent_of", company_ids[0]), ("type", "=", move.journal_id.type), ("id", "!=", move.journal_id.id)], limit=1)
             # Its own journal once more is a change too.
             if rng.random() < 0.3:
                 journal = move.journal_id
@@ -130,7 +130,7 @@ def go_on(move):
 
 
 def account(kind, active=True):
-    return env["account.account"].with_context(active_test=False).search([("company_ids", "in", company_ids), ("account_type", "=", kind), ("active", "=", active)], limit=1)
+    return env["account.account"].with_context(active_test=False).search([("company_ids", "parent_of", company_ids), ("account_type", "=", kind), ("active", "=", active)], limit=1)
 
 
 def wrong(move):
@@ -150,7 +150,7 @@ def wrong(move):
         ({}, ["update", automatic.id, {"balance": automatic.balance + 1}]),
         ({}, ["delete", automatic.id]),
         ({"invoice_currency_rate": rng.choice([0.0, -1.0])}, None),
-        ({"journal_id": env["account.journal"].search([("company_id", "=", company_ids[0]), ("type", "=", "purchase" if sale else "sale")], limit=1).id}, None),
+        ({"journal_id": env["account.journal"].search([("company_id", "parent_of", company_ids[0]), ("type", "=", "purchase" if sale else "sale")], limit=1).id}, None),
         ({"auto_post": "at_date", "invoice_date": False}, None),
         ({"auto_post": "at_date", "date": "2099-01-31"}, None),
         ({"auto_post": "at_date"}, None),

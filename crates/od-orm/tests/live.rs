@@ -8,7 +8,7 @@ use std::cell::{Cell as Flag, RefCell};
 use std::rc::Rc;
 
 use od_orm::database::{literal, Cell, Database, Failure, Rows};
-use od_orm::{Registry, Setup, Store};
+use od_orm::{Registry, Setup, Store, Triggers};
 use ruff_python_polyfill::{call, context, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
 use serde_json::json;
 
@@ -29,9 +29,11 @@ doc\tkinds\tmany2many\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_kind:doc_id:tag_id\t\
 line\tactive\tboolean\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tdoc_id\tmany2one\tdoc\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+line\trank\tchar\t\t\t\t\t_rank\t1\t\t\t\t\t\t\t\tactive
+line\tarea\tchar\t\t\t\t\t_area\t1\t\t\t\t\t\t\t\tactive
 tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
 const MODELS: &str =
-    "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\tid\t\t";
+    "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\t";
 
 /// The records 1 and 2, each with the tags 1 and 2.
 #[derive(Default)]
@@ -96,9 +98,16 @@ impl Database for Asked {
                 column("line", "doc_id", "int4"),
                 column("line", "id", "int4"),
                 column("line", "kind", "varchar"),
+                column("line", "area", "varchar"),
+                column("line", "rank", "varchar"),
                 column("tag", "code", "varchar"),
                 column("tag", "id", "int4"),
             ]
+        } else if sql.starts_with("SELECT id FROM line WHERE \"doc_id\"") {
+            vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
+        } else if sql.starts_with("SELECT row_to_json") && sql.contains("FROM line") {
+            let line = |id: i64| json!({ "id": id, "active": true, "doc_id": 1, "kind": "shown", "area": "x", "rank": format!("{}", 9 - id) });
+            there().map(|id| vec![Cell::Json(line(id))]).collect()
         } else if sql.starts_with("SELECT row_to_json") {
             there().map(|id| vec![Cell::Json(row(id))]).collect()
         } else if sql.starts_with("SELECT model, res_id") && sql.contains("'known'") {
@@ -152,9 +161,17 @@ fn open() -> (Rc<Asked>, Store, Ctx) {
 }
 
 fn open_with(methods: &'static [Method]) -> (Rc<Asked>, Store, Ctx) {
+    open_in_order(methods, None)
+}
+
+fn open_in_order(
+    methods: &'static [Method],
+    triggers: Option<&'static Triggers>,
+) -> (Rc<Asked>, Store, Ctx) {
     let asked = Rc::new(Asked::default());
     let store = Store::new(Setup {
         registry: Registry::parse(&fields(), MODELS, "", "").unwrap(),
+        triggers,
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
@@ -559,4 +576,51 @@ fn a_text_that_is_due_is_computed_in_any_language() {
     let title = ops::getitem(&ctx, &made, &Value::str("title")).unwrap();
     assert!(title.py_eq(&Value::str("Computed")), "{title:?}");
     assert!(!asked.since("INSERT INTO doc").is_empty());
+}
+
+/// Lines have their order since they were read: what it goes by is not computed
+/// for that. What is due is computed in the order of the triggers, or else as the
+/// fields are declared.
+#[test]
+fn what_is_due_is_computed_in_its_turn() {
+    thread_local! {
+        static RAN: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) };
+    }
+    fn ran(ctx: &Ctx, args: &Args, name: &'static str) -> R {
+        RAN.with_borrow_mut(|ran| ran.push(name));
+        ops::setattr(ctx, &args.pos[0], name, Value::str("new"))?;
+        Ok(Value::None)
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "line",
+            name: "_area",
+            f: |ctx, args| ran(ctx, &args, "area"),
+        },
+        Method {
+            model: "line",
+            name: "_rank",
+            f: |ctx, args| ran(ctx, &args, "rank"),
+        },
+    ];
+    let trees = "field\ttree\nline.active\t[[\"line.area\",\"line.rank\"],[]]";
+    let trees: &Triggers = Box::leak(Box::new(Triggers::parse(trees).unwrap()));
+    let (_, store, ctx) = open_in_order(METHODS, Some(trees));
+    let line = Value::records("line", vec![1], Rc::new(Env::default()));
+    ops::setitem(&ctx, &line, Value::str("active"), Value::Bool(false)).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert_eq!(RAN.take(), ["area", "rank"]);
+
+    let (_, store, ctx) = open_with(METHODS);
+    let lines = || match ops::getitem(&ctx, &docs(&[1]), &Value::str("lines")).unwrap() {
+        Value::Records(lines) => lines.ids.to_vec(),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(lines(), [2, 1]);
+    let line = Value::records("line", vec![1], Rc::new(Env::default()));
+    ops::setitem(&ctx, &line, Value::str("active"), Value::Bool(false)).unwrap();
+    assert_eq!(lines(), [2, 1]);
+    assert_eq!(RAN.take(), [""; 0]);
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert_eq!(RAN.take(), ["rank", "area"]);
 }

@@ -13,8 +13,10 @@ from `account.move.action_post` down to what every model inherits from
 
 - `od-orm` is the ORM: records and their fields, what a change makes due, when
   that is computed and written, and `create`, `write` and `unlink` below the
-  models' own. A search is Odoo's own code down to the SQL that it asks. Which fields exist, what they depend on and which method checks
-  them is data, exported from Odoo's running registry into `harvest/registry`.
+  models' own. A search is Odoo's own code down to the SQL that it asks. Which
+  fields exist, what they depend on, which method checks them and in which order
+  a change makes them due is data, exported from Odoo's running registry into
+  `harvest/registry`.
 - `od-invoice` runs an action: which Odoo method it is, in a transaction of its
   own, and what is refused beforehand. `harvest/i18n.tsv` has Odoo's
   translations of the texts in the compiled code.
@@ -77,10 +79,11 @@ times of writing. Numbers have the same value; their trailing zeros can differ.
 
 | Seeds | Actions | Done | Refused, same message | Rows compared | Differences |
 |---|---|---|---|---|---|
-| 23 | 18,290 | 13,944 | 4,346 | 927,952 | 0 |
+| 28 | 21,807 | 16,651 | 5,156 | 1,126,820 | 0 |
 
-The longest has 3,090 actions, and each comparison is of 378 tables. 903 of the
-actions are on payments: 414 times the wizard and 489 times a payment itself.
+The longest has 3,090 actions, and each comparison is of 378 tables. 1,137 of the
+actions are on payments: 487 times the wizard and 650 times a payment itself.
+Five seeds are of a branch or of a company with branches.
 
 The actions are random: invoices, refunds and receipts of both sides and journal
 entries in five currencies, with 26 taxes, nine payment terms, cash rounding, both
@@ -91,9 +94,10 @@ currencies. The wizard pays one invoice or several, in part, too much, in anothe
 currency or with a write-off, and payments are made without an invoice, changed,
 confirmed, reset, cancelled and deleted. In some seeds most taxes are due on
 payment, or fiscal positions replace taxes and accounts, or partners read French,
-Dutch or no language at all (`EDIT_DUE`, `EDIT_POSITIONS` and `EDIT_LANGUAGES` in
-`edit_seed.py`). Periods are closed. Many actions are wrong on
-purpose, and some columns are NULL as an import leaves them.
+Dutch or no language at all, or a branch works beside its mother company, with
+her accounts and some journals of its own (`EDIT_DUE`, `EDIT_POSITIONS`,
+`EDIT_LANGUAGES` and `EDIT_BRANCHES` in `edit_seed.py`). Periods are closed. Many
+actions are wrong on purpose, and some columns are NULL as an import leaves them.
 
 `cargo test -p od-invoice` needs neither Odoo nor a database:
 `tests/transcript.rs` replays recorded actions with every question that they ask
@@ -103,7 +107,7 @@ the database and its answer. `od-edit --record` writes such a file.
 
 ## Limits
 
-- A company without branches, and a user who reads English. Partners can read
+- A user who reads English, and records of one company at a time. Partners can read
   other languages; a date or a list in a message in one is an error.
 - Bank statements and payments through a payment provider have not been compared.
   The last are refused.

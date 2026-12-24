@@ -97,6 +97,12 @@ impl Live {
         Ok(())
     }
 
+    /// Whether the store has every record of `model` whose `name` is `owner`.
+    pub(super) fn is_whole(&self, model: &str, name: &str, owner: i64) -> bool {
+        let place = (model.to_owned(), owner, name.to_owned());
+        self.whole.borrow().contains(&place)
+    }
+
     /// Forget everything, also what was not written, and what went wrong with it.
     pub(super) fn forget(&self) {
         self.failed.borrow_mut().take();
@@ -556,7 +562,7 @@ impl Store {
     /// Load every record of `model` whose many2one `name` is `owner`.
     pub(super) fn load_lines(&self, live: &Live, model: &str, name: &str, owner: i64) -> R<()> {
         let place = (model.to_owned(), owner, name.to_owned());
-        if owner <= 0 || live.whole.borrow().contains(&place) {
+        if owner <= 0 || live.is_whole(model, name, owner) {
             return Ok(());
         }
         let columns = live.columns(model)?;
@@ -726,6 +732,7 @@ impl Store {
                 for place in self.mark(&dependent, field, id, &mut seen) {
                     self.spread(&mut seen, place);
                 }
+                self.give_turns(&dependent.model, &[]);
             }
         }
         Ok(())

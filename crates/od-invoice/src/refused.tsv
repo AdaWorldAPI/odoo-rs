@@ -1,5 +1,4 @@
 # What is refused although no compiled rule refuses it: of a company, a move or a payment, the addon that has the rule when it is not `account`, with `!` one that is compiled here and must not be missing, what it is, and a condition on the company `c` and the move `m` with its journal `j` or the payment `p`.
-company		of a company with branches	c.parent_id IS NOT NULL OR EXISTS (SELECT 1 FROM res_company b WHERE b.parent_id = c.id)
 move	account_debit_note	in a journal that numbers its debit notes apart	j.debit_sequence
 move	account_payment_interco	that clears another between companies	EXISTS (SELECT 1 FROM account_invoice_transaction_rel r WHERE r.invoice_id = m.id)
 company	account_peppol	of a company that sends over Peppol	COALESCE(c.account_peppol_proxy_state, 'not_registered') NOT IN ('not_registered', 'rejected')

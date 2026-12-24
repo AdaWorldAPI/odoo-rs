@@ -79,9 +79,8 @@ for model in sorted(os.environ["REGISTRY_MODELS"].split()):
         inner = [c.cell_contents for c in check.__closure__ or () if callable(c.cell_contents)] if check.__name__ == "wrapper" else []
         checks.append([model, (inner or [check])[0].__name__, ",".join(sorted(check._constrains))])
     deletions += sorted([model, check.__name__] for check in env[model]._ondelete_methods)
-    # The order they are computed in is the one they are declared in.
-    precomputed = [name for name, f in env[model]._fields.items() if f.precompute]
-    for name, f in sorted(env[model]._fields.items()):
+    # The order that they are computed in is the one that they are declared in.
+    for name, f in env[model]._fields.items():
         if name == "id":
             continue
         compute = f.compute if isinstance(f.compute, str) else flag(f.compute) and "?"
@@ -93,7 +92,7 @@ for model in sorted(os.environ["REGISTRY_MODELS"].split()):
             domain(f) if f.type == "one2many" else "", f.related or "", compute, flag(f.store), flag(f.compute and not f.related and not f.readonly),
             digits and str(digits[1]) or "", f.get_currency_field(env[model]) if f.type == "monetary" else "", flag(f.company_dependent), default(f),
             f.inverse if isinstance(f.inverse, str) else flag(f.inverse and not f.related) and "?", ",".join(env.registry.field_depends_context[f]), ",".join(env.registry.field_depends[f]),
-            f"{f.relation}:{f.column1}:{f.column2}" if f.type == "many2many" and f.store else "", f.precompute and str(precomputed.index(name) + 1),
+            f"{f.relation}:{f.column1}:{f.column2}" if f.type == "many2many" and f.store else "", flag(f.precompute),
             flag(f.copy), f.ondelete or "" if f.type == "many2one" and f.store else "", flag(f.readonly),
             f.search if isinstance(f.search, str) and not f.related else flag(f.search) and "?",
             f"{type(f).__module__}.{type(f).__qualname__}".removeprefix("odoo.orm."), own(f),
@@ -106,5 +105,23 @@ for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["mod
         assert not any("\t" in c or "\n" in c for c in row), row
         out.write("\t".join(row) + "\n")
     out.close()
+
+
+# What a change makes due and in which order: the fields on the same record, then
+# those that lead to it by a relation.
+def tree(of):
+    root = [str(f) for f in of.root if f.compute and f.store and f.model_name in exported]
+    below = [[str(by), part] for by, others in of.items() if (part := tree(others))]
+    return [root, below] if root or below else None
+
+
+exported = {model for model, *_ in orders}
+with open(os.path.join(os.environ["REGISTRY_OUT"], "triggers.tsv"), "w") as out:
+    out.write(f"# Odoo {release.version} at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.\n")
+    out.write("field\ttree\n")
+    for model in sorted(exported):
+        for f in env[model]._fields.values():
+            if found := tree(env.registry.get_field_trigger_tree(f)):
+                out.write(f"{f}\t{json.dumps(found, separators=(',', ':'))}\n")
 print("EXPORTED", len(rows))
 env.cr.rollback()

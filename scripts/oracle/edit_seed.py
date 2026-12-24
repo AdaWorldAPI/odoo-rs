@@ -4,6 +4,7 @@
 # EDIT_SEED and EDIT_CASES are the seed and how many. With EDIT_DUE, most taxes
 # are due on payment; with EDIT_POSITIONS, there are fiscal positions that give
 # other taxes and accounts; with EDIT_LANGUAGES, partners read others than English.
+# EDIT_BRANCHES gives the company a branch and says who acts: `branch` or `mother`.
 import json
 import os
 import random
@@ -96,6 +97,22 @@ if os.environ.get("EDIT_LANGUAGES"):
     partners += [Partner.create({"name": name, "lang": lang}) for name, lang in [("Un client", "fr_FR"), ("Een klant", "nl_NL"), ("Sans langue", False)]]
     partners[1].lang = "fr_FR"
     products += products[1:]
+acting = company
+if os.environ.get("EDIT_BRANCHES"):
+    branch = env["res.company"].create({"name": "Branch", "parent_id": company.id, "country_id": company.country_id.id})
+    env.cr.precommit.clear()
+    acting, other = (branch, company) if os.environ["EDIT_BRANCHES"] == "branch" else (company, branch)
+    # Some of its own, and the rest is its mother's.
+    booked = {"sale": {"default_account_id": income.id}, "purchase": {"default_account_id": expense.id, "non_deductible_account_id": private.id}}
+    for kind, code in [("sale", "BSAL"), ("bank", "BBNK"), ("purchase", "BPUR"), ("general", "BMIS")]:
+        if rng.random() < 0.5:
+            env["account.journal"].with_company(branch).create({"name": code, "code": code, "type": kind, "company_id": branch.id, **booked.get(kind, {})})
+    branch.write(settings())
+    # As a chart of accounts is loaded for a branch.
+    for name, of in [("property_account_receivable_id", receivable), ("property_account_payable_id", payable)]:
+        env["ir.default"].set("res.partner", name, of.id, company_id=branch.id)
+    cash[0].with_company(branch).write({"profit_account_id": income.id, "loss_account_id": income.id})
+    env = env(context=dict(env.context, allowed_company_ids=acting.ids))
 env.flush_all()
 made = 0
 while made < int(os.environ["EDIT_CASES"]):
@@ -157,13 +174,23 @@ for number, month in [(1, 6), (2, 6), (3, 6), (1, 7), (1, 8), (1, 9), (3, 9), (1
     another(name=f"INV/2024/{month:02}/000{number}", invoice_date=datetime.date(2024, month, 1), date=datetime.date(2024, month, 1))
 (posted | reset).action_post()
 reset.button_draft()
+if os.environ.get("EDIT_BRANCHES"):
+    for name in ("currency_exchange_journal_id", "income_currency_exchange_account_id", "expense_currency_exchange_account_id", "transfer_account_id", "tax_cash_basis_journal_id", "account_cash_basis_base_account_id"):
+        if rng.random() < 0.7:
+            branch[name] = company[name]
+    branch.write(rng.choice([{}, {"purchase_lock_date": "2024-04-30"}, {"sale_lock_date": "2024-03-31"}]))
+    # What the other one has, posted and not.
+    mine, env = env, env(context=dict(env.context, allowed_company_ids=other.ids))
+    env["account.move"].union(*[another(invoice_date=datetime.date(2024, month, 10), date=datetime.date(2024, month, 10)) for month in (5, 5, 6)]).action_post()
+    another(invoice_date=False)
+    env = mine
 position = env["account.fiscal.position"].create({"name": "Elsewhere", "company_id": company.id})
 env["account.move"].create({"move_type": "entry", "date": datetime.date(2024, 5, 1), "journal_id": env["account.journal"].create({"name": "Misc", "code": "OMIS", "type": "general", "company_id": company.id}).id})
 another(fiscal_position_id=position.id)
 
 # What invoice_moves.py calls by name, for the process that edits.
 known = {
-    "company": company, "partner": partner, "product": product, "cash": cash, "terms": terms, "analytic": analytic, "income": income, "expense": expense,
+    "company": acting, "partner": partner, "product": product, "cash": cash, "terms": terms, "analytic": analytic, "income": income, "expense": expense,
 }
 print("SEEDED", json.dumps({"leave": [posted.id], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products], "positions": [p.id for p in positions]}))
 env.cr.commit()
