@@ -520,6 +520,7 @@ pub fn reconcile(tx: &mut Transaction<'_>, context: Context, lines: &[i32]) -> D
     let [company] = companies[..] else {
         return unsupported("journal items of several companies");
     };
+    let near = lock_near(tx, &own)?;
     for id in &own {
         refuse(
             tx,
@@ -532,22 +533,6 @@ pub fn reconcile(tx: &mut Transaction<'_>, context: Context, lines: &[i32]) -> D
             ],
         )?;
     }
-    // With whatever is reconciled with them, near or far.
-    let near: Vec<i32> = tx
-        .query_one(
-            "WITH RECURSIVE near(id) AS (
-               SELECT unnest($1::int[]) UNION
-               SELECT o.move_id FROM near JOIN account_move_line l ON l.move_id = near.id
-                 JOIN account_partial_reconcile p ON l.id IN (p.debit_move_id, p.credit_move_id)
-                 JOIN account_move_line o ON o.id IN (p.debit_move_id, p.credit_move_id))
-             SELECT array_agg(id ORDER BY id) FROM near",
-            &[&own],
-        )?
-        .get(0);
-    tx.execute(
-        "SELECT 1 FROM account_move WHERE id = ANY($1) ORDER BY id FOR UPDATE",
-        &[&near],
-    )?;
     let lines: Vec<i64> = lines.iter().map(|id| i64::from(*id)).collect();
     let start = |tx: &mut Transaction<'_>| {
         let read = needed(tx, context, &near, company)?;
@@ -558,6 +543,34 @@ pub fn reconcile(tx: &mut Transaction<'_>, context: Context, lines: &[i32]) -> D
     })?;
     draft.write_back(tx, context, i64::from(own[0]))?;
     Ok(())
+}
+
+/// Lock moves, and with them every move whose items are reconciled with theirs,
+/// near or far.
+fn lock_near(tx: &mut Transaction<'_>, own: &[i32]) -> Done<Vec<i32>> {
+    let mut locked = Vec::new();
+    loop {
+        let near: Vec<i32> = tx
+            .query_one(
+                "WITH RECURSIVE near(id) AS (
+                   SELECT unnest($1::int[]) UNION
+                   SELECT o.move_id FROM near JOIN account_move_line l ON l.move_id = near.id
+                     JOIN account_partial_reconcile p ON l.id IN (p.debit_move_id, p.credit_move_id)
+                     JOIN account_move_line o ON o.id IN (p.debit_move_id, p.credit_move_id))
+                 SELECT array_agg(id ORDER BY id) FROM near",
+                &[&own],
+            )?
+            .get(0);
+        // While this waited for a lock, another reconciliation may have ended.
+        if near == locked {
+            return Ok(near);
+        }
+        tx.execute(
+            "SELECT 1 FROM account_move WHERE id = ANY($1) ORDER BY id FOR UPDATE",
+            &[&near],
+        )?;
+        locked = near;
+    }
 }
 
 /// Refuse the drafts of `refused.tsv`.
