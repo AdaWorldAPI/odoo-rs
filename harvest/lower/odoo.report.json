@@ -104,6 +104,7 @@
     "account.move._check_fiscal_lock_dates",
     "account.move.line._check_tax_lock_date",
     "account.move._check_invoice_currency_rate",
+    "account.move._compute_quick_edit_mode",
     "account.move._check_journal_move_type",
     "account.move._require_bill_date_for_autopost",
     "account.move._validate_taxes_country",
@@ -118,7 +119,7 @@
     "odoo.tools.float_utils.float_repr",
     "odoo.tools.float_utils.float_round"
   ],
-  "lowered": 224,
+  "lowered": 225,
   "not_lowered": 0,
   "units": {
     "odoo::account.analytic.plan::_column_name": "addons/analytic/models/analytic_plan.py:120-121",
@@ -209,6 +210,7 @@
     "odoo::account.move::_compute_payment_reference": "addons/account/models/account_move.py:843-850",
     "odoo::account.move::_compute_payment_state": "addons/account/models/account_move.py:1249-1342",
     "odoo::account.move::_compute_preferred_payment_method_line_id": "addons/account/models/account_move.py:1553-1560",
+    "odoo::account.move::_compute_quick_edit_mode": "addons/account/models/account_move.py:2082-2091",
     "odoo::account.move::_compute_tax_country_id": "addons/account/models/account_move.py:1963-1970",
     "odoo::account.move::_compute_tax_totals": "addons/account/models/account_move.py:1845-1877",
     "odoo::account.move::_compute_taxable_supply_date": "addons/account/models/account_move.py:1108-1109",

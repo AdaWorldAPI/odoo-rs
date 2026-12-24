@@ -1572,6 +1572,42 @@ Ok(rt::Value::None)
     run(ctx, args).map_err(|e| e.at("account.move._compute_preferred_payment_method_line_id"))
 }
 
+/// `account.move._compute_quick_edit_mode`, addons/account/models/account_move.py:2082-2091
+pub fn account_move___compute_quick_edit_mode(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_quick_edit_mode", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_move = rt::Value::Unbound;
+let mut l_quick_edit_mode = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_move = v2;
+l_quick_edit_mode = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "quick_edit_mode")?;
+if { let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "type")?; let c4 = rt::Value::str("sale"); c3.py_eq(&c4) } {
+{
+let v7 = rt::Value::Bool({ let c5 = rt::call::load(&l_quick_edit_mode, "quick_edit_mode")?; let c6 = rt::Value::tuple(vec![rt::Value::str("out_invoices"), rt::Value::str("out_and_in_invoices")]); rt::ops::contains(ctx, &c6, &c5)? });
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "quick_edit_mode", v7.clone())?;
+}
+} else if { let c8 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "type")?; let c9 = rt::Value::str("purchase"); c8.py_eq(&c9) } {
+{
+let v12 = rt::Value::Bool({ let c10 = rt::call::load(&l_quick_edit_mode, "quick_edit_mode")?; let c11 = rt::Value::tuple(vec![rt::Value::str("in_invoices"), rt::Value::str("out_and_in_invoices")]); rt::ops::contains(ctx, &c11, &c10)? });
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "quick_edit_mode", v12.clone())?;
+}
+} else {
+{
+let v13 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "quick_edit_mode", v13.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_quick_edit_mode"))
+}
+
 /// `account.move._compute_tax_country_id`, addons/account/models/account_move.py:1963-1970
 pub fn account_move___compute_tax_country_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -10919,6 +10955,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_compute_payment_reference", f: account_move___compute_payment_reference },
     rt::Method { model: "account.move", name: "_compute_payment_state", f: account_move___compute_payment_state },
     rt::Method { model: "account.move", name: "_compute_preferred_payment_method_line_id", f: account_move___compute_preferred_payment_method_line_id },
+    rt::Method { model: "account.move", name: "_compute_quick_edit_mode", f: account_move___compute_quick_edit_mode },
     rt::Method { model: "account.move", name: "_compute_tax_country_id", f: account_move___compute_tax_country_id },
     rt::Method { model: "account.move", name: "_compute_tax_totals", f: account_move___compute_tax_totals },
     rt::Method { model: "account.move", name: "_compute_taxable_supply_date", f: account_move___compute_taxable_supply_date },

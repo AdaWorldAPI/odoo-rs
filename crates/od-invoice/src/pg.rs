@@ -17,7 +17,7 @@ use serde_json::{json, Map, Value as Json};
 
 use crate::{
     names, Change, Invoices, BY_HAND, EXCEPTIONS, LEAVING, LINE, MOVE, NUMBERS, PROJECTS,
-    RENUMBERED, WANTED,
+    RENUMBERED, UNCHECKED, WANTED,
 };
 
 const ROWS: &str = include_str!("rows.tsv");
@@ -450,6 +450,11 @@ pub fn reset(tx: &mut Transaction<'_>, context: Context, ids: &[i32]) -> Done<()
 ///
 /// The transaction is the caller's. After an error it must be rolled back.
 pub fn cancel(tx: &mut Transaction<'_>, context: Context, ids: &[i32]) -> Done<()> {
+    // Nobody posts one between the question for its state and the answer.
+    tx.execute(
+        "SELECT 1 FROM account_move WHERE id = ANY($1) ORDER BY id FOR UPDATE",
+        &[&ids],
+    )?;
     let states = |tx: &mut Transaction<'_>, state: &str| -> Done<Vec<i32>> {
         let row = tx.query_one(
             "SELECT COALESCE(array_agg(id ORDER BY array_position($1, id)), '{}') FROM account_move WHERE id = ANY($1) AND state = $2",
@@ -605,6 +610,12 @@ fn open(tx: &mut Transaction<'_>, context: Context, read: &Read) -> Done<Draft> 
     if let Some(id) = projects {
         draft.invoices.store.note(PROJECTS, 0, Value::Int(id));
     }
+    let unchecked = od_posting::unchecked_until(tx).map_err(|e| match e {
+        od_posting::PostError::Db(e) => EditError::Database(e),
+        other => EditError::Unsupported(other.to_string()),
+    })?;
+    let unchecked = Value::Date(Date::parse(&unchecked.to_string())?);
+    draft.invoices.store.note(UNCHECKED, 0, unchecked);
     draft.new_from = draft.invoices.store.next_id();
     Ok(draft)
 }

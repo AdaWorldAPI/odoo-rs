@@ -21,6 +21,8 @@ const MOVE: &str = "account.move";
 const LINE: &str = "account.move.line";
 /// The note of a company with exceptions to its lock dates.
 const EXCEPTIONS: &str = "exceptions";
+/// The note, on id 0, of the last day whose moves need not fit their number.
+const UNCHECKED: &str = "unchecked";
 /// The note of the plan of projects, on id 0.
 const PROJECTS: &str = "projects";
 /// The note of a move that a user changes, and not posting.
@@ -120,6 +122,42 @@ fn name_fits(_: &Store, ctx: &Ctx, moves: &Records, _: Args) -> R {
     Ok(Value::Bool(fits))
 }
 
+/// `sequence.mixin._constrains_date_sequence`: the number of a posted move
+/// says when it is.
+fn dated_as_numbered(store: &Store, ctx: &Ctx, moves: &Records, args: Args) -> R {
+    let one = Value::Records(Rc::new(moves.clone()));
+    let read = |name: &str| ops::getitem(ctx, &one, &Value::str(name));
+    let Value::Date(date) = read("date")? else {
+        return Ok(Value::None);
+    };
+    let unchecked = match store.noted(UNCHECKED, 0) {
+        Some(Value::Date(day)) => date <= day,
+        _ => false,
+    };
+    if unchecked
+        || !read("state")?.py_eq(&Value::str("posted"))
+        || read("quick_edit_mode")?.truthy()
+        || name_fits(store, ctx, moves, args)?.truthy()
+    {
+        return Ok(Value::None);
+    }
+    let Value::Str(name) = read("name")? else {
+        return Ok(Value::None);
+    };
+    let what = format!(
+        "The Date ({}) you've entered isn't aligned with the existing sequence number ({name}). Clear the sequence number to proceed.\n\
+         To maintain date-based sequences, select entries and use the resequence option from the actions menu, available in developer mode.",
+        shown(date)
+    );
+    Err(refused("ValidationError", &what))
+}
+
+/// A date as an English user reads it.
+fn shown(date: Date) -> String {
+    let date = date.to_string();
+    format!("{}/{}/{}", &date[5..7], &date[8..], &date[..4])
+}
+
 fn supported(number: &str) -> R<()> {
     if is_supported(number) {
         return Ok(());
@@ -170,9 +208,7 @@ fn lock_dates(_: &Store, _: &Ctx, _: &Records, args: Args) -> R {
             "hard_lock_date" => "Hard Lock Date",
             other => return Err(Exc::not_lowered(format!("the lock date {other}"))),
         };
-        let date = date.to_string();
-        let (year, month, day) = (&date[..4], &date[5..7], &date[8..]);
-        all.push((date.clone(), format!("{label} ({month}/{day}/{year})")));
+        all.push((date.to_string(), format!("{label} ({})", shown(*date))));
     }
     all.sort();
     let all: Vec<String> = all.into_iter().map(|(_, text)| text).collect();
@@ -654,7 +690,7 @@ impl Invoices {
                 ("account.lock_exception.search", lock_exception),
                 ("_deduce_sequence_number_reset", number_reset),
                 ("account.move._compute_split_sequence", split_name),
-                ("account.move._constrains_date_sequence", none),
+                ("account.move._constrains_date_sequence", dated_as_numbered),
                 ("_format_lock_dates", lock_dates),
                 ("account.move.line._constrains_matching_number", unmatched),
                 ("_get_distribution", distribution),
@@ -921,7 +957,8 @@ impl Invoices {
                 (Value::Int(new), Value::Records(old)) => *old.ids == [*new],
                 (new, old) => new.py_eq(old),
             };
-            if !same && old("name")?.truthy() {
+            let name = old("name")?;
+            if !same && name.truthy() && !name.py_eq(&Value::str("/")) {
                 let way_out = "unless the name is removed or set to \"/\". This might create a gap in the sequence.";
                 if old("posted_before")?.truthy() {
                     let what = "You cannot edit the journal of an account move if it has been posted once,";

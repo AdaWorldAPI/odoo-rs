@@ -121,6 +121,7 @@ roots = [
     "account.move.line._check_tax_lock_date",
     # What `@api.constrains` checks.
     "account.move._check_invoice_currency_rate",
+    "account.move._compute_quick_edit_mode",
     "account.move._check_journal_move_type",
     "account.move._require_bill_date_for_autopost",
     "account.move._validate_taxes_country",

@@ -487,7 +487,11 @@ fn allow_private_shares(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) ->
 
 /// The date up to which names need not fit their dates
 /// (`sequence.mixin.constraint_start_date`).
-fn unchecked_until(tx: &mut Transaction<'_>) -> Result<NaiveDate> {
+///
+/// # Errors
+///
+/// [`PostError::Db`].
+pub fn unchecked_until(tx: &mut Transaction<'_>) -> Result<NaiveDate> {
     let row = tx.query_opt(
         "SELECT value FROM ir_config_parameter
           WHERE key = 'sequence.mixin.constraint_start_date'",

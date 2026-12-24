@@ -83,7 +83,7 @@ env["res.lang"]._activate_lang("fr_FR")
 position = env["account.fiscal.position"].create({"name": "Elsewhere", "company_id": company.id})
 entry = env["account.move"].create({"move_type": "entry", "date": datetime.date(2024, 5, 1), "journal_id": env["account.journal"].create({"name": "Misc", "code": "OMIS", "type": "general", "company_id": company.id}).id})
 branch = {
-    "not a draft": posted, "not an invoice": entry, "with a fiscal position": another(fiscal_position_id=position.id),
+    "not an invoice": entry, "with a fiscal position": another(fiscal_position_id=position.id),
     "in another language": another(partner_id=env["res.partner"].create({"name": "Un client", "lang": "fr_FR"}).id),
 }
 for what, move in branch.items():
@@ -93,5 +93,5 @@ for what, move in branch.items():
 known = {
     "company": company, "partner": partner, "product": product, "cash": cash, "terms": terms, "analytic": analytic, "income": income, "expense": expense,
 }
-print("SEEDED", json.dumps({"leave": [m.id for m in branch.values()], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products]}))
+print("SEEDED", json.dumps({"leave": [posted.id] + [m.id for m in branch.values()], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products]}))
 env.cr.commit()

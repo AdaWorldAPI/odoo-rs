@@ -227,6 +227,7 @@ DEFINES	odoo::account.move::_compute_partner_shipping_id	odoo::account.move::_co
 DEFINES	odoo::account.move::_compute_payment_reference	odoo::account.move::_compute_payment_reference	RUFF_LOWER	addons/account/models/account_move.py	32877	33207
 DEFINES	odoo::account.move::_compute_payment_state	odoo::account.move::_compute_payment_state	RUFF_LOWER	addons/account/models/account_move.py	51708	57253
 DEFINES	odoo::account.move::_compute_preferred_payment_method_line_id	odoo::account.move::_compute_preferred_payment_method_line_id	RUFF_LOWER	addons/account/models/account_move.py	67878	68336
+DEFINES	odoo::account.move::_compute_quick_edit_mode	odoo::account.move::_compute_quick_edit_mode	RUFF_LOWER	addons/account/models/account_move.py	96298	96829
 DEFINES	odoo::account.move::_compute_tax_country_id	odoo::account.move::_compute_tax_country_id	RUFF_LOWER	addons/account/models/account_move.py	89486	90249
 DEFINES	odoo::account.move::_compute_tax_totals	odoo::account.move::_compute_tax_totals	RUFF_LOWER	addons/account/models/account_move.py	83489	84992
 DEFINES	odoo::account.move::_compute_taxable_supply_date	odoo::account.move::_compute_taxable_supply_date	RUFF_LOWER	addons/account/models/account_move.py	44921	44973

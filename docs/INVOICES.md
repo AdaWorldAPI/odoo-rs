@@ -127,9 +127,11 @@ posting without a date or before the day it waits for:
 | Seeds | Changed | Created | Posted together | Reset | Cancelled | Refused | Rows compared | Differences |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 401–404 | 1,531 | 323 | 154 | 142 | 125 | 721 | 161,692 | 0 |
+| 405–408 | 881 | 188 | 100 | 106 | 85 | 455 | 155,825 | 0 |
 
 Seed 404 found one difference, which was fixed: a refused posting had used up
-the ids of its analytic lines. The others agreed on their first run. Thirteen of
+the ids of its analytic lines. Seed 405 found another: the date of a posted
+invoice must fit its number. The others agreed on their first run. Thirteen of
 these rules were switched off one at a time, and each time the comparison failed.
 
 ## Limits
