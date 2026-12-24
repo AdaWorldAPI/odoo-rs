@@ -1,0 +1,28 @@
+"""Whether od-edit made what Odoo made and refused what Odoo refused.
+
+usage: edit_outcomes.py <edits.ndjson> <output of od-edit>
+
+An edit that Odoo refused has its message as a fourth item. Exits 1 on a
+difference.
+"""
+import collections
+import json
+import sys
+
+edits, lines = (open(path).read().splitlines() for path in sys.argv[1:3])
+assert len(edits) == len(lines), f"{len(edits)} edits, {len(lines)} answers"
+counts, wrong = collections.Counter(), 0
+for edit, line in zip(map(json.loads, edits), lines):
+    _, answer = line.split("\t", 1)
+    if len(edit) == 3:
+        fits = answer in ("edited", "created")
+        counts[answer if fits else "wrongly refused"] += 1
+    else:
+        fits = answer.startswith("refused: ") and edit[3].replace("\n", " | ") in answer
+        counts[f"refused: {edit[3] or 'division by zero'}" if fits else "wrongly made or for another reason"] += 1
+    if not fits:
+        wrong += 1
+        print("  DIFFERENT ", json.dumps(edit), "->", answer)
+for what, count in counts.most_common():
+    print(f"{count:7} {what}")
+sys.exit(1 if wrong else 0)

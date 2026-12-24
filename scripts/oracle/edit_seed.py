@@ -31,6 +31,8 @@ account_at(firm, "FIRM-1", currency_id=usd.id, allow_out_payment=True)
 account_at(firm, "FIRM-2")
 account_at(firm, "FIRM-3", active=False, currency_id=eur.id)
 methodical = Partner.create({"name": "Pays by method", "property_inbound_payment_method_line_id": money.inbound_payment_method_line_ids[:1].id, "property_outbound_payment_method_line_id": money.outbound_payment_method_line_ids[:1].id, "user_id": env.ref("base.user_admin").id})
+for kind, code, active in [("income", "OLD1", False), ("off_balance", "OFF1", True)]:
+    env["account.account"].create({"name": code, "code": code, "account_type": kind, "active": active, "company_ids": [Command.set(company.ids)]})
 partners += [firm, contact, methodical]
 plain_product = env["product.product"].create({"name": "Coded", "default_code": "C-1", "description_sale": "As sold", "description_purchase": "As bought"})
 products += [plain_product]
@@ -44,6 +46,17 @@ while made < int(os.environ["EDIT_CASES"]):
         made += 1
     except (UserError, ValidationError, ZeroDivisionError):
         continue
+# Numbers that an import or an older version left without a value. They read as
+# zero, and are not the same as one when they are written.
+for table, columns in {
+    "account_move_line": ["discount", "sequence", "price_total", "amount_residual", "tax_base_amount"],
+    "account_move": ["amount_residual", "amount_tax_signed", "invoice_currency_rate", "always_tax_exigible"],
+}.items():
+    env.cr.execute(f"SELECT id FROM {table} ORDER BY id")
+    for (id_,) in env.cr.fetchall():
+        for column in columns:
+            if rng.random() < 0.15:
+                env.cr.execute(f"UPDATE {table} SET {column} = NULL WHERE id = %s", [id_])
 # Invoices od-edit must leave alone, by what refused.tsv calls them.
 def another(vals=None, **move):
     line = {"name": "Work", "price_unit": 100, "account_id": income.id, "tax_ids": [Command.set(pool[0].ids)], **(vals or {})}

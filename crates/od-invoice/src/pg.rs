@@ -14,13 +14,17 @@ use postgres::Transaction;
 use ruff_python_polyfill::{ops, Date, Dict, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
-use crate::{names, Change, Invoices, LINE, MOVE};
+use crate::{names, Change, Invoices, LINE, MOVE, NUMBERS};
 
 const ROWS: &str = include_str!("rows.tsv");
 const REFUSED: &str = include_str!("refused.tsv");
 
 /// Kinds of fields that no rule for a draft reads. One that does is an error.
 const NOT_READ: &[&str] = &["datetime", "properties", "properties_definition", "binary"];
+
+/// Fields of a move whose change is more than a change: it posts the move,
+/// numbers it, approves it or moves its tax amounts.
+const NOT_WRITTEN: &[&str] = &["checked", "name", "posted_before", "state", "tax_totals"];
 
 /// Why a draft was not changed. Nothing is written then.
 #[derive(Debug)]
@@ -130,8 +134,14 @@ pub fn edit(
     values: &Value,
     changes: Vec<Change>,
 ) -> Done<()> {
+    let given = |change: &Change| match change {
+        Change::Create(values) | Change::Update(_, values) => Some(values.clone()),
+        Change::Delete(_) => None,
+    };
+    let lines: Vec<Value> = changes.iter().filter_map(given).collect();
     let id = i64::from(id);
     let draft = read(tx, context, id, values, &changes)?;
+    draft.can_store(values, &lines)?;
     // Any `write` on a move marks it so.
     let mut all = Dict::default();
     ops::update(&mut all, values)?;
@@ -168,7 +178,9 @@ pub fn create(
         Change::Create(values) => Some(values),
         _ => None,
     });
-    let id = draft.invoices.create(values, &given, lines.collect())?;
+    let lines: Vec<Value> = lines.collect();
+    draft.can_store(values, &lines)?;
+    let id = draft.invoices.create(values, &given, lines)?;
     let stored = int(draft.write_back(tx, context, id)?)?;
     // Whether it is one of those left alone is known now that it is there.
     check(tx, stored)?;
@@ -256,6 +268,7 @@ fn open(tx: &mut Transaction<'_>, context: Context, read: &Read) -> Done<Draft> 
     for line in table_rows(ROWS).filter(|line| line[1] == "*") {
         draft.load(tx, read, line[0], line[2])?;
     }
+    draft.load_numbers(tx, read.company)?;
     draft.new_from = draft.invoices.store.next_id();
     Ok(draft)
 }
@@ -305,6 +318,23 @@ struct Read {
 }
 
 impl Draft {
+    /// Refuse what is given for a column that is not written here.
+    fn can_store(&self, values: &Value, lines: &[Value]) -> Done<()> {
+        let registry = self.invoices.store.registry();
+        let all = std::iter::once((MOVE, values)).chain(lines.iter().map(|line| (LINE, line)));
+        for (model, values) in all {
+            for name in names(values)? {
+                let field = registry.field(model, &name);
+                let no_column =
+                    field.is_some_and(|f| f.stored && NOT_READ.contains(&f.kind.as_str()));
+                if no_column || (model == MOVE && NOT_WRITTEN.contains(&&*name)) {
+                    return unsupported(format!("a value for {model}.{name}"));
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// The SQL of a field, when it is kept in a column or a table of its own.
     fn expression(&self, read: &Read, model: &str, name: &str, field: &Field) -> Option<String> {
         let columns = self.columns.get(&table_of(model))?;
@@ -402,6 +432,23 @@ impl Draft {
             if model == LINE || model == MOVE {
                 self.before.insert((model, id), values);
             }
+        }
+        Ok(())
+    }
+
+    /// Note the last number with each prefix of the company's journals.
+    fn load_numbers(&self, tx: &mut Transaction<'_>, company: i32) -> Done<()> {
+        for row in tx.query(
+            "SELECT j.id, ARRAY(SELECT DISTINCT ON (m.sequence_prefix) m.name FROM account_move m
+                                 WHERE m.journal_id = j.id AND m.name <> '/' AND m.name <> ''
+                                 ORDER BY m.sequence_prefix, m.sequence_number DESC)
+               FROM account_journal j WHERE j.company_id = $1",
+            &[&company],
+        )? {
+            let (journal, numbers): (i32, Vec<String>) = (row.get(0), row.get(1));
+            let numbers = numbers.into_iter().map(Value::str).collect();
+            let store = &self.invoices.store;
+            store.note(NUMBERS, journal.into(), Value::list(numbers));
         }
         Ok(())
     }

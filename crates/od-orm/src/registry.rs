@@ -40,6 +40,9 @@ pub struct Field {
     /// not count: the store refuses to read with it.
     pub by_context: bool,
     pub depends: Vec<Vec<String>>,
+    /// Computed before a new record is stored, which then has a value of it,
+    /// be it an empty one.
+    pub precompute: bool,
 }
 
 impl Field {
@@ -85,6 +88,9 @@ pub struct Registry {
     /// By model, the fields its records are read in order of, and whether each
     /// descends.
     orders: BTreeMap<String, Vec<(String, bool)>>,
+    /// By model, the methods that check its records and the fields after whose
+    /// change they do.
+    checks: BTreeMap<String, Vec<(String, Vec<String>)>>,
 }
 
 fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
@@ -110,7 +116,7 @@ fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
 
 impl Registry {
     /// Parses the exported tables. The error names the line.
-    pub fn parse(fields: &str, models: &str) -> Result<Self, String> {
+    pub fn parse(fields: &str, models: &str, checks: &str) -> Result<Self, String> {
         let mut lines = fields.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<&str> = lines.next().ok_or("an empty table")?.split('\t').collect();
         let mut registry = Self::default();
@@ -163,6 +169,7 @@ impl Registry {
                         .iter()
                         .map(|p| split(p, '.'))
                         .collect(),
+                    precompute: get("precompute")? == "1",
                 };
             registry
                 .models
@@ -184,6 +191,14 @@ impl Registry {
                 )
             });
             registry.orders.insert(model.to_owned(), parts.collect());
+        }
+        for line in checks.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let [model, method, fields] = line.split('\t').collect::<Vec<_>>()[..] else {
+                return Err(format!("no constraint: {line}"));
+            };
+            let fields = fields.split(',').map(str::to_owned).collect();
+            let of_model = registry.checks.entry(model.to_owned()).or_default();
+            of_model.push((method.to_owned(), fields));
         }
         Ok(registry)
     }
@@ -236,6 +251,14 @@ impl Registry {
 
     pub fn order(&self, model: &str) -> Option<&[(String, bool)]> {
         self.orders.get(model).map(Vec::as_slice)
+    }
+
+    /// The methods that check a record after a change of these fields.
+    pub(crate) fn checks<'a>(&'a self, model: &str, names: &'a [&str]) -> impl Iterator<Item = &'a str> {
+        let of_model = self.checks.get(model).into_iter().flatten();
+        of_model
+            .filter(|(_, fields)| fields.iter().any(|f| names.contains(&f.as_str())))
+            .map(|(method, _)| method.as_str())
     }
 
     /// The fields one method computes.

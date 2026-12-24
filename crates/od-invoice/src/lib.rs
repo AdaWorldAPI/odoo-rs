@@ -14,15 +14,20 @@ use std::collections::BTreeSet;
 use std::rc::Rc;
 
 use od_orm::{Registry, Setup, Store};
+use od_posting::sequence::{deduce_reset, is_supported, Reset};
 use ruff_python_polyfill::{func, iter, ops, Args, Ctx, Date, Dict, Env, Exc, Records, Value, R};
 
 const MOVE: &str = "account.move";
 const LINE: &str = "account.move.line";
+/// The note of a journal's numbers.
+const NUMBERS: &str = "numbers";
 
 /// The fields of the models an invoice touches, as Odoo's registry has them.
 const FIELDS: &str = include_str!("../../../harvest/registry/fields.tsv");
 /// And the order of their records.
 const MODELS: &str = include_str!("../../../harvest/registry/models.tsv");
+/// And what is checked after which field changed.
+const CHECKS: &str = include_str!("../../../harvest/registry/constraints.tsv");
 
 /// Drafts in a store of records.
 ///
@@ -71,6 +76,68 @@ fn no_number(store: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     let moves = Value::Records(Rc::new(records.clone()));
     ops::setitem(ctx, &moves, Value::str("sequence_prefix"), Value::str(""))?;
     ops::setitem(ctx, &moves, Value::str("sequence_number"), Value::Int(0))?;
+    Ok(Value::None)
+}
+
+/// The last number of a move's journal, of which only the format is used: when
+/// numbers start again. `pg` notes the numbers of each journal, one per prefix.
+fn last_number(store: &Store, ctx: &Ctx, moves: &Records, _: Args) -> R {
+    let moves = Value::Records(Rc::new(moves.clone()));
+    let read = |name: &str| ops::getitem(ctx, &moves, &Value::str(name));
+    let (Value::Records(journal), true) = (read("journal_id")?, read("date")?.truthy()) else {
+        return Ok(Value::None);
+    };
+    let Some(id) = journal.ids.first() else {
+        return Ok(Value::None);
+    };
+    let known = store
+        .noted(NUMBERS, *id)
+        .ok_or_else(|| Exc::not_lowered(format!("the numbers of journal {id}")))?;
+    let mut found: Option<(Value, Value)> = None;
+    for number in iter(&known)?.collect()? {
+        let reset = reset_of(&number)?;
+        match &found {
+            Some((_, first)) if !first.py_eq(&reset) => {
+                return Err(Exc::not_lowered(format!(
+                    "the last number of journal {id}, whose numbers start again in several ways"
+                )));
+            }
+            _ => found = Some((number, reset)),
+        }
+    }
+    Ok(found.map_or(Value::None, |(number, _)| number))
+}
+
+/// When the numbers of this format start again.
+fn reset_of(number: &Value) -> R {
+    let number = match number {
+        Value::Str(number) => number,
+        // No number is one that never starts again.
+        _ => return Ok(Value::str("never")),
+    };
+    if !is_supported(number) {
+        return Err(Exc::not_lowered(format!("the format of the number {number}")));
+    }
+    Ok(Value::str(match deduce_reset(number) {
+        Reset::YearRangeMonth => "year_range_month",
+        Reset::Month => "month",
+        Reset::YearRange => "year_range",
+        Reset::Year => "year",
+        Reset::Never => "never",
+    }))
+}
+
+/// `_deduce_sequence_number_reset(name)`.
+fn number_reset(_: &Store, _: &Ctx, _: &Records, args: Args) -> R {
+    reset_of(args.pos.first().unwrap_or(&Value::None))
+}
+
+/// Whether the matching number of journal items fits: a draft has none.
+fn unmatched(_: &Store, ctx: &Ctx, lines: &Records, _: Args) -> R {
+    let lines = Value::Records(Rc::new(lines.clone()));
+    if ops::getitem(ctx, &lines, &Value::str("matching_number"))?.truthy() {
+        return Err(Exc::not_lowered("the matching number of a draft"));
+    }
     Ok(Value::None)
 }
 
@@ -348,6 +415,17 @@ fn write_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
     let Some(values) = args.pos.first() else {
         return Err(Exc::type_error("write() takes values"));
     };
+    let has = |name: &str| values.with_dict(|d| d.get(&Value::str(name)).cloned());
+    if let Some(account) = has("account_id").filter(Value::truthy) {
+        let account = match account {
+            Value::Int(id) => Value::records("account.account", vec![id], Rc::clone(&lines.env)),
+            account => account,
+        };
+        if !ops::getitem(ctx, &account, &Value::str("active"))?.truthy() {
+            return Err(refused("UserError", "You cannot use an archived account."));
+        }
+    }
+    let recheck = has("account_id").is_some() || has("currency_id").is_some();
     let values = sanitized(ctx, lines, values)?;
     let given = names(&values)?;
     let records = Value::records(LINE, lines.ids.to_vec(), Rc::clone(&lines.env));
@@ -376,12 +454,24 @@ fn write_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
     };
     store.protecting(LINE, &lines.ids, &given, || {
         sync_line_amounts(ctx, &records, &container(&records)?, move || {
-            inner_store
-                .orm(&inner_ctx, &inner, "write", Args::new().pos(values.clone()))
-                .map(|_| ())
+            inner_store.orm(&inner_ctx, &inner, "write", Args::new().pos(values.clone()))?;
+            if recheck && !inner.ids.is_empty() {
+                check_accounts(&inner_ctx, &Value::Records(Rc::new(inner.clone())))?;
+            }
+            Ok(())
         })
     })?;
     Ok(Value::Bool(true))
+}
+
+fn refused(kind: &str, message: &str) -> Exc {
+    Exc::new(&format!("odoo.exceptions.{kind}"), message)
+}
+
+/// What Odoo checks of the accounts of journal items once all is written.
+fn check_accounts(ctx: &Ctx, lines: &Value) -> R<()> {
+    let check = "_check_constrains_account_id_journal_id";
+    ops::call_method(ctx, lines, check, Args::new()).map(|_| ())
 }
 
 impl Invoices {
@@ -400,7 +490,7 @@ impl Invoices {
         complete: Option<BTreeSet<(String, String)>>,
     ) -> Result<Self, String> {
         let store = Store::new(Setup {
-            registry: Registry::parse(FIELDS, MODELS)?,
+            registry: Registry::parse(FIELDS, MODELS, CHECKS)?,
             company,
             user,
             today,
@@ -412,7 +502,11 @@ impl Invoices {
                 ("_get_filtered_supplier", suppliers),
                 ("_sequence_matches_date", unnumbered),
                 ("_update_sequence_made_gap", no_gap),
+                ("_get_last_sequence", last_number),
+                ("_deduce_sequence_number_reset", number_reset),
                 ("account.move._compute_split_sequence", no_number),
+                ("account.move._constrains_date_sequence", no_gap),
+                ("account.move.line._constrains_matching_number", unmatched),
                 ("_get_distribution", distribution),
                 ("_accessible_branches", itself),
                 ("_is_internal", internal),
@@ -495,11 +589,17 @@ impl Invoices {
                 );
             }
             apply(&ctx, id, &changes)?;
+            let own: Vec<Rc<str>> = names(&values)?
+                .into_iter()
+                .chain(["line_ids".into(), "invoice_line_ids".into()])
+                .collect();
+            store.validate_new(&ctx, MOVE, id, &own)?;
             ops::setitem(&ctx, &held, Value::str("records"), record_.clone())
         };
         self.store.protecting(MOVE, &[id], given, || {
             self.sync(&self.records(MOVE, Vec::new()), &moves, Rc::new(body))
         })?;
+        self.balanced(id)?;
         self.store.load(MOVE, id, "is_manually_modified", Value::Bool(false));
         self.store.settle(&self.ctx, LINE)?;
         Ok(id)
@@ -513,20 +613,51 @@ impl Invoices {
     fn write_draft(&self, id: i64, values: &Value, changes: Vec<Change>) -> R<()> {
         let record = self.records(MOVE, vec![id]);
         let (ctx, store, given) = (self.ctx.clone(), self.store.clone(), names(values)?);
+        let recheck = given
+            .iter()
+            .any(|n| matches!(&**n, "journal_id" | "currency_id"));
         let (values, record_) = (values.clone(), record.clone());
         let body = move || -> R<()> {
             let Value::Records(r) = &record_ else {
                 return Err(Exc::type_error("a move is a record"));
             };
-            if values.truthy() {
-                store.orm(&ctx, r, "write", Args::new().pos(values.clone()))?;
+            let mut names = store.set(&ctx, MOVE, id, &values, &r.env)?;
+            if !changes.is_empty() {
+                apply(&ctx, id, &changes)?;
+                store.changed(MOVE, id, "invoice_line_ids");
+                names.push("invoice_line_ids".into());
             }
-            apply(&ctx, id, &changes)
+            let names: Vec<&str> = names.iter().map(|n| &**n).collect();
+            store.validate(&ctx, MOVE, id, &names)
         };
         self.store.protecting(MOVE, &[id], &given, || {
             self.sync(&record, &container(&record)?, Rc::new(body))
         })?;
+        self.balanced(id)?;
+        if recheck {
+            check_accounts(&self.ctx, &self.field(MOVE, id, "line_ids")?)?;
+        }
         self.store.settle(&self.ctx, LINE)
+    }
+
+    /// `account.move._check_balanced`, once everything is in its place.
+    fn balanced(&self, id: i64) -> R<()> {
+        let mut sum = 0.0;
+        for line in self.lines(id)? {
+            match self.field(LINE, line, "balance")? {
+                Value::Float(balance) => sum += balance,
+                other => {
+                    let kind = other.type_name();
+                    return Err(Exc::type_error(format!("a balance that is a '{kind}'")));
+                }
+            }
+        }
+        let currency = self.field(MOVE, id, "company_currency_id")?;
+        let sum = Args::new().pos(Value::Float(sum));
+        if ops::call_method(&self.ctx, &currency, "is_zero", sum)?.truthy() {
+            return Ok(());
+        }
+        Err(refused("UserError", "The entry is not balanced."))
     }
 
     /// `with moves._sync_dynamic_lines(container): body`. Each entry of the
@@ -644,6 +775,22 @@ impl Invoices {
     }
 }
 
+/// `_prevent_automatic_line_deletion`: a user does not delete what Odoo adds.
+fn keep_automatic(ctx: &Ctx, line: &Value) -> R<()> {
+    let read = |of: &Value, name: &str| ops::getitem(ctx, of, &Value::str(name));
+    let kind = read(line, "display_type")?;
+    let message = if kind.py_eq(&Value::str("payment_term")) {
+        "You cannot delete a payable/receivable line as it would not be consistent with the payment terms"
+    } else if kind.py_eq(&Value::str("tax"))
+        && read(&read(&read(line, "move_id")?, "line_ids")?, "tax_ids")?.truthy()
+    {
+        "You cannot delete a tax line as it would impact the tax report"
+    } else {
+        return Ok(());
+    };
+    Err(refused("ValidationError", message))
+}
+
 /// The commands on `invoice_line_ids`.
 fn apply(ctx: &Ctx, id: i64, changes: &[Change]) -> R<()> {
     let env = Rc::new(Env::default());
@@ -673,7 +820,9 @@ fn apply(ctx: &Ctx, id: i64, changes: &[Change]) -> R<()> {
                 ops::call_method(ctx, &own(*line)?, "write", Args::new().pos(values.clone()))?;
             }
             Change::Delete(line) => {
-                ops::call_method(ctx, &own(*line)?, "unlink", Args::new())?;
+                let line = own(*line)?;
+                keep_automatic(ctx, &line)?;
+                ops::call_method(ctx, &line, "unlink", Args::new())?;
             }
         }
     }

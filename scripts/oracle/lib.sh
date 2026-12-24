@@ -20,14 +20,17 @@ odoo_shell() { # database, script; its log goes to stdout
 }
 clone() { createdb -T "$1" "$2"; }
 cleanup() {
+  local status=$?
   # A script that starts background jobs uses `set -m`, so each has a group.
   for job in $(jobs -p); do kill -- "-$job" 2>/dev/null || true; done
   wait
   for db in $(psql -d postgres -XAtc "select datname from pg_database where datname like '${run}\_%'"); do
     # A vacuum may still be at work in it, which only a superuser can stop.
-    for _ in 1 2 3 4 5; do dropdb --if-exists --force "$db" 2>/dev/null && break; sleep 1; done
+    for _ in 1 2 3 4 5; do dropdb --if-exists --force "$db" 2>/dev/null && continue 2; sleep 1; done
+    echo "the database $db was left behind" >&2; status=1
   done
   rm -rf "$work"
+  exit "$status"
 }
 trap cleanup EXIT
 install_base() { # module

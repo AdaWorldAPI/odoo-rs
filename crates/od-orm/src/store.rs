@@ -143,6 +143,7 @@ struct Inner {
     queries: Vec<(&'static str, Query)>,
     complete: Option<BTreeSet<(String, String)>>,
     fetched: RefCell<Vec<Value>>,
+    notes: RefCell<BTreeMap<(&'static str, i64), Value>>,
     today: Option<Date>,
     company: i64,
     user: i64,
@@ -281,6 +282,15 @@ impl Store {
         self.0.next_id.get()
     }
 
+    /// Keep something about a record that is no field, for the host's answers.
+    pub fn note(&self, what: &'static str, id: i64, value: Value) {
+        self.0.notes.borrow_mut().insert((what, id), value);
+    }
+
+    pub fn noted(&self, what: &'static str, id: i64) -> Option<Value> {
+        self.0.notes.borrow().get(&(what, id)).cloned()
+    }
+
     /// Whether a field of a record has a value, be it a stale one.
     pub fn has(&self, model: &str, id: i64, field: &str) -> bool {
         self.slot(model, id, field).is_some()
@@ -337,8 +347,8 @@ impl Store {
         })
     }
 
-    /// Run the method that computes a field: a compiled one, or the host's.
-    fn run_compute(&self, ctx: &Ctx, model: &str, id: i64, method: &str, env: &Rc<Env>) -> R {
+    /// Run a method that has no arguments: a compiled one, or the host's.
+    fn run(&self, ctx: &Ctx, model: &str, id: i64, method: &str, env: &Rc<Env>) -> R {
         if let Some(method) = ctx.method(model, method) {
             return (method.f)(ctx, Args::new().pos(single(model, id, env)));
         }
@@ -351,6 +361,17 @@ impl Store {
             env: Rc::clone(env),
         };
         answer(self, ctx, &record, Args::new())
+    }
+
+    /// Run what `@api.constrains` checks after a change of these fields.
+    pub fn validate(&self, ctx: &Ctx, model: &str, id: i64, names: &[&str]) -> R<()> {
+        // Records that are not stored are not checked.
+        if id > 0 {
+            for check in self.0.registry.checks(model, names) {
+                self.run(ctx, model, id, check, &Rc::new(Env::default()))?;
+            }
+        }
+        Ok(())
     }
 
     fn can_compute(&self, ctx: &Ctx, model: &str, method: &str) -> bool {
@@ -522,7 +543,7 @@ impl Store {
             .map(|(n, _)| n.to_owned())
             .collect();
         self.0.computing.borrow_mut().insert(place.clone());
-        let done = self.run_compute(ctx, model, id, &field.compute, env);
+        let done = self.run(ctx, model, id, &field.compute, env);
         self.0.computing.borrow_mut().remove(&place);
         done?;
         for other in &group {
@@ -535,7 +556,13 @@ impl Store {
                 let kept = Slot {
                     state: State::Current,
                     loaded: false,
-                    ..slot.unwrap_or_else(Slot::null)
+                    ..slot.unwrap_or_else(|| {
+                        let field = self.0.registry.field(model, other);
+                        match field.filter(|f| f.precompute) {
+                            Some(f) => Slot::of(Some(f), Self::empty(f, env)),
+                            None => Slot::null(),
+                        }
+                    })
                 };
                 self.put_slot(model, id, other, kept);
             }
@@ -553,6 +580,10 @@ impl Store {
             for other in &group {
                 self.forget(model, id, other);
             }
+        }
+        if field.stored {
+            let group: Vec<&str> = group.iter().map(String::as_str).collect();
+            self.validate(ctx, model, id, &group)?;
         }
         Ok(slot.shown(field, env))
     }
@@ -596,7 +627,7 @@ impl Store {
 
     /// Mark everything that depends on a field of a record, through fields that
     /// have no value or are held as they are too.
-    fn changed(&self, model: &str, id: i64, name: &str) {
+    pub fn changed(&self, model: &str, id: i64, name: &str) {
         let mut seen = HashSet::new();
         let mut queue = vec![(model.to_owned(), id, name.to_owned())];
         while let Some((model, id, name)) = queue.pop() {
@@ -856,6 +887,21 @@ impl Store {
     /// `record.write(values)`: the values, then the inverse of each field that
     /// has one.
     pub fn write(&self, ctx: &Ctx, model: &str, id: i64, values: &Value, env: &Rc<Env>) -> R<()> {
+        let names = self.set(ctx, model, id, values, env)?;
+        let names: Vec<&str> = names.iter().map(|n| &**n).collect();
+        self.validate(ctx, model, id, &names)
+    }
+
+    /// Write what is one part of a change, without a check. The answer is what
+    /// was written; [`Store::validate`] it when the change is complete.
+    pub fn set(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        values: &Value,
+        env: &Rc<Env>,
+    ) -> R<Vec<Rc<str>>> {
         let mut pairs = Vec::new();
         for item in iter(&ops::call_method(ctx, values, "items", Args::new())?)?.collect()? {
             let mut pair = ops::unpack(&item, 2)?;
@@ -881,9 +927,16 @@ impl Store {
             for (name, value) in &pairs {
                 self.assign(ctx, model, id, name, value, env)?;
             }
-            // Written is changed, also when the value is the same.
+            // Written is changed, also when the value is the same, and so is the
+            // list on the other side of a many2one.
             for name in &names {
                 self.changed(model, id, name);
+                let slot = self.slot(model, id, name);
+                if let Some(Value::Records(r)) = slot.map(|s| s.value) {
+                    for (owner, lines) in self.0.registry.backwards(model, name) {
+                        r.ids.iter().for_each(|id| self.changed(owner, *id, lines));
+                    }
+                }
             }
             for name in &names {
                 let inverse = &self.known(model, name)?.inverse;
@@ -906,14 +959,28 @@ impl Store {
                 }
             }
             Ok(())
-        })
+        })?;
+        Ok(names)
     }
 
     /// `model.create(values)`.
     pub fn create(&self, ctx: &Ctx, model: &str, values: &Value, env: &Rc<Env>) -> R<i64> {
         let id = self.begin(model);
-        self.write(ctx, model, id, values, env)?;
+        let names = self.set(ctx, model, id, values, env)?;
+        self.validate_new(ctx, model, id, &names)?;
         Ok(id)
+    }
+
+    /// Check a new record: what it was given, what it has by default, and what
+    /// is computed before it is stored.
+    pub fn validate_new(&self, ctx: &Ctx, model: &str, id: i64, given: &[Rc<str>]) -> R<()> {
+        let fields = self.0.registry.fields(model);
+        let had = fields.filter(|(_, f)| f.precompute || f.default.is_some());
+        let names: Vec<&str> = had
+            .map(|(name, _)| name)
+            .chain(given.iter().map(|n| &**n))
+            .collect();
+        self.validate(ctx, model, id, &names)
     }
 
     /// A new record that already has its values: what is not loaded into it is

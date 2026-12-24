@@ -57,6 +57,7 @@ roots = [
     "account.move._field_will_change",
     "account.move._inverse_currency_id",
     "account.move._inverse_invoice_payment_term_id",
+    "account.move._inverse_journal_id",
     "account.move._inverse_partner_id",
     "account.move.line._inverse_account_id",
     "account.move.line._inverse_amount_currency",
@@ -98,7 +99,14 @@ roots = [
     "account.move._compute_company_id",
     "account.move._compute_currency_id",
     "account.move._compute_date",
+    "res.company._compute_user_fiscalyear_lock_date",
+    "res.company._compute_user_hard_lock_date",
+    "res.company._compute_user_purchase_lock_date",
+    "res.company._compute_user_sale_lock_date",
+    "res.company._compute_user_tax_lock_date",
+    "res.company._get_violated_lock_dates",
     "account.move._compute_fiscal_position_id",
+    "account.move._compute_highest_name",
     "account.move._compute_incoterm_location",
     "account.move._compute_incoterm",
     "account.move._compute_invoice_partner_display_info",
@@ -106,6 +114,16 @@ roots = [
     "account.move._compute_invoice_default_sale_person",
     "account.move._compute_journal_id",
     "account.move._compute_partner_shipping_id",
+    # What `@api.constrains` checks.
+    "account.move._check_invoice_currency_rate",
+    "account.move._check_journal_move_type",
+    "account.move._require_bill_date_for_autopost",
+    "account.move._validate_taxes_country",
+    "account.move.line._check_caba_non_caba_shared_tags",
+    "account.move.line._check_constrains_account_id_journal_id",
+    "account.move.line._check_off_balance",
+    "account.move.line._check_payable_receivable",
+    "account.move.line._constrains_deductible_amount",
     "account.tax._compute_price_include",
     "account.tax._compute_has_negative_factor",
     "account.tax.repartition.line._compute_factor",
@@ -123,6 +141,7 @@ modules = [
     { name = "odoo.addons.account.models.account_tax", path = "addons/account/models/account_tax.py" },
     { name = "odoo.addons.account.models.account_payment_term", path = "addons/account/models/account_payment_term.py" },
     { name = "odoo.addons.account.models.account_cash_rounding", path = "addons/account/models/account_cash_rounding.py" },
+    { name = "odoo.addons.account.models.company", path = "addons/account/models/company.py" },
     { name = "odoo.addons.account.models.partner", path = "addons/account/models/partner.py" },
     { name = "odoo.addons.account.models.account_move", path = "addons/account/models/account_move.py" },
     { name = "odoo.addons.account.models.account_move_line", path = "addons/account/models/account_move_line.py" },
@@ -137,6 +156,7 @@ modules = [
 "odoo.fields.Command" = "odoo.Command"
 "odoo.tools.frozendict" = "odoo.frozendict"
 "odoo.tools.clean_context" = "odoo.tools.misc.clean_context"
+"odoo.tools.groupby" = "odoo.tools.misc.groupby"
 "odoo.tools.float_round" = "odoo.tools.float_utils.float_round"
 "odoo.tools.float_repr" = "odoo.tools.float_utils.float_repr"
 "odoo.tools.float_is_zero" = "odoo.tools.float_utils.float_is_zero"

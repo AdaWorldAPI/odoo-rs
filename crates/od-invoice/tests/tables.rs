@@ -4,6 +4,7 @@ use od_orm::Registry;
 
 const FIELDS: &str = include_str!("../../../harvest/registry/fields.tsv");
 const MODELS: &str = include_str!("../../../harvest/registry/models.tsv");
+const CHECKS: &str = include_str!("../../../harvest/registry/constraints.tsv");
 
 fn rows(table: &str) -> Vec<Vec<&str>> {
     let lines = table.lines().filter(|l| !l.starts_with('#'));
@@ -12,7 +13,7 @@ fn rows(table: &str) -> Vec<Vec<&str>> {
 
 #[test]
 fn every_row_names_a_model_and_a_field() {
-    let registry = Registry::parse(FIELDS, MODELS).unwrap();
+    let registry = Registry::parse(FIELDS, MODELS, CHECKS).unwrap();
     let rows = rows(include_str!("../src/rows.tsv"));
     assert_eq!(rows[0], ["model", "field", "sql"]);
     for row in &rows[1..] {
