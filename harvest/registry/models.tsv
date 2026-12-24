@@ -4,6 +4,8 @@ account.account	code, placeholder_code, id
 account.account.tag	id
 account.analytic.account	plan_id, name asc
 account.analytic.distribution.model	sequence, id desc
+account.analytic.line	date desc, id desc
+account.analytic.plan	sequence asc, id
 account.bank.statement	first_line_index desc
 account.bank.statement.line	internal_index desc
 account.cash.rounding	id
@@ -11,6 +13,7 @@ account.fiscal.position	sequence, id
 account.journal	sequence, type, code
 account.move	date desc, name desc, invoice_date desc, id desc
 account.move.line	date desc, move_name desc, id
+account.payment	date desc, name desc
 account.payment.method.line	sequence, id
 account.payment.term	sequence, id
 account.payment.term.line	id

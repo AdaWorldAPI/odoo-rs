@@ -30,7 +30,7 @@ def plain(v):
     return v.isoformat() if isinstance(v, datetime.date) else v
 
 
-SEQUENCES = ("account_move_id_seq", "account_move_line_id_seq")
+SEQUENCES = ("account_move_id_seq", "account_move_line_id_seq", "account_analytic_line_id_seq")
 
 
 def sequences(set_to=None):
@@ -44,7 +44,7 @@ def sequences(set_to=None):
     return out
 
 
-counts = {"made": 0, "created": 0, "refused": 0}
+counts = {"made": 0, "created": 0, "posted": 0, "refused": 0}
 
 
 def attempt(action, what, printed):
@@ -77,6 +77,10 @@ def change(move):
     given = [[what] + ([lines[at]] if at is not None else []) + ([vals] if vals is not None else []) for what, at, vals in changes]
     write = {**values, **({"invoice_line_ids": commands(move, changes)} if changes else {})}
     attempt(lambda: move.write(write), "made", [move.id, {k: plain(v) for k, v in values.items()}, given])
+
+
+def post(moves):
+    attempt(lambda: moves.with_context(allowed_company_ids=company_ids).action_post(), "posted", ["post", moves.ids])
 
 
 def account(kind, active=True):
@@ -127,8 +131,13 @@ for move in moves:
         change(move)
     if rng.random() < 0.6:
         wrong(move)
+    if rng.random() < 0.3:
+        post(move)
 for _ in moves:
     move = new()
     if move and rng.random() < 0.4:
         change(move)
-print("EDITED", counts["made"], "created", counts["created"], "refused", counts["refused"])
+    if move and rng.random() < 0.4:
+        drafts = env["account.move"].search([("company_id", "=", company_ids[0]), ("state", "=", "draft"), ("id", "not in", seeded["leave"] + move.ids)], order="id")
+        post(move + env["account.move"].union(*rng.sample(list(drafts), min(len(drafts), rng.choice([0, 0, 1, 2])))))
+print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "refused", counts["refused"])

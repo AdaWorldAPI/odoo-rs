@@ -10,6 +10,8 @@ account.account	_constrains_cash_basis_transition_account_reconcile	reconcile
 account.account	_constrains_reconcile	account_type,reconcile,tax_ids
 account.analytic.account	_check_company_consistency	company_id
 account.analytic.distribution.model	_check_company_accounts	company_id
+account.analytic.line	_check_account_id	account_id
+account.analytic.line	_check_general_account_id	general_account_id,move_line_id
 account.bank.statement.line	_check_amounts_currencies	amount,amount_currency,currency_id,foreign_currency_id,journal_id
 account.cash.rounding	validate_rounding	rounding
 account.fiscal.position	_check_zip	zip_from,zip_to
@@ -30,6 +32,8 @@ account.move.line	_check_off_balance	account_id,reconciled,tax_ids,tax_line_id
 account.move.line	_check_payable_receivable	account_id,display_type
 account.move.line	_constrains_deductible_amount	deductible_amount
 account.move.line	_constrains_matching_number	full_reconcile_id,matched_credit_ids,matched_debit_ids,matching_number
+account.payment	_check_move_id	move_id,state
+account.payment	_check_payment_method_line_id	payment_method_line_id
 account.payment.method.line	_ensure_unique_name_for_journal	name
 account.payment.term	_check_lines	early_discount,line_ids
 account.payment.term.line	_check_percent	value,value_amount

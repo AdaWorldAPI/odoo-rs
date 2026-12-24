@@ -21,7 +21,11 @@ const MOVE: &str = "account.move";
 const LINE: &str = "account.move.line";
 /// The note of a company with exceptions to its lock dates.
 const EXCEPTIONS: &str = "exceptions";
-/// The note of a journal's numbers.
+/// The note of the plan of projects, on id 0.
+const PROJECTS: &str = "projects";
+/// The note, on id 0, of the last number a rule asked for.
+const WANTED: &str = "wanted";
+/// The note, on id 0, of the last numbers found so far.
 const NUMBERS: &str = "numbers";
 
 /// The fields of the models an invoice touches, as Odoo's registry has them.
@@ -81,33 +85,40 @@ fn no_number(store: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     Ok(Value::None)
 }
 
-/// The last number of a move's journal, of which only the format is used: when
-/// numbers start again. `pg` notes the numbers of each journal, one per prefix.
-fn last_number(store: &Store, ctx: &Ctx, moves: &Records, _: Args) -> R {
-    let moves = Value::Records(Rc::new(moves.clone()));
-    let read = |name: &str| ops::getitem(ctx, &moves, &Value::str(name));
-    let (Value::Records(journal), true) = (read("journal_id")?, read("date")?.truthy()) else {
+/// The last number before a move, which only the database knows: `pg` notes
+/// those that were asked for, and starts again.
+fn last_number(store: &Store, ctx: &Ctx, moves: &Records, args: Args) -> R {
+    let one = Value::Records(Rc::new(moves.clone()));
+    let read = |name: &str| ops::getitem(ctx, &one, &Value::str(name));
+    let (Value::Records(journal), date @ Value::Date(_)) = (read("journal_id")?, read("date")?)
+    else {
         return Ok(Value::None);
     };
-    let Some(id) = journal.ids.first() else {
+    let Some(journal) = journal.ids.first() else {
         return Ok(Value::None);
     };
-    let known = store
-        .noted(NUMBERS, *id)
-        .ok_or_else(|| Exc::not_lowered(format!("the numbers of journal {id}")))?;
-    let mut found: Option<(Value, Value)> = None;
-    for number in iter(&known)?.collect()? {
-        let reset = reset_of(&number)?;
-        match &found {
-            Some((_, first)) if !first.py_eq(&reset) => {
-                return Err(Exc::not_lowered(format!(
-                    "the last number of journal {id}, whose numbers start again in several ways"
-                )));
-            }
-            _ => found = Some((number, reset)),
-        }
+    let relaxed = args
+        .kw
+        .iter()
+        .any(|(name, v)| &**name == "relaxed" && v.truthy());
+    let kind = read("move_type")?;
+    let refund = ["out_refund", "in_refund"]
+        .iter()
+        .any(|k| kind.py_eq(&Value::str(*k)));
+    let wanted = Value::tuple(vec![
+        Value::Int(*journal),
+        date,
+        Value::Bool(refund),
+        Value::Bool(relaxed),
+    ]);
+    let known = store.noted(NUMBERS, 0);
+    if let Some(number) = known.and_then(|k| k.with_dict(|d| d.get(&wanted).cloned())) {
+        return Ok(number);
     }
-    Ok(found.map_or(Value::None, |(number, _)| number))
+    store.note(WANTED, 0, wanted);
+    Err(Exc::not_lowered(format!(
+        "the last number of journal {journal}"
+    )))
 }
 
 /// When the numbers of this format start again.
@@ -155,6 +166,22 @@ fn lock_exception(store: &Store, _: &Ctx, records: &Records, args: Args) -> R {
             "an exception to a lock date of company {company}"
         ))),
     }
+}
+
+/// `account.analytic.plan._get_all_plans()`: that of projects, and the others.
+fn plans(store: &Store, ctx: &Ctx, plans: &Records, _: Args) -> R {
+    let Some(Value::Int(projects)) = store.noted(PROJECTS, 0) else {
+        return Err(Exc::not_lowered("the analytic plan of projects"));
+    };
+    let of = |ids| Value::records(&plans.model, ids, Rc::clone(&plans.env));
+    let mut others = Vec::new();
+    for id in store.ids(&plans.model) {
+        let parent = ops::getitem(ctx, &of(vec![id]), &Value::str("parent_id"))?;
+        if id != projects && !parent.truthy() {
+            others.push(id);
+        }
+    }
+    Ok(Value::tuple(vec![of(vec![projects]), of(others)]))
 }
 
 /// Whether the matching number of journal items fits: a draft has none.
@@ -451,8 +478,7 @@ fn write_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
         }
     }
     let recheck = has("account_id").is_some() || has("currency_id").is_some();
-    let values = sanitized(ctx, lines, values)?;
-    let given = names(&values)?;
+    let given = names(values)?;
     let records = Value::records(LINE, lines.ids.to_vec(), Rc::clone(&lines.env));
     // A line that would keep its values is left alone. An amount keeps its
     // value while the difference is below the rounding of its currency.
@@ -472,6 +498,8 @@ fn write_lines(store: &Store, ctx: &Ctx, lines: &Records, args: Args) -> R {
         }
     }
     store.forget_new(LINE);
+    // Percentages are compared as they are given and rounded when written.
+    let values = sanitized(ctx, lines, values)?;
     let (inner_store, inner_ctx) = (store.clone(), ctx.clone());
     let inner = Records {
         ids: changing.into(),
@@ -534,6 +562,7 @@ impl Invoices {
                 ("account.move._constrains_date_sequence", no_gap),
                 ("account.move.line._constrains_matching_number", unmatched),
                 ("_get_distribution", distribution),
+                ("_get_all_plans", plans),
                 ("_accessible_branches", itself),
                 ("_is_internal", internal),
                 // `pg` refuses the company that has some.
@@ -577,6 +606,32 @@ impl Invoices {
                 other.type_name()
             ))),
         }
+    }
+
+    /// The totals and the payment state of a move once it is posted: what is
+    /// open is then what its payment term lines say, not its tax totals.
+    fn total_as_posted(&self, id: i64) -> R<()> {
+        self.change(|| {
+            self.store.load(MOVE, id, "state", Value::str("posted"));
+            self.store.add_to_compute(MOVE, id, "payment_state");
+            let fields = self.store.registry().fields(MOVE);
+            for (name, _) in fields.filter(|(_, f)| f.compute == "_compute_amount") {
+                self.store.add_to_compute(MOVE, id, name);
+            }
+            self.store.settle(&self.ctx, LINE)
+        })
+    }
+
+    /// The values of the analytic lines of a journal item.
+    fn analytic_lines(&self, line: i64) -> R<Vec<Value>> {
+        let line = self.records(LINE, vec![line]);
+        iter(&ops::call_method(
+            &self.ctx,
+            &line,
+            "_prepare_analytic_lines",
+            Args::new(),
+        )?)?
+        .collect()
     }
 
     /// `account.move.create`: a draft with these values and lines. `values`

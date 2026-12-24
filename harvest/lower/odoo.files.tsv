@@ -8,6 +8,7 @@ addons/account/models/account_tax.py	24465dc202a83ffa
 addons/account/models/company.py	789e1e274a09cb71
 addons/account/models/partner.py	c1b44f2d54f83c2d
 addons/analytic/models/analytic_mixin.py	063b7216d81807b9
+addons/analytic/models/analytic_plan.py	e1d90d2f52313224
 odoo/addons/base/models/res_currency.py	2eea95efff72bde3
 odoo/addons/base/models/res_partner.py	55adad0697fd4d16
 odoo/tools/date_utils.py	4361a3a4cb672e4a

@@ -652,7 +652,7 @@ impl Store {
                     if !self.0.protected.borrow().contains(&place)
                         && !self.0.computing.borrow().contains(&running)
                     {
-                        self.mark(&place.0, other, &place.2);
+                        self.add_to_compute(&place.0, other, &place.2);
                     }
                     seen.insert(place.clone());
                     queue.push(place);
@@ -661,7 +661,9 @@ impl Store {
         }
     }
 
-    fn mark(&self, model: &str, id: i64, field: &str) {
+    /// `env.add_to_compute(field, record)`: compute it again, and nothing that
+    /// depends on it unless it changes.
+    pub fn add_to_compute(&self, model: &str, id: i64, field: &str) {
         let mut rows = self.0.rows.borrow_mut();
         let row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
         if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
@@ -1355,6 +1357,7 @@ impl Host for Store {
                 &env,
             )),
             "user" => Ok(single("res.users", self.0.user, &env)),
+            "uid" => Ok(Value::Int(self.0.user)),
             "cr" => Ok(single(CURSOR, 1, &env)),
             "lang" => {
                 let lang = env.context.get(&Value::str("lang")).cloned();
@@ -1378,7 +1381,7 @@ impl Host for Store {
             "add_to_compute" => Ok(func(name, move |_, args| {
                 let (field, r) = place(&args)?;
                 for id in r.ids.iter() {
-                    store.mark(&r.model, *id, &field);
+                    store.add_to_compute(&r.model, *id, &field);
                 }
                 Ok(Value::None)
             })),

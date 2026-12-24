@@ -1,5 +1,7 @@
 #version 1
 #schema reason	subject
+CALLEE_NOT_NAMED	odoo::account.analytic.plan::_inverse_name
+CALLEE_NOT_NAMED	odoo::account.analytic.plan::_strict_column_name
 CALLEE_NOT_NAMED	odoo::account.fiscal.position::_get_fiscal_position
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_account_id
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_amount_residual
@@ -11,6 +13,7 @@ CALLEE_NOT_NAMED	odoo::account.move.line::_conditional_add_to_compute
 CALLEE_NOT_NAMED	odoo::account.move.line::_get_computed_taxes
 CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_account_id
 CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_amount_currency
+CALLEE_NOT_NAMED	odoo::account.move.line::_prepare_analytic_distribution_line
 CALLEE_NOT_NAMED	odoo::account.move.line::_sync_invoice
 CALLEE_NOT_NAMED	odoo::account.move::_compute_amount
 CALLEE_NOT_NAMED	odoo::account.move::_compute_company_id
