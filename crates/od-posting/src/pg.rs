@@ -190,12 +190,13 @@ pub fn post(client: &mut Client, ctx: &Context, ids: &[i32]) -> Result<Vec<Poste
 /// does not have.
 pub trait Drafts {
     /// Give an invoice another accounting date, and its lines what follows
-    /// from it.
+    /// from it. `false`: these rules do not cover this draft, and nothing was
+    /// changed.
     ///
     /// # Errors
     ///
     /// See [`PostError`].
-    fn set_date(&mut self, tx: &mut Transaction<'_>, id: i32, date: NaiveDate) -> Result<()>;
+    fn set_date(&mut self, tx: &mut Transaction<'_>, id: i32, date: NaiveDate) -> Result<bool>;
 
     /// Compute the totals of these drafts again and create their analytic
     /// lines, in the order given.
@@ -830,39 +831,37 @@ fn shift_out_of_locked_periods(
                     (SELECT taxable_supply_date IS NOT NULL FROM account_move WHERE id = $2)",
             &[&m.company_path, &m.id],
         )?;
-        for (i, what) in [
-            (0, "an exception to a lock date"),
-            (1, "shifting the date of a foreign-currency move"),
-            (2, "shifting the date of a move with a taxable supply date"),
-        ] {
-            if i > 0 && m.is_invoice() && drafts.is_some() {
-                break;
-            }
-            if special.get::<_, Option<bool>>(i).unwrap_or(false) {
-                return Err(PostError::Unsupported(format!("{what} (move {})", m.id)));
-            }
-        }
+        let refuse = |all: &[(usize, &str)]| {
+            let is = |(i, _): &&(usize, &str)| special.get::<_, Option<bool>>(*i) == Some(true);
+            all.iter().find(is).map_or(Ok(()), |(_, what)| {
+                Err(PostError::Unsupported(format!("{what} (move {})", m.id)))
+            })
+        };
+        refuse(&[(0, "an exception to a lock date")])?;
         let highest = match last_name(tx, m, false)? {
             Some(name) => Some(name),
             None => last_name(tx, m, true)?,
         };
-        m.date = date_after_lock(m, lock, highest.as_deref(), ctx.today);
-        match &mut drafts {
-            Some(drafts) if m.is_invoice() => {
-                drafts.set_date(tx, m.id, m.date)?;
-                m.lines = load_lines(tx, m.id)?;
-            }
-            _ => {
-                tx.execute(
-                    "UPDATE account_move SET date = $2 WHERE id = $1",
-                    &[&m.id, &m.date],
-                )?;
-                tx.execute(
-                    "UPDATE account_move_line SET date = $2 WHERE move_id = $1",
-                    &[&m.id, &m.date],
-                )?;
+        let date = date_after_lock(m, lock, highest.as_deref(), ctx.today);
+        let by_rules = match &mut drafts {
+            Some(drafts) if m.is_invoice() => drafts.set_date(tx, m.id, date)?,
+            _ => false,
+        };
+        if by_rules {
+            m.lines = load_lines(tx, m.id)?;
+        } else {
+            refuse(&[
+                (1, "shifting the date of a foreign-currency move"),
+                (2, "shifting the date of a move with a taxable supply date"),
+            ])?;
+            for table in [
+                "account_move SET date = $2 WHERE id",
+                "account_move_line SET date = $2 WHERE move_id",
+            ] {
+                tx.execute(&format!("UPDATE {table} = $1"), &[&m.id, &date])?;
             }
         }
+        m.date = date;
         if let Some(name) = named(m.name.as_deref()) {
             if !m.posted_before && !Format::parse(name).matches_date(m.date, m.fiscal) {
                 m.name = None;

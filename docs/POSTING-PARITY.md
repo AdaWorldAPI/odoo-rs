@@ -69,6 +69,10 @@ Two of these need rules that `od-posting` does not have, and `od-invoice` gives
 them to it (`od_posting::Drafts`): analytic lines, and an invoice in foreign
 currency that leaves a locked period. `od_posting::post` alone refuses both.
 
+It posts as `action_post` does when it is called without a context. The button
+in Odoo's form also asks for a distribution to every mandatory analytic plan
+(`validate_analytic`); that is not asked here.
+
 The host takes a user id and trusts it: access rights are the caller's to check.
 
 ## Use by another ledger

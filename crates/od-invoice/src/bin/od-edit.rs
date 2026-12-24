@@ -40,7 +40,8 @@ fn parse(line: &str) -> Option<Edit> {
     let id = |of: &Json| i32::try_from(of.as_i64()?).ok();
     if line.get(0)?.as_str() == Some("post") {
         let ids = line.get(1)?.as_array()?.iter().map(id);
-        return Some(Edit::Post(ids.collect::<Option<_>>()?));
+        let ids: Vec<i32> = ids.collect::<Option<_>>()?;
+        return (!ids.is_empty()).then_some(Edit::Post(ids));
     }
     if let Some(company) = line.get(0)?.get("company") {
         let lines = line.get(2)?.as_array()?.clone();

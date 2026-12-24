@@ -257,9 +257,13 @@ impl od_posting::Drafts for Rules {
         tx: &mut Transaction<'_>,
         id: i32,
         date: NaiveDate,
-    ) -> Result<(), od_posting::PostError> {
+    ) -> Result<bool, od_posting::PostError> {
+        match check(tx, id) {
+            Err(EditError::Unsupported(_)) => return Ok(false),
+            other => other.map_err(posting)?,
+        }
         let mut values = Dict::default();
-        let set = |tx: &mut Transaction<'_>| -> Done<()> {
+        let set = |tx: &mut Transaction<'_>| -> Done<bool> {
             values.insert(
                 Value::str("date"),
                 Value::Date(Date::parse(&date.to_string())?),
@@ -270,7 +274,7 @@ impl od_posting::Drafts for Rules {
                 Ok(draft.invoices.write(id.into(), &values, Vec::new())?)
             })?;
             draft.write_back(tx, self.0, id.into())?;
-            Ok(())
+            Ok(true)
         };
         set(tx).map_err(posting)
     }
