@@ -321,31 +321,7 @@ fn post_in(
         drafts.book(tx, ids)?;
     }
 
-    let now = "now() AT TIME ZONE 'UTC'";
-    for m in &moves {
-        let checked = m.journal.kind == "general" || ctx.can_review;
-        tx.execute(
-            &format!(
-                "UPDATE account_move SET state = 'posted', posted_before = TRUE, checked = $2,
-                        write_uid = $3, write_date = {now} WHERE id = $1"
-            ),
-            &[&m.id, &checked, &ctx.uid],
-        )?;
-        if m.is_invoice() {
-            settle_zero(tx, m.id)?;
-        }
-        if m.country_de && m.is_sale() {
-            // l10n_de: the delivery date is mandatory on German invoices. It is
-            // a write of its own there, which marks the move as edited.
-            tx.execute(
-                "UPDATE account_move
-                    SET delivery_date = COALESCE(invoice_date, $2), is_manually_modified = TRUE
-                  WHERE id = $1 AND delivery_date IS NULL",
-                &[&m.id, &ctx.today],
-            )?;
-        }
-    }
-
+    set_posted(tx, ctx, &moves)?;
     let unchecked_until = unchecked_until(tx)?;
     // Numbers are given in this order, whatever the order of the ids.
     let mut order: Vec<usize> = (0..moves.len()).collect();
@@ -378,10 +354,8 @@ fn post_in(
     }
     for m in &moves {
         tx.execute(
-            &format!(
-                "UPDATE account_move_line SET parent_state = 'posted', move_name = $2,
-                        write_uid = $3, write_date = {now} WHERE move_id = $1"
-            ),
+            "UPDATE account_move_line SET parent_state = 'posted', move_name = $2,
+                        write_uid = $3, write_date = now() AT TIME ZONE 'UTC' WHERE move_id = $1",
             &[&m.id, &m.name, &ctx.uid],
         )?;
         tx.execute(
@@ -408,6 +382,34 @@ fn post_in(
             inalterable_hash: r.get(2),
         })
         .collect())
+}
+
+fn set_posted(tx: &mut Transaction<'_>, ctx: &Context, moves: &[Move]) -> Result<()> {
+    let now = "now() AT TIME ZONE 'UTC'";
+    for m in moves {
+        let checked = m.journal.kind == "general" || ctx.can_review;
+        tx.execute(
+            &format!(
+                "UPDATE account_move SET state = 'posted', posted_before = TRUE, checked = $2,
+                        write_uid = $3, write_date = {now} WHERE id = $1"
+            ),
+            &[&m.id, &checked, &ctx.uid],
+        )?;
+        if m.is_invoice() {
+            settle_zero(tx, m.id)?;
+        }
+        if m.country_de && m.is_sale() {
+            // l10n_de: the delivery date is mandatory on German invoices. It is
+            // a write of its own there, which marks the move as edited.
+            tx.execute(
+                "UPDATE account_move
+                    SET delivery_date = COALESCE(invoice_date, $2), is_manually_modified = TRUE
+                  WHERE id = $1 AND delivery_date IS NULL",
+                &[&m.id, &ctx.today],
+            )?;
+        }
+    }
+    Ok(())
 }
 
 /// What has nothing left to pay is paid when it is posted.
@@ -713,6 +715,17 @@ fn check(
     if !broken.is_empty() {
         return Err(PostError::Refused(broken));
     }
+    refuse_unsupported(tx, ctx, &ids, with_analytic)
+}
+
+/// Refuse what Odoo does more for than this host, and leave out the bank
+/// accounts that it leaves out.
+fn refuse_unsupported(
+    tx: &mut Transaction<'_>,
+    ctx: &Context,
+    ids: &[i32],
+    with_analytic: bool,
+) -> Result<()> {
     let mut conditions = UNSUPPORTED.to_vec();
     if with_analytic {
         conditions.retain(|(what, _)| *what != ANALYTIC);
