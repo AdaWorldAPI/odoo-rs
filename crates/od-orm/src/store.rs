@@ -230,8 +230,13 @@ fn constant(value: &serde_json::Value) -> R {
 fn plain(value: &serde_json::Value) -> R {
     match value {
         serde_json::Value::Null => Ok(Value::None),
-        serde_json::Value::Array(all) => {
-            all.iter().map(plain).collect::<R<_>>().map(Value::tuple)
+        serde_json::Value::Array(all) => all.iter().map(plain).collect::<R<_>>().map(Value::tuple),
+        serde_json::Value::Object(all) => {
+            let mut dict = Dict::default();
+            for (key, value) in all {
+                dict.insert(Value::str(key.as_str()), plain(value)?)?;
+            }
+            Ok(Value::dict(dict))
         }
         value => constant(value),
     }
@@ -2066,7 +2071,10 @@ impl Host for Store {
                     return Ok(zone);
                 }
                 let sql = "SELECT p.tz FROM res_users u JOIN res_partner p ON p.id = u.partner_id WHERE u.id = %s";
-                let own = self.ask(sql, &Value::list(vec![Value::Int(env.user.unwrap_or(self.0.user))]))?;
+                let own = self.ask(
+                    sql,
+                    &Value::list(vec![Value::Int(env.user.unwrap_or(self.0.user))]),
+                )?;
                 let own = own.into_iter().flatten().next().filter(Value::truthy);
                 Ok(own.unwrap_or_else(|| Value::str("UTC")))
             }
@@ -2092,15 +2100,19 @@ impl Host for Store {
                 let (module, own) = of.split_once('.').unwrap_or(("", of));
                 let sql = "SELECT model, res_id FROM ir_model_data WHERE module = %s AND name = %s";
                 let given = Value::list(vec![Value::str(module), Value::str(own)]);
-                match store.ask(sql, &given)?.first().map(Vec::as_slice) {
+                let what = match store.ask(sql, &given)?.first().map(Vec::as_slice) {
                     Some([Value::Str(model), Value::Int(id)]) if store.is_there(model, *id)? => {
-                        Ok(single(model, *id, &env))
+                        return Ok(single(model, *id, &env));
                     }
-                    _ if by_name(&args, "raise_if_not_found").is_none_or(Value::truthy) => {
-                        let what = format!("External ID not found in the system: {of}");
-                        Err(Exc::new("ValueError", what))
+                    Some(_) => {
+                        format!("No record found for unique ID {of}. It may have been deleted.")
                     }
-                    _ => Ok(Value::None),
+                    None => format!("External ID not found in the system: {of}"),
+                };
+                let raises = args.pos.get(1).or(by_name(&args, "raise_if_not_found"));
+                match raises.is_none_or(Value::truthy) {
+                    true => Err(Exc::new("ValueError", what)),
+                    false => Ok(Value::None),
                 }
             })),
             "flush_all" => Ok(func(name, move |ctx, _| {
@@ -2618,9 +2630,16 @@ impl Store {
                 self.assign_all(ctx, model, *id, &plain, env)?;
             }
             for (name, commands) in &lists {
-                let of: Vec<_> = records.ids.iter().map(|id| (*id, commands.clone())).collect();
+                let of: Vec<_> = records
+                    .ids
+                    .iter()
+                    .map(|id| (*id, commands.clone()))
+                    .collect();
                 self.command(ctx, records, name, &of, false)?;
-                records.ids.iter().for_each(|id| self.changed(model, *id, name));
+                records
+                    .ids
+                    .iter()
+                    .for_each(|id| self.changed(model, *id, name));
             }
             if let Some(live) = self.live() {
                 self.settle_later(ctx, live)?;
@@ -2838,7 +2857,10 @@ impl Store {
             let Value::Field(field) = field else {
                 return Err(Exc::type_error("SQL reads fields"));
             };
-            reads.entry(Rc::clone(&field.0)).or_default().push(Rc::clone(&field.1));
+            reads
+                .entry(Rc::clone(&field.0))
+                .or_default()
+                .push(Rc::clone(&field.1));
         }
         for (model, names) in reads {
             self.flush_fields(ctx, &model, &names, env)?;
@@ -2974,7 +2996,9 @@ impl Store {
     fn cursor(&self, ctx: &Ctx, name: &str, args: &Args) -> R {
         match self.live() {
             Some(live) => self.statement(ctx, live, name, args),
-            None => Err(Exc::not_lowered(format!("env.cr.{name}() without a database"))),
+            None => Err(Exc::not_lowered(format!(
+                "env.cr.{name}() without a database"
+            ))),
         }
     }
 }

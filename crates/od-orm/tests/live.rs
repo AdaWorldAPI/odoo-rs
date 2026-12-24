@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use od_orm::database::{literal, Cell, Database, Failure, Rows};
 use od_orm::{Registry, Setup, Store};
-use ruff_python_polyfill::{context, ops, Args, Ctx, Dict, Env, Host, Method, Value, R};
+use ruff_python_polyfill::{call, context, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
 use serde_json::json;
 
 const FIELDS: &str = "\
@@ -96,6 +96,10 @@ impl Database for Asked {
             ]
         } else if sql.starts_with("SELECT row_to_json") {
             there().map(|id| vec![Cell::Json(row(id))]).collect()
+        } else if sql.starts_with("SELECT model, res_id") && sql.contains("'known'") {
+            vec![vec![text("doc"), Cell::Int(2)]]
+        } else if sql.starts_with("SELECT model, res_id") && sql.contains("'deleted'") {
+            vec![vec![text("doc"), Cell::Int(7)]]
         } else if sql.starts_with("SELECT id FROM") {
             there().map(|id| vec![Cell::Int(id)]).collect()
         } else if sql.starts_with("SELECT DISTINCT ON") {
@@ -321,6 +325,11 @@ fn a_field_has_of_its_own_what_the_registry_says() {
     }
 }
 
+thread_local! {
+    /// Whether the next search is refused.
+    static REFUSES: Flag<bool> = const { Flag::new(false) };
+}
+
 /// The document 2 leads to the tag 1 by a relation that is computed.
 const LEADING: &[Method] = &[
     Method {
@@ -344,6 +353,9 @@ const LEADING: &[Method] = &[
         model: "doc",
         name: "search",
         f: |_, args| {
+            if REFUSES.take() {
+                return Err(Exc::new("odoo.exceptions.UserError", "not now"));
+            }
             let domain = ruff_python_polyfill::format::repr(&args.pos[1]);
             assert_eq!(domain, "[('found_ids', 'in', [1])]");
             Ok(docs(&[2]))
@@ -386,4 +398,47 @@ fn a_deletion_is_told_to_what_a_search_finds() {
         changes.len() == 1 && changes[0].contains("t.id = 2"),
         "{changes:?}"
     );
+}
+
+/// What a refused search was to find is still due after a savepoint is taken
+/// back, which keeps what was changed.
+#[test]
+fn a_refused_search_is_asked_again() {
+    let changes = totalled(&|ctx, tag| {
+        let given = Args::new().pos(dict("code", Value::str("new")));
+        REFUSES.set(true);
+        let refused = ops::call_method(ctx, tag, "write", given).unwrap_err();
+        assert_eq!(&*refused.message, "not now");
+    });
+    assert!(
+        changes.len() == 1 && changes[0].contains("t.id = 2"),
+        "{changes:?}"
+    );
+}
+
+#[test]
+fn an_external_id_is_looked_up() {
+    let (_, store, _) = open();
+    let find = |name: &str, more: fn(Args) -> Args| {
+        let found = store.env_attr(&store.env(), "ref").unwrap();
+        let ctx = Ctx::new(store.host(), &[], 12);
+        call::call(&ctx, &found, more(Args::new().pos(Value::str(name))))
+    };
+    assert!(find("m.known", |args| args).unwrap().py_eq(&docs(&[2])));
+    for (name, why) in [
+        ("m.other", "External ID not found in the system: m.other"),
+        (
+            "m.deleted",
+            "No record found for unique ID m.deleted. It may have been deleted.",
+        ),
+    ] {
+        assert_eq!(&*find(name, |args| args).unwrap_err().message, why);
+        let quiet: [fn(Args) -> Args; 2] = [
+            |args| args.pos(Value::Bool(false)),
+            |args| args.kw("raise_if_not_found", Value::Bool(false)),
+        ];
+        for quiet in quiet {
+            assert!(find(name, quiet).unwrap().is_none());
+        }
+    }
 }

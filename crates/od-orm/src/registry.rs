@@ -225,7 +225,6 @@ impl Registry {
                 .or_default()
                 .insert(get("field")?.to_owned(), field);
         }
-        registry.link();
         let mut lines = models.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
         for line in lines {
@@ -264,6 +263,7 @@ impl Registry {
             let of_model = registry.deletions.entry(model.to_owned()).or_default();
             of_model.push(method.to_owned());
         }
+        registry.link();
         Ok(registry)
     }
 
@@ -292,6 +292,10 @@ impl Registry {
                 for path in &field.depends {
                     let mut at = model.as_str();
                     for (step, part) in path.iter().enumerate() {
+                        // No change of a record that stays reaches a wizard.
+                        if self.is_transient(model) && !self.is_transient(at) {
+                            break;
+                        }
                         let entry = Dependent {
                             model: model.clone(),
                             field: name.clone(),
@@ -336,6 +340,10 @@ impl Registry {
     /// An attribute of a model, empty for `None`.
     pub(crate) fn attribute(&self, model: &str, name: &str) -> Option<&str> {
         self.attributes.get(model)?.get(name).map(String::as_str)
+    }
+
+    fn is_transient(&self, model: &str) -> bool {
+        self.attribute(model, "_transient") == Some("1")
     }
 
     /// What runs before records of a model are deleted.

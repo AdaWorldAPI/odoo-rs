@@ -23,6 +23,8 @@ def plain(value):
         return value
     if isinstance(value, (list, tuple, Domain)):
         return [plain(v) for v in value]
+    if isinstance(value, dict) and all(isinstance(key, str) for key in value):
+        return {key: plain(v) for key, v in value.items()}
     raise TypeError(value)
 
 
@@ -71,7 +73,7 @@ def default(field):
 rows, orders, checks, deletions = [], [], [], []
 for model in sorted(os.environ["REGISTRY_MODELS"].split()):
     # Odoo sets the last two when it loads the model.
-    orders.append([model, env[model]._order, env[model]._rec_name, env[model]._active_name])
+    orders.append([model, env[model]._order, env[model]._rec_name, env[model]._active_name, flag(env[model]._transient)])
     for check in env[model]._constraint_methods:
         # One whose fields a function names is wrapped once they are known.
         inner = [c.cell_contents for c in check.__closure__ or () if callable(c.cell_contents)] if check.__name__ == "wrapper" else []
@@ -96,7 +98,7 @@ for model in sorted(os.environ["REGISTRY_MODELS"].split()):
             f.search if isinstance(f.search, str) and not f.related else flag(f.search) and "?",
             f"{type(f).__module__}.{type(f).__qualname__}".removeprefix("odoo.orm."), own(f),
         ])
-for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order", "rec_name", "active_name"], orders), ("constraints.tsv", ["model", "method", "fields"], checks), ("ondelete.tsv", ["model", "method"], deletions)):
+for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order", "rec_name", "active_name", "transient"], orders), ("constraints.tsv", ["model", "method", "fields"], checks), ("ondelete.tsv", ["model", "method"], deletions)):
     out = open(os.path.join(os.environ["REGISTRY_OUT"], name), "w")
     out.write(f"# Odoo {release.version} at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.\n")
     out.write("\t".join(columns) + "\n")

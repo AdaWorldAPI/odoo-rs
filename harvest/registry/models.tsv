@@ -1,59 +1,59 @@
 # Odoo 19.0 at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.
-model	order	rec_name	active_name
-account.account	code, placeholder_code, id	name	active
-account.account.tag	id	name	active
-account.analytic.account	plan_id, name asc	name	active
-account.analytic.applicability	id		
-account.analytic.distribution.model	sequence, id desc	create_date	
-account.analytic.line	date desc, id desc	name	
-account.analytic.plan	sequence asc, id	complete_name	
-account.bank.statement	first_line_index desc	name	
-account.bank.statement.line	internal_index desc	name	
-account.cash.rounding	id	name	
-account.chart.template	id		
-account.code.mapping	id		
-account.fiscal.position	sequence, id	name	active
-account.full.reconcile	id		
-account.group	code_prefix_start	name	
-account.journal	sequence, type, code	name	active
-account.lock_exception	id		active
-account.move	date desc, name desc, invoice_date desc, id desc	name	
-account.move.line	date desc, move_name desc, id	name	
-account.move.reversal	id		
-account.partial.reconcile	id		
-account.payment	date desc, name desc	name	
-account.payment.method	id	name	
-account.payment.method.line	sequence, id	name	
-account.payment.register	id		
-account.payment.term	sequence, id	name	active
-account.payment.term.line	id		
-account.tax	sequence,id	name	active
-account.tax.group	sequence asc, id	name	
-account.tax.repartition.line	document_type, repartition_type, sequence, id		
-decimal.precision	id	name	
-ir.attachment	id desc	name	
-ir.config_parameter	key	key	
-ir.model.data	module, model, name	name	
-ir.sequence	name, id	name	active
-ir.sequence.date_range	id	sequence_id	
-payment.provider	module_state, state desc, sequence, name	name	
-payment.token	partner_id, id desc		active
-product.attribute	sequence, id	name	active
-product.attribute.value	attribute_id, sequence, id	name	active
-product.product	default_code, name, id	name	active
-product.supplierinfo	sequence, min_qty DESC, price, id	partner_id	
-product.template	is_favorite desc, name	name	active
-product.template.attribute.line	sequence, attribute_id, id	attribute_id	active
-product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name	
-res.company	sequence, name	name	active
-res.country	name, id	name	
-res.currency	active desc, name	name	active
-res.currency.rate	name desc, id	name	
-res.groups	privilege_id, sequence, name, id	full_name	
-res.lang	active desc,name	name	active
-res.partner	complete_name ASC, id DESC	name	active
-res.partner.bank	sequence, id	acc_number	active
-res.partner.category	name, id	name	active
-res.users	name, login	name	active
-snailmail.letter	id		
-uom.uom	sequence, relative_uom_id, id	name	active
+model	order	rec_name	active_name	transient
+account.account	code, placeholder_code, id	name	active	
+account.account.tag	id	name	active	
+account.analytic.account	plan_id, name asc	name	active	
+account.analytic.applicability	id			
+account.analytic.distribution.model	sequence, id desc	create_date		
+account.analytic.line	date desc, id desc	name		
+account.analytic.plan	sequence asc, id	complete_name		
+account.bank.statement	first_line_index desc	name		
+account.bank.statement.line	internal_index desc	name		
+account.cash.rounding	id	name		
+account.chart.template	id			
+account.code.mapping	id			
+account.fiscal.position	sequence, id	name	active	
+account.full.reconcile	id			
+account.group	code_prefix_start	name		
+account.journal	sequence, type, code	name	active	
+account.lock_exception	id		active	
+account.move	date desc, name desc, invoice_date desc, id desc	name		
+account.move.line	date desc, move_name desc, id	name		
+account.move.reversal	id			1
+account.partial.reconcile	id			
+account.payment	date desc, name desc	name		
+account.payment.method	id	name		
+account.payment.method.line	sequence, id	name		
+account.payment.register	id			1
+account.payment.term	sequence, id	name	active	
+account.payment.term.line	id			
+account.tax	sequence,id	name	active	
+account.tax.group	sequence asc, id	name		
+account.tax.repartition.line	document_type, repartition_type, sequence, id			
+decimal.precision	id	name		
+ir.attachment	id desc	name		
+ir.config_parameter	key	key		
+ir.model.data	module, model, name	name		
+ir.sequence	name, id	name	active	
+ir.sequence.date_range	id	sequence_id		
+payment.provider	module_state, state desc, sequence, name	name		
+payment.token	partner_id, id desc		active	
+product.attribute	sequence, id	name	active	
+product.attribute.value	attribute_id, sequence, id	name	active	
+product.product	default_code, name, id	name	active	
+product.supplierinfo	sequence, min_qty DESC, price, id	partner_id		
+product.template	is_favorite desc, name	name	active	
+product.template.attribute.line	sequence, attribute_id, id	attribute_id	active	
+product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name		
+res.company	sequence, name	name	active	
+res.country	name, id	name		
+res.currency	active desc, name	name	active	
+res.currency.rate	name desc, id	name		
+res.groups	privilege_id, sequence, name, id	full_name		
+res.lang	active desc,name	name	active	
+res.partner	complete_name ASC, id DESC	name	active	
+res.partner.bank	sequence, id	acc_number	active	
+res.partner.category	name, id	name	active	
+res.users	name, login	name	active	
+snailmail.letter	id			
+uom.uom	sequence, relative_uom_id, id	name	active	

@@ -3,26 +3,37 @@
 usage: pick_actions.py <fixture.ndjson.gz> <record>...
 
 A record is what `od-edit --record` wrote in a run whose tables Odoo's equal. The
-actions of the fixture are taken from them, each from the first that has it, and
-from `<record>:<line>` that line too.
+fixture gets the first action of each kind and outcome: what was done to which
+values, or the message of the refusal.
 """
 import gzip
 import json
+import re
 import sys
 
+
+def kind(step):
+    """What tells an action from others that ask the same of the rules."""
+    first, *rest = step["action"]
+    name = first if isinstance(first, str) else "create" if isinstance(first, dict) else "write"
+    if step["answer"].startswith("refused"):
+        return name, re.sub(r"[\d.,/]+|\S*[A-Z]{4}\S*", "", step["answer"])[:90]
+    values = next((v for v in rest if isinstance(v, dict)), {})
+    if name == "create":
+        return name, values["move_type"]
+    commands = rest[1] if name == "write" else []
+    of_lines = [(what, *sorted(vals[-1] if what == "update" else ())) for what, *vals in commands]
+    return name, *sorted(values), *of_lines[:1], *(v for v in rest if isinstance(v, str))
+
+
 fixture, *records = sys.argv[1:]
-runs, more = [], []
+picked = {}
 for record in records:
-    path, _, line = record.partition(":")
-    runs.append([json.loads(step) for step in open(path)])
-    if line:
-        more.append(runs[-1][int(line) - 1])
-picked = []
-for old in map(json.loads, gzip.open(fixture, "rt")):
-    same = [step for run in runs for step in run if step["action"] == old["action"] and not any(step is one for one in picked)]
-    assert same, f"no record has {old['action']}"
-    picked.append(same[0])
-picked += [step for step in more if not any(step is one for one in picked)]
+    for line in open(record):
+        step = json.loads(line)
+        # A payment has many values, of which one is enough.
+        key = kind(step)[:2] if step["action"][0] in ("pay", "payment", "reverse") else kind(step)
+        picked.setdefault(key, step)
 with gzip.GzipFile(fixture, "wb", 9, mtime=0) as out:
-    out.write("".join(json.dumps(step) + "\n" for step in picked).encode())
+    out.write("".join(json.dumps(step) + "\n" for step in picked.values()).encode())
 print(len(picked), "actions")

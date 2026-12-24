@@ -32,11 +32,12 @@ def plain(v):
 
 def sequences(before=None):
     """How far every sequence is, or those that moved set back to that."""
-    env.cr.execute("SELECT sequencename, last_value FROM pg_sequences WHERE schemaname = current_schema")
-    now = dict(env.cr.fetchall())
+    env.cr.execute("SELECT string_agg(format('SELECT %L, last_value, is_called FROM %I', sequencename, sequencename), ' UNION ALL ') FROM pg_sequences WHERE schemaname = current_schema")
+    env.cr.execute(env.cr.fetchone()[0])
+    now = {name: state for name, *state in env.cr.fetchall()}
     for name in before or ():
         if now[name] != before[name]:
-            env.cr.execute("SELECT setval(%s, %s, %s)", (name, before[name] or 1, before[name] is not None))
+            env.cr.execute("SELECT setval(%s, %s, %s)", (name, *before[name]))
     return now
 
 

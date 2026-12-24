@@ -76,11 +76,10 @@ times of writing. Numbers have the same value; their trailing zeros can differ.
 
 | Seeds | Actions | Done | Refused, same message | Rows compared | Differences |
 |---|---|---|---|---|---|
-| 13, without payments | 10,991 | 8,603 | 2,388 | 532,659 | 0 |
-| 4, with payments | 2,690 | 2,123 | 567 | 159,688 | 0 |
+| 18 | 14,823 | 11,285 | 3,538 | 731,182 | 0 |
 
-The two longest have 2,912 and 2,812 actions. Each comparison is of 373 tables. The four have
-216 actions on payments: 75 times the wizard and 141 times a payment itself.
+The longest has 3,090 actions, and each comparison is of 378 tables. 653 of the
+actions are on payments: 345 times the wizard and 308 times a payment itself.
 
 The actions are random: invoices, refunds and receipts of both sides and journal
 entries in five currencies, with 26 taxes, nine payment terms, cash rounding, both

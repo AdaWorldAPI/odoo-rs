@@ -598,10 +598,23 @@ impl Store {
                 continue;
             }
             // Nothing leads to one that is gone. What did was found before.
-            if !self.is_there(self.end_of(&dependent), id)? {
-                continue;
+            let found = self
+                .is_there(self.end_of(&dependent), id)
+                .and_then(|there| match there {
+                    true => self
+                        .load_path(Some(ctx), live, &dependent, id)
+                        .map(|()| true),
+                    false => Ok(false),
+                });
+            match found {
+                Ok(true) => {}
+                Ok(false) => continue,
+                // It stays due, for a savepoint may take the error back.
+                Err(e) => {
+                    live.later.borrow_mut().insert((dependent, id));
+                    return Err(e);
+                }
             }
-            self.load_path(Some(ctx), live, &dependent, id)?;
             if let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) {
                 let mut seen = HashSet::new();
                 for place in self.mark(&dependent, field, id, &mut seen) {
