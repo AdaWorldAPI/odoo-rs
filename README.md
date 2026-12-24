@@ -235,6 +235,8 @@ odoo-rs/
 ├── crates/od-orm/             # records, fields and flushing below them
 ├── crates/od-invoice/         # invoices and entries in Odoo's PostgreSQL schema
 │                              #   (docs/INVOICES.md, docs/POSTING-PARITY.md)
+├── crates/od-lanes/           # Odoo's tables in resident lanes, asked with Quack
+│                              #   (docs/LANES.md)
 ├── crates/od-ontology/        # corpus → SurrealQL DDL (this crate)
 │   ├── src/surreal_ast.rs     #   typed DDL AST + ToSql
 │   ├── src/triple.rs          #   SPO corpus loader ({s,p,o,f,c} ndjson)

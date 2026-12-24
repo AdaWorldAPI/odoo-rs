@@ -1,0 +1,280 @@
+//! Odoo's tables in resident lanes.
+//!
+//! PostgreSQL's rows go in as PostgreSQL prints them ([`Lanes::read`]), through
+//! `lance_graph_intake::Table`: one lane per column, read in place through its
+//! DT64 binding. What a column holds comes from PostgreSQL's catalog, never
+//! from a table written here. A question ([`Test`]) becomes one Quack filter
+//! over the lanes ([`Resident::keep`]), and a selection goes back out as `COPY`
+//! text.
+//!
+//! # Which class
+//!
+//! A model stands under the classid that Odoo's port has for it
+//! ([`classid_of`]): the shared concept on the left and Odoo's `0x0002` on the
+//! right. Nothing is minted here. A model without one is not placed and is
+//! listed ([`Slag::NoClass`]). One classid has one basis, so where the port
+//! names two models alike (`product.template` and `product.product`) only the
+//! first is placed and the other is listed ([`Slag::ClassTaken`]).
+
+mod order;
+mod question;
+
+use std::fmt;
+
+use lance_graph_contract::pg_row::PgType;
+use lance_graph_intake::{ColumnConfig, IntakeRefusal, ShapeConfig, Table};
+use ogar_vocab::ports::{OdooPort, PortSpec};
+use postgres::{Client, SimpleQueryMessage};
+
+pub use order::Order;
+pub use question::{Op, Refused, Test};
+
+/// `lance_graph_intake` reserves one tile of 64 fields for every class.
+const WIDEST: usize = 64;
+
+/// The classid under which the records of `model` stand, if Odoo's port has
+/// one.
+#[must_use]
+pub fn classid_of(model: &str) -> Option<u32> {
+    OdooPort::class_id(model).map(|on| u32::from(on) << 16 | u32::from(OdooPort::APP_PREFIX))
+}
+
+/// The models that Odoo's port has a classid for, in the port's order.
+pub fn models() -> impl Iterator<Item = &'static str> {
+    OdooPort::aliases().iter().map(|(model, _)| *model)
+}
+
+/// What is not in the lanes as it is in PostgreSQL.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Slag {
+    /// Odoo's port has no classid for the model.
+    NoClass { model: String },
+    /// The model's classid already has the basis of another model.
+    ClassTaken { model: String, by: String },
+    /// The database has no such table.
+    NoTable { model: String },
+    /// The intake binds no table with this many columns.
+    TooWide { model: String, columns: usize },
+    /// The column's type has no lane of its own: its texts are held as codes.
+    /// It compares by value all the same, over the codebook ([`Order`]).
+    HeldAsText {
+        model: String,
+        column: String,
+        ty: String,
+    },
+}
+
+/// One column: what PostgreSQL calls its type, and how its values compare.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Column {
+    pub name: String,
+    pub ty: String,
+    pub order: Order,
+}
+
+/// One table in its lanes.
+pub struct Resident {
+    pub model: String,
+    pub table: Table,
+    pub columns: Vec<Column>,
+}
+
+/// The tables of the models that were asked for.
+#[derive(Default)]
+pub struct Lanes {
+    pub residents: Vec<Resident>,
+    pub slag: Vec<Slag>,
+}
+
+/// Why nothing was placed.
+#[derive(Debug)]
+pub enum Error {
+    Postgres(postgres::Error),
+    Intake(String, IntakeRefusal),
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Error::Postgres(e) => write!(f, "{e}"),
+            Error::Intake(model, e) => write!(f, "{model}: {e:?}"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl From<postgres::Error> for Error {
+    fn from(e: postgres::Error) -> Self {
+        Error::Postgres(e)
+    }
+}
+
+/// The rows of a statement, as PostgreSQL prints them.
+pub fn rows(client: &mut Client, sql: &str) -> Result<Vec<Vec<Option<String>>>, postgres::Error> {
+    let answer = client.simple_query(sql)?;
+    let rows = answer.iter().filter_map(|message| match message {
+        SimpleQueryMessage::Row(row) => Some(
+            (0..row.len())
+                .map(|k| row.get(k).map(str::to_owned))
+                .collect(),
+        ),
+        _ => None,
+    });
+    Ok(rows.collect())
+}
+
+/// `name` as an identifier in SQL.
+#[must_use]
+pub fn ident(name: &str) -> String {
+    format!("\"{}\"", name.replace('"', "\"\""))
+}
+
+/// `text` as a literal in SQL.
+#[must_use]
+pub fn literal(text: &str) -> String {
+    format!("'{}'", text.replace('\'', "''"))
+}
+
+impl Lanes {
+    /// Places the tables of `models`, in this order.
+    ///
+    /// The rows are read in one snapshot, so the tables agree with each other.
+    pub fn read(client: &mut Client, models: &[&str]) -> Result<Self, Error> {
+        client.batch_execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")?;
+        let out = Self::read_in(client, models);
+        client.batch_execute("COMMIT")?;
+        out
+    }
+
+    fn read_in(client: &mut Client, models: &[&str]) -> Result<Self, Error> {
+        let mut lanes = Lanes::default();
+        // Whether texts are ordered by their bytes, as the codebook's are.
+        let collation = "SELECT datcollate FROM pg_database WHERE datname = current_database()";
+        let collation = rows(client, collation)?;
+        let bytewise = collation.first().and_then(|row| row[0].as_deref());
+        let bytewise = bytewise.is_some_and(|c| matches!(c, "C" | "POSIX" | "C.UTF-8" | "C.utf8"));
+        for &model in models {
+            let Some(class) = classid_of(model) else {
+                let model = model.to_owned();
+                lanes.slag.push(Slag::NoClass { model });
+                continue;
+            };
+            let columns = catalog(client, &table_of(model), bytewise)?;
+            if columns.is_empty() {
+                let model = model.to_owned();
+                lanes.slag.push(Slag::NoTable { model });
+                continue;
+            }
+            let same = |r: &&Resident| classid_of(&r.model) == Some(class);
+            if let Some(by) = lanes.residents.iter().find(same) {
+                let (model, by) = (model.to_owned(), by.model.clone());
+                lanes.slag.push(Slag::ClassTaken { model, by });
+                continue;
+            }
+            if columns.len() > WIDEST {
+                let (model, columns) = (model.to_owned(), columns.len());
+                lanes.slag.push(Slag::TooWide { model, columns });
+                continue;
+            }
+            let sql = format!("SELECT * FROM {} ORDER BY id", ident(&table_of(model)));
+            let texts = rows(client, &sql)?;
+            let texts: Vec<Vec<Option<&str>>> = texts
+                .iter()
+                .map(|row| row.iter().map(Option::as_deref).collect())
+                .collect();
+            let resident = Resident::place(model, class, columns, &texts)?;
+            lanes.slag.extend(resident.held_as_text());
+            lanes.residents.push(resident);
+        }
+        Ok(lanes)
+    }
+
+    /// The table of `model`, if it is placed.
+    #[must_use]
+    pub fn get(&self, model: &str) -> Option<&Resident> {
+        self.residents.iter().find(|r| r.model == model)
+    }
+}
+
+/// The table of a model that says nothing else, as all that are placed do.
+#[must_use]
+pub fn table_of(model: &str) -> String {
+    model.replace('.', "_")
+}
+
+/// The columns of a table as PostgreSQL's catalog has them; none when there is
+/// no such table.
+fn catalog(client: &mut Client, table: &str, bytewise: bool) -> Result<Vec<Column>, Error> {
+    let sql = format!(
+        "SELECT a.attname, format_type(a.atttypid, a.atttypmod) \
+           FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid \
+          WHERE c.relkind = 'r' AND c.relnamespace = current_schema()::regnamespace \
+            AND c.relname = {} AND a.attnum > 0 AND NOT a.attisdropped \
+          ORDER BY a.attnum",
+        literal(table),
+    );
+    let column = |row: Vec<Option<String>>| {
+        let mut row = row.into_iter().flatten();
+        let (name, ty) = (row.next()?, row.next()?);
+        let order = Order::of(&ty, bytewise);
+        Some(Column { name, ty, order })
+    };
+    Ok(rows(client, &sql)?.into_iter().filter_map(column).collect())
+}
+
+impl Resident {
+    /// Places `rows`, which have one cell for each of `columns`, `id` among
+    /// them.
+    pub fn place(
+        model: &str,
+        class: u32,
+        columns: Vec<Column>,
+        rows: &[Vec<Option<&str>>],
+    ) -> Result<Self, Error> {
+        let mut config = ShapeConfig {
+            key: Some("id".to_owned()),
+            ..ShapeConfig::default()
+        };
+        for (k, column) in columns.iter().enumerate() {
+            let ty = match PgType::parse(&column.ty) {
+                // The lane holds whole seconds.
+                Ok(PgType::Timestamp(_)) if rows.iter().any(|r| has_fraction(r[k])) => PgType::Text,
+                Ok(ty) => ty,
+                Err(_) => PgType::Text,
+            };
+            let ty = Some(ty);
+            let given = ColumnConfig {
+                ty,
+                ..ColumnConfig::default()
+            };
+            config.columns.insert(column.name.clone(), given);
+        }
+        let names: Vec<&str> = columns.iter().map(|c| c.name.as_str()).collect();
+        let table = Table::from_rows(&table_of(model), class, &names, rows, &config)
+            .map_err(|e| Error::Intake(model.to_owned(), e))?;
+        let model = model.to_owned();
+        Ok(Resident {
+            model,
+            table,
+            columns,
+        })
+    }
+
+    /// The columns whose type has no lane of its own.
+    fn held_as_text(&self) -> impl Iterator<Item = Slag> + '_ {
+        let columns = self.columns.iter().zip(self.table.shape());
+        let held = columns.filter(|(column, shape)| {
+            shape.col.ty == PgType::Text && PgType::parse(&column.ty) != Ok(PgType::Text)
+        });
+        held.map(|(column, _)| Slag::HeldAsText {
+            model: self.model.clone(),
+            column: column.name.clone(),
+            ty: column.ty.clone(),
+        })
+    }
+}
+
+fn has_fraction(cell: Option<&str>) -> bool {
+    cell.is_some_and(|text| text.contains('.'))
+}
