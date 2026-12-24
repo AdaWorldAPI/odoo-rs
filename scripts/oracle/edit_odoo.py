@@ -30,21 +30,17 @@ def plain(v):
     return v.isoformat() if isinstance(v, datetime.date) else v
 
 
-SEQUENCES = ("account_move_id_seq", "account_move_line_id_seq", "account_analytic_line_id_seq", "account_partial_reconcile_id_seq", "account_full_reconcile_id_seq")
+def sequences(before=None):
+    """How far every sequence is, or those that moved set back to that."""
+    env.cr.execute("SELECT sequencename, last_value FROM pg_sequences WHERE schemaname = current_schema")
+    now = dict(env.cr.fetchall())
+    for name in before or ():
+        if now[name] != before[name]:
+            env.cr.execute("SELECT setval(%s, %s, %s)", (name, before[name] or 1, before[name] is not None))
+    return now
 
 
-def sequences(set_to=None):
-    out = []
-    for i, name in enumerate(SEQUENCES):
-        if set_to is None:
-            env.cr.execute(f"SELECT last_value, is_called FROM {name}")
-            out.append(env.cr.fetchone())
-        else:
-            env.cr.execute("SELECT setval(%s, %s, %s)", (name, *set_to[i]))
-    return out
-
-
-counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "reversed": 0, "refused": 0}
+counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "reversed": 0, "paid": 0, "payments": 0, "refused": 0}
 
 
 def attempt(action, what, printed):
@@ -231,6 +227,7 @@ for _ in range(14):
             some = rng.choice(matched)
             some = rng.choice([some, some.move_id.line_ids]).sorted("id")
             attempt(some.remove_move_reconcile, "undone", ["unreconcile", some.ids])
+exec(open(os.path.join(os.environ["ORACLE"], "payments.py")).read())
 # What happens to an invoice that is reconciled.
 for _ in range(10):
     matched = env["account.move.line"].search([("company_id", "=", company_ids[0]), ("matching_number", "!=", False), ("move_id.move_type", "!=", "entry")], order="id").move_id
@@ -247,4 +244,4 @@ drafts = env["account.move"].search([("company_id", "=", company_ids[0]), ("stat
 for move in drafts:
     if rng.random() < 0.6:
         post(move)
-print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "reversed", counts["reversed"], "refused", counts["refused"])
+print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "reversed", counts["reversed"], "paid", counts["paid"], "payments", counts["payments"], "refused", counts["refused"])

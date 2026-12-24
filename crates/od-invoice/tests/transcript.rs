@@ -50,6 +50,8 @@ fn every_action_asks_and_answers_as_it_did() {
         .collect();
     let wanted = [
         "cancel",
+        "pay",
+        "payment",
         "post",
         "reconcile",
         "reset",

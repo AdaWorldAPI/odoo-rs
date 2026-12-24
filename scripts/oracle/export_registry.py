@@ -3,12 +3,45 @@
 #
 # Run through `odoo-bin shell` on a database with `account` installed.
 # REGISTRY_OUT is the directory, REGISTRY_MODELS a space-separated list of models.
+import functools
 import json
 import os
 
 from odoo import release
+from odoo.fields import Domain
 
-COLUMNS = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute copy ondelete readonly search".split()
+COLUMNS = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute copy ondelete readonly search class own".split()
+# What the columns say already, or nobody here may ask.
+SAID = set("""name model_name type comodel_name inverse_name related compute store company_dependent default inverse relation column1 column2 precompute
+copy ondelete readonly search currency_field related_field inherited_field string help _args__ _depends _depends_context _extra_keys__ _module _modules _sequence
+_setup_done _direct _toplevel _explicit _base_fields__""".split())
+
+
+def plain(value):
+    """A value as JSON has it, a tuple as a list. Raises TypeError for any other."""
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, (list, tuple, Domain)):
+        return [plain(v) for v in value]
+    raise TypeError(value)
+
+
+def own(field):
+    """What a field has besides, where that is not what its class has: as JSON, with
+    the names of those that are no plain value under `?`."""
+    given, others = {}, []
+    for name, value in sorted(vars(field).items()):
+        if name in SAID or isinstance(getattr(type(field), name, None), functools.cached_property):
+            continue
+        if name in dir(type(field)) and getattr(type(field), name) == value:
+            continue
+        try:
+            given[name] = plain(value)
+        except TypeError:
+            others.append(name)
+    if others:
+        given["?"] = others
+    return given and json.dumps(given, separators=(",", ":"))
 
 
 def flag(v):
@@ -24,11 +57,15 @@ def domain(field):
 
 
 def default(field):
-    """A default that is a value, as JSON; `?` for one that is computed."""
+    """A default that is a value, as JSON; `?` for one that is computed, with the name
+    of the function when it has one."""
     if field.default is None:
         return ""
     value = field.default(None) if field.default.__code__.co_filename.endswith("odoo/orm/fields.py") else field.default
-    return json.dumps(value) if isinstance(value, (bool, int, float, str)) else "?"
+    if isinstance(value, (bool, int, float, str)):
+        return json.dumps(value)
+    name = f"{value.__module__}.{value.__qualname__}"
+    return "?" if "<" in name else f"?{name}"
 
 
 rows, orders, checks, deletions = [], [], [], []
@@ -56,7 +93,8 @@ for model in sorted(os.environ["REGISTRY_MODELS"].split()):
             f.inverse if isinstance(f.inverse, str) else flag(f.inverse and not f.related) and "?", ",".join(env.registry.field_depends_context[f]), ",".join(env.registry.field_depends[f]),
             f"{f.relation}:{f.column1}:{f.column2}" if f.type == "many2many" and f.store else "", f.precompute and str(precomputed.index(name) + 1),
             flag(f.copy), f.ondelete or "" if f.type == "many2one" and f.store else "", flag(f.readonly),
-            f.search if isinstance(f.search, str) and not f.related else "",
+            f.search if isinstance(f.search, str) and not f.related else flag(f.search) and "?",
+            f"{type(f).__module__}.{type(f).__qualname__}".removeprefix("odoo.orm."), own(f),
         ])
 for name, columns, table in (("fields.tsv", COLUMNS, rows), ("models.tsv", ["model", "order", "rec_name", "active_name"], orders), ("constraints.tsv", ["model", "method", "fields"], checks), ("ondelete.tsv", ["model", "method"], deletions)):
     out = open(os.path.join(os.environ["REGISTRY_OUT"], name), "w")

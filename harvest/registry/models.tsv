@@ -10,6 +10,7 @@ account.analytic.plan	sequence asc, id	complete_name
 account.bank.statement	first_line_index desc	name	
 account.bank.statement.line	internal_index desc	name	
 account.cash.rounding	id	name	
+account.chart.template	id		
 account.code.mapping	id		
 account.fiscal.position	sequence, id	name	active
 account.full.reconcile	id		
@@ -21,7 +22,9 @@ account.move.line	date desc, move_name desc, id	name
 account.move.reversal	id		
 account.partial.reconcile	id		
 account.payment	date desc, name desc	name	
+account.payment.method	id	name	
 account.payment.method.line	sequence, id	name	
+account.payment.register	id		
 account.payment.term	sequence, id	name	active
 account.payment.term.line	id		
 account.tax	sequence,id	name	active
@@ -31,6 +34,10 @@ decimal.precision	id	name
 ir.attachment	id desc	name	
 ir.config_parameter	key	key	
 ir.model.data	module, model, name	name	
+ir.sequence	name, id	name	active
+ir.sequence.date_range	id	sequence_id	
+payment.provider	module_state, state desc, sequence, name	name	
+payment.token	partner_id, id desc		active
 product.attribute	sequence, id	name	active
 product.attribute.value	attribute_id, sequence, id	name	active
 product.product	default_code, name, id	name	active
@@ -48,4 +55,5 @@ res.partner	complete_name ASC, id DESC	name	active
 res.partner.bank	sequence, id	acc_number	active
 res.partner.category	name, id	name	active
 res.users	name, login	name	active
+snailmail.letter	id		
 uom.uom	sequence, relative_uom_id, id	name	active

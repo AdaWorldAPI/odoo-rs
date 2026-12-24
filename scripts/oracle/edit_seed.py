@@ -67,6 +67,22 @@ def another(vals=None, **move):
 if rng.random() < 0.8:
     gains, losses = [env["account.account"].create({"name": name, "code": code, "account_type": kind, "company_ids": [Command.set(company.ids)]}) for name, code, kind in [("Gains", "GAIN", "income"), ("Losses", "LOSS", "expense")]]
     company.write({"currency_exchange_journal_id": env["account.journal"].create({"name": "Exchange", "code": "OEXC", "type": "general", "company_id": company.id}).id, "income_currency_exchange_account_id": gains.id, "expense_currency_exchange_account_id": losses.id})
+# Where a payment is until the bank has it: by the names that a chart of accounts
+# gives them, or the account of transfers. Rarely there is neither.
+def liquid(name, code):
+    return env["account.account"].create({"name": name, "code": code, "account_type": "asset_current", "reconcile": True, "company_ids": [Command.set(company.ids)]})
+
+
+if rng.random() < 0.8:
+    for name, code, what in [("Outstanding Receipts", "OUTR", "debit"), ("Outstanding Payments", "OUTP", "credit")]:
+        env["ir.model.data"].create({"module": "account", "name": f"{company.id}_account_journal_payment_{what}_account_id", "model": "account.account", "res_id": liquid(name, code).id, "noupdate": True})
+if rng.random() < 0.8:
+    company.transfer_account_id = liquid("Transfers", "TRAN")
+till = env["account.journal"].create({"name": "Till", "code": "OCSH", "type": "cash", "company_id": company.id})
+if rng.random() < 0.5:
+    # Paid at once, or by an account of its own.
+    till.inbound_payment_method_line_ids[:1].payment_account_id = till.default_account_id
+    money.outbound_payment_method_line_ids[:1].payment_account_id = liquid("Cheques", "CHEQ")
 # Invoices of a period that closes, and two journals more to change to.
 closing = env["account.move"].union(*[another(invoice_date=datetime.date(2024, month, 10), date=datetime.date(2024, month, 10)) for month in (1, 1, 1, 3, 4)])
 closing.action_post()

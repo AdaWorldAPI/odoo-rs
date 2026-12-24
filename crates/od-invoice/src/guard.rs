@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 
 use od_orm::database::{Cell, Database};
 
-use crate::{array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, REVERSAL};
+use crate::{array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, PAYMENT, REGISTER, REVERSAL};
 
 const HARVEST: &str = include_str!("../../../harvest/lower/odoo.overrides.tsv");
 const REVIEWED: &str = include_str!("reviewed.tsv");
@@ -17,7 +17,16 @@ const REFUSED: &str = include_str!("refused.tsv");
 
 /// The models whose records are written here. Of another model, a new check or
 /// a rule for deleting it or a further column does not matter.
-const WRITTEN: &[&str] = &[MOVE, LINE, PARTIAL, FULL, REVERSAL, "account.analytic.line"];
+const WRITTEN: &[&str] = &[
+    MOVE,
+    LINE,
+    PARTIAL,
+    FULL,
+    REVERSAL,
+    PAYMENT,
+    REGISTER,
+    "account.analytic.line",
+];
 
 fn rows<const N: usize>(table: &'static str) -> impl Iterator<Item = [&'static str; N]> {
     let rows = table.lines().filter(|l| !l.starts_with('#'));
@@ -94,7 +103,8 @@ pub(crate) fn check(
             Some(missing) => !installed.contains(missing),
             None => addon.is_empty() || installed.contains(addon),
         };
-        if !applies {
+        let of_these = of == "company" || (of == "payment") == (model == PAYMENT);
+        if !applies || !of_these {
             continue;
         }
         let rows = match of {
@@ -103,6 +113,7 @@ pub(crate) fn check(
                 "account_move m JOIN account_journal j ON j.id = m.journal_id
                   WHERE m.id IN (SELECT move_id FROM account_move_line WHERE id = ANY({ids}))"
             ),
+            "payment" => format!("account_payment p WHERE p.id = ANY({ids})"),
             _ => format!(
                 "account_move m JOIN account_journal j ON j.id = m.journal_id
                   WHERE m.id = ANY({ids})"
@@ -145,7 +156,7 @@ mod tests {
         assert_eq!(rows::<5>(HARVEST).count(), lines(HARVEST));
         assert_eq!(rows::<4>(REVIEWED).count(), lines(REVIEWED));
         assert_eq!(rows::<4>(REFUSED).count(), lines(REFUSED));
-        assert!(rows::<4>(REFUSED).all(|[of, ..]| matches!(of, "company" | "move")));
+        assert!(rows::<4>(REFUSED).all(|[of, ..]| matches!(of, "company" | "move" | "payment")));
         // What Odoo no longer redefines needs no review.
         for [addon, model, name, _] in rows::<4>(REVIEWED) {
             let known = rows::<5>(HARVEST).any(|r| [r[3], r[0], r[1]] == [addon, model, name]);

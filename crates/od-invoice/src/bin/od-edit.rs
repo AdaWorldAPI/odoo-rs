@@ -148,21 +148,16 @@ fn is_same_file(a: &str, b: &str) -> bool {
 fn taken(client: &mut Client) -> Result<Vec<(String, Option<i64>)>, String> {
     let rows = client.query(
         "SELECT sequencename::text, last_value FROM pg_sequences
-          WHERE schemaname = current_schema AND sequencename = ANY($1)",
-        &[&vec![
-            "account_analytic_line_id_seq",
-            "account_full_reconcile_id_seq",
-            "account_move_id_seq",
-            "account_move_line_id_seq",
-            "account_partial_reconcile_id_seq",
-        ]],
+          WHERE schemaname = current_schema",
+        &[],
     );
     let rows = rows.map_err(|e| e.to_string())?;
     Ok(rows.iter().map(|r| (r.get(0), r.get(1))).collect())
 }
 
 fn give_back(client: &mut Client, sequences: &[(String, Option<i64>)]) -> Result<(), String> {
-    for (name, last) in sequences {
+    let now = taken(client)?;
+    for (name, last) in sequences.iter().filter(|known| !now.contains(known)) {
         let used = last.is_some();
         client
             .execute(

@@ -53,10 +53,13 @@ fn the_store_reaches_exactly_what_was_compiled() {
         .keys()
         .cloned()
         .collect();
+    let is_class = |name: &str| od_generated::CLASSES.iter().any(|class| class.name == name);
     let roots: Vec<String> = report["roots"]
         .as_array()
         .unwrap()
         .iter()
+        // A class is no function.
+        .filter(|r| !is_class(r.as_str().unwrap()))
         .map(|r| {
             let (owner, name) = r.as_str().unwrap().rsplit_once('.').unwrap();
             format!("odoo::{owner}::{name}")
@@ -67,7 +70,6 @@ fn the_store_reaches_exactly_what_was_compiled() {
     // calls by itself or registers at an import, is reached in another way, so
     // the search begins there too, and says whether every method is called.
     let owner = |unit: &str| unit.split("::").nth(1).unwrap().to_owned();
-    let is_class = |name: &str| od_generated::CLASSES.iter().any(|class| class.name == name);
     let of_a_class = |unit: &&String| {
         let owner = owner(unit);
         unit.ends_with("@get") || is_class(&owner) || owner.starts_with("odoo.")

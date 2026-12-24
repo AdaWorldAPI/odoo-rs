@@ -2,7 +2,8 @@
 
 `crates/od-invoice` does in an Odoo database what a user does with invoices and
 entries: create, change, post, reset, cancel, reverse, reconcile and undo a
-reconciliation. The database is Odoo's own, and afterwards it holds what Odoo
+reconciliation, pay them with the wizard, and make, change, confirm, cancel and
+delete payments. The database is Odoo's own, and afterwards it holds what Odoo
 would have written.
 
 None of Odoo's accounting rules are written here. `od-generated` has them,
@@ -11,8 +12,8 @@ from `account.move.action_post` down to what every model inherits from
 `BaseModel`. The crates around it stand for what is below that:
 
 - `od-orm` is the ORM: records and their fields, what a change makes due, when
-  that is computed and written, and `create`, `write`, `unlink` and `search` below
-  the models' own. Which fields exist, what they depend on and which method checks
+  that is computed and written, and `create`, `write` and `unlink` below the
+  models' own. A search is Odoo's own code down to the SQL that it asks. Which fields exist, what they depend on and which method checks
   them is data, exported from Odoo's running registry into `harvest/registry`.
 - `od-invoice` runs an action: which Odoo method it is, in a transaction of its
   own, and what is refused beforehand.
@@ -29,8 +30,9 @@ compiler makes the list and stops when a reason is missing:
 | `ORM`, `SQL`, … | the layer of Odoo that defines it: `od-orm` answers |
 | `BY_HAND` | what the runtime has a copy of, as `BaseModel.mapped` |
 
-The largest pieces are searching (`od-orm/src/store/domain.rs`), the fields'
-conversions, and `create`, `write` and flushing.
+The largest pieces are the fields' conversions, and `create`, `write`, `copy` and
+flushing. `[boundary.members]` in `odoo.toml` names what is not compiled of the
+fields' classes.
 
 Other addons override some of the compiled methods.
 `harvest/lower/odoo.overrides.tsv` lists every such definition in Odoo's tree.
@@ -61,7 +63,7 @@ od-edit "<connection string>" <user id> <Python 3 minor> <actions>
 
 `actions` has a JSON array on each line, as `Action::parse` reads it:
 `["post", [7, 8]]`, `["reset", [7]]`, or `[7, {"ref": "x"}, [["update", 12, {"discount": 5}]]]`
-for a change. Each is a transaction of its own, `REPEATABLE READ`, as in Odoo. The
+for a change, or `["pay", [7], {"amount": 50}]`. Each is a transaction of its own, `REPEATABLE READ`, as in Odoo. The
 answer is `done` with the ids, `refused` with Odoo's message, or `unsupported`
 with what is not here. After the last two nothing is written.
 
@@ -74,16 +76,20 @@ times of writing. Numbers have the same value; their trailing zeros can differ.
 
 | Seeds | Actions | Done | Refused, same message | Rows compared | Differences |
 |---|---|---|---|---|---|
-| 13 | 10,991 | 8,603 | 2,388 | 532,659 | 0 |
+| 13, without payments | 10,991 | 8,603 | 2,388 | 532,659 | 0 |
+| 4, with payments | 2,690 | 2,123 | 567 | 159,688 | 0 |
 
-The two longest have 2,912 and 2,812 actions. Each comparison is of 375 tables.
+The two longest have 2,912 and 2,812 actions. Each comparison is of 373 tables. The four have
+216 actions on payments: 75 times the wizard and 141 times a payment itself.
 
 The actions are random: invoices, refunds and receipts of both sides and journal
 entries in five currencies, with 26 taxes, nine payment terms, cash rounding, both
 tax rounding methods, analytic distributions and partly deductible bills. Lines
 and prices change, invoices are posted together, reset, cancelled and changed
 after that, reversed with the wizard, and reconciled, several times and across
-currencies. Periods are closed. Many actions are wrong on purpose, and some
+currencies. The wizard pays one invoice or several, in part, too much, in another
+currency or with a write-off, and payments are made without an invoice, changed,
+confirmed, reset, cancelled and deleted. Periods are closed. Many actions are wrong on purpose, and some
 columns are NULL as an import leaves them.
 
 `cargo test -p od-invoice` needs neither Odoo nor a database:
@@ -95,8 +101,8 @@ the database and its answer. `od-edit --record` writes such a file.
 ## Limits
 
 - A company without branches, and partners who read English.
-- Paying an invoice, bank statements and taxes that are due on payment have not
-  been compared.
+- Bank statements, taxes that are due on payment, and payments through a payment
+  provider have not been compared. The last are refused.
 - Nothing is written to the chatter. The rank of a partner is raised in the same
   transaction, which Odoo does after it.
 - Who may do what is the caller's to check.

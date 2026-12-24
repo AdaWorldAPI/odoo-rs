@@ -9,7 +9,7 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::rc::Rc;
 
-use ruff_python_polyfill::{ops, Ctx, Date, DateTime, Env, Exc, Value, R};
+use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
 use super::{single, Place, Row, Slot, State, Store};
@@ -47,9 +47,23 @@ pub(super) struct Live {
     /// The defaults that somebody set, by company and user.
     defaults: RefCell<BTreeMap<(i64, i64), Rc<Defaults>>>,
     /// What the last statement of `env.cr` returned.
-    pub(super) fetched: RefCell<VecDeque<Vec<Cell>>>,
+    pub(super) fetched: RefCell<(Vec<String>, VecDeque<Vec<Cell>>)>,
+    /// What depends on a change in a way that only a search can follow, and the
+    /// record that changed.
+    later: RefCell<BTreeSet<(Dependent, i64)>>,
+    /// How many records are being made that the database does not have yet.
+    unfinished: std::cell::Cell<usize>,
     /// An error where nobody could be told.
     failed: RefCell<Option<Exc>>,
+}
+
+/// Counts records that are being made, until it is dropped.
+pub(super) struct Making<'a>(&'a std::cell::Cell<usize>);
+
+impl Drop for Making<'_> {
+    fn drop(&mut self) {
+        self.0.set(self.0.get().saturating_sub(1));
+    }
 }
 
 impl Live {
@@ -63,6 +77,8 @@ impl Live {
             touched: RefCell::default(),
             defaults: RefCell::default(),
             fetched: RefCell::default(),
+            later: RefCell::default(),
+            unfinished: std::cell::Cell::default(),
             failed: RefCell::default(),
         }
     }
@@ -87,6 +103,13 @@ impl Live {
         self.kept.borrow_mut().clear();
         self.whole.borrow_mut().clear();
         self.touched.borrow_mut().clear();
+        self.later.borrow_mut().clear();
+    }
+
+    /// While the answer lives, there are records that are only half made.
+    pub(super) fn making(&self) -> Making<'_> {
+        self.unfinished.set(self.unfinished.get() + 1);
+        Making(&self.unfinished)
     }
 
     pub(super) fn touch(&self, model: &str, id: i64) {
@@ -471,7 +494,19 @@ impl Store {
     /// Load the records from which a path of relations leads to one, so that
     /// they can be told that it changed.
     pub(super) fn load_dependents(&self, live: &Live, dependent: &Dependent, id: i64) {
-        let load = || -> R<()> {
+        if self.is_searched(dependent) {
+            let later = (dependent.clone(), id);
+            live.later.borrow_mut().insert(later);
+            return;
+        }
+        if let Err(e) = self.load_path(None, live, dependent, id) {
+            live.failed.borrow_mut().get_or_insert(e);
+        }
+    }
+
+    /// The same, where a field on the path may have to be searched for.
+    fn load_path(&self, ctx: Option<&Ctx>, live: &Live, dependent: &Dependent, id: i64) -> R<()> {
+        {
             let mut models = vec![dependent.model.as_str()];
             for part in &dependent.path {
                 let last = models[models.len() - 1];
@@ -486,6 +521,16 @@ impl Store {
                     return Ok(());
                 };
                 let mut from = BTreeSet::new();
+                // One that is not kept is searched for, where that can be.
+                if let (Some(ctx), true) = (ctx, Self::is_found_by_search(field)) {
+                    let stored: Vec<i64> = ids.into_iter().filter(|id| *id > 0).collect();
+                    for id in self.leading_by_search(ctx, model, part, &stored)? {
+                        self.read(ctx, model, id, part, &self.0.env)?;
+                        from.insert(id);
+                    }
+                    ids = from;
+                    continue;
+                }
                 for id in ids.into_iter().filter(|id| *id > 0) {
                     match (field.kind.as_str(), &field.relation) {
                         ("one2many", _) => {
@@ -513,9 +558,91 @@ impl Store {
             }
             let there = |id: &i64| self.is_there(&dependent.model, *id).map(|_| ());
             ids.iter().filter(|id| **id > 0).try_for_each(there)
+        }
+    }
+
+    fn is_found_by_search(field: &Field) -> bool {
+        !field.stored && field.kind != "one2many" && !field.search.is_empty()
+    }
+
+    /// Whether a field that is not kept leads from the dependent one, so that
+    /// the database is asked which records it leads from.
+    fn is_searched(&self, dependent: &Dependent) -> bool {
+        let mut at = dependent.model.as_str();
+        dependent.path.iter().any(|part| {
+            let field = self.0.registry.field(at, part);
+            field.is_some_and(|field| {
+                at = &field.comodel;
+                Self::is_found_by_search(field)
+            })
+        })
+    }
+
+    /// Whether a search is due that may find this field to be computed again.
+    pub(super) fn may_be_due(&self, live: &Live, model: &str, name: &str) -> bool {
+        let later = live.later.borrow();
+        let mut later = later.iter().map(|(dependent, _)| dependent);
+        later.any(|d| d.model == model && d.field == name)
+    }
+
+    /// Search for what depends on the changes so far. A search writes out what
+    /// it reads, so there must be no record that is only half made.
+    pub(super) fn settle_later(&self, ctx: &Ctx, live: &Live) -> R<()> {
+        let mut done = BTreeSet::new();
+        while live.unfinished.get() == 0 {
+            let next = live.later.borrow_mut().pop_first();
+            let Some((dependent, id)) = next else {
+                break;
+            };
+            if !done.insert((dependent.clone(), id)) {
+                continue;
+            }
+            // Nothing leads to one that is gone. What did was found before.
+            if !self.is_there(self.end_of(&dependent), id)? {
+                continue;
+            }
+            self.load_path(Some(ctx), live, &dependent, id)?;
+            if let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) {
+                let mut seen = HashSet::new();
+                for place in self.mark(&dependent, field, id, &mut seen) {
+                    self.spread(&mut seen, place);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The model that the path of a dependent field leads to.
+    fn end_of<'a>(&'a self, dependent: &'a Dependent) -> &'a str {
+        let path = dependent.path.iter();
+        path.fold(&dependent.model, |model, part| {
+            let field = self.0.registry.field(model, part);
+            field.map_or(model, |field| &field.comodel)
+        })
+    }
+
+    /// The records of `model` whose field `name` leads to one of `owners`, as
+    /// Odoo asks for them.
+    fn leading_by_search(&self, ctx: &Ctx, model: &str, name: &str, owners: &[i64]) -> R<Vec<i64>> {
+        if owners.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut context = (*self.0.env.context).clone();
+        context.insert(Value::str("active_test"), Value::Bool(false))?;
+        let env = Env {
+            su: true,
+            context: Rc::new(context),
+            ..(*self.0.env).clone()
         };
-        if let Err(e) = load() {
-            live.failed.borrow_mut().get_or_insert(e);
+        let owners = Value::list(owners.iter().map(|id| Value::Int(*id)).collect());
+        let leaf = Value::tuple(vec![Value::str(name), Value::str("in"), owners]);
+        let args = Args::new()
+            .pos(Value::list(vec![leaf]))
+            .kw("order", Value::str("id"));
+        let all = Value::records(model, Vec::new(), Rc::new(env));
+        match ops::call_method(ctx, &all, "search", args)? {
+            Value::Records(found) => Ok(found.ids.to_vec()),
+            _ => Err(Exc::type_error("search() finds records")),
         }
     }
 

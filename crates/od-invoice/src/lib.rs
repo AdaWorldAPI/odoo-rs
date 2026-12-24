@@ -31,8 +31,11 @@ const MOVE: &str = "account.move";
 const LINE: &str = "account.move.line";
 const PARTIAL: &str = "account.partial.reconcile";
 const FULL: &str = "account.full.reconcile";
-/// The wizard that reverses moves. Its records are not stored.
+/// The wizard that reverses moves. Its records are not kept.
 const REVERSAL: &str = "account.move.reversal";
+const PAYMENT: &str = "account.payment";
+/// The wizard that pays invoices. Its records are not kept.
+const REGISTER: &str = "account.payment.register";
 
 /// The fields of the models in use, as Odoo's registry has them.
 const FIELDS: &str = include_str!("../../../harvest/registry/fields.tsv");
@@ -54,7 +57,18 @@ pub enum Line {
     Delete(i32),
 }
 
-/// What a user does with moves.
+/// A button on a payment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Press {
+    Post,
+    Draft,
+    Validate,
+    Reject,
+    Cancel,
+    Unlink,
+}
+
+/// What a user does with moves and payments.
 #[derive(Debug, Clone)]
 pub enum Action {
     /// `account.move.create`: a draft of a company, with its invoice lines.
@@ -87,6 +101,22 @@ pub enum Action {
         values: Given,
         anew: bool,
     },
+    /// The wizard that pays moves.
+    Pay {
+        ids: Vec<i32>,
+        values: Given,
+    },
+    /// `account.payment.create`: a payment of a company, of no invoice.
+    CreatePayment {
+        company: i32,
+        values: Given,
+    },
+    /// `account.payment.write`.
+    WritePayment {
+        id: i32,
+        values: Given,
+    },
+    Payment(Press, Vec<i32>),
 }
 
 /// Who acts, and when.
@@ -189,7 +219,7 @@ pub fn observe(
 /// other deeply: this needs the stack of [`with_stack`].
 pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<Vec<i32>> {
     let company = match action {
-        Action::Create { company, .. } => *company,
+        Action::Create { company, .. } | Action::CreatePayment { company, .. } => *company,
         _ => company_of(&**database, action)?,
     };
     let (model, ids) = action.records();
@@ -200,14 +230,17 @@ pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Do
     let done = session.act(action)?;
     session.end()?;
     // What was changed or made may now be what is not here.
-    let mut after = match action {
-        Action::Write { id, .. } => vec![*id],
-        _ => Vec::new(),
-    };
-    let made = session.store.made(MOVE).into_iter();
-    after.extend(made.filter_map(|id| i32::try_from(id).ok()));
-    if !after.is_empty() {
-        guard::check(&**database, &installed, company, MOVE, &after)?;
+    for model in [MOVE, PAYMENT] {
+        let made = session.store.made(model).into_iter();
+        let mut after: Vec<i32> = made.filter_map(|id| i32::try_from(id).ok()).collect();
+        match action {
+            Action::Write { id, .. } if model == MOVE => after.push(*id),
+            Action::WritePayment { id, .. } if model == PAYMENT => after.push(*id),
+            _ => {}
+        }
+        if !after.is_empty() {
+            guard::check(&**database, &installed, company, model, &after)?;
+        }
     }
     Ok(done)
 }
@@ -222,7 +255,11 @@ impl Action {
             | Self::Reset(ids)
             | Self::Cancel(ids)
             | Self::Unlink(ids)
-            | Self::Reverse { ids, .. } => (MOVE, ids),
+            | Self::Reverse { ids, .. }
+            | Self::Pay { ids, .. } => (MOVE, ids),
+            Self::CreatePayment { .. } => (PAYMENT, &[]),
+            Self::WritePayment { id, .. } => (PAYMENT, std::slice::from_ref(id)),
+            Self::Payment(_, ids) => (PAYMENT, ids),
             Self::Reconcile(ids) | Self::Unreconcile(ids) => (LINE, ids),
         }
     }
@@ -405,24 +442,50 @@ impl Session {
             Action::Reconcile(_) => press("reconcile"),
             Action::Unreconcile(_) => press("remove_move_reconcile"),
             Action::Reverse { values, anew, .. } => {
-                let env = self.store.env();
-                let mut own = Dict::default();
-                ops::update(&mut own, &Value::FrozenDict(Rc::clone(&env.context)))?;
-                own.insert(Value::str("active_model"), Value::str(MOVE))?;
-                let moves = ids.iter().map(|id| Value::Int((*id).into())).collect();
-                own.insert(Value::str("active_ids"), Value::list(moves))?;
-                let env = Rc::new(Env {
-                    context: Rc::new(own),
-                    ..(*env).clone()
-                });
-                let wizard = Value::records(REVERSAL, Vec::new(), env);
-                let given = Args::new().pos(Value::dict(dict(values)?));
-                let wizard = self.call(&wizard, "create", given)?;
+                let wizard = self.wizard(REVERSAL, ids, values)?;
                 let anew = Args::new().kw("is_modify", Value::Bool(*anew));
                 self.call(&wizard, "reverse_moves", anew)?;
                 Ok(ids.to_vec())
             }
+            Action::Pay { values, .. } => {
+                let wizard = self.wizard(REGISTER, ids, values)?;
+                self.call(&wizard, "action_create_payments", Args::new())?;
+                Ok(ids.to_vec())
+            }
+            Action::CreatePayment { values, .. } => {
+                let all = Args::new().pos(Value::list(vec![Value::dict(dict(values)?)]));
+                self.ids(&self.call(&records, "create", all)?)
+            }
+            Action::WritePayment { values, .. } => {
+                let all = Args::new().pos(Value::dict(dict(values)?));
+                self.call(&records, "write", all)?;
+                Ok(ids.to_vec())
+            }
+            Action::Payment(what, _) => press(match what {
+                Press::Post => "action_post",
+                Press::Draft => "action_draft",
+                Press::Validate => "action_validate",
+                Press::Reject => "action_reject",
+                Press::Cancel => "action_cancel",
+                Press::Unlink => "unlink",
+            }),
         }
+    }
+
+    /// A wizard that a user opened on moves and filled in.
+    fn wizard(&self, model: &str, moves: &[i32], values: &Given) -> R {
+        let env = self.store.env();
+        let mut own = Dict::default();
+        ops::update(&mut own, &Value::FrozenDict(Rc::clone(&env.context)))?;
+        own.insert(Value::str("active_model"), Value::str(MOVE))?;
+        let moves = moves.iter().map(|id| Value::Int((*id).into())).collect();
+        own.insert(Value::str("active_ids"), Value::list(moves))?;
+        let env = Rc::new(Env {
+            context: Rc::new(own),
+            ..(*env).clone()
+        });
+        let given = Args::new().pos(Value::dict(dict(values)?));
+        self.call(&Value::records(model, Vec::new(), env), "create", given)
     }
 
     fn records(&self, model: &str, ids: &[i32]) -> Value {

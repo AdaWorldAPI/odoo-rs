@@ -18,6 +18,7 @@ import psycopg2
 IGNORED_TABLES = {
     "mail_message", "mail_tracking_value", "mail_notification", "mail_mail",
     "account_move_reversal", "account_move_reversal_move", "account_move_reversal_new_move",
+    "account_payment_register", "account_payment_register_move_line_rel",
 }
 IGNORED_COLUMNS = {"write_date", "create_date"}
 

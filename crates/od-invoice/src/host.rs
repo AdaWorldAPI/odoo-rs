@@ -5,13 +5,18 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use od_orm::{Answer, Function, Store};
-use ruff_python_polyfill::{iter, ops, Args, Ctx, Date, Dict, Exc, Records, Value, R};
+use ruff_python_polyfill::{class, iter, ops, Args, Ctx, Date, Exc, Records, Value, R};
 
 /// The note, by partner, of how often its rank rises.
 pub(crate) const RANKS: [&str; 2] = ["customer_rank", "supplier_rank"];
 
 fn none(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
     Ok(Value::None)
+}
+
+/// The domain that every record meets.
+fn every(_: &Store, ctx: &Ctx, _: &Records, _: Args) -> R {
+    ops::attr(ctx, &class::named(ctx, "odoo.orm.domains.Domain")?, "TRUE")
 }
 
 /// A link that only the chatter shows.
@@ -38,39 +43,6 @@ fn first(store: &Store, sql: &str, parameters: Vec<Value>) -> R<Option<Value>> {
         .into_iter()
         .next()
         .and_then(|row| row.into_iter().next()))
-}
-
-/// `res.currency._get_rates(company, date)`: for each currency the rate of the
-/// latest day up to `date`, or else of the earliest day; a rate of the company
-/// before one of no company.
-fn rates(store: &Store, ctx: &Ctx, currencies: &Records, args: Args) -> R {
-    let [company, day] = &*args.pos else {
-        return Err(Exc::type_error("_get_rates() takes a company and a date"));
-    };
-    if currencies.ids.is_empty() {
-        return Ok(Value::dict(Dict::default()));
-    }
-    let root = ops::attr(
-        ctx,
-        &ops::getitem(ctx, company, &Value::str("root_id"))?,
-        "id",
-    )?;
-    let sql = "SELECT c.id, COALESCE(
-          (SELECT r.rate FROM res_currency_rate r WHERE r.currency_id = c.id AND r.name <= %s
-              AND (r.company_id IS NULL OR r.company_id = %s) ORDER BY r.company_id, r.name DESC LIMIT 1),
-          (SELECT r.rate FROM res_currency_rate r WHERE r.currency_id = c.id
-              AND (r.company_id IS NULL OR r.company_id = %s) ORDER BY r.company_id, r.name LIMIT 1), 1.0)
-        FROM res_currency c WHERE c.id = ANY(%s)";
-    let ids = Value::list(currencies.ids.iter().map(|id| Value::Int(*id)).collect());
-    let given = Value::list(vec![day.clone(), root.clone(), root, ids]);
-    let mut out = Dict::default();
-    for row in store.ask(sql, &given)? {
-        let mut row = row.into_iter();
-        if let (Some(id), Some(rate)) = (row.next(), row.next()) {
-            out.insert(id, rate)?;
-        }
-    }
-    Ok(Value::dict(out))
 }
 
 /// The files that go with a reset invoice.
@@ -147,12 +119,9 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
 /// The answers, by method.
 pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     [
-        ("_get_rates", rates as Answer),
-        ("default account.move.reversal.date", |_, ctx, _, _| {
-            ctx.host.today(None).map(Value::Date)
-        }),
         // Rights are the caller's to check.
-        ("_check_access", none),
+        ("_check_access", none as Answer),
+        ("_compute_domain", every),
         ("_read_group", grouped),
         ("_increase_rank", raise_rank),
         ("_detach_attachments", no_files),
