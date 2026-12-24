@@ -2,7 +2,7 @@
 
 usage: edit_outcomes.py <edits.ndjson> <output of od-edit>
 
-An edit that Odoo refused has its message as a fourth item. Exits 1 on a
+An edit that Odoo refused has its message as the last item. Exits 1 on a
 difference.
 """
 import collections
@@ -14,12 +14,14 @@ assert len(edits) == len(lines), f"{len(edits)} edits, {len(lines)} answers"
 counts, wrong = collections.Counter(), 0
 for edit, line in zip(map(json.loads, edits), lines):
     _, answer = line.split("\t", 1)
-    if len(edit) == 3:
-        fits = answer in ("edited", "created")
+    posting = edit[0] == "post"
+    if len(edit) == (2 if posting else 3):
+        fits = answer == "posted" if posting else answer in ("edited", "created")
         counts[answer if fits else "wrongly refused"] += 1
     else:
-        fits = answer.startswith("refused: ") and edit[3].replace("\n", " | ") in answer
-        counts[f"refused: {edit[3]}" if fits else "wrongly made or for another reason"] += 1
+        # od-posting names the rule, not Odoo's message.
+        fits = answer.startswith("refused: ") and (posting or edit[3].replace("\n", " | ") in answer)
+        counts[f"refused: {edit[-1]}" if fits else "wrongly made or for another reason"] += 1
     if not fits:
         wrong += 1
         print("  DIFFERENT ", json.dumps(edit), "->", answer)

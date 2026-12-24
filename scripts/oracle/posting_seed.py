@@ -235,7 +235,7 @@ def scenario_unsupported(b):
     original = b.entry(general, "2025-01-15")
     original.action_post()
     post("unsupported: draft reversal of a posted move", original._reverse_moves([{"date": "2025-01-20"}]))
-    post("unsupported: zero invoice", b.invoice("out_invoice", sale, "2025-01-15", [(1, 0)]))
+    post("zero invoice", b.invoice("out_invoice", sale, "2025-01-15", [(1, 0)]))
     for sign in (1, -1):
         exp, rec = b.account("income"), b.account("asset_receivable")
         amounts = (5, 0) if sign > 0 else (0, 5)

@@ -51,20 +51,27 @@ numbering and the hash chain against answers recorded from Odoo
 
 - a recurring or auto-posted move;
 - a draft reversal of a posted move (Odoo reconciles the two);
-- an invoice with a total of zero, or a customer document without an invoice date;
+- a customer document without an invoice date;
 - lines an import marked for reconciliation (a matching number `I…`);
 - a name whose number has more than nine digits or digits outside ASCII, which
   Odoo reads and this host does not;
-- analytic distributions, private expense shares, bank statement lines, drafts
-  that are reconciled already;
+- bank statement lines, drafts that are reconciled already;
 - self-billing journals and journals with a sequence regex of their own;
-- a bank account that is archived or not trusted;
-- shifting a foreign-currency move out of a locked period, and lock date
-  exceptions;
+- an invoice to a bank account of the company that is not trusted, unless Odoo's
+  own user posts it: Odoo then leaves the account out;
+- lock date exceptions, and a foreign-currency entry in a locked period;
 - databases with an addon that overrides `_post` or the numbering in a way that
   is not implemented (`OVERRIDING_ADDONS` in `pg.rs`); for `sale`,
   `account_peppol_response`, `account_debit_note` and `account_payment_interco`
   only the moves their override acts on.
+
+Two of these need rules that `od-posting` does not have, and `od-invoice` gives
+them to it (`od_posting::Drafts`): analytic lines, and an invoice in foreign
+currency that leaves a locked period. `od_posting::post` alone refuses both.
+
+It posts as `action_post` does when it is called without a context. The button
+in Odoo's form also asks for a distribution to every mandatory analytic plan
+(`validate_analytic`); that is not asked here.
 
 The host takes a user id and trusts it: access rights are the caller's to check.
 

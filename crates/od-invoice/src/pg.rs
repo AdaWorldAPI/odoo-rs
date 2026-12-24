@@ -9,12 +9,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::rc::Rc;
 
+use chrono::NaiveDate;
 use od_orm::Field;
 use postgres::Transaction;
 use ruff_python_polyfill::{ops, Date, Dict, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
-use crate::{names, Change, Invoices, EXCEPTIONS, LINE, MOVE, NUMBERS};
+use crate::{names, Change, Invoices, EXCEPTIONS, LINE, MOVE, NUMBERS, PROJECTS, WANTED};
 
 const ROWS: &str = include_str!("rows.tsv");
 const REFUSED: &str = include_str!("refused.tsv");
@@ -141,13 +142,16 @@ pub fn edit(
     let lines: Vec<Value> = changes.iter().filter_map(given).collect();
     let stored = id;
     let id = i64::from(id);
-    let draft = read(tx, context, id, values, &changes)?;
-    draft.can_store(values, &lines)?;
+    let start = |tx: &mut Transaction<'_>| read(tx, context, id, values, &changes);
     // Any `write` on a move marks it so.
     let mut all = Dict::default();
     ops::update(&mut all, values)?;
     all.insert(Value::str("is_manually_modified"), Value::Bool(true))?;
-    draft.invoices.write(id, &Value::dict(all), changes)?;
+    let all = Value::dict(all);
+    let (draft, ()) = change(tx, stored, start, |draft| {
+        draft.can_store(values, &lines)?;
+        Ok(draft.invoices.write(id, &all, changes.clone())?)
+    })?;
     draft.write_back(tx, context, id)?;
     // It may have become one of those left alone.
     check(tx, stored)
@@ -176,18 +180,177 @@ pub fn create(
         user: context.user,
         defaults: defaults(tx, company)?,
     };
-    let draft = open(tx, context, &read)?;
     let lines = lines.into_iter().filter_map(|line| match line {
         Change::Create(values) => Some(values),
         _ => None,
     });
     let lines: Vec<Value> = lines.collect();
-    draft.can_store(values, &lines)?;
-    let id = draft.invoices.create(values, &given, lines)?;
+    let start = |tx: &mut Transaction<'_>| open(tx, context, &read);
+    let (draft, id) = change(tx, 0, start, |draft| {
+        draft.can_store(values, &lines)?;
+        Ok(draft.invoices.create(values, &given, lines.clone())?)
+    })?;
     let stored = int(draft.write_back(tx, context, id)?)?;
     // Whether it is one of those left alone is known now that it is there.
     check(tx, stored)?;
     Ok(stored)
+}
+
+/// Change a draft in memory. A rule may ask for the last number before a date
+/// that the change itself brought about; then it is looked up, and the change
+/// starts again from what is stored.
+fn change<T>(
+    tx: &mut Transaction<'_>,
+    id: i32,
+    start: impl Fn(&mut Transaction<'_>) -> Done<Draft>,
+    act: impl Fn(&Draft) -> Done<T>,
+) -> Done<(Draft, T)> {
+    let mut known = Dict::default();
+    loop {
+        let draft = start(tx)?;
+        let store = &draft.invoices.store;
+        store.note(NUMBERS, 0, Value::dict(known.clone()));
+        let failed = match act(&draft) {
+            Ok(done) => return Ok((draft, done)),
+            Err(e) => e,
+        };
+        let Some(wanted @ Value::Tuple(parts)) = &store.noted(WANTED, 0) else {
+            return Err(failed);
+        };
+        let [Value::Int(journal), Value::Date(date), refund, relaxed] = &**parts else {
+            return Err(failed);
+        };
+        let near = od_posting::Near {
+            id,
+            journal: int(*journal)?,
+            date: date.to_string().parse().map_err(|_| failed)?,
+            refund: refund.truthy(),
+            payment: false,
+        };
+        let number = od_posting::last_number(tx, &near, relaxed.truthy()).map_err(|e| match e {
+            od_posting::PostError::Db(e) => EditError::Database(e),
+            other => EditError::Unsupported(other.to_string()),
+        })?;
+        known.insert(wanted.clone(), number.map_or(Value::None, Value::str))?;
+    }
+}
+
+/// Post drafts as `action_post` does: number them, book their analytic lines,
+/// and hash them where the journal asks for it. All of them or none.
+///
+/// The transaction is the caller's. After an error it must be rolled back.
+pub fn post(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    poster: &od_posting::Context,
+    ids: &[i32],
+) -> Result<Vec<od_posting::Posted>, od_posting::PostError> {
+    od_posting::post_within(tx, poster, ids, &mut Rules(context))
+}
+
+/// Odoo's compiled rules, for what posting changes in drafts.
+struct Rules(Context);
+
+impl od_posting::Drafts for Rules {
+    fn set_date(
+        &mut self,
+        tx: &mut Transaction<'_>,
+        id: i32,
+        date: NaiveDate,
+    ) -> Result<bool, od_posting::PostError> {
+        match check(tx, id) {
+            Err(EditError::Unsupported(_)) => return Ok(false),
+            other => other.map_err(posting)?,
+        }
+        let mut values = Dict::default();
+        let set = |tx: &mut Transaction<'_>| -> Done<bool> {
+            values.insert(
+                Value::str("date"),
+                Value::Date(Date::parse(&date.to_string())?),
+            )?;
+            let values = Value::dict(values);
+            let start = |tx: &mut Transaction<'_>| read(tx, self.0, id.into(), &values, &[]);
+            let (draft, ()) = change(tx, id, start, |draft| {
+                Ok(draft.invoices.write(id.into(), &values, Vec::new())?)
+            })?;
+            draft.write_back(tx, self.0, id.into())?;
+            Ok(true)
+        };
+        set(tx).map_err(posting)
+    }
+
+    fn book(&mut self, tx: &mut Transaction<'_>, ids: &[i32]) -> Result<(), od_posting::PostError> {
+        book(tx, self.0, ids).map_err(posting)
+    }
+}
+
+fn posting(e: EditError) -> od_posting::PostError {
+    match e {
+        EditError::Database(e) => od_posting::PostError::Db(e),
+        other => od_posting::PostError::Unsupported(other.to_string()),
+    }
+}
+
+/// The totals of a move depend on its state, so posting computes them again.
+/// Then `_create_analytic_lines`: an analytic line for each part of a journal
+/// item that is distributed.
+fn book(tx: &mut Transaction<'_>, context: Context, ids: &[i32]) -> Done<()> {
+    let mut all = Vec::new();
+    for id in ids {
+        let row = tx.query_one(
+            "SELECT m.company_id, m.move_type <> 'entry',
+                    EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id
+                      AND jsonb_typeof(l.analytic_distribution) = 'object' AND l.analytic_distribution <> '{}')
+               FROM account_move m WHERE m.id = $1",
+            &[id],
+        )?;
+        let (invoice, distributed): (bool, bool) = (row.get(1), row.get(2));
+        if !invoice && !distributed {
+            continue;
+        }
+        let read = needed(tx, context, *id, row.get(0))?;
+        let draft = open(tx, context, &read)?;
+        if invoice {
+            draft.invoices.total_as_posted(i64::from(*id))?;
+            draft.write_back(tx, context, i64::from(*id))?;
+        }
+        if !distributed {
+            continue;
+        }
+        for line in draft.invoices.lines(i64::from(*id))? {
+            all.extend(draft.invoices.analytic_lines(line)?);
+        }
+    }
+    for values in all {
+        insert_analytic_line(tx, context, &values)?;
+    }
+    Ok(())
+}
+
+fn insert_analytic_line(tx: &mut Transaction<'_>, context: Context, values: &Value) -> Done<()> {
+    let mut row = Map::new();
+    for name in names(values)? {
+        let value = values.with_dict(|d| d.get(&Value::Str(Rc::clone(&name))).cloned());
+        let value = match value {
+            Some(Value::Date(d)) => json!(d.to_string()),
+            Some(Value::Bool(false)) | None => Json::Null,
+            Some(value) => encode_json(&value)?,
+        };
+        row.insert(name.to_string(), value);
+    }
+    tx.execute(
+        "INSERT INTO account_analytic_line
+         SELECT r.*
+           FROM account_move_line l JOIN res_company c ON c.id = l.company_id,
+                jsonb_populate_record(NULL::account_analytic_line, $1::text::jsonb || jsonb_build_object(
+                   'id', nextval(pg_get_serial_sequence('account_analytic_line', 'id')),
+                   'journal_id', l.journal_id, 'currency_id', c.currency_id,
+                   'create_uid', $2::int, 'write_uid', $2::int,
+                   'create_date', now() AT TIME ZONE 'UTC', 'write_date', now() AT TIME ZONE 'UTC')) r
+          WHERE l.id = ($1::text::jsonb ->> 'move_line_id')::int",
+        &[&Json::Object(row).to_string(), &context.user],
+    )?;
+    Ok(())
 }
 
 /// Refuse the drafts of `refused.tsv`.
@@ -227,6 +390,15 @@ fn read(
         return unsupported(format!("move {id} has no company"));
     };
     check(tx, id)?;
+    let mut read = needed(tx, context, id, company)?;
+    read.products.extend(ids_given(changes, "product_id"));
+    read.partners.extend(ids_given(changes, "partner_id"));
+    read.partners.extend(id_given(values, "partner_id"));
+    open(tx, context, &read)
+}
+
+/// What a move refers to.
+fn needed(tx: &mut Transaction<'_>, context: Context, id: i32, company: i32) -> Done<Read> {
     let row = tx.query_one(
         "SELECT array_remove(array_agg(DISTINCT l.product_id), NULL),
                 array_remove(array_agg(DISTINCT l.partner_id) || m.partner_id || m.commercial_partner_id, NULL)
@@ -234,19 +406,14 @@ fn read(
           WHERE m.id = $1 GROUP BY m.id",
         &[&id],
     )?;
-    let (mut products, mut partners): (Vec<i32>, Vec<i32>) = (row.get(0), row.get(1));
-    products.extend(ids_given(changes, "product_id"));
-    partners.extend(ids_given(changes, "partner_id"));
-    partners.extend(id_given(values, "partner_id"));
-    let read = Read {
+    Ok(Read {
         move_id: id,
         company,
-        products,
-        partners,
+        products: row.get(0),
+        partners: row.get(1),
         user: context.user,
         defaults: defaults(tx, company)?,
-    };
-    open(tx, context, &read)
+    })
 }
 
 /// Load what `rows.tsv` says.
@@ -277,8 +444,15 @@ fn open(tx: &mut Transaction<'_>, context: Context, read: &Read) -> Done<Draft> 
     for line in table_rows(ROWS).filter(|line| line[1] == "*") {
         draft.load(tx, read, line[0], line[2])?;
     }
-    draft.load_numbers(tx, read.company)?;
     draft.load_exceptions(tx)?;
+    let projects = tx.query_opt(
+        "SELECT value FROM ir_config_parameter WHERE key = 'analytic.project_plan'",
+        &[],
+    )?;
+    let projects = projects.and_then(|row| row.get::<_, Option<String>>(0)?.parse().ok());
+    if let Some(id) = projects {
+        draft.invoices.store.note(PROJECTS, 0, Value::Int(id));
+    }
     draft.new_from = draft.invoices.store.next_id();
     Ok(draft)
 }
@@ -471,23 +645,6 @@ impl Draft {
             &[],
         )? {
             store.note(EXCEPTIONS, row.get::<_, i32>(0).into(), Value::Bool(row.get(1)));
-        }
-        Ok(())
-    }
-
-    /// Note the last number with each prefix of the company's journals.
-    fn load_numbers(&self, tx: &mut Transaction<'_>, company: i32) -> Done<()> {
-        for row in tx.query(
-            "SELECT j.id, ARRAY(SELECT DISTINCT ON (m.sequence_prefix) m.name FROM account_move m
-                                 WHERE m.journal_id = j.id AND m.name <> '/' AND m.name <> ''
-                                 ORDER BY m.sequence_prefix, m.sequence_number DESC)
-               FROM account_journal j WHERE j.company_id = $1",
-            &[&company],
-        )? {
-            let (journal, numbers): (i32, Vec<String>) = (row.get(0), row.get(1));
-            let numbers = numbers.into_iter().map(Value::str).collect();
-            let store = &self.invoices.store;
-            store.note(NUMBERS, journal.into(), Value::list(numbers));
         }
         Ok(())
     }

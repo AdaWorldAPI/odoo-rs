@@ -10,10 +10,12 @@ repository.workspace = true
 od-generated = { path = "../od-generated" }
 od-orm = { path = "../od-orm" }
 od-posting = { path = "../od-posting" }
+# The type of a day in the interface of od-posting.
+chrono = { version = "0.4", default-features = false }
 postgres = "0.19"
 ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
 
-serde_json = { version = "1", features = ["float_roundtrip"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
 flate2 = "1"

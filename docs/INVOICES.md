@@ -67,7 +67,9 @@ cash rounding.
 
 `od_invoice::pg::create` makes a draft in Odoo's own database from what a user
 fills in, `edit` changes one, and the command `od-edit` does both from a shell.
-`edit` reads the draft with what it refers to,
+`post` posts drafts: `od-posting` numbers and hashes them, and Odoo's compiled
+rules give a draft its new date when its period is locked, its totals as a
+posted move and its analytic lines. `edit` reads the draft with what it refers to,
 changes it as above, and writes back what became different, in one transaction.
 
 - `src/rows.tsv` says which rows are read. Columns, their types and the tables
@@ -99,6 +101,12 @@ afterwards and agreed on their first run.
 Numbers can differ in trailing zeros (`634.60` and `634.600`): Odoo writes an
 amount again when the currency changes, even if its value stays.
 
+Creating, changing and posting in one run, on seeds made after the last change:
+
+| Seeds | Invoices | Changed | Created | Posted together | Refused | Rows compared | Differences |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 34–36, 211 | 280 | 703 | 261 | 85 | 266 | 159,194 | 0 |
+
 ## Limits
 
 - Drafts only, one company, no fiscal position. Resetting
@@ -106,8 +114,6 @@ amount again when the currency changes, even if its value stays.
 - What the database refuses, and not Odoo's code, is not compared.
 - A change of the state, the name, the tax totals or a file is refused.
 - An exception to a lock date is refused when the date is locked.
-- A bill without a date needs the format of its journal's last number. A journal
-  whose numbers start again in several ways is refused.
 - An edit writes no chatter, and reads all taxes, accounts and currencies of
   the company each time.
 - Only `account`'s methods and fields. A field, default or method that is not

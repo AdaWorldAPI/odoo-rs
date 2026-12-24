@@ -7,12 +7,13 @@
 //! `edits` is a file with a JSON array per line: the id of a move, what is
 //! written to it, and the commands on its invoice lines, `["create", {...}]`,
 //! `["update", id, {...}]` or `["delete", id]`. For a new invoice it is
-//! `{"company": id}`, its values and a list with the values of each line. Each
-//! line is a transaction of its own. The exit status is 1 when any was not made.
+//! `{"company": id}`, its values and a list with the values of each line.
+//! `["post", [ids]]` posts drafts together. Each line is a transaction of its
+//! own. The exit status is 1 when any was not made.
 
 use std::process::ExitCode;
 
-use od_invoice::pg::{create, decode_json, edit, Context, EditError};
+use od_invoice::pg::{create, decode_json, edit, post, Context, EditError};
 use od_invoice::Change;
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
@@ -21,6 +22,7 @@ use serde_json::Value as Json;
 enum Edit {
     New(i32, Json, Vec<Json>),
     Old(i32, Json, Vec<Change>),
+    Post(Vec<i32>),
 }
 
 fn change(command: &Json) -> Option<Change> {
@@ -36,6 +38,11 @@ fn change(command: &Json) -> Option<Change> {
 fn parse(line: &str) -> Option<Edit> {
     let line: Json = serde_json::from_str(line).ok()?;
     let id = |of: &Json| i32::try_from(of.as_i64()?).ok();
+    if line.get(0)?.as_str() == Some("post") {
+        let ids = line.get(1)?.as_array()?.iter().map(id);
+        let ids: Vec<i32> = ids.collect::<Option<_>>()?;
+        return (!ids.is_empty()).then_some(Edit::Post(ids));
+    }
     if let Some(company) = line.get(0)?.get("company") {
         let lines = line.get(2)?.as_array()?.clone();
         return Some(Edit::New(id(company)?, line.get(1)?.clone(), lines));
@@ -74,6 +81,12 @@ fn run(args: &[String]) -> Result<bool, String> {
         )
         .map_err(|e| e.to_string())?
         .get(0);
+    let poster = od_posting::Context {
+        today: today.parse().map_err(|_| "the day is no date")?,
+        uid: user,
+        // As in Odoo's shell, which is not asked for rights either.
+        can_review: true,
+    };
     let today = Date::parse(&today).map_err(|e| e.to_string())?;
     let context = Context {
         user,
@@ -82,6 +95,19 @@ fn run(args: &[String]) -> Result<bool, String> {
     };
     let mut all = true;
     for change in edits {
+        if let Edit::Post(ids) = change {
+            let mut tx = client.transaction().map_err(|e| e.to_string())?;
+            let done = post(&mut tx, context, &poster, &ids);
+            let done = done.and_then(|_| tx.commit().map_err(od_posting::PostError::Db));
+            match done {
+                Ok(()) => println!("{}\tposted", ids[0]),
+                Err(e) => {
+                    println!("{}\t{}", ids[0], e.to_string().replace('\n', " | "));
+                    all = false;
+                }
+            }
+            continue;
+        }
         let mut tx = client.transaction().map_err(|e| e.to_string())?;
         let (id, done) = match change {
             Edit::Old(id, values, changes) => {
@@ -93,6 +119,7 @@ fn run(args: &[String]) -> Result<bool, String> {
                 let done = create(&mut tx, context, company, &decode_json(&values), lines);
                 (0, done.map(|id| format!("{id}\tcreated")))
             }
+            Edit::Post(_) => continue,
         };
         let done = done.and_then(|text| {
             tx.commit()?;

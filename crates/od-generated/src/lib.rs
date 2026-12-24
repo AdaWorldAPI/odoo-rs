@@ -7,6 +7,7 @@
 //! - `odoo/addons/base/models/res_partner.py`
 //! - `odoo/addons/base/models/res_currency.py`
 //! - `addons/analytic/models/analytic_mixin.py`
+//! - `addons/analytic/models/analytic_plan.py`
 //! - `addons/account/models/account_tax.py`
 //! - `addons/account/models/account_payment_term.py`
 //! - `addons/account/models/account_cash_rounding.py`
@@ -33,6 +34,53 @@
 )]
 
 use ruff_python_polyfill as rt;
+
+/// `account.analytic.plan._column_name`, addons/analytic/models/analytic_plan.py:120-121
+pub fn account_analytic_plan___column_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_column_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "root_id")?, "_strict_column_name", rt::Args::new())?);
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.analytic.plan._column_name"))
+}
+
+/// `account.analytic.plan._inverse_name`, addons/analytic/models/analytic_plan.py:123-124
+pub fn account_analytic_plan___inverse_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_inverse_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_sync_all_plan_column", rt::Args::new())?;
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.analytic.plan._inverse_name"))
+}
+
+/// `account.analytic.plan._strict_column_name`, addons/analytic/models/analytic_plan.py:115-118
+pub fn account_analytic_plan___strict_column_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_strict_column_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l__other_plans = rt::Value::Unbound;
+let mut l_project_plan = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+{
+let v1 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_all_plans", rt::Args::new())?;
+let mut u2 = rt::ops::unpack(&v1.clone(), 2)?;
+let i3 = u2.next().unwrap_or(rt::Value::None);
+l_project_plan = i3;
+let i4 = u2.next().unwrap_or(rt::Value::None);
+l__other_plans = i4;
+}
+return Ok(if { let c5 = rt::call::load(&l_self, "self")?; let c6 = rt::call::load(&l_project_plan, "project_plan")?; c5.py_eq(&c6) } { rt::Value::str("account_id") } else { rt::Value::str(["x_plan".to_string(), rt::format::str(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?), "_id".to_string()].concat()) });
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.analytic.plan._strict_column_name"))
+}
 
 /// `account.cash.rounding.compute_difference`, addons/account/models/account_cash_rounding.py:59-69
 pub fn account_cash_rounding__compute_difference(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
@@ -5700,6 +5748,89 @@ Ok(rt::Value::None)
     run(ctx, args).map_err(|e| e.at("account.move.line._inverse_product_id"))
 }
 
+/// `account.move.line._prepare_analytic_distribution_line`, addons/account/models/account_move_line.py:3270-3302
+pub fn account_move_line___prepare_analytic_distribution_line(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_analytic_distribution_line", args);
+let mut l_self = p.required("self")?;
+let mut l_distribution = p.required("distribution")?;
+let mut l_account_ids = p.required("account_ids")?;
+let mut l_distribution_on_each_plan = p.required("distribution_on_each_plan")?;
+p.finish()?;
+let mut l_account = rt::Value::Unbound;
+let mut l_account_field_values = rt::Value::Unbound;
+let mut l_amount = rt::Value::Unbound;
+let mut l_decimal_precision = rt::Value::Unbound;
+let mut l_default_name = rt::Value::Unbound;
+let mut l_distribution_plan = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+l_account_field_values = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+l_decimal_precision = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("decimal.precision"))?, "precision_get", rt::Args::new().pos(rt::Value::str("Percentage Analytic")))?;
+l_amount = rt::Value::Int(0);
+{
+let mut it2 = rt::iter(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.analytic.account"))?, "browse", rt::Args::new().pos(rt::builtins::call(ctx, "map", rt::Args::new().pos(rt::Value::Builtin("int")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_account_ids, "account_ids")?, "split", rt::Args::new().pos(rt::Value::str(",")))?))?))?, "exists", rt::Args::new())?)?;
+while let Some(v3) = it2.next()? {
+l_account = v3;
+l_distribution_plan = rt::ops::binary(rt::ops::Op::Add, &rt::ops::call_method(ctx, &rt::call::load(&l_distribution_on_each_plan, "distribution_on_each_plan")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "root_plan_id")?).pos(rt::Value::Int(0)))?, &rt::call::load(&l_distribution, "distribution")?)?;
+if { let c4 = self::odoo_tools_float_utils__float_compare(ctx, rt::Args::new().pos(rt::call::load(&l_distribution_plan, "distribution_plan")?).pos(rt::Value::Int(100)).kw("precision_digits", rt::call::load(&l_decimal_precision, "decimal_precision")?))?; let c5 = rt::Value::Int(0); c4.py_eq(&c5) } {
+l_amount = rt::ops::binary(rt::ops::Op::Div, &rt::ops::binary(rt::ops::Op::Mul, &rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "balance")?)?, &rt::ops::binary(rt::ops::Op::Sub, &rt::Value::Int(100), &rt::ops::call_method(ctx, &rt::call::load(&l_distribution_on_each_plan, "distribution_on_each_plan")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "root_plan_id")?).pos(rt::Value::Int(0)))?)?)?, &rt::Value::Float(100.0f64))?;
+} else {
+l_amount = rt::ops::binary(rt::ops::Op::Div, &rt::ops::binary(rt::ops::Op::Mul, &rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "balance")?)?, &rt::call::load(&l_distribution, "distribution")?)?, &rt::Value::Float(100.0f64))?;
+}
+{
+let v6 = rt::call::load(&l_distribution_plan, "distribution_plan")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_distribution_on_each_plan, "distribution_on_each_plan")?, rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "root_plan_id")?, v6.clone())?;
+}
+{
+let v7 = rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_account_field_values, "account_field_values")?, rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "plan_id")?, "_column_name", rt::Args::new())?, v7.clone())?;
+}
+}
+}
+l_default_name = { let b8 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "name")?; if b8.truthy() { b8 } else { { let b9 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?; if b9.truthy() { b9 } else { rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::Value::str("/"), &rt::Value::str(" -- "))?, &{ let b10 = { let b11 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?; if !b11.truthy() { b11 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "name")? } }; if b10.truthy() { b10 } else { rt::Value::str("/") } })? } } } };
+return Ok({ let mut d12 = rt::Dict::default(); d12.insert(rt::Value::str("name"), rt::call::load(&l_default_name, "default_name")?)?; d12.insert(rt::Value::str("date"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "date")?)?; rt::ops::update(&mut d12, &rt::call::load(&l_account_field_values, "account_field_values")?)?; d12.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "id")?)?; d12.insert(rt::Value::str("unit_amount"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "quantity")?)?; d12.insert(rt::Value::str("product_id"), { let b13 = { let b14 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "product_id")?; if !b14.truthy() { b14 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "product_id")?, "id")? } }; if b13.truthy() { b13 } else { rt::Value::Bool(false) } })?; d12.insert(rt::Value::str("product_uom_id"), { let b15 = { let b16 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "product_uom_id")?; if !b16.truthy() { b16 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "product_uom_id")?, "id")? } }; if b15.truthy() { b15 } else { rt::Value::Bool(false) } })?; d12.insert(rt::Value::str("amount"), rt::call::load(&l_amount, "amount")?)?; d12.insert(rt::Value::str("general_account_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "account_id")?, "id")?)?; d12.insert(rt::Value::str("ref"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?)?; d12.insert(rt::Value::str("move_line_id"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?)?; d12.insert(rt::Value::str("user_id"), { let b17 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "invoice_user_id")?, "id")?; if b17.truthy() { b17 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "uid")? } })?; d12.insert(rt::Value::str("company_id"), { let b18 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "id")?; if b18.truthy() { b18 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "id")? } })?; d12.insert(rt::Value::str("category"), if (rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "is_sale_document", rt::Args::new())?).truthy() { rt::Value::str("invoice") } else { if (rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "is_purchase_document", rt::Args::new())?).truthy() { rt::Value::str("vendor_bill") } else { rt::Value::str("other") } })?; rt::Value::dict(d12) });
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move.line._prepare_analytic_distribution_line"))
+}
+
+/// `account.move.line._prepare_analytic_lines`, addons/account/models/account_move_line.py:3255-3268
+pub fn account_move_line___prepare_analytic_lines(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_analytic_lines", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_account_ids = rt::Value::Unbound;
+let mut l_analytic_line_vals = rt::Value::Unbound;
+let mut l_distribution = rt::Value::Unbound;
+let mut l_distribution_on_each_plan = rt::Value::Unbound;
+let mut l_line_values = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+l_analytic_line_vals = rt::Value::list(vec![]);
+if (rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "analytic_distribution")?).truthy() {
+l_distribution_on_each_plan = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+{
+let mut it2 = rt::iter(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "analytic_distribution")?, "items", rt::Args::new())?)?;
+while let Some(v3) = it2.next()? {
+let mut u4 = rt::ops::unpack(&v3, 2)?;
+let i5 = u4.next().unwrap_or(rt::Value::None);
+l_account_ids = i5;
+let i6 = u4.next().unwrap_or(rt::Value::None);
+l_distribution = i6;
+l_line_values = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_prepare_analytic_distribution_line", rt::Args::new().pos(rt::builtins::call(ctx, "float", rt::Args::new().pos(rt::call::load(&l_distribution, "distribution")?))?).pos(rt::call::load(&l_account_ids, "account_ids")?).pos(rt::call::load(&l_distribution_on_each_plan, "distribution_on_each_plan")?))?;
+if !((rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_currency_id")?, "is_zero", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_line_values, "line_values")?, "get", rt::Args::new().pos(rt::Value::str("amount")))?))?).truthy()) {
+rt::ops::call_method(ctx, &rt::call::load(&l_analytic_line_vals, "analytic_line_vals")?, "append", rt::Args::new().pos(rt::call::load(&l_line_values, "line_values")?))?;
+}
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_round_analytic_distribution_line", rt::Args::new().pos(rt::call::load(&l_analytic_line_vals, "analytic_line_vals")?))?;
+}
+return Ok(rt::call::load(&l_analytic_line_vals, "analytic_line_vals")?);
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move.line._prepare_analytic_lines"))
+}
+
 /// `account.move.line._related_analytic_distribution`, addons/account/models/account_move_line.py:3304-3306
 pub fn account_move_line___related_analytic_distribution(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -5710,6 +5841,65 @@ return Ok({ let mut d1 = rt::Dict::default(); rt::Value::dict(d1) });
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.move.line._related_analytic_distribution"))
+}
+
+/// `account.move.line._round_analytic_distribution_line`, addons/account/models/account_move_line.py:3318-3342
+pub fn account_move_line___round_analytic_distribution_line(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_round_analytic_distribution_line", args);
+let mut l_self = p.required("self")?;
+let mut l_analytic_lines_vals = p.required("analytic_lines_vals")?;
+p.finish()?;
+let mut l_amt = rt::Value::Unbound;
+let mut l_line = rt::Value::Unbound;
+let mut l_rounded_amount = rt::Value::Unbound;
+let mut l_rounding_error = rt::Value::Unbound;
+if !((rt::call::load(&l_analytic_lines_vals, "analytic_lines_vals")?).truthy()) {
+return Ok(rt::Value::None);
+}
+l_rounding_error = rt::Value::Int(0);
+{
+let mut it1 = rt::iter(&rt::call::load(&l_analytic_lines_vals, "analytic_lines_vals")?)?;
+while let Some(v2) = it1.next()? {
+l_line = v2;
+l_rounded_amount = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_currency_id")?, "round", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_line, "line")?, &rt::Value::str("amount"))?))?;
+l_rounding_error = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_rounding_error, "rounding_error")?, &rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_rounded_amount, "rounded_amount")?, &rt::ops::getitem(ctx, &rt::call::load(&l_line, "line")?, &rt::Value::str("amount"))?)?)?;
+{
+let v3 = rt::call::load(&l_rounded_amount, "rounded_amount")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_line, "line")?, rt::Value::str("amount"), v3.clone())?;
+}
+}
+}
+{
+let mut it4 = rt::iter(&rt::call::load(&l_analytic_lines_vals, "analytic_lines_vals")?)?;
+while let Some(v5) = it4.next()? {
+l_line = v5;
+if (rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_currency_id")?, "is_zero", rt::Args::new().pos(rt::call::load(&l_rounding_error, "rounding_error")?))?).truthy() {
+break;
+}
+l_amt = rt::builtins::call(ctx, "max", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_currency_id")?, "rounding")?).pos(rt::builtins::call(ctx, "abs", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Div, &rt::call::load(&l_rounding_error, "rounding_error")?, &rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_analytic_lines_vals, "analytic_lines_vals")?))?)?))?))?))?;
+if { let c6 = rt::call::load(&l_rounding_error, "rounding_error")?; let c7 = rt::Value::Float(0.0f64); rt::ops::lt(&c6, &c7)? } {
+{
+let o8 = rt::call::load(&l_line, "line")?;
+let k9 = rt::Value::str("amount");
+let v10 = rt::ops::inplace(rt::ops::Op::Add, &rt::ops::getitem(ctx, &o8, &k9)?, &rt::call::load(&l_amt, "amt")?)?;
+rt::ops::setitem(ctx, &o8, k9, v10)?;
+}
+l_rounding_error = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_rounding_error, "rounding_error")?, &rt::call::load(&l_amt, "amt")?)?;
+} else {
+{
+let o11 = rt::call::load(&l_line, "line")?;
+let k12 = rt::Value::str("amount");
+let v13 = rt::ops::inplace(rt::ops::Op::Sub, &rt::ops::getitem(ctx, &o11, &k12)?, &rt::call::load(&l_amt, "amt")?)?;
+rt::ops::setitem(ctx, &o11, k12, v13)?;
+}
+l_rounding_error = rt::ops::inplace(rt::ops::Op::Sub, &rt::call::load(&l_rounding_error, "rounding_error")?, &rt::call::load(&l_amt, "amt")?)?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move.line._round_analytic_distribution_line"))
 }
 
 /// `account.move.line._sync_invoice`, addons/account/models/account_move_line.py:1754-1799
@@ -10622,6 +10812,9 @@ pub fn odoo_tools_float_utils__const__INVERTDICT(ctx: &rt::Ctx) -> rt::R {
 
 /// The overriding definition of every method compiled, sorted by model and name.
 pub static METHODS: &[rt::Method] = &[
+    rt::Method { model: "account.analytic.plan", name: "_column_name", f: account_analytic_plan___column_name },
+    rt::Method { model: "account.analytic.plan", name: "_inverse_name", f: account_analytic_plan___inverse_name },
+    rt::Method { model: "account.analytic.plan", name: "_strict_column_name", f: account_analytic_plan___strict_column_name },
     rt::Method { model: "account.cash.rounding", name: "compute_difference", f: account_cash_rounding__compute_difference },
     rt::Method { model: "account.cash.rounding", name: "round", f: account_cash_rounding__round },
     rt::Method { model: "account.fiscal.position", name: "_get_first_matching_fpos", f: account_fiscal_position___get_first_matching_fpos },
@@ -10753,7 +10946,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_inverse_debit", f: account_move_line___inverse_debit },
     rt::Method { model: "account.move.line", name: "_inverse_partner_id", f: account_move_line___inverse_partner_id },
     rt::Method { model: "account.move.line", name: "_inverse_product_id", f: account_move_line___inverse_product_id },
+    rt::Method { model: "account.move.line", name: "_prepare_analytic_distribution_line", f: account_move_line___prepare_analytic_distribution_line },
+    rt::Method { model: "account.move.line", name: "_prepare_analytic_lines", f: account_move_line___prepare_analytic_lines },
     rt::Method { model: "account.move.line", name: "_related_analytic_distribution", f: account_move_line___related_analytic_distribution },
+    rt::Method { model: "account.move.line", name: "_round_analytic_distribution_line", f: account_move_line___round_analytic_distribution_line },
     rt::Method { model: "account.move.line", name: "_sync_invoice", f: account_move_line___sync_invoice },
     rt::Method { model: "account.payment.term", name: "_compute_terms", f: account_payment_term___compute_terms },
     rt::Method { model: "account.payment.term.line", name: "_get_due_date", f: account_payment_term_line___get_due_date },

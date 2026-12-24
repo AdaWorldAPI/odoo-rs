@@ -33,4 +33,4 @@ pub mod pg;
 mod reference;
 pub mod sequence;
 
-pub use pg::{post, Context, Guard, PostError, Posted};
+pub use pg::{last_number, post, post_within, Context, Drafts, Guard, Near, PostError, Posted};

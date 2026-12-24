@@ -105,6 +105,10 @@ pub enum Guard {
     ArchivedJournal(String),
     /// A line uses an archived account.
     ArchivedAccount,
+    /// A line is distributed to an archived analytic account.
+    ArchivedAnalyticAccount,
+    /// The recipient's bank account is archived.
+    ArchivedBankAccount,
     /// A line uses an account of another company.
     ForeignAccount,
     /// The document currency is inactive.
@@ -177,9 +181,46 @@ type Result<T> = std::result::Result<T, PostError>;
 /// See [`PostError`]. No error leaves a change in the database.
 pub fn post(client: &mut Client, ctx: &Context, ids: &[i32]) -> Result<Vec<Posted>> {
     let mut tx = client.transaction()?;
-    let posted = post_in(&mut tx, ctx, ids)?;
+    let posted = post_in(&mut tx, ctx, ids, None)?;
     tx.commit()?;
     Ok(posted)
+}
+
+/// What posting changes in drafts before it numbers them, by rules this crate
+/// does not have.
+pub trait Drafts {
+    /// Give an invoice another accounting date, and its lines what follows
+    /// from it. `false`: these rules do not cover this draft, and nothing was
+    /// changed.
+    ///
+    /// # Errors
+    ///
+    /// See [`PostError`].
+    fn set_date(&mut self, tx: &mut Transaction<'_>, id: i32, date: NaiveDate) -> Result<bool>;
+
+    /// Compute the totals of these drafts again and create their analytic
+    /// lines, in the order given.
+    ///
+    /// # Errors
+    ///
+    /// See [`PostError`].
+    fn book(&mut self, tx: &mut Transaction<'_>, ids: &[i32]) -> Result<()>;
+}
+
+/// [`post`] in a transaction of the caller, who must roll it back after an
+/// error. Without `drafts`, a draft with an analytic distribution is
+/// [`PostError::Unsupported`].
+///
+/// # Errors
+///
+/// See [`PostError`].
+pub fn post_within(
+    tx: &mut Transaction<'_>,
+    ctx: &Context,
+    ids: &[i32],
+    drafts: &mut dyn Drafts,
+) -> Result<Vec<Posted>> {
+    post_in(tx, ctx, ids, Some(drafts))
 }
 
 struct Move {
@@ -246,7 +287,12 @@ fn named(name: Option<&str>) -> Option<&str> {
     name.filter(|n| !n.is_empty() && *n != "/")
 }
 
-fn post_in(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) -> Result<Vec<Posted>> {
+fn post_in(
+    tx: &mut Transaction<'_>,
+    ctx: &Context,
+    ids: &[i32],
+    mut drafts: Option<&mut dyn Drafts>,
+) -> Result<Vec<Posted>> {
     refuse_overriding_addons(tx)?;
     // The journal row serializes posters: the next one reads the last number
     // and the last hash only after this transaction has ended. Odoo takes no
@@ -263,34 +309,20 @@ fn post_in(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) -> Result<Vec<P
         &[&ids],
     )?;
     let mut moves = load(tx, ids)?;
-    check(tx, &moves)?;
+    check(tx, ctx, &moves, drafts.is_some())?;
     for m in &moves {
         readable(m.name.as_deref())?;
     }
-    shift_out_of_locked_periods(tx, ctx, &mut moves)?;
-
-    let now = "now() AT TIME ZONE 'UTC'";
-    for m in &moves {
-        let checked = m.journal.kind == "general" || ctx.can_review;
-        tx.execute(
-            &format!(
-                "UPDATE account_move SET state = 'posted', posted_before = TRUE, checked = $2,
-                        write_uid = $3, write_date = {now} WHERE id = $1"
-            ),
-            &[&m.id, &checked, &ctx.uid],
-        )?;
-        if m.country_de && m.is_sale() {
-            // l10n_de: the delivery date is mandatory on German invoices. It is
-            // a write of its own there, which marks the move as edited.
-            tx.execute(
-                "UPDATE account_move
-                    SET delivery_date = COALESCE(invoice_date, $2), is_manually_modified = TRUE
-                  WHERE id = $1 AND delivery_date IS NULL",
-                &[&m.id, &ctx.today],
-            )?;
-        }
+    // Not `as_deref_mut`, which would ask for drafts that live as long.
+    match &mut drafts {
+        Some(drafts) => shift_out_of_locked_periods(tx, ctx, &mut moves, Some(&mut **drafts))?,
+        None => shift_out_of_locked_periods(tx, ctx, &mut moves, None)?,
+    }
+    if let Some(drafts) = drafts {
+        drafts.book(tx, ids)?;
     }
 
+    set_posted(tx, ctx, &moves)?;
     let unchecked_until = unchecked_until(tx)?;
     // Numbers are given in this order, whatever the order of the ids.
     let mut order: Vec<usize> = (0..moves.len()).collect();
@@ -323,13 +355,18 @@ fn post_in(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) -> Result<Vec<P
     }
     for m in &moves {
         tx.execute(
-            &format!(
-                "UPDATE account_move_line SET parent_state = 'posted', move_name = $2,
-                        write_uid = $3, write_date = {now} WHERE move_id = $1"
-            ),
+            "UPDATE account_move_line SET parent_state = 'posted', move_name = $2,
+                        write_uid = $3, write_date = now() AT TIME ZONE 'UTC' WHERE move_id = $1",
             &[&m.id, &m.name, &ctx.uid],
         )?;
+        tx.execute(
+            "UPDATE account_move_line SET name = $2 || CASE display_type
+                      WHEN 'non_deductible_tax' THEN ' - private part (taxes)' ELSE ' - private part' END
+              WHERE move_id = $1 AND display_type IN ('non_deductible_tax', 'non_deductible_product_total')",
+            &[&m.id, &m.name],
+        )?;
     }
+    allow_private_shares(tx, ctx, ids)?;
     raise_partner_ranks(tx, &moves)?;
     hash_chains(tx, &moves)?;
 
@@ -346,6 +383,63 @@ fn post_in(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) -> Result<Vec<P
             inalterable_hash: r.get(2),
         })
         .collect())
+}
+
+fn set_posted(tx: &mut Transaction<'_>, ctx: &Context, moves: &[Move]) -> Result<()> {
+    let now = "now() AT TIME ZONE 'UTC'";
+    for m in moves {
+        let checked = m.journal.kind == "general" || ctx.can_review;
+        tx.execute(
+            &format!(
+                "UPDATE account_move SET state = 'posted', posted_before = TRUE, checked = $2,
+                        write_uid = $3, write_date = {now} WHERE id = $1"
+            ),
+            &[&m.id, &checked, &ctx.uid],
+        )?;
+        if m.is_invoice() {
+            settle_zero(tx, m.id)?;
+        }
+        if m.country_de && m.is_sale() {
+            // l10n_de: the delivery date is mandatory on German invoices. It is
+            // a write of its own there, which marks the move as edited.
+            tx.execute(
+                "UPDATE account_move
+                    SET delivery_date = COALESCE(invoice_date, $2), is_manually_modified = TRUE
+                  WHERE id = $1 AND delivery_date IS NULL",
+                &[&m.id, &ctx.today],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// What has nothing left to pay is paid when it is posted. A draft whose
+/// residual was never stored still owes its total.
+fn settle_zero(tx: &mut Transaction<'_>, move_id: i32) -> Result<()> {
+    tx.execute(
+        "UPDATE account_move m SET payment_state = 'paid' FROM res_currency c
+          WHERE m.id = $1 AND c.id = m.currency_id
+            AND ROUND(COALESCE(m.amount_residual, m.amount_total, 0), c.decimal_places) = 0
+            AND COALESCE(m.payment_state, '') NOT IN ('invoicing_legacy', 'blocked')",
+        &[&move_id],
+    )?;
+    Ok(())
+}
+
+/// Who posts a bill with a private share sees such shares from then on.
+fn allow_private_shares(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) -> Result<()> {
+    tx.execute(
+        "INSERT INTO res_groups_users_rel (gid, uid)
+         SELECT d.res_id, $1 FROM ir_model_data d
+          WHERE d.module = 'account' AND d.name = 'group_partial_purchase_deductibility'
+            AND EXISTS (SELECT 1 FROM account_move m JOIN account_move_line l ON l.move_id = m.id
+                         WHERE m.id = ANY($2) AND m.move_type = 'in_invoice'
+                           AND l.display_type IN ('product', 'line_section', 'line_subsection', 'line_note')
+                           AND COALESCE(l.deductible_amount, 0) <> 100)
+         ON CONFLICT DO NOTHING",
+        &[&ctx.uid, &ids],
+    )?;
+    Ok(())
 }
 
 /// The date up to which names need not fit their dates
@@ -487,6 +581,16 @@ fn load_lines(tx: &mut Transaction<'_>, move_id: i32) -> Result<Vec<Line>> {
         .collect())
 }
 
+const ANALYTIC: &str = "analytic lines";
+
+/// Money comes in, to a bank account of the company that nobody has trusted.
+const UNTRUSTED: &str = "m.move_type IN ('out_invoice', 'in_refund', 'out_receipt')
+    AND EXISTS (SELECT 1 FROM res_partner_bank b
+                 WHERE b.id = m.partner_bank_id AND NOT COALESCE(b.allow_out_payment, FALSE))";
+
+/// Odoo's own user, for whom nothing is asked.
+const SUPERUSER: i32 = 1;
+
 /// Conditions under which Odoo's `_post` does more than this host.
 const UNSUPPORTED: &[(&str, &str)] = &[
     ("a recurring or auto-posted move", "m.auto_post <> 'no'"),
@@ -500,7 +604,7 @@ const UNSUPPORTED: &[(&str, &str)] = &[
         "COALESCE(j.sequence_override_regex, '') <> ''",
     ),
     (
-        "analytic lines",
+        ANALYTIC,
         "EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id
                     AND COALESCE(l.analytic_distribution, '{}'::jsonb) NOT IN ('{}'::jsonb, 'false'::jsonb, 'null'::jsonb))",
     ),
@@ -514,22 +618,8 @@ const UNSUPPORTED: &[(&str, &str)] = &[
         "EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id AND l.matching_number LIKE 'I%')",
     ),
     (
-        "private shares of an expense",
-        "EXISTS (SELECT 1 FROM account_move_line l WHERE l.move_id = m.id
-                    AND (l.display_type LIKE 'non_deductible%' OR COALESCE(l.deductible_amount, 100) <> 100))",
-    ),
-    (
-        "an invoice with a total of zero",
-        "m.move_type <> 'entry' AND COALESCE(m.amount_total, 0) = 0",
-    ),
-    (
         "a customer document without an invoice date",
         "m.move_type LIKE 'out_%' AND m.invoice_date IS NULL",
-    ),
-    (
-        "a bank account that is archived or not trusted",
-        "m.move_type <> 'entry' AND EXISTS (SELECT 1 FROM res_partner_bank b
-            WHERE b.id = m.partner_bank_id AND NOT (b.active AND COALESCE(b.allow_out_payment, FALSE)))",
     ),
     (
         "lines whose partner is not the invoice's",
@@ -545,7 +635,12 @@ const UNSUPPORTED: &[(&str, &str)] = &[
     ("a bank statement line", "m.statement_line_id IS NOT NULL"),
 ];
 
-fn check(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
+fn check(
+    tx: &mut Transaction<'_>,
+    ctx: &Context,
+    moves: &[Move],
+    with_analytic: bool,
+) -> Result<()> {
     let ids: Vec<i32> = moves.iter().map(|m| m.id).collect();
     let mut broken = BTreeSet::new();
     for m in moves {
@@ -581,7 +676,15 @@ fn check(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
                              SELECT 1 FROM account_account_res_company_rel rel
                               WHERE rel.account_account_id = l.account_id
                                 AND rel.res_company_id = ANY(
-                                  string_to_array(trim(both '/' from c.parent_path), '/')::int4[])))
+                                  string_to_array(trim(both '/' from c.parent_path), '/')::int4[]))),
+                EXISTS (SELECT 1 FROM account_move_line l,
+                               jsonb_object_keys(CASE jsonb_typeof(l.analytic_distribution)
+                                 WHEN 'object' THEN l.analytic_distribution ELSE '{}' END) AS k(ids)
+                          JOIN account_analytic_account a
+                            ON a.id = ANY(string_to_array(k.ids, ',')::int[])
+                         WHERE l.move_id = m.id AND NOT COALESCE(a.active, FALSE)),
+                m.move_type <> 'entry' AND EXISTS (SELECT 1 FROM res_partner_bank b
+                         WHERE b.id = m.partner_bank_id AND NOT COALESCE(b.active, FALSE))
            FROM account_move m
            JOIN account_journal j ON j.id = m.journal_id
            JOIN res_company c ON c.id = m.company_id
@@ -603,6 +706,8 @@ fn check(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
             (5, Guard::Unbalanced),
             (6, Guard::ArchivedAccount),
             (7, Guard::ForeignAccount),
+            (8, Guard::ArchivedAnalyticAccount),
+            (9, Guard::ArchivedBankAccount),
         ] {
             if is(i) {
                 broken.insert(guard);
@@ -612,7 +717,24 @@ fn check(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
     if !broken.is_empty() {
         return Err(PostError::Refused(broken));
     }
+    refuse_unsupported(tx, ctx, &ids, with_analytic)
+}
+
+/// Refuse what Odoo does more for than this host, and leave out the bank
+/// accounts that it leaves out.
+fn refuse_unsupported(
+    tx: &mut Transaction<'_>,
+    ctx: &Context,
+    ids: &[i32],
+    with_analytic: bool,
+) -> Result<()> {
     let mut conditions = UNSUPPORTED.to_vec();
+    if with_analytic {
+        conditions.retain(|(what, _)| *what != ANALYTIC);
+    }
+    if ctx.uid != SUPERUSER {
+        conditions.push(("asking to trust the bank account of the company", UNTRUSTED));
+    }
     for (addon, what, condition) in ADDON_CONDITIONS {
         if !installed(tx, &[addon])?.is_empty() {
             conditions.push((what, condition));
@@ -633,6 +755,13 @@ fn check(tx: &mut Transaction<'_>, moves: &[Move]) -> Result<()> {
             return Err(PostError::Unsupported(format!("{what} (move {id})")));
         }
     }
+    // Odoo does not stop an automated flow for it, it leaves the account out.
+    tx.execute(
+        &format!(
+            "UPDATE account_move m SET partner_bank_id = NULL WHERE m.id = ANY($1) AND {UNTRUSTED}"
+        ),
+        &[&ids],
+    )?;
     Ok(())
 }
 
@@ -685,6 +814,7 @@ fn shift_out_of_locked_periods(
     tx: &mut Transaction<'_>,
     ctx: &Context,
     moves: &mut [Move],
+    mut drafts: Option<&mut dyn Drafts>,
 ) -> Result<()> {
     for m in moves {
         let with_tax = affects_tax_report(tx, m.id)?;
@@ -702,28 +832,37 @@ fn shift_out_of_locked_periods(
                     (SELECT taxable_supply_date IS NOT NULL FROM account_move WHERE id = $2)",
             &[&m.company_path, &m.id],
         )?;
-        for (i, what) in [
-            (0, "an exception to a lock date"),
-            (1, "shifting the date of a foreign-currency move"),
-            (2, "shifting the date of a move with a taxable supply date"),
-        ] {
-            if special.get::<_, Option<bool>>(i).unwrap_or(false) {
-                return Err(PostError::Unsupported(format!("{what} (move {})", m.id)));
-            }
-        }
+        let refuse = |all: &[(usize, &str)]| {
+            let is = |(i, _): &&(usize, &str)| special.get::<_, Option<bool>>(*i) == Some(true);
+            all.iter().find(is).map_or(Ok(()), |(_, what)| {
+                Err(PostError::Unsupported(format!("{what} (move {})", m.id)))
+            })
+        };
+        refuse(&[(0, "an exception to a lock date")])?;
         let highest = match last_name(tx, m, false)? {
             Some(name) => Some(name),
             None => last_name(tx, m, true)?,
         };
-        m.date = date_after_lock(m, lock, highest.as_deref(), ctx.today);
-        tx.execute(
-            "UPDATE account_move SET date = $2 WHERE id = $1",
-            &[&m.id, &m.date],
-        )?;
-        tx.execute(
-            "UPDATE account_move_line SET date = $2 WHERE move_id = $1",
-            &[&m.id, &m.date],
-        )?;
+        let date = date_after_lock(m, lock, highest.as_deref(), ctx.today);
+        let by_rules = match &mut drafts {
+            Some(drafts) if m.is_invoice() => drafts.set_date(tx, m.id, date)?,
+            _ => false,
+        };
+        if by_rules {
+            m.lines = load_lines(tx, m.id)?;
+        } else {
+            refuse(&[
+                (1, "shifting the date of a foreign-currency move"),
+                (2, "shifting the date of a move with a taxable supply date"),
+            ])?;
+            for table in [
+                "account_move SET date = $2 WHERE id",
+                "account_move_line SET date = $2 WHERE move_id",
+            ] {
+                tx.execute(&format!("UPDATE {table} = $1"), &[&m.id, &date])?;
+            }
+        }
+        m.date = date;
         if let Some(name) = named(m.name.as_deref()) {
             if !m.posted_before && !Format::parse(name).matches_date(m.date, m.fiscal) {
                 m.name = None;
@@ -793,12 +932,57 @@ fn readable(name: Option<&str>) -> Result<()> {
 }
 
 fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option<String>> {
+    let near = Near {
+        id: m.id,
+        journal: m.journal.id,
+        date: m.date,
+        refund: m.is_refund(),
+        payment: m.is_payment,
+    };
+    last_number(tx, &near, relaxed)
+}
+
+/// The move whose predecessor in the numbering is wanted.
+#[derive(Debug, Clone, Copy)]
+pub struct Near {
+    /// `account.move` id, 0 for one that is not stored.
+    pub id: i32,
+    /// `account.journal` id.
+    pub journal: i32,
+    /// Its accounting date.
+    pub date: NaiveDate,
+    /// It is a refund.
+    pub refund: bool,
+    /// It is the entry of a payment.
+    pub payment: bool,
+}
+
+/// `_get_last_sequence`: the name with the highest number that the name of
+/// this move continues. With `relaxed`, that of any period.
+///
+/// # Errors
+///
+/// [`PostError::Unsupported`] when this crate does not read the name as Odoo
+/// does.
+pub fn last_number(tx: &mut Transaction<'_>, m: &Near, relaxed: bool) -> Result<Option<String>> {
+    let row = tx.query_one(
+        "SELECT COALESCE(j.refund_sequence, FALSE), COALESCE(j.payment_sequence, FALSE),
+                c.fiscalyear_last_month::int4, c.fiscalyear_last_day
+           FROM account_journal j JOIN res_company c ON c.id = j.company_id WHERE j.id = $1",
+        &[&m.journal],
+    )?;
+    let (refund_sequence, payment_sequence): (bool, bool) = (row.get(0), row.get(1));
+    let unsigned = |column: usize| u32::try_from(row.get::<_, i32>(column)).unwrap_or(1);
+    let fiscal = FiscalYearEnd {
+        month: unsigned(2),
+        day: unsigned(3),
+    };
     let mut kinds = String::new();
-    if m.journal.refund_sequence {
-        let not = if m.is_refund() { "" } else { "NOT " };
+    if refund_sequence {
+        let not = if m.refund { "" } else { "NOT " };
         kinds = format!(" AND move_type {not}IN ('out_refund', 'in_refund')");
     }
-    let payments = if m.is_payment {
+    let payments = if m.payment {
         " AND origin_payment_id IS NOT NULL"
     } else {
         " AND origin_payment_id IS NULL"
@@ -807,7 +991,7 @@ fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option
     let mut end = NaiveDate::from_ymd_opt(9999, 12, 31).unwrap_or(m.date);
     let mut excluded = None;
     if !relaxed {
-        let both = if m.journal.payment_sequence {
+        let both = if payment_sequence {
             format!("{kinds}{payments}")
         } else {
             kinds.clone()
@@ -820,7 +1004,7 @@ fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option
                   ORDER BY date {order} LIMIT 1"
             )
         };
-        let params: &[&(dyn postgres::types::ToSql + Sync)] = &[&m.journal.id, &m.id, &m.date];
+        let params: &[&(dyn postgres::types::ToSql + Sync)] = &[&m.journal, &m.id, &m.date];
         let mut model = tx.query_opt(&near(" AND date <= $3", "DESC"), params)?;
         if model.is_none() {
             model = tx.query_opt(&near("", "ASC"), params)?;
@@ -828,10 +1012,10 @@ fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option
         let model: Option<String> = model.map(|r| r.get(0));
         readable(model.as_deref())?;
         let reset = deduce_reset(model.as_deref().unwrap_or_default());
-        (start, end) = period(reset, m.date, m.fiscal);
+        (start, end) = period(reset, m.date, fiscal);
         excluded = anti_regex(reset);
     }
-    if !m.journal.refund_sequence && m.journal.payment_sequence {
+    if !refund_sequence && payment_sequence {
         kinds = payments.to_string();
     }
     let scope = format!(
@@ -845,7 +1029,7 @@ fn last_name(tx: &mut Transaction<'_>, m: &Move, relaxed: bool) -> Result<Option
                                         WHERE {scope} ORDER BY id DESC LIMIT 1)
               ORDER BY sequence_number DESC LIMIT 1"
         ),
-        &[&m.journal.id, &m.id, &start, &end, &excluded],
+        &[&m.journal, &m.id, &start, &end, &excluded],
     )?;
     let name: Option<String> = row.and_then(|r| r.get(0));
     readable(name.as_deref())?;
@@ -968,9 +1152,19 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
         .payment_reference
         .as_deref()
         .is_some_and(|r| !r.is_empty());
-    if m.kind != "out_invoice" || has {
-        return Ok(());
+    if m.kind == "out_invoice" && !has {
+        m.payment_reference = Some(reference(tx, m)?);
+        tx.execute(
+            "UPDATE account_move SET payment_reference = $2 WHERE id = $1",
+            &[&m.id, &m.payment_reference],
+        )?;
     }
+    name_installments(tx, m)
+}
+
+/// The reference a customer is asked to pay with
+/// (`_get_invoice_computed_reference`).
+fn reference(tx: &mut Transaction<'_>, m: &Move) -> Result<String> {
     let name = m.name.clone().unwrap_or_default();
     let customer = |tx: &mut Transaction<'_>| -> Result<String> {
         let id = m.partner.unwrap_or_default();
@@ -984,7 +1178,7 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
         m.journal.reference_model.as_str(),
         m.journal.reference_type.as_str(),
     );
-    let reference = match model {
+    Ok(match model {
         ("odoo", "invoice") => name,
         ("odoo", "partner") => customer(tx)?,
         ("number", "invoice") => crate::reference::digits(&name),
@@ -1007,21 +1201,40 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
             };
             crate::reference::iso_11649(&format!("{journal}{:06}", m.id))
         }
+        ("be", "invoice") => crate::reference::structured(&m.id.to_string()),
+        ("be", "partner") => {
+            let id = m.partner.unwrap_or_default();
+            let own: Option<String> = tx
+                .query_one("SELECT ref FROM res_partner WHERE id = $1", &[&id])?
+                .get(0);
+            let own = own.unwrap_or_default();
+            if !has_only_ascii_digits(&own) {
+                return Err(PostError::Unsupported(format!(
+                    "the digits of the reference {own:?} (move {})",
+                    m.id
+                )));
+            }
+            let own = crate::reference::digits(&own);
+            crate::reference::structured(&if own.is_empty() { id.to_string() } else { own })
+        }
         (model, kind) => {
             return Err(PostError::Unsupported(format!(
                 "the payment reference {model}/{kind} (move {})",
                 m.id
             )))
         }
-    };
-    tx.execute(
-        "UPDATE account_move SET payment_reference = $2 WHERE id = $1",
-        &[&m.id, &reference],
-    )?;
+    })
+}
 
-    let label = match m.reference.as_deref().filter(|r| !r.is_empty()) {
-        Some(own) if !reference.is_empty() && own != reference => format!("{own} - {reference}"),
-        _ => reference.clone(),
+/// Name the payment term lines by what the invoice is paid with. Numbering a
+/// move does that, also when it had its reference before.
+fn name_installments(tx: &mut Transaction<'_>, m: &Move) -> Result<()> {
+    let given = |text: &Option<String>| text.clone().filter(|t| !t.is_empty());
+    let label = match (given(&m.reference), given(&m.payment_reference)) {
+        (Some(own), Some(reference)) if own != reference => format!("{own} - {reference}"),
+        (_, Some(reference)) => reference,
+        (Some(own), None) if m.is_purchase() => own,
+        _ => String::new(),
     };
     let installments: i64 = tx
         .query_one(
@@ -1052,7 +1265,6 @@ fn write_reference(tx: &mut Transaction<'_>, m: &mut Move) -> Result<()> {
             &[&line.id, &text],
         )?;
     }
-    m.payment_reference = Some(reference);
     Ok(())
 }
 

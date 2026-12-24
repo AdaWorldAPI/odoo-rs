@@ -35,12 +35,16 @@ product.product	display_name?	(SELECT CASE WHEN COALESCE(t.default_code, '') = '
 product.template	*	t.id IN (SELECT product_tmpl_id FROM product_product WHERE id = ANY($3))
 product.template	one2many seller_ids	
 product.supplierinfo	*	t.product_tmpl_id IN (SELECT product_tmpl_id FROM product_product WHERE id = ANY($3))
+account.analytic.account	*	COALESCE(t.company_id, $2) = $2 OR t.id IN (SELECT unnest(string_to_array(k.ids, ',')::int[]) FROM account_move_line l, jsonb_object_keys(CASE jsonb_typeof(l.analytic_distribution) WHEN 'object' THEN l.analytic_distribution ELSE '{}' END) AS k(ids) WHERE l.move_id = $1)
+account.analytic.plan	*	TRUE
+account.analytic.plan	root_id	split_part(t.parent_path, '/', 1)::int
 account.analytic.distribution.model	*	COALESCE(t.company_id, $2) = $2
 res.partner	*	t.commercial_partner_id IN (SELECT commercial_partner_id FROM res_partner WHERE id = ANY($4) OR id = (SELECT partner_id FROM res_company WHERE id = $2))
 res.partner	display_name	t.complete_name
 res.partner	one2many bank_ids	
 res.partner	one2many child_ids	
 res.users	*	t.id = $5
+account.payment	*	t.id IN (SELECT r.payment_id FROM account_move__account_payment r WHERE r.invoice_id = $1)
 account.payment.method.line	*	t.journal_id IN (SELECT id FROM account_journal WHERE company_id = $2)
 res.partner.bank	*	t.partner_id IN (SELECT p.id FROM res_partner p WHERE p.commercial_partner_id IN (SELECT commercial_partner_id FROM res_partner WHERE id = ANY($4) OR id = (SELECT partner_id FROM res_company WHERE id = $2)))
 account.account.tag	*	TRUE
