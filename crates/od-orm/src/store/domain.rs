@@ -6,7 +6,7 @@ use std::rc::Rc;
 use ruff_python_polyfill::{iter, ops, Args, Ctx, Env, Exc, Records, Set, Value, R};
 
 use super::live::{in_english, table_of, Live};
-use super::{by_name, text, Store};
+use super::{by_name, constant, text, Store};
 use crate::database::{literal, Cell};
 use crate::registry::Field;
 
@@ -20,6 +20,17 @@ struct Search<'a> {
     active_test: bool,
     aliases: usize,
     reads: Reads,
+}
+
+const ACTIVE: &str = "active";
+
+/// Whether a domain says itself which records it wants, archived or not.
+fn asks_for_archived(domain: &Value) -> R<bool> {
+    let named = |item: &Value| {
+        let first = iter(item).and_then(|mut i| i.next());
+        matches!((item, first), (Value::Tuple(_) | Value::List(_), Ok(Some(Value::Str(name)))) if &*name == ACTIVE)
+    };
+    Ok(iter(domain)?.collect()?.iter().any(named))
 }
 
 /// The fields that a search reads, by model.
@@ -90,6 +101,17 @@ impl Search<'_> {
         ))
     }
 
+    /// ` AND` that a record is not archived, unless the context wants all.
+    fn only_active(&mut self, model: &str, alias: &str) -> String {
+        let field = self.store.registry().field(model, ACTIVE);
+        if !self.active_test || !field.is_some_and(|f| f.stored) {
+            return String::new();
+        }
+        let reads = self.reads.entry(model.to_owned()).or_default();
+        reads.insert(ACTIVE.into());
+        format!(" AND {alias}.{ACTIVE} = true")
+    }
+
     fn leaf(&mut self, model: &str, alias: &str, path: &str, op: &str, value: &Value) -> R<String> {
         let store = self.store;
         let (name, rest) = match path.split_once('.') {
@@ -122,6 +144,34 @@ impl Search<'_> {
             Some(rest) => this.leaf(model, alias, rest, op, value),
             None => this.condition(model, alias, value),
         };
+        // Of a list, only the records that it shows.
+        let of_list = |this: &mut Self, model: &str, alias: &str| {
+            let mut all = any(this, model, alias)?;
+            let mut asks = match rest {
+                Some(rest) => rest.split('.').next() == Some(ACTIVE),
+                None => asks_for_archived(value)?,
+            };
+            match &field.domain {
+                None => {}
+                Some(Err(domain)) => {
+                    return Err(Exc::not_lowered(format!("the one2many domain {domain}")))
+                }
+                Some(Ok(leaves)) => {
+                    for (name, accepted, wanted) in leaves {
+                        let accepted = accepted.iter().map(constant).collect::<R<Vec<_>>>()?;
+                        let op = if *wanted { "in" } else { "not in" };
+                        let own = this.leaf(model, alias, name, op, &Value::list(accepted))?;
+                        all = format!("{all} AND {own}");
+                        asks |= name == ACTIVE;
+                    }
+                }
+            }
+            Ok(if asks {
+                all
+            } else {
+                all + &this.only_active(model, alias)
+            })
+        };
         let is_any = rest.is_some() || op == "any" || op == "not any";
         let negated = |sql: String| match op {
             "not any" if rest.is_none() => format!("({sql}) IS NOT TRUE"),
@@ -137,7 +187,7 @@ impl Search<'_> {
                 let reads = self.reads.entry(comodel.to_owned()).or_default();
                 reads.insert(field.inverse_name.as_str().into());
                 let rows = self.rows(comodel, &field.inverse_name, |this, x| {
-                    any(this, comodel, x)
+                    of_list(this, comodel, x)
                 })?;
                 Ok(negated(format!("{alias}.id IN {rows}")))
             }
@@ -148,13 +198,15 @@ impl Search<'_> {
                     )
                 };
                 if is_any {
-                    let rows = self.rows(comodel, "id", |this, x| any(this, comodel, x))?;
+                    let rows = self.rows(comodel, "id", |this, x| of_list(this, comodel, x))?;
                     return Ok(negated(with(&rows)));
                 }
                 let none =
                     format!("NOT EXISTS (SELECT 1 FROM {table} r WHERE r.{one} = {alias}.id)");
                 let given = match value {
-                    Value::List(_) | Value::Tuple(_) => iter(value)?.collect()?,
+                    Value::List(_) | Value::Tuple(_) | Value::Set(_) | Value::FrozenSet(_) => {
+                        iter(value)?.collect()?
+                    }
                     value => vec![value.clone()],
                 };
                 let empty = given.iter().any(is_falsy);
@@ -390,8 +442,9 @@ impl Store {
         records: &Records,
         domain: &Value,
         args: &Args,
-        count: bool,
+        method: &str,
     ) -> R {
+        let (count, fetch) = (method == "search_count", method == "search_fetch");
         let model = &*records.model;
         let test = records.env.context.get(&Value::str("active_test"));
         let mut search = Search {
@@ -406,25 +459,20 @@ impl Store {
         };
         let mut condition = search.condition(model, "t0", domain)?;
         // Archived records are found only when asked for.
-        let named = |item: &Value| {
-            let first = iter(item).and_then(|mut i| i.next());
-            matches!((item, first), (Value::Tuple(_) | Value::List(_), Ok(Some(Value::Str(name)))) if &*name == "active")
-        };
-        let asks = iter(domain)?.collect()?.iter().any(named);
-        if search.active_test
-            && !asks
-            && self
-                .0
-                .registry
-                .field(model, "active")
-                .is_some_and(|f| f.stored)
-        {
-            condition = format!("{condition} AND t0.active = true");
-            let reads = search.reads.entry(model.to_owned()).or_default();
-            reads.insert("active".into());
+        if !asks_for_archived(domain)? {
+            condition += &search.only_active(model, "t0");
         }
         let table = table_of(model);
-        let number = |name: &str| match by_name(args, name) {
+        let positions: &[&str] = match (count, fetch) {
+            (true, _) => &["domain", "limit"],
+            (false, true) => &["domain", "field_names", "offset", "limit", "order"],
+            (false, false) => &["domain", "offset", "limit", "order"],
+        };
+        let given = |name: &str| {
+            let at = positions.iter().position(|n| *n == name);
+            by_name(args, name).or_else(|| args.pos.get(at?))
+        };
+        let number = |name: &str| match given(name) {
             None | Some(Value::None | Value::Bool(false)) => Ok(None),
             Some(Value::Int(n)) => Ok(Some(*n)),
             Some(other) => Err(Exc::type_error(format!("{name}={other:?}"))),
@@ -443,7 +491,7 @@ impl Store {
                 .and_then(|row| row.first())
                 .map_or(Ok(Value::Int(0)), Cell::value);
         }
-        let given = by_name(args, "order").filter(|o| o.truthy());
+        let given = given("order").filter(|o| o.truthy());
         let order: Vec<(String, String)> = match given {
             Some(order) => {
                 let mut parts = Vec::new();

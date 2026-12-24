@@ -23,7 +23,7 @@ use ruff_python_polyfill::{
     Records, Value, R,
 };
 
-use crate::database::{Cell as Column, Database};
+use crate::database::{decode_json, Cell as Column, Database};
 use crate::registry::{Field, Registry};
 
 /// Values by the name of their field.
@@ -1082,6 +1082,11 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let field = self.known(model, name)?;
+        if field.company_dependent && self.live().is_some() {
+            return Err(Exc::not_lowered(format!(
+                "writing {model}.{name}, which each company has its own of"
+            )));
+        }
         // A value has no place in a row that was not loaded.
         self.must_be_there(model, id)?;
         let record = single(model, id, env);
@@ -1381,6 +1386,12 @@ impl Store {
     fn default_get(&self, ctx: &Ctx, records: &Records, names: &Value) -> R {
         let model = &*records.model;
         let mut out = Dict::default();
+        // What somebody set goes before what the field says.
+        let company = records.env.company.unwrap_or(self.0.company);
+        let set = self
+            .live()
+            .map(|live| self.defaults_of(live, company, self.0.user));
+        let set = set.transpose()?;
         for name in iter(names)?.collect()? {
             let key = format!("default_{}", text(&name)?);
             if let Some(value) = records.env.context.get(&Value::str(key)) {
@@ -1390,6 +1401,11 @@ impl Store {
             let Some(field) = self.0.registry.field(model, &text(&name)?) else {
                 continue;
             };
+            let set = set.as_ref().filter(|_| !field.company_dependent);
+            if let Some(value) = set.and_then(|all| all.get(&(model.into(), field.name.clone()))) {
+                out.insert(name, decode_json(value))?;
+                continue;
+            }
             let value = match &field.default {
                 None => continue,
                 Some(Ok(value)) => constant(value)?,
@@ -2214,6 +2230,8 @@ impl Store {
                     path.push(of(at, part));
                     at = &self.known(at, part)?.comodel;
                 }
+                // From the field that changed to the one that depends on it.
+                path.reverse();
                 let path = Value::tuple(path);
                 let field = of(&dependent.model, &dependent.field);
                 match paths.get(&path) {
@@ -2406,10 +2424,10 @@ impl Store {
             {
                 let none = Value::None;
                 let domain = domain.or(by_name(&args, "domain")).unwrap_or(&none);
-                self.with_live(|live| self.found(ctx, live, records, domain, &args, false))
+                self.with_live(|live| self.found(ctx, live, records, domain, &args, name))
             }
             ("search_count", Some(domain)) if self.live().is_some() => {
-                self.with_live(|live| self.found(ctx, live, records, domain, &args, true))
+                self.with_live(|live| self.found(ctx, live, records, domain, &args, name))
             }
             ("search", Some(domain)) => self.search(ctx, records, domain, &args),
             // There is no database behind the records to fetch from or flush to.

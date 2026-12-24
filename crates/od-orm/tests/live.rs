@@ -16,8 +16,15 @@ doc\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\tname\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\tshown\tchar\t\t\t\t\t_shown\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\ttag_ids\tmany2many\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_tag:doc_id:tag_id\t\t\t\t\t
+doc\taccount\tchar\t\t\t\t\t\t1\t\t\t\t1\t\t\t\t\t\t\t\t\t\t
+doc\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\"declared\"\t\t\t\t\t\t\t\t\t
+doc\tlines\tone2many\tline\tdoc_id\t[[\"kind\", \"=\", \"shown\"]]\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+line\tactive\tboolean\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+line\tdoc_id\tmany2one\tdoc\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
-const MODELS: &str = "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t";
+const MODELS: &str =
+    "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\tid\t\t";
 
 /// The records 1 and 2, each with the tags 1 and 2.
 #[derive(Default)]
@@ -26,6 +33,8 @@ struct Asked {
     /// The next change fails, and what comes after it until it is taken back.
     fails: Flag<bool>,
     broken: Flag<bool>,
+    /// What the company has of its own.
+    account: RefCell<String>,
 }
 
 impl Asked {
@@ -62,14 +71,25 @@ impl Database for Asked {
         let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2] });
         let rows = if sql.starts_with("SELECT table_name") {
             vec![
+                column("doc", "account", "jsonb"),
                 column("doc", "code", "varchar"),
+                column("doc", "kind", "varchar"),
                 column("doc", "id", "int4"),
                 column("doc", "name", "jsonb"),
+                column("line", "active", "bool"),
+                column("line", "doc_id", "int4"),
+                column("line", "id", "int4"),
+                column("line", "kind", "varchar"),
                 column("tag", "code", "varchar"),
                 column("tag", "id", "int4"),
             ]
         } else if sql.starts_with("SELECT row_to_json") {
             there().map(|id| vec![Cell::Json(row(id))]).collect()
+        } else if sql.starts_with("SELECT DISTINCT ON") {
+            let set = |field: &str| vec![text("doc"), text(field), Cell::Json(json!("set"))];
+            vec![set("account"), set("kind")]
+        } else if sql.starts_with(r#"SELECT "account" -> '1'"#) {
+            vec![vec![Cell::Json(json!(self.account.borrow().clone()))]]
         } else if sql.starts_with("SELECT count") {
             vec![vec![Cell::Int(2)]]
         } else {
@@ -234,4 +254,86 @@ fn a_negative_zero_begins_no_comment() {
         assert!(literal(&Value::Float(x)).unwrap().starts_with(" -"));
     }
     assert_eq!(literal(&Value::Float(0.0)).unwrap(), "0.0");
+}
+
+fn found(ctx: &Ctx, asked: &Asked, method: &'static str, args: Args) -> String {
+    asked.statements.borrow_mut().clear();
+    ops::call_method(ctx, &docs(&[]), method, args).unwrap();
+    asked.since("SELECT t0.id").remove(0)
+}
+
+fn leaf(name: &str, op: &str, value: Value) -> Value {
+    Value::tuple(vec![Value::str(name), Value::str(op), value])
+}
+
+#[test]
+fn a_search_through_a_list_sees_what_the_list_shows() {
+    let (asked, _, ctx) = open();
+    let search = |domain: Vec<Value>| {
+        let args = Args::new().pos(Value::list(domain));
+        found(&ctx, &asked, "search", args.kw("order", Value::str("id")))
+    };
+    let line = || leaf("lines.kind", "!=", Value::str("x"));
+    let sql = search(vec![line()]);
+    assert!(sql.contains("t1.\"kind\" IN ('shown')"), "{sql}");
+    assert!(sql.contains("t1.active = true"), "{sql}");
+    let archived = leaf("lines.active", "=", Value::Bool(false));
+    let sql = search(vec![archived]);
+    assert!(!sql.contains("active = true"), "{sql}");
+    // As a method that searches gives it.
+    let ids = ruff_python_polyfill::Set::collect(vec![Value::Int(1)]).unwrap();
+    let sql = search(vec![leaf("tag_ids", "in", Value::set(ids))]);
+    assert!(sql.contains("r.tag_id IN (1)"), "{sql}");
+}
+
+#[test]
+fn a_search_takes_its_arguments_by_name_or_by_place() {
+    let (asked, _, ctx) = open();
+    let (offset, limit, order) = (Value::Int(2), Value::Int(3), Value::str("id desc"));
+    let all = || Args::new().pos(Value::list(Vec::new()));
+    let named = |args: Args| {
+        let args = args.kw("offset", offset.clone()).kw("limit", limit.clone());
+        args.kw("order", order.clone())
+    };
+    let placed = |args: Args| {
+        args.pos(offset.clone())
+            .pos(limit.clone())
+            .pos(order.clone())
+    };
+    for (method, args) in [
+        ("search", named(all())),
+        ("search", placed(all())),
+        ("search_fetch", named(all())),
+        ("search_fetch", placed(all().pos(Value::None))),
+    ] {
+        let sql = found(&ctx, &asked, method, args);
+        assert!(
+            sql.ends_with("ORDER BY t0.\"id\" DESC LIMIT 3 OFFSET 2"),
+            "{method}: {sql}"
+        );
+    }
+}
+
+#[test]
+fn a_default_that_somebody_set_goes_before_that_of_the_field() {
+    let (_, _, ctx) = open();
+    let names = ["account", "code", "kind"].map(Value::str).to_vec();
+    let args = Args::new().pos(Value::list(names));
+    let given = ops::call_method(&ctx, &docs(&[]), "default_get", args).unwrap();
+    assert!(given.py_eq(&dict("kind", Value::str("set"))), "{given:?}");
+}
+
+#[test]
+fn what_each_company_has_its_own_of_is_read_again_and_not_written() {
+    let (asked, _, ctx) = open();
+    let account = || ops::getitem(&ctx, &docs(&[1]), &Value::str("account")).unwrap();
+    asked.account.replace("first".into());
+    assert!(account().py_eq(&Value::str("first")));
+    asked.account.replace("second".into());
+    assert!(account().py_eq(&Value::str("first")));
+    let names = Args::new().pos(Value::list(vec![Value::str("account")]));
+    ops::call_method(&ctx, &docs(&[1]), "invalidate_recordset", names).unwrap();
+    assert!(account().py_eq(&Value::str("second")));
+    let refused = write(&ctx, &[1], "account", Value::str("x")).unwrap_err();
+    assert_eq!(&*refused.kind, "NotLoweredError");
 }

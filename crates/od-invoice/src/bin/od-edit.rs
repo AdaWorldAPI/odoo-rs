@@ -26,7 +26,7 @@ const USAGE: &str = "usage: od-edit [--take-back-ids] [--record <file>] \
                      <connection string> <user id> <Python 3 minor> <actions>";
 
 fn run(mut args: &[String]) -> Result<bool, String> {
-    let (mut take_back, mut record) = (false, None);
+    let (mut take_back, mut record_to) = (false, None);
     loop {
         args = match args {
             [flag, rest @ ..] if flag == "--take-back-ids" => {
@@ -34,8 +34,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
                 rest
             }
             [flag, path, rest @ ..] if flag == "--record" => {
-                let file = std::fs::File::create(path).map_err(|e| format!("{path}: {e}"))?;
-                record = Some(file);
+                record_to = Some(path);
                 rest
             }
             _ => break,
@@ -55,6 +54,14 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         Ok((json, action))
     };
     let actions: Vec<(Json, Action)> = text.lines().map(parse).collect::<Result<_, String>>()?;
+    let mut record = None;
+    if let Some(to) = record_to {
+        // It would be emptied.
+        if is_same_file(to, path) {
+            return Err(format!("{to} has the actions"));
+        }
+        record = Some(std::fs::File::create(to).map_err(|e| format!("{to}: {e}"))?);
+    }
     let mut client = Client::connect(url, NoTls).map_err(|e| format!("cannot connect: {e}"))?;
     let today: String = client
         // The day is the user's.
@@ -93,9 +100,15 @@ fn run(mut args: &[String]) -> Result<bool, String> {
             Ok(ids) => format!("done\t{}", json!(ids)),
             Err(e) => e.to_string().replace('\n', " | "),
         };
+        let mut written = Ok(());
         if let Some(file) = &mut record {
             let step = json!({ "action": given, "user": user, "today": today, "python": python_minor, "asked": statements, "answer": shown });
-            writeln!(file, "{step}").map_err(|e| e.to_string())?;
+            written = writeln!(file, "{step}").map_err(|e| format!("the record: {e}"));
+        }
+        if let Err(e) = written {
+            tx.rollback().map_err(|e| e.to_string())?;
+            give_back(&mut client, &ids)?;
+            return Err(e);
         }
         let kept = match done {
             Ok(_) => tx.commit().map_err(|e| format!("unsupported: {e}")),
@@ -114,6 +127,21 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         }
     }
     Ok(all)
+}
+
+/// Whether two paths lead to one file, which may not be there yet.
+fn is_same_file(a: &str, b: &str) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let id = |path| std::fs::metadata(path).map(|m| (m.dev(), m.ino())).ok();
+        id(a).is_some() && id(a) == id(b)
+    }
+    #[cfg(not(unix))]
+    {
+        let real = |path| std::fs::canonicalize(path).ok();
+        real(a).is_some() && real(a) == real(b)
+    }
 }
 
 /// How far the sequences are that a change takes ids from.

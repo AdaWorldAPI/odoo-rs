@@ -21,6 +21,9 @@ const NOT_READ: &[&str] = &["properties", "properties_definition", "binary"];
 /// What the database is told of every row besides.
 const LOG: &[&str] = &["create_uid", "create_date", "write_uid", "write_date"];
 
+/// Whose defaults a field that each company has its own of falls back to.
+const SUPERUSER: i64 = 1;
+
 type ById<T> = BTreeMap<String, BTreeMap<i64, T>>;
 /// `None` is NULL.
 type Kept = BTreeMap<String, Option<Value>>;
@@ -41,8 +44,8 @@ pub(super) struct Live {
     whole: RefCell<HashSet<Place>>,
     /// Records that may differ from their row.
     touched: RefCell<BTreeSet<(String, i64)>>,
-    /// The defaults of company dependent fields, by company, model and field.
-    defaults: RefCell<BTreeMap<i64, Rc<Defaults>>>,
+    /// The defaults that somebody set, by company and user.
+    defaults: RefCell<BTreeMap<(i64, i64), Rc<Defaults>>>,
     /// What the last statement of `env.cr` returned.
     pub(super) fetched: RefCell<VecDeque<Vec<Cell>>>,
     /// An error where nobody could be told.
@@ -372,16 +375,7 @@ impl Store {
         if let Some(slot) = self.slot(model, id, &own) {
             return Ok(slot.shown(field, env));
         }
-        let known = live.defaults.borrow().get(&company).cloned();
-        let defaults = match known {
-            Some(defaults) => defaults,
-            None => {
-                let defaults = Rc::new(self.defaults(live, company)?);
-                let mut all = live.defaults.borrow_mut();
-                all.insert(company, Rc::clone(&defaults));
-                defaults
-            }
-        };
+        let defaults = self.defaults_of(live, company, SUPERUSER)?;
         let rows = live.run(&format!(
             "SELECT \"{}\" -> '{company}' FROM {} WHERE id = {id}",
             field.name,
@@ -402,12 +396,24 @@ impl Store {
         Ok(slot.map_or_else(|| Self::empty(field, env), |slot| slot.shown(field, env)))
     }
 
-    fn defaults(&self, live: &Live, company: i64) -> R<Defaults> {
+    /// What `ir.default` has for a user in a company.
+    pub(super) fn defaults_of(&self, live: &Live, company: i64, user: i64) -> R<Rc<Defaults>> {
+        let known = live.defaults.borrow().get(&(company, user)).cloned();
+        if let Some(defaults) = known {
+            return Ok(defaults);
+        }
+        let defaults = Rc::new(self.defaults(live, company, user)?);
+        let mut all = live.defaults.borrow_mut();
+        all.insert((company, user), Rc::clone(&defaults));
+        Ok(defaults)
+    }
+
+    fn defaults(&self, live: &Live, company: i64, user: i64) -> R<Defaults> {
         let rows = live.run(&format!(
             "SELECT DISTINCT ON (f.model, f.name) f.model::text, f.name::text, d.json_value::json
                FROM ir_default d JOIN ir_model_fields f ON f.id = d.field_id
-              WHERE d.user_id IS NULL AND d.condition IS NULL AND COALESCE(d.company_id, {company}) = {company}
-              ORDER BY f.model, f.name, d.company_id NULLS LAST, d.id"
+              WHERE COALESCE(d.user_id, {user}) = {user} AND d.condition IS NULL AND COALESCE(d.company_id, {company}) = {company}
+              ORDER BY f.model, f.name, d.user_id NULLS LAST, d.company_id NULLS LAST, d.id"
         ))?;
         let mut out = BTreeMap::new();
         for row in rows.rows {
@@ -813,8 +819,10 @@ impl Store {
                     slot.or_insert_with(Slot::null);
                 }
                 let known = row.slots.iter_mut().filter(|(name, slot)| {
+                    // Of each company, when the field has a value for each.
+                    let name = name.split_once('@').map_or(name.as_str(), |(name, _)| name);
                     slot.state == State::Current
-                        && names.is_none_or(|names| names.iter().any(|n| **n == ***name))
+                        && names.is_none_or(|names| names.iter().any(|n| **n == *name))
                 });
                 if known.map(|(_, slot)| slot.clear()).count() > 0 {
                     again.push(*id);
