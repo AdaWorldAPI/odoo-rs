@@ -1,0 +1,101 @@
+//! What a change makes due on the same record, by the masks and by Odoo.
+
+use std::collections::BTreeSet;
+
+use lance_graph_contract::class_view::WideFieldMask;
+use od_invoice::when::{Unplaced, When};
+use od_invoice::{behaviour, registry};
+
+const TRIGGERS: &str = include_str!("../../../harvest/registry/triggers.tsv");
+
+/// By field, the stored fields of the same record that Odoo computes after its
+/// change: the root of its tree.
+fn root(field: &str) -> BTreeSet<String> {
+    let mut lines = TRIGGERS.lines().filter_map(|l| l.split_once('\t'));
+    let Some((_, tree)) = lines.find(|(of, _)| *of == field) else {
+        return BTreeSet::new();
+    };
+    let tree: serde_json::Value = serde_json::from_str(tree).expect("a tree");
+    let root = tree[0].as_array().expect("its root");
+    let names = root.iter().map(|f| f.as_str().expect("a field").to_owned());
+    names.collect()
+}
+
+#[test]
+fn a_change_calls_what_odoo_computes_after_it() {
+    let registry = registry().expect("it reads");
+    let when = When::new(&registry).expect("it is registered");
+    let not_compiled: BTreeSet<String> = when
+        .unplaced()
+        .iter()
+        .flat_map(|unplaced| {
+            let Unplaced::NotCompiled(model, method) = unplaced else {
+                return Vec::new();
+            };
+            let fields = registry.fields(model).filter(|(_, f)| f.compute == *method);
+            fields.map(|(name, _)| format!("{model}.{name}")).collect()
+        })
+        .collect();
+    let (mut same, mut due, mut for_want_of_a_method) = (0, 0, 0);
+    let mut through_lines = BTreeSet::new();
+    for model in behaviour::models() {
+        let fields: Vec<&str> = when.fields(model).collect();
+        for (at, field) in fields.iter().enumerate() {
+            let changed = WideFieldMask::from_positions(&[u8::try_from(at).expect("a position")]);
+            let found = when.due(model, &changed).expect("it is asked");
+            let found = fields
+                .iter()
+                .enumerate()
+                .filter(|(p, _)| found.has(*p as u8));
+            let stored = |name: &str| registry.field(model, name).is_some_and(|f| f.stored);
+            let found = found.filter(|(_, name)| stored(name));
+            let found: BTreeSet<String> =
+                found.map(|(_, name)| format!("{model}.{name}")).collect();
+            let field = format!("{model}.{field}");
+            let wanted = root(&field);
+            assert!(
+                found.is_subset(&wanted),
+                "{field}: {found:?}, Odoo {wanted:?}"
+            );
+            due += found.len();
+            if found == wanted {
+                same += 1;
+            } else if wanted.difference(&found).all(|f| not_compiled.contains(f)) {
+                for_want_of_a_method += 1;
+            } else {
+                through_lines.insert(field);
+            }
+        }
+    }
+    assert_eq!((same, for_want_of_a_method, due), (875, 13, 476));
+    // These change something on the lines, and that something on the move again.
+    let by_lines = [
+        "company_currency_id",
+        "company_id",
+        "date",
+        "invoice_currency_rate",
+        "invoice_date",
+        "taxable_supply_date",
+    ];
+    let by_lines = by_lines.map(|name| format!("account.move.{name}"));
+    assert_eq!(through_lines, BTreeSet::from(by_lines));
+}
+
+#[test]
+fn what_has_no_address_is_named() {
+    let when = When::new(&registry().expect("it reads")).expect("it is registered");
+    let related = when
+        .unplaced()
+        .iter()
+        .filter(|u| matches!(u, Unplaced::Related(..)));
+    let not_compiled = when
+        .unplaced()
+        .iter()
+        .filter(|u| matches!(u, Unplaced::NotCompiled(..)));
+    let counts = (
+        when.addresses().count(),
+        related.count(),
+        not_compiled.count(),
+    );
+    assert_eq!(counts, (262, 118, 121));
+}

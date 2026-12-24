@@ -11,11 +11,13 @@
 //! shares a database with it. After an error it must be rolled back. Who may do
 //! what is the caller's to check.
 
+pub mod behaviour;
 mod guard;
 mod host;
 mod i18n;
 mod server;
 pub mod transcript;
+pub mod when;
 
 use std::fmt;
 use std::rc::Rc;
@@ -49,6 +51,11 @@ const CHECKS: &str = include_str!("../../../harvest/registry/constraints.tsv");
 const DELETIONS: &str = include_str!("../../../harvest/registry/ondelete.tsv");
 /// What a change makes due, in Odoo's order.
 const TRIGGERS: &str = include_str!("../../../harvest/registry/triggers.tsv");
+
+/// Odoo's registry of the models in use.
+pub fn registry() -> Result<Registry, String> {
+    Registry::parse(FIELDS, MODELS, CHECKS, DELETIONS)
+}
 
 /// What is given to a record, by field.
 pub type Given = Vec<(String, Json)>;
@@ -250,6 +257,34 @@ pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Do
 }
 
 impl Action {
+    /// What it does, `ON :: DO`. None for the wizards, whose models have no
+    /// class.
+    #[must_use]
+    pub fn behaviour(&self) -> Option<u32> {
+        use behaviour::at;
+        Some(match self {
+            Self::Create { .. } => at::MOVE_CREATE,
+            Self::Write { .. } => at::MOVE_WRITE,
+            Self::Post(_) => at::MOVE_POST,
+            Self::Reset(_) => at::MOVE_DRAFT,
+            Self::Cancel(_) => at::MOVE_CANCEL,
+            Self::Unlink(_) => at::MOVE_UNLINK,
+            Self::Reconcile(_) => at::LINE_RECONCILE,
+            Self::Unreconcile(_) => at::LINE_UNRECONCILE,
+            Self::CreatePayment { .. } => at::PAYMENT_CREATE,
+            Self::WritePayment { .. } => at::PAYMENT_WRITE,
+            Self::Payment(press, _) => match press {
+                Press::Post => at::PAYMENT_POST,
+                Press::Draft => at::PAYMENT_DRAFT,
+                Press::Validate => at::PAYMENT_VALIDATE,
+                Press::Reject => at::PAYMENT_REJECT,
+                Press::Cancel => at::PAYMENT_CANCEL,
+                Press::Unlink => at::PAYMENT_UNLINK,
+            },
+            Self::Reverse { .. } | Self::Pay { .. } => return None,
+        })
+    }
+
     /// The model and the ids of the records it is done to.
     fn records(&self) -> (&'static str, &[i32]) {
         match self {
@@ -368,8 +403,7 @@ impl Session {
         quiet.insert(Value::str("tracking_disable"), Value::Bool(true))?;
         let companies = Value::list(vec![Value::Int(company.into())]);
         quiet.insert(Value::str("allowed_company_ids"), companies)?;
-        let registry = Registry::parse(FIELDS, MODELS, CHECKS, DELETIONS);
-        let mut registry = registry.map_err(ActionError::Unsupported)?;
+        let mut registry = registry().map_err(ActionError::Unsupported)?;
         registry.extend(own_fields(&**database)?);
         static KNOWN: OnceLock<Result<Triggers, String>> = OnceLock::new();
         let triggers = KNOWN.get_or_init(|| Triggers::parse(TRIGGERS)).as_ref();
@@ -410,9 +444,10 @@ impl Session {
     fn act(&self, action: &Action) -> R<Vec<i32>> {
         let (model, ids) = action.records();
         let records = self.records(model, ids);
-        let press = |button| {
-            self.call(&records, button, Args::new())
-                .map(|_| ids.to_vec())
+        let act = |args| {
+            let address = action.behaviour();
+            let address = address.ok_or_else(|| Exc::not_lowered("a wizard by its address"))?;
+            self.act_at(&records, address, args)
         };
         match action {
             Action::Create { values, lines, .. } => {
@@ -423,7 +458,7 @@ impl Session {
                     all.insert(Value::str("invoice_line_ids"), Value::list(lines))?;
                 }
                 let all = Args::new().pos(Value::list(vec![Value::dict(all)]));
-                self.ids(&self.call(&records, "create", all)?)
+                self.ids(&act(all)?)
             }
             Action::Write { values, lines, .. } => {
                 let line = |line: &Line| {
@@ -440,15 +475,9 @@ impl Session {
                 if !commands.is_empty() {
                     all.insert(Value::str("invoice_line_ids"), Value::list(commands))?;
                 }
-                self.call(&records, "write", Args::new().pos(Value::dict(all)))?;
+                act(Args::new().pos(Value::dict(all)))?;
                 Ok(ids.to_vec())
             }
-            Action::Post(_) => press("action_post"),
-            Action::Reset(_) => press("button_draft"),
-            Action::Cancel(_) => press("button_cancel"),
-            Action::Unlink(_) => press("unlink"),
-            Action::Reconcile(_) => press("reconcile"),
-            Action::Unreconcile(_) => press("remove_move_reconcile"),
             Action::Reverse { values, anew, .. } => {
                 let wizard = self.wizard(REVERSAL, ids, values)?;
                 let anew = Args::new().kw("is_modify", Value::Bool(*anew));
@@ -462,21 +491,23 @@ impl Session {
             }
             Action::CreatePayment { values, .. } => {
                 let all = Args::new().pos(Value::list(vec![Value::dict(dict(values)?)]));
-                self.ids(&self.call(&records, "create", all)?)
+                self.ids(&act(all)?)
             }
             Action::WritePayment { values, .. } => {
                 let all = Args::new().pos(Value::dict(dict(values)?));
-                self.call(&records, "write", all)?;
+                act(all)?;
                 Ok(ids.to_vec())
             }
-            Action::Payment(what, _) => press(match what {
-                Press::Post => "action_post",
-                Press::Draft => "action_draft",
-                Press::Validate => "action_validate",
-                Press::Reject => "action_reject",
-                Press::Cancel => "action_cancel",
-                Press::Unlink => "unlink",
-            }),
+            Action::Post(_)
+            | Action::Reset(_)
+            | Action::Cancel(_)
+            | Action::Unlink(_)
+            | Action::Reconcile(_)
+            | Action::Unreconcile(_)
+            | Action::Payment(..) => {
+                act(Args::new())?;
+                Ok(ids.to_vec())
+            }
         }
     }
 
@@ -499,6 +530,19 @@ impl Session {
     fn records(&self, model: &str, ids: &[i32]) -> Value {
         let ids = ids.iter().map(|id| i64::from(*id)).collect();
         Value::records(model, ids, self.store.env())
+    }
+
+    /// Does on `records` what stands at `address`, which must be on their class.
+    fn act_at(&self, records: &Value, address: u32, args: Args) -> R {
+        let model = match records {
+            Value::Records(records) => &*records.model,
+            _ => "",
+        };
+        let method = behaviour::method(address).filter(|_| behaviour::is_on(address, model));
+        let method = method.ok_or_else(|| {
+            Exc::not_lowered(format!("what stands at {address:#010X}, on {model}"))
+        })?;
+        self.call(records, method.name, args)
     }
 
     fn call(&self, of: &Value, method: &'static str, args: Args) -> R {

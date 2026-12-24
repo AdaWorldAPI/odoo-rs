@@ -12,10 +12,12 @@
 //! A line is never edited, removed, renumbered or reordered. A behaviour the
 //! file does not hold yet gets the next arm after the last line. A method that
 //! disappears from a later Odoo pin keeps its line, and its arm is never
-//! handed out again. [`regenerated`] is the only writer: the committed lines
-//! unchanged, then every identity of OGAR's lift that is missing, in the
-//! lift's order. The test `the_committed_arm_ledger_is_current` checks that
-//! the committed file is exactly that, and `OD_ARMS_WRITE=1` rewrites it.
+//! handed out again. [`extend`] is the only writer. [`regenerated`] is the
+//! committed lines unchanged, then every identity of OGAR's lift that is
+//! missing, in the lift's order. The test `the_committed_arm_ledger_is_current`
+//! checks that the committed file is exactly that, and `OD_ARMS_WRITE=1`
+//! rewrites it. `crates/od-invoice/tests/behaviour.rs` does the same for the
+//! methods that are compiled, of every model with a classid.
 //!
 //! # Range
 //!

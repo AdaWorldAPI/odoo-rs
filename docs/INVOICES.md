@@ -17,8 +17,9 @@ from `account.move.action_post` down to what every model inherits from
   fields exist, what they depend on, which method checks them and in which order
   a change makes them due is data, exported from Odoo's running registry into
   `harvest/registry`.
-- `od-invoice` runs an action: which Odoo method it is, in a transaction of its
-  own, and what is refused beforehand. `harvest/i18n.tsv` has Odoo's
+- `od-invoice` runs an action: which Odoo method it is, by its address
+  `class :: F###` ([DT64-ON-WHEN-DO-REGISTRY.md](DT64-ON-WHEN-DO-REGISTRY.md)),
+  in a transaction of its own, and what is refused beforehand. `harvest/i18n.tsv` has Odoo's
   translations of the texts in the compiled code.
 
 ## What is still written by hand

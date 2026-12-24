@@ -420,3 +420,34 @@ itself still records a divergence for every disagreement.
 Status of the pieces: thought-git is a lab probe and its API a proposal
 (`.claude/plans/thought-git-api-v1.md`, admission is D-TGB-7). Nothing here is
 admitted.
+
+## 8. The compiled methods, at their addresses
+
+`od-invoice` runs Odoo's methods as they were compiled (`od-generated`). Each
+one of a model with a classid now has an address, `class :: F###`:
+
+- **DO.** `crates/od-invoice/src/behaviour.rs` places 1,091 methods of 11 models
+  at 1,061 addresses, with arms from the one ledger of this repository
+  (`data/account_move.arms.tsv`, now 901 lines, all of them appended after the
+  361 that were there). A method that a model has from `BaseModel` has one arm
+  for all models and stands on each class that does not override it. What a user
+  does (`Action`) is called by its address: `account.move`'s `action_post` is
+  `0x0202_F90A`. The two wizards have no classid and are called by their names.
+- **ON, WHEN.** `crates/od-invoice/src/when.rs` registers the 262 of them that
+  compute fields in a `BindStore`, each with the mask of the fields that
+  `@api.depends` names. The basis is the model's fields as they are declared (at
+  most 185, so one basis is enough). A change calls what its mask meets.
+
+The masks are compared with the trigger trees that Odoo's registry builds
+(`harvest/registry/triggers.tsv`), for each of the 894 fields: which stored
+fields of the same record are computed after its change.
+
+| fields | |
+|---|---|
+| 875 | the same as Odoo |
+| 13 | less, for want of 8 methods that are not compiled (`_compute_phone_sanitized`, images, Peppol) |
+| 6 | less: these change the lines of a move, and those the move again |
+
+No field has more than Odoo. What goes through a relation is not in a mask of one
+class; `od_orm::Triggers` has it from Odoo's registry, and the running store
+still takes all of its order from there.

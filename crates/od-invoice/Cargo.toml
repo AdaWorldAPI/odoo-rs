@@ -9,6 +9,11 @@ repository.workspace = true
 [dependencies]
 od-generated = { path = "../od-generated" }
 od-orm = { path = "../od-orm" }
+# Behaviours: the classids of Odoo's models, and where what is done on them is
+# registered.
+lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+lance-graph-dt64 = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+ogar-vocab = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 chrono = { version = "0.4", default-features = false }
 postgres = { version = "0.19", features = ["with-chrono-0_4", "with-serde_json-1"] }
 ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
@@ -16,4 +21,6 @@ ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 
 [dev-dependencies]
+# The writer of the ledger of arms.
+od-ontology = { path = "../od-ontology" }
 flate2 = "1"
