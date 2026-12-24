@@ -103,8 +103,14 @@ fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
             .into_iter()
             .map(|(field, op, value)| {
                 let values = match (op.as_str(), value) {
-                    ("=", v @ (serde_json::Value::String(_) | serde_json::Value::Bool(_))) => vec![v],
-                    ("in", serde_json::Value::Array(vs)) if vs.iter().all(serde_json::Value::is_string) => vs,
+                    ("=", v @ (serde_json::Value::String(_) | serde_json::Value::Bool(_))) => {
+                        vec![v]
+                    }
+                    ("in", serde_json::Value::Array(vs))
+                        if vs.iter().all(serde_json::Value::is_string) =>
+                    {
+                        vs
+                    }
                     _ => return None,
                 };
                 Some((field, values))
@@ -254,7 +260,11 @@ impl Registry {
     }
 
     /// The methods that check a record after a change of these fields.
-    pub(crate) fn checks<'a>(&'a self, model: &str, names: &'a [&str]) -> impl Iterator<Item = &'a str> {
+    pub(crate) fn checks<'a>(
+        &'a self,
+        model: &str,
+        names: &'a [&str],
+    ) -> impl Iterator<Item = &'a str> {
         let of_model = self.checks.get(model).into_iter().flatten();
         of_model
             .filter(|(_, fields)| fields.iter().any(|f| names.contains(&f.as_str())))

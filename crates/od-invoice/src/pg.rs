@@ -205,7 +205,13 @@ fn check(tx: &mut Transaction<'_>, id: i32) -> Done<()> {
     Ok(())
 }
 
-fn read(tx: &mut Transaction<'_>, context: Context, id: i64, values: &Value, changes: &[Change]) -> Done<Draft> {
+fn read(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    id: i64,
+    values: &Value,
+    changes: &[Change],
+) -> Done<Draft> {
     let id = int(id)?;
     let Some(row) = tx.query_opt(
         "SELECT company_id FROM account_move WHERE id = $1 FOR UPDATE",
@@ -381,7 +387,12 @@ impl Draft {
     ) -> Done<()> {
         let store = self.invoices.store.clone();
         let own: BTreeMap<&str, &str> = table_rows(ROWS)
-            .filter(|line| line[0] == model && line[1] != "*" && line[1] != "search" && !line[1].starts_with("one2many "))
+            .filter(|line| {
+                line[0] == model
+                    && line[1] != "*"
+                    && line[1] != "search"
+                    && !line[1].starts_with("one2many ")
+            })
             .map(|line| (line[1], line[2]))
             .collect();
         let fields: Vec<(&str, &Field, String, bool)> = store
@@ -410,7 +421,16 @@ impl Draft {
               ORDER BY t.id) q",
             table_of(model)
         );
-        for row in tx.query(&sql, &[&read.move_id, &read.company, &read.products, &read.partners, &read.user])? {
+        for row in tx.query(
+            &sql,
+            &[
+                &read.move_id,
+                &read.company,
+                &read.products,
+                &read.partners,
+                &read.user,
+            ],
+        )? {
             let row: Map<String, Json> = serde_json::from_str(row.get(0))
                 .map_err(|e| EditError::Unsupported(format!("a row of {model}: {e}")))?;
             let id = row["id"].as_i64().unwrap_or_default();

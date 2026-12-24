@@ -12,7 +12,8 @@ Three crates share the work:
 - `od-orm` holds the records and follows Odoo's ORM: computed fields, what
   depends on them, related fields, one2many, rounding of amounts, inverse
   methods. Which fields exist and what they depend on is data, exported from
-  Odoo's running registry into `harvest/registry`.
+  Odoo's running registry into `harvest/registry`, and so is which method
+  checks a record after which field changed (`@api.constrains`).
 - `od-invoice` is the hand-written frame: `create` and `write` of a move and a
   journal item, the order of the context managers in `_sync_dynamic_lines`, and
   the answers to two SQL queries.
@@ -20,6 +21,20 @@ Three crates share the work:
 What Odoo does not get right is kept as it is. A discount line, for example,
 stays on its old amount when only the price of its line changes, because Odoo
 does not declare that dependency.
+
+## What is there and what is not
+
+Each record and each value has a presence bit, as in `lance-graph-quack`.
+
+| Value | Present | Means |
+| --- | --- | --- |
+| 0 | yes | a zero |
+| 0 | no | NULL, which Python reads as 0, `False` or no record |
+
+NULL and zero are different when a change is looked for and when a row is
+written: Odoo writes a computed 0.00 over a NULL. A deletion clears the bits and
+the values and leaves the record's position in place, so an id is never used
+again. In PostgreSQL the row is deleted, because Odoo does that.
 
 ## What was compared (2026-12-23)
 
@@ -49,8 +64,9 @@ cash rounding.
 
 ## In PostgreSQL
 
-`od_invoice::pg::edit` changes a draft in Odoo's own database, and the command
-`od-edit` does it from a shell. It reads the draft with what it refers to,
+`od_invoice::pg::create` makes a draft in Odoo's own database from what a user
+fills in, `edit` changes one, and the command `od-edit` does both from a shell.
+`edit` reads the draft with what it refers to,
 changes it as above, and writes back what became different, in one transaction.
 
 - `src/rows.tsv` says which rows are read. Columns, their types and the tables
@@ -64,26 +80,28 @@ changes it as above, and writes back what became different, in one transaction.
 `scripts/oracle/edit_parity.sh [invoices] [seed]` lets Odoo and `od-edit` make
 the same changes in two copies of a database and compares all 378 tables, less
 Odoo's chatter and the times of writing. Row ids must be the same too, and
-numbers have the same value.
+numbers have the same value. Some numbers are NULL before, as an import or an
+older version leaves them. Some changes are wrong on purpose, and what Odoo
+refuses must be refused here with the same message.
 
-| Seed | Invoices | Changes | Rows compared | Differences |
-| --- | --- | --- | --- | --- |
-| 101 | 300 | 615 | 43,243 | 0 |
-| 102 | 300 | 604 | 43,756 | 0 |
+| Seed | Invoices | Changed | Created | Refused | Rows compared | Differences |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 60 | 151 | 56 | 27 | 39,453 | 0 |
+| 4 | 150 | 383 | 138 | 79 | 42,820 | 0 |
+
+These seeds also found the differences that were fixed.
 
 Numbers can differ in trailing zeros (`634.60` and `634.600`): Odoo writes an
 amount again when the currency changes, even if its value stays.
 
 ## Limits
 
-- Drafts only, one company and one partner without a fiscal position. Resetting
+- Drafts only, one company, no fiscal position. Resetting
   a posted invoice, reversing and paying one are not here.
-- Odoo itself refused about 7% of the random invoices, and some changes. Those
-  are not recorded, so whether they are refused here too is not checked.
-- The caller gives a new invoice and its lines with their defaults filled in.
-  The comparison takes them from Odoo, so how Odoo chooses them is not checked.
-- A new invoice is made in memory only. PostgreSQL has the changes to an
-  existing one, and `od-posting` posts it.
+- What the database refuses, and not Odoo's code, is not compared.
+- A change of the state, the name, the tax totals or a file is refused.
+- A bill without a date needs the format of its journal's last number. A journal
+  whose numbers start again in several ways is refused.
 - An edit writes no chatter, and reads all taxes, accounts and currencies of
   the company each time.
 - Only `account`'s methods and fields. A field, default or method that is not

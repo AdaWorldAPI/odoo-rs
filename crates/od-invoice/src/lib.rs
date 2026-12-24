@@ -116,7 +116,9 @@ fn reset_of(number: &Value) -> R {
         _ => return Ok(Value::str("never")),
     };
     if !is_supported(number) {
-        return Err(Exc::not_lowered(format!("the format of the number {number}")));
+        return Err(Exc::not_lowered(format!(
+            "the format of the number {number}"
+        )));
     }
     Ok(Value::str(match deduce_reset(number) {
         Reset::YearRangeMonth => "year_range_month",
@@ -600,7 +602,8 @@ impl Invoices {
             self.sync(&self.records(MOVE, Vec::new()), &moves, Rc::new(body))
         })?;
         self.balanced(id)?;
-        self.store.load(MOVE, id, "is_manually_modified", Value::Bool(false));
+        self.store
+            .load(MOVE, id, "is_manually_modified", Value::Bool(false));
         self.store.settle(&self.ctx, LINE)?;
         Ok(id)
     }

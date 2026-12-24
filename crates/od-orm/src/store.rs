@@ -1390,7 +1390,8 @@ impl Host for Store {
         if &*records.model == CACHE {
             return match (name, &*args.pos) {
                 ("contains", [Value::Records(r), Value::Field(f)]) => {
-                    let held = |id: &i64| self.slot(&r.model, *id, &f.1).is_some_and(|s| !s.stale());
+                    let held =
+                        |id: &i64| self.slot(&r.model, *id, &f.1).is_some_and(|s| !s.stale());
                     Ok(Value::Bool(r.ids.iter().all(held)))
                 }
                 _ => Err(Exc::not_lowered(format!("env.cache.{name}()"))),
@@ -1497,7 +1498,11 @@ impl Store {
             }
             ("filtered_domain", Some(domain)) => {
                 let kept = self.meeting(ctx, records, &iter(domain)?.collect()?)?;
-                Ok(Value::records(&records.model, kept, Rc::clone(&records.env)))
+                Ok(Value::records(
+                    &records.model,
+                    kept,
+                    Rc::clone(&records.env),
+                ))
             }
             ("search", Some(domain)) => self.search(ctx, records, domain, &args),
             // There is no database behind the records to fetch from or flush to.
@@ -1529,22 +1534,43 @@ impl Store {
     fn search(&self, ctx: &Ctx, records: &Records, domain: &Value, args: &Args) -> R {
         let model = &*records.model;
         let whole = (model.to_owned(), "search".to_owned());
-        if self.0.complete.as_ref().is_some_and(|c| !c.contains(&whole)) {
-            return Err(Exc::not_lowered(format!("not all {model} are loaded to search")));
+        if self
+            .0
+            .complete
+            .as_ref()
+            .is_some_and(|c| !c.contains(&whole))
+        {
+            return Err(Exc::not_lowered(format!(
+                "not all {model} are loaded to search"
+            )));
         }
         let limit = match &*args.kw {
             [] => usize::MAX,
             [(name, Value::Int(n))] if &**name == "limit" => usize::try_from(*n).unwrap_or(0),
-            _ => return Err(Exc::not_lowered(format!("{model}.search() with more than a limit"))),
+            _ => {
+                return Err(Exc::not_lowered(format!(
+                    "{model}.search() with more than a limit"
+                )))
+            }
         };
         let mut leaves = iter(domain)?.collect()?;
         // Archived records are found only when asked for.
         let test = records.env.context.get(&Value::str("active_test"));
         if self.0.registry.field(model, "active").is_some() && test.is_none_or(Value::truthy) {
-            leaves.push(Value::tuple(vec![Value::str("active"), Value::str("="), Value::Bool(true)]));
+            leaves.push(Value::tuple(vec![
+                Value::str("active"),
+                Value::str("="),
+                Value::Bool(true),
+            ]));
         }
-        let all = Records { ids: self.ids(model).into(), ..records.clone() };
-        let kept = Records { ids: self.meeting(ctx, &all, &leaves)?.into(), ..all };
+        let all = Records {
+            ids: self.ids(model).into(),
+            ..records.clone()
+        };
+        let kept = Records {
+            ids: self.meeting(ctx, &all, &leaves)?.into(),
+            ..all
+        };
         let mut ids = self.ordered(ctx, model, &kept)?;
         ids.truncate(limit);
         Ok(Value::records(model, ids, Rc::clone(&records.env)))

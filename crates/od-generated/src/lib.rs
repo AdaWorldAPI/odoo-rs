@@ -10590,14 +10590,14 @@ pub fn odoo_tools_misc__groupby(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("groupby", args);
 let mut l_iterable = p.required("iterable")?;
-let mut l_key = p.optional("key")?.unwrap_or({
+let mut l_key = p.optional("key")?.unwrap_or({ thread_local!(static DEFAULT: rt::Value = {
 rt::func("<lambda>", move |ctx, args| {
 let mut p = rt::Params::new("<lambda>", args);
 let mut l_arg = p.required("arg")?;
 p.finish()?;
 Ok(rt::call::load(&l_arg, "arg")?)
 })
-});
+}); DEFAULT.with(Clone::clone) });
 p.finish()?;
 let mut l_elem = rt::Value::Unbound;
 let mut l_groups = rt::Value::Unbound;
