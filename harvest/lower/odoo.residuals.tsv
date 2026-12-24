@@ -3,6 +3,8 @@
 CALLEE_NOT_NAMED	odoo::account.analytic.plan::_inverse_name
 CALLEE_NOT_NAMED	odoo::account.analytic.plan::_strict_column_name
 CALLEE_NOT_NAMED	odoo::account.fiscal.position::_get_fiscal_position
+CALLEE_NOT_NAMED	odoo::account.journal::_compute_accounting_date
+CALLEE_NOT_NAMED	odoo::account.move.line::_all_reconciled_lines
 CALLEE_NOT_NAMED	odoo::account.move.line::_check_tax_lock_date
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_account_id
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_amount_residual
@@ -10,11 +12,16 @@ CALLEE_NOT_NAMED	odoo::account.move.line::_compute_analytic_distribution
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_display_type
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_price_unit
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_product_uom_id
+CALLEE_NOT_NAMED	odoo::account.move.line::_compute_reconciled_lines_ids
 CALLEE_NOT_NAMED	odoo::account.move.line::_conditional_add_to_compute
+CALLEE_NOT_NAMED	odoo::account.move.line::_create_exchange_difference_moves
 CALLEE_NOT_NAMED	odoo::account.move.line::_get_computed_taxes
 CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_account_id
 CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_amount_currency
+CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_reconciled_lines_ids
 CALLEE_NOT_NAMED	odoo::account.move.line::_prepare_analytic_distribution_line
+CALLEE_NOT_NAMED	odoo::account.move.line::_reconcile_plan_with_sync
+CALLEE_NOT_NAMED	odoo::account.move.line::_reconcile_post_hook
 CALLEE_NOT_NAMED	odoo::account.move.line::_sync_invoice
 CALLEE_NOT_NAMED	odoo::account.move::_check_fiscal_lock_dates
 CALLEE_NOT_NAMED	odoo::account.move::_compute_amount
@@ -37,6 +44,7 @@ CALLEE_NOT_NAMED	odoo::account.move::_sync_dynamic_line_needed_values
 CALLEE_NOT_NAMED	odoo::account.move::_sync_non_deductible_base_lines
 CALLEE_NOT_NAMED	odoo::account.move::_sync_tax_lines
 CALLEE_NOT_NAMED	odoo::account.move::_sync_unbalanced_lines
+CALLEE_NOT_NAMED	odoo::account.partial.reconcile::_update_matching_number
 CALLEE_NOT_NAMED	odoo::res.company::_get_user_lock_date
 CALLEE_NOT_NAMED	odoo::res.currency::_compute_current_rate
 CALLEE_NOT_NAMED	odoo::res.currency::_get_conversion_rate

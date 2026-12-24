@@ -424,6 +424,13 @@ account.fiscal.position	write_date	datetime						1
 account.fiscal.position	write_uid	many2one	res.users					1										
 account.fiscal.position	zip_from	char						1										
 account.fiscal.position	zip_to	char						1										
+account.full.reconcile	create_date	datetime						1										
+account.full.reconcile	create_uid	many2one	res.users					1										
+account.full.reconcile	display_name	char					_compute_display_name											
+account.full.reconcile	partial_reconcile_ids	one2many	account.partial.reconcile	full_reconcile_id				1										
+account.full.reconcile	reconciled_line_ids	one2many	account.move.line	full_reconcile_id				1										
+account.full.reconcile	write_date	datetime						1										
+account.full.reconcile	write_uid	many2one	res.users					1										
 account.journal	access_token	char						1										
 account.journal	access_url	char					_compute_access_url											
 account.journal	access_warning	text					_compute_access_warning											
@@ -799,6 +806,24 @@ account.move.line	term_key	binary					_compute_term_key								bin_size	date_mat
 account.move.line	translated_product_name	text					_compute_translated_product_name									product_id		
 account.move.line	write_date	datetime						1										
 account.move.line	write_uid	many2one	res.users					1										
+account.partial.reconcile	amount	monetary						1			company_currency_id							
+account.partial.reconcile	company_currency_id	many2one	res.currency			company_id.currency_id										company_id.currency_id		
+account.partial.reconcile	company_id	many2one	res.company				_compute_company_id	1	1							debit_move_id,credit_move_id		1
+account.partial.reconcile	create_date	datetime						1										
+account.partial.reconcile	create_uid	many2one	res.users					1										
+account.partial.reconcile	credit_amount_currency	monetary						1			credit_currency_id							
+account.partial.reconcile	credit_currency_id	many2one	res.currency			credit_move_id.currency_id		1								credit_move_id.currency_id		1
+account.partial.reconcile	credit_move_id	many2one	account.move.line					1										
+account.partial.reconcile	debit_amount_currency	monetary						1			debit_currency_id							
+account.partial.reconcile	debit_currency_id	many2one	res.currency			debit_move_id.currency_id		1								debit_move_id.currency_id		1
+account.partial.reconcile	debit_move_id	many2one	account.move.line					1										
+account.partial.reconcile	display_name	char					_compute_display_name											
+account.partial.reconcile	draft_caba_move_vals	json						1										
+account.partial.reconcile	exchange_move_id	many2one	account.move					1										
+account.partial.reconcile	full_reconcile_id	many2one	account.full.reconcile					1										
+account.partial.reconcile	max_date	date					_compute_max_date	1								debit_move_id.date,credit_move_id.date		1
+account.partial.reconcile	write_date	datetime						1										
+account.partial.reconcile	write_uid	many2one	res.users					1										
 account.payment	activity_date_deadline	date					_compute_activity_date_deadline									activity_ids.date_deadline		
 account.payment	activity_exception_decoration	selection					_compute_activity_exception_type									activity_ids.activity_type_id.decoration_type,activity_ids.activity_type_id.icon		
 account.payment	activity_exception_icon	char					_compute_activity_exception_type									activity_ids.activity_type_id.decoration_type,activity_ids.activity_type_id.icon		

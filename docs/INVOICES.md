@@ -16,7 +16,7 @@ Three crates share the work:
   checks a record after which field changed (`@api.constrains`).
 - `od-invoice` is the hand-written frame: `create` and `write` of a move and a
   journal item, the order of the context managers in `_sync_dynamic_lines`, and
-  the answers to two SQL queries.
+  the answers to the SQL queries of those methods.
 
 What Odoo does not get right is kept as it is. A discount line, for example,
 stays on its old amount when only the price of its line changes, because Odoo
@@ -85,6 +85,14 @@ one. `edit` takes those too. Odoo then has more rules, and they are here:
 - A number that is given up, and a draft between two posted invoices, mark the
   gap they make, on the invoice and on its neighbours.
 
+`reconcile` matches journal items with each other, as `account.move.line.reconcile`
+does. Which item meets which, the partial and full reconciles, the residuals,
+the payment state and the exchange difference are Odoo's own methods. By hand
+are the matching numbers, which Odoo asks SQL for, and the order of the steps.
+What is reconciled with the items already, near or far, is read with them. The
+exchange difference entry is a new move, which `od-posting` numbers and posts
+once it is stored.
+
 - `src/rows.tsv` says which rows are read. Columns, their types and the tables
   of many2many fields come from the registry. A list that was not read
   completely is an error when a rule asks for it, never a short list.
@@ -134,9 +142,30 @@ the ids of its analytic lines. Seed 405 found another: the date of a posted
 invoice must fit its number. The others agreed on their first run. Thirteen of
 these rules were switched off one at a time, and each time the comparison failed.
 
+And with journal items reconciled: an invoice with its refund, and random items
+of one account, some of them several times and in different currencies. The
+company has an exchange journal in four of five runs, and in the others both
+sides must refuse:
+
+| Seeds | Reconciled | Rows compared | Differences |
+| --- | --- | --- | --- |
+| 541–544 | 91, with 11 exchange entries | 159,454 | 0 |
+| 551–554 | 93 | 154,750 | 0 |
+| 561 | 32 | 38,863 | 0 |
+
+These seeds were made after the last change and agreed on their first run.
+Fourteen rules of reconciling were switched off one at a time on 551–554. Ten
+made the comparison fail. Four did not: adding amounts exactly, leaving out
+counterparts in the same move, the order in which several new items get their
+values, and bringing the lines of the invoice up to date afterwards. No case
+here needs them.
+
 ## Limits
 
-- One company, no fiscal position. Reversing and paying an invoice are not here.
+- One company, no fiscal position. Reversing and paying an invoice are not here,
+  nor is undoing a reconciliation.
+- Items of a payment or a bank statement line, and items with a tax that is due
+  on payment, are not reconciled here.
 - An invoice with a PDF, or one that recurs, is not reset.
 - What the database refuses, and not Odoo's code, is not compared.
 - A change of the state, the name, the tax totals or a file is refused.

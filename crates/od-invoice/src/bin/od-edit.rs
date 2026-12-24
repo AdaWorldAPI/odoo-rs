@@ -9,12 +9,19 @@
 //! `["update", id, {...}]` or `["delete", id]`. For a new invoice it is
 //! `{"company": id}`, its values and a list with the values of each line.
 //! `["post", [ids]]` posts drafts together, `["reset", [ids]]` makes them drafts
-//! again and `["cancel", [ids]]` cancels them. Each line is a transaction of its
+//! again, `["cancel", [ids]]` cancels them and `["reconcile", [ids]]` reconciles
+//! journal items. Each line is a transaction of its
 //! own. The exit status is 1 when any was not made.
+//!
+//! `--take-back-ids`, before the other arguments, sets the sequences back after
+//! a change that was not made. That is for comparing with Odoo, on a database
+//! that nobody else uses.
 
 use std::process::ExitCode;
 
-use od_invoice::pg::{cancel, create, decode_json, edit, post, reset, Context, EditError};
+use od_invoice::pg::{
+    cancel, create, decode_json, edit, post, reconcile, reset, Context, EditError,
+};
 use od_invoice::Change;
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
@@ -27,7 +34,7 @@ enum Edit {
     State(Step, Vec<i32>),
 }
 
-/// [`reset`] or [`cancel`].
+/// [`reset`], [`cancel`] or [`reconcile`].
 type Step = fn(&mut postgres::Transaction<'_>, Context, &[i32]) -> Result<(), EditError>;
 
 fn change(command: &Json) -> Option<Change> {
@@ -53,6 +60,7 @@ fn parse(line: &str) -> Option<Edit> {
             "post" => Edit::Post(ids),
             "reset" => Edit::State(reset, ids),
             "cancel" => Edit::State(cancel, ids),
+            "reconcile" => Edit::State(reconcile, ids),
             _ => return None,
         });
     }
@@ -71,8 +79,14 @@ fn parse(line: &str) -> Option<Edit> {
 }
 
 fn run(args: &[String]) -> Result<bool, String> {
+    let (take_back, args) = match args {
+        [flag, rest @ ..] if flag == "--take-back-ids" => (true, rest),
+        args => (false, args),
+    };
     let [url, user, minor, path] = args else {
-        return Err("usage: od-edit <connection string> <user id> <Python 3 minor> <edits>".into());
+        let usage =
+            "od-edit [--take-back-ids] <connection string> <user id> <Python 3 minor> <edits>";
+        return Err(format!("usage: {usage}"));
     };
     let user: i32 = user.parse().map_err(|_| "the user is an id")?;
     let python_minor = minor
@@ -108,14 +122,20 @@ fn run(args: &[String]) -> Result<bool, String> {
     };
     let mut all = true;
     for change in edits {
-        if let Edit::Post(ids) = change {
+        let ids = if take_back {
+            taken(&mut client)?
+        } else {
+            Vec::new()
+        };
+        if let Edit::Post(moves) = change {
             let mut tx = client.transaction().map_err(|e| e.to_string())?;
-            let done = post(&mut tx, context, &poster, &ids);
+            let done = post(&mut tx, context, &poster, &moves);
             let done = done.and_then(|_| tx.commit().map_err(od_posting::PostError::Db));
             match done {
-                Ok(()) => println!("{}\tposted", ids[0]),
+                Ok(()) => println!("{}\tposted", moves[0]),
                 Err(e) => {
-                    println!("{}\t{}", ids[0], e.to_string().replace('\n', " | "));
+                    println!("{}\t{}", moves[0], e.to_string().replace('\n', " | "));
+                    give_back(&mut client, &ids)?;
                     all = false;
                 }
             }
@@ -132,9 +152,9 @@ fn run(args: &[String]) -> Result<bool, String> {
                 let done = create(&mut tx, context, company, &decode_json(&values), lines);
                 (0, done.map(|id| format!("{id}\tcreated")))
             }
-            Edit::State(step, ids) => {
-                let done = step(&mut tx, context, &ids);
-                (ids[0], done.map(|()| format!("{}\tdone", ids[0])))
+            Edit::State(step, of) => {
+                let done = step(&mut tx, context, &of);
+                (of[0], done.map(|()| format!("{}\tdone", of[0])))
             }
             Edit::Post(_) => continue,
         };
@@ -146,11 +166,42 @@ fn run(args: &[String]) -> Result<bool, String> {
             Ok(text) => println!("{text}"),
             Err(e) => {
                 println!("{id}\t{}", e.to_string().replace('\n', " | "));
+                give_back(&mut client, &ids)?;
                 all = false;
             }
         }
     }
     Ok(all)
+}
+
+/// How far the sequences are that a change takes ids from.
+fn taken(client: &mut Client) -> Result<Vec<(String, Option<i64>)>, String> {
+    let rows = client.query(
+        "SELECT sequencename::text, last_value FROM pg_sequences
+          WHERE schemaname = current_schema AND sequencename = ANY($1)",
+        &[&vec![
+            "account_analytic_line_id_seq",
+            "account_full_reconcile_id_seq",
+            "account_move_id_seq",
+            "account_move_line_id_seq",
+            "account_partial_reconcile_id_seq",
+        ]],
+    );
+    let rows = rows.map_err(|e| e.to_string())?;
+    Ok(rows.iter().map(|r| (r.get(0), r.get(1))).collect())
+}
+
+fn give_back(client: &mut Client, sequences: &[(String, Option<i64>)]) -> Result<(), String> {
+    for (name, last) in sequences {
+        let used = last.is_some();
+        client
+            .execute(
+                "SELECT setval($1::text::regclass, $2, $3)",
+                &[name, &last.unwrap_or(1), &used],
+            )
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 fn main() -> ExitCode {

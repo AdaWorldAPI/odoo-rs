@@ -660,7 +660,8 @@ const UNSUPPORTED: &[(&str, &str)] = &[
     (
         "a draft that is reconciled already",
         "EXISTS (SELECT 1 FROM account_move_line l JOIN account_partial_reconcile p
-                     ON l.id IN (p.debit_move_id, p.credit_move_id) WHERE l.move_id = m.id)",
+                     ON l.id IN (p.debit_move_id, p.credit_move_id) WHERE l.move_id = m.id
+                    AND (m.move_type <> 'entry' OR p.exchange_move_id IS NOT NULL OR p.draft_caba_move_vals IS NOT NULL))",
     ),
     (
         "reconciling lines marked for it by an import",
