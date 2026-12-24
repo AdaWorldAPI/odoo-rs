@@ -11,9 +11,9 @@ ODOO_SRC=<checkout> cargo run -p ruff_python_lower -- ../odoo-rs/odoo.toml   # i
 It computes what an invoice needs from its lines: tax amounts and bases per line,
 the rounding over the document, the tax lines with accounts and tags, and the
 totals. It also has the methods that keep those lines right when an invoice
-changes, and those that reconcile journal items; [INVOICES.md](INVOICES.md)
-describes what runs them. 252 functions are reached from the 131 roots, and all
-252 were lowered.
+changes, and those that reconcile journal items and reverse entries; [INVOICES.md](INVOICES.md)
+describes what runs them. 263 functions are reached from the 140 roots, and all
+263 were lowered.
 
 ## What was compared (2026-12-23)
 

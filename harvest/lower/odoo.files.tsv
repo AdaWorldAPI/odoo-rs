@@ -1,6 +1,7 @@
 #version 1
 #schema path	fnv64
 addons/account/models/account_cash_rounding.py	b6cd91bd6a037f34
+addons/account/models/account_full_reconcile.py	fbc134e9b45cc46d
 addons/account/models/account_journal.py	38942f7d8938b141
 addons/account/models/account_move.py	7b3dc81a01873add
 addons/account/models/account_move_line.py	f0586e66862b7ca3

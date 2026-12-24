@@ -9,9 +9,9 @@
 //! `["update", id, {...}]` or `["delete", id]`. For a new invoice it is
 //! `{"company": id}`, its values and a list with the values of each line.
 //! `["post", [ids]]` posts drafts together, `["reset", [ids]]` makes them drafts
-//! again, `["cancel", [ids]]` cancels them and `["reconcile", [ids]]` reconciles
-//! journal items. Each line is a transaction of its
-//! own. The exit status is 1 when any was not made.
+//! again, `["cancel", [ids]]` cancels them. `["reconcile", [ids]]` reconciles
+//! journal items, `["unreconcile", [ids]]` undoes that. Each line is a
+//! transaction of its own. The exit status is 1 when any was not made.
 //!
 //! `--take-back-ids`, before the other arguments, sets the sequences back after
 //! a change that was not made. That is for comparing with Odoo, on a database
@@ -20,7 +20,7 @@
 use std::process::ExitCode;
 
 use od_invoice::pg::{
-    cancel, create, decode_json, edit, post, reconcile, reset, Context, EditError,
+    cancel, create, decode_json, edit, post, reconcile, reset, unreconcile, Context, EditError,
 };
 use od_invoice::Change;
 use postgres::{Client, NoTls};
@@ -34,7 +34,7 @@ enum Edit {
     State(Step, Vec<i32>),
 }
 
-/// [`reset`], [`cancel`] or [`reconcile`].
+/// [`reset`], [`cancel`], [`reconcile`] or [`unreconcile`].
 type Step = fn(&mut postgres::Transaction<'_>, Context, &[i32]) -> Result<(), EditError>;
 
 fn change(command: &Json) -> Option<Change> {
@@ -61,6 +61,7 @@ fn parse(line: &str) -> Option<Edit> {
             "reset" => Edit::State(reset, ids),
             "cancel" => Edit::State(cancel, ids),
             "reconcile" => Edit::State(reconcile, ids),
+            "unreconcile" => Edit::State(unreconcile, ids),
             _ => return None,
         });
     }

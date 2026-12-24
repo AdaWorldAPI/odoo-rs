@@ -124,8 +124,6 @@ fn table_of(model: &str) -> String {
 struct Draft {
     invoices: Invoices,
     columns: Columns,
-    /// The lines there were.
-    lines: Vec<i64>,
     /// Ids from here on are of records that are new.
     new_from: i64,
     /// What was read of the move and its lines, `None` for NULL.
@@ -204,6 +202,14 @@ pub fn create(
     Ok(stored)
 }
 
+/// What `od-posting` could not say.
+fn asked(e: od_posting::PostError) -> EditError {
+    match e {
+        od_posting::PostError::Db(e) => EditError::Database(e),
+        other => EditError::Unsupported(other.to_string()),
+    }
+}
+
 /// Change a draft in memory. A rule may ask for the last number before a date
 /// that the change itself brought about; then it is looked up, and the change
 /// starts again from what is stored.
@@ -222,7 +228,13 @@ fn change<T>(
             Ok(done) => return Ok((draft, done)),
             Err(e) => e,
         };
-        let Some(wanted @ Value::Tuple(parts)) = &store.noted(WANTED, 0) else {
+        let wanted = store.noted(WANTED, 0);
+        if let Some(Value::Int(of)) = wanted {
+            let reference = od_posting::payment_reference(tx, int(of)?).map_err(asked)?;
+            known.insert(Value::Int(of), Value::str(reference))?;
+            continue;
+        }
+        let Some(wanted @ Value::Tuple(parts)) = &wanted else {
             return Err(failed);
         };
         let [Value::Int(journal), Value::Date(date), refund, relaxed] = &**parts else {
@@ -235,10 +247,7 @@ fn change<T>(
             refund: refund.truthy(),
             payment: false,
         };
-        let number = od_posting::last_number(tx, &near, relaxed.truthy()).map_err(|e| match e {
-            od_posting::PostError::Db(e) => EditError::Database(e),
-            other => EditError::Unsupported(other.to_string()),
-        })?;
+        let number = od_posting::last_number(tx, &near, relaxed.truthy()).map_err(asked)?;
         known.insert(wanted.clone(), number.map_or(Value::None, Value::str))?;
     }
 }
@@ -253,11 +262,12 @@ pub fn post(
     poster: &od_posting::Context,
     ids: &[i32],
 ) -> Result<Vec<od_posting::Posted>, od_posting::PostError> {
-    od_posting::post_within(tx, poster, ids, &mut Rules(context))
+    od_posting::post_within(tx, poster, ids, &mut Rules(context, false))
 }
 
-/// Odoo's compiled rules, for what posting changes in drafts.
-struct Rules(Context);
+/// Odoo's compiled rules, for what posting changes in drafts, and whether those
+/// that reverse a move cancel it.
+struct Rules(Context, bool);
 
 impl od_posting::Drafts for Rules {
     fn set_date(
@@ -321,6 +331,26 @@ impl od_posting::Drafts for Rules {
     fn book(&mut self, tx: &mut Transaction<'_>, ids: &[i32]) -> Result<(), od_posting::PostError> {
         book(tx, self.0, ids).map_err(posting)
     }
+
+    fn reverse(
+        &mut self,
+        tx: &mut Transaction<'_>,
+        ids: &[i32],
+    ) -> Result<(), od_posting::PostError> {
+        let mut reconcile = || -> Done<()> {
+            let of: Vec<i32> = tx
+                .query_one(
+                    "SELECT array_agg(reversed_entry_id) || $1 FROM account_move WHERE id = ANY($1)",
+                    &[&ids],
+                )?
+                .get(0);
+            let ids: Vec<i64> = ids.iter().map(|id| i64::from(*id)).collect();
+            matching(tx, self.0, &of, |draft| {
+                draft.invoices.reconcile_reversed(&ids, self.1)
+            })
+        };
+        reconcile().map_err(posting)
+    }
 }
 
 fn posting(e: EditError) -> od_posting::PostError {
@@ -347,7 +377,8 @@ fn book(tx: &mut Transaction<'_>, context: Context, ids: &[i32]) -> Done<()> {
         if !invoice && !distributed {
             continue;
         }
-        let read = needed(tx, context, &[*id], row.get(0))?;
+        let near = lock_near(tx, &[*id])?;
+        let read = needed(tx, context, &near, row.get(0))?;
         let draft = open(tx, context, &read)?;
         if invoice {
             draft.invoices.total_as_posted(i64::from(*id))?;
@@ -475,6 +506,17 @@ pub fn cancel(tx: &mut Transaction<'_>, context: Context, ids: &[i32]) -> Done<(
         let what = "Only draft journal entries can be cancelled.";
         return Err(Exc::new("odoo.exceptions.UserError", what).into());
     }
+    let reconciled: Vec<i32> = tx
+        .query_one(
+            "SELECT COALESCE(array_agg(l.id ORDER BY l.id), '{}') FROM account_move_line l
+              WHERE l.move_id = ANY($1) AND EXISTS (
+                    SELECT 1 FROM account_partial_reconcile p WHERE l.id IN (p.debit_move_id, p.credit_move_id))",
+            &[&ids],
+        )?
+        .get(0);
+    if !reconciled.is_empty() {
+        unreconcile(tx, context, &reconciled)?;
+    }
     for id in ids {
         set_state(
             tx,
@@ -496,8 +538,9 @@ fn set_state(tx: &mut Transaction<'_>, context: Context, id: i32, to: &[(&str, &
     let values = Value::dict(values);
     refuse(tx, id, &["not a draft"])?;
     let start = |tx: &mut Transaction<'_>| {
+        let near = lock_near(tx, &[id])?;
         let company = tx.query_one("SELECT company_id FROM account_move WHERE id = $1", &[&id])?;
-        let read = needed(tx, context, &[id], company.get(0))?;
+        let read = needed(tx, context, &near, company.get(0))?;
         open(tx, context, &read)
     };
     let (draft, ()) = change(tx, id, start, |draft| {
@@ -512,45 +555,73 @@ fn set_state(tx: &mut Transaction<'_>, context: Context, id: i32, to: &[(&str, &
 ///
 /// The transaction is the caller's. After an error it must be rolled back.
 pub fn reconcile(tx: &mut Transaction<'_>, context: Context, lines: &[i32]) -> Done<()> {
+    let own = moves_of(tx, lines)?;
+    let lines: Vec<i64> = lines.iter().map(|id| i64::from(*id)).collect();
+    matching(tx, context, &own, |draft| draft.invoices.reconcile(&lines))
+}
+
+/// Undo every reconciliation of journal items, as
+/// `account.move.line.remove_move_reconcile` does. An exchange difference entry
+/// that belongs to one is reversed.
+///
+/// The transaction is the caller's. After an error it must be rolled back.
+pub fn unreconcile(tx: &mut Transaction<'_>, context: Context, lines: &[i32]) -> Done<()> {
+    let own = moves_of(tx, lines)?;
+    let lines: Vec<i64> = lines.iter().map(|id| i64::from(*id)).collect();
+    matching(tx, context, &own, |draft| {
+        draft.invoices.unreconcile(&lines)
+    })
+}
+
+fn moves_of(tx: &mut Transaction<'_>, lines: &[i32]) -> Done<Vec<i32>> {
     let row = tx.query_one(
-        "SELECT COALESCE(array_agg(DISTINCT l.move_id), '{}'), COALESCE(array_agg(DISTINCT m.company_id), '{}'), count(*)
-           FROM account_move_line l JOIN account_move m ON m.id = l.move_id WHERE l.id = ANY($1)",
+        "SELECT COALESCE(array_agg(DISTINCT move_id), '{}'), count(*) FROM account_move_line WHERE id = ANY($1)",
         &[&lines],
     )?;
-    let (own, companies, found): (Vec<i32>, Vec<i32>, i64) = (row.get(0), row.get(1), row.get(2));
-    if usize::try_from(found).ok() != Some(lines.len()) {
+    if usize::try_from(row.get::<_, i64>(1)).ok() != Some(lines.len()) {
         return unsupported("a journal item that is missing or given twice");
+    }
+    Ok(row.get(0))
+}
+
+/// Change what is reconciled of the items of moves.
+fn matching(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    own: &[i32],
+    act: impl Fn(&Draft) -> R<()>,
+) -> Done<()> {
+    let near = lock_near(tx, own)?;
+    let row = tx.query_one(
+        "SELECT COALESCE(array_agg(DISTINCT company_id), '{}'), count(*) FILTER (WHERE id = ANY($2))
+           FROM account_move WHERE id = ANY($1)",
+        &[&near, &own],
+    )?;
+    let (companies, found): (Vec<i32>, i64) = (row.get(0), row.get(1));
+    if usize::try_from(found).ok() != Some(own.len()) || own.is_empty() {
+        return unsupported("a move id that is missing or given twice");
     }
     let [company] = companies[..] else {
         return unsupported("journal items of several companies");
     };
-    let near = lock_near(tx, &own)?;
-    for id in &own {
+    for id in own {
         refuse(
             tx,
             *id,
-            &[
-                "not a draft",
-                "not an invoice",
-                "with reconciled lines",
-                "with a fiscal position",
-            ],
+            &["not a draft", "not an invoice", "with a fiscal position"],
         )?;
     }
-    let lines: Vec<i64> = lines.iter().map(|id| i64::from(*id)).collect();
     let start = |tx: &mut Transaction<'_>| {
         let read = needed(tx, context, &near, company)?;
         open(tx, context, &read)
     };
-    let (draft, ()) = change(tx, 0, start, |draft| {
-        Ok(draft.invoices.reconcile(&lines)?)
-    })?;
+    let (draft, ()) = change(tx, 0, start, |draft| Ok(act(draft)?))?;
     draft.write_back(tx, context, i64::from(own[0]))?;
     Ok(())
 }
 
 /// Lock moves, and with them every move whose items are reconciled with theirs,
-/// near or far.
+/// near or far, and the entries that such a reconciliation made.
 fn lock_near(tx: &mut Transaction<'_>, own: &[i32]) -> Done<Vec<i32>> {
     let mut locked = Vec::new();
     loop {
@@ -558,10 +629,12 @@ fn lock_near(tx: &mut Transaction<'_>, own: &[i32]) -> Done<Vec<i32>> {
             .query_one(
                 "WITH RECURSIVE near(id) AS (
                    SELECT unnest($1::int[]) UNION
-                   SELECT o.move_id FROM near JOIN account_move_line l ON l.move_id = near.id
+                   SELECT made.id FROM near JOIN account_move_line l ON l.move_id = near.id
                      JOIN account_partial_reconcile p ON l.id IN (p.debit_move_id, p.credit_move_id)
-                     JOIN account_move_line o ON o.id IN (p.debit_move_id, p.credit_move_id))
-                 SELECT array_agg(id ORDER BY id) FROM near",
+                    CROSS JOIN LATERAL (
+                     SELECT move_id FROM account_move_line WHERE id IN (p.debit_move_id, p.credit_move_id) UNION ALL
+                     SELECT id FROM account_move WHERE id = p.exchange_move_id OR tax_cash_basis_rec_id = p.id) made(id))
+                 SELECT COALESCE(array_agg(id ORDER BY id), '{}') FROM near",
                 &[&own],
             )?
             .get(0);
@@ -622,7 +695,8 @@ fn read(
         return unsupported(format!("move {id} has no company"));
     };
     refuse(tx, id, &["not a draft"])?;
-    let mut read = needed(tx, context, &[id], company)?;
+    let near = lock_near(tx, &[id])?;
+    let mut read = needed(tx, context, &near, company)?;
     read.products.extend(ids_given(changes, "product_id"));
     read.partners.extend(ids_given(changes, "partner_id"));
     read.partners.extend(id_given(values, "partner_id"));
@@ -669,7 +743,6 @@ fn open(tx: &mut Transaction<'_>, context: Context, read: &Read) -> Done<Draft> 
     let mut draft = Draft {
         invoices,
         columns,
-        lines: Vec::new(),
         new_from: 0,
         before: BTreeMap::new(),
     };
@@ -685,10 +758,7 @@ fn open(tx: &mut Transaction<'_>, context: Context, read: &Read) -> Done<Draft> 
     if let Some(id) = projects {
         draft.invoices.store.note(PROJECTS, 0, Value::Int(id));
     }
-    let unchecked = od_posting::unchecked_until(tx).map_err(|e| match e {
-        od_posting::PostError::Db(e) => EditError::Database(e),
-        other => EditError::Unsupported(other.to_string()),
-    })?;
+    let unchecked = od_posting::unchecked_until(tx).map_err(asked)?;
     let unchecked = Value::Date(Date::parse(&unchecked.to_string())?);
     draft.invoices.store.note(UNCHECKED, 0, unchecked);
     draft.invoices.store.number_from(NEW);
@@ -863,10 +933,7 @@ impl Draft {
                 }
                 values.insert((*name).to_owned(), value);
             }
-            if model == LINE {
-                self.lines.push(id);
-            }
-            if [LINE, MOVE, PARTIAL].contains(&model) {
+            if [LINE, MOVE, PARTIAL, FULL].contains(&model) {
                 self.before.insert((model, id), values);
             }
         }
@@ -893,14 +960,17 @@ impl Draft {
     fn write_back(&self, tx: &mut Transaction<'_>, context: Context, id: i64) -> Done<i64> {
         let store = &self.invoices.store;
         let (moves, now) = (store.ids(MOVE), store.ids(LINE));
-        let gone: Vec<i32> = self
-            .lines
-            .iter()
-            .filter(|l| !now.contains(l))
-            .map(|l| int(*l))
-            .collect::<Done<_>>()?;
-        if !gone.is_empty() {
-            tx.execute("DELETE FROM account_move_line WHERE id = ANY($1)", &[&gone])?;
+        for model in [PARTIAL, FULL, LINE] {
+            let there = store.ids(model);
+            let read = self.before.keys().filter(|(m, _)| *m == model);
+            let gone = read.map(|(_, id)| *id).filter(|id| !there.contains(id));
+            let gone: Vec<i32> = gone.map(int).collect::<Done<_>>()?;
+            if !gone.is_empty() {
+                tx.execute(
+                    &format!("DELETE FROM {} WHERE id = ANY($1)", table_of(model)),
+                    &[&gone],
+                )?;
+            }
         }
         // Odoo took an id for every record it created, also for a line it
         // deleted again.
@@ -921,13 +991,25 @@ impl Draft {
         let stored = |id: i64| ids.get(&id).copied().unwrap_or(id);
         let by_hand = store.noted(BY_HAND, id).is_some();
         let gaps = |tx: &mut Transaction<'_>, leaving: bool| -> Done<()> {
-            od_posting::mark_gaps(tx, int(stored(id))?, leaving, by_hand).map_err(|e| match e {
-                od_posting::PostError::Db(e) => EditError::Database(e),
-                other => EditError::Unsupported(other.to_string()),
-            })
+            od_posting::mark_gaps(tx, int(stored(id))?, leaving, by_hand).map_err(asked)
         };
-        if store.noted(LEAVING, id).is_some() {
+        if let Some(renamed) = store.noted(LEAVING, id) {
             gaps(tx, true)?;
+            // It still has its old number when it arrives in the journal, and
+            // gives it up there.
+            if renamed.truthy() {
+                let journal = self.invoices.field(MOVE, id, "journal_id")?;
+                let journal = match ops::attr(&self.invoices.ctx, &journal, "id")? {
+                    Value::Int(journal) => int(journal)?,
+                    _ => return unsupported("an invoice without a journal"),
+                };
+                tx.execute(
+                    "UPDATE account_move SET journal_id = $2 WHERE id = $1",
+                    &[&int(stored(id))?, &journal],
+                )?;
+                gaps(tx, false)?;
+                gaps(tx, true)?;
+            }
         }
         // What is referred to comes first.
         for (model, records) in [
@@ -950,26 +1032,30 @@ impl Draft {
         if store.noted(RENUMBERED, id).is_some() {
             gaps(tx, false)?;
         }
-        let post = store
-            .ids(MOVE)
-            .into_iter()
-            .filter(|id| store.noted(POSTED, *id).is_some());
-        let post: Vec<i32> = post.map(|id| int(stored(id))).collect::<Done<_>>()?;
-        if !post.is_empty() {
-            let poster =
-                od_posting::Context {
-                    today: context.today.to_string().parse().map_err(|_| {
-                        EditError::Unsupported(format!("the day {}", context.today))
-                    })?,
-                    uid: context.user,
-                    can_review: true,
-                };
-            od_posting::post_within(tx, &poster, &post, &mut Rules(context)).map_err(
-                |e| match e {
-                    od_posting::PostError::Db(e) => EditError::Database(e),
-                    other => EditError::Unsupported(other.to_string()),
-                },
-            )?;
+        let poster = od_posting::Context {
+            today: context
+                .today
+                .to_string()
+                .parse()
+                .map_err(|_| EditError::Unsupported(format!("the day {}", context.today)))?,
+            uid: context.user,
+            can_review: true,
+        };
+        // Together what was posted together: numbers follow from that.
+        let mut batches: BTreeMap<i64, (bool, Vec<i32>)> = BTreeMap::new();
+        for id in store.ids(MOVE) {
+            if let Some(Value::Tuple(batch)) = store.noted(POSTED, id) {
+                if let [Value::Int(first), cancels] = &*batch {
+                    let (_, ids) = batches
+                        .entry(*first)
+                        .or_insert((cancels.truthy(), Vec::new()));
+                    ids.push(int(stored(id))?);
+                }
+            }
+        }
+        for (cancels, post) in batches.into_values() {
+            let rules = &mut Rules(context, cancels);
+            od_posting::post_within(tx, &poster, &post, rules).map_err(asked)?;
         }
         Ok(stored(id))
     }

@@ -8,27 +8,27 @@ use std::rc::Rc;
 use od_orm::{Registry, Setup, Store};
 use ruff_python_polyfill::{iter, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
 
-const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute";
+const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute copy ondelete";
 
 /// A box whose items add up: `twice` has no column, `text` depends on it, and
 /// `size` is a method's result that a given value replaces.
 const FIELDS: &[&str] = &[
-    "model=box field=lines type=one2many comodel=item inverse_name=box_id",
+    "model=box field=lines type=one2many comodel=item inverse_name=box_id store=1 copy=1",
     "model=box field=total type=float compute=_total store=1 depends=lines.qty",
     "model=box field=twice type=float compute=_twice depends=total",
     "model=box field=text type=char compute=_text store=1 depends=twice",
     "model=box field=size type=float compute=_size store=1 given=1 depends=total,count",
-    "model=box field=count type=integer store=1",
+    "model=box field=count type=integer store=1 copy=1",
     "model=box field=early type=float compute=_nothing store=1 precompute=1",
     "model=box field=late type=float compute=_nothing store=1",
     "model=box field=digits type=float store=1 digits=2",
     "model=box field=split type=json store=1",
-    "model=box field=owner type=char store=1",
-    "model=item field=box_id type=many2one comodel=box store=1",
-    "model=item field=qty type=float store=1",
+    "model=box field=owner type=char store=1 copy=1",
+    "model=item field=box_id type=many2one comodel=box store=1 copy=1 ondelete=cascade",
+    "model=item field=qty type=float store=1 copy=1",
     "model=item field=rank type=integer store=1",
     "model=item field=parts type=one2many comodel=part inverse_name=item_id",
-    "model=part field=item_id type=many2one comodel=item store=1",
+    "model=part field=item_id type=many2one comodel=item store=1 ondelete=set_null",
     "model=part field=name type=char store=1",
     "model=box field=part type=char related=lines.parts.name",
     "model=box field=label type=char store=1 inverse=_label",
@@ -50,7 +50,9 @@ fn table() -> String {
             given
                 .iter()
                 .find(|(name, _)| name == column)
-                .map_or("", |(_, value)| *value)
+                .map_or(String::new(), |(_, value)| {
+                    value.replace('_', if *column == "ondelete" { " " } else { "_" })
+                })
         };
         columns.iter().map(cell).collect::<Vec<_>>().join("\t")
     });
@@ -535,4 +537,44 @@ fn what_a_new_record_has_unassigned_depends_on_when_it_is_computed() {
     assert_eq!(read("early"), Some(false));
     // Afterwards: what no method assigned stays without a value.
     assert_eq!(read("late"), Some(true));
+}
+
+#[test]
+fn a_copy_takes_over_what_is_copied() {
+    let boxes = Boxes::new();
+    boxes.store.load("box", 1, "count", Value::Int(3));
+    boxes.store.load("box", 1, "owner", Value::str("me"));
+    let call = |of: &Value, name, args| ops::call_method(&boxes.ctx, of, name, args).unwrap();
+    let default = Args::new().pos(dict([("owner", Value::str("you"))]));
+    // The lines in the order of their ids, which is not that of the model.
+    let data = call(&Boxes::of("box", 1), "copy_data", default);
+    let line = |qty| {
+        let line = dict([("box_id", Value::Int(1)), ("qty", Value::Float(qty))]);
+        Value::tuple(vec![Value::Int(0), Value::Int(0), line])
+    };
+    let expected = dict([
+        ("owner", Value::str("you")),
+        ("count", Value::Int(3)),
+        ("lines", Value::list(vec![line(3.0), line(4.0)])),
+    ]);
+    assert!(data.py_eq(&Value::list(vec![expected])), "{data:?}");
+
+    let copy = call(&Boxes::of("item", 1), "copy", Args::new());
+    let read = |field| get(&boxes.ctx, &copy, field).unwrap();
+    assert_eq!((number(&read("qty")), read("rank").truthy()), (3.0, false));
+    assert_eq!(number(&boxes.read("total").unwrap()), 10.0);
+}
+
+#[test]
+fn a_deletion_does_what_the_foreign_key_says() {
+    let boxes = Boxes::new();
+    boxes.store.load("part", 1, "item_id", Boxes::of("item", 1));
+    boxes.store.load("part", 2, "item_id", Boxes::of("item", 2));
+    let delete =
+        |model, id| ops::call_method(&boxes.ctx, &Boxes::of(model, id), "unlink", Args::new());
+    delete("item", 1).unwrap();
+    assert_eq!(boxes.store.is_null("part", 1, "item_id"), Some(true));
+    assert_eq!(boxes.store.is_null("part", 2, "item_id"), Some(false));
+    // PostgreSQL would delete the items too, which nothing here does.
+    refused(delete("box", 1), "deleting what item(2).box_id leads to");
 }

@@ -44,7 +44,7 @@ def sequences(set_to=None):
     return out
 
 
-counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "refused": 0}
+counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "refused": 0}
 
 
 def attempt(action, what, printed):
@@ -209,4 +209,16 @@ for _ in range(14):
         some = env["account.move.line"].union(*[line for side in sides for line in rng.sample(list(side), min(len(side), rng.choice([1, 1, 2])))]).sorted("id")
         if len(some) > 1:
             attempt(some.reconcile, "reconciled", ["reconcile", some.ids])
-print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "refused", counts["refused"])
+    # And apart again, of one item or of all of its move.
+    if rng.random() < 0.5:
+        matched = env["account.move.line"].search([("company_id", "=", company_ids[0]), ("matching_number", "!=", False)], order="id")
+        if matched:
+            some = rng.choice(matched)
+            some = rng.choice([some, some.move_id.line_ids]).sorted("id")
+            attempt(some.remove_move_reconcile, "undone", ["unreconcile", some.ids])
+# What happens to an invoice that is reconciled.
+for _ in range(10):
+    matched = env["account.move.line"].search([("company_id", "=", company_ids[0]), ("matching_number", "!=", False), ("move_id.move_type", "!=", "entry")], order="id").move_id
+    if matched:
+        go_on(rng.choice(matched))
+print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "refused", counts["refused"])

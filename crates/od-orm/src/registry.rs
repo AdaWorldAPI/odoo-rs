@@ -43,6 +43,11 @@ pub struct Field {
     /// Computed before a new record is stored, which then has a value of it,
     /// be it an empty one.
     pub precompute: bool,
+    /// Whether a copy of the record takes the value over.
+    pub copied: bool,
+    /// For a stored many2one, what becomes of the record when the one it leads
+    /// to is deleted: `set null`, `cascade` or `restrict`.
+    pub ondelete: String,
 }
 
 impl Field {
@@ -176,6 +181,8 @@ impl Registry {
                         .map(|p| split(p, '.'))
                         .collect(),
                     precompute: get("precompute")? == "1",
+                    copied: get("copy")? == "1",
+                    ondelete: get("ondelete")?.to_owned(),
                 };
             registry
                 .models
