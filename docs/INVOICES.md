@@ -91,8 +91,9 @@ refuses must be refused here with the same message.
 | 4 | 150 | 383 | 138 | 79 | 42,820 | 0 |
 | 201 | 100 | 243 | 95 | 47 | 41,253 | 0 |
 | 202 | 100 | 239 | 95 | 47 | 40,981 | 0 |
+| 24–27, with lock dates and bills without a date | 240 | 586 | 223 | 131 | 158,896 | 0 |
 
-Seeds 3 and 4 also found the differences that were fixed. 201 and 202 were made
+Seeds 3 and 4 also found the differences that were fixed. 201, 202 and 24–27 were made
 afterwards and agreed on their first run.
 
 Numbers can differ in trailing zeros (`634.60` and `634.600`): Odoo writes an
@@ -104,6 +105,7 @@ amount again when the currency changes, even if its value stays.
   a posted invoice, reversing and paying one are not here.
 - What the database refuses, and not Odoo's code, is not compared.
 - A change of the state, the name, the tax totals or a file is refused.
+- An exception to a lock date is refused when the date is locked.
 - A bill without a date needs the format of its journal's last number. A journal
   whose numbers start again in several ways is refused.
 - An edit writes no chatter, and reads all taxes, accounts and currencies of

@@ -14,7 +14,7 @@ use postgres::Transaction;
 use ruff_python_polyfill::{ops, Date, Dict, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
-use crate::{names, Change, Invoices, LINE, MOVE, NUMBERS};
+use crate::{names, Change, Invoices, EXCEPTIONS, LINE, MOVE, NUMBERS};
 
 const ROWS: &str = include_str!("rows.tsv");
 const REFUSED: &str = include_str!("refused.tsv");
@@ -139,6 +139,7 @@ pub fn edit(
         Change::Delete(_) => None,
     };
     let lines: Vec<Value> = changes.iter().filter_map(given).collect();
+    let stored = id;
     let id = i64::from(id);
     let draft = read(tx, context, id, values, &changes)?;
     draft.can_store(values, &lines)?;
@@ -147,7 +148,9 @@ pub fn edit(
     ops::update(&mut all, values)?;
     all.insert(Value::str("is_manually_modified"), Value::Bool(true))?;
     draft.invoices.write(id, &Value::dict(all), changes)?;
-    draft.write_back(tx, context, id).map(|_| ())
+    draft.write_back(tx, context, id)?;
+    // It may have become one of those left alone.
+    check(tx, stored)
 }
 
 /// Create a draft invoice of a company with the values a user gives it and its
@@ -275,6 +278,7 @@ fn open(tx: &mut Transaction<'_>, context: Context, read: &Read) -> Done<Draft> 
         draft.load(tx, read, line[0], line[2])?;
     }
     draft.load_numbers(tx, read.company)?;
+    draft.load_exceptions(tx)?;
     draft.new_from = draft.invoices.store.next_id();
     Ok(draft)
 }
@@ -452,6 +456,21 @@ impl Draft {
             if model == LINE || model == MOVE {
                 self.before.insert((model, id), values);
             }
+        }
+        Ok(())
+    }
+
+    /// Note which companies have exceptions to their lock dates now.
+    fn load_exceptions(&self, tx: &mut Transaction<'_>) -> Done<()> {
+        let store = &self.invoices.store;
+        for row in tx.query(
+            "SELECT c.id, EXISTS (SELECT 1 FROM account_lock_exception e
+                                   WHERE e.company_id = c.id AND COALESCE(e.active, FALSE)
+                                     AND (e.end_datetime IS NULL OR e.end_datetime > now() AT TIME ZONE 'UTC'))
+               FROM res_company c",
+            &[],
+        )? {
+            store.note(EXCEPTIONS, row.get::<_, i32>(0).into(), Value::Bool(row.get(1)));
         }
         Ok(())
     }
