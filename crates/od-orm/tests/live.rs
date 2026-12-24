@@ -116,6 +116,8 @@ impl Database for Asked {
             vec![vec![Cell::Json(json!(self.account.borrow().clone()))]]
         } else if sql.starts_with(r#"SELECT COALESCE("name" ->> 'fr_FR', "name" ->> 'en_US')"#) {
             vec![vec![text("Vieux")]]
+        } else if sql.starts_with("SELECT nextval") {
+            vec![vec![Cell::Int(3)]]
         } else if sql.starts_with("SELECT count") {
             vec![vec![Cell::Int(2)]]
         } else {
@@ -549,4 +551,12 @@ fn a_text_that_is_due_is_computed_in_any_language() {
     // Its column would lose the other languages.
     let refused = store.flush_all(&ctx, &read.env).unwrap_err();
     assert!(refused.to_string().contains("doc.title"), "{refused}");
+    // The same of a new record, which has none yet.
+    let (asked, store, ctx) = open_with(METHODS);
+    let all = Value::records("doc", Vec::new(), Rc::clone(&read.env));
+    let given = Args::new().pos(dict("code", Value::str("new")));
+    let made = ops::call_method(&ctx, &all, "create", given).unwrap();
+    let title = ops::getitem(&ctx, &made, &Value::str("title")).unwrap();
+    assert!(title.py_eq(&Value::str("Computed")), "{title:?}");
+    assert!(!asked.since("INSERT INTO doc").is_empty());
 }

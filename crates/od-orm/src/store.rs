@@ -530,10 +530,9 @@ impl Store {
                 return self.of_company(live, model, id, field, env);
             }
             // What is due is computed first, as in any language.
-            let is_due = || self.slot(model, id, name).is_some_and(|slot| slot.stale());
             if let Some(language) = self
                 .other_language(field, env)
-                .filter(|_| id > 0 && !is_due())
+                .filter(|_| id > 0 && !self.is_due(model, id, name))
             {
                 return self.of_language(live, model, id, field, &language, env);
             }
@@ -994,6 +993,13 @@ impl Store {
             marked.push(place);
         }
         marked
+    }
+
+    /// Whether a stored field is still to be computed on a record.
+    fn is_due(&self, model: &str, id: i64, name: &str) -> bool {
+        let rows = self.0.rows.borrow();
+        let row = rows.get(model).and_then(|rows| rows.get(&id));
+        row.is_some_and(|row| row.present && row.slot(name).map_or(row.created, Slot::stale))
     }
 
     /// `env.add_to_compute(field, record)`: compute it again, and nothing that
