@@ -117,7 +117,7 @@ pub fn literal(value: &Value) -> R<String> {
         Value::Int(i) => i.to_string(),
         Value::Float(x) if x.is_finite() => {
             let text = format::float_repr(*x);
-            if *x < 0.0 {
+            if x.is_sign_negative() {
                 format!(" {text}")
             } else {
                 text

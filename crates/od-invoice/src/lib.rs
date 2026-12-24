@@ -192,12 +192,22 @@ pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Do
         Action::Create { company, .. } => *company,
         _ => company_of(&**database, action)?,
     };
-    guard::check(&**database, company, action, &[])?;
+    let (model, ids) = action.records();
+    let installed = guard::installed(&**database)?;
+    guard::addons(&installed)?;
+    guard::check(&**database, &installed, company, model, ids)?;
     let session = Session::new(context, company, database)?;
     let done = session.act(action)?;
     session.end()?;
-    if let Action::Create { .. } = action {
-        guard::check(&**database, company, action, &done)?;
+    // What was changed or made may now be what is not here.
+    let mut after = match action {
+        Action::Write { id, .. } => vec![*id],
+        _ => Vec::new(),
+    };
+    let made = session.store.made(MOVE).into_iter();
+    after.extend(made.filter_map(|id| i32::try_from(id).ok()));
+    if !after.is_empty() {
+        guard::check(&**database, &installed, company, MOVE, &after)?;
     }
     Ok(done)
 }
@@ -228,11 +238,15 @@ fn array(ids: &[i32]) -> String {
 fn company_of(database: &dyn Database, action: &Action) -> Done<i32> {
     let (model, ids) = action.records();
     let sql = format!(
-        "SELECT company_id FROM {} WHERE id = ANY({}) ORDER BY id LIMIT 1",
+        "SELECT DISTINCT company_id FROM {} WHERE id = ANY({})",
         model.replace('.', "_"),
         array(ids)
     );
     let rows = database.query(&sql)?;
+    if rows.rows.len() > 1 {
+        let what = format!("records of {model} of several companies");
+        return Err(ActionError::Unsupported(what));
+    }
     let found = rows.rows.first().and_then(|row| match row.first() {
         Some(Cell::Int(id)) => i32::try_from(*id).ok(),
         _ => None,
@@ -249,11 +263,14 @@ fn own_fields(database: &dyn Database) -> Done<Vec<(String, Field)>> {
     let sql = "SELECT model::text, name::text, ttype::text, COALESCE(relation, '')::text, COALESCE(on_delete, '')::text,
                       COALESCE(store, false), COALESCE(copied, false), COALESCE(readonly, false),
                       COALESCE(compute, '') <> '' OR COALESCE(related, '') <> ''
-                        OR ttype IN ('one2many', 'many2many') OR COALESCE(company_dependent, false)
-                 FROM ir_model_fields WHERE state = 'manual' ORDER BY model, name";
+                        OR ttype IN ('one2many', 'many2many') OR COALESCE(company_dependent, false),
+                      COALESCE(currency_field, CASE WHEN ttype = 'monetary' THEN (
+                        SELECT c.name FROM ir_model_fields c WHERE c.model = f.model AND c.name IN ('currency_id', 'x_currency_id')
+                         ORDER BY c.name LIMIT 1) END, '')::text
+                 FROM ir_model_fields f WHERE state = 'manual' ORDER BY model, name";
     let mut own = Vec::new();
     for row in database.query(sql)?.rows {
-        let [Cell::Text(model), Cell::Text(name), Cell::Text(kind), Cell::Text(comodel), Cell::Text(ondelete), Cell::Bool(stored), Cell::Bool(copied), Cell::Bool(readonly), Cell::Bool(by_a_rule)] =
+        let [Cell::Text(model), Cell::Text(name), Cell::Text(kind), Cell::Text(comodel), Cell::Text(ondelete), Cell::Bool(stored), Cell::Bool(copied), Cell::Bool(readonly), Cell::Bool(by_a_rule), Cell::Text(currency_field)] =
             &row[..]
         else {
             return Err(ActionError::Unsupported(format!("the field {row:?}")));
@@ -273,6 +290,7 @@ fn own_fields(database: &dyn Database) -> Done<Vec<(String, Field)>> {
             kind: kind.clone(),
             comodel: comodel.clone(),
             ondelete: ondelete.clone(),
+            currency_field: currency_field.clone(),
             stored: *stored,
             copied: *copied,
             readonly: *readonly,

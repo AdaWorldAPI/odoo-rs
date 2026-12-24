@@ -1,6 +1,6 @@
 """What Odoo's own classes give for crates/od-generated/tests/class_cases.py.
 
-usage: PYTHONPATH=<checkout of odoo> python record_classes.py > class_cases.expected.tsv
+usage: PYTHONPATH=<checkout of odoo> python ../../../scripts/oracle/record_classes.py > class_cases.expected.tsv
 (in crates/od-generated/tests)
 """
 import pathlib

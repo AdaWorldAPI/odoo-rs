@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use ruff_python_polyfill::{iter, ops, Args, Ctx, Env, Exc, Records, Set, Value, R};
 
-use super::live::{table_of, Live};
+use super::live::{in_english, table_of, Live};
 use super::{by_name, text, Store};
 use crate::database::{literal, Cell};
 use crate::registry::Field;
@@ -19,8 +19,11 @@ struct Search<'a> {
     company: i64,
     active_test: bool,
     aliases: usize,
-    reads: BTreeMap<String, BTreeSet<Rc<str>>>,
+    reads: Reads,
 }
+
+/// The fields that a search reads, by model.
+type Reads = BTreeMap<String, BTreeSet<Rc<str>>>;
 
 fn is_falsy(value: &Value) -> bool {
     matches!(value, Value::None | Value::Bool(false))
@@ -94,7 +97,7 @@ impl Search<'_> {
             None => (path, None),
         };
         if name == "id" && rest.is_none() {
-            return self.compare(alias, "id", &Field::default(), op, value);
+            return self.compare(model, alias, "id", &Field::default(), op, value);
         }
         let field = store.known(model, name)?;
         // What is related is what it leads to.
@@ -183,9 +186,11 @@ impl Search<'_> {
                     let rows = self.rows(comodel, "id", |this, x| any(this, comodel, x))?;
                     return Ok(negated(format!("{alias}.\"{name}\" IN {rows}")));
                 }
-                self.compare(alias, name, field, op, value)
+                self.compare(model, alias, name, field, op, value)
             }
-            (_, None) if field.stored && !is_any => self.compare(alias, name, field, op, value),
+            (_, None) if field.stored && !is_any => {
+                self.compare(model, alias, name, field, op, value)
+            }
             _ => refused(),
         }
     }
@@ -245,6 +250,7 @@ impl Search<'_> {
 
     fn compare(
         &self,
+        model: &str,
         alias: &str,
         name: &str,
         field: &Field,
@@ -258,7 +264,10 @@ impl Search<'_> {
                 self.company
             )));
         } else {
-            format!("{alias}.\"{name}\"")
+            match self.live.columns(model)? {
+                Some(columns) => in_english(columns, alias, name, field),
+                None => return Err(Exc::not_lowered(format!("a search of {model}"))),
+            }
         };
         let is_number = matches!(kind, "integer" | "float" | "monetary");
         let is_text = matches!(kind, "char" | "text" | "html" | "selection");
@@ -363,6 +372,15 @@ impl Search<'_> {
 }
 
 impl Store {
+    /// Write out what a search reads.
+    fn flush_read(&self, ctx: &Ctx, reads: Reads, env: &Rc<Env>) -> R<()> {
+        for (model, names) in reads {
+            let names: Vec<Rc<str>> = names.into_iter().collect();
+            self.flush_fields(ctx, &model, &names, env)?;
+        }
+        Ok(())
+    }
+
     /// The ids `model.search(domain, offset, limit, order)` finds in the
     /// database, or how many there are.
     pub(super) fn found(
@@ -384,7 +402,7 @@ impl Store {
             company: records.env.company.unwrap_or(self.0.company),
             active_test: test.is_none_or(Value::truthy),
             aliases: 0,
-            reads: BTreeMap::new(),
+            reads: Reads::new(),
         };
         let mut condition = search.condition(model, "t0", domain)?;
         // Archived records are found only when asked for.
@@ -404,6 +422,26 @@ impl Store {
             condition = format!("{condition} AND t0.active = true");
             let reads = search.reads.entry(model.to_owned()).or_default();
             reads.insert("active".into());
+        }
+        let table = table_of(model);
+        let number = |name: &str| match by_name(args, name) {
+            None | Some(Value::None | Value::Bool(false)) => Ok(None),
+            Some(Value::Int(n)) => Ok(Some(*n)),
+            Some(other) => Err(Exc::type_error(format!("{name}={other:?}"))),
+        };
+        if count {
+            self.flush_read(ctx, search.reads, &records.env)?;
+            let mut all = format!("SELECT FROM {table} t0 WHERE {condition}");
+            // It says how many are looked for at most.
+            if let Some(limit) = number("limit")? {
+                all = format!("{all} LIMIT {limit}");
+            }
+            let rows = live.run(&format!("SELECT count(*) FROM ({all}) t"))?;
+            return rows
+                .rows
+                .first()
+                .and_then(|row| row.first())
+                .map_or(Ok(Value::Int(0)), Cell::value);
         }
         let given = by_name(args, "order").filter(|o| o.truthy());
         let order: Vec<(String, String)> = match given {
@@ -442,29 +480,14 @@ impl Store {
                 let reads = search.reads.entry(model.to_owned()).or_default();
                 reads.insert(name.as_str().into());
             }
-            by.push(format!("t0.\"{name}\"{how}"));
+            let columns = live.columns(model)?;
+            let column = match (columns, self.0.registry.field(model, name)) {
+                (Some(columns), Some(field)) => in_english(columns, "t0", name, field),
+                _ => format!("t0.\"{name}\""),
+            };
+            by.push(format!("{column}{how}"));
         }
-        let reads = search.reads;
-        for (model, names) in reads {
-            let names: Vec<Rc<str>> = names.into_iter().collect();
-            self.flush_fields(ctx, &model, &names, &records.env)?;
-        }
-        let table = table_of(model);
-        let number = |name: &str| match by_name(args, name) {
-            None | Some(Value::None | Value::Bool(false)) => Ok(None),
-            Some(Value::Int(n)) => Ok(Some(*n)),
-            Some(other) => Err(Exc::type_error(format!("{name}={other:?}"))),
-        };
-        if count {
-            let rows = live.run(&format!(
-                "SELECT count(*) FROM {table} t0 WHERE {condition}"
-            ))?;
-            return rows
-                .rows
-                .first()
-                .and_then(|row| row.first())
-                .map_or(Ok(Value::Int(0)), Cell::value);
-        }
+        self.flush_read(ctx, search.reads, &records.env)?;
         let mut sql = format!(
             "SELECT t0.id FROM {table} t0 WHERE {condition} ORDER BY {}",
             by.join(", ")

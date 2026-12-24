@@ -2095,8 +2095,7 @@ p.finish()?;
 let mut l_other_plans = rt::Value::Unbound;
 let mut l_project_plan = rt::Value::Unbound;
 let kept = ("odoo.addons.analytic.models.analytic_plan#2966", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 l_project_plan = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "browse", rt::Args::new().pos(rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.config_parameter"))?, "sudo", rt::Args::new())?, "get_param", rt::Args::new().pos(rt::Value::str("analytic.project_plan")).pos(rt::Value::Int(0)))?))?))?;
 if !(rt::ops::truth(&rt::call::load(&l_project_plan, "project_plan")?)?) {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::builtins::call(ctx, "odoo.translate", rt::Args::new().pos(rt::Value::str("A 'Project' plan needs to exist and its id needs to be set as `analytic.project_plan` in the system variables")))?));
@@ -2105,9 +2104,7 @@ return Err(e);
 l_other_plans = rt::ops::binary(rt::ops::Op::Sub, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("parent_id"), rt::Value::str("="), rt::Value::Bool(false)])])))?, &rt::call::load(&l_project_plan, "project_plan")?)?;
 return Ok(rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_project_plan, "project_plan")?, "id")?, rt::ops::attr(ctx, &rt::call::load(&l_other_plans, "other_plans")?, "ids")?]));
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "account.analytic.plan.__get_all_plans")
@@ -27881,16 +27878,13 @@ let mut l_application = p.required("application")?;
 p.finish()?;
 let mut l_res = rt::Value::Unbound;
 let kept = ("odoo.addons.base.models.decimal_precision#645", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::call::load(&l_application, "application")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("digits")])))?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::Value::str("select digits from decimal_precision where name=%s")).pos(rt::Value::tuple(vec![rt::call::load(&l_application, "application")?])))?;
 l_res = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "fetchone", rt::Args::new())?;
 return Ok(if rt::ops::truth(&rt::call::load(&l_res, "res")?)? { rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::Int(0))? } else { rt::Value::Int(2) });
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "decimal.precision.precision_get")
@@ -27976,16 +27970,13 @@ let mut l_key = p.required("key")?;
 p.finish()?;
 let mut l_result = rt::Value::Unbound;
 let kept = ("odoo.addons.base.models.ir_config_parameter#2636", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::call::load(&l_key, "key")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("key"), rt::Value::str("value")])))?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::Value::str("SELECT value FROM ir_config_parameter WHERE key = %s")).pos(rt::Value::list(vec![rt::call::load(&l_key, "key")?])))?;
 l_result = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "fetchone", rt::Args::new())?;
 return Ok({ let b1 = rt::call::load(&l_result, "result")?; if !rt::ops::truth(&b1)? { b1 } else { rt::ops::getitem(ctx, &rt::call::load(&l_result, "result")?, &rt::Value::Int(0))? } });
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "ir.config_parameter._get_param")
@@ -28287,8 +28278,7 @@ let mut l_name = rt::Value::Unbound;
 let mut l_query = rt::Value::Unbound;
 let mut l_result = rt::Value::Unbound;
 let kept = ("odoo.addons.base.models.ir_model#103667", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::call::load(&l_xmlid, "xmlid")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 {
 let v1 = rt::ops::call_method(ctx, &rt::call::load(&l_xmlid, "xmlid")?, "split", rt::Args::new().pos(rt::Value::str(".")).pos(rt::Value::Int(1)))?;
 let mut u2 = rt::ops::unpack(&v1.clone(), 2)?;
@@ -28306,9 +28296,7 @@ return Err(e);
 }
 return Ok(rt::call::load(&l_result, "result")?);
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "ir.model.data._xmlid_lookup")
@@ -28390,15 +28378,12 @@ let mut l_model_name = p.required("model_name")?;
 p.finish()?;
 let mut l_cr = rt::Value::Unbound;
 let kept = ("odoo.addons.base.models.ir_model#39999", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::call::load(&l_model_name, "model_name")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 l_cr = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?;
 rt::ops::call_method(ctx, &rt::call::load(&l_cr, "cr")?, "execute", rt::Args::new().pos(rt::Value::str("SELECT name, id FROM ir_model_fields WHERE model=%s")).pos(rt::Value::list(vec![rt::call::load(&l_model_name, "model_name")?])))?;
 return Ok(rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_cr, "cr")?, "fetchall", rt::Args::new())?))?);
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "ir.model.fields._get_ids")
@@ -29370,8 +29355,7 @@ let mut l_accessible = rt::Value::Unbound;
 let mut l_accessible_branch_ids = rt::Value::Unbound;
 let mut l_current = rt::Value::Unbound;
 let kept = ("odoo.addons.base.models.res_company#21064", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "companies")?, "ids")?))?, rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?, rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "uid")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
 l_accessible_branch_ids = rt::Value::list(vec![]);
 l_accessible = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "companies")?;
@@ -29385,9 +29369,7 @@ return Ok(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?);
 }
 return Ok(rt::call::load(&l_accessible_branch_ids, "accessible_branch_ids")?);
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.company.__accessible_branches")
@@ -31347,8 +31329,7 @@ let mut l_data = rt::Value::Unbound;
 let mut l_groups = rt::Value::Unbound;
 let mut l_id_to_refs = rt::Value::Unbound;
 let kept = ("odoo.addons.base.models.res_groups#17992", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 l_groups = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "search", rt::Args::new().pos(rt::Value::list(vec![])).kw("order", rt::Value::str("id")))?;
 l_id_to_refs = rt::ops::call_method(ctx, &rt::call::load(&l_groups, "groups")?, "_get_external_ids", rt::Args::new())?;
 l_data = { let mut d1 = rt::Dict::default(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_groups, "groups")?)?; let mut l_group = rt::Value::Unbound;
@@ -31356,9 +31337,7 @@ while let Some(v3) = it2.next()? { l_group = v3;
 d1.insert(rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "id")?, { let mut d4 = rt::Dict::default(); d4.insert(rt::Value::str("refs"), { let b5 = rt::ops::getitem(ctx, &rt::call::load(&l_id_to_refs, "id_to_refs")?, &rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "id")?)?; if rt::ops::truth(&b5)? { b5 } else { rt::Value::list(vec![rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "id")?))?]) } })?; d4.insert(rt::Value::str("supersets"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "implied_ids")?, "ids")?)?; d4.insert(rt::Value::str("disjoints"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "disjoint_ids")?, "ids")?)?; rt::Value::dict(d4) })?; } rt::Value::dict(d1) };
 return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.set_expression.SetDefinitions")?, rt::Args::new().pos(rt::call::load(&l_data, "data")?))?);
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.groups._get_group_definitions")
@@ -31390,8 +31369,7 @@ let mut p = rt::Params::new("_get_view_group_hierarchy", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 let kept = ("odoo.addons.base.models.res_groups#16308", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "lang")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 return Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("groups"), { let mut d2 = rt::Dict::default(); let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "search", rt::Args::new().pos(rt::Value::list(vec![])))?)?; let mut l_group = rt::Value::Unbound;
 while let Some(v4) = it3.next()? { l_group = v4;
 d2.insert(rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "id")?, { let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("id"), rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "id")?)?; d5.insert(rt::Value::str("name"), rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "name")?)?; d5.insert(rt::Value::str("comment"), rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "comment")?)?; d5.insert(rt::Value::str("privilege_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "privilege_id")?, "id")?)?; d5.insert(rt::Value::str("disjoint_ids"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "disjoint_ids")?, "ids")?)?; d5.insert(rt::Value::str("implied_ids"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "implied_ids")?, "ids")?)?; d5.insert(rt::Value::str("all_implied_ids"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "all_implied_ids")?, "ids")?)?; d5.insert(rt::Value::str("all_implied_by_ids"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "all_implied_by_ids")?, "ids")?)?; rt::Value::dict(d5) })?; } rt::Value::dict(d2) })?; d1.insert(rt::Value::str("privileges"), { let mut d6 = rt::Dict::default(); let mut it7 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.groups.privilege"))?, "search", rt::Args::new().pos(rt::Value::list(vec![])))?)?; let l_privilege = rt::unbound();
@@ -31424,9 +31402,7 @@ Ok(rt::ops::attr(ctx, &rt::call::load(&l_p, "p")?, "group_ids")?)
 })
 }))?, "ids")?)?; rt::Value::dict(d16) }); } rt::Value::list(x13) })?; rt::Value::dict(d1) });
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.groups._get_view_group_hierarchy")
@@ -34585,14 +34561,11 @@ let mut l_self = p.required("self")?;
 p.finish()?;
 let mut l_domain = rt::Value::Unbound;
 let kept = ("odoo.addons.base.models.res_users#32743", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 l_domain = rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("active"), rt::Value::str("="), rt::Value::Bool(true)]), rt::Value::tuple(vec![rt::Value::str("user_ids"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?])]);
 return Ok(rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "search", rt::Args::new().pos(rt::call::load(&l_domain, "domain")?))?, "_ids")?);
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.users._get_company_ids")
@@ -34605,14 +34578,11 @@ let mut p = rt::Params::new("_get_group_ids", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 let kept = ("odoo.addons.base.models.res_users#48219", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
 return Ok(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().pos({ let mut d1 = rt::Dict::default(); rt::Value::dict(d1) }))?, "all_group_ids")?, "_ids")?);
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.users._get_group_ids")
@@ -34754,15 +34724,12 @@ p.finish()?;
 let mut l_readable = rt::Value::Unbound;
 let mut l_writeable = rt::Value::Unbound;
 let kept = ("odoo.addons.base.models.res_users#6719", rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?]));
-if let Some(made) = ctx.kept(&kept) { return Ok(made); }
-let made = (|| -> rt::R {
+ctx.remember(kept, || {
 l_readable = rt::builtins::call(ctx, "frozenset", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "SELF_READABLE_FIELDS")?))?;
 l_writeable = rt::builtins::call(ctx, "frozenset", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "SELF_WRITEABLE_FIELDS")?))?;
 return Ok(rt::Value::tuple(vec![rt::call::load(&l_readable, "readable")?, rt::call::load(&l_writeable, "writeable")?]));
 Ok(rt::Value::None)
-})()?;
-ctx.keep(kept, &made);
-Ok(made)
+})
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.users._self_accessible_fields")

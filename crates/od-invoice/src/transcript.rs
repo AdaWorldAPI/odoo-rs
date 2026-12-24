@@ -80,7 +80,9 @@ fn cell_to(cell: &Cell) -> Json {
         Cell::Bool(b) => json!(b),
         Cell::Int(i) => json!(i),
         Cell::Text(s) => json!(s),
-        Cell::Float(x) => json!({ "float": x }),
+        Cell::Float(x) if x.is_finite() => json!({ "float": x }),
+        // JSON has no such number.
+        Cell::Float(x) => json!({ "float": x.to_string() }),
         Cell::Date(s) => json!({ "date": s }),
         Cell::Json(value) => json!({ "json": value }),
         Cell::List(cells) => json!(cells.iter().map(cell_to).collect::<Vec<_>>()),
@@ -97,7 +99,10 @@ fn cell_from(json: &Json) -> Option<Cell> {
         Json::Object(of) => {
             let (kind, value) = of.iter().next()?;
             match kind.as_str() {
-                "float" => Cell::Float(value.as_f64()?),
+                "float" => Cell::Float(match value {
+                    Json::String(x) => x.parse().ok()?,
+                    x => x.as_f64()?,
+                }),
                 "date" => Cell::Date(value.as_str()?.to_owned()),
                 "json" => Cell::Json(value.clone()),
                 _ => return None,
@@ -169,5 +174,24 @@ impl Database for Replay {
             state: String::new(),
             message: format!("asked\n{sql}\nwhere the transcript has\n{expected}"),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_float_that_json_does_not_have_is_read_back() {
+        for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.0, 0.1] {
+            let text = cell_to(&Cell::Float(x)).to_string();
+            let Some(Cell::Float(y)) = cell_from(&serde_json::from_str(&text).unwrap()) else {
+                panic!("{text}")
+            };
+            assert!(
+                x.to_bits() == y.to_bits() || x.is_nan() && y.is_nan(),
+                "{text}"
+            );
+        }
     }
 }

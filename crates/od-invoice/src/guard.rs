@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 
 use od_orm::database::{Cell, Database};
 
-use crate::{array, Action, ActionError, Done, FULL, LINE, MOVE, PARTIAL, REVERSAL};
+use crate::{array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, REVERSAL};
 
 const HARVEST: &str = include_str!("../../../harvest/lower/odoo.overrides.tsv");
 const REVIEWED: &str = include_str!("reviewed.tsv");
@@ -54,14 +54,8 @@ fn refused<T>(what: String) -> Done<T> {
     Err(ActionError::Unsupported(what))
 }
 
-/// Refuse an action that needs a rule which is not here. `made` are the moves
-/// that it created, once it is done.
-pub(crate) fn check(
-    database: &dyn Database,
-    company: i32,
-    action: &Action,
-    made: &[i32],
-) -> Done<()> {
+/// The addons of a database.
+pub(crate) fn installed(database: &dyn Database) -> Done<BTreeSet<String>> {
     let sql = "SELECT name::text FROM ir_module_module
                 WHERE state IN ('installed', 'to upgrade', 'to remove') ORDER BY name";
     let installed = database.query(sql)?.rows;
@@ -69,8 +63,12 @@ pub(crate) fn check(
         Some(Cell::Text(name)) => Some(name.clone()),
         _ => None,
     });
-    let installed: BTreeSet<String> = installed.collect();
-    let unreviewed = unreviewed(&installed);
+    Ok(installed.collect())
+}
+
+/// Refuse a database with an addon whose rules nobody has reviewed.
+pub(crate) fn addons(installed: &BTreeSet<String>) -> Done<()> {
+    let unreviewed = unreviewed(installed);
     if !unreviewed.is_empty() {
         let some = unreviewed[..unreviewed.len().min(3)].join(", ");
         return refused(format!(
@@ -78,8 +76,17 @@ pub(crate) fn check(
             unreviewed.len()
         ));
     }
-    let (model, ids) = action.records();
-    let ids = if made.is_empty() { ids } else { made };
+    Ok(())
+}
+
+/// Refuse records that need a rule which is not here.
+pub(crate) fn check(
+    database: &dyn Database,
+    installed: &BTreeSet<String>,
+    company: i32,
+    model: &str,
+    ids: &[i32],
+) -> Done<()> {
     let ids = array(ids);
     for [of, addon, what, condition] in rows(REFUSED) {
         // The rules of an addon that is compiled here apply without it too.

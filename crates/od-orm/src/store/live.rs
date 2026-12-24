@@ -71,8 +71,16 @@ impl Live {
         Ok(self.database.query(sql)?)
     }
 
-    /// Forget everything, also what was not written.
+    /// What ends or takes back a part of the transaction, which an error does
+    /// not stand against.
+    pub(super) fn control(&self, sql: &str) -> R<()> {
+        self.database.query(sql)?;
+        Ok(())
+    }
+
+    /// Forget everything, also what was not written, and what went wrong with it.
     pub(super) fn forget(&self) {
+        self.failed.borrow_mut().take();
         self.kept.borrow_mut().clear();
         self.whole.borrow_mut().clear();
         self.touched.borrow_mut().clear();
@@ -202,6 +210,20 @@ fn of_company(name: &str, company: i64) -> String {
     format!("{name}@{company}")
 }
 
+/// A column as SQL reads it: of a translated text what it is in English.
+pub(super) fn in_english(
+    columns: &BTreeMap<String, String>,
+    alias: &str,
+    name: &str,
+    field: &Field,
+) -> String {
+    let is_text = matches!(field.kind.as_str(), "char" | "text" | "html");
+    match columns.get(name) {
+        Some(kind) if kind == "jsonb" && is_text => format!("({alias}.\"{name}\" ->> 'en_US')"),
+        _ => format!("{alias}.\"{name}\""),
+    }
+}
+
 impl Store {
     pub(super) fn live(&self) -> Option<&Live> {
         self.0.live.as_ref()
@@ -233,13 +255,9 @@ impl Store {
                 order.join(", ")
             )));
         }
-        Ok(columns.get(name).map(|kind| {
-            if kind == "jsonb" && matches!(field.kind.as_str(), "char" | "text" | "html") {
-                format!("t.\"{name}\" ->> 'en_US'")
-            } else {
-                format!("t.\"{name}\"")
-            }
-        }))
+        Ok(columns
+            .contains_key(name)
+            .then(|| in_english(columns, "t", name, field)))
     }
 
     /// Load what the database has of these records and the store does not.
@@ -320,6 +338,24 @@ impl Store {
             _ => {}
         }
         Ok(known(self) == Some(true))
+    }
+
+    /// The same, for what cannot be done to one that is not there.
+    pub(super) fn must_be_there(&self, model: &str, id: i64) -> R<()> {
+        if self.is_there(model, id)? {
+            return Ok(());
+        }
+        let what = format!("Record does not exist or has been deleted.\n(Record: {model}({id},))");
+        Err(Exc::new("odoo.exceptions.MissingError", what))
+    }
+
+    /// The ids of the records of a model that were made in this transaction
+    /// and are still there.
+    pub fn made(&self, model: &str) -> Vec<i64> {
+        let rows = self.0.rows.borrow();
+        let rows = rows.get(model).into_iter().flatten();
+        let made = rows.filter(|(id, row)| **id > 0 && row.made && row.present);
+        made.map(|(id, _)| *id).collect()
     }
 
     /// The value of a company dependent field for the company of `env`.
@@ -819,7 +855,7 @@ impl Store {
                     let field = self.0.registry.field(model, name);
                     slot.stale() && field.is_some_and(|f| f.stored)
                 });
-                if !row.slots.is_empty() {
+                if row.made || !row.slots.is_empty() {
                     waiting.entry(model.clone()).or_default().push(*id);
                 }
             }
@@ -829,6 +865,9 @@ impl Store {
         live.whole.borrow_mut().clear();
         // A deletion may have taken others with it.
         for (model, ids) in waiting {
+            if live.columns(&model)?.is_none() {
+                continue;
+            }
             let table = table_of(&model);
             let sql = format!("SELECT id FROM {table} WHERE id = ANY({})", list(&ids));
             let there: BTreeSet<i64> = ids_of(live.run(&sql)?)?.into_iter().collect();

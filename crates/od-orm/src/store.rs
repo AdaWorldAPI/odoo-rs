@@ -1008,7 +1008,7 @@ impl Store {
             ("many2one" | "many2many", Value::Records(v)) if *v.model == *field.comodel => {
                 relation(v.ids.to_vec())
             }
-            ("many2one" | "many2many", v) if !v.truthy() => relation(Vec::new()),
+            // Without a command it stays as it is.
             ("many2many", Value::List(commands)) => {
                 let mut ids = Vec::new();
                 if let [id] = &*r.ids {
@@ -1032,6 +1032,7 @@ impl Store {
                 }
                 relation(ids)
             }
+            ("many2one" | "many2many", v) if !v.truthy() => relation(Vec::new()),
             ("date", Value::Str(s)) => Value::Date(Date::parse(s)?),
             ("binary", Value::None) => Value::Bool(false),
             ("binary", v) => v.clone(),
@@ -1809,6 +1810,9 @@ const CURSOR: &str = "odoo.sql_db.Cursor";
 const CACHE: &str = "odoo.orm.Cache";
 /// A savepoint of the transaction, likewise.
 const SAVEPOINT: &str = "odoo.sql_db.Savepoint";
+/// Its id: whether what the store knows goes with it.
+const PLAIN: i64 = 1;
+const FLUSHING: i64 = 2;
 /// `env.registry`, likewise.
 const POOL: &str = "odoo.orm.Registry";
 
@@ -2097,10 +2101,8 @@ impl Host for Store {
             };
         }
         if (&*records.model, name) == (SAVEPOINT, "rollback") {
-            return self.with_live(|live| {
-                live.run("ROLLBACK TO SAVEPOINT od_orm")?;
-                Ok(Value::None)
-            });
+            self.roll_back(*records.ids == [FLUSHING])?;
+            return Ok(Value::None);
         }
         if &*records.model == CURSOR {
             return self.cursor(ctx, name, &args);
@@ -2145,6 +2147,24 @@ fn held_places(args: &Args) -> R<Vec<Place>> {
         }
     }
     Ok(places)
+}
+
+/// Ids that are written to a many2many are all that it has afterwards, where
+/// commands change what it has.
+fn instead(value: Value) -> R {
+    let ids = match &value {
+        Value::Tuple(ids) => ids.to_vec(),
+        Value::List(all) => {
+            let all = all.borrow();
+            match all.first() {
+                None | Some(Value::Tuple(_) | Value::List(_)) => return Ok(value.clone()),
+                Some(_) => all.to_vec(),
+            }
+        }
+        _ => return Ok(value),
+    };
+    let set = vec![Value::Int(6), Value::Int(0), Value::list(ids)];
+    Ok(Value::list(vec![Value::tuple(set)]))
 }
 
 /// `field.convert_to_write(value, record)`: a record as its id, several as a
@@ -2266,6 +2286,11 @@ impl Store {
             ("create", Some(values)) => self.create_all(ctx, records, std::slice::from_ref(values)),
             ("write", Some(values)) => {
                 let (model, env) = (&*records.model, &records.env);
+                if self.live().is_some() {
+                    for id in records.ids.iter() {
+                        self.must_be_there(model, *id)?;
+                    }
+                }
                 let (plain, lists) = self.split(model, values)?;
                 for id in records.ids.iter() {
                     let mut names = self.set(ctx, model, *id, &plain, env)?;
@@ -2332,11 +2357,7 @@ impl Store {
                 let id = self.unstored(ctx, model, values, env, &mut Vec::new())?;
                 Ok(single(model, id, env))
             }
-            ("exists", None)
-                if self
-                    .live()
-                    .is_some_and(|_| records.ids.iter().all(|id| *id > 0)) =>
-            {
+            ("exists", None) if self.live().is_some() => {
                 let mut kept = Vec::new();
                 for id in records.ids.iter() {
                     if self.is_there(&records.model, *id)? {
@@ -2455,9 +2476,14 @@ impl Store {
             let value = values
                 .with_dict(|d| d.get(&key).cloned())
                 .unwrap_or(Value::None);
-            if self.known(model, &name)?.kind == "one2many" {
+            let field = self.known(model, &name)?;
+            if field.kind == "one2many" {
                 lists.push((name, value));
             } else {
+                let value = match field.kind.as_str() {
+                    "many2many" => instead(value)?,
+                    _ => value,
+                };
                 plain.insert(key, value)?;
             }
         }
@@ -2740,35 +2766,38 @@ impl Store {
     /// `with env.cr.savepoint(flush=...) as savepoint`. Only a flushing one
     /// forgets what the store knows when it is rolled back.
     fn savepoint(&self, flush: bool) -> Value {
-        const NAME: &str = "od_orm";
         let store = self.clone();
-        let run = |store: &Self, sql: &str| store.with_live(|live| live.run(sql).map(|_| ()));
-        let roll_back = move |store: &Self| -> R<()> {
-            run(store, &format!("ROLLBACK TO SAVEPOINT {NAME}"))?;
-            if flush {
-                store.forget_all();
-            }
-            Ok(())
-        };
         context::manager(move |ctx| {
             if flush {
                 store.flush_all(ctx, &store.0.env)?;
             }
-            run(&store, &format!("SAVEPOINT {NAME}"))?;
-            let handle = single(SAVEPOINT, 1, &store.0.env);
+            store.with_live(|live| live.run("SAVEPOINT od_orm"))?;
+            let kind = if flush { FLUSHING } else { PLAIN };
             Ok(context::Entered {
-                value: handle,
+                value: single(SAVEPOINT, kind, &store.0.env),
                 exit: Box::new(move |ctx, thrown| {
-                    if thrown.is_some() {
-                        roll_back(&store)?;
-                    } else if flush {
-                        store.flush_all(ctx, &store.0.env)?;
+                    let written = if flush && thrown.is_none() {
+                        store.flush_all(ctx, &store.0.env)
+                    } else {
+                        Ok(())
+                    };
+                    if thrown.is_some() || written.is_err() {
+                        store.roll_back(flush)?;
                     }
-                    run(&store, &format!("RELEASE SAVEPOINT {NAME}"))?;
-                    Ok(false)
+                    store.with_live(|live| live.control("RELEASE SAVEPOINT od_orm"))?;
+                    written.map(|()| false)
                 }),
             })
         })
+    }
+
+    /// Back to the last savepoint, as often as somebody likes.
+    fn roll_back(&self, flush: bool) -> R<()> {
+        self.with_live(|live| live.control("ROLLBACK TO SAVEPOINT od_orm"))?;
+        if flush {
+            self.forget_all();
+        }
+        Ok(())
     }
 
     /// Forget everything, also what is still to be computed.

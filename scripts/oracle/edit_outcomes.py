@@ -22,9 +22,11 @@ for edit, line in zip(map(json.loads, edits), lines):
         # `_post` collects its messages in a set of strings, whose order is
         # another in every run of Python.
         said = answer.removeprefix("refused: ").split(" | ")
+        # Where it was raised comes after it.
+        said = [line for line in said if not line.startswith("  in ")]
         said[0] = said[0].split(": ", 1)[-1] if said[0].startswith("odoo.exceptions.") else said[0]
         wanted = edit[-1].split("\n")
-        fits = answer.startswith("refused: ") and sorted(said[: len(wanted)]) == sorted(wanted)
+        fits = answer.startswith("refused: ") and sorted(said) == sorted(wanted)
         counts[f"refused: {edit[-1]}" if fits else "wrongly made or for another reason"] += 1
     if not fits:
         wrong += 1
