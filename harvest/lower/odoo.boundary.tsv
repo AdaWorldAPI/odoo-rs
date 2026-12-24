@@ -1,0 +1,203 @@
+#version 1
+#schema name	kind	callers	defined	reason
+Markup	NOT_FOUND	2	-	-
+Store	NOT_FOUND	1	-	-
+_activate_group_account_secured	NOT_FOUND	1	-	-
+_avatar_generate_svg	NOT_FOUND	1	-	undeclared
+_build_no_journal_error_msg	ORE	1	addons/account/models/account_journal_dashboard.py:923	-
+_bus_send	NOT_FOUND	1	-	undeclared
+_check_access	ORM	3	odoo/orm/models.py:4141	-
+_check_company_domain	BASE+ORM	1	odoo/addons/base/models/res_users.py:169,odoo/orm/models.py:4003	undeclared
+_check_groups	NOT_FOUND	1	-	undeclared
+_create_first_product_variant	NOT_FOUND	1	-	undeclared
+_create_tracking_values	NOT_FOUND	1	-	undeclared
+_create_variant_ids	NOT_FOUND	2	-	undeclared
+_description_selection	NOT_FOUND	5	-	undeclared
+_description_string	ORM	1	odoo/orm/fields.py:955	-
+_detach_attachments	INSTEAD	1	addons/account/models/account_move.py:6346	the files of a move are not here
+_field_to_sql	ORM	6	odoo/orm/models.py:2916	-
+_from_account_code	NOT_FOUND	1	-	undeclared
+_get_all_cache_ids	ORM	1	odoo/orm/fields.py:1564	undeclared
+_get_chart_template_mapping	NOT_FOUND	1	-	undeclared
+_get_code	NOT_FOUND	1	-	undeclared
+_get_html_link	MAIL	10	addons/mail/models/models.py:854	-
+_get_most_frequent_account_for_partner	INSTEAD	1	addons/account/models/account_account.py:783	a query of its own
+_get_payment_method_domain	NOT_FOUND	1	-	undeclared
+_get_payment_method_information	NOT_FOUND	1	-	undeclared
+_get_rates	INSTEAD	1	odoo/addons/base/models/res_currency.py:120	asks with the queries of _search, which od-orm answers with records
+_get_records_action	NOT_FOUND	1	-	-
+_get_tax_included_unit_price	ORE	1	addons/account/models/product.py:225	-
+_guess_chart_template	NOT_FOUND	1	-	undeclared
+_increase_rank	INSTEAD	1	addons/account/models/partner.py:809	in a transaction of its own, after this one
+_installed	NOT_FOUND	1	-	undeclared
+_mail_track	MAIL	4	addons/mail/models/models.py:226	-
+_message_log	MAIL	7	addons/mail/models/mail_thread.py:2901	-
+_message_log_batch	MAIL	3	addons/mail/models/mail_thread.py:2919	-
+_order	NOT_FOUND	6	-	-
+_read_group	ORM	13	odoo/orm/models.py:1866	-
+_rec_name	NOT_FOUND	1	-	-
+_render	NOT_FOUND	1	-	undeclared
+_search	ORM	7	odoo/orm/models.py:5342	-
+_sync_all_plan_column	INSTEAD	2	addons/analytic/models/analytic_plan.py:314	changes the schema
+_synchronize_from_moves	NOT_FOUND	1	-	-
+_user_can_trust	INSTEAD	4	addons/account/models/res_partner_bank.py:273,odoo/addons/base/models/res_bank.py:182	who may do what
+account.account._field_to_sql	INSTEAD	4	addons/account/models/account_account.py:130	a query of its own
+account.account.copy_data	INSTEAD	2	addons/account/models/account_account.py:924	invoices change no master data
+account.account.create	INSTEAD	12	addons/account/models/account_account.py:1032	invoices change no master data
+account.account.write	INSTEAD	14	addons/account/models/account_account.py:1074	invoices change no master data
+account.analytic.applicability.create	INSTEAD	12	addons/analytic/models/analytic_plan.py:475	invoices change no master data
+account.analytic.applicability.write	INSTEAD	14	addons/analytic/models/analytic_plan.py:480	invoices change no master data
+account.analytic.plan.create	INSTEAD	12	addons/analytic/models/analytic_plan.py:406	invoices change no master data
+account.analytic.plan.unlink	INSTEAD	20	addons/analytic/models/analytic_plan.py:270	invoices change no master data
+account.analytic.plan.write	INSTEAD	14	addons/analytic/models/analytic_plan.py:411	invoices change no master data
+account.fiscal.position.create	INSTEAD	12	addons/account/models/partner.py:191	invoices change no master data
+account.fiscal.position.write	INSTEAD	14	addons/account/models/partner.py:200	invoices change no master data
+account.group.create	INSTEAD	12	addons/account/models/account_account.py:1610	invoices change no master data
+account.group.unlink	INSTEAD	20	addons/account/models/account_account.py:1622	invoices change no master data
+account.group.write	INSTEAD	14	addons/account/models/account_account.py:1616	invoices change no master data
+account.journal.copy_data	INSTEAD	2	addons/account/models/account_journal.py:728	invoices change no master data
+account.journal.create	INSTEAD	12	addons/account/models/account_journal.py:1021	invoices change no master data
+account.journal.unlink	INSTEAD	20	addons/account/models/account_journal.py:717	invoices change no master data
+account.journal.write	INSTEAD	14	addons/account/models/account_journal.py:760	invoices change no master data
+account.move.line._field_to_sql	INSTEAD	2	addons/account/models/account_move_line.py:2117	a query of its own
+account.move.line.invalidate_model	INSTEAD	0	addons/account/models/account_move_line.py:1668	od-orm forgets the moves too
+account.move.line.invalidate_recordset	INSTEAD	5	addons/account/models/account_move_line.py:1678	od-orm forgets the moves too
+account.payment.term.copy_data	INSTEAD	2	addons/account/models/account_payment_term.py:275	invoices change no master data
+account.tax._message_log_repartition_lines	INSTEAD	1	addons/account/models/account_tax.py:427	nothing is said in the chatter here
+account.tax._search	INSTEAD	1	addons/account/models/account_tax.py:554	nobody searches a tax by its name
+account.tax.copy_data	INSTEAD	2	addons/account/models/account_tax.py:696	invoices change no master data
+account.tax.create	INSTEAD	12	addons/account/models/account_tax.py:676	invoices change no master data
+account.tax.write	INSTEAD	14	addons/account/models/account_tax.py:693	invoices change no master data
+action_undo_reconciliation	NOT_FOUND	1	-	-
+add	NOT_FOUND	2	-	-
+add_to_compute	ORM	6	odoo/orm/environments.py:453	-
+bus_send	NOT_FOUND	1	-	undeclared
+calc_check_digits	NOT_FOUND	1	-	-
+clear_cache	NOT_FOUND	16	-	-
+contains	ORM	2	odoo/orm/environments.py:691	-
+convert_to_cache	ORM	3	odoo/orm/fields.py:1035,odoo/orm/fields_numeric.py:35,odoo/orm/fields_numeric.py:166,odoo/orm/fields_numeric.py:267	-
+convert_to_read_multi	NOT_FOUND	1	-	undeclared
+convert_to_record	ORM	1	odoo/orm/fields.py:1048,odoo/orm/fields_numeric.py:41,odoo/orm/fields_numeric.py:172,odoo/orm/fields_numeric.py:283	undeclared
+convert_to_write	ORM	3	odoo/orm/fields.py:1066,odoo/orm/fields_numeric.py:289	-
+copy	BASE+ORM	9	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549	-
+copy_data	BASE+MAIL+ORM	8	odoo/addons/base/models/res_users.py:684,addons/mail/models/mail_thread.py:414,odoo/orm/models.py:5425	-
+create	BASE+MAIL+ORE+ORM	37	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
+date	NOT_FOUND	1	-	-
+default_get	ORM	7	odoo/orm/models.py:1270	-
+dictfetchall	SQL	1	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
+email_normalize	NOT_FOUND	1	-	-
+encode	NOT_FOUND	2	-	-
+exception	NOT_FOUND	1	-	undeclared
+execute	SQL	19	odoo/sql_db.py:202,odoo/sql_db.py:420	-
+execute_query	ORM	18	odoo/orm/environments.py:527	-
+execute_query_dict	ORM	2	odoo/orm/environments.py:537	-
+execute_values	SQL	2	odoo/sql_db.py:478	-
+exists	ORM	13	odoo/orm/models.py:5563	-
+fetch	ORM	3	odoo/orm/models.py:3780	-
+fetchall	NOT_FOUND	8	-	-
+fetchone	NOT_FOUND	8	-	-
+fields_get	BASE+ORM	12	odoo/addons/base/models/res_users.py:1321,odoo/orm/models.py:3348	-
+filtered_domain	ORM	9	odoo/orm/models.py:6270	-
+flush_all	ORM	2	odoo/orm/environments.py:380	undeclared
+flush_model	ORM	22	odoo/orm/models.py:6371	-
+flush_recordset	ORM	6	odoo/orm/models.py:6385	-
+formatLang	NOT_FOUND	4	-	-
+format_amount	NOT_FOUND	1	-	-
+format_list	NOT_FOUND	2	-	-
+get_company_dependent_fallback	ORM	2	odoo/orm/fields.py:794	undeclared
+get_currency_field	ORM	1	odoo/orm/fields_numeric.py:223	-
+get_installed	NOT_FOUND	1	-	undeclared
+get_lang	NOT_FOUND	1	-	-
+get_product_accounts	ORE	1	addons/account/models/product.py:96	-
+get_trigger_tree	NOT_FOUND	1	-	undeclared
+get_values	ORM	1	odoo/orm/environments.py:785	undeclared
+has_dynamic_attributes	NOT_FOUND	1	-	undeclared
+hexdigest	NOT_FOUND	1	-	-
+invalidate_all	ORM	1	odoo/orm/environments.py:357	undeclared
+invalidate_model	ORM	3	odoo/orm/models.py:6727	-
+invalidate_recordset	ORM	7	odoo/orm/models.py:6742	-
+ir.model.create	INSTEAD	12	odoo/addons/base/models/ir_model.py:409	the schema does not change here
+ir.model.data.copy_data	INSTEAD	2	odoo/addons/base/models/ir_model.py:2336	the schema does not change here
+ir.model.data.create	INSTEAD	12	odoo/addons/base/models/ir_model.py:2343	the schema does not change here
+ir.model.data.unlink	INSTEAD	20	odoo/addons/base/models/ir_model.py:2357	the schema does not change here
+ir.model.data.write	INSTEAD	14	odoo/addons/base/models/ir_model.py:2350	the schema does not change here
+ir.model.fields.create	INSTEAD	12	odoo/addons/base/models/ir_model.py:1042	the schema does not change here
+ir.model.fields.selection.create	INSTEAD	12	odoo/addons/base/models/ir_model.py:1688	the schema does not change here
+ir.model.fields.selection.unlink	INSTEAD	20	odoo/addons/base/models/ir_model.py:1758	the schema does not change here
+ir.model.fields.selection.write	INSTEAD	14	odoo/addons/base/models/ir_model.py:1712	the schema does not change here
+ir.model.fields.unlink	INSTEAD	20	odoo/addons/base/models/ir_model.py:1003	the schema does not change here
+ir.model.fields.write	INSTEAD	14	odoo/addons/base/models/ir_model.py:1086	the schema does not change here
+ir.model.unlink	INSTEAD	20	odoo/addons/base/models/ir_model.py:362	the schema does not change here
+ir.model.write	INSTEAD	14	odoo/addons/base/models/ir_model.py:393	the schema does not change here
+is_html_empty	NOT_FOUND	4	-	-
+is_protected	ORM	5	odoo/orm/environments.py:392	-
+is_system	ORM	1	odoo/orm/environments.py:187	undeclared
+map_conditions	ORM	0	odoo/orm/domains.py:400,odoo/orm/domains.py:555,odoo/orm/domains.py:649,odoo/orm/domains.py:894	-
+message_post	MAIL	4	addons/mail/models/mail_thread.py:2205	-
+new	BASE+ORM	4	odoo/addons/base/models/res_users.py:1384,odoo/orm/models.py:6458	-
+now	SQL	3	odoo/sql_db.py:271	undeclared
+odoo.tools.misc.format_date	INSTEAD	8	-	dates in the user's language
+parse_field_expr	NOT_FOUND	0	-	-
+protecting	ORM	5	odoo/orm/environments.py:402,odoo/orm/environments.py:406,odoo/orm/environments.py:410	-
+ref	ORM	9	odoo/orm/environments.py:150,odoo/orm/environments.py:154,odoo/orm/environments.py:158	-
+res.company.create	INSTEAD	12	addons/account/models/company.py:487,odoo/addons/base/models/res_company.py:288	invoices change no master data
+res.company.write	INSTEAD	14	addons/account/models/company.py:741,addons/l10n_de/models/res_company.py:20,odoo/addons/base/models/res_company.py:359	invoices change no master data
+res.currency.create	INSTEAD	12	odoo/addons/base/models/res_currency.py:58	invoices change no master data
+res.currency.rate.create	INSTEAD	12	odoo/addons/base/models/res_currency.py:399	invoices change no master data
+res.currency.rate.write	INSTEAD	14	odoo/addons/base/models/res_currency.py:395	invoices change no master data
+res.currency.unlink	INSTEAD	20	odoo/addons/base/models/res_currency.py:66	invoices change no master data
+res.currency.write	INSTEAD	14	odoo/addons/base/models/res_currency.py:73	invoices change no master data
+res.partner.copy_data	INSTEAD	2	odoo/addons/base/models/res_partner.py:564	invoices change no master data
+res.partner.create	INSTEAD	12	addons/account/models/partner.py:782,odoo/addons/base/models/res_partner.py:934	invoices change no master data
+res.partner.write	INSTEAD	14	addons/account/models/partner.py:758,odoo/addons/base/models/res_partner.py:856	invoices change no master data
+reset_cached_properties	NOT_FOUND	1	-	-
+rollback	SQL	1	odoo/sql_db.py:122,odoo/sql_db.py:137,odoo/sql_db.py:212,odoo/sql_db.py:570	-
+savepoint	SQL	1	odoo/sql_db.py:217	-
+search	ORM	32	odoo/orm/models.py:1374	-
+search_count	ORM	20	odoo/orm/models.py:1358	-
+search_fetch	ORM	7	odoo/orm/models.py:1393	-
+unlink	BASE+MAIL+ORM	29	odoo/addons/base/models/ir_config_parameter.py:118,addons/mail/models/models.py:46,addons/mail/models/mail_thread.py:399,odoo/orm/models.py:4200	-
+with_prefetch	ORM	2	odoo/orm/models.py:6076	-
+write	BASE+MAIL+ORE+ORM	29	odoo/addons/base/models/res_users.py:596,odoo/addons/base/models/res_users.py:1369,odoo/addons/base/models/ir_config_parameter.py:110,addons/mail/models/mail_thread.py:384,addons/product/models/product_supplierinfo.py:114,odoo/orm/models.py:4340,odoo/orm/fields.py:1501	-
+odoo.models.BaseModel	BY_HAND	-	odoo/orm/models.py:334	odoo.Model
+odoo.models.Model	BY_HAND	-	odoo/orm/models.py:7068	odoo.Model
+odoo.orm.models.BaseModel	BY_HAND	-	odoo/orm/models.py:334	odoo.Model
+odoo.tools.frozendict	BY_HAND	-	odoo/tools/misc.py:964	odoo.frozendict
+odoo.orm.models.BaseModel._name	BY_HAND	-	odoo/orm/models.py:392	records
+odoo.orm.models.BaseModel._table	BY_HAND	-	odoo/orm/models.py:426	records
+odoo.orm.models.BaseModel.id	BY_HAND	-	odoo/orm/models.py:472	records
+odoo.orm.models.BaseModel.__init__	BY_HAND	-	odoo/orm/models.py:5890	records
+odoo.orm.models.BaseModel.browse	BY_HAND	-	odoo/orm/models.py:5901	records
+odoo.orm.models.BaseModel.ids	BY_HAND	-	odoo/orm/models.py:5923	records
+odoo.orm.models.BaseModel.ensure_one	BY_HAND	-	odoo/orm/models.py:5949	records
+odoo.orm.models.BaseModel.with_env	BY_HAND	-	odoo/orm/models.py:5963	records
+odoo.orm.models.BaseModel.sudo	BY_HAND	-	odoo/orm/models.py:5972	records
+odoo.orm.models.BaseModel.with_company	BY_HAND	-	odoo/orm/models.py:6009	records
+odoo.orm.models.BaseModel.with_context	BY_HAND	-	odoo/orm/models.py:6039	records
+odoo.orm.models.BaseModel.mapped	BY_HAND	-	odoo/orm/models.py:6146	records
+odoo.orm.models.BaseModel.filtered	BY_HAND	-	odoo/orm/models.py:6204	records
+odoo.orm.models.BaseModel.grouped	BY_HAND	-	odoo/orm/models.py:6244	records
+odoo.orm.models.BaseModel.sorted	BY_HAND	-	odoo/orm/models.py:6281	records
+odoo.orm.models.BaseModel._origin	BY_HAND	-	odoo/orm/models.py:6481	records
+odoo.orm.models.BaseModel.__bool__	BY_HAND	-	odoo/orm/models.py:6494	records
+odoo.orm.models.BaseModel.__len__	BY_HAND	-	odoo/orm/models.py:6498	records
+odoo.orm.models.BaseModel.__iter__	BY_HAND	-	odoo/orm/models.py:6502	records
+odoo.orm.models.BaseModel.__reversed__	BY_HAND	-	odoo/orm/models.py:6523	records
+odoo.orm.models.BaseModel.__contains__	BY_HAND	-	odoo/orm/models.py:6544	records
+odoo.orm.models.BaseModel.__add__	BY_HAND	-	odoo/orm/models.py:6563	records
+odoo.orm.models.BaseModel.concat	BY_HAND	-	odoo/orm/models.py:6567	records
+odoo.orm.models.BaseModel.__sub__	BY_HAND	-	odoo/orm/models.py:6582	records
+odoo.orm.models.BaseModel.__and__	BY_HAND	-	odoo/orm/models.py:6594	records
+odoo.orm.models.BaseModel.__or__	BY_HAND	-	odoo/orm/models.py:6606	records
+odoo.orm.models.BaseModel.union	BY_HAND	-	odoo/orm/models.py:6612	records
+odoo.orm.models.BaseModel.__eq__	BY_HAND	-	odoo/orm/models.py:6627	records
+odoo.orm.models.BaseModel.__lt__	BY_HAND	-	odoo/orm/models.py:6636	records
+odoo.orm.models.BaseModel.__le__	BY_HAND	-	odoo/orm/models.py:6644	records
+odoo.orm.models.BaseModel.__gt__	BY_HAND	-	odoo/orm/models.py:6657	records
+odoo.orm.models.BaseModel.__ge__	BY_HAND	-	odoo/orm/models.py:6665	records
+odoo.orm.models.BaseModel.__int__	BY_HAND	-	odoo/orm/models.py:6675	records
+odoo.orm.models.BaseModel.__repr__	BY_HAND	-	odoo/orm/models.py:6678	records
+odoo.orm.models.BaseModel.__hash__	BY_HAND	-	odoo/orm/models.py:6681	records
+odoo.orm.models.BaseModel.__deepcopy__	BY_HAND	-	odoo/orm/models.py:6684	records
+odoo.orm.models.BaseModel.__getitem__	BY_HAND	-	odoo/orm/models.py:6693	records
+odoo.orm.models.BaseModel.__setitem__	BY_HAND	-	odoo/orm/models.py:6713	records

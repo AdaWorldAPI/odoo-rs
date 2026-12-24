@@ -5,8 +5,9 @@ use std::collections::BTreeMap;
 
 use ruff_python_polyfill::{FieldType, Value};
 
-/// The values a one2many's lines must have: field, accepted values.
-pub type Leaves = Vec<(String, Vec<serde_json::Value>)>;
+/// What a one2many's lines must have: a field, some values, and whether it has
+/// one of them or none.
+pub type Leaves = Vec<(String, Vec<serde_json::Value>, bool)>;
 
 /// A field as the registry has it.
 #[derive(Debug, Clone, Default)]
@@ -42,12 +43,17 @@ pub struct Field {
     pub depends: Vec<Vec<String>>,
     /// Computed before a new record is stored, which then has a value of it,
     /// be it an empty one.
-    pub precompute: bool,
+    pub precompute: u32,
     /// Whether a copy of the record takes the value over.
     pub copied: bool,
     /// For a stored many2one, what becomes of the record when the one it leads
     /// to is deleted: `set null`, `cascade` or `restrict`.
     pub ondelete: String,
+    /// Not to be changed by a user.
+    pub readonly: bool,
+    /// The method that turns a condition on a field without a column into one
+    /// on others.
+    pub search: String,
 }
 
 impl Field {
@@ -93,9 +99,13 @@ pub struct Registry {
     /// By model, the fields its records are read in order of, and whether each
     /// descends.
     orders: BTreeMap<String, Vec<(String, bool)>>,
+    /// What Odoo sets of a model when it loads it, `_order` and others.
+    attributes: BTreeMap<String, BTreeMap<String, String>>,
     /// By model, the methods that check its records and the fields after whose
     /// change they do.
     checks: BTreeMap<String, Vec<(String, Vec<String>)>>,
+    /// By model: the methods `@api.ondelete` runs before a deletion.
+    deletions: BTreeMap<String, Vec<String>>,
 }
 
 fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
@@ -111,14 +121,14 @@ fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
                     ("=", v @ (serde_json::Value::String(_) | serde_json::Value::Bool(_))) => {
                         vec![v]
                     }
-                    ("in", serde_json::Value::Array(vs))
+                    ("in" | "not in", serde_json::Value::Array(vs))
                         if vs.iter().all(serde_json::Value::is_string) =>
                     {
                         vs
                     }
                     _ => return None,
                 };
-                Some((field, values))
+                Some((field, values, op != "not in"))
             })
             .collect::<Option<Vec<_>>>()
     };
@@ -127,7 +137,12 @@ fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
 
 impl Registry {
     /// Parses the exported tables. The error names the line.
-    pub fn parse(fields: &str, models: &str, checks: &str) -> Result<Self, String> {
+    pub fn parse(
+        fields: &str,
+        models: &str,
+        checks: &str,
+        deletions: &str,
+    ) -> Result<Self, String> {
         let mut lines = fields.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<&str> = lines.next().ok_or("an empty table")?.split('\t').collect();
         let mut registry = Self::default();
@@ -180,9 +195,16 @@ impl Registry {
                         .iter()
                         .map(|p| split(p, '.'))
                         .collect(),
-                    precompute: get("precompute")? == "1",
+                    precompute: match get("precompute")? {
+                        "" => 0,
+                        place => place
+                            .parse()
+                            .map_err(|_| format!("precompute in: {line}"))?,
+                    },
                     copied: get("copy")? == "1",
                     ondelete: get("ondelete")?.to_owned(),
+                    readonly: get("readonly")? == "1",
+                    search: get("search")?.to_owned(),
                 };
             registry
                 .models
@@ -191,10 +213,18 @@ impl Registry {
                 .insert(get("field")?.to_owned(), field);
         }
         registry.link();
-        for line in models.lines().filter(|l| !l.starts_with('#')).skip(1) {
-            let (model, order) = line
-                .split_once('\t')
-                .ok_or_else(|| format!("no order in: {line}"))?;
+        let mut lines = models.lines().filter(|l| !l.starts_with('#'));
+        let columns: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
+        for line in lines {
+            let cells: Vec<&str> = line.split('\t').collect();
+            let [model, order, ..] = cells[..] else {
+                return Err(format!("no order in: {line}"));
+            };
+            let attributes = columns.iter().zip(&cells).skip(1);
+            let attributes = attributes.map(|(name, cell)| (format!("_{name}"), (*cell).to_owned()));
+            registry
+                .attributes
+                .insert(model.to_owned(), attributes.collect());
             let parts = order.split(',').map(|part| {
                 let mut words = part.split_whitespace();
                 let field = words.next().unwrap_or_default().to_owned();
@@ -213,7 +243,25 @@ impl Registry {
             let of_model = registry.checks.entry(model.to_owned()).or_default();
             of_model.push((method.to_owned(), fields));
         }
+        for line in deletions.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let (model, method) = line
+                .split_once('\t')
+                .ok_or_else(|| format!("no check of a deletion: {line}"))?;
+            let of_model = registry.deletions.entry(model.to_owned()).or_default();
+            of_model.push(method.to_owned());
+        }
         Ok(registry)
+    }
+
+    /// Take over fields that only one database has, each with its model. One of
+    /// a model that is not here is left out.
+    pub fn extend(&mut self, fields: Vec<(String, Field)>) {
+        for (model, field) in fields {
+            if let Some(known) = self.models.get_mut(&model) {
+                known.insert(field.name.clone(), field);
+            }
+        }
+        self.link();
     }
 
     /// Turn each dependency path into an entry per step: a field depends on
@@ -222,6 +270,11 @@ impl Registry {
         let mut dependents: BTreeMap<Id, Vec<Dependent>> = BTreeMap::new();
         for (model, fields) in &self.models {
             for (name, field) in fields {
+                // The domain of a many2many names fields too, but nothing
+                // computes it again when they change.
+                if field.compute.is_empty() && field.related.is_empty() {
+                    continue;
+                }
                 for path in &field.depends {
                     let mut at = model.as_str();
                     for (step, part) in path.iter().enumerate() {
@@ -266,6 +319,16 @@ impl Registry {
         self.orders.get(model).map(Vec::as_slice)
     }
 
+    /// An attribute of a model, empty for `None`.
+    pub(crate) fn attribute(&self, model: &str, name: &str) -> Option<&str> {
+        self.attributes.get(model)?.get(name).map(String::as_str)
+    }
+
+    /// What runs before records of a model are deleted.
+    pub(crate) fn deletions(&self, model: &str) -> &[String] {
+        self.deletions.get(model).map_or(&[], Vec::as_slice)
+    }
+
     /// The methods that check a record after a change of these fields.
     pub(crate) fn checks<'a>(
         &'a self,
@@ -276,6 +339,10 @@ impl Registry {
         of_model
             .filter(|(_, fields)| fields.iter().any(|f| names.contains(&f.as_str())))
             .map(|(method, _)| method.as_str())
+    }
+
+    pub(crate) fn models(&self) -> impl Iterator<Item = &str> {
+        self.models.keys().map(String::as_str)
     }
 
     /// The fields one method computes.
@@ -290,6 +357,10 @@ impl Registry {
             .flatten()
             .filter(move |(_, f)| f.compute == compute)
             .map(|(n, f)| (n.as_str(), f))
+    }
+
+    pub(crate) fn all_dependents(&self) -> &BTreeMap<Id, Vec<Dependent>> {
+        &self.dependents
     }
 
     pub(crate) fn dependents(&self, model: &str, field: &str) -> &[Dependent] {

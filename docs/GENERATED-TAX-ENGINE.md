@@ -1,6 +1,7 @@
-# The generated tax engine
+# The generated rules
 
-`crates/od-generated` is Odoo's tax engine as Rust. Nobody wrote it: ruff's
+`crates/od-generated` is what Odoo does with invoices and entries as Rust: 1,368
+methods, functions and constants. Nobody wrote it: ruff's
 `ruff_python_lower` compiled it from Odoo `9cd6f090`, and `odoo.toml` says which
 part. To change it, change that file or the compiler, then:
 
@@ -8,14 +9,19 @@ part. To change it, change that file or the compiler, then:
 ODOO_SRC=<checkout> cargo run -p ruff_python_lower -- ../odoo-rs/odoo.toml   # in ruff
 ```
 
-It computes what an invoice needs from its lines: tax amounts and bases per line,
-the rounding over the document, the tax lines with accounts and tags, and the
-totals. It also has the methods that keep those lines right when an invoice
-changes, and those that reconcile journal items and reverse entries; [INVOICES.md](INVOICES.md)
-describes what runs them. 263 functions are reached from the 140 roots, and all
-263 were lowered.
+The roots in `odoo.toml` are what a user does, as `account.move.action_post`, and
+what the ORM calls by itself: the methods that compute, check or invert a field.
+The compiler takes along what they reach: `create`, `write` and `unlink` of moves
+and their lines, taxes, numbering, hashing, reconciling and reversing, users and
+their groups, the methods that every model inherits from `BaseModel`, and classes
+that are no models, as `Domain`, `SQL` and `Query`. [INVOICES.md](INVOICES.md)
+describes what runs them.
 
-## What was compared (2026-12-23)
+44 more are reached and were not compiled, for example pictures and time zones.
+`harvest/lower/odoo.report.json` names them with the reason. One that is called
+is an error.
+
+## The tax engine on its own (2026-12-23)
 
 `scripts/oracle/record_tax.py` runs random documents through a live Odoo and
 records every structure on the way; `tests/tax_parity.rs` runs the same calls in
@@ -44,13 +50,15 @@ rare branches such as cash rounding in several subtotals.
 `harvest/lower` holds the calls the compiler followed, as a store for
 `lance-graph-codegraph`. `tests/codegraph.rs` opens it with that reader and
 checks that the roots reach exactly the functions that were compiled.
+`tests/classes.rs` compares Odoo's own classes with what they give in Odoo.
 
 ## Limits
 
 - Recorded on Python 3.12. From 3.12 on `sum` adds floats with compensation, so an
   Odoo on 3.10 or 3.11 can round differently; `Ctx::python_minor` selects it.
-- Only `account`'s own definitions. An addon that overrides one of these methods
-  (`l10n_account_withholding_tax` does) needs its file in `odoo.toml`.
+- An addon that overrides one of these methods (`l10n_account_withholding_tax`
+  does) needs its file in `odoo.toml`. `harvest/lower/odoo.overrides.tsv` lists
+  every one in Odoo's tree.
 - It reads records through a `Host`. `od-orm` is one, with records in memory,
   which `od-invoice` can fill from PostgreSQL.
 - The code is a translation of Odoo's source, so the crate carries Odoo's

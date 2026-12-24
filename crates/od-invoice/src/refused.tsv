@@ -1,10 +1,9 @@
-# Drafts that Odoo edits by rules which are not here: what it is, and a condition on the move `m`, its journal `j`, company `c` and partner `p`.
-not a draft	m.state <> 'draft'
-not an invoice	m.move_type = 'entry'
-of a payment or a bank statement	m.origin_payment_id IS NOT NULL OR m.statement_line_id IS NOT NULL
-with a fiscal position	m.fiscal_position_id IS NOT NULL
-with an amount to check it by	COALESCE(m.quick_edit_total_amount, 0) <> 0
-of a company with branches	c.parent_id IS NOT NULL OR EXISTS (SELECT 1 FROM res_company b WHERE b.parent_id = c.id)
-in another language	COALESCE(p.lang, 'en_US') <> 'en_US'
-with taxes of another company	EXISTS (SELECT 1 FROM account_move_line l JOIN account_move_line_account_tax_rel r ON r.account_move_line_id = l.id JOIN account_tax t ON t.id = r.account_tax_id WHERE l.move_id = m.id AND t.company_id <> c.id)
-with terms and conditions	m.move_type LIKE 'out_%' AND EXISTS (SELECT 1 FROM ir_config_parameter WHERE key = 'account.use_invoice_terms' AND COALESCE(value, '') NOT IN ('', 'False'))
+# What is refused although no compiled rule refuses it: of a company or of a move, the addon that has the rule when it is not `account`, with `!` one that is compiled here and must not be missing, what it is, and a condition on the company `c` and the move `m` with its journal `j`.
+company		of a company with branches	c.parent_id IS NOT NULL OR EXISTS (SELECT 1 FROM res_company b WHERE b.parent_id = c.id)
+move		to a partner who reads another language than English	EXISTS (SELECT 1 FROM res_partner p WHERE p.id = m.partner_id AND p.lang <> 'en_US')
+move	account_debit_note	in a journal that numbers its debit notes apart	j.debit_sequence
+move	account_payment_interco	that clears another between companies	EXISTS (SELECT 1 FROM account_invoice_transaction_rel r WHERE r.invoice_id = m.id)
+company	account_peppol	of a company that sends over Peppol	COALESCE(c.account_peppol_proxy_state, 'not_registered') NOT IN ('not_registered', 'rejected')
+move	account_peppol_response	that Peppol wants an answer to	m.move_type LIKE 'in_%' AND m.peppol_message_uuid IS NOT NULL
+move	snailmail_account	that a letter was made of	EXISTS (SELECT 1 FROM snailmail_letter l WHERE l.model = 'account.move' AND l.res_id = m.id)
+company	!l10n_de	of a German company without the German localization	'DE' IN (SELECT o.code FROM res_country o LEFT JOIN res_partner p ON p.id = c.partner_id WHERE o.id IN (c.account_fiscal_country_id, p.country_id))

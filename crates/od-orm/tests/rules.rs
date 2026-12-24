@@ -8,7 +8,7 @@ use std::rc::Rc;
 use od_orm::{Registry, Setup, Store};
 use ruff_python_polyfill::{iter, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
 
-const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute copy ondelete";
+const COLUMNS: &str = "model field type comodel inverse_name domain related compute store given digits currency_field company_dependent default inverse context depends relation precompute copy ondelete readonly search";
 
 /// A box whose items add up: `twice` has no column, `text` depends on it, and
 /// `size` is a method's result that a given value replaces.
@@ -32,6 +32,9 @@ const FIELDS: &[&str] = &[
     "model=part field=name type=char store=1",
     "model=box field=part type=char related=lines.parts.name",
     "model=box field=label type=char store=1 inverse=_label",
+    "model=note field=body type=float compute=_body store=1 precompute=2",
+    "model=note field=title type=float compute=_title store=1 precompute=1",
+    "model=note field=read type=float compute=_read store=1",
 ];
 
 /// The table as the registry is exported.
@@ -87,7 +90,7 @@ static METHODS: &[Method] = &[
         model: "box",
         name: "_no_large",
         f: |ctx, args| {
-            let is = |field, limit| Ok(number(&get(ctx, &args.pos[0], field)?) > limit);
+            let is = |field, limit| R::Ok(number(&get(ctx, &args.pos[0], field)?) > limit);
             if is("total", 100.0)? {
                 return Err(Exc::new("odoo.exceptions.ValidationError", "too large"));
             }
@@ -135,6 +138,30 @@ static METHODS: &[Method] = &[
             })
         },
     },
+    Method {
+        model: "note",
+        name: "_body",
+        f: |ctx, args| compute(ctx, &args, "body", |_, _| Ok(Value::Float(2.0))),
+    },
+    Method {
+        model: "note",
+        name: "_complete",
+        f: |ctx, args| {
+            RUN.with_borrow_mut(|run| run.push("checked"));
+            assert!((number(&get(ctx, &args.pos[0], "body")?) - 2.0).abs() < 0.1);
+            Ok(Value::None)
+        },
+    },
+    Method {
+        model: "note",
+        name: "_read",
+        f: |ctx, args| compute(ctx, &args, "read", |_, _| Ok(Value::Float(3.0))),
+    },
+    Method {
+        model: "note",
+        name: "_title",
+        f: |ctx, args| compute(ctx, &args, "title", |_, _| Ok(Value::Float(1.0))),
+    },
 ];
 
 struct Boxes {
@@ -147,8 +174,9 @@ impl Boxes {
     fn new() -> Self {
         let registry = Registry::parse(
             &table(),
-            "model\torder\nbox\tid\nitem\trank, id\npart\tid\n",
-            "model\tmethod\tfields\nbox\t_no_large\tcount,total\n",
+            "model\torder\nbox\tid\nitem\trank, id\npart\tid\nnote\tid\n",
+            "model\tmethod\tfields\nbox\t_no_large\tcount,total\nnote\t_complete\tbody,title\n",
+            "model\tmethod\n",
         )
         .unwrap();
         let store = Store::new(Setup {
@@ -240,6 +268,19 @@ fn a_change_reaches_what_depends_on_it_through_a_field_nobody_read() {
     );
     assert!(boxes.read("text").unwrap().py_eq(&Value::str("18")));
     assert_eq!(boxes.ran(), ["text", "twice", "total"]);
+}
+
+/// In the order the fields are declared in, not that of their names. What is
+/// not computed before waits until it is read.
+#[test]
+fn a_record_is_checked_once_its_first_values_are_computed() {
+    let boxes = Boxes::new();
+    let note = Value::records("note", Vec::new(), Rc::new(Env::default()));
+    let values = Args::new().pos(dict([]));
+    let note = ops::call_method(&boxes.ctx, &note, "create", values).unwrap();
+    assert_eq!(boxes.ran(), ["title", "body", "checked"]);
+    get(&boxes.ctx, &note, "read").unwrap();
+    assert_eq!(boxes.ran(), ["read"]);
 }
 
 #[test]
@@ -563,6 +604,13 @@ fn a_copy_takes_over_what_is_copied() {
     let read = |field| get(&boxes.ctx, &copy, field).unwrap();
     assert_eq!((number(&read("qty")), read("rank").truthy()), (3.0, false));
     assert_eq!(number(&boxes.read("total").unwrap()), 10.0);
+
+    // The lines are copied with it, and are its own.
+    let whole = call(&Boxes::of("box", 1), "copy", Args::new());
+    let lines = get(&boxes.ctx, &whole, "lines").unwrap();
+    assert_eq!(iter(&lines).unwrap().collect().unwrap().len(), 3);
+    assert_eq!(number(&get(&boxes.ctx, &whole, "total").unwrap()), 10.0);
+    assert_eq!(number(&boxes.read("total").unwrap()), 10.0);
 }
 
 #[test]
@@ -577,4 +625,5 @@ fn a_deletion_does_what_the_foreign_key_says() {
     assert_eq!(boxes.store.is_null("part", 2, "item_id"), Some(false));
     // PostgreSQL would delete the items too, which nothing here does.
     refused(delete("box", 1), "deleting what item(2).box_id leads to");
+    assert_eq!(boxes.store.ids("box"), [1]);
 }

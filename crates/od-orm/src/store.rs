@@ -13,16 +13,28 @@
 //! not loaded, one whose compute method is not compiled, or a default that was
 //! not given is an error that names it.
 
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::rc::Rc;
 
 use ruff_python_polyfill::{
-    builtins, func, iter, ops, Args, Ctx, Date, Dict, Env, Exc, FieldType, Host, Records, Value, R,
+    builtins, context, func, iter, ops, Args, Ctx, Date, DateTime, Dict, Env, Exc, FieldType, Host,
+    Records, Value, R,
 };
 
+use crate::database::{decode_json, Cell as Column, Database};
 use crate::registry::{Field, Registry};
+
+/// Values by the name of their field.
+type Named = Vec<(Rc<str>, Value)>;
+/// The commands for a list, by the record that has it.
+type Lists = Vec<(i64, Value)>;
+
+mod domain;
+mod live;
+
+use live::Live;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum State {
@@ -97,6 +109,8 @@ struct Row {
     slots: BTreeMap<String, Slot>,
     /// Created here, so a field without a value is empty, not unknown.
     created: bool,
+    /// The same, for as long as the transaction.
+    made: bool,
 }
 
 impl Row {
@@ -104,6 +118,7 @@ impl Row {
         Self {
             present: true,
             created: true,
+            made: true,
             ..Self::default()
         }
     }
@@ -130,6 +145,9 @@ pub type Answer = fn(&Store, &Ctx, &Records, Args) -> R;
 /// Answers an SQL query that contains a text: the store, the parameters.
 pub type Query = fn(&Store, &Ctx, &Value) -> R<Vec<Value>>;
 
+/// Answers a function that is not compiled.
+pub type Function = fn(&Store, &Ctx, Args) -> R;
+
 #[derive(Default)]
 struct Inner {
     registry: Registry,
@@ -140,10 +158,20 @@ struct Inner {
     /// Fields whose value the running write gives, which no change recomputes.
     protected: RefCell<HashSet<Place>>,
     answers: BTreeMap<&'static str, Answer>,
+    functions: BTreeMap<&'static str, Function>,
     queries: Vec<(&'static str, Query)>,
     complete: Option<BTreeSet<(String, String)>>,
+    /// The database behind the records, if there is one.
+    live: Option<Live>,
     fetched: RefCell<Vec<Value>>,
     notes: RefCell<BTreeMap<(&'static str, i64), Value>>,
+    /// `env.cr.cache`, a dictionary that lives as long as the transaction.
+    cache: OnceCell<Value>,
+    /// `registry.field_computed`: a computed field, and those computed with it.
+    field_computed: OnceCell<Value>,
+    field_triggers: OnceCell<Value>,
+    field_inverses: OnceCell<Value>,
+    env: Rc<Env>,
     today: Option<Date>,
     company: i64,
     user: i64,
@@ -165,13 +193,20 @@ pub struct Setup {
     pub user: i64,
     pub today: Option<Date>,
     pub float_round: Option<fn(&Ctx, Args) -> R>,
+    /// The context of whatever nobody gave one.
+    pub context: Dict,
     /// By method name, or by `model.method`, which wins.
     pub answers: BTreeMap<&'static str, Answer>,
+    /// By qualified name.
+    pub functions: BTreeMap<&'static str, Function>,
     pub queries: Vec<(&'static str, Query)>,
     /// The one2many fields, by model and name, whose records are all loaded
     /// with it, and `search` for each model that can be searched. Reading
     /// another list is an error. `None`: all are complete.
     pub complete: Option<BTreeSet<(String, String)>>,
+    /// The transaction the records are read from and written to. Without one
+    /// there is only what is loaded.
+    pub database: Option<Rc<dyn Database>>,
 }
 
 fn text(value: &Value) -> R<Rc<str>> {
@@ -204,18 +239,29 @@ fn single(model: &str, id: i64, env: &Rc<Env>) -> Value {
 
 impl Store {
     pub fn new(setup: Setup) -> Self {
+        let models = setup.registry.models().map(str::to_owned).collect();
         Self(Rc::new(Inner {
             registry: setup.registry,
             next_id: Cell::new(1),
             answers: setup.answers,
+            functions: setup.functions,
             queries: setup.queries,
             complete: setup.complete,
+            live: setup.database.map(|database| Live::new(database, models)),
             today: setup.today,
             company: setup.company,
             user: if setup.user == 0 { 1 } else { setup.user },
             float_round: setup.float_round,
+            env: Rc::new(Env {
+                context: Rc::new(setup.context),
+                ..Env::default()
+            }),
             ..Inner::default()
         }))
+    }
+
+    pub fn user(&self) -> i64 {
+        self.0.user
     }
 
     pub fn registry(&self) -> &Registry {
@@ -303,6 +349,20 @@ impl Store {
         self.0.notes.borrow().get(&(what, id)).cloned()
     }
 
+    /// What was noted of each record.
+    pub fn notes_of(&self, what: &str) -> Vec<(i64, Value)> {
+        let notes = self.0.notes.borrow();
+        let own = notes.iter().filter(|((known, _), _)| *known == what);
+        own.map(|((_, id), value)| (*id, value.clone())).collect()
+    }
+
+    /// Run one statement of the host's own on the database.
+    pub fn ask(&self, sql: &str, parameters: &Value) -> R<Vec<Vec<Value>>> {
+        let rows = self.with_live(|live| self.execute(live, sql, parameters))?;
+        let value = |row: &Vec<crate::database::Cell>| row.iter().map(|c| c.value()).collect();
+        rows.rows.iter().map(value).collect()
+    }
+
     /// Whether a field of a record has a value, be it a stale one.
     pub fn has(&self, model: &str, id: i64, field: &str) -> bool {
         self.slot(model, id, field).is_some()
@@ -346,6 +406,9 @@ impl Store {
         {
             row.slots.insert(field.to_owned(), slot);
         }
+        if let Some(live) = self.live() {
+            live.touch(model, id);
+        }
     }
 
     fn known(&self, model: &str, name: &str) -> R<&Field> {
@@ -361,26 +424,38 @@ impl Store {
 
     /// Run a method that has no arguments: a compiled one, or the host's.
     fn run(&self, ctx: &Ctx, model: &str, id: i64, method: &str, env: &Rc<Env>) -> R {
+        self.run_on(ctx, model, vec![id], method, env)
+    }
+
+    fn run_on(&self, ctx: &Ctx, model: &str, ids: Vec<i64>, method: &str, env: &Rc<Env>) -> R {
         if let Some(method) = ctx.method(model, method) {
-            return (method.f)(ctx, Args::new().pos(single(model, id, env)));
+            let records = Value::records(model, ids, Rc::clone(env));
+            return (method.f)(ctx, Args::new().pos(records));
         }
         let own = format!("{model}.{method}");
         let answer = self.0.answers.get(own.as_str());
         let answer = answer.ok_or_else(|| Exc::not_lowered(own.as_str()))?;
         let record = Records {
             model: model.into(),
-            ids: vec![id].into(),
+            ids: ids.into(),
             env: Rc::clone(env),
         };
         answer(self, ctx, &record, Args::new())
     }
 
     /// Run what `@api.constrains` checks after a change of these fields.
-    pub fn validate(&self, ctx: &Ctx, model: &str, id: i64, names: &[&str]) -> R<()> {
+    pub fn validate(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        names: &[&str],
+        env: &Rc<Env>,
+    ) -> R<()> {
         // Records that are not stored are not checked.
         if id > 0 {
             for check in self.0.registry.checks(model, names) {
-                self.run(ctx, model, id, check, &Rc::new(Env::default()))?;
+                self.run(ctx, model, id, check, env)?;
             }
         }
         Ok(())
@@ -408,6 +483,18 @@ impl Store {
 
     fn read(&self, ctx: &Ctx, model: &str, id: i64, name: &str, env: &Rc<Env>) -> R {
         let field = self.known(model, name)?;
+        if let Some(live) = self.live() {
+            if !self.is_there(model, id)? {
+                let what = format!(
+                    "Record does not exist or has been deleted.\n(Record: {model}({id},), User: {})",
+                    self.0.user
+                );
+                return Err(Exc::new("odoo.exceptions.MissingError", what));
+            }
+            if field.company_dependent && id > 0 {
+                return self.of_company(live, model, id, field, env);
+            }
+        }
         let Some(created) = self
             .0
             .rows
@@ -435,6 +522,10 @@ impl Store {
         let running =
             !field.compute.is_empty() && self.0.computing.borrow().contains(&place(&field.compute));
         match slot {
+            // What has no column has no value until its method assigns one.
+            Some(slot) if running && slot.stale() && !field.stored => {
+                return Ok(Self::empty(field, env));
+            }
             Some(slot)
                 if !slot.stale() || running || self.0.protected.borrow().contains(&place(name)) =>
             {
@@ -445,20 +536,35 @@ impl Store {
         }
         if let Some((last, relations)) = field.related.split_last() {
             let mut at = single(model, id, env);
+            let keep = |value: Value| {
+                if self.live().is_some() && field.stored && id > 0 {
+                    self.put(model, id, name, value.clone());
+                }
+                Ok(value)
+            };
             // `related` follows the first record of each relation.
             let first = |of: &Value| ops::slice(of, &Value::None, &Value::Int(1));
             for part in relations {
                 at = ops::getitem(ctx, &first(&at)?, &Value::str(part.as_str()))?;
                 // Nothing at the end of an empty relation, whatever its model.
                 if !at.truthy() {
-                    return Ok(Self::empty(field, env));
+                    return keep(Self::empty(field, env));
                 }
             }
-            return ops::getitem(ctx, &first(&at)?, &Value::str(last.as_str()));
+            return keep(ops::getitem(ctx, &first(&at)?, &Value::str(last.as_str()))?);
         }
         // One that Odoo computes for a new record is read like any other later.
         let kept = !created && field.stored && slot.is_none();
+        if let (Some(live), true, false) = (self.live(), kept, field.kind == "one2many") {
+            self.fetch(live, model, &[id])?;
+            if let Some(slot) = self.slot(model, id, name) {
+                return Ok(slot.shown(field, env));
+            }
+        }
         if field.kind == "one2many" && (field.compute.is_empty() || kept) {
+            if let (Some(live), true) = (self.live(), id > 0) {
+                self.load_lines(live, &field.comodel, &field.inverse_name, id)?;
+            }
             let known = self.0.complete.as_ref();
             if !created && known.is_some_and(|k| !k.contains(&(model.to_owned(), name.to_owned())))
             {
@@ -516,7 +622,8 @@ impl Store {
         };
         let lines = rows.get(&field.comodel).into_iter().flatten();
         lines
-            .filter(|(_, row)| leads_here(row))
+            // One that is stored does not have those that are not.
+            .filter(|(line, row)| (id < 0 || **line > 0) && leads_here(row))
             .map(|(id, _)| *id)
             .collect()
     }
@@ -526,10 +633,10 @@ impl Store {
             None => Ok(true),
             Some(Err(domain)) => Err(Exc::not_lowered(format!("the one2many domain {domain}"))),
             Some(Ok(leaves)) => {
-                for (name, accepted) in leaves {
+                for (name, accepted, wanted) in leaves {
                     let value = self.read(ctx, &field.comodel, line, name, env)?;
                     let accepted = accepted.iter().map(constant).collect::<R<Vec<_>>>()?;
-                    if !accepted.iter().any(|a| a.py_eq(&value)) {
+                    if accepted.iter().any(|a| a.py_eq(&value)) != *wanted {
                         return Ok(false);
                     }
                 }
@@ -546,7 +653,6 @@ impl Store {
                 field.compute
             )));
         }
-        let place = (model.to_owned(), id, field.compute.clone());
         // Everything the method computes is current once it ran.
         let group: Vec<String> = self
             .0
@@ -554,30 +660,22 @@ impl Store {
             .computed_by(model, &field.compute)
             .map(|(n, _)| n.to_owned())
             .collect();
-        self.0.computing.borrow_mut().insert(place.clone());
-        let done = self.run(ctx, model, id, &field.compute, env);
-        self.0.computing.borrow_mut().remove(&place);
+        let mut batch = vec![id];
+        if ctx.method(model, &field.compute).is_some() && !field.by_context {
+            batch.extend(self.computed_together(model, id, name, field));
+        }
+        let places = || {
+            let ids = batch.iter();
+            ids.map(|id| (model.to_owned(), *id, field.compute.clone()))
+        };
+        self.0.computing.borrow_mut().extend(places());
+        let done = self.run_on(ctx, model, batch.clone(), &field.compute, env);
+        for place in places() {
+            self.0.computing.borrow_mut().remove(&place);
+        }
         done?;
-        for other in &group {
-            let slot = self.slot(model, id, other);
-            if slot.as_ref().is_some_and(|s| !s.stale()) {
-                continue;
-            }
-            // A stored field may be left as it was; any other must be assigned.
-            if self.known(model, other)?.stored {
-                let kept = Slot {
-                    state: State::Current,
-                    loaded: false,
-                    ..slot.unwrap_or_else(|| {
-                        let field = self.0.registry.field(model, other);
-                        match field.filter(|f| f.precompute) {
-                            Some(f) => Slot::of(Some(f), Self::empty(f, env)),
-                            None => Slot::null(),
-                        }
-                    })
-                };
-                self.put_slot(model, id, other, kept);
-            }
+        for id in &batch {
+            self.computed(ctx, model, *id, field, &group, env)?;
         }
         let slot = self
             .slot(model, id, name)
@@ -593,11 +691,163 @@ impl Store {
                 self.forget(model, id, other);
             }
         }
+        Ok(slot.shown(field, env))
+    }
+
+    /// What records of these values are stored with, `precompute=True` in Odoo.
+    /// It is read from a record that is not stored, before there is one that is
+    /// and before anything checks it.
+    fn precomputed(&self, ctx: &Ctx, model: &str, values: &Value, env: &Rc<Env>) -> R<Value> {
+        let mut all = Dict::default();
+        ops::update(&mut all, values)?;
+        let fields = self.0.registry.fields(model);
+        let mut early: Vec<(u32, &str)> = fields
+            .filter(|(name, f)| f.precompute > 0 && all.get(&Value::str(*name)).is_none())
+            .filter(|(_, f)| !f.related.is_empty() || self.can_compute(ctx, model, &f.compute))
+            .map(|(name, f)| (f.precompute, name))
+            .collect();
+        early.sort_unstable();
+        if early.is_empty() {
+            return Ok(Value::dict(all));
+        }
+        let mut made = Vec::new();
+        let read = self
+            .unstored(ctx, model, values, env, &mut made)
+            .and_then(|id| {
+                let read = |name| Ok((Value::str(name), self.read(ctx, model, id, name, env)?));
+                early
+                    .iter()
+                    .map(|(_, name)| read(*name))
+                    .collect::<R<Vec<_>>>()
+            });
+        // Nobody else has seen these records.
+        for (model, id) in made {
+            if let Some(rows) = self.0.rows.borrow_mut().get_mut(&*model) {
+                rows.remove(&id);
+            }
+        }
+        for (name, value) in read? {
+            all.insert(name, value)?;
+        }
+        Ok(Value::dict(all))
+    }
+
+    /// `model.new(values)`: a record that is not stored, and its lines. All of
+    /// them are added to `made`.
+    fn unstored(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        values: &Value,
+        env: &Rc<Env>,
+        made: &mut Vec<(Rc<str>, i64)>,
+    ) -> R<i64> {
+        let below = {
+            let rows = self.0.rows.borrow();
+            let first = rows.get(model).and_then(|rows| rows.keys().next().copied());
+            first.unwrap_or(0).min(0)
+        };
+        let id = below - 1;
+        self.0
+            .rows
+            .borrow_mut()
+            .entry(model.to_owned())
+            .or_default()
+            .insert(id, Row::new());
+        made.push((model.into(), id));
+        let (plain, lists) = self.split(model, values)?;
+        let one = single(model, id, env);
+        for (name, value) in self.in_order(ctx, model, &plain)?.1 {
+            let value = self.convert(ctx, &one, &name, &value)?;
+            self.put(model, id, &name, value);
+        }
+        for (name, commands) in lists {
+            if !commands.truthy() {
+                continue;
+            }
+            let field = self.known(model, &name)?;
+            for command in iter(&commands)?.collect()? {
+                match &*parts(&command)? {
+                    [Value::Int(0), _, values] => {
+                        let mut line = Dict::default();
+                        ops::update(&mut line, values)?;
+                        line.insert(Value::str(&*field.inverse_name), one.clone())?;
+                        self.unstored(ctx, &field.comodel, &Value::dict(line), env, made)?;
+                    }
+                    _ => {
+                        return Err(Exc::not_lowered(format!(
+                            "the command {command:?} for {model}.{name}"
+                        )))
+                    }
+                }
+            }
+        }
+        Ok(id)
+    }
+
+    /// Beside a record, the others that Odoo computes in the same call: for a
+    /// stored field all that wait for it, and for any other field the new ones
+    /// without a value. What a method assigns to one of them can depend on
+    /// another's being computed as well.
+    fn computed_together(&self, model: &str, id: i64, name: &str, field: &Field) -> Vec<i64> {
+        let rows = self.0.rows.borrow();
+        let is_new = |id: &i64| rows.get(model)?.get(id).map(|row| row.made);
+        if id < 0 || !field.stored && is_new(&id) != Some(true) {
+            return Vec::new();
+        }
+        let is_held = |id: i64| {
+            let place = |what: &str| (model.to_owned(), id, what.to_owned());
+            self.0.protected.borrow().contains(&place(name))
+                || self.0.computing.borrow().contains(&place(&field.compute))
+        };
+        let others = rows.get(model).into_iter().flat_map(|rows| rows.range(1..));
+        others
+            .filter(|(other, row)| **other != id && row.present)
+            .filter(|(_, row)| match row.slot(name) {
+                Some(slot) => slot.stale() && (field.stored || row.made),
+                None => row.created || row.made && !field.stored,
+            })
+            .map(|(other, _)| *other)
+            .filter(|other| !is_held(*other))
+            .collect()
+    }
+
+    /// Settle the fields of a record that a method just computed.
+    fn computed(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        field: &Field,
+        group: &[String],
+        env: &Rc<Env>,
+    ) -> R<()> {
+        for other in group {
+            let slot = self.slot(model, id, other);
+            if slot.as_ref().is_some_and(|s| !s.stale()) {
+                continue;
+            }
+            // A stored field may be left as it was; any other must be assigned.
+            if self.known(model, other)?.stored {
+                let kept = Slot {
+                    state: State::Current,
+                    loaded: false,
+                    ..slot.unwrap_or_else(|| {
+                        let field = self.0.registry.field(model, other);
+                        match field.filter(|f| f.precompute > 0) {
+                            Some(f) => Slot::of(Some(f), Self::empty(f, &Rc::default())),
+                            None => Slot::null(),
+                        }
+                    })
+                };
+                self.put_slot(model, id, other, kept);
+            }
+        }
         if field.stored {
             let group: Vec<&str> = group.iter().map(String::as_str).collect();
-            self.validate(ctx, model, id, &group)?;
+            self.validate(ctx, model, id, &group, env)?;
         }
-        Ok(slot.shown(field, env))
+        Ok(())
     }
 
     fn forget(&self, model: &str, id: i64, field: &str) {
@@ -637,6 +887,12 @@ impl Store {
         at
     }
 
+    fn is_new(&self, model: &str, id: i64) -> bool {
+        let rows = self.0.rows.borrow();
+        let row = rows.get(model).and_then(|rows| rows.get(&id));
+        row.is_some_and(|row| row.created)
+    }
+
     /// Mark everything that depends on a field of a record, through fields that
     /// have no value or are held as they are too.
     pub fn changed(&self, model: &str, id: i64, name: &str) {
@@ -647,6 +903,13 @@ impl Store {
                 let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) else {
                     continue;
                 };
+                if let (Some(live), true, false) =
+                    (self.live(), field.stored, dependent.path.is_empty())
+                {
+                    if id > 0 && !self.is_new(&model, id) {
+                        self.load_dependents(live, dependent, id);
+                    }
+                }
                 // Without a path the record itself depends on its field.
                 let others = if dependent.path.is_empty() {
                     vec![id]
@@ -676,6 +939,7 @@ impl Store {
     /// `env.add_to_compute(field, record)`: compute it again, and nothing that
     /// depends on it unless it changes.
     pub fn add_to_compute(&self, model: &str, id: i64, field: &str) {
+        self.load_to_compute(model, id, field);
         let mut rows = self.0.rows.borrow_mut();
         let row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
         if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
@@ -744,7 +1008,7 @@ impl Store {
             ("many2one" | "many2many", Value::Records(v)) if *v.model == *field.comodel => {
                 relation(v.ids.to_vec())
             }
-            ("many2one" | "many2many", v) if !v.truthy() => relation(Vec::new()),
+            // Without a command it stays as it is.
             ("many2many", Value::List(commands)) => {
                 let mut ids = Vec::new();
                 if let [id] = &*r.ids {
@@ -757,10 +1021,18 @@ impl Store {
                     }
                 }
                 for command in commands.borrow().iter() {
+                    // An id alone is added.
+                    if let Value::Int(id) = command {
+                        if !ids.contains(id) {
+                            ids.push(*id);
+                        }
+                        continue;
+                    }
                     apply(&mut ids, command)?;
                 }
                 relation(ids)
             }
+            ("many2one" | "many2many", v) if !v.truthy() => relation(Vec::new()),
             ("date", Value::Str(s)) => Value::Date(Date::parse(s)?),
             ("binary", Value::None) => Value::Bool(false),
             ("binary", v) => v.clone(),
@@ -810,6 +1082,13 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let field = self.known(model, name)?;
+        if field.company_dependent && self.live().is_some() {
+            return Err(Exc::not_lowered(format!(
+                "writing {model}.{name}, which each company has its own of"
+            )));
+        }
+        // A value has no place in a row that was not loaded.
+        self.must_be_there(model, id)?;
         let record = single(model, id, env);
         let value = self.convert(ctx, &record, name, value)?;
         if !field.related.is_empty() {
@@ -916,7 +1195,7 @@ impl Store {
     pub fn write(&self, ctx: &Ctx, model: &str, id: i64, values: &Value, env: &Rc<Env>) -> R<()> {
         let names = self.set(ctx, model, id, values, env)?;
         let names: Vec<&str> = names.iter().map(|n| &**n).collect();
-        self.validate(ctx, model, id, &names)
+        self.validate(ctx, model, id, &names, env)
     }
 
     /// Write what is one part of a change, without a check. The answer is what
@@ -937,21 +1216,14 @@ impl Store {
             self.assign_all(ctx, model, id, values, env)?;
             names
                 .iter()
-                .try_for_each(|name| self.inverse(ctx, model, id, name, env))
+                .try_for_each(|name| self.inverse(ctx, model, &[id], name, env))
         })?;
         Ok(names)
     }
 
-    /// Give a record values, and mark what depends on them. The names are in
-    /// the order they were given in.
-    fn assign_all(
-        &self,
-        ctx: &Ctx,
-        model: &str,
-        id: i64,
-        values: &Value,
-        env: &Rc<Env>,
-    ) -> R<Vec<Rc<str>>> {
+    /// The names that values are given for, in their own order, and the values
+    /// in the order to convert them.
+    fn in_order(&self, ctx: &Ctx, model: &str, values: &Value) -> R<(Vec<Rc<str>>, Named)> {
         let mut pairs = Vec::new();
         for item in iter(&ops::call_method(ctx, values, "items", Args::new())?)?.collect()? {
             let mut pair = ops::unpack(&item, 2)?;
@@ -973,6 +1245,20 @@ impl Store {
                     _ => 1,
                 })
         });
+        Ok((given, pairs))
+    }
+
+    /// Give a record values, and mark what depends on them. The names are in
+    /// the order they were given in.
+    fn assign_all(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        values: &Value,
+        env: &Rc<Env>,
+    ) -> R<Vec<Rc<str>>> {
+        let (given, pairs) = self.in_order(ctx, model, values)?;
         let names: Vec<Rc<str>> = pairs.iter().map(|(n, _)| Rc::clone(n)).collect();
         self.protecting(model, &[id], &names, || {
             for (name, value) in &pairs {
@@ -995,7 +1281,7 @@ impl Store {
     }
 
     /// Protect of each new record what it was given while `body` runs.
-    fn protecting_each(
+    pub fn protecting_each(
         &self,
         model: &str,
         made: &[(i64, Vec<Rc<str>>)],
@@ -1009,15 +1295,15 @@ impl Store {
         }
     }
 
-    /// Run the inverse method of a field that a record was given, if it has one.
-    fn inverse(&self, ctx: &Ctx, model: &str, id: i64, name: &str, env: &Rc<Env>) -> R<()> {
+    /// Run the inverse method of a field that records were given, if it has one.
+    fn inverse(&self, ctx: &Ctx, model: &str, ids: &[i64], name: &str, env: &Rc<Env>) -> R<()> {
         let inverse = &self.known(model, name)?.inverse;
         if inverse.is_empty() {
             return Ok(());
         }
         let record = Records {
             model: model.into(),
-            ids: vec![id].into(),
+            ids: ids.into(),
             env: Rc::clone(env),
         };
         if let Some(answer) = self.answer(model, inverse) {
@@ -1036,20 +1322,27 @@ impl Store {
     pub fn create(&self, ctx: &Ctx, model: &str, values: &Value, env: &Rc<Env>) -> R<i64> {
         let id = self.begin(model);
         let names = self.set(ctx, model, id, values, env)?;
-        self.validate_new(ctx, model, id, &names)?;
+        self.validate_new(ctx, model, id, &names, env)?;
         Ok(id)
     }
 
     /// Check a new record: what it was given, what it has by default, and what
     /// is computed before it is stored.
-    pub fn validate_new(&self, ctx: &Ctx, model: &str, id: i64, given: &[Rc<str>]) -> R<()> {
+    pub fn validate_new(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        given: &[Rc<str>],
+        env: &Rc<Env>,
+    ) -> R<()> {
         let fields = self.0.registry.fields(model);
-        let had = fields.filter(|(_, f)| f.precompute || f.default.is_some());
+        let had = fields.filter(|(_, f)| f.precompute > 0 || f.default.is_some());
         let names: Vec<&str> = had
             .map(|(name, _)| name)
             .chain(given.iter().map(|n| &**n))
             .collect();
-        self.validate(ctx, model, id, &names)
+        self.validate(ctx, model, id, &names, env)
     }
 
     /// A new record that already has its values: what is not loaded into it is
@@ -1057,13 +1350,78 @@ impl Store {
     pub fn begin(&self, model: &str) -> i64 {
         let id = self.0.next_id.get();
         self.0.next_id.set(id + 1);
+        self.begin_as(model, id);
+        id
+    }
+
+    fn begin_as(&self, model: &str, id: i64) {
         self.0
             .rows
             .borrow_mut()
             .entry(model.to_owned())
             .or_default()
             .insert(id, Row::new());
-        id
+    }
+
+    /// The values of a new record, with the defaults of what is not given.
+    fn with_defaults(&self, ctx: &Ctx, model: &str, values: &Value, env: &Rc<Env>) -> R {
+        if self.live().is_none() {
+            return Ok(values.clone());
+        }
+        let is_given = |name: &str| values.with_dict(|d| d.get(&Value::str(name)).is_some());
+        let fields = self.0.registry.fields(model).map(|(name, _)| name);
+        let missing = fields.filter(|name| !is_given(name)).map(Value::str);
+        let missing = Args::new().pos(Value::list(missing.collect()));
+        let none = Value::records(model, Vec::new(), Rc::clone(env));
+        let mut all = Dict::default();
+        ops::update(
+            &mut all,
+            &ops::call_method(ctx, &none, "default_get", missing)?,
+        )?;
+        ops::update(&mut all, values)?;
+        Ok(Value::dict(all))
+    }
+
+    /// `model.default_get(names)`: what the context says, or the field.
+    fn default_get(&self, ctx: &Ctx, records: &Records, names: &Value) -> R {
+        let model = &*records.model;
+        let mut out = Dict::default();
+        // What somebody set goes before what the field says.
+        let company = records.env.company.unwrap_or(self.0.company);
+        let set = self
+            .live()
+            .map(|live| self.defaults_of(live, company, self.0.user));
+        let set = set.transpose()?;
+        for name in iter(names)?.collect()? {
+            let key = format!("default_{}", text(&name)?);
+            if let Some(value) = records.env.context.get(&Value::str(key)) {
+                out.insert(name, value.clone())?;
+                continue;
+            }
+            let Some(field) = self.0.registry.field(model, &text(&name)?) else {
+                continue;
+            };
+            let set = set.as_ref().filter(|_| !field.company_dependent);
+            if let Some(value) = set.and_then(|all| all.get(&(model.into(), field.name.clone()))) {
+                out.insert(name, decode_json(value))?;
+                continue;
+            }
+            let value = match &field.default {
+                None => continue,
+                Some(Ok(value)) => constant(value)?,
+                // Odoo computes it; so does whoever knows how.
+                Some(Err(())) => {
+                    let known = format!("default {model}.{}", field.name);
+                    match self.0.answers.get(known.as_str()) {
+                        Some(answer) => answer(self, ctx, records, Args::new())?,
+                        None if !field.stored => continue,
+                        None => return Err(Exc::not_lowered(known)),
+                    }
+                }
+            };
+            out.insert(name, value)?;
+        }
+        Ok(Value::dict(out))
     }
 
     fn unlink(&self, model: &str, id: i64) {
@@ -1092,20 +1450,78 @@ impl Store {
     /// Compute what is due: every stored field whose value is stale or, on a new
     /// record, not there yet, as Odoo does before it asks the database. A field
     /// whose method is not compiled stays due.
-    fn flush(&self, ctx: &Ctx, only: Option<&str>) -> R<()> {
+    fn flush(&self, ctx: &Ctx, only: Option<&str>, env: &Rc<Env>) -> R<()> {
+        self.compute_due(ctx, only, None, None, env)
+    }
+
+    /// The same for some records and some fields of a model.
+    fn compute_due(
+        &self,
+        ctx: &Ctx,
+        only: Option<&str>,
+        ids: Option<&[i64]>,
+        names: Option<&[Rc<str>]>,
+        env: &Rc<Env>,
+    ) -> R<()> {
         // What one method assigns can make due what another computed before.
         loop {
-            let due = self.due(ctx, only);
+            let mut due = self.due(ctx, only);
+            due.retain(|(_, id, name)| {
+                ids.is_none_or(|ids| ids.contains(id))
+                    && names.is_none_or(|names| names.iter().any(|n| **n == **name))
+            });
             if due.is_empty() {
                 return Ok(());
             }
             for (model, id, name) in due {
-                self.read(ctx, &model, id, &name, &Rc::new(Env::default()))?;
+                self.read(ctx, &model, id, &name, env)?;
             }
         }
     }
 
+    /// `records.flush_recordset(names)`, or `model.flush_model(names)` without
+    /// ids: compute these fields, and write the model when one of them waits.
+    fn flush_on(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        ids: Option<&[i64]>,
+        names: Option<&[Rc<str>]>,
+        env: &Rc<Env>,
+    ) -> R<()> {
+        self.compute_due(ctx, Some(model), ids, names, env)?;
+        let Some(live) = self.live() else {
+            return Ok(());
+        };
+        match names {
+            Some(names) if !self.is_unwritten(live, model, names)? => Ok(()),
+            _ => self.write_rows(ctx, Some(model)),
+        }
+    }
+
+    fn flush_fields(&self, ctx: &Ctx, model: &str, names: &[Rc<str>], env: &Rc<Env>) -> R<()> {
+        self.flush_on(ctx, model, None, Some(names), env)
+    }
+
+    /// `env.flush_all()`. What is computed is so in that environment.
+    pub fn flush_all(&self, ctx: &Ctx, env: &Rc<Env>) -> R<()> {
+        self.flush(ctx, None, env)?;
+        self.refuse_unknown(ctx)?;
+        self.write_rows(ctx, None)
+    }
+
     fn due(&self, ctx: &Ctx, only: Option<&str>) -> Vec<Place> {
+        self.waiting(only, |model, field| {
+            match (field.related.is_empty(), field.compute.is_empty()) {
+                (false, _) => self.live().is_some(),
+                (true, empty) => !empty && self.can_compute(ctx, model, &field.compute),
+            }
+        })
+    }
+
+    /// The stored fields of this kind whose value is stale or, on a new record,
+    /// not there yet.
+    fn waiting(&self, only: Option<&str>, kind: impl Fn(&str, &Field) -> bool) -> Vec<Place> {
         let mut due = Vec::new();
         for (model, rows) in self
             .0
@@ -1127,8 +1543,7 @@ impl Store {
                         && !(row.slot(name).is_some() && held(&self.0.protected, name))
                         && !held(&self.0.computing, &field.compute)
                         && field.stored
-                        && !field.compute.is_empty()
-                        && self.can_compute(ctx, model, &field.compute)
+                        && kind(model, field)
                     {
                         due.push((model.clone(), *id, name.to_owned()));
                     }
@@ -1142,7 +1557,7 @@ impl Store {
     /// many2many of the model's records in the order of their own model, not in the order they
     /// were given.
     pub fn settle(&self, ctx: &Ctx, model: &str) -> R<()> {
-        self.flush(ctx, None)?;
+        self.flush(ctx, None, &self.0.env)?;
         self.read_again(ctx, model)
     }
 
@@ -1286,9 +1701,39 @@ fn jsonb(dict: &Dict) -> Value {
     Value::dict(Dict { map, factory: None })
 }
 
+/// The parts of an x2many command, the first of which is its number: Odoo's
+/// `Command` is an enumeration of them.
+fn parts(command: &Value) -> R<Vec<Value>> {
+    let mut parts = iter(command)?.collect()?;
+    if let Some(Value::Instance(command)) = parts.first() {
+        if let Some(number) = command.number {
+            parts[0] = Value::Int(number);
+        }
+    }
+    Ok(parts)
+}
+
+/// Odoo's `SQL`, as its own class has it.
+struct Sql {
+    code: Rc<str>,
+    params: Value,
+}
+
+impl Sql {
+    fn of(ctx: &Ctx, sql: &Value) -> R<Self> {
+        match (
+            ruff_python_polyfill::ops::attr(ctx, sql, "code")?,
+            ruff_python_polyfill::ops::attr(ctx, sql, "params")?,
+        ) {
+            (Value::Str(code), params) => Ok(Self { code, params }),
+            _ => Err(Exc::type_error("a query is SQL")),
+        }
+    }
+}
+
 /// One x2many command on a list of ids.
 fn apply(ids: &mut Vec<i64>, command: &Value) -> R<()> {
-    let parts = iter(command)?.collect()?;
+    let parts = parts(command)?;
     let refused = || Exc::not_lowered(format!("the relation command {command:?}"));
     match &*parts {
         [Value::Int(3), Value::Int(id), ..] => ids.retain(|i| i != id),
@@ -1313,39 +1758,124 @@ fn apply(ids: &mut Vec<i64>, command: &Value) -> R<()> {
     Ok(())
 }
 
-/// Whether a record meets one leaf of a domain, `(field, 'in', values)` or
-/// `(field, '=', value)`.
+/// Whether a record meets the next condition of a domain, in which `&`, `|` and
+/// `!` come before what they join. As in Python, what no longer matters is not
+/// looked at.
+fn meets(ctx: &Ctx, record: &Value, rest: &mut std::slice::Iter<'_, Value>) -> R<bool> {
+    /// Go past a condition.
+    fn pass(rest: &mut std::slice::Iter<'_, Value>) -> R<()> {
+        match rest.next() {
+            Some(Value::Str(op)) if &**op == "!" => pass(rest),
+            Some(Value::Str(_)) => pass(rest).and_then(|()| pass(rest)),
+            Some(_) => Ok(()),
+            None => Err(Exc::new("ValueError", "Domain() malformed domain")),
+        }
+    }
+    let Some(item) = rest.next() else {
+        return Err(Exc::new("ValueError", "Domain() malformed domain"));
+    };
+    match item {
+        Value::Str(op) if &**op == "!" => Ok(!meets(ctx, record, rest)?),
+        Value::Str(op) if matches!(&**op, "&" | "|") => {
+            let first = meets(ctx, record, rest)?;
+            if first == (&**op == "|") {
+                return pass(rest).map(|()| first);
+            }
+            meets(ctx, record, rest)
+        }
+        leaf => holds(ctx, record, leaf),
+    }
+}
+
+/// Whether a record meets one leaf of a domain, `(field, 'in', values)`,
+/// `(field, '=', value)` or the opposite of one.
 fn holds(ctx: &Ctx, record: &Value, leaf: &Value) -> R<bool> {
     let parts = iter(leaf)?.collect()?;
+    if let [Value::Int(a), Value::Str(op), Value::Int(b)] = &*parts {
+        if &**op == "=" {
+            return Ok(a == b);
+        }
+    }
     let [field @ Value::Str(_), Value::Str(op), wanted] = &*parts else {
         return Err(Exc::not_lowered(format!("the domain leaf {leaf:?}")));
     };
-    let value = match ops::getitem(ctx, record, field)? {
-        Value::Records(r) if r.ids.len() < 2 => r
-            .ids
-            .first()
-            .map_or(Value::Bool(false), |id| Value::Int(*id)),
-        Value::Records(_) => return Err(Exc::not_lowered(format!("the domain leaf {leaf:?}"))),
-        value => value,
+    // The negative ones are the others the other way round, as in Odoo.
+    let (op, negative) = match &**op {
+        "not in" => ("in", true),
+        "!=" => ("=", true),
+        op => (op, false),
     };
-    match (&**op, wanted) {
-        ("in", Value::List(accepted)) => Ok(accepted.borrow().iter().any(|v| v.py_eq(&value))),
-        ("=", wanted) => Ok(wanted.py_eq(&value)),
-        _ => Err(Exc::not_lowered(format!("the domain leaf {leaf:?}"))),
-    }
+    // One value stands for a list of it.
+    let wanted = match (op, wanted) {
+        ("in", Value::List(wanted)) => wanted.borrow().clone(),
+        ("in" | "=", Value::Int(_) | Value::Str(_) | Value::Bool(_)) => vec![wanted.clone()],
+        ("=", wanted) => vec![wanted.clone()],
+        _ => return Err(Exc::not_lowered(format!("the domain leaf {leaf:?}"))),
+    };
+    let accepts = |value: &Value| wanted.iter().any(|v| v.py_eq(value));
+    // Of a relation one of its records is enough, and none is `False`.
+    let meets = match ops::getitem(ctx, record, field)? {
+        Value::Records(r) if r.ids.is_empty() => accepts(&Value::Bool(false)),
+        Value::Records(r) => r.ids.iter().any(|id| accepts(&Value::Int(*id))),
+        value => accepts(&value),
+    };
+    Ok(meets != negative)
 }
 
 /// The model `env.cr` stands for.
 const CURSOR: &str = "odoo.sql_db.Cursor";
 /// `env.cache`, likewise.
 const CACHE: &str = "odoo.orm.Cache";
+/// A savepoint of the transaction, likewise.
+const SAVEPOINT: &str = "odoo.sql_db.Savepoint";
+/// Its id: whether what the store knows goes with it.
+const PLAIN: i64 = 1;
+const FLUSHING: i64 = 2;
+/// `env.registry`, likewise.
+const POOL: &str = "odoo.orm.Registry";
 
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
+        const OWN: [(&str, &str); 5] = [
+            (CURSOR, "cache"),
+            (POOL, "_init_modules"),
+            (POOL, "field_computed"),
+            (POOL, "_field_triggers"),
+            (POOL, "field_inverses"),
+        ];
+        if OWN.contains(&(model, name)) {
+            return Some(FieldType::Scalar);
+        }
         self.0.registry.field(model, name).map(Field::field_type)
     }
 
+    fn model_attr(&self, model: &str, name: &str) -> Option<Value> {
+        Some(match self.0.registry.attribute(model, name)? {
+            "" => Value::None,
+            text => Value::str(text),
+        })
+    }
+
     fn field(&self, ctx: &Ctx, record: &Records, name: &str) -> R {
+        if (&*record.model, name) == (CURSOR, "cache") {
+            let new = || Value::dict(Dict::default());
+            return Ok(self.0.cache.get_or_init(new).clone());
+        }
+        if &*record.model == POOL {
+            return match name {
+                "field_computed" => self.field_computed(),
+                "_field_triggers" => self.field_triggers(),
+                // The modules that are loaded: those that are installed.
+                "_init_modules" => {
+                    let sql =
+                        "SELECT name FROM ir_module_module WHERE state = 'installed' ORDER BY name";
+                    let names = self.ask(sql, &Value::None)?;
+                    let names = Value::list(names.into_iter().flatten().collect());
+                    builtins::call(ctx, "set", Args::new().pos(names))
+                }
+                _ => self.field_inverses(),
+            };
+        }
         let id = record.ids.first().copied().unwrap_or(0);
         Ok(
             match self.read(ctx, &record.model, id, name, &record.env)? {
@@ -1360,23 +1890,25 @@ impl Host for Store {
 
     fn set_field(&self, ctx: &Ctx, record: &Records, name: &str, value: Value) -> R<()> {
         let model = &*record.model;
-        // Outside of what computes it, an assignment is a `write`, which the
-        // host may have rules for.
-        let write = self.0.answers.get(format!("{model}.__set__").as_str());
+        // Outside of what computes it, an assignment is a `write`, which may be
+        // more than that of the ORM.
+        let writes = self.can_compute(ctx, model, "write");
+        let mut others = Vec::new();
         for id in record.ids.iter() {
-            let Some(write) = write.filter(|_| *id > 0 && !self.is_held(model, *id, name)) else {
+            if !writes || *id <= 0 || self.is_held(model, *id, name) {
                 self.assign(ctx, model, *id, name, &value, &record.env)?;
-                continue;
-            };
-            let mut values = Dict::default();
-            values.insert(Value::str(name), to_write(self.known(model, name)?, &value))?;
-            let one = Records {
-                ids: vec![*id].into(),
-                ..record.clone()
-            };
-            write(self, ctx, &one, Args::new().pos(Value::dict(values)))?;
+            } else {
+                others.push(*id);
+            }
         }
-        Ok(())
+        if others.is_empty() {
+            return Ok(());
+        }
+        let mut values = Dict::default();
+        values.insert(Value::str(name), to_write(self.known(model, name)?, &value))?;
+        let others = Value::records(model, others, Rc::clone(&record.env));
+        let values = Args::new().pos(Value::dict(values));
+        ops::call_method(ctx, &others, "write", values).map(|_| ())
     }
 
     fn field_attr(&self, model: &str, name: &str, attr: &str) -> R {
@@ -1384,7 +1916,19 @@ impl Host for Store {
         match attr {
             "type" => Ok(Value::str(field.kind.as_str())),
             "name" => Ok(Value::str(name)),
+            "store" => Ok(Value::Bool(field.stored)),
             "comodel_name" => Ok(Value::str(field.comodel.as_str())),
+            "compute" if !field.related.is_empty() => Ok(Value::str("_compute_related")),
+            "compute" => Ok(Value::str(field.compute.as_str())),
+            "inverse" => Ok(Value::str(field.inverse.as_str())),
+            "readonly" => Ok(Value::Bool(field.readonly)),
+            "convert_to_read" | "convert_to_display_name" => {
+                let (store, of, name) = (self.clone(), model.to_owned(), name.to_owned());
+                let method = attr.to_owned();
+                Ok(func(attr, move |ctx, args| {
+                    store.field_call(ctx, &of, &name, &method, args)
+                }))
+            }
             _ => Err(Exc::not_lowered(format!("{model}.{name}'s field.{attr}"))),
         }
     }
@@ -1397,6 +1941,33 @@ impl Host for Store {
             }
             ("get_currency_field", [_]) => Ok(Value::str(field.currency_field.as_str())),
             ("convert_to_write", [value, _]) if args.kw.is_empty() => Ok(to_write(field, value)),
+            ("convert_to_display_name", [value, _]) => match value {
+                Value::Records(_) => ops::attr(ctx, value, "display_name"),
+                Value::Str(_) | Value::Int(_) if value.truthy() => {
+                    Ok(Value::str(ruff_python_polyfill::format::str(value)))
+                }
+                value if !value.truthy() => Ok(Value::Bool(false)),
+                _ => Err(Exc::not_lowered(format!("the display name of {value:?}"))),
+            },
+            // What is read of a record is what a caller outside gets.
+            ("convert_to_read", [value, _, _])
+                if matches!(value, Value::Bool(_) | Value::Int(_) | Value::Str(_)) =>
+            {
+                Ok(value.clone())
+            }
+            ("_description_string", [_]) if self.live().is_some() => {
+                let sql = "SELECT field_description ->> 'en_US' FROM ir_model_fields WHERE model = %s AND name = %s";
+                let label =
+                    self.ask(sql, &Value::list(vec![Value::str(model), Value::str(name)]))?;
+                let label = label.into_iter().flatten().next();
+                label.ok_or_else(|| Exc::new("KeyError", format!("'{name}'")))
+            }
+            ("_description_selection", [_]) if self.live().is_some() => {
+                let sql = "SELECT s.value, s.name ->> 'en_US' FROM ir_model_fields_selection s
+                    JOIN ir_model_fields f ON f.id = s.field_id WHERE f.model = %s AND f.name = %s ORDER BY s.sequence, s.id";
+                let all = self.ask(sql, &Value::list(vec![Value::str(model), Value::str(name)]))?;
+                Ok(Value::list(all.into_iter().map(Value::tuple).collect()))
+            }
             _ => Err(Exc::not_lowered(format!(
                 "{model}.{name}'s field.{method}()"
             ))),
@@ -1426,19 +1997,97 @@ impl Host for Store {
                 &env,
             )),
             "user" => Ok(single("res.users", self.0.user, &env)),
+            // Those that the context allows, with the one that `with_company` puts
+            // first. Without any it would be those of the user.
+            "companies" => {
+                let allowed = env.context.get(&Value::str("allowed_company_ids"));
+                let allowed = allowed.filter(|ids| ids.truthy());
+                let allowed = allowed.map_or(Ok(Vec::new()), |ids| iter(ids)?.collect())?;
+                let mut ids: Vec<i64> = env.company.into_iter().collect();
+                for id in allowed {
+                    match id {
+                        Value::Int(id) if !ids.contains(&id) => ids.push(id),
+                        Value::Int(_) => {}
+                        _ => return Err(Exc::type_error("a company is given by its id")),
+                    }
+                }
+                if ids.is_empty() {
+                    return Err(Exc::not_lowered("env.companies without a context"));
+                }
+                Ok(Value::records("res.company", ids, env))
+            }
             "uid" => Ok(Value::Int(self.0.user)),
             "cr" => Ok(single(CURSOR, 1, &env)),
+            "registry" => Ok(single(POOL, 1, &env)),
             "lang" => {
                 let lang = env.context.get(&Value::str("lang")).cloned();
                 Ok(lang.filter(Value::truthy).unwrap_or(Value::None))
             }
             "cache" => Ok(single(CACHE, 1, &env)),
+            "execute_query" | "execute_query_dict" if self.live().is_some() => {
+                let named = name == "execute_query_dict";
+                Ok(func("execute_query", move |ctx, args| match &*args.pos {
+                    [sql] => store.answer_query(ctx, &Sql::of(ctx, sql)?, named),
+                    _ => Err(Exc::type_error("execute_query() takes SQL")),
+                }))
+            }
+            // The record of an external id.
+            "ref" if self.live().is_some() => Ok(func(name, move |_, args| {
+                let Some(Value::Str(of)) = args.pos.first() else {
+                    return Err(Exc::type_error("ref() takes an external id"));
+                };
+                let (module, own) = of.split_once('.').unwrap_or(("", of));
+                let sql = "SELECT model, res_id FROM ir_model_data WHERE module = %s AND name = %s";
+                let given = Value::list(vec![Value::str(module), Value::str(own)]);
+                match store.ask(sql, &given)?.first().map(Vec::as_slice) {
+                    Some([Value::Str(model), Value::Int(id)]) if store.is_there(model, *id)? => {
+                        Ok(single(model, *id, &env))
+                    }
+                    _ if by_name(&args, "raise_if_not_found").is_none_or(Value::truthy) => {
+                        let what = format!("External ID not found in the system: {of}");
+                        Err(Exc::new("ValueError", what))
+                    }
+                    _ => Ok(Value::None),
+                }
+            })),
+            "flush_all" => Ok(func(name, move |ctx, _| {
+                store.flush_all(ctx, &env).map(|()| Value::None)
+            })),
+            "invalidate_all" if self.live().is_some() => Ok(func(name, move |ctx, mut args| {
+                let flush = args.pos.pop().or(by_name(&args, "flush").cloned());
+                if flush.is_none_or(|flush| flush.truthy()) {
+                    store.flush_all(ctx, &env)?;
+                }
+                for model in store.0.registry.models() {
+                    store.with_live(|live| store.renew(live, model, None, None))?;
+                }
+                Ok(Value::None)
+            })),
             "execute_query_dict" => Ok(func(name, move |ctx, args| match &*args.pos {
-                [Value::Sql(sql)] => {
-                    let parameters = Value::list(sql.params.clone());
-                    store.query(ctx, &sql.code, &parameters).map(Value::list)
+                [sql] => {
+                    let sql = Sql::of(ctx, sql)?;
+                    store.query(ctx, &sql.code, &sql.params).map(Value::list)
                 }
                 _ => Err(Exc::type_error("execute_query_dict() takes SQL")),
+            })),
+            "protecting" => Ok(func(name, move |_, args| {
+                let places = held_places(&args)?;
+                let (store, held) = (store.clone(), Rc::new(RefCell::new(Vec::new())));
+                let (store_, held_) = (store.clone(), Rc::clone(&held));
+                Ok(context::leaving(
+                    move |_| {
+                        let mut protected = store.0.protected.borrow_mut();
+                        let new = places.into_iter().filter(|p| protected.insert(p.clone()));
+                        held.borrow_mut().extend(new);
+                        Ok(())
+                    },
+                    move |_| {
+                        for place in held_.take() {
+                            store_.0.protected.borrow_mut().remove(&place);
+                        }
+                        Ok(())
+                    },
+                ))
             })),
             "is_protected" => Ok(func(name, move |_, args| {
                 let (field, r) = place(&args)?;
@@ -1469,6 +2118,10 @@ impl Host for Store {
                 _ => Err(Exc::not_lowered(format!("env.cache.{name}()"))),
             };
         }
+        if (&*records.model, name) == (SAVEPOINT, "rollback") {
+            self.roll_back(*records.ids == [FLUSHING])?;
+            return Ok(Value::None);
+        }
         if &*records.model == CURSOR {
             return self.cursor(ctx, name, &args);
         }
@@ -1478,9 +2131,58 @@ impl Host for Store {
         self.orm(ctx, records, name, args)
     }
 
+    fn function(&self, ctx: &Ctx, name: &str, args: Args) -> R {
+        match self.0.functions.get(name) {
+            Some(function) => function(self, ctx, args),
+            None => Err(Exc::not_lowered(format!("{name}()"))),
+        }
+    }
+
     fn call_super(&self, ctx: &Ctx, records: &Records, name: &str, args: Args) -> R {
         self.orm(ctx, records, name, args)
     }
+}
+
+/// What `env.protecting(fields, records)` or `env.protecting(pairs)` names.
+fn held_places(args: &Args) -> R<Vec<Place>> {
+    let pairs = match &*args.pos {
+        [_, Value::Records(_)] => vec![Value::tuple(args.pos.clone())],
+        [pairs] => iter(pairs)?.collect()?,
+        _ => return Err(Exc::type_error("protecting() takes fields and records")),
+    };
+    let mut places = Vec::new();
+    for pair in pairs {
+        let mut pair = ops::unpack(&pair, 2)?;
+        let (Some(fields), Some(Value::Records(records))) = (pair.next(), pair.next()) else {
+            return Err(Exc::type_error("fields and records are needed"));
+        };
+        for field in iter(&fields)?.collect()? {
+            let Value::Field(field) = field else {
+                return Err(Exc::type_error("a field is needed"));
+            };
+            let ids = records.ids.iter();
+            places.extend(ids.map(|id| (records.model.to_string(), *id, field.1.to_string())));
+        }
+    }
+    Ok(places)
+}
+
+/// Ids that are written to a many2many are all that it has afterwards, where
+/// commands change what it has.
+fn instead(value: Value) -> R {
+    let ids = match &value {
+        Value::Tuple(ids) => ids.to_vec(),
+        Value::List(all) => {
+            let all = all.borrow();
+            match all.first() {
+                None | Some(Value::Tuple(_) | Value::List(_)) => return Ok(value.clone()),
+                Some(_) => all.to_vec(),
+            }
+        }
+        _ => return Ok(value),
+    };
+    let set = vec![Value::Int(6), Value::Int(0), Value::list(ids)];
+    Ok(Value::list(vec![Value::tuple(set)]))
 }
 
 /// `field.convert_to_write(value, record)`: a record as its id, several as a
@@ -1507,63 +2209,152 @@ fn by_name<'a>(args: &'a Args, name: &str) -> Option<&'a Value> {
 const OWN: &[&str] = &["create_date", "create_uid", "id", "write_date", "write_uid"];
 
 impl Store {
+    /// The environment of whatever nobody gave one.
+    pub fn env(&self) -> Rc<Env> {
+        Rc::clone(&self.0.env)
+    }
+
+    /// `registry._field_triggers`: for a field, the fields that depend on it, by
+    /// the path of relations that leads to it.
+    fn field_triggers(&self) -> R {
+        if let Some(known) = self.0.field_triggers.get() {
+            return Ok(known.clone());
+        }
+        let of = |model: &str, name: &str| Value::Field(Rc::new((model.into(), name.into())));
+        let mut all = Dict::default();
+        for ((model, name), dependents) in self.0.registry.all_dependents() {
+            let mut paths = Dict::default();
+            for dependent in dependents {
+                let (mut at, mut path) = (dependent.model.as_str(), Vec::new());
+                for part in &dependent.path {
+                    path.push(of(at, part));
+                    at = &self.known(at, part)?.comodel;
+                }
+                // From the field that changed to the one that depends on it.
+                path.reverse();
+                let path = Value::tuple(path);
+                let field = of(&dependent.model, &dependent.field);
+                match paths.get(&path) {
+                    Some(Value::List(known)) => known.borrow_mut().push(field),
+                    _ => paths.insert(path, Value::list(vec![field]))?,
+                }
+            }
+            all.insert(of(model, name), Value::dict(paths))?;
+        }
+        let new = || Value::dict(all);
+        Ok(self.0.field_triggers.get_or_init(new).clone())
+    }
+
+    /// `registry.field_inverses`: for a many2one, the one2many fields that are
+    /// its other side, and the other way round.
+    fn field_inverses(&self) -> R {
+        if let Some(known) = self.0.field_inverses.get() {
+            return Ok(known.clone());
+        }
+        let of = |model: &str, name: &str| Value::Field(Rc::new((model.into(), name.into())));
+        let mut all = Dict::default();
+        for model in self.0.registry.models() {
+            for (name, field) in self.0.registry.fields(model) {
+                if field.kind != "one2many" {
+                    continue;
+                }
+                let one = of(&field.comodel, &field.inverse_name);
+                all.insert(of(model, name), Value::list(vec![one.clone()]))?;
+                match all.get(&one) {
+                    Some(Value::List(known)) => known.borrow_mut().push(of(model, name)),
+                    _ => all.insert(one, Value::list(vec![of(model, name)]))?,
+                }
+            }
+        }
+        let new = || Value::dict(all);
+        Ok(self.0.field_inverses.get_or_init(new).clone())
+    }
+
+    fn field_computed(&self) -> R {
+        if let Some(known) = self.0.field_computed.get() {
+            return Ok(known.clone());
+        }
+        let registry = &self.0.registry;
+        let mut all = Dict::default();
+        for model in registry.models() {
+            let of = |name: &str| Value::Field(Rc::new((model.into(), name.into())));
+            for (name, field) in registry
+                .fields(model)
+                .filter(|(_, f)| !f.compute.is_empty())
+            {
+                let group = registry.computed_by(model, &field.compute);
+                let group = group.map(|(other, _)| of(other)).collect();
+                all.insert(of(name), Value::list(group))?;
+            }
+        }
+        Ok(self
+            .0
+            .field_computed
+            .get_or_init(|| Value::dict(all))
+            .clone())
+    }
+
     /// The ORM's own `create`, `write` and `unlink`, as `super()` reaches them
     /// from an answer or a compiled method that wraps one.
     pub fn orm(&self, ctx: &Ctx, records: &Records, name: &str, args: Args) -> R {
         let given = args.pos.first();
         match (name, given) {
             ("create", Some(Value::List(all))) => {
-                let (model, env) = (&*records.model, &records.env);
                 let all = all.borrow().clone();
-                // All of them are there before an inverse method sees one.
-                let mut made = Vec::new();
-                for values in &all {
-                    let id = self.begin(model);
-                    made.push((id, self.assign_all(ctx, model, id, values, env)?));
-                }
-                self.protecting_each(model, &made, &|| {
-                    let mut order: Vec<&Rc<str>> = Vec::new();
-                    for name in made.iter().flat_map(|(_, names)| names) {
-                        if !order.contains(&name) {
-                            order.push(name);
-                        }
-                    }
-                    for name in order {
-                        for (id, _) in made.iter().filter(|(_, names)| names.contains(name)) {
-                            self.inverse(ctx, model, *id, name, env)?;
-                        }
-                    }
-                    Ok(())
-                })?;
-                for (id, names) in &made {
-                    self.validate_new(ctx, model, *id, names)?;
-                }
-                let ids = made.into_iter().map(|(id, _)| id).collect();
-                Ok(Value::records(model, ids, Rc::clone(env)))
+                self.create_all(ctx, records, &all)
             }
-            ("create", Some(values)) => {
-                let id = self.create(ctx, &records.model, values, &records.env)?;
-                Ok(single(&records.model, id, &records.env))
-            }
+            ("create", Some(values)) => self.create_all(ctx, records, std::slice::from_ref(values)),
             ("write", Some(values)) => {
+                let (model, env) = (&*records.model, &records.env);
+                let (plain, lists) = self.split(model, values)?;
                 for id in records.ids.iter() {
-                    self.write(ctx, &records.model, *id, values, &records.env)?;
+                    let mut names = self.set(ctx, model, *id, &plain, env)?;
+                    for (name, commands) in &lists {
+                        let of = [(*id, commands.clone())];
+                        self.command(ctx, records, name, &of, false)?;
+                        self.changed(model, *id, name);
+                        names.push(Rc::clone(name));
+                    }
+                    let names: Vec<&str> = names.iter().map(|n| &**n).collect();
+                    self.validate(ctx, model, *id, &names, env)?;
                 }
                 Ok(Value::Bool(true))
             }
             ("unlink", None) if records.ids.is_empty() => Ok(Value::Bool(true)),
             ("unlink", None) => {
+                for check in self.0.registry.deletions(&records.model) {
+                    let ids = records.ids.to_vec();
+                    self.run_on(ctx, &records.model, ids, check, &records.env)?;
+                }
                 // Odoo writes everything out before it deletes.
-                self.flush(ctx, None)?;
+                self.flush_all(ctx, &records.env)?;
+                if let Some(live) = self.live() {
+                    for id in records.ids.iter() {
+                        self.is_there(&records.model, *id)?;
+                    }
+                    let gone = records.ids.iter();
+                    gone.for_each(|id| self.unlink(&records.model, *id));
+                    self.delete(live, &records.model, &records.ids)?;
+                    return Ok(Value::Bool(true));
+                }
+                // A refusal comes before anything is gone.
+                let left = self.left(&records.model, &records.ids)?;
                 records
                     .ids
                     .iter()
                     .for_each(|id| self.unlink(&records.model, *id));
-                self.leave(&records.model, &records.ids)?;
+                for (model, id, name) in left {
+                    self.load_null(&model, id, &name);
+                }
                 // And forgets everything it knew.
                 self.read_again(ctx, &records.model)?;
                 Ok(Value::Bool(true))
             }
+            ("default_get", Some(names)) if self.live().is_some() => {
+                self.default_get(ctx, records, names)
+            }
+            // Defaults are given or computed when the record is made.
+            ("default_get", Some(_)) => Ok(Value::dict(Dict::default())),
             ("copy_data", given) => {
                 self.copy_data(ctx, records, given.or(by_name(&args, "default")))
             }
@@ -1572,36 +2363,27 @@ impl Store {
                 let given = Args::new().pos(given.unwrap_or(Value::None));
                 let one = Value::Records(Rc::new(records.clone()));
                 let all = ops::call_method(ctx, &one, "copy_data", given)?;
-                let none = Value::records(&records.model, Vec::new(), Rc::clone(&records.env));
-                ops::call_method(ctx, &none, "create", Args::new().pos(all))
+                // On the records themselves, which `create` may look at.
+                ops::call_method(ctx, &one, "create", Args::new().pos(all))
             }
             // A record that is not stored: only what it is given is of use.
             ("new", Some(values)) => {
-                let below = self
-                    .0
-                    .rows
-                    .borrow()
-                    .get(&*records.model)
-                    .and_then(|rows| rows.keys().next().copied());
-                let id = below.unwrap_or(0).min(0) - 1;
-                self.0
-                    .rows
-                    .borrow_mut()
-                    .entry(records.model.to_string())
-                    .or_default()
-                    .insert(id, Row::new());
-                let one = single(&records.model, id, &records.env);
-                for item in
-                    iter(&ops::call_method(ctx, values, "items", Args::new())?)?.collect()?
-                {
-                    let mut pair = ops::unpack(&item, 2)?;
-                    if let (Some(name), Some(value)) = (pair.next(), pair.next()) {
-                        let name = text(&name)?;
-                        let value = self.convert(ctx, &one, &name, &value)?;
-                        self.put(&records.model, id, &name, value);
+                let (model, env) = (&*records.model, &records.env);
+                let id = self.unstored(ctx, model, values, env, &mut Vec::new())?;
+                Ok(single(model, id, env))
+            }
+            ("exists", None) if self.live().is_some() => {
+                let mut kept = Vec::new();
+                for id in records.ids.iter() {
+                    if self.is_there(&records.model, *id)? {
+                        kept.push(*id);
                     }
                 }
-                Ok(one)
+                Ok(Value::records(
+                    &records.model,
+                    kept,
+                    Rc::clone(&records.env),
+                ))
             }
             ("exists", None) => {
                 // A record that is not stored exists as well.
@@ -1614,19 +2396,20 @@ impl Store {
                     .collect();
                 Ok(Value::records(&records.model, ids, Rc::clone(&records.env)))
             }
-            ("_check_company_domain", Some(Value::Records(companies))) => {
-                // The companies, and none for what all of them share.
-                let ids = companies
-                    .ids
-                    .iter()
-                    .map(|id| Value::Int(*id))
-                    .chain([Value::Bool(false)]);
-                let leaf = vec![
-                    Value::str("company_id"),
-                    Value::str("in"),
-                    Value::list(ids.collect()),
-                ];
-                Ok(Value::list(vec![Value::tuple(leaf)]))
+            // Of a description only the label.
+            ("fields_get", Some(names)) if self.live().is_some() => {
+                let mut all = Dict::default();
+                for name in iter(names)?.collect()? {
+                    let of = text(&name)?;
+                    let env = Value::Env(Rc::clone(&records.env));
+                    let label = Args::new().pos(env);
+                    let label =
+                        self.field_call(ctx, &records.model, &of, "_description_string", label)?;
+                    let mut one = Dict::default();
+                    one.insert(Value::str("string"), label)?;
+                    all.insert(name, Value::dict(one))?;
+                }
+                Ok(Value::dict(all))
             }
             ("filtered_domain", Some(domain)) => {
                 let kept = self.meeting(ctx, records, &iter(domain)?.collect()?)?;
@@ -1636,14 +2419,199 @@ impl Store {
                     Rc::clone(&records.env),
                 ))
             }
+            ("search" | "search_fetch", domain)
+                if self.live().is_some() && domain.or(by_name(&args, "domain")).is_some() =>
+            {
+                let none = Value::None;
+                let domain = domain.or(by_name(&args, "domain")).unwrap_or(&none);
+                self.with_live(|live| self.found(ctx, live, records, domain, &args, name))
+            }
+            ("search_count", Some(domain)) if self.live().is_some() => {
+                self.with_live(|live| self.found(ctx, live, records, domain, &args, name))
+            }
             ("search", Some(domain)) => self.search(ctx, records, domain, &args),
             // There is no database behind the records to fetch from or flush to.
-            ("flush_model" | "flush_recordset", _) => {
-                self.flush(ctx, Some(&records.model)).map(|()| Value::None)
+            ("flush_model" | "flush_recordset", names) if self.live().is_some() => {
+                let names = self.names_of(names.or(by_name(&args, "fnames")))?;
+                let ids = (name == "flush_recordset").then_some(&*records.ids);
+                self.flush_on(ctx, &records.model, ids, names.as_deref(), &records.env)?;
+                Ok(Value::None)
             }
+            // The database is asked again, once it knows everything.
+            ("invalidate_model" | "invalidate_recordset", names) if self.live().is_some() => {
+                let names = self.names_of(names.or(by_name(&args, "fnames")))?;
+                let ids = (name == "invalidate_recordset").then_some(&*records.ids);
+                if ids.is_some_and(<[i64]>::is_empty) {
+                    return Ok(Value::None);
+                }
+                if by_name(&args, "flush").is_none_or(Value::truthy) {
+                    self.flush_on(ctx, &records.model, ids, names.as_deref(), &records.env)?;
+                }
+                self.with_live(|live| self.renew(live, &records.model, ids, names.as_deref()))?;
+                // And what leads back to a list, of whomever.
+                let fields = self.0.registry.fields(&records.model);
+                let lists = fields.filter(|(name, field)| {
+                    field.kind == "one2many"
+                        && names
+                            .as_ref()
+                            .is_none_or(|names| names.iter().any(|n| **n == **name))
+                });
+                for (_, list) in lists {
+                    let back = [Rc::from(list.inverse_name.as_str())];
+                    self.flush_fields(ctx, &list.comodel, &back, &records.env)?;
+                    self.with_live(|live| self.renew(live, &list.comodel, None, Some(&back)))?;
+                }
+                Ok(Value::None)
+            }
+            ("flush_model" | "flush_recordset", _) => self
+                .flush(ctx, Some(&records.model), &records.env)
+                .map(|()| Value::None),
             ("fetch" | "invalidate_recordset", _) => Ok(Value::None),
+            // Which records are fetched together is nobody's business.
+            ("with_prefetch", _) => Ok(Value::Records(Rc::new(records.clone()))),
             _ => Err(Exc::not_lowered(format!("{}.{name}()", records.model))),
         }
+    }
+
+    /// The names of fields that a method takes, `None` for all of them.
+    fn names_of(&self, names: Option<&Value>) -> R<Option<Vec<Rc<str>>>> {
+        let Some(names) = names.filter(|names| names.truthy()) else {
+            return Ok(None);
+        };
+        let names = iter(names)?.collect()?;
+        names.iter().map(text).collect::<R<_>>().map(Some)
+    }
+
+    /// Values without the commands for one2many fields, and those by name.
+    fn split(&self, model: &str, values: &Value) -> R<(Value, Named)> {
+        let (mut plain, mut lists) = (Dict::default(), Vec::new());
+        for name in iter(values)?.collect()? {
+            let name = text(&name)?;
+            let key = Value::Str(Rc::clone(&name));
+            let value = values
+                .with_dict(|d| d.get(&key).cloned())
+                .unwrap_or(Value::None);
+            let field = self.known(model, &name)?;
+            if field.kind == "one2many" {
+                lists.push((name, value));
+            } else {
+                let value = match field.kind.as_str() {
+                    "many2many" => instead(value)?,
+                    _ => value,
+                };
+                plain.insert(key, value)?;
+            }
+        }
+        Ok((Value::dict(plain), lists))
+    }
+
+    /// `model.create([values, ...])`.
+    fn create_all(&self, ctx: &Ctx, records: &Records, all: &[Value]) -> R {
+        let (model, env) = (&*records.model, &records.env);
+        // All of them are there before an inverse method sees one.
+        let mut made = Vec::new();
+        let mut commands: Vec<(Rc<str>, Lists)> = Vec::new();
+        for values in all {
+            let values = &self.with_defaults(ctx, model, values, env)?;
+            let all = self.precomputed(ctx, model, values, env)?;
+            let (plain, lists) = self.split(model, &all)?;
+            let id = match self.live() {
+                Some(live) => {
+                    let id = self.next_of(live, model)?;
+                    self.begin_as(model, id);
+                    id
+                }
+                None => self.begin(model),
+            };
+            let mut names = self.assign_all(ctx, model, id, &plain, env)?;
+            names.retain(|name| {
+                let key = Value::Str(Rc::clone(name));
+                values.with_dict(|d| d.get(&key).is_some())
+            });
+            if let Some(live) = self.live() {
+                self.insert(ctx, live, model, id)?;
+            }
+            for (name, list) in lists {
+                names.push(Rc::clone(&name));
+                match commands.iter_mut().find(|(known, _)| *known == name) {
+                    Some((_, of)) => of.push((id, list)),
+                    None => commands.push((name, vec![(id, list)])),
+                }
+            }
+            made.push((id, names));
+        }
+        self.protecting_each(model, &made, &|| {
+            for (name, of) in &commands {
+                self.command(ctx, records, name, of, true)?;
+            }
+            let mut order: Vec<&Rc<str>> = Vec::new();
+            for name in made.iter().flat_map(|(_, names)| names) {
+                if !order.contains(&name) {
+                    order.push(name);
+                }
+            }
+            for name in order {
+                let given = made.iter().filter(|(_, names)| names.contains(name));
+                let ids: Vec<i64> = given.map(|(id, _)| *id).collect();
+                self.inverse(ctx, model, &ids, name, env)?;
+            }
+            Ok(())
+        })?;
+        for (id, names) in &made {
+            self.validate_new(ctx, model, *id, names, env)?;
+        }
+        let ids = made.into_iter().map(|(id, _)| id).collect();
+        Ok(Value::records(model, ids, Rc::clone(env)))
+    }
+
+    /// Do what the commands for a one2many of records say. Lines are updated at
+    /// once; what is deleted and created waits until the end, as in Odoo.
+    fn command(
+        &self,
+        ctx: &Ctx,
+        records: &Records,
+        name: &str,
+        of: &[(i64, Value)],
+        creating: bool,
+    ) -> R<()> {
+        let field = self.known(&records.model, name)?;
+        let lines = |ids| Value::records(&field.comodel, ids, Rc::clone(&records.env));
+        let (mut new, mut gone) = (Vec::new(), Vec::new());
+        for (id, commands) in of {
+            if !commands.truthy() {
+                continue;
+            }
+            for command in iter(commands)?.collect()? {
+                let parts = parts(&command)?;
+                match &*parts {
+                    [Value::Int(0), _, values] => {
+                        let mut line = Dict::default();
+                        ops::update(&mut line, values)?;
+                        line.insert(Value::str(&*field.inverse_name), Value::Int(*id))?;
+                        new.push(Value::dict(line));
+                    }
+                    [Value::Int(1), Value::Int(line), values] if !creating => {
+                        let values = Args::new().pos(values.clone());
+                        ops::call_method(ctx, &lines(vec![*line]), "write", values)?;
+                    }
+                    [Value::Int(2), Value::Int(line), ..] if !creating => gone.push(*line),
+                    _ => {
+                        return Err(Exc::not_lowered(format!(
+                            "the command {command:?} for {}.{name}",
+                            records.model
+                        )))
+                    }
+                }
+            }
+        }
+        if !gone.is_empty() {
+            ops::call_method(ctx, &lines(gone), "unlink", Args::new())?;
+        }
+        if !new.is_empty() {
+            let new = Args::new().pos(Value::list(new));
+            ops::call_method(ctx, &lines(Vec::new()), "create", new)?;
+        }
+        Ok(())
     }
 
     /// `records.copy_data(default)`: the values to create a copy of each with.
@@ -1688,9 +2656,9 @@ impl Store {
         Ok(Value::list(all))
     }
 
-    /// What becomes of the records that lead to deleted ones, as the foreign
-    /// keys of the database say.
-    fn leave(&self, model: &str, gone: &[i64]) -> R<()> {
+    /// The fields of other records that lead to deleted ones and become empty.
+    /// It is an error when a foreign key of the database says anything else.
+    fn left(&self, model: &str, gone: &[i64]) -> R<Vec<Place>> {
         let mut empty = Vec::new();
         for (from, rows) in self.0.rows.borrow().iter() {
             for (name, field) in self.0.registry.fields(from) {
@@ -1700,7 +2668,7 @@ impl Store {
                 for (id, row) in rows.iter().filter(|(_, row)| row.present) {
                     let leads = matches!(row.slot(name), Some(Slot { value: Value::Records(r), .. })
                         if r.ids.iter().any(|id| gone.contains(id)));
-                    if !leads {
+                    if !leads || (from == model && gone.contains(id)) {
                         continue;
                     }
                     if field.ondelete != "set null" {
@@ -1712,10 +2680,7 @@ impl Store {
                 }
             }
         }
-        for (model, id, name) in empty {
-            self.load_null(&model, id, &name);
-        }
-        Ok(())
+        Ok(empty)
     }
 
     /// The records that meet every leaf.
@@ -1723,9 +2688,10 @@ impl Store {
         let mut kept = Vec::new();
         for id in records.ids.iter() {
             let one = single(&records.model, *id, &records.env);
+            let mut rest = leaves.iter();
             let mut all = true;
-            for leaf in leaves {
-                all = all && holds(ctx, &one, leaf)?;
+            while all && !rest.as_slice().is_empty() {
+                all = meets(ctx, &one, &mut rest)?;
             }
             if all {
                 kept.push(*id);
@@ -1787,7 +2753,139 @@ impl Store {
         }
     }
 
+    /// `env.execute_query(sql)`, or `env.execute_query_dict(sql)`.
+    fn answer_query(&self, _: &Ctx, sql: &Sql, named: bool) -> R {
+        let found = self.with_live(|live| self.execute(live, &sql.code, &sql.params))?;
+        let mut out = Vec::new();
+        for row in found.rows {
+            let cells = row.iter().map(crate::database::Cell::value);
+            let cells = cells.collect::<R<Vec<_>>>()?;
+            out.push(if named {
+                let mut dict = Dict::default();
+                for (name, value) in found.names.iter().zip(cells) {
+                    dict.insert(Value::str(name.as_str()), value)?;
+                }
+                Value::dict(dict)
+            } else {
+                Value::tuple(cells)
+            });
+        }
+        Ok(Value::list(out))
+    }
+
+    fn with_live<T>(&self, ask: impl FnOnce(&Live) -> R<T>) -> R<T> {
+        let live = self.live();
+        ask(live.ok_or_else(|| Exc::not_lowered("a database"))?)
+    }
+
+    /// `with env.cr.savepoint(flush=...) as savepoint`. Only a flushing one
+    /// forgets what the store knows when it is rolled back.
+    fn savepoint(&self, flush: bool) -> Value {
+        let store = self.clone();
+        context::manager(move |ctx| {
+            if flush {
+                store.flush_all(ctx, &store.0.env)?;
+            }
+            store.with_live(|live| live.run("SAVEPOINT od_orm"))?;
+            let kind = if flush { FLUSHING } else { PLAIN };
+            Ok(context::Entered {
+                value: single(SAVEPOINT, kind, &store.0.env),
+                exit: Box::new(move |ctx, thrown| {
+                    let written = if flush && thrown.is_none() {
+                        store.flush_all(ctx, &store.0.env)
+                    } else {
+                        Ok(())
+                    };
+                    if thrown.is_some() || written.is_err() {
+                        store.roll_back(flush)?;
+                    }
+                    store.with_live(|live| live.control("RELEASE SAVEPOINT od_orm"))?;
+                    written.map(|()| false)
+                }),
+            })
+        })
+    }
+
+    /// Back to the last savepoint, as often as somebody likes.
+    fn roll_back(&self, flush: bool) -> R<()> {
+        self.with_live(|live| live.control("ROLLBACK TO SAVEPOINT od_orm"))?;
+        if flush {
+            self.forget_all();
+        }
+        Ok(())
+    }
+
+    /// Forget everything, also what is still to be computed.
+    fn forget_all(&self) {
+        self.0.rows.borrow_mut().clear();
+        if let Some(Value::Dict(cache)) = self.0.cache.get() {
+            cache.borrow_mut().map.clear();
+        }
+        if let Some(live) = self.live() {
+            live.forget();
+        }
+    }
+
+    /// What `env.cr` does when there is a database.
+    fn statement(&self, ctx: &Ctx, live: &Live, name: &str, args: &Args) -> R {
+        let row = |row: Vec<crate::database::Cell>| -> R {
+            Ok(Value::tuple(
+                row.iter().map(|c| c.value()).collect::<R<_>>()?,
+            ))
+        };
+        match (name, &*args.pos) {
+            ("execute", [sql @ Value::Instance(_)]) => {
+                let sql = Sql::of(ctx, sql)?;
+                let rows = self.execute(live, &sql.code, &sql.params)?;
+                live.fetched.replace(rows.rows.into());
+                Ok(Value::None)
+            }
+            ("execute", [Value::Str(sql), parameters @ ..]) if parameters.len() < 2 => {
+                let none = Value::None;
+                let rows = self.execute(live, sql, parameters.first().unwrap_or(&none))?;
+                live.fetched.replace(rows.rows.into());
+                Ok(Value::None)
+            }
+            ("execute_values", [Value::Str(sql), rows]) => {
+                let all = iter(rows)?.collect()?;
+                if all.is_empty() {
+                    live.fetched.replace(Default::default());
+                    return Ok(Value::None);
+                }
+                let all = all.iter().map(crate::database::literal);
+                let all = all.collect::<R<Vec<_>>>()?.join(", ");
+                let rows = live.run(&sql.replacen("%s", &all, 1))?;
+                live.fetched.replace(rows.rows.into());
+                Ok(Value::None)
+            }
+            ("fetchone", []) => {
+                let next = live.fetched.borrow_mut().pop_front();
+                next.map_or(Ok(Value::None), row)
+            }
+            ("fetchall", []) => {
+                let all = live.fetched.take().into_iter().map(row);
+                Ok(Value::list(all.collect::<R<_>>()?))
+            }
+            // When the transaction began.
+            ("now", []) => {
+                let rows = live.run("SELECT (now() AT TIME ZONE 'UTC')::text")?;
+                match rows.rows.first().and_then(|row| row.first()) {
+                    Some(Column::Text(now)) => Ok(Value::DateTime(Rc::new(DateTime::parse(now)?))),
+                    other => Err(Exc::type_error(format!("the time {other:?}"))),
+                }
+            }
+            ("savepoint", []) => {
+                let flush = by_name(args, "flush").is_none_or(Value::truthy);
+                Ok(self.savepoint(flush))
+            }
+            _ => Err(Exc::not_lowered(format!("env.cr.{name}()"))),
+        }
+    }
+
     fn cursor(&self, ctx: &Ctx, name: &str, args: &Args) -> R {
+        if let Some(live) = self.live() {
+            return self.statement(ctx, live, name, args);
+        }
         match (name, &*args.pos) {
             ("execute", [Value::Str(sql), parameters]) => {
                 let rows = self.query(ctx, sql, parameters)?;

@@ -84,10 +84,10 @@ for number, month in [(1, 6), (2, 6), (3, 6), (1, 7), (1, 8), (1, 9), (3, 9), (1
 reset.button_draft()
 env["res.lang"]._activate_lang("fr_FR")
 position = env["account.fiscal.position"].create({"name": "Elsewhere", "company_id": company.id})
-entry = env["account.move"].create({"move_type": "entry", "date": datetime.date(2024, 5, 1), "journal_id": env["account.journal"].create({"name": "Misc", "code": "OMIS", "type": "general", "company_id": company.id}).id})
+env["account.move"].create({"move_type": "entry", "date": datetime.date(2024, 5, 1), "journal_id": env["account.journal"].create({"name": "Misc", "code": "OMIS", "type": "general", "company_id": company.id}).id})
+another(fiscal_position_id=position.id)
 branch = {
-    "not an invoice": entry, "with a fiscal position": another(fiscal_position_id=position.id),
-    "in another language": another(partner_id=env["res.partner"].create({"name": "Un client", "lang": "fr_FR"}).id),
+    "to a partner who reads another language than English": another(partner_id=env["res.partner"].create({"name": "Un client", "lang": "fr_FR"}).id),
 }
 for what, move in branch.items():
     print("LEAVE", json.dumps([what, move.id]))

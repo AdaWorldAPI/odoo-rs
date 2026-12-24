@@ -44,7 +44,7 @@ def sequences(set_to=None):
     return out
 
 
-counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "refused": 0}
+counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "reversed": 0, "refused": 0}
 
 
 def attempt(action, what, printed):
@@ -81,6 +81,21 @@ def change(move):
 
 def post(moves):
     attempt(lambda: moves.with_context(allowed_company_ids=company_ids).action_post(), "posted", ["post", moves.ids])
+
+
+def reverse(moves, anew):
+    """As the wizard for credit notes does it."""
+    values = {
+        **({"date": rng.choice([datetime.date.today(), datetime.date(2024, 5, 20), datetime.date(2024, 2, 1), datetime.date(2099, 1, 1)])} if rng.random() < 0.7 else {}),
+        **({"reason": rng.choice(["Wrong", "Returned goods", False])} if rng.random() < 0.6 else {}),
+    }
+    # The form fills in the journal, which the user may change.
+    journal = moves.journal_id[:1]
+    if rng.random() < 0.3:
+        journal = env["account.journal"].search([("company_id", "=", company_ids[0]), ("type", "=" if rng.random() < 0.8 else "!=", journal.type), ("id", "!=", journal.id)], limit=1) or journal
+    values["journal_id"] = journal.id
+    wizard = env["account.move.reversal"].with_context(active_model="account.move", active_ids=moves.ids, allowed_company_ids=company_ids)
+    attempt(lambda: wizard.create(dict(values)).reverse_moves(is_modify=anew), "reversed", ["reverse", moves.ids, {k: plain(v) for k, v in values.items()}, anew])
 
 
 def go_on(move):
@@ -221,4 +236,15 @@ for _ in range(10):
     matched = env["account.move.line"].search([("company_id", "=", company_ids[0]), ("matching_number", "!=", False), ("move_id.move_type", "!=", "entry")], order="id").move_id
     if matched:
         go_on(rng.choice(matched))
-print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "refused", counts["refused"])
+# Reversed, alone or two at once, and once more what was.
+for _ in range(14):
+    moves = env["account.move"].search([("company_id", "=", company_ids[0]), ("state", "=", "posted"), ("id", "not in", seeded["leave"])], order="id")
+    if moves:
+        some = rng.sample(list(moves), min(len(moves), rng.choice([1, 1, 1, 2])))
+        reverse(env["account.move"].union(*some), rng.random() < 0.4)
+# Drafts among them are posted later, and reconciled then.
+drafts = env["account.move"].search([("company_id", "=", company_ids[0]), ("state", "=", "draft"), ("reversed_entry_id", "!=", False)], order="id")
+for move in drafts:
+    if rng.random() < 0.6:
+        post(move)
+print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "reversed", counts["reversed"], "refused", counts["refused"])

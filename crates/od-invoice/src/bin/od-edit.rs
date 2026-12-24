@@ -1,103 +1,67 @@
-//! Edits draft invoices in an Odoo database.
+//! Does in an Odoo database what a user does with invoices and entries.
 //!
 //! ```text
-//! od-edit "<connection string>" <user id> <Python 3 minor> <edits>
+//! od-edit "<connection string>" <user id> <Python 3 minor> <actions>
 //! ```
 //!
-//! `edits` is a file with a JSON array per line: the id of a move, what is
-//! written to it, and the commands on its invoice lines, `["create", {...}]`,
-//! `["update", id, {...}]` or `["delete", id]`. For a new invoice it is
-//! `{"company": id}`, its values and a list with the values of each line.
-//! `["post", [ids]]` posts drafts together, `["reset", [ids]]` makes them drafts
-//! again, `["cancel", [ids]]` cancels them. `["reconcile", [ids]]` reconciles
-//! journal items, `["unreconcile", [ids]]` undoes that. Each line is a
-//! transaction of its own. The exit status is 1 when any was not made.
+//! `actions` is a file with a JSON array per line, as
+//! [`Action::parse`](od_invoice::Action::parse) reads it. Each is a transaction
+//! of its own, and one line says what became of it: `done` with the ids, or why
+//! nothing was done. The exit status is 1 when any was not done.
 //!
-//! `--take-back-ids`, before the other arguments, sets the sequences back after
-//! a change that was not made. That is for comparing with Odoo, on a database
-//! that nobody else uses.
+//! `--take-back-ids` sets the sequences back after an action that was not done.
+//! That is for comparing with Odoo, on a database that nobody else uses.
+//! `--record <file>` writes down every statement with its answer.
 
+use std::io::Write;
 use std::process::ExitCode;
 
-use od_invoice::pg::{
-    cancel, create, decode_json, edit, post, reconcile, reset, unreconcile, Context, EditError,
-};
-use od_invoice::Change;
+use od_invoice::transcript::asked;
+use od_invoice::{observe, Action, Context};
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
-use serde_json::Value as Json;
+use serde_json::{json, Value as Json};
 
-enum Edit {
-    New(i32, Json, Vec<Json>),
-    Old(i32, Json, Vec<Change>),
-    Post(Vec<i32>),
-    State(Step, Vec<i32>),
-}
+const USAGE: &str = "usage: od-edit [--take-back-ids] [--record <file>] \
+                     <connection string> <user id> <Python 3 minor> <actions>";
 
-/// [`reset`], [`cancel`], [`reconcile`] or [`unreconcile`].
-type Step = fn(&mut postgres::Transaction<'_>, Context, &[i32]) -> Result<(), EditError>;
-
-fn change(command: &Json) -> Option<Change> {
-    let id = || command.get(1)?.as_i64();
-    Some(match command.get(0)?.as_str()? {
-        "create" => Change::Create(decode_json(command.get(1)?)),
-        "update" => Change::Update(id()?, decode_json(command.get(2)?)),
-        "delete" => Change::Delete(id()?),
-        _ => return None,
-    })
-}
-
-fn parse(line: &str) -> Option<Edit> {
-    let line: Json = serde_json::from_str(line).ok()?;
-    let id = |of: &Json| i32::try_from(of.as_i64()?).ok();
-    if let Some(step) = line.get(0)?.as_str() {
-        let ids = line.get(1)?.as_array()?.iter().map(id);
-        let ids: Vec<i32> = ids.collect::<Option<_>>()?;
-        if ids.is_empty() {
-            return None;
-        }
-        return Some(match step {
-            "post" => Edit::Post(ids),
-            "reset" => Edit::State(reset, ids),
-            "cancel" => Edit::State(cancel, ids),
-            "reconcile" => Edit::State(reconcile, ids),
-            "unreconcile" => Edit::State(unreconcile, ids),
-            _ => return None,
-        });
+fn run(mut args: &[String]) -> Result<bool, String> {
+    let (mut take_back, mut record_to) = (false, None);
+    loop {
+        args = match args {
+            [flag, rest @ ..] if flag == "--take-back-ids" => {
+                take_back = true;
+                rest
+            }
+            [flag, path, rest @ ..] if flag == "--record" => {
+                record_to = Some(path);
+                rest
+            }
+            _ => break,
+        };
     }
-    if let Some(company) = line.get(0)?.get("company") {
-        let lines = line.get(2)?.as_array()?.clone();
-        return Some(Edit::New(id(company)?, line.get(1)?.clone(), lines));
-    }
-    let id = id(line.get(0)?)?;
-    let changes = line
-        .get(2)?
-        .as_array()?
-        .iter()
-        .map(change)
-        .collect::<Option<_>>()?;
-    Some(Edit::Old(id, line.get(1)?.clone(), changes))
-}
-
-fn run(args: &[String]) -> Result<bool, String> {
-    let (take_back, args) = match args {
-        [flag, rest @ ..] if flag == "--take-back-ids" => (true, rest),
-        args => (false, args),
-    };
     let [url, user, minor, path] = args else {
-        let usage =
-            "od-edit [--take-back-ids] <connection string> <user id> <Python 3 minor> <edits>";
-        return Err(format!("usage: {usage}"));
+        return Err(USAGE.to_owned());
     };
     let user: i32 = user.parse().map_err(|_| "the user is an id")?;
     let python_minor = minor
         .parse()
         .map_err(|_| "the Python version is a number")?;
     let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-    let edits: Vec<Edit> = text
-        .lines()
-        .map(|line| parse(line).ok_or_else(|| format!("no edit: {line}")))
-        .collect::<Result<_, _>>()?;
+    let parse = |line: &str| {
+        let json: Json = serde_json::from_str(line).map_err(|e| format!("{e}: {line}"))?;
+        let action = Action::parse(&json).ok_or_else(|| format!("no action: {line}"))?;
+        Ok((json, action))
+    };
+    let actions: Vec<(Json, Action)> = text.lines().map(parse).collect::<Result<_, String>>()?;
+    let mut record = None;
+    if let Some(to) = record_to {
+        // It would be emptied.
+        if is_same_file(to, path) {
+            return Err(format!("{to} has the actions"));
+        }
+        record = Some(std::fs::File::create(to).map_err(|e| format!("{to}: {e}"))?);
+    }
     let mut client = Client::connect(url, NoTls).map_err(|e| format!("cannot connect: {e}"))?;
     let today: String = client
         // The day is the user's.
@@ -109,70 +73,75 @@ fn run(args: &[String]) -> Result<bool, String> {
         )
         .map_err(|e| e.to_string())?
         .get(0);
-    let poster = od_posting::Context {
-        today: today.parse().map_err(|_| "the day is no date")?,
-        uid: user,
-        // As in Odoo's shell, which is not asked for rights either.
-        can_review: true,
-    };
-    let today = Date::parse(&today).map_err(|e| e.to_string())?;
     let context = Context {
         user,
-        today,
+        today: Date::parse(&today).map_err(|e| e.to_string())?,
         python_minor,
     };
     let mut all = true;
-    for change in edits {
+    for (given, action) in &actions {
         let ids = if take_back {
             taken(&mut client)?
         } else {
             Vec::new()
         };
-        if let Edit::Post(moves) = change {
-            let mut tx = client.transaction().map_err(|e| e.to_string())?;
-            let done = post(&mut tx, context, &poster, &moves);
-            let done = done.and_then(|_| tx.commit().map_err(od_posting::PostError::Db));
-            match done {
-                Ok(()) => println!("{}\tposted", moves[0]),
-                Err(e) => {
-                    println!("{}\t{}", moves[0], e.to_string().replace('\n', " | "));
-                    give_back(&mut client, &ids)?;
-                    all = false;
-                }
+        let mut tx = client
+            .build_transaction()
+            .isolation_level(postgres::IsolationLevel::RepeatableRead)
+            .start()
+            .map_err(|e| e.to_string())?;
+        let mut statements = Vec::new();
+        let done = observe(&mut tx, context, action, |sql, answer| {
+            if record.is_some() {
+                statements.push(asked(sql, answer));
             }
-            continue;
-        }
-        let mut tx = client.transaction().map_err(|e| e.to_string())?;
-        let (id, done) = match change {
-            Edit::Old(id, values, changes) => {
-                let done = edit(&mut tx, context, id, &decode_json(&values), changes);
-                (id, done.map(|()| format!("{id}\tedited")))
-            }
-            Edit::New(company, values, lines) => {
-                let lines = lines.iter().map(decode_json).collect();
-                let done = create(&mut tx, context, company, &decode_json(&values), lines);
-                (0, done.map(|id| format!("{id}\tcreated")))
-            }
-            Edit::State(step, of) => {
-                let done = step(&mut tx, context, &of);
-                (of[0], done.map(|()| format!("{}\tdone", of[0])))
-            }
-            Edit::Post(_) => continue,
-        };
-        let done = done.and_then(|text| {
-            tx.commit()?;
-            Ok::<_, EditError>(text)
         });
-        match done {
-            Ok(text) => println!("{text}"),
-            Err(e) => {
-                println!("{id}\t{}", e.to_string().replace('\n', " | "));
+        let shown = match &done {
+            Ok(ids) => format!("done\t{}", json!(ids)),
+            Err(e) => e.to_string().replace('\n', " | "),
+        };
+        let mut written = Ok(());
+        if let Some(file) = &mut record {
+            let step = json!({ "action": given, "user": user, "today": today, "python": python_minor, "asked": statements, "answer": shown });
+            written = writeln!(file, "{step}").map_err(|e| format!("the record: {e}"));
+        }
+        if let Err(e) = written {
+            tx.rollback().map_err(|e| e.to_string())?;
+            give_back(&mut client, &ids)?;
+            return Err(e);
+        }
+        let kept = match done {
+            Ok(_) => tx.commit().map_err(|e| format!("unsupported: {e}")),
+            Err(_) => tx
+                .rollback()
+                .map_err(|e| e.to_string())
+                .and(Err(shown.clone())),
+        };
+        match kept {
+            Ok(()) => println!("{shown}"),
+            Err(why) => {
+                println!("{why}");
                 give_back(&mut client, &ids)?;
                 all = false;
             }
         }
     }
     Ok(all)
+}
+
+/// Whether two paths lead to one file, which may not be there yet.
+fn is_same_file(a: &str, b: &str) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let id = |path| std::fs::metadata(path).map(|m| (m.dev(), m.ino())).ok();
+        id(a).is_some() && id(a) == id(b)
+    }
+    #[cfg(not(unix))]
+    {
+        let real = |path| std::fs::canonicalize(path).ok();
+        real(a).is_some() && real(a) == real(b)
+    }
 }
 
 /// How far the sequences are that a change takes ids from.

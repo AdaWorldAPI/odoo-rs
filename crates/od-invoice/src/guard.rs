@@ -1,0 +1,155 @@
+//! What is refused although no compiled rule refuses it.
+//!
+//! `refused.tsv` has conditions on a company or a move. The others are addons
+//! that change the rules that are compiled here: the compiler harvests every redefinition in Odoo's tree
+//! (`harvest/lower/odoo.overrides.tsv`). One that was read and makes no
+//! difference is in `reviewed.tsv`; an addon with any other is refused.
+
+use std::collections::BTreeSet;
+
+use od_orm::database::{Cell, Database};
+
+use crate::{array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, REVERSAL};
+
+const HARVEST: &str = include_str!("../../../harvest/lower/odoo.overrides.tsv");
+const REVIEWED: &str = include_str!("reviewed.tsv");
+const REFUSED: &str = include_str!("refused.tsv");
+
+/// The models whose records are written here. Of another model, a new check or
+/// a rule for deleting it or a further column does not matter.
+const WRITTEN: &[&str] = &[MOVE, LINE, PARTIAL, FULL, REVERSAL, "account.analytic.line"];
+
+fn rows<const N: usize>(table: &'static str) -> impl Iterator<Item = [&'static str; N]> {
+    let rows = table.lines().filter(|l| !l.starts_with('#'));
+    rows.filter_map(|l| l.split('\t').collect::<Vec<_>>().try_into().ok())
+}
+
+/// Whether a redefinition of this kind has a say in what is done here. A
+/// `depends` goes with a method of its own, and an `onchange` with a form.
+fn matters(model: &str, kind: &str) -> bool {
+    match kind {
+        "method" | "field" => true,
+        "constrains" | "ondelete" | "computed" => WRITTEN.contains(&model),
+        _ => false,
+    }
+}
+
+/// What the `installed` addons change that nobody has reviewed, as
+/// `addon: model.name`.
+pub(crate) fn unreviewed(installed: &BTreeSet<String>) -> Vec<String> {
+    let reviewed: BTreeSet<[&str; 3]> = rows(REVIEWED)
+        .map(|[addon, model, name, _why]| [addon, model, name])
+        .collect();
+    rows(HARVEST)
+        .filter(|[model, name, kind, addon, _place]| {
+            installed.contains(*addon)
+                && matters(model, kind)
+                && !reviewed.contains(&[*addon, *model, *name])
+        })
+        .map(|[model, name, _, addon, _]| format!("{addon}: {model}.{name}"))
+        .collect()
+}
+
+fn refused<T>(what: String) -> Done<T> {
+    Err(ActionError::Unsupported(what))
+}
+
+/// The addons of a database.
+pub(crate) fn installed(database: &dyn Database) -> Done<BTreeSet<String>> {
+    let sql = "SELECT name::text FROM ir_module_module
+                WHERE state IN ('installed', 'to upgrade', 'to remove') ORDER BY name";
+    let installed = database.query(sql)?.rows;
+    let installed = installed.iter().filter_map(|row| match row.first() {
+        Some(Cell::Text(name)) => Some(name.clone()),
+        _ => None,
+    });
+    Ok(installed.collect())
+}
+
+/// Refuse a database with an addon whose rules nobody has reviewed.
+pub(crate) fn addons(installed: &BTreeSet<String>) -> Done<()> {
+    let unreviewed = unreviewed(installed);
+    if !unreviewed.is_empty() {
+        let some = unreviewed[..unreviewed.len().min(3)].join(", ");
+        return refused(format!(
+            "{} rules of other addons, as {some}",
+            unreviewed.len()
+        ));
+    }
+    Ok(())
+}
+
+/// Refuse records that need a rule which is not here.
+pub(crate) fn check(
+    database: &dyn Database,
+    installed: &BTreeSet<String>,
+    company: i32,
+    model: &str,
+    ids: &[i32],
+) -> Done<()> {
+    let ids = array(ids);
+    for [of, addon, what, condition] in rows(REFUSED) {
+        // The rules of an addon that is compiled here apply without it too.
+        let applies = match addon.strip_prefix('!') {
+            Some(missing) => !installed.contains(missing),
+            None => addon.is_empty() || installed.contains(addon),
+        };
+        if !applies {
+            continue;
+        }
+        let rows = match of {
+            "company" => format!("res_company c WHERE c.id = {company}"),
+            _ if model == LINE => format!(
+                "account_move m JOIN account_journal j ON j.id = m.journal_id
+                  WHERE m.id IN (SELECT move_id FROM account_move_line WHERE id = ANY({ids}))"
+            ),
+            _ => format!(
+                "account_move m JOIN account_journal j ON j.id = m.journal_id
+                  WHERE m.id = ANY({ids})"
+            ),
+        };
+        let sql = format!("SELECT 1 FROM {rows} AND ({condition}) LIMIT 1");
+        if !database.query(&sql)?.rows.is_empty() {
+            return refused(format!("a move {what}"));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn of(addons: &[&str]) -> Vec<String> {
+        unreviewed(&addons.iter().map(ToString::to_string).collect())
+    }
+
+    #[test]
+    fn an_addon_is_refused_for_what_nobody_reviewed() {
+        assert_eq!(of(&["account", "mail", "l10n_be", "base_vat"]), [""; 0]);
+        // Hours of work are invoiced by an addon that has its own reversal.
+        let timesheets = of(&["sale_timesheet"]);
+        let own = "sale_timesheet: account.move.reversal.reverse_moves";
+        assert!(timesheets.iter().any(|w| w == own), "{timesheets:?}");
+        // A check of journals that are not written here.
+        assert!(rows::<5>(HARVEST).any(|[model, _, kind, addon, _]| {
+            (model, kind, addon) == ("account.journal", "constrains", "account_peppol")
+        }));
+        assert_eq!(of(&["account_peppol"]), [""; 0]);
+    }
+
+    /// A row of either table that is not read would hide something.
+    #[test]
+    fn every_row_is_read() {
+        let lines = |table: &str| table.lines().filter(|l| !l.starts_with('#')).count();
+        assert_eq!(rows::<5>(HARVEST).count(), lines(HARVEST));
+        assert_eq!(rows::<4>(REVIEWED).count(), lines(REVIEWED));
+        assert_eq!(rows::<4>(REFUSED).count(), lines(REFUSED));
+        assert!(rows::<4>(REFUSED).all(|[of, ..]| matches!(of, "company" | "move")));
+        // What Odoo no longer redefines needs no review.
+        for [addon, model, name, _] in rows::<4>(REVIEWED) {
+            let known = rows::<5>(HARVEST).any(|r| [r[3], r[0], r[1]] == [addon, model, name]);
+            assert!(known, "{addon}: {model}.{name}");
+        }
+    }
+}

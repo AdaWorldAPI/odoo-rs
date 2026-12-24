@@ -231,22 +231,22 @@ def scenario_locks(b, tag, posted_first, **locks):
 
 def scenario_unsupported(b):
     general, sale = b.journal("general"), b.journal("sale")
-    post("unsupported: recurring", b.entry(general, "2025-01-15", auto_post="monthly"))
+    post("recurring", b.entry(general, "2025-01-15", auto_post="monthly"))
     original = b.entry(general, "2025-01-15")
     original.action_post()
-    post("unsupported: draft reversal of a posted move", original._reverse_moves([{"date": "2025-01-20"}]))
+    post("draft reversal of a posted move", original._reverse_moves([{"date": "2025-01-20"}]))
     post("zero invoice", b.invoice("out_invoice", sale, "2025-01-15", [(1, 0)]))
     for sign in (1, -1):
         exp, rec = b.account("income"), b.account("asset_receivable")
         amounts = (5, 0) if sign > 0 else (0, 5)
-        post("unsupported: marked for reconciliation", b.entry(general, "2025-01-15", lines=[
+        post("marked for reconciliation", b.entry(general, "2025-01-15", lines=[
             Command.create({"account_id": rec.id, "name": "r", "debit": amounts[0], "credit": amounts[1], "matching_number": "I7", "partner_id": b.partner.id}),
             Command.create({"account_id": exp.id, "name": "i", "debit": amounts[1], "credit": amounts[0]})]))
     digits = b.journal("general", "DIG")
-    post("unsupported: digits outside ASCII", b.entry(digits, "2025-01-15", name="DIG/2025/٠٠٠٧"))
+    post("digits outside ASCII", b.entry(digits, "2025-01-15", name="DIG/2025/٠٠٠٧"))
     long = b.journal("general", "LNG")
-    post("unsupported: a number of ten digits", b.entry(long, "2025-01-15", name="LNG/2025/2147483648"))
-    post("unsupported: invoice without a date", b.invoice("out_invoice", sale, False))
+    post("a number of ten digits", b.entry(long, "2025-01-15", name="LNG/2025/2147483648"))
+    post("invoice without a date", b.invoice("out_invoice", sale, False))
 
 
 late = []

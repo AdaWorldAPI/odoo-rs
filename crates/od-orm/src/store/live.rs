@@ -1,0 +1,899 @@
+//! A store in front of a database: a record is fetched when it is read, a new
+//! one is inserted when it is created, what changed is written before anybody
+//! asks the database, and a search is one of the database.
+//!
+//! The store and the database are in one transaction. Nothing here commits it,
+//! and after an error it is of no more use, as in Odoo.
+
+use std::cell::{OnceCell, RefCell};
+use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
+use std::rc::Rc;
+
+use ruff_python_polyfill::{ops, Ctx, Date, DateTime, Env, Exc, Value, R};
+use serde_json::{json, Map, Value as Json};
+
+use super::{single, Place, Row, Slot, State, Store};
+use crate::database::{bound, decode_json, quoted, Cell, Database, Rows};
+use crate::registry::{Dependent, Field};
+
+/// Kinds of fields that no compiled rule reads. One that does is an error.
+const NOT_READ: &[&str] = &["properties", "properties_definition", "binary"];
+/// What the database is told of every row besides.
+const LOG: &[&str] = &["create_uid", "create_date", "write_uid", "write_date"];
+
+/// Whose defaults a field that each company has its own of falls back to.
+const SUPERUSER: i64 = 1;
+
+type ById<T> = BTreeMap<String, BTreeMap<i64, T>>;
+/// `None` is NULL.
+type Kept = BTreeMap<String, Option<Value>>;
+
+/// Defaults as JSON, by model and field.
+type Defaults = BTreeMap<(String, String), Json>;
+
+pub(super) struct Live {
+    database: Rc<dyn Database>,
+    /// Those that the registry has.
+    models: Vec<String>,
+    /// By table, the type of each column.
+    columns: OnceCell<BTreeMap<String, BTreeMap<String, String>>>,
+    /// What the database has of each record, as far as it was read.
+    kept: RefCell<ById<Kept>>,
+    /// Of which owners all lines are loaded: their model, the field that leads
+    /// to the owner, and the owner.
+    whole: RefCell<HashSet<Place>>,
+    /// Records that may differ from their row.
+    touched: RefCell<BTreeSet<(String, i64)>>,
+    /// The defaults that somebody set, by company and user.
+    defaults: RefCell<BTreeMap<(i64, i64), Rc<Defaults>>>,
+    /// What the last statement of `env.cr` returned.
+    pub(super) fetched: RefCell<VecDeque<Vec<Cell>>>,
+    /// An error where nobody could be told.
+    failed: RefCell<Option<Exc>>,
+}
+
+impl Live {
+    pub(super) fn new(database: Rc<dyn Database>, models: Vec<String>) -> Self {
+        Self {
+            database,
+            models,
+            columns: OnceCell::new(),
+            kept: RefCell::default(),
+            whole: RefCell::default(),
+            touched: RefCell::default(),
+            defaults: RefCell::default(),
+            fetched: RefCell::default(),
+            failed: RefCell::default(),
+        }
+    }
+
+    pub(super) fn run(&self, sql: &str) -> R<Rows> {
+        if let Some(failed) = self.failed.borrow().clone() {
+            return Err(failed);
+        }
+        Ok(self.database.query(sql)?)
+    }
+
+    /// What ends or takes back a part of the transaction, which an error does
+    /// not stand against.
+    pub(super) fn control(&self, sql: &str) -> R<()> {
+        self.database.query(sql)?;
+        Ok(())
+    }
+
+    /// Forget everything, also what was not written, and what went wrong with it.
+    pub(super) fn forget(&self) {
+        self.failed.borrow_mut().take();
+        self.kept.borrow_mut().clear();
+        self.whole.borrow_mut().clear();
+        self.touched.borrow_mut().clear();
+    }
+
+    pub(super) fn touch(&self, model: &str, id: i64) {
+        if id > 0 {
+            self.touched.borrow_mut().insert((model.to_owned(), id));
+        }
+    }
+
+    /// The columns of a model's table, `None` when it has none.
+    pub(super) fn columns(&self, model: &str) -> R<Option<&BTreeMap<String, String>>> {
+        if self.columns.get().is_none() {
+            let tables: Vec<String> = self
+                .models
+                .iter()
+                .map(|m| format!("'{}'", table_of(m)))
+                .collect();
+            let rows = self.run(&format!(
+                "SELECT table_name::text, column_name::text, udt_name::text FROM information_schema.columns
+                  WHERE table_schema = current_schema() AND table_name IN ({}) ORDER BY table_name, column_name",
+                tables.join(", ")
+            ))?;
+            let mut tables: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+            for row in rows.rows {
+                let [Cell::Text(table), Cell::Text(column), Cell::Text(kind)] = &*row else {
+                    return Err(Exc::type_error("a column of the database"));
+                };
+                let table = tables.entry(table.clone()).or_default();
+                table.insert(column.clone(), kind.clone());
+            }
+            let _ = self.columns.set(tables);
+        }
+        Ok(self.columns.get().and_then(|t| t.get(&table_of(model))))
+    }
+}
+
+pub(super) fn table_of(model: &str) -> String {
+    model.replace('.', "_")
+}
+
+fn list(ids: &[i64]) -> String {
+    let ids: Vec<String> = ids.iter().map(ToString::to_string).collect();
+    format!("'{{{}}}'::int[]", ids.join(","))
+}
+
+fn ids_of(rows: Rows) -> R<Vec<i64>> {
+    let id = |row: &Vec<Cell>| match row.first() {
+        Some(Cell::Int(id)) => Ok(*id),
+        other => Err(Exc::type_error(format!("the id {other:?}"))),
+    };
+    rows.rows.iter().map(id).collect()
+}
+
+/// NULL is only the same as NULL.
+fn same(a: Option<&Value>, b: Option<&Value>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => a.type_name() == b.type_name() && a.py_eq(b),
+        (a, b) => a.is_none() && b.is_none(),
+    }
+}
+
+/// A column's value as Odoo keeps it, `None` for NULL.
+fn decode(field: &Field, value: &Json) -> R<Option<Value>> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    let env = || Rc::new(Env::default());
+    let refused = || Exc::not_lowered(format!("{value} in the {} {}", field.kind, field.name));
+    Ok(Some(match (field.kind.as_str(), value) {
+        ("many2one", id) => {
+            let id = id.as_i64().filter(|id| *id != 0);
+            Value::records(&field.comodel, id.into_iter().collect(), env())
+        }
+        ("many2many", Json::Array(ids)) => {
+            let ids = ids.iter().map(|id| id.as_i64().ok_or_else(refused));
+            Value::records(&field.comodel, ids.collect::<R<_>>()?, env())
+        }
+        ("float" | "monetary", x) => Value::Float(x.as_f64().ok_or_else(refused)?),
+        ("integer" | "many2one_reference", x) => Value::Int(x.as_i64().ok_or_else(refused)?),
+        (_, Json::Bool(b)) => Value::Bool(*b),
+        ("date", Json::String(s)) => Value::Date(Date::parse(s)?),
+        ("datetime", Json::String(s)) => Value::DateTime(Rc::new(DateTime::parse(s)?)),
+        ("json", x) => decode_json(x),
+        (_, Json::String(s)) => Value::str(s.as_str()),
+        _ => return Err(refused()),
+    }))
+}
+
+fn encode_json(value: &Value) -> R<Json> {
+    Ok(match value {
+        Value::Dict(_) | Value::FrozenDict(_) => {
+            let items: Vec<(Value, Value)> = value.with_dict(|d| {
+                let items = d.map.iter();
+                items.map(|(k, v)| (k.0.clone(), v.clone())).collect()
+            });
+            let mut out = Map::new();
+            for (key, value) in items {
+                let Value::Str(key) = key else {
+                    return Err(Exc::not_lowered("a key in JSON that is no string"));
+                };
+                out.insert(key.to_string(), encode_json(&value)?);
+            }
+            Json::Object(out)
+        }
+        Value::List(items) => {
+            let items = items.borrow();
+            Json::Array(items.iter().map(encode_json).collect::<R<_>>()?)
+        }
+        Value::Int(i) => json!(i),
+        Value::Float(x) => json!(x),
+        Value::Str(s) => json!(&**s),
+        Value::Bool(b) => json!(b),
+        Value::None => Json::Null,
+        other => {
+            return Err(Exc::not_lowered(format!(
+                "a '{}' in JSON",
+                other.type_name()
+            )))
+        }
+    })
+}
+
+/// The name of the slot that has a company dependent field of one company.
+fn of_company(name: &str, company: i64) -> String {
+    format!("{name}@{company}")
+}
+
+/// A column as SQL reads it: of a translated text what it is in English.
+pub(super) fn in_english(
+    columns: &BTreeMap<String, String>,
+    alias: &str,
+    name: &str,
+    field: &Field,
+) -> String {
+    let is_text = matches!(field.kind.as_str(), "char" | "text" | "html");
+    match columns.get(name) {
+        Some(kind) if kind == "jsonb" && is_text => format!("({alias}.\"{name}\" ->> 'en_US')"),
+        _ => format!("{alias}.\"{name}\""),
+    }
+}
+
+impl Store {
+    pub(super) fn live(&self) -> Option<&Live> {
+        self.0.live.as_ref()
+    }
+
+    // ── reading ───────────────────────────────────────────────────────────
+
+    /// How SQL reads a stored field of the row `t`. `None`: it has no column,
+    /// or none that is read with the others.
+    fn expression(&self, live: &Live, model: &str, name: &str, field: &Field) -> R<Option<String>> {
+        let Some(columns) = live.columns(model)? else {
+            return Ok(None);
+        };
+        if !field.stored || NOT_READ.contains(&field.kind.as_str()) || field.company_dependent {
+            return Ok(None);
+        }
+        if let Some((relation, one, other)) = &field.relation {
+            let comodel = table_of(&field.comodel);
+            let order = self.0.registry.order(&field.comodel).unwrap_or_default();
+            let known = live.columns(&field.comodel)?;
+            let order: Vec<String> = order
+                .iter()
+                .filter(|(f, _)| known.is_some_and(|known| known.contains_key(f)))
+                .map(|(f, down)| format!("x.\"{f}\"{}", if *down { " DESC" } else { "" }))
+                .chain(["x.id".to_owned()])
+                .collect();
+            return Ok(Some(format!(
+                "(SELECT COALESCE(json_agg(x.id ORDER BY {}), '[]') FROM {relation} r JOIN {comodel} x ON x.id = r.{other} WHERE r.{one} = t.id)",
+                order.join(", ")
+            )));
+        }
+        Ok(columns
+            .contains_key(name)
+            .then(|| in_english(columns, "t", name, field)))
+    }
+
+    /// Load what the database has of these records and the store does not.
+    pub(super) fn fetch(&self, live: &Live, model: &str, ids: &[i64]) -> R<()> {
+        let mut fields: Vec<(&str, &Field, String)> = Vec::new();
+        for (name, field) in self.0.registry.fields(model) {
+            if let Some(sql) = self.expression(live, model, name, field)? {
+                fields.push((name, field, sql));
+            }
+        }
+        if ids.is_empty() || live.columns(model)?.is_none() {
+            return Ok(());
+        }
+        let columns: String = fields
+            .iter()
+            .map(|(name, _, sql)| format!(", {sql} AS \"{name}\""))
+            .collect();
+        let rows = live.run(&format!(
+            "SELECT row_to_json(q) FROM (SELECT t.id{columns} FROM {} t WHERE t.id = ANY({}) ORDER BY t.id) q",
+            table_of(model),
+            list(ids)
+        ))?;
+        for row in rows.rows {
+            let [Cell::Json(row)] = &*row else {
+                return Err(Exc::type_error("a row of the database"));
+            };
+            let id = row["id"].as_i64().unwrap_or_default();
+            let mut kept = live.kept.borrow_mut();
+            let kept = kept.entry(model.to_owned()).or_default().entry(id);
+            let kept = kept.or_default();
+            for (name, field, _) in &fields {
+                let value = decode(field, &row[*name])?;
+                kept.insert((*name).to_owned(), value.clone());
+                self.take(model, id, name, value);
+            }
+        }
+        Ok(())
+    }
+
+    /// Put a value of the database where the store has none of its own.
+    fn take(&self, model: &str, id: i64, name: &str, value: Option<Value>) {
+        let slot = match value {
+            Some(value) => Slot::of(self.0.registry.field(model, name), value),
+            None => Slot::null(),
+        };
+        let mut rows = self.0.rows.borrow_mut();
+        let rows = rows.entry(model.to_owned()).or_default();
+        let row = rows.entry(id).or_insert_with(|| Row {
+            present: true,
+            ..Row::default()
+        });
+        // What a new record has not computed yet is not known to the database.
+        let waits = row.created && !row.slots.contains_key(name) && {
+            let field = self.0.registry.field(model, name);
+            field.is_some_and(|f| !(f.compute.is_empty() && f.related.is_empty()))
+        };
+        if row.present && row.slot(name).is_none() && !waits {
+            let slot = Slot {
+                loaded: true,
+                ..slot
+            };
+            row.slots.insert(name.to_owned(), slot);
+        }
+    }
+
+    /// Whether a record is in the store, and in the database if it was not.
+    pub(super) fn is_there(&self, model: &str, id: i64) -> R<bool> {
+        let known = |store: &Self| {
+            let rows = store.0.rows.borrow();
+            let row = rows.get(model).and_then(|rows| rows.get(&id));
+            row.map(|row| row.present)
+        };
+        if let Some(present) = known(self) {
+            return Ok(present);
+        }
+        match self.live() {
+            Some(live) if id > 0 => self.fetch(live, model, &[id])?,
+            _ => {}
+        }
+        Ok(known(self) == Some(true))
+    }
+
+    /// The same, for what cannot be done to one that is not there.
+    pub(super) fn must_be_there(&self, model: &str, id: i64) -> R<()> {
+        if self.live().is_none() || self.is_there(model, id)? {
+            return Ok(());
+        }
+        let what = format!("Record does not exist or has been deleted.\n(Record: {model}({id},))");
+        Err(Exc::new("odoo.exceptions.MissingError", what))
+    }
+
+    /// The ids of the records of a model that were made in this transaction
+    /// and are still there.
+    pub fn made(&self, model: &str) -> Vec<i64> {
+        let rows = self.0.rows.borrow();
+        let rows = rows.get(model).into_iter().flatten();
+        let made = rows.filter(|(id, row)| **id > 0 && row.made && row.present);
+        made.map(|(id, _)| *id).collect()
+    }
+
+    /// The value of a company dependent field for the company of `env`.
+    pub(super) fn of_company(
+        &self,
+        live: &Live,
+        model: &str,
+        id: i64,
+        field: &Field,
+        env: &Rc<Env>,
+    ) -> R {
+        let company = env.company.unwrap_or(self.0.company);
+        let own = of_company(&field.name, company);
+        if let Some(slot) = self.slot(model, id, &own) {
+            return Ok(slot.shown(field, env));
+        }
+        let defaults = self.defaults_of(live, company, SUPERUSER)?;
+        let rows = live.run(&format!(
+            "SELECT \"{}\" -> '{company}' FROM {} WHERE id = {id}",
+            field.name,
+            table_of(model)
+        ))?;
+        let own_value = match rows.rows.first().and_then(|row| row.first()) {
+            Some(Cell::Json(value)) => Some(value.clone()),
+            _ => None,
+        };
+        let default = || {
+            defaults
+                .get(&(model.to_owned(), field.name.clone()))
+                .cloned()
+        };
+        let value = own_value.or_else(default).unwrap_or(Json::Null);
+        self.take(model, id, &own, decode(field, &value)?);
+        let slot = self.slot(model, id, &own);
+        Ok(slot.map_or_else(|| Self::empty(field, env), |slot| slot.shown(field, env)))
+    }
+
+    /// What `ir.default` has for a user in a company.
+    pub(super) fn defaults_of(&self, live: &Live, company: i64, user: i64) -> R<Rc<Defaults>> {
+        let known = live.defaults.borrow().get(&(company, user)).cloned();
+        if let Some(defaults) = known {
+            return Ok(defaults);
+        }
+        let defaults = Rc::new(self.defaults(live, company, user)?);
+        let mut all = live.defaults.borrow_mut();
+        all.insert((company, user), Rc::clone(&defaults));
+        Ok(defaults)
+    }
+
+    fn defaults(&self, live: &Live, company: i64, user: i64) -> R<Defaults> {
+        let rows = live.run(&format!(
+            "SELECT DISTINCT ON (f.model, f.name) f.model::text, f.name::text, d.json_value::json
+               FROM ir_default d JOIN ir_model_fields f ON f.id = d.field_id
+              WHERE COALESCE(d.user_id, {user}) = {user} AND d.condition IS NULL AND COALESCE(d.company_id, {company}) = {company}
+              ORDER BY f.model, f.name, d.user_id NULLS LAST, d.company_id NULLS LAST, d.id"
+        ))?;
+        let mut out = BTreeMap::new();
+        for row in rows.rows {
+            if let [Cell::Text(model), Cell::Text(field), Cell::Json(value)] = &*row {
+                out.insert((model.clone(), field.clone()), value.clone());
+            }
+        }
+        Ok(out)
+    }
+
+    /// Load every record of `model` whose many2one `name` is `owner`.
+    pub(super) fn load_lines(&self, live: &Live, model: &str, name: &str, owner: i64) -> R<()> {
+        let place = (model.to_owned(), owner, name.to_owned());
+        if owner <= 0 || live.whole.borrow().contains(&place) {
+            return Ok(());
+        }
+        let columns = live.columns(model)?;
+        if !columns.is_some_and(|columns| columns.contains_key(name)) {
+            return Err(Exc::not_lowered(format!(
+                "the records of {model} by {name}, which has no column"
+            )));
+        }
+        let ids = ids_of(live.run(&format!(
+            "SELECT id FROM {} WHERE \"{name}\" = {owner}",
+            table_of(model)
+        ))?)?;
+        let unknown: Vec<i64> = {
+            let rows = self.0.rows.borrow();
+            let rows = rows.get(model);
+            let is_known = |id: &i64| {
+                let row = rows.and_then(|rows| rows.get(id));
+                row.is_some_and(|row| !row.present || row.slot(name).is_some())
+            };
+            ids.into_iter().filter(|id| !is_known(id)).collect()
+        };
+        self.fetch(live, model, &unknown)?;
+        live.whole.borrow_mut().insert(place);
+        Ok(())
+    }
+
+    /// A stored value that is to be computed again must be known to be marked.
+    pub(super) fn load_to_compute(&self, model: &str, id: i64, name: &str) {
+        let (Some(live), Some(field)) = (self.live(), self.0.registry.field(model, name)) else {
+            return;
+        };
+        let known = self.is_new(model, id) || self.slot(model, id, name).is_some();
+        if known || id <= 0 || !field.stored {
+            return;
+        }
+        if let Err(e) = self.fetch(live, model, &[id]) {
+            live.failed.borrow_mut().get_or_insert(e);
+        }
+    }
+
+    /// Load the records from which a path of relations leads to one, so that
+    /// they can be told that it changed.
+    pub(super) fn load_dependents(&self, live: &Live, dependent: &Dependent, id: i64) {
+        let load = || -> R<()> {
+            let mut models = vec![dependent.model.as_str()];
+            for part in &dependent.path {
+                let last = models[models.len() - 1];
+                match self.0.registry.field(last, part) {
+                    Some(field) => models.push(&field.comodel),
+                    None => return Ok(()),
+                }
+            }
+            let mut ids = BTreeSet::from([id]);
+            for (model, part) in models.iter().zip(&dependent.path).rev() {
+                let Some(field) = self.0.registry.field(model, part) else {
+                    return Ok(());
+                };
+                let mut from = BTreeSet::new();
+                for id in ids.into_iter().filter(|id| *id > 0) {
+                    match (field.kind.as_str(), &field.relation) {
+                        ("one2many", _) => {
+                            if !self.is_there(&field.comodel, id)? {
+                                continue;
+                            }
+                            let owner = self.slot(&field.comodel, id, &field.inverse_name);
+                            if let Some(Value::Records(r)) = owner.map(|slot| slot.value) {
+                                from.extend(r.ids.iter().copied());
+                            }
+                        }
+                        ("many2one", _) if field.stored && !field.company_dependent => {
+                            self.load_lines(live, model, part, id)?;
+                            from.extend(self.leading(model, part, id));
+                        }
+                        ("many2many", Some((table, one, other))) => {
+                            let sql = format!("SELECT {one} FROM {table} WHERE {other} = {id}");
+                            from.extend(ids_of(live.run(&sql)?)?);
+                        }
+                        // It is not kept, so nobody has it who is not loaded.
+                        _ => return Ok(()),
+                    }
+                }
+                ids = from;
+            }
+            let there = |id: &i64| self.is_there(&dependent.model, *id).map(|_| ());
+            ids.iter().filter(|id| **id > 0).try_for_each(there)
+        };
+        if let Err(e) = load() {
+            live.failed.borrow_mut().get_or_insert(e);
+        }
+    }
+
+    /// The loaded records of `model` whose many2one `name` is `owner`.
+    fn leading(&self, model: &str, name: &str, owner: i64) -> Vec<i64> {
+        let rows = self.0.rows.borrow();
+        let leads = |row: &Row| match row.slot(name).map(|slot| &slot.value) {
+            Some(Value::Records(r)) => r.ids.first() == Some(&owner),
+            _ => false,
+        };
+        let rows = rows.get(model).into_iter().flatten();
+        rows.filter(|(_, row)| leads(row))
+            .map(|(id, _)| *id)
+            .collect()
+    }
+
+    // ── writing ───────────────────────────────────────────────────────────
+
+    /// The id of a record that is about to be inserted.
+    pub(super) fn next_of(&self, live: &Live, model: &str) -> R<i64> {
+        let table = table_of(model);
+        let ids = live.run(&format!(
+            "SELECT nextval(pg_get_serial_sequence('{table}', 'id'))"
+        ))?;
+        ids_of(ids)?
+            .first()
+            .copied()
+            .ok_or_else(|| Exc::type_error(format!("{model} has no sequence")))
+    }
+
+    /// A value as its column takes it.
+    fn encode(&self, ctx: &Ctx, model: &str, id: i64, field: &Field, value: &Value) -> R<Json> {
+        let digits = match field.kind.as_str() {
+            "monetary" => {
+                let record = single(model, id, &self.0.env);
+                let currency = Value::str(field.currency_field.as_str());
+                let currency = ops::getitem(ctx, &record, &currency)?;
+                match ops::attr(ctx, &currency, "decimal_places")? {
+                    Value::Int(digits) if currency.truthy() => Some(digits),
+                    _ => None,
+                }
+            }
+            _ => field.digits,
+        };
+        Ok(match (field.kind.as_str(), value) {
+            ("float" | "monetary", Value::Float(x)) => match digits.map(usize::try_from) {
+                Some(Ok(digits)) => format!("{x:.digits$}").into(),
+                _ => json!(x),
+            },
+            (_, Value::Int(i)) => json!(i),
+            (_, Value::Float(x)) => json!(x),
+            (_, Value::Bool(b)) => json!(b),
+            (_, Value::Str(s)) => json!(&**s),
+            (_, Value::Date(d)) => json!(d.to_string()),
+            ("many2one", Value::Records(r)) => r.ids.first().map_or(Json::Null, |id| json!(id)),
+            ("json", value) => encode_json(value)?,
+            (kind, value) => {
+                return Err(Exc::not_lowered(format!(
+                    "a '{}' in a column of {kind}",
+                    value.type_name()
+                )))
+            }
+        })
+    }
+
+    /// The stored values of a record that its row does not have.
+    fn unwritten(&self, live: &Live, model: &str, id: i64) -> R<Vec<(String, Option<Value>)>> {
+        let columns = live.columns(model)?;
+        let rows = self.0.rows.borrow();
+        let Some(row) = rows.get(model).and_then(|rows| rows.get(&id)) else {
+            return Ok(Vec::new());
+        };
+        let kept = live.kept.borrow();
+        let kept = kept.get(model).and_then(|kept| kept.get(&id));
+        let mut out = Vec::new();
+        for (name, slot) in &row.slots {
+            let Some(field) = self.0.registry.field(model, name) else {
+                continue;
+            };
+            let has_place =
+                field.relation.is_some() || columns.is_some_and(|c| c.contains_key(name));
+            if !row.present
+                || slot.state != State::Current
+                || !field.stored
+                || !has_place
+                || field.company_dependent
+                || LOG.contains(&name.as_str())
+            {
+                continue;
+            }
+            let value = slot.present.then(|| slot.value.clone());
+            let known = kept.and_then(|kept| kept.get(name));
+            if !known.is_some_and(|known| same(known.as_ref(), value.as_ref())) {
+                out.push((name.clone(), value));
+            }
+        }
+        Ok(out)
+    }
+
+    /// Insert a new record with what it was given.
+    pub(super) fn insert(&self, ctx: &Ctx, live: &Live, model: &str, id: i64) -> R<()> {
+        self.store_row(ctx, live, model, id, true)?;
+        // Nothing led to it before.
+        let lists = self.0.registry.fields(model).map(|(_, field)| field);
+        for list in lists.filter(|field| field.kind == "one2many") {
+            let place = (list.comodel.clone(), id, list.inverse_name.clone());
+            live.whole.borrow_mut().insert(place);
+        }
+        Ok(())
+    }
+
+    /// Insert or update one row and its many2many rows.
+    fn store_row(&self, ctx: &Ctx, live: &Live, model: &str, id: i64, new: bool) -> R<()> {
+        let table = table_of(model);
+        let (mut row, mut relations) = (Map::new(), Vec::new());
+        let unwritten = self.unwritten(live, model, id)?;
+        for (name, value) in &unwritten {
+            let field = self.known(model, name)?;
+            if NOT_READ.contains(&field.kind.as_str()) {
+                return Err(Exc::not_lowered(format!("writing {model}.{name}")));
+            }
+            if let Some(relation) = &field.relation {
+                relations.push((relation, name, value));
+                continue;
+            }
+            let value = match value {
+                Some(value) => self.encode(ctx, model, id, field, value)?,
+                None => Json::Null,
+            };
+            let translated = live
+                .columns(model)?
+                .and_then(|columns| columns.get(name))
+                .is_some_and(|kind| kind == "jsonb")
+                && field.kind != "json";
+            let value = match value {
+                Json::String(text) if translated => json!({ "en_US": text }),
+                value => value,
+            };
+            row.insert(name.clone(), value);
+        }
+        let user = self.0.user;
+        if new {
+            row.insert("id".into(), id.into());
+            row.insert("create_uid".into(), user.into());
+            row.insert("write_uid".into(), user.into());
+            let row = quoted(&Json::Object(row).to_string())?;
+            live.run(&format!(
+                "INSERT INTO {table} SELECT (jsonb_populate_record(NULL::{table}, {row}::jsonb || jsonb_build_object('create_date', now() AT TIME ZONE 'UTC', 'write_date', now() AT TIME ZONE 'UTC'))).*"
+            ))?;
+        } else if !row.is_empty() {
+            let names: Vec<String> = row.keys().map(|name| format!("\"{name}\"")).collect();
+            let names = names.join(", ");
+            let row = quoted(&Json::Object(row).to_string())?;
+            live.run(&format!(
+                "UPDATE {table} t SET ({names}, write_uid, write_date) =
+                   (SELECT {names}, {user}::int, now() AT TIME ZONE 'UTC' FROM jsonb_populate_record(t, {row}::jsonb))
+                  WHERE t.id = {id} AND to_jsonb(t) IS DISTINCT FROM to_jsonb(jsonb_populate_record(t, {row}::jsonb))"
+            ))?;
+        }
+        for ((relation, one, other), name, value) in relations {
+            let new: BTreeSet<i64> = match value {
+                Some(Value::Records(r)) => r.ids.iter().copied().collect(),
+                _ => BTreeSet::new(),
+            };
+            let before = {
+                let kept = live.kept.borrow();
+                let kept = kept.get(model).and_then(|kept| kept.get(&id));
+                match kept.and_then(|kept| kept.get(name)) {
+                    Some(Some(Value::Records(r))) => Some(r.ids.to_vec()),
+                    Some(_) => Some(Vec::new()),
+                    None => None,
+                }
+            };
+            let sql = format!("SELECT {other} FROM {relation} WHERE {one} = {id}");
+            let old: BTreeSet<i64> = match before {
+                Some(ids) => ids.into_iter().collect(),
+                None => ids_of(live.run(&sql)?)?.into_iter().collect(),
+            };
+            let gone: Vec<i64> = old.difference(&new).copied().collect();
+            let added: Vec<i64> = new.difference(&old).copied().collect();
+            if !gone.is_empty() {
+                let gone = list(&gone);
+                live.run(&format!(
+                    "DELETE FROM {relation} WHERE {one} = {id} AND {other} = ANY({gone})"
+                ))?;
+            }
+            if !added.is_empty() {
+                let added = list(&added);
+                live.run(&format!(
+                    "INSERT INTO {relation} ({one}, {other}) SELECT {id}, unnest({added})"
+                ))?;
+            }
+        }
+        let mut kept = live.kept.borrow_mut();
+        let kept = kept.entry(model.to_owned()).or_default();
+        kept.entry(id).or_default().extend(unwritten);
+        Ok(())
+    }
+
+    /// A column whose value is due and whose method is not compiled would keep a
+    /// wrong one.
+    pub(super) fn refuse_unknown(&self, ctx: &Ctx) -> R<()> {
+        let Some(live) = self.live() else {
+            return Ok(());
+        };
+        let unknown = self.waiting(None, |model, field| {
+            field.related.is_empty()
+                && !field.compute.is_empty()
+                && !self.can_compute(ctx, model, &field.compute)
+        });
+        let mut missing = BTreeSet::new();
+        for (model, _, name) in unknown {
+            if live.columns(&model)?.is_some_and(|c| c.contains_key(&name)) {
+                let method = &self.known(&model, &name)?.compute;
+                missing.insert(format!("{model}.{name} by {method}"));
+            }
+        }
+        if missing.is_empty() {
+            return Ok(());
+        }
+        let missing: Vec<String> = missing.into_iter().collect();
+        Err(Exc::not_lowered(format!(
+            "computing {}",
+            missing.join(", ")
+        )))
+    }
+
+    /// Write what changed of one model, or of all.
+    pub(super) fn write_rows(&self, ctx: &Ctx, only: Option<&str>) -> R<()> {
+        let Some(live) = self.live() else {
+            return Ok(());
+        };
+        let touched: Vec<(String, i64)> = {
+            let touched = live.touched.borrow();
+            let of = touched
+                .iter()
+                .filter(|(model, _)| only.is_none_or(|only| only == model));
+            of.cloned().collect()
+        };
+        for (model, id) in touched {
+            if live.columns(&model)?.is_some() {
+                self.store_row(ctx, live, &model, id, false)?;
+            }
+            live.touched.borrow_mut().remove(&(model, id));
+        }
+        Ok(())
+    }
+
+    /// Whether one of these fields of a model waits to be written.
+    pub(super) fn is_unwritten(&self, live: &Live, model: &str, names: &[Rc<str>]) -> R<bool> {
+        let touched: Vec<i64> = {
+            let touched = live.touched.borrow();
+            let of = touched.iter().filter(|(m, _)| m == model);
+            of.map(|(_, id)| *id).collect()
+        };
+        for id in touched {
+            let unwritten = self.unwritten(live, model, id)?;
+            if unwritten
+                .iter()
+                .any(|(name, _)| names.iter().any(|n| **n == **name))
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// Delete rows, and forget everything but what is still to be computed.
+    pub(super) fn delete(&self, live: &Live, model: &str, ids: &[i64]) -> R<()> {
+        let table = table_of(model);
+        live.run(&format!(
+            "DELETE FROM {table} WHERE id = ANY({})",
+            list(ids)
+        ))?;
+        self.invalidate(live)
+    }
+
+    /// Read fields of records from the database again, of all records known
+    /// without ids. What is still to be computed stays so.
+    pub(super) fn renew(
+        &self,
+        live: &Live,
+        model: &str,
+        ids: Option<&[i64]>,
+        names: Option<&[Rc<str>]>,
+    ) -> R<()> {
+        let mut again = Vec::new();
+        if let Some(rows) = self.0.rows.borrow_mut().get_mut(model) {
+            let there = rows.range_mut(1..).filter(|(_, row)| row.present);
+            for (id, row) in there.filter(|(id, _)| ids.is_none_or(|ids| ids.contains(id))) {
+                // Of a new record, also what it was not given.
+                let fields = self.0.registry.fields(model).filter(|(name, field)| {
+                    row.created
+                        && field.stored
+                        && field.compute.is_empty()
+                        && field.related.is_empty()
+                        && names.is_none_or(|names| names.iter().any(|n| **n == **name))
+                });
+                for (name, _) in fields {
+                    let slot = row.slots.entry(name.to_owned());
+                    slot.or_insert_with(Slot::null);
+                }
+                let known = row.slots.iter_mut().filter(|(name, slot)| {
+                    // Of each company, when the field has a value for each.
+                    let name = name.split_once('@').map_or(name.as_str(), |(name, _)| name);
+                    slot.state == State::Current
+                        && names.is_none_or(|names| names.iter().any(|n| **n == *name))
+                });
+                if known.map(|(_, slot)| slot.clear()).count() > 0 {
+                    again.push(*id);
+                }
+            }
+        }
+        live.whole.borrow_mut().retain(|(lines, owner, by)| {
+            let mut lists = self.0.registry.backwards(lines, by);
+            !lists.any(|(of, list)| {
+                of == model
+                    && ids.is_none_or(|ids| ids.contains(owner))
+                    && names.is_none_or(|names| names.iter().any(|n| **n == *list))
+            })
+        });
+        self.fetch(live, model, &again)
+    }
+
+    /// Forget what the database knows, less what is still to be computed.
+    pub(super) fn invalidate(&self, live: &Live) -> R<()> {
+        let mut waiting: BTreeMap<String, Vec<i64>> = BTreeMap::new();
+        for (model, rows) in self.0.rows.borrow_mut().iter_mut() {
+            for (id, row) in rows.range_mut(1..).filter(|(_, row)| row.present) {
+                for (name, field) in self.0.registry.fields(model) {
+                    let due = row.created
+                        && field.stored
+                        && !(field.compute.is_empty() && field.related.is_empty())
+                        && row.slot(name).is_none();
+                    if due {
+                        let slot = Slot {
+                            state: State::Stale,
+                            ..Slot::null()
+                        };
+                        row.slots.insert(name.to_owned(), slot);
+                    }
+                }
+                row.created = false;
+                row.slots.retain(|name, slot| {
+                    let field = self.0.registry.field(model, name);
+                    slot.stale() && field.is_some_and(|f| f.stored)
+                });
+                if row.made || !row.slots.is_empty() {
+                    waiting.entry(model.clone()).or_default().push(*id);
+                }
+            }
+            rows.retain(|id, row| *id <= 0 || !row.present || row.made || !row.slots.is_empty());
+        }
+        live.kept.borrow_mut().clear();
+        live.whole.borrow_mut().clear();
+        // A deletion may have taken others with it.
+        for (model, ids) in waiting {
+            if live.columns(&model)?.is_none() {
+                continue;
+            }
+            let table = table_of(&model);
+            let sql = format!("SELECT id FROM {table} WHERE id = ANY({})", list(&ids));
+            let there: BTreeSet<i64> = ids_of(live.run(&sql)?)?.into_iter().collect();
+            if let Some(rows) = self.0.rows.borrow_mut().get_mut(&model) {
+                for id in ids.iter().filter(|id| !there.contains(id)) {
+                    if let Some(row) = rows.get_mut(id) {
+                        row.clear();
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // ── searching ─────────────────────────────────────────────────────────
+
+    /// `env.cr.execute(sql, parameters)`.
+    pub(super) fn execute(&self, live: &Live, sql: &str, parameters: &Value) -> R<Rows> {
+        live.run(&bound(sql, parameters)?)
+    }
+}

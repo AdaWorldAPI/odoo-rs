@@ -1,0 +1,225 @@
+//! The database behind a store: what it is asked, and how a value is written
+//! into SQL and read back, as `psycopg2` does both.
+
+use std::fmt;
+
+use ruff_python_polyfill::{format, iter, Date, Dict, Exc, Value, R};
+
+/// What a column of a row holds.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Cell {
+    Null,
+    Bool(bool),
+    Int(i64),
+    Float(f64),
+    Text(String),
+    /// As `2024-01-31`.
+    Date(String),
+    Json(serde_json::Value),
+    List(Vec<Self>),
+}
+
+/// The names of the columns, and the rows.
+#[derive(Debug, Clone, Default)]
+pub struct Rows {
+    pub names: Vec<String>,
+    pub rows: Vec<Vec<Cell>>,
+}
+
+/// Why the database did not answer.
+#[derive(Debug, Clone)]
+pub struct Failure {
+    /// `SQLSTATE`, or nothing when the database was not reached.
+    pub state: String,
+    pub message: String,
+}
+
+impl fmt::Display for Failure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+/// One transaction of a database.
+pub trait Database {
+    /// Run one statement, which has no parameters left.
+    fn query(&self, sql: &str) -> Result<Rows, Failure>;
+}
+
+impl From<Failure> for Exc {
+    fn from(failure: Failure) -> Self {
+        let kind = match failure.state.as_str() {
+            "23505" => "psycopg2.errors.UniqueViolation",
+            "23P01" => "psycopg2.errors.ExclusionViolation",
+            "40001" => "psycopg2.errors.SerializationFailure",
+            "40P01" => "psycopg2.errors.DeadlockDetected",
+            _ => "psycopg2.DatabaseError",
+        };
+        Self::new(kind, failure.message)
+    }
+}
+
+/// JSON as a Python value.
+pub fn decode_json(value: &serde_json::Value) -> Value {
+    use serde_json::Value as Json;
+    match value {
+        Json::Null => Value::None,
+        Json::Bool(b) => Value::Bool(*b),
+        Json::Number(n) => n
+            .as_i64()
+            .map_or_else(|| Value::Float(n.as_f64().unwrap_or(f64::NAN)), Value::Int),
+        Json::String(s) => Value::str(s.as_str()),
+        Json::Array(items) => Value::list(items.iter().map(decode_json).collect()),
+        Json::Object(items) => {
+            let mut dict = Dict::default();
+            for (key, value) in items {
+                // A string can always be a key.
+                let _ = dict.insert(Value::str(key.as_str()), decode_json(value));
+            }
+            Value::dict(dict)
+        }
+    }
+}
+
+impl Cell {
+    pub fn value(&self) -> R {
+        Ok(match self {
+            Self::Null => Value::None,
+            Self::Bool(b) => Value::Bool(*b),
+            Self::Int(i) => Value::Int(*i),
+            Self::Float(x) => Value::Float(*x),
+            Self::Text(s) => Value::str(s.as_str()),
+            Self::Date(s) => Value::Date(Date::parse(s)?),
+            Self::Json(json) => decode_json(json),
+            Self::List(cells) => Value::list(cells.iter().map(Self::value).collect::<R<Vec<_>>>()?),
+        })
+    }
+}
+
+/// A string as SQL has it.
+pub fn quoted(text: &str) -> R<String> {
+    if text.contains('\0') {
+        let what = "A string literal cannot contain NUL (0x00) characters.";
+        return Err(Exc::new("ValueError", what));
+    }
+    Ok(format!("'{}'", text.replace('\'', "''")))
+}
+
+/// A value as `psycopg2` writes it into a statement.
+pub fn literal(value: &Value) -> R<String> {
+    let all =
+        |value: &Value| -> R<Vec<String>> { iter(value)?.collect()?.iter().map(literal).collect() };
+    Ok(match value {
+        Value::None => "NULL".into(),
+        Value::Bool(b) => b.to_string(),
+        // `a -%s` is no comment.
+        Value::Int(i) if *i < 0 => format!(" {i}"),
+        Value::Int(i) => i.to_string(),
+        Value::Float(x) if x.is_finite() => {
+            let text = format::float_repr(*x);
+            if x.is_sign_negative() {
+                format!(" {text}")
+            } else {
+                text
+            }
+        }
+        Value::Str(s) => quoted(s)?,
+        Value::Date(d) => format!("'{d}'::date"),
+        Value::DateTime(d) => format!("'{d}'::timestamp"),
+        Value::List(_) => match all(value)?.as_slice() {
+            [] => "'{}'".into(),
+            items => format!("ARRAY[{}]", items.join(", ")),
+        },
+        Value::Tuple(_) => match all(value)?.as_slice() {
+            // Odoo writes an empty tuple as one with NULL.
+            [] => "(NULL)".into(),
+            items => format!("({})", items.join(", ")),
+        },
+        other => {
+            return Err(Exc::not_lowered(format!(
+                "a '{}' in SQL",
+                other.type_name()
+            )))
+        }
+    })
+}
+
+/// `code % parameters`: each `%s` or `%(name)s` is replaced by its value.
+/// Without parameters nothing is.
+pub fn bound(code: &str, parameters: &Value) -> R<String> {
+    if matches!(parameters, Value::None) {
+        return Ok(code.to_owned());
+    }
+    let named = matches!(parameters, Value::Dict(_) | Value::FrozenDict(_));
+    let mut given = if named {
+        Vec::new()
+    } else {
+        iter(parameters)?.collect()?
+    }
+    .into_iter();
+    let (mut out, mut rest) = (String::with_capacity(code.len()), code);
+    while let Some((before, after)) = rest.split_once('%') {
+        out.push_str(before);
+        if let Some(after) = after.strip_prefix('%') {
+            out.push('%');
+            rest = after;
+        } else if let (false, Some(after)) = (named, after.strip_prefix('s')) {
+            let value = given.next();
+            let value = value.ok_or_else(|| Exc::new("IndexError", "tuple index out of range"))?;
+            out.push_str(&literal(&value)?);
+            rest = after;
+        } else if let (true, Some((name, after))) = (
+            named,
+            after.strip_prefix('(').and_then(|a| a.split_once(")s")),
+        ) {
+            let value = parameters.with_dict(|d| d.get(&Value::str(name)).cloned());
+            let value = value.ok_or_else(|| Exc::new("KeyError", format!("'{name}'")))?;
+            out.push_str(&literal(&value)?);
+            rest = after;
+        } else {
+            return Err(Exc::not_lowered(format!("the format of the query {code}")));
+        }
+    }
+    out.push_str(rest);
+    if given.next().is_some() {
+        let what = "not all arguments converted during string formatting";
+        return Err(Exc::type_error(what));
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_statement_gets_its_values() {
+        let values = Value::list(vec![
+            Value::Int(-3),
+            Value::str("O'Neill %s"),
+            Value::list(vec![Value::Int(1), Value::Int(2)]),
+            Value::tuple(vec![Value::Float(0.1), Value::None]),
+            Value::list(Vec::new()),
+        ]);
+        let sql = bound("a -%s, %s, %s, %s, %s, 5 %% 2", &values).unwrap();
+        assert_eq!(
+            sql,
+            "a - -3, 'O''Neill %s', ARRAY[1, 2], (0.1, NULL), '{}', 5 % 2"
+        );
+        let mut named = Dict::default();
+        named.insert(Value::str("x"), Value::Bool(true)).unwrap();
+        let named = Value::dict(named);
+        assert_eq!(bound("%(x)s or %(x)s", &named).unwrap(), "true or true");
+        assert_eq!(bound("a LIKE '%s'", &Value::None).unwrap(), "a LIKE '%s'");
+        for (code, parameters) in [
+            ("%s", Value::list(Vec::new())),
+            ("", Value::list(vec![Value::None])),
+            ("%(y)s", named),
+            ("%d", Value::list(vec![Value::None])),
+            ("%s", Value::list(vec![Value::str("a\0")])),
+            ("%s", Value::list(vec![Value::Float(f64::NAN)])),
+        ] {
+            assert!(bound(code, &parameters).is_err(), "{code}");
+        }
+    }
+}

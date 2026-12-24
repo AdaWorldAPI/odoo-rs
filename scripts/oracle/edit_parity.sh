@@ -17,18 +17,17 @@ clone "${run}_base" "${run}_rust"
 odoo_shell "${run}_odoo" "$here/edit_odoo.py" >"$work/odoo.log" 2>&1
 grep "^EDITED" "$work/odoo.log" || { tail -20 "$work/odoo.log" >&2; exit 1; }
 sed -n 's/^EDIT //p' "$work/odoo.log" >"$work/edits.ndjson"
-minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
-(cd "$root" && cargo build -q -p od-invoice)
+build_editor
 status=0
-"${CARGO_TARGET_DIR:-$root/target}/debug/od-edit" --take-back-ids "$(connection "${run}_rust")" 1 "$minor" "$work/edits.ndjson" >"$work/rust.log" || true
+edit "${run}_rust" "$work/edits.ndjson" --take-back-ids >"$work/rust.log"
 "$ODOO_PY" "$here/edit_outcomes.py" "$work/edits.ndjson" "$work/rust.log" || status=1
 # And the invoices it must refuse, each for its own reason.
 sed -n 's/^LEAVE \["\(.*\)", \([0-9]*\)\]$/\2\t\1/p' "$work/seed.log" >"$work/leave.tsv"
 cut -f1 "$work/leave.tsv" | sed 's/.*/[&, {"ref": "changed"}, []]/' >"$work/leave.ndjson"
-"${CARGO_TARGET_DIR:-$root/target}/debug/od-edit" --take-back-ids "$(connection "${run}_rust")" 1 "$minor" "$work/leave.ndjson" >"$work/leave.log" || true
-while IFS=$'\t' read -r id what; do
-  grep -qF "$id"$'\t'"unsupported: an invoice $what (move $id)" "$work/leave.log" || { echo "not refused: $what"; status=1; }
-done <"$work/leave.tsv"
+edit "${run}_rust" "$work/leave.ndjson" --take-back-ids >"$work/leave.log"
+while IFS=$'\t' read -r _ what answer; do
+  [ "$answer" = "unsupported: a move $what" ] || { echo "$what: $answer"; status=1; }
+done < <(paste "$work/leave.tsv" "$work/leave.log")
 echo "$(wc -l <"$work/leave.tsv") invoices to refuse"
 "$ODOO_PY" "$here/tables.py" "${run}_odoo" "${run}_rust" || status=1
 exit "$status"
