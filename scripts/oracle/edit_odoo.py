@@ -44,7 +44,7 @@ def sequences(set_to=None):
     return out
 
 
-counts = {"made": 0, "created": 0, "posted": 0, "refused": 0}
+counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "refused": 0}
 
 
 def attempt(action, what, printed):
@@ -83,6 +83,39 @@ def post(moves):
     attempt(lambda: moves.with_context(allowed_company_ids=company_ids).action_post(), "posted", ["post", moves.ids])
 
 
+def go_on(move):
+    """What happens to a posted invoice, or to one that was."""
+    for _ in range(4):
+        if move.state == "posted":
+            if rng.random() < 0.25:
+                return
+            what = rng.choice(["reset", "reset", "reset", "cancel", "note", "change", "journal"])
+        elif move.state == "cancel":
+            what = rng.choice(["reset", "reset", "cancel", "note", "change"])
+        else:
+            what = rng.choice(["change", "change", "post", "cancel", "reset", "journal", "note"])
+        own = move.with_context(allowed_company_ids=company_ids)
+        if what == "change":
+            change(move)
+        elif what == "note":
+            values = {rng.choice(["ref", "payment_reference", "invoice_origin"]): rng.choice(["Changed", "R-1", False])}
+            attempt(lambda: move.write(dict(values)), "made", [move.id, values, []])
+        elif what == "post":
+            post(move)
+        elif what == "journal":
+            journal = env["account.journal"].search([("company_id", "=", company_ids[0]), ("type", "=", move.journal_id.type), ("id", "!=", move.journal_id.id)], limit=1)
+            # Its own journal once more is a change too.
+            if rng.random() < 0.3:
+                journal = move.journal_id
+            if journal:
+                values = {"journal_id": journal.id}
+                attempt(lambda: move.write(dict(values)), "made", [move.id, values, []])
+        elif what == "reset":
+            attempt(own.button_draft, "reset", ["reset", move.ids])
+        else:
+            attempt(own.button_cancel, "cancelled", ["cancel", move.ids])
+
+
 def account(kind, active=True):
     return env["account.account"].with_context(active_test=False).search([("company_ids", "in", company_ids), ("account_type", "=", kind), ("active", "=", active)], limit=1)
 
@@ -106,6 +139,10 @@ def wrong(move):
         ({"invoice_currency_rate": rng.choice([0.0, -1.0])}, None),
         ({"journal_id": env["account.journal"].search([("company_id", "=", company_ids[0]), ("type", "=", "purchase" if sale else "sale")], limit=1).id}, None),
         ({"auto_post": "at_date", "invoice_date": False}, None),
+        ({"auto_post": "at_date", "date": "2099-01-31"}, None),
+        ({"auto_post": "at_date"}, None),
+        ({"invoice_date": False}, None),
+        ({"invoice_date": False, "invoice_currency_rate": 1.7}, None),
     ])
     command = {"create": lambda vals: Command.create(vals), "update": lambda i, vals: Command.update(i, vals), "delete": lambda i: Command.delete(i)}
     write = {**values, **({"invoice_line_ids": [command[given[0]](*given[1:])]} if given else {})}
@@ -133,6 +170,7 @@ for move in moves:
         wrong(move)
     if rng.random() < 0.3:
         post(move)
+        go_on(move)
 for _ in moves:
     move = new()
     if move and rng.random() < 0.4:
@@ -140,4 +178,15 @@ for _ in moves:
     if move and rng.random() < 0.4:
         drafts = env["account.move"].search([("company_id", "=", company_ids[0]), ("state", "=", "draft"), ("id", "not in", seeded["leave"] + move.ids)], order="id")
         post(move + env["account.move"].union(*rng.sample(list(drafts), min(len(drafts), rng.choice([0, 0, 1, 2])))))
-print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "refused", counts["refused"])
+        go_on(move)
+# Invoices with others before and after them.
+numbered = env["account.move"].search([("company_id", "=", company_ids[0]), ("name", "not in", (False, "/")), ("move_type", "!=", "entry"), ("id", "not in", seeded["leave"])], order="id")
+for move in rng.sample(list(numbered), min(len(numbered), 25)):
+    go_on(move)
+# Invoices posted without a date, in foreign currency, some at a rate of the user's own.
+foreign = env["account.move"].search([("company_id", "=", company_ids[0]), ("state", "=", "draft"), ("move_type", "in", ("out_invoice", "out_refund")), ("currency_id.active", "=", True), ("currency_id", "!=", env.company.currency_id.id), ("amount_total", ">", 0), ("id", "not in", seeded["leave"])], order="id")
+for at, move in enumerate(rng.sample(list(foreign), min(len(foreign), 4))):
+    for values in [{"invoice_date": False}, {"invoice_currency_rate": 1.7}][:1 + at % 2]:
+        attempt(lambda: move.write(dict(values)), "made", [move.id, values, []])
+    post(move)
+print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "refused", counts["refused"])

@@ -1,8 +1,6 @@
 # Drafts that Odoo edits by rules which are not here: what it is, and a condition on the move `m`, its journal `j`, company `c` and partner `p`.
 not a draft	m.state <> 'draft'
 not an invoice	m.move_type = 'entry'
-once posted	COALESCE(m.posted_before, FALSE)
-numbered already	COALESCE(m.name, '/') <> '/'
 of a payment or a bank statement	m.origin_payment_id IS NOT NULL OR m.statement_line_id IS NOT NULL
 with a fiscal position	m.fiscal_position_id IS NOT NULL
 with an amount to check it by	COALESCE(m.quick_edit_total_amount, 0) <> 0

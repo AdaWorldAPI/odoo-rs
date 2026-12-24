@@ -64,16 +64,26 @@ def another(vals=None, **move):
     return env["account.move"].create({"move_type": "out_invoice", "partner_id": partner.id, "invoice_date": day, "date": day, "invoice_line_ids": [Command.create(line)], **move})
 
 
+# Invoices of a period that closes, and two journals more to change to.
+closing = env["account.move"].union(*[another(invoice_date=datetime.date(2024, month, 10), date=datetime.date(2024, month, 10)) for month in (1, 1, 1, 3, 4)])
+closing.action_post()
+for kind, code in [("sale", "OSA2"), ("purchase", "OPU2")]:
+    env["account.journal"].create({"name": code, "code": code, "type": kind, "company_id": company.id})
 # What comes before these days is closed: a bill's accounting date moves on.
 company.write(rng.choice([{}, {"purchase_lock_date": "2024-03-31"}, {"fiscalyear_lock_date": "2024-02-29", "tax_lock_date": "2024-04-15"}]))
 posted, reset, numbered = another(), another(), another(name="INV/2024/05/0100")
+for number in range(101, 105):
+    another(name=f"INV/2024/05/0{number}")
+# First of their months, so that another journal may take them.
+for number, month in [(1, 6), (2, 6), (3, 6), (1, 7), (1, 8), (1, 9), (3, 9), (1, 10), (3, 10)]:
+    another(name=f"INV/2024/{month:02}/000{number}", invoice_date=datetime.date(2024, month, 1), date=datetime.date(2024, month, 1))
 (posted | reset).action_post()
 reset.button_draft()
 env["res.lang"]._activate_lang("fr_FR")
 position = env["account.fiscal.position"].create({"name": "Elsewhere", "company_id": company.id})
 entry = env["account.move"].create({"move_type": "entry", "date": datetime.date(2024, 5, 1), "journal_id": env["account.journal"].create({"name": "Misc", "code": "OMIS", "type": "general", "company_id": company.id}).id})
 branch = {
-    "not a draft": posted, "once posted": reset, "numbered already": numbered, "not an invoice": entry, "with a fiscal position": another(fiscal_position_id=position.id),
+    "not an invoice": entry, "with a fiscal position": another(fiscal_position_id=position.id),
     "in another language": another(partner_id=env["res.partner"].create({"name": "Un client", "lang": "fr_FR"}).id),
 }
 for what, move in branch.items():
@@ -83,5 +93,5 @@ for what, move in branch.items():
 known = {
     "company": company, "partner": partner, "product": product, "cash": cash, "terms": terms, "analytic": analytic, "income": income, "expense": expense,
 }
-print("SEEDED", json.dumps({"leave": [m.id for m in branch.values()], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products]}))
+print("SEEDED", json.dumps({"leave": [posted.id] + [m.id for m in branch.values()], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products]}))
 env.cr.commit()

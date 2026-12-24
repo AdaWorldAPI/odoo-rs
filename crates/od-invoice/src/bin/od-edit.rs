@@ -8,12 +8,13 @@
 //! written to it, and the commands on its invoice lines, `["create", {...}]`,
 //! `["update", id, {...}]` or `["delete", id]`. For a new invoice it is
 //! `{"company": id}`, its values and a list with the values of each line.
-//! `["post", [ids]]` posts drafts together. Each line is a transaction of its
+//! `["post", [ids]]` posts drafts together, `["reset", [ids]]` makes them drafts
+//! again and `["cancel", [ids]]` cancels them. Each line is a transaction of its
 //! own. The exit status is 1 when any was not made.
 
 use std::process::ExitCode;
 
-use od_invoice::pg::{create, decode_json, edit, post, Context, EditError};
+use od_invoice::pg::{cancel, create, decode_json, edit, post, reset, Context, EditError};
 use od_invoice::Change;
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
@@ -23,7 +24,11 @@ enum Edit {
     New(i32, Json, Vec<Json>),
     Old(i32, Json, Vec<Change>),
     Post(Vec<i32>),
+    State(Step, Vec<i32>),
 }
+
+/// [`reset`] or [`cancel`].
+type Step = fn(&mut postgres::Transaction<'_>, Context, &[i32]) -> Result<(), EditError>;
 
 fn change(command: &Json) -> Option<Change> {
     let id = || command.get(1)?.as_i64();
@@ -38,10 +43,18 @@ fn change(command: &Json) -> Option<Change> {
 fn parse(line: &str) -> Option<Edit> {
     let line: Json = serde_json::from_str(line).ok()?;
     let id = |of: &Json| i32::try_from(of.as_i64()?).ok();
-    if line.get(0)?.as_str() == Some("post") {
+    if let Some(step) = line.get(0)?.as_str() {
         let ids = line.get(1)?.as_array()?.iter().map(id);
         let ids: Vec<i32> = ids.collect::<Option<_>>()?;
-        return (!ids.is_empty()).then_some(Edit::Post(ids));
+        if ids.is_empty() {
+            return None;
+        }
+        return Some(match step {
+            "post" => Edit::Post(ids),
+            "reset" => Edit::State(reset, ids),
+            "cancel" => Edit::State(cancel, ids),
+            _ => return None,
+        });
     }
     if let Some(company) = line.get(0)?.get("company") {
         let lines = line.get(2)?.as_array()?.clone();
@@ -118,6 +131,10 @@ fn run(args: &[String]) -> Result<bool, String> {
                 let lines = lines.iter().map(decode_json).collect();
                 let done = create(&mut tx, context, company, &decode_json(&values), lines);
                 (0, done.map(|id| format!("{id}\tcreated")))
+            }
+            Edit::State(step, ids) => {
+                let done = step(&mut tx, context, &ids);
+                (ids[0], done.map(|()| format!("{}\tdone", ids[0])))
             }
             Edit::Post(_) => continue,
         };

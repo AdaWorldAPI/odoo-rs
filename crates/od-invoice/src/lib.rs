@@ -10,19 +10,52 @@
 pub mod pg;
 
 use std::cell::Cell;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
 use od_orm::{Registry, Setup, Store};
-use od_posting::sequence::{deduce_reset, is_supported, Reset};
+use od_posting::sequence::{deduce_reset, is_supported, split, FiscalYearEnd, Format, Reset};
 use ruff_python_polyfill::{func, iter, ops, Args, Ctx, Date, Dict, Env, Exc, Records, Value, R};
 
 const MOVE: &str = "account.move";
 const LINE: &str = "account.move.line";
 /// The note of a company with exceptions to its lock dates.
 const EXCEPTIONS: &str = "exceptions";
+/// The note, on id 0, of the last day whose moves need not fit their number.
+const UNCHECKED: &str = "unchecked";
 /// The note of the plan of projects, on id 0.
 const PROJECTS: &str = "projects";
+/// The note of a move that a user changes, and not posting.
+const BY_HAND: &str = "by hand";
+/// Fields of a journal item that a closed period fixes, and whether a tax
+/// return does as well.
+const CLOSED: &[(&str, bool)] = &[
+    ("account_id", false),
+    ("amount_currency", false),
+    ("balance", true),
+    ("currency_id", false),
+    ("journal_id", false),
+    ("partner_id", false),
+    ("tax_ids", true),
+    ("tax_line_id", true),
+    ("tax_tag_ids", true),
+];
+/// Fields that nobody writes on a posted move.
+const NOT_ONCE_POSTED: &[&str] = &[
+    "currency_id",
+    "date",
+    "fiscal_position_id",
+    "invoice_cash_rounding_id",
+    "invoice_date",
+    "invoice_line_ids",
+    "invoice_payment_term_id",
+    "line_ids",
+    "partner_id",
+];
+/// The note of a move whose name was computed.
+const RENUMBERED: &str = "renumbered";
+/// The note of a move that leaves its place among the numbers of its journal.
+const LEAVING: &str = "leaving";
 /// The note, on id 0, of the last number a rule asked for.
 const WANTED: &str = "wanted";
 /// The note, on id 0, of the last numbers found so far.
@@ -62,27 +95,129 @@ fn no_ids(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
     Ok(Value::list(Vec::new()))
 }
 
-/// Whether a move's name fits its date. A draft has no name yet.
-fn unnumbered(_: &Store, ctx: &Ctx, records: &Records, _: Args) -> R {
-    let moves = Value::Records(Rc::new(records.clone()));
-    if ops::getitem(ctx, &moves, &Value::str("name"))?.truthy() {
-        return Err(Exc::not_lowered("the name of a draft"));
+/// Whether a move's name fits its date (`sequence.mixin._sequence_matches_date`).
+fn name_fits(_: &Store, ctx: &Ctx, moves: &Records, _: Args) -> R {
+    let one = Value::Records(Rc::new(moves.clone()));
+    let read = |of: &Value, name: &str| ops::getitem(ctx, of, &Value::str(name));
+    let (Value::Str(name), Value::Date(date)) = (read(&one, "name")?, read(&one, "date")?) else {
+        return Ok(Value::Bool(true));
+    };
+    if name.is_empty() {
+        return Ok(Value::Bool(true));
     }
-    Ok(Value::Bool(true))
+    let company = read(&one, "company_id")?;
+    let end = (
+        read(&company, "fiscalyear_last_month")?,
+        read(&company, "fiscalyear_last_day")?,
+    );
+    let (month, day) = match &end {
+        (Value::Str(month), Value::Int(day)) => (month.parse().ok(), u32::try_from(*day).ok()),
+        _ => (None, None),
+    };
+    let (Some(month), Some(day), Ok(date)) = (month, day, date.to_string().parse()) else {
+        return Err(Exc::type_error("the end of a fiscal year"));
+    };
+    supported(&name)?;
+    let fits = Format::parse(&name).matches_date(date, FiscalYearEnd { month, day });
+    Ok(Value::Bool(fits))
 }
 
-/// Whether numbers are missing around a move: not around one without a number.
-fn no_gap(store: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
-    unnumbered(store, ctx, records, args).map(|_| Value::None)
+/// `sequence.mixin._constrains_date_sequence`: the number of a posted move
+/// says when it is.
+fn dated_as_numbered(store: &Store, ctx: &Ctx, moves: &Records, args: Args) -> R {
+    let one = Value::Records(Rc::new(moves.clone()));
+    let read = |name: &str| ops::getitem(ctx, &one, &Value::str(name));
+    let Value::Date(date) = read("date")? else {
+        return Ok(Value::None);
+    };
+    let unchecked = match store.noted(UNCHECKED, 0) {
+        Some(Value::Date(day)) => date <= day,
+        _ => false,
+    };
+    if unchecked
+        || !read("state")?.py_eq(&Value::str("posted"))
+        || read("quick_edit_mode")?.truthy()
+        || name_fits(store, ctx, moves, args)?.truthy()
+    {
+        return Ok(Value::None);
+    }
+    let Value::Str(name) = read("name")? else {
+        return Ok(Value::None);
+    };
+    let what = format!(
+        "The Date ({}) you've entered isn't aligned with the existing sequence number ({name}). Clear the sequence number to proceed.\n\
+         To maintain date-based sequences, select entries and use the resequence option from the actions menu, available in developer mode.",
+        shown(date)
+    );
+    Err(refused("ValidationError", &what))
 }
 
-/// The prefix and number of a name that is not there yet.
-fn no_number(store: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
-    unnumbered(store, ctx, records, args)?;
-    let moves = Value::Records(Rc::new(records.clone()));
-    ops::setitem(ctx, &moves, Value::str("sequence_prefix"), Value::str(""))?;
-    ops::setitem(ctx, &moves, Value::str("sequence_number"), Value::Int(0))?;
+/// A date as an English user reads it.
+fn shown(date: Date) -> String {
+    let date = date.to_string();
+    format!("{}/{}/{}", &date[5..7], &date[8..], &date[..4])
+}
+
+fn supported(number: &str) -> R<()> {
+    if is_supported(number) {
+        return Ok(());
+    }
+    Err(Exc::not_lowered(format!(
+        "the format of the number {number}"
+    )))
+}
+
+/// Whether numbers are missing around a move is written once the move is:
+/// `pg` looks for the note.
+fn gap_later(store: &Store, _: &Ctx, moves: &Records, _: Args) -> R {
+    for id in moves.ids.iter() {
+        store.note(RENUMBERED, *id, Value::Bool(true));
+    }
     Ok(Value::None)
+}
+
+/// `sequence.mixin._compute_split_sequence`.
+fn split_name(_: &Store, ctx: &Ctx, moves: &Records, _: Args) -> R {
+    let one = Value::Records(Rc::new(moves.clone()));
+    let (prefix, number) = match ops::getitem(ctx, &one, &Value::str("name"))? {
+        Value::Str(name) => {
+            supported(&name)?;
+            split(&name)
+        }
+        _ => (String::new(), 0),
+    };
+    ops::setitem(ctx, &one, Value::str("sequence_prefix"), Value::str(prefix))?;
+    let number = Value::Int(number.into());
+    ops::setitem(ctx, &one, Value::str("sequence_number"), number)?;
+    Ok(Value::None)
+}
+
+/// `res.company._format_lock_dates`: what a refusal says of the lock dates.
+fn lock_dates(_: &Store, _: &Ctx, _: &Records, args: Args) -> R {
+    let mut all = Vec::new();
+    for lock in iter(args.pos.first().unwrap_or(&Value::None))?.collect()? {
+        let parts = iter(&lock)?.collect()?;
+        let [Value::Date(date), Value::Str(field)] = &*parts else {
+            return Err(Exc::type_error("a lock date and its field"));
+        };
+        let label = match &**field {
+            "fiscalyear_lock_date" => "Global Lock Date",
+            "tax_lock_date" => "Tax Return Lock Date",
+            "sale_lock_date" => "Sales Lock Date",
+            "purchase_lock_date" => "Purchase Lock date",
+            "hard_lock_date" => "Hard Lock Date",
+            other => return Err(Exc::not_lowered(format!("the lock date {other}"))),
+        };
+        all.push((date.to_string(), format!("{label} ({})", shown(*date))));
+    }
+    all.sort();
+    let all: Vec<String> = all.into_iter().map(|(_, text)| text).collect();
+    Ok(Value::str(match &*all {
+        [] => String::new(),
+        [one] => one.clone(),
+        [one, two] => format!("{one} and {two}"),
+        [most @ .., last] => format!("{}, and {last}", most.join(", ")),
+    }))
 }
 
 /// The last number before a move, which only the database knows: `pg` notes
@@ -128,11 +263,7 @@ fn reset_of(number: &Value) -> R {
         // No number is one that never starts again.
         _ => return Ok(Value::str("never")),
     };
-    if !is_supported(number) {
-        return Err(Exc::not_lowered(format!(
-            "the format of the number {number}"
-        )));
-    }
+    supported(number)?;
     Ok(Value::str(match deduce_reset(number) {
         Reset::YearRangeMonth => "year_range_month",
         Reset::Month => "month",
@@ -553,13 +684,14 @@ impl Invoices {
                 // Only decides whether a rate is read with other rights.
                 ("_get_company_ids", no_ids),
                 ("_get_filtered_supplier", suppliers),
-                ("_sequence_matches_date", unnumbered),
-                ("_update_sequence_made_gap", no_gap),
+                ("_sequence_matches_date", name_fits),
+                ("_update_sequence_made_gap", gap_later),
                 ("_get_last_sequence", last_number),
                 ("account.lock_exception.search", lock_exception),
                 ("_deduce_sequence_number_reset", number_reset),
-                ("account.move._compute_split_sequence", no_number),
-                ("account.move._constrains_date_sequence", no_gap),
+                ("account.move._compute_split_sequence", split_name),
+                ("account.move._constrains_date_sequence", dated_as_numbered),
+                ("_format_lock_dates", lock_dates),
                 ("account.move.line._constrains_matching_number", unmatched),
                 ("_get_distribution", distribution),
                 ("_get_all_plans", plans),
@@ -687,9 +819,37 @@ impl Invoices {
         Ok(id)
     }
 
-    /// `account.move.write` on a draft.
+    /// `account.move.write`.
     pub fn write(&self, id: i64, values: &Value, changes: Vec<Change>) -> R<()> {
         self.change(|| self.write_draft(id, values, changes))
+    }
+
+    /// Date an invoice that is posted without a date of its own. A currency
+    /// rate that is not the one of the day it was `created` is a user's, and
+    /// stays.
+    pub fn date_invoice(&self, id: i64, date: Date, created: Date) -> R<()> {
+        let ctx = &self.ctx;
+        let record = self.records(MOVE, vec![id]);
+        let expected = ops::call_method(
+            ctx,
+            &record,
+            "_get_expected_currency_rate_at",
+            Args::new().pos(Value::Date(created)),
+        )?;
+        let rates = Args::new()
+            .pos(self.field(MOVE, id, "invoice_currency_rate")?)
+            .pos(expected)
+            .kw("precision_digits", Value::Int(9));
+        let by_hand = od_generated::odoo_tools_float_utils__float_compare(ctx, rates)?.truthy();
+        let kept: Vec<Rc<str>> = by_hand
+            .then(|| "invoice_currency_rate".into())
+            .into_iter()
+            .collect();
+        let mut values = Dict::default();
+        values.insert(Value::str("invoice_date"), Value::Date(date))?;
+        let values = Value::dict(values);
+        self.store
+            .protecting(MOVE, &[id], &kept, || self.write(id, &values, Vec::new()))
     }
 
     fn write_draft(&self, id: i64, values: &Value, changes: Vec<Change>) -> R<()> {
@@ -698,6 +858,24 @@ impl Invoices {
         let recheck = given
             .iter()
             .any(|n| matches!(&**n, "journal_id" | "currency_id"));
+        self.may_write(id, values, !changes.is_empty())?;
+        // A journal numbers its own moves: one that was never posted starts anew.
+        let renamed = given.iter().any(|n| &**n == "journal_id")
+            && self.field(MOVE, id, "name")?.truthy()
+            && !self.field(MOVE, id, "posted_before")?.truthy();
+        if given.iter().any(|n| &**n == "journal_id") {
+            store.note(LEAVING, id, Value::Bool(true));
+        }
+        if given.iter().any(|n| &**n == "is_manually_modified") {
+            store.note(BY_HAND, id, Value::Bool(true));
+        }
+        let posted = Value::str("posted");
+        let stays_posted = |s: &Value| s.py_eq(&posted);
+        let was = if stays_posted(&self.field(MOVE, id, "state")?) {
+            self.closed(id)?
+        } else {
+            BTreeMap::new()
+        };
         let (values, record_) = (values.clone(), record.clone());
         let body = move || -> R<()> {
             let Value::Records(r) = &record_ else {
@@ -710,16 +888,115 @@ impl Invoices {
                 names.push("invoice_line_ids".into());
             }
             let names: Vec<&str> = names.iter().map(|n| &**n).collect();
-            store.validate(&ctx, MOVE, id, &names)
+            store.validate(&ctx, MOVE, id, &names)?;
+            if renamed {
+                ops::setitem(&ctx, &record_, Value::str("name"), Value::Bool(false))?;
+                ops::call_method(&ctx, &record_, "_compute_name", Args::new())?;
+            }
+            Ok(())
         };
         self.store.protecting(MOVE, &[id], &given, || {
             self.sync(&record, &container(&record)?, Rc::new(body))
         })?;
+        if stays_posted(&self.field(MOVE, id, "state")?) {
+            self.may_change(id, &was)?;
+        }
         self.balanced(id)?;
         if recheck {
             check_accounts(&self.ctx, &self.field(MOVE, id, "line_ids")?)?;
         }
         self.store.settle(&self.ctx, LINE)
+    }
+
+    /// What a closed period fixes of the lines of a move.
+    fn closed(&self, id: i64) -> R<BTreeMap<i64, Vec<Value>>> {
+        let of = |line: i64| {
+            CLOSED
+                .iter()
+                .map(move |(name, _)| self.field(LINE, line, name))
+        };
+        self.lines(id)?
+            .into_iter()
+            .map(|line| Ok((line, of(line).collect::<R<_>>()?)))
+            .collect()
+    }
+
+    /// Refuse what changed of the lines of a posted move in a closed period.
+    fn may_change(&self, id: i64, was: &BTreeMap<i64, Vec<Value>>) -> R<()> {
+        let (mut any, mut taxed) = (false, Vec::new());
+        for (line, now) in self.closed(id)? {
+            let Some(was) = was.get(&line) else { continue };
+            let mut changed = CLOSED
+                .iter()
+                .zip(was.iter().zip(&now))
+                .filter(|(_, (a, b))| !a.py_eq(b))
+                .peekable();
+            any |= changed.peek().is_some();
+            if changed.any(|((_, taxed), _)| *taxed) {
+                taxed.push(line);
+            }
+        }
+        if any {
+            let record = self.records(MOVE, vec![id]);
+            ops::call_method(&self.ctx, &record, "_check_fiscal_lock_dates", Args::new())?;
+        }
+        if !taxed.is_empty() {
+            let lines = self.records(LINE, taxed);
+            ops::call_method(&self.ctx, &lines, "_check_tax_lock_date", Args::new())?;
+        }
+        Ok(())
+    }
+
+    /// What `account.move.write` refuses before it changes anything.
+    fn may_write(&self, id: i64, values: &Value, lines: bool) -> R<()> {
+        let ctx = &self.ctx;
+        let new = |name: &str| values.with_dict(|d| d.get(&Value::str(name)).cloned());
+        let old = |name: &str| self.field(MOVE, id, name);
+        if let Some(journal) = new("journal_id") {
+            let same = match (&journal, &old("journal_id")?) {
+                (Value::Int(new), Value::Records(old)) => *old.ids == [*new],
+                (new, old) => new.py_eq(old),
+            };
+            let name = old("name")?;
+            if !same && name.truthy() && !name.py_eq(&Value::str("/")) {
+                let way_out = "unless the name is removed or set to \"/\". This might create a gap in the sequence.";
+                if old("posted_before")?.truthy() {
+                    let what = "You cannot edit the journal of an account move if it has been posted once,";
+                    return Err(refused("UserError", &format!("{what} {way_out}")));
+                }
+                if !matches!(old("sequence_number")?, Value::Int(0 | 1)) {
+                    let what = "You cannot edit the journal of an account move with a sequence number assigned,";
+                    return Err(refused("UserError", &format!("{what} {way_out}")));
+                }
+            }
+        }
+        let posted = Value::str("posted");
+        if !old("state")?.py_eq(&posted) {
+            return Ok(());
+        }
+        let leaves = new("state").is_some_and(|s| !s.py_eq(&posted));
+        let moved = new("date").is_some_and(|new| old("date").is_ok_and(|old| !new.py_eq(&old)));
+        if leaves || moved {
+            let record = self.records(MOVE, vec![id]);
+            ops::call_method(ctx, &record, "_check_fiscal_lock_dates", Args::new())?;
+            ops::call_method(ctx, &old("line_ids")?, "_check_tax_lock_date", Args::new())?;
+        }
+        let mut fixed: Vec<Rc<str>> = names(values)?;
+        fixed.extend(lines.then(|| "invoice_line_ids".into()));
+        fixed.retain(|name| NOT_ONCE_POSTED.contains(&&**name));
+        if leaves || fixed.is_empty() {
+            return Ok(());
+        }
+        let known = [old("name")?, old("ref")?].into_iter().find(Value::truthy);
+        let known = match known {
+            Some(Value::Str(name)) => name.to_string(),
+            _ => id.to_string(),
+        };
+        let what = "You cannot modify the following readonly fields on the posted move";
+        Err(refused(
+            "UserError",
+            &format!("{what} {known}: {}", fixed.join(", ")),
+        ))
     }
 
     /// `account.move._check_balanced`, once everything is in its place.

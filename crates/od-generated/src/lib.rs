@@ -261,6 +261,37 @@ Ok(rt::Value::None)
     run(ctx, args).map_err(|e| e.at("account.move._affect_tax_report"))
 }
 
+/// `account.move._check_fiscal_lock_dates`, addons/account/models/account_move.py:2844-2861
+pub fn account_move___check_fiscal_lock_dates(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_check_fiscal_lock_dates", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_journal = rt::Value::Unbound;
+let mut l_message = rt::Value::Unbound;
+let mut l_move = rt::Value::Unbound;
+let mut l_violated_lock_dates = rt::Value::Unbound;
+if { let c1 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("bypass_lock_check")))?; let c2 = self::odoo_addons_account_models_account_move__const_BYPASS_LOCK_CHECK(ctx)?; rt::ops::is(&c1, &c2) } {
+return Ok(rt::Value::None);
+}
+{
+let mut it3 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v4) = it3.next()? {
+l_move = v4;
+l_journal = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?;
+l_violated_lock_dates = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "_get_lock_date_violations", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?).kw("fiscalyear", rt::Value::Bool(true)).kw("sale", { let b5 = rt::call::load(&l_journal, "journal")?; if !b5.truthy() { b5 } else { rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "type")?; let c7 = rt::Value::str("sale"); c6.py_eq(&c7) }) } }).kw("purchase", { let b8 = rt::call::load(&l_journal, "journal")?; if !b8.truthy() { b8 } else { rt::Value::Bool({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "type")?; let c10 = rt::Value::str("purchase"); c9.py_eq(&c10) }) } }).kw("tax", rt::Value::Bool(false)).kw("hard", rt::Value::Bool(true)))?;
+if (rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?).truthy() {
+l_message = rt::builtins::call(ctx, "odoo.translate", rt::Args::new().pos(rt::Value::str("You cannot add/modify entries prior to and inclusive of: %(lock_date_info)s.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?))?))?;
+return Err(rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::call::load(&l_message, "message")?)));
+}
+}
+}
+return Ok(rt::Value::Bool(true));
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._check_fiscal_lock_dates"))
+}
+
 /// `account.move._check_invoice_currency_rate`, addons/account/models/account_move.py:2893-2904
 pub fn account_move___check_invoice_currency_rate(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -1539,6 +1570,42 @@ rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "preferred_payment_meth
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.move._compute_preferred_payment_method_line_id"))
+}
+
+/// `account.move._compute_quick_edit_mode`, addons/account/models/account_move.py:2082-2091
+pub fn account_move___compute_quick_edit_mode(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_quick_edit_mode", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_move = rt::Value::Unbound;
+let mut l_quick_edit_mode = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_move = v2;
+l_quick_edit_mode = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "quick_edit_mode")?;
+if { let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "type")?; let c4 = rt::Value::str("sale"); c3.py_eq(&c4) } {
+{
+let v7 = rt::Value::Bool({ let c5 = rt::call::load(&l_quick_edit_mode, "quick_edit_mode")?; let c6 = rt::Value::tuple(vec![rt::Value::str("out_invoices"), rt::Value::str("out_and_in_invoices")]); rt::ops::contains(ctx, &c6, &c5)? });
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "quick_edit_mode", v7.clone())?;
+}
+} else if { let c8 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "type")?; let c9 = rt::Value::str("purchase"); c8.py_eq(&c9) } {
+{
+let v12 = rt::Value::Bool({ let c10 = rt::call::load(&l_quick_edit_mode, "quick_edit_mode")?; let c11 = rt::Value::tuple(vec![rt::Value::str("in_invoices"), rt::Value::str("out_and_in_invoices")]); rt::ops::contains(ctx, &c11, &c10)? });
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "quick_edit_mode", v12.clone())?;
+}
+} else {
+{
+let v13 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "quick_edit_mode", v13.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move._compute_quick_edit_mode"))
 }
 
 /// `account.move._compute_tax_country_id`, addons/account/models/account_move.py:1963-1970
@@ -4040,6 +4107,35 @@ return Err(rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos
 Ok(rt::Value::None)
     };
     run(ctx, args).map_err(|e| e.at("account.move.line._check_payable_receivable"))
+}
+
+/// `account.move.line._check_tax_lock_date`, addons/account/models/account_move_line.py:1547-1564
+pub fn account_move_line___check_tax_lock_date(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_check_tax_lock_date", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_line = rt::Value::Unbound;
+let mut l_move = rt::Value::Unbound;
+let mut l_violated_lock_dates = rt::Value::Unbound;
+{
+let mut it1 = rt::iter(&rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_line = v2;
+l_move = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?;
+if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c4 = rt::Value::str("posted"); !c3.py_eq(&c4) } {
+continue;
+}
+l_violated_lock_dates = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "_get_lock_date_violations", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?).kw("fiscalyear", rt::Value::Bool(false)).kw("sale", rt::Value::Bool(false)).kw("purchase", rt::Value::Bool(false)).kw("tax", rt::Value::Bool(true)).kw("hard", rt::Value::Bool(true)))?;
+if (((rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?).truthy()) && ((rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_affect_tax_report", rt::Args::new())?).truthy())) {
+return Err(rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::builtins::call(ctx, "odoo.translate", rt::Args::new().pos(rt::Value::str("The operation is refused as it would impact an already issued tax statement. Please change the journal entry date or the following lock dates to proceed: %(lock_date_info)s.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?))?))?)));
+}
+}
+}
+return Ok(rt::Value::Bool(true));
+Ok(rt::Value::None)
+    };
+    run(ctx, args).map_err(|e| e.at("account.move.line._check_tax_lock_date"))
 }
 
 /// `account.move.line._compute_account_id`, addons/account/models/account_move_line.py:607-688
@@ -10810,6 +10906,11 @@ pub fn odoo_tools_float_utils__const__INVERTDICT(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.tools.float_utils._INVERTDICT", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::Float(0.1f64), rt::Value::Float(10.0f64))?; d1.insert(rt::Value::Float(0.01f64), rt::Value::Float(100.0f64))?; d1.insert(rt::Value::Float(0.001f64), rt::Value::Float(1000.0f64))?; d1.insert(rt::Value::Float(0.0001f64), rt::Value::Float(10000.0f64))?; d1.insert(rt::Value::Float(1e-5f64), rt::Value::Float(100000.0f64))?; d1.insert(rt::Value::Float(1e-6f64), rt::Value::Float(1000000.0f64))?; d1.insert(rt::Value::Float(1e-7f64), rt::Value::Float(10000000.0f64))?; d1.insert(rt::Value::Float(1e-8f64), rt::Value::Float(100000000.0f64))?; d1.insert(rt::Value::Float(1e-9f64), rt::Value::Float(1000000000.0f64))?; d1.insert(rt::Value::Float(1e-10f64), rt::Value::Float(10000000000.0f64))?; d1.insert(rt::Value::Float(0.2f64), rt::Value::Float(5.0f64))?; d1.insert(rt::Value::Float(0.02f64), rt::Value::Float(50.0f64))?; d1.insert(rt::Value::Float(0.002f64), rt::Value::Float(500.0f64))?; d1.insert(rt::Value::Float(0.0002f64), rt::Value::Float(5000.0f64))?; d1.insert(rt::Value::Float(2e-5f64), rt::Value::Float(50000.0f64))?; d1.insert(rt::Value::Float(2e-6f64), rt::Value::Float(500000.0f64))?; d1.insert(rt::Value::Float(2e-7f64), rt::Value::Float(5000000.0f64))?; d1.insert(rt::Value::Float(2e-8f64), rt::Value::Float(50000000.0f64))?; d1.insert(rt::Value::Float(2e-9f64), rt::Value::Float(500000000.0f64))?; d1.insert(rt::Value::Float(2e-10f64), rt::Value::Float(5000000000.0f64))?; d1.insert(rt::Value::Float(0.5f64), rt::Value::Float(2.0f64))?; d1.insert(rt::Value::Float(0.05f64), rt::Value::Float(20.0f64))?; d1.insert(rt::Value::Float(0.005f64), rt::Value::Float(200.0f64))?; d1.insert(rt::Value::Float(0.0005f64), rt::Value::Float(2000.0f64))?; d1.insert(rt::Value::Float(5e-5f64), rt::Value::Float(20000.0f64))?; d1.insert(rt::Value::Float(5e-6f64), rt::Value::Float(200000.0f64))?; d1.insert(rt::Value::Float(5e-7f64), rt::Value::Float(2000000.0f64))?; d1.insert(rt::Value::Float(5e-8f64), rt::Value::Float(20000000.0f64))?; d1.insert(rt::Value::Float(5e-9f64), rt::Value::Float(200000000.0f64))?; d1.insert(rt::Value::Float(5e-10f64), rt::Value::Float(2000000000.0f64))?; rt::Value::dict(d1) }))
 }
 
+/// `odoo.addons.account.models.account_move.BYPASS_LOCK_CHECK`, addons/account/models/account_move.py:70-70
+pub fn odoo_addons_account_models_account_move__const_BYPASS_LOCK_CHECK(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.addons.account.models.account_move.BYPASS_LOCK_CHECK", |ctx| Ok(rt::builtins::call(ctx, "object", rt::Args::new())?))
+}
+
 /// The overriding definition of every method compiled, sorted by model and name.
 pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "_column_name", f: account_analytic_plan___column_name },
@@ -10821,6 +10922,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position", name: "_get_fiscal_position", f: account_fiscal_position___get_fiscal_position },
     rt::Method { model: "account.fiscal.position", name: "_get_fpos_validation_functions", f: account_fiscal_position___get_fpos_validation_functions },
     rt::Method { model: "account.move", name: "_affect_tax_report", f: account_move___affect_tax_report },
+    rt::Method { model: "account.move", name: "_check_fiscal_lock_dates", f: account_move___check_fiscal_lock_dates },
     rt::Method { model: "account.move", name: "_check_invoice_currency_rate", f: account_move___check_invoice_currency_rate },
     rt::Method { model: "account.move", name: "_check_journal_move_type", f: account_move___check_journal_move_type },
     rt::Method { model: "account.move", name: "_collect_tax_cash_basis_values", f: account_move___collect_tax_cash_basis_values },
@@ -10853,6 +10955,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_compute_payment_reference", f: account_move___compute_payment_reference },
     rt::Method { model: "account.move", name: "_compute_payment_state", f: account_move___compute_payment_state },
     rt::Method { model: "account.move", name: "_compute_preferred_payment_method_line_id", f: account_move___compute_preferred_payment_method_line_id },
+    rt::Method { model: "account.move", name: "_compute_quick_edit_mode", f: account_move___compute_quick_edit_mode },
     rt::Method { model: "account.move", name: "_compute_tax_country_id", f: account_move___compute_tax_country_id },
     rt::Method { model: "account.move", name: "_compute_tax_totals", f: account_move___compute_tax_totals },
     rt::Method { model: "account.move", name: "_compute_taxable_supply_date", f: account_move___compute_taxable_supply_date },
@@ -10911,6 +11014,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_check_constrains_account_id_journal_id", f: account_move_line___check_constrains_account_id_journal_id },
     rt::Method { model: "account.move.line", name: "_check_off_balance", f: account_move_line___check_off_balance },
     rt::Method { model: "account.move.line", name: "_check_payable_receivable", f: account_move_line___check_payable_receivable },
+    rt::Method { model: "account.move.line", name: "_check_tax_lock_date", f: account_move_line___check_tax_lock_date },
     rt::Method { model: "account.move.line", name: "_compute_account_id", f: account_move_line___compute_account_id },
     rt::Method { model: "account.move.line", name: "_compute_amount_currency", f: account_move_line___compute_amount_currency },
     rt::Method { model: "account.move.line", name: "_compute_amount_residual", f: account_move_line___compute_amount_residual },

@@ -121,6 +121,8 @@ pub enum Guard {
     NoVendor,
     /// A vendor document has no invoice date.
     NoBillDate,
+    /// The move waits for this day to be posted by itself.
+    Later(NaiveDate),
     /// The move's own name does not fit its date.
     NameDateMismatch(String),
     /// The accounting date is in a locked period, also after the shift.
@@ -198,6 +200,14 @@ pub trait Drafts {
     /// See [`PostError`].
     fn set_date(&mut self, tx: &mut Transaction<'_>, id: i32, date: NaiveDate) -> Result<bool>;
 
+    /// Date a customer document without an invoice date, and compute what
+    /// follows from it. `false` as in [`Drafts::set_date`].
+    ///
+    /// # Errors
+    ///
+    /// See [`PostError`].
+    fn date_invoice(&mut self, tx: &mut Transaction<'_>, id: i32, date: NaiveDate) -> Result<bool>;
+
     /// Compute the totals of these drafts again and create their analytic
     /// lines, in the order given.
     ///
@@ -233,6 +243,8 @@ struct Move {
     reference: Option<String>,
     payment_reference: Option<String>,
     posted_before: bool,
+    /// Whether it is to be posted by itself, on its date or again and again.
+    auto_post: String,
     is_payment: bool,
     partner: Option<i32>,
     company_path: Vec<i32>,
@@ -309,6 +321,11 @@ fn post_in(
         &[&ids],
     )?;
     let mut moves = load(tx, ids)?;
+    if let Some(drafts) = &mut drafts {
+        if date_undated(tx, ctx, &moves, &mut **drafts)? {
+            moves = load(tx, ids)?;
+        }
+    }
     check(tx, ctx, &moves, drafts.is_some())?;
     for m in &moves {
         readable(m.name.as_deref())?;
@@ -318,12 +335,28 @@ fn post_in(
         Some(drafts) => shift_out_of_locked_periods(tx, ctx, &mut moves, Some(&mut **drafts))?,
         None => shift_out_of_locked_periods(tx, ctx, &mut moves, None)?,
     }
+    let unchecked_until = unchecked_until(tx)?;
+    let fits = |m: &Move, name: &str| {
+        // Also for a number given here: a journal may continue a name whose
+        // years are not this company's fiscal year.
+        if m.date > unchecked_until && !Format::parse(name).matches_date(m.date, m.fiscal) {
+            return Err(PostError::Refused(
+                [Guard::NameDateMismatch(name.into())].into(),
+            ));
+        }
+        Ok(())
+    };
+    // Before anything takes an id.
+    for m in &moves {
+        if let Some(name) = named(m.name.as_deref()) {
+            fits(m, name)?;
+        }
+    }
     if let Some(drafts) = drafts {
         drafts.book(tx, ids)?;
     }
 
     set_posted(tx, ctx, &moves)?;
-    let unchecked_until = unchecked_until(tx)?;
     // Numbers are given in this order, whatever the order of the ids.
     let mut order: Vec<usize> = (0..moves.len()).collect();
     order.sort_by_key(|&i| {
@@ -337,13 +370,7 @@ fn post_in(
         } else {
             assign_name(tx, &moves[i])?
         };
-        // Also for a number given here: a journal may continue a name whose
-        // years are not this company's fiscal year.
-        if moves[i].date > unchecked_until
-            && !Format::parse(&name).matches_date(moves[i].date, moves[i].fiscal)
-        {
-            return Err(PostError::Refused([Guard::NameDateMismatch(name)].into()));
-        }
+        fits(&moves[i], &name)?;
         let (prefix, number) = split(&name);
         tx.execute(
             "UPDATE account_move SET sequence_prefix = $2, sequence_number = $3 WHERE id = $1",
@@ -383,6 +410,22 @@ fn post_in(
             inalterable_hash: r.get(2),
         })
         .collect())
+}
+
+/// Date the customer documents that have no invoice date. Whether any was.
+fn date_undated(
+    tx: &mut Transaction<'_>,
+    ctx: &Context,
+    moves: &[Move],
+    drafts: &mut dyn Drafts,
+) -> Result<bool> {
+    let mut any = false;
+    for m in moves {
+        if m.state == "draft" && m.kind.starts_with("out_") && m.invoice_date.is_none() {
+            any |= drafts.date_invoice(tx, m.id, ctx.today)?;
+        }
+    }
+    Ok(any)
 }
 
 fn set_posted(tx: &mut Transaction<'_>, ctx: &Context, moves: &[Move]) -> Result<()> {
@@ -444,7 +487,11 @@ fn allow_private_shares(tx: &mut Transaction<'_>, ctx: &Context, ids: &[i32]) ->
 
 /// The date up to which names need not fit their dates
 /// (`sequence.mixin.constraint_start_date`).
-fn unchecked_until(tx: &mut Transaction<'_>) -> Result<NaiveDate> {
+///
+/// # Errors
+///
+/// [`PostError::Db`].
+pub fn unchecked_until(tx: &mut Transaction<'_>) -> Result<NaiveDate> {
     let row = tx.query_opt(
         "SELECT value FROM ir_config_parameter
           WHERE key = 'sequence.mixin.constraint_start_date'",
@@ -484,6 +531,7 @@ fn refuse_overriding_addons(tx: &mut Transaction<'_>) -> Result<()> {
 const MOVE_SQL: &str = "
 SELECT m.id, m.name, m.state, m.move_type, m.date, m.invoice_date, m.ref, m.payment_reference,
        COALESCE(m.posted_before, FALSE) AS posted_before,
+       COALESCE(m.auto_post, 'no') AS auto_post,
        m.origin_payment_id IS NOT NULL AS is_payment,
        m.partner_id,
        string_to_array(trim(both '/' from c.parent_path), '/')::int4[] AS company_path,
@@ -531,6 +579,7 @@ fn read_move(r: &Row, lines: Vec<Line>) -> Move {
         reference: r.get("ref"),
         payment_reference: r.get("payment_reference"),
         posted_before: r.get("posted_before"),
+        auto_post: r.get("auto_post"),
         is_payment: r.get("is_payment"),
         partner: r.get("partner_id"),
         company_path: r.get("company_path"),
@@ -593,7 +642,7 @@ const SUPERUSER: i32 = 1;
 
 /// Conditions under which Odoo's `_post` does more than this host.
 const UNSUPPORTED: &[(&str, &str)] = &[
-    ("a recurring or auto-posted move", "m.auto_post <> 'no'"),
+    ("a recurring move", "m.auto_post NOT IN ('no', 'at_date')"),
     (
         "reconciling a draft reversal with its posted original",
         "EXISTS (SELECT 1 FROM account_move o WHERE o.id = m.reversed_entry_id AND o.state = 'posted')",
@@ -662,6 +711,9 @@ fn check(
         }
         if (m.is_purchase() || m.kind == "in_receipt") && m.invoice_date.is_none() {
             broken.insert(Guard::NoBillDate);
+        }
+        if m.auto_post != "no" && m.date > ctx.today {
+            broken.insert(Guard::Later(m.date));
         }
     }
     let rows = tx.query(
@@ -1086,8 +1138,12 @@ struct Neighbour {
     flagged: bool,
 }
 
-fn neighbours(tx: &mut Transaction<'_>, m: &Move, before: bool) -> Result<Vec<Neighbour>> {
-    let name = m.name.as_deref().unwrap_or_default();
+fn neighbours(
+    tx: &mut Transaction<'_>,
+    journal: i32,
+    name: &str,
+    before: bool,
+) -> Result<Vec<Neighbour>> {
     let (prefix, number) = split(name);
     let suffix = Format::parse(name).suffix().to_string();
     let (compare, order) = if before { ("<", "DESC") } else { (">", "ASC") };
@@ -1099,7 +1155,7 @@ fn neighbours(tx: &mut Transaction<'_>, m: &Move, before: bool) -> Result<Vec<Ne
                 AND right(name, length(sequence_number || $4)) = sequence_number || $4
               ORDER BY sequence_number {order} LIMIT 2"
         ),
-        &[&m.journal.id, &prefix, &number, &suffix],
+        &[&journal, &prefix, &number, &suffix],
     )?;
     Ok(rows
         .iter()
@@ -1112,12 +1168,76 @@ fn neighbours(tx: &mut Transaction<'_>, m: &Move, before: bool) -> Result<Vec<Ne
         .collect())
 }
 
+/// `_update_sequence_made_gap` for a move that is not posted here: flag it and
+/// the numbers next to it where one is missing, or where a draft stands behind
+/// a posted one. A move that is `leaving` its number leaves a gap behind. A
+/// flag set `by_hand`, not by posting, marks a move as changed by a user.
+///
+/// # Errors
+///
+/// [`PostError::Unsupported`] when this crate does not read the name as Odoo
+/// does.
+pub fn mark_gaps(tx: &mut Transaction<'_>, id: i32, leaving: bool, by_hand: bool) -> Result<()> {
+    let row = tx.query_one(
+        "SELECT journal_id, name, state = 'posted', COALESCE(made_sequence_gap, FALSE)
+           FROM account_move WHERE id = $1",
+        &[&id],
+    )?;
+    let name: Option<String> = row.get(1);
+    let name = named(name.as_deref()).unwrap_or_default();
+    readable(Some(name))?;
+    let current = Neighbour {
+        id,
+        number: split(name).1,
+        posted: row.get(2),
+        flagged: row.get(3),
+    };
+    let (before, after) = if name.is_empty() {
+        (Vec::new(), Vec::new())
+    } else {
+        let journal = row.get(0);
+        (
+            neighbours(tx, journal, name, true)?,
+            neighbours(tx, journal, name, false)?,
+        )
+    };
+    let gap = |previous: Option<&Neighbour>, m: &Neighbour, next: Option<&Neighbour>| {
+        previous
+            .is_some_and(|p| m.number != p.number + 1 || (next.is_some() && !m.posted && p.posted))
+    };
+    let here = (!leaving).then_some(&current);
+    let around = [
+        (Some(&current), gap(before.first(), &current, after.first())),
+        (
+            after.first(),
+            after
+                .first()
+                .is_some_and(|n| (leaving && !before.is_empty()) || gap(here, n, after.get(1))),
+        ),
+        (
+            before.first(),
+            before.first().is_some_and(|p| gap(before.get(1), p, here)),
+        ),
+    ];
+    for (m, gap) in around {
+        if let Some(m) = m.filter(|m| m.flagged != gap) {
+            tx.execute(
+                "UPDATE account_move SET made_sequence_gap = $2,
+                        is_manually_modified = is_manually_modified OR $3 WHERE id = $1",
+                &[&m.id, &gap, &by_hand],
+            )?;
+        }
+    }
+    Ok(())
+}
+
 /// `_update_sequence_made_gap` for a move that was just posted. `numbered`:
 /// the host chose the number, so the move itself cannot have made a gap.
 fn update_gap_flags(tx: &mut Transaction<'_>, m: &Move, numbered: bool) -> Result<()> {
     let number = split(m.name.as_deref().unwrap_or_default()).1;
-    let before = neighbours(tx, m, true)?;
-    let after = neighbours(tx, m, false)?;
+    let name = m.name.as_deref().unwrap_or_default();
+    let before = neighbours(tx, m.journal.id, name, true)?;
+    let after = neighbours(tx, m.journal.id, name, false)?;
     let mut set = |id: i32, was: Option<bool>, gap: bool| -> Result<()> {
         if was != Some(gap) {
             tx.execute(
