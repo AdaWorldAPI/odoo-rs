@@ -1,0 +1,73 @@
+//! Actions done again without a database: the fixture has what each asked
+//! PostgreSQL, and what that answered, in a run whose tables Odoo's equal
+//! (`scripts/oracle/edit_parity.sh`); `scripts/oracle/pick_actions.py` makes it
+//! anew. The same actions must ask the same again,
+//! word for word, and end the same way.
+
+use std::io::Read as _;
+use std::rc::Rc;
+
+use od_invoice::transcript::Replay;
+use od_invoice::{run, with_stack, Action, Context};
+use od_orm::database::Database;
+use ruff_python_polyfill::Date;
+use serde_json::{json, Value as Json};
+
+const ACTIONS: &[u8] = include_bytes!("fixtures/actions.ndjson.gz");
+
+fn fixture() -> Vec<Json> {
+    let mut text = String::new();
+    flate2::read::GzDecoder::new(ACTIONS)
+        .read_to_string(&mut text)
+        .unwrap();
+    text.lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect()
+}
+
+fn again(step: &Json) -> (String, usize) {
+    let action = Action::parse(&step["action"]).unwrap();
+    let context = Context {
+        user: i32::try_from(step["user"].as_i64().unwrap()).unwrap(),
+        today: Date::parse(step["today"].as_str().unwrap()).unwrap(),
+        python_minor: u8::try_from(step["python"].as_u64().unwrap()).unwrap(),
+    };
+    let replay = Rc::new(Replay::new(step["asked"].as_array().unwrap()).unwrap());
+    let database: Rc<dyn Database> = Rc::<Replay>::clone(&replay);
+    let shown = match run(&database, context, &action) {
+        Ok(ids) => format!("done\t{}", json!(ids)),
+        Err(e) => e.to_string().replace('\n', " | "),
+    };
+    (shown, replay.left())
+}
+
+#[test]
+fn every_action_asks_and_answers_as_it_did() {
+    let steps = fixture();
+    let kinds: std::collections::BTreeSet<&str> = steps
+        .iter()
+        .map(|step| step["action"][0].as_str().unwrap_or("values"))
+        .collect();
+    let wanted = [
+        "cancel",
+        "post",
+        "reconcile",
+        "reset",
+        "reverse",
+        "unreconcile",
+        "values",
+    ];
+    assert!(kinds.into_iter().eq(wanted), "{:?}", steps.len());
+    let mut wrong = Vec::new();
+    for step in steps {
+        let expected = step["answer"].as_str().unwrap().to_owned();
+        let action = step["action"].to_string();
+        let (shown, left) = with_stack(move || again(&step)).unwrap();
+        if shown != expected || left != 0 {
+            wrong.push(format!(
+                "{action}\n  {expected}\n  {shown}, {left} not asked"
+            ));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

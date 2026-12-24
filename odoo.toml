@@ -11,6 +11,8 @@ output = "crates/od-generated/src"
 harvest = "harvest/lower"
 
 [slice]
+# Who else redefines what is compiled here, by addon: harvest/lower/odoo.overrides.tsv.
+others = ["addons/*/models/*.py", "addons/*/wizard/*.py"]
 # What an invoice needs for its tax, discount, rounding and payment term lines and its totals.
 roots = [
     "account.tax._prepare_base_line_for_taxes_computation",
@@ -31,6 +33,8 @@ roots = [
     "account.move.line._compute_totals",
     "account.move._compute_amount",
     "account.move._compute_needed_terms",
+    "account.move._check_balanced",
+    "account.move._sync_dynamic_lines",
     "account.move._sync_dynamic_line",
     "account.move._sync_unbalanced_lines",
     "account.move._sync_rounding_lines",
@@ -56,6 +60,8 @@ roots = [
     "account.move.line._compute_product_uom_id",
     "account.move._field_will_change",
     "account.move._inverse_currency_id",
+    "account.move._inverse_no_followup",
+    "account.move._inverse_company_id",
     "account.move._inverse_invoice_payment_term_id",
     "account.move._inverse_journal_id",
     "account.move._inverse_partner_id",
@@ -139,9 +145,37 @@ roots = [
     # What undoing a reconciliation does, and reversing a move.
     "account.move.line.remove_move_reconcile",
     "account.partial.reconcile.unlink",
+    "account.partial.reconcile.create",
+    "account.full.reconcile.create",
+    # What a user does with a move, from the form.
+    "account.move.action_post",
+    "account.move.button_draft",
+    "account.move.button_cancel",
+    "account.move.unlink",
+    "account.move.copy",
+    "account.move.line.reconcile",
+    "account.move.line.default_get",
+    "account.partial.reconcile._create_tax_cash_basis_moves",
+    "sequence.mixin._compute_split_sequence",
+    "sequence.mixin._constrains_date_sequence",
+    "account.move.line._inverse_analytic_distribution",
+    # Moves and their items, and what stands against deleting one.
+    "account.move.create",
+    "account.move.write",
+    "account.move.line.create",
+    "account.move.line.write",
+    "account.move.line.unlink",
+    "account.move.line._except_hashed_entry_lines",
+    "account.move.line._prevent_automatic_line_deletion",
+    "account.move.line._unlink_except_posted",
     "account.move.line._get_lock_date_protected_fields",
     "account.full.reconcile.unlink",
     "account.move._reverse_moves",
+    "account.move.reversal.default_get",
+    "account.move.reversal.reverse_moves",
+    "account.move.reversal._compute_journal_id",
+    "account.move.reversal._compute_from_moves",
+    "account.move.reversal._check_journal_type",
     "account.move._reconcile_reversed_moves",
     "account.move.copy_data",
     "account.move.line.copy_data",
@@ -161,36 +195,443 @@ roots = [
     "account.tax.repartition.line._compute_factor",
     "odoo.tools.float_utils.float_repr",
     "odoo.tools.float_utils.float_round",
+    # Exceptions to a lock date are searched by these.
+    "account.lock_exception._search_state",
+    "account.lock_exception._search_fiscalyear_lock_date",
+    "account.lock_exception._search_tax_lock_date",
+    "account.lock_exception._search_sale_lock_date",
+    "account.lock_exception._search_purchase_lock_date",
+    "account.lock_exception._compute_state",
+    "account.lock_exception._compute_lock_dates",
+    "product.product._compute_display_name",
+    # What the registry names besides: computes, inverses and checks.
+    "account.account._check_account_code",
+    "account.account._check_account_is_bank_journal_bank_account",
+    "account.account._check_account_type_sales_purchase_journal",
+    "account.account._check_company_consistency",
+    "account.account._check_journal_consistency",
+    "account.account._check_reconcile",
+    "account.account._compute_account_group",
+    "account.account._compute_account_root",
+    "account.account._compute_account_tags",
+    "account.account._compute_account_type",
+    "account.account._compute_code",
+    "account.account._compute_company_currency_id",
+    "account.account._compute_company_fiscal_country_code",
+    "account.account._compute_current_balance",
+    "account.account._compute_display_name",
+    "account.account._compute_include_initial_balance",
+    "account.account._compute_internal_group",
+    "account.account._compute_opening_debit_credit",
+    "account.account._compute_placeholder_code",
+    "account.account._compute_reconcile",
+    "account.account._compute_related_taxes_amount",
+    "account.account._compute_used",
+    "account.account._constrains_cash_basis_transition_account_reconcile",
+    "account.account._constrains_reconcile",
+    "account.account._inverse_code",
+    "account.account._set_opening_balance",
+    "account.account._set_opening_credit",
+    "account.account._set_opening_debit",
+    "account.account._unlink_except_contains_journal_items",
+    "account.account._unlink_except_linked_to_fiscal_position",
+    "account.account._unlink_except_linked_to_tax_repartition_line",
+    "account.analytic.account._check_company_consistency",
+    "account.analytic.account._compute_debit_credit_balance",
+    "account.analytic.account._compute_display_name",
+    "account.analytic.applicability._unlink_clear_cache",
+    "account.analytic.line._check_general_account_id",
+    "account.analytic.line._compute_analytic_distribution",
+    "account.analytic.line._compute_analytic_profitability",
+    "account.analytic.line._compute_general_account_id",
+    "account.analytic.line._compute_partner_id",
+    "account.analytic.line._inverse_analytic_distribution",
+    "account.analytic.plan._compute_all_analytic_account_count",
+    "account.analytic.plan._compute_analytic_account_count",
+    "account.analytic.plan._compute_children_count",
+    "account.analytic.plan._compute_complete_name",
+    "account.analytic.plan._compute_root_id",
+    "account.analytic.plan._inverse_name",
+    "account.analytic.plan._inverse_parent_id",
+    "account.cash.rounding.validate_rounding",
+    "account.fiscal.position._check_zip",
+    "account.fiscal.position._compute_account_map",
+    "account.fiscal.position._compute_foreign_vat_header_mode",
+    "account.fiscal.position._compute_is_domestic",
+    "account.fiscal.position._compute_states_count",
+    "account.fiscal.position._compute_tax_map",
+    "account.fiscal.position._inverse_foreign_vat",
+    "account.fiscal.position._validate_foreign_vat_country",
+    "account.group._check_parent_not_circular",
+    "account.group._compute_code_prefix_end",
+    "account.group._compute_code_prefix_start",
+    "account.group._compute_display_name",
+    "account.group._constraint_prefix_overlap",
+    "account.journal._check_auto_post_draft_entries",
+    "account.journal._check_bank_account",
+    "account.journal._check_company_consistency",
+    "account.journal._check_incoming_einvoice_notification_email",
+    "account.journal._check_payment_method_line_ids_multiplicity",
+    "account.journal._check_type_default_account_id_type",
+    "account.journal._compute_available_invoice_template_pdf_report_ids",
+    "account.journal._compute_available_payment_method_ids",
+    "account.journal._compute_code",
+    "account.journal._compute_default_account_type",
+    "account.journal._compute_display_alias_fields",
+    "account.journal._compute_display_name",
+    "account.journal._compute_has_invalid_statements",
+    "account.journal._compute_inbound_payment_method_line_ids",
+    "account.journal._compute_name_placeholder",
+    "account.journal._compute_outbound_payment_method_line_ids",
+    "account.journal._compute_payment_sequence",
+    "account.journal._compute_refund_sequence",
+    "account.journal._compute_selected_payment_method_codes",
+    "account.journal._compute_show_fetch_in_einvoices_button",
+    "account.journal._compute_show_refresh_out_einvoices_status_button",
+    "account.journal._compute_suspense_account_id",
+    "account.move._compute_abnormal_warnings",
+    "account.move._compute_access_url",
+    "account.move._compute_adjusting_entries_count",
+    "account.move._compute_adjusting_entry_origin_label",
+    "account.move._compute_adjusting_entry_origin_moves_count",
+    "account.move._compute_alerts",
+    "account.move._compute_amount_total_words",
+    "account.move._compute_display_inactive_currency_warning",
+    "account.move._compute_display_link_qr_code",
+    "account.move._compute_display_name",
+    "account.move._compute_display_qr_code",
+    "account.move._compute_display_send_button",
+    "account.move._compute_duplicated_ref_ids",
+    "account.move._compute_has_reconciled_entries",
+    "account.move._compute_hide_post_button",
+    "account.move._compute_highlight_send_button",
+    "account.move._compute_invoice_filter_type_domain",
+    "account.move._compute_invoice_has_outstanding",
+    "account.move._compute_invoice_incoterm_placeholder",
+    "account.move._compute_is_being_sent",
+    "account.move._compute_is_draft_duplicated_ref_ids",
+    "account.move._compute_is_sale_installed",
+    "account.move._compute_is_storno",
+    "account.move._compute_name_placeholder",
+    "account.move._compute_narration",
+    "account.move._compute_need_cancel_request",
+    "account.move._compute_next_payment_date",
+    "account.move._compute_no_followup",
+    "account.move._compute_partner_credit_warning",
+    "account.move._compute_payment_count",
+    "account.move._compute_payment_term_details",
+    "account.move._compute_payments_widget_reconciled_info",
+    "account.move._compute_payments_widget_to_reconcile_info",
+    "account.move._compute_quick_encoding_vals",
+    "account.move._compute_reconciled_payment_ids",
+    "account.move._compute_sanitize_payment_reference",
+    "account.move._compute_secured",
+    "account.move._compute_show_delivery_date",
+    "account.move._compute_show_journal",
+    "account.move._compute_show_payment_term_details",
+    "account.move._compute_show_reset_to_draft_button",
+    "account.move._compute_show_taxable_supply_date",
+    "account.move._compute_status_in_payment",
+    "account.move._compute_suitable_journal_ids",
+    "account.move._compute_tax_country_code",
+    "account.move._compute_tax_country_id",
+    "account.move._compute_tax_lock_date_message",
+    "account.move._compute_taxable_supply_date_placeholder",
+    "account.move._compute_taxes_legal_notes",
+    "account.move._compute_type_name",
+    "account.move._inverse_amount_total",
+    "account.move._inverse_delivery_date",
+    "account.move._inverse_name",
+    "account.move._inverse_payment_reference",
+    "account.move._inverse_tax_totals",
+    "account.move._unlink_account_audit_trail_except_once_post",
+    "account.move._unlink_forbid_parts_of_chain",
+    "account.move.compute_move_sent_values",
+    "account.move.line._compute_allowed_uom_ids",
+    "account.move.line._compute_cumulated_balance",
+    "account.move.line._compute_display_name",
+    "account.move.line._compute_exchange_move",
+    "account.move.line._compute_has_invalid_analytics",
+    "account.move.line._compute_parent_id",
+    "account.move.line._compute_payment_date",
+    "account.move.line._compute_reconciled_lines_excluding_exchange_diff_ids",
+    "account.move.line._compute_same_currency",
+    "account.move.line._compute_translated_product_name",
+    "account.move.line._constrains_matching_number",
+    "account.move.reversal._compute_available_journal_ids",
+    "account.payment.term._check_lines",
+    "account.payment.term._compute_currency_id",
+    "account.payment.term._compute_discount_computation",
+    "account.payment.term._compute_example_invalid",
+    "account.payment.term._compute_example_preview",
+    "account.payment.term._compute_fiscal_country_codes",
+    "account.payment.term._unlink_except_referenced_terms",
+    "account.payment.term.line._check_percent",
+    "account.payment.term.line._check_valid_char_value",
+    "account.payment.term.line._compute_days",
+    "account.payment.term.line._compute_display_days_next_month",
+    "account.payment.term.line._compute_value_amount",
+    "account.tax._check_children_scope",
+    "account.tax._check_company_consistency",
+    "account.tax._compute_country_id",
+    "account.tax._compute_display_alternative_taxes_field",
+    "account.tax._compute_display_name",
+    "account.tax._compute_invoice_repartition_line_ids",
+    "account.tax._compute_is_domestic",
+    "account.tax._compute_is_used",
+    "account.tax._compute_refund_repartition_line_ids",
+    "account.tax._compute_repartition_lines_str",
+    "account.tax._compute_tax_group_id",
+    "account.tax._compute_tax_label",
+    "account.tax._constrains_cash_basis_transition_account",
+    "account.tax._constrains_name",
+    "account.tax._inverse_tax_group_id",
+    "account.tax._validate_repartition_lines",
+    "account.tax.group._compute_country_id",
+    "account.tax.repartition.line._compute_tag_ids_domain",
+    "account.tax.repartition.line._compute_use_in_tax_closing",
+    "account.tax.unlink_except_tax_used",
+    "account.tax.validate_tax_group_id",
+    "analytic.mixin._compute_analytic_distribution",
+    "analytic.mixin._compute_distribution_analytic_account_ids",
+    "res.company._check_active",
+    "res.company._check_audit_trail_restriction",
+    "res.company._check_fiscalyear_last_day",
+    "res.company._check_root_delegated_fields",
+    "res.company._check_set_account_price_include",
+    "res.company._compute_account_enabled_tax_country_ids",
+    "res.company._compute_account_fiscal_country_group_codes",
+    "res.company._compute_account_storno",
+    "res.company._compute_address",
+    "res.company._compute_color",
+    "res.company._compute_company_vat_placeholder",
+    "res.company._compute_display_account_storno",
+    "res.company._compute_domestic_fiscal_position_id",
+    "res.company._compute_empty_company_details",
+    "res.company._compute_force_restrictive_audit_trail",
+    "res.company._compute_invoice_terms_html",
+    "res.company._compute_logo_web",
+    "res.company._compute_multi_vat_foreign_country",
+    "res.company._compute_parent_ids",
+    "res.company._compute_uninstalled_l10n_module_ids",
+    "res.company._compute_uses_default_logo",
+    "res.company._inverse_city",
+    "res.company._inverse_color",
+    "res.company._inverse_country",
+    "res.company._inverse_state",
+    "res.company._inverse_street",
+    "res.company._inverse_street2",
+    "res.company._inverse_zip",
+    "res.company.compute_account_tax_fiscal_country",
+    "res.currency._check_company_currency_stays_active",
+    "res.currency._compute_date",
+    "res.currency._compute_is_current_company_currency",
+    "res.currency.rate._check_company_id",
+    "res.currency.rate._compute_company_rate",
+    "res.currency.rate._compute_inverse_company_rate",
+    "res.currency.rate._inverse_company_rate",
+    "res.currency.rate._inverse_inverse_company_rate",
+    "res.partner._check_barcode_unicity",
+    "res.partner._check_parent_id",
+    "res.partner._check_partner_company",
+    "res.partner._compute_account_move_count",
+    "res.partner._compute_active_lang_count",
+    "res.partner._compute_application_statistics",
+    "res.partner._compute_available_invoice_template_pdf_report_ids",
+    "res.partner._compute_avatar_1024",
+    "res.partner._compute_avatar_128",
+    "res.partner._compute_avatar_1920",
+    "res.partner._compute_avatar_256",
+    "res.partner._compute_avatar_512",
+    "res.partner._compute_bank_count",
+    "res.partner._compute_commercial_company_name",
+    "res.partner._compute_commercial_partner",
+    "res.partner._compute_company_registry",
+    "res.partner._compute_company_registry_label",
+    "res.partner._compute_company_registry_placeholder",
+    "res.partner._compute_company_type",
+    "res.partner._compute_complete_name",
+    "res.partner._compute_contact_address",
+    "res.partner._compute_credit_to_invoice",
+    "res.partner._compute_days_sales_outstanding",
+    "res.partner._compute_display_name",
+    "res.partner._compute_email_formatted",
+    "res.partner._compute_fiscal_country_codes",
+    "res.partner._compute_fiscal_country_group_codes",
+    "res.partner._compute_get_ids",
+    "res.partner._compute_invoice_edi_format",
+    "res.partner._compute_is_public",
+    "res.partner._compute_lang",
+    "res.partner._compute_main_user_id",
+    "res.partner._compute_partner_company_registry_placeholder",
+    "res.partner._compute_partner_share",
+    "res.partner._compute_partner_vat_placeholder",
+    "res.partner._compute_same_vat_partner_id",
+    "res.partner._compute_show_credit_limit",
+    "res.partner._compute_supplier_invoice_count",
+    "res.partner._compute_type_address_label",
+    "res.partner._compute_tz_offset",
+    "res.partner._compute_use_partner_credit_limit",
+    "res.partner._compute_user_id",
+    "res.partner._compute_vat_label",
+    "res.partner._credit_debit_get",
+    "res.partner._get_company_currency",
+    "res.partner._inverse_invoice_edi_format",
+    "res.partner._inverse_use_partner_credit_limit",
+    "res.partner._invoice_total",
+    "res.partner._unlink_except_user",
+    "res.partner._unlink_if_partner_in_account_move",
+    "res.partner._write_company_type",
+    "res.partner.bank._compute_acc_type",
+    "res.partner.bank._compute_account_holder_name",
+    "res.partner.bank._compute_color",
+    "base._compute_display_name",
+    "res.groups._compute_all_implied_by_ids",
+    "res.groups._compute_all_implied_ids",
+    "res.groups._compute_all_user_ids",
+    "res.groups._compute_all_users_count",
+    "res.groups._compute_disjoint_ids",
+    "res.groups._compute_full_name",
+    "res.groups._compute_view_group_hierarchy",
+    "res.users._compute_accesses_count",
+    "res.users._compute_all_group_ids",
+    "res.users._compute_can_edit_role",
+    "res.users._compute_companies_count",
+    "res.users._compute_email_domain_placeholder",
+    "res.users._compute_has_external_mail_server",
+    "res.users._compute_im_status",
+    "res.users._compute_is_out_of_office",
+    "res.users._compute_notification_type",
+    "res.users._compute_outgoing_mail_server_id",
+    "res.users._compute_password",
+    "res.users._compute_res_users_settings_id",
+    "res.users._compute_role",
+    "res.users._compute_share",
+    "res.users._compute_signature",
+    "res.users._compute_tz_offset",
+    "res.groups._check_at_least_one_administrator",
+    "res.groups._check_disjoint_groups",
+    "res.groups._check_inherited_view_groups",
+    "res.groups._check_user_disjoint_groups",
+    "res.users._check_action_id",
+    "res.users._check_at_least_one_administrator",
+    "res.users._check_disjoint_groups",
+    "res.users._check_user_company",
+    "res.partner.bank._compute_display_name",
+    "res.partner.bank._compute_sanitized_acc_number",
+    "res.partner.category._check_parent_id",
+    "res.partner.category._compute_display_name",
+    "class_cases.case_commands",
+    "class_cases.case_domain_combined",
+    "class_cases.case_domain_conditions",
+    "class_cases.case_domain_equality",
+    "class_cases.case_domain_parsed",
+    "class_cases.case_domain_values",
+    "class_cases.case_ordered_set",
+    "class_cases.case_query",
+    "class_cases.case_sql",
+    "class_cases.case_stack_map",
 ]
 # In load order: a later file's method overrides an earlier one's.
+# The classes that are no models.
+classes = [
+    "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
+    "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
+    "odoo.tools.set_expression",
+]
 modules = [
+    # Python's own, for the mixins of what derives from its abstract classes.
+    { name = "collections.abc", path = "vendor/python/_collections_abc.py", beside = true },
+    { name = "odoo.orm.identifiers", path = "odoo/orm/identifiers.py" },
+    { name = "odoo.orm.commands", path = "odoo/orm/commands.py" },
+    { name = "odoo.orm.domains", path = "odoo/orm/domains.py" },
+    { name = "odoo.tools.sql", path = "odoo/tools/sql.py" },
+    { name = "odoo.tools.query", path = "odoo/tools/query.py" },
+    { name = "odoo.orm.models", path = "odoo/orm/models.py" },
+    { name = "odoo.tools.set_expression", path = "odoo/tools/set_expression.py" },
+    { name = "odoo.orm.utils", path = "odoo/orm/utils.py" },
     { name = "odoo.tools.float_utils", path = "odoo/tools/float_utils.py" },
     { name = "odoo.tools.date_utils", path = "odoo/tools/date_utils.py" },
     { name = "odoo.tools.misc", path = "odoo/tools/misc.py" },
+    { name = "odoo.addons.base.models.decimal_precision", path = "odoo/addons/base/models/decimal_precision.py" },
+    # What the tests compare of Odoo's own classes.
+    { name = "class_cases", path = "crates/od-generated/tests/class_cases.py", beside = true },
+    { name = "odoo.addons.base.models.ir_model", path = "odoo/addons/base/models/ir_model.py" },
+    { name = "odoo.addons.base.models.ir_config_parameter", path = "odoo/addons/base/models/ir_config_parameter.py" },
+    { name = "odoo.addons.base.models.res_company", path = "odoo/addons/base/models/res_company.py" },
+    { name = "odoo.addons.base.models.res_groups", path = "odoo/addons/base/models/res_groups.py" },
+    { name = "odoo.addons.base.models.res_users", path = "odoo/addons/base/models/res_users.py" },
+    { name = "odoo.addons.mail.models.res_users", path = "addons/mail/models/res_users.py" },
+    { name = "odoo.addons.base.models.res_bank", path = "odoo/addons/base/models/res_bank.py" },
     { name = "odoo.addons.base.models.res_partner", path = "odoo/addons/base/models/res_partner.py" },
     { name = "odoo.addons.base.models.res_currency", path = "odoo/addons/base/models/res_currency.py" },
     { name = "odoo.addons.analytic.models.analytic_mixin", path = "addons/analytic/models/analytic_mixin.py" },
+    { name = "odoo.addons.analytic.models.analytic_account", path = "addons/analytic/models/analytic_account.py" },
+    { name = "odoo.addons.analytic.models.analytic_line", path = "addons/analytic/models/analytic_line.py" },
     { name = "odoo.addons.analytic.models.analytic_plan", path = "addons/analytic/models/analytic_plan.py" },
+    { name = "odoo.addons.analytic.models.analytic_distribution_model", path = "addons/analytic/models/analytic_distribution_model.py" },
+    { name = "odoo.addons.account.models.account_analytic_distribution_model", path = "addons/account/models/account_analytic_distribution_model.py" },
+    { name = "odoo.addons.product.models.product_supplierinfo", path = "addons/product/models/product_supplierinfo.py" },
+    { name = "odoo.addons.account.models.decimal_precision", path = "addons/account/models/decimal_precision.py" },
+    { name = "odoo.addons.account.models.sequence_mixin", path = "addons/account/models/sequence_mixin.py" },
+    { name = "odoo.addons.account.models.account_account", path = "addons/account/models/account_account.py" },
     { name = "odoo.addons.account.models.account_tax", path = "addons/account/models/account_tax.py" },
     { name = "odoo.addons.account.models.account_payment_term", path = "addons/account/models/account_payment_term.py" },
     { name = "odoo.addons.account.models.account_cash_rounding", path = "addons/account/models/account_cash_rounding.py" },
+    { name = "odoo.addons.account.models.account_analytic_plan", path = "addons/account/models/account_analytic_plan.py" },
+    { name = "odoo.addons.account.models.account_analytic_line", path = "addons/account/models/account_analytic_line.py" },
     { name = "odoo.addons.account.models.company", path = "addons/account/models/company.py" },
     { name = "odoo.addons.account.models.partner", path = "addons/account/models/partner.py" },
+    { name = "odoo.addons.account.models.res_partner_bank", path = "addons/account/models/res_partner_bank.py" },
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
     { name = "odoo.addons.account.models.account_move", path = "addons/account/models/account_move.py" },
     { name = "odoo.addons.account.models.account_move_line", path = "addons/account/models/account_move_line.py" },
+    { name = "odoo.addons.account.wizard.account_move_reversal", path = "addons/account/wizard/account_move_reversal.py" },
+    { name = "odoo.addons.account.tools.structured_reference", path = "addons/account/tools/structured_reference.py" },
+    { name = "odoo.addons.l10n_be.models.account_move", path = "addons/l10n_be/models/account_move.py" },
+    { name = "odoo.addons.l10n_de.models.account_move", path = "addons/l10n_de/models/account_move.py" },
+    { name = "odoo.addons.l10n_de.models.res_company", path = "addons/l10n_de/models/res_company.py" },
+    { name = "odoo.addons.account.models.account_lock_exception", path = "addons/account/models/account_lock_exception.py" },
+    { name = "odoo.addons.product.models.product_product", path = "addons/product/models/product_product.py" },
+    { name = "odoo.addons.product.models.product_template_attribute_line", path = "addons/product/models/product_template_attribute_line.py" },
+    { name = "odoo.addons.product.models.product_template_attribute_value", path = "addons/product/models/product_template_attribute_value.py" },
     { name = "odoo.addons.account.models.account_full_reconcile", path = "addons/account/models/account_full_reconcile.py" },
     { name = "odoo.addons.account.models.account_partial_reconcile", path = "addons/account/models/account_partial_reconcile.py" },
 ]
+
+# What every model derives from. The boundary and the runtime still have a part
+# of it, which the ledger lists.
+[slice.base]
+class = "odoo.orm.models.BaseModel"
+model = "base"
 
 # What a name outside the slice means: a primitive of ruff_python_polyfill, or
 # the module of the slice that defines it (Odoo re-exports most of its tools).
 [aliases]
 "odoo._" = "odoo.translate"
+"odoo.tools.translate._" = "odoo.translate"
 "odoo.models.Model" = "odoo.Model"
 "odoo.models.BaseModel" = "odoo.Model"
-"odoo.tools.SQL" = "odoo.SQL"
-"odoo.fields.Command" = "odoo.Command"
+"odoo.orm.models.BaseModel" = "odoo.Model"
+"odoo.tools.SQL" = "odoo.tools.sql.SQL"
+"odoo.tools.Query" = "odoo.tools.query.Query"
+"odoo.tools.SetDefinitions" = "odoo.tools.set_expression.SetDefinitions"
+"odoo.tools.OrderedSet" = "odoo.tools.misc.OrderedSet"
+"odoo.tools.partition" = "odoo.tools.misc.partition"
+"odoo.tools.str2bool" = "odoo.tools.misc.str2bool"
+"odoo.fields.Command" = "odoo.orm.commands.Command"
+"odoo.fields.Domain" = "odoo.orm.domains.Domain"
+"odoo.orm.decorators" = "odoo.api"
+# Nobody asks over HTTP.
+"odoo.http.request" = "None"
+"odoo.models.check_company_domain_parent_of" = "odoo.orm.models.check_company_domain_parent_of"
+"odoo.models.check_companies_domain_parent_of" = "odoo.orm.models.check_companies_domain_parent_of"
+"odoo.models.to_record_ids" = "odoo.orm.models.to_record_ids"
+"odoo.SUPERUSER_ID" = "odoo.orm.utils.SUPERUSER_ID"
+"odoo.api.SUPERUSER_ID" = "odoo.orm.utils.SUPERUSER_ID"
+"odoo.tools.format_date" = "odoo.tools.misc.format_date"
+"odoo.tools.unique" = "odoo.tools.misc.unique"
+"odoo.addons.account.tools.format_structured_reference_iso" = "odoo.addons.account.tools.structured_reference.format_structured_reference_iso"
 "odoo.tools.frozendict" = "odoo.frozendict"
 "odoo.tools.clean_context" = "odoo.tools.misc.clean_context"
 "odoo.tools.groupby" = "odoo.tools.misc.groupby"
@@ -199,42 +640,174 @@ modules = [
 "odoo.tools.float_is_zero" = "odoo.tools.float_utils.float_is_zero"
 "odoo.tools.float_compare" = "odoo.tools.float_utils.float_compare"
 
+[decorators]
+"odoo.tools.classproperty" = "class_property"
+"odoo.tools.ormcache" = "kept"
+
 # These generators run to their end before the loop over them starts. That is
 # the same as interleaving them, because of what the loop does.
 [generators.eager]
+"res.groups._check_user_disjoint_groups.<genexpr>" = "Domain.OR only collects them"
+"odoo.orm.domains.Domain.__iter__" = "a domain does not change"
+"odoo.orm.domains.DomainBool.__iter__" = "a domain does not change"
+"odoo.orm.domains.DomainCondition.__iter__" = "a domain does not change"
+"odoo.orm.domains.DomainNary.__iter__" = "a domain does not change"
+"odoo.orm.domains.DomainNot.__iter__" = "a domain does not change"
+"odoo.orm.domains.DomainNary.map_conditions.<genexpr>" = "a domain does not change"
+"odoo.orm.domains.Domain.iter_conditions" = "a domain does not change"
+"odoo.orm.domains.DomainCondition.iter_conditions" = "a domain does not change"
+"odoo.orm.domains.DomainNary.iter_conditions" = "a domain does not change"
+"odoo.orm.domains.DomainNot.iter_conditions" = "a domain does not change"
+"odoo.orm.domains.Domain.AND.<genexpr>" = "what is made of it reads it to its end at once"
+"odoo.orm.domains.Domain.OR.<genexpr>" = "what is made of it reads it to its end at once"
+"odoo.orm.domains._operator_child_of_domain.<genexpr>" = "what is made of it reads it to its end at once"
+"odoo.orm.domains._operator_parent_of_domain.<genexpr>" = "what is made of it reads it to its end at once"
+"odoo.orm.domains._optimize_in_required.<genexpr>" = "what is made of it reads it to its end at once"
+"odoo.orm.domains._optimize_properties_date_datetime.<genexpr>" = "what is made of it reads it to its end at once"
+"odoo.orm.domains._optimize_type_datetime.<genexpr>" = "what is made of it reads it to its end at once"
+"odoo.orm.domains._operator_hierarchy.<genexpr>" = "what is made of it reads it to its end at once"
+"odoo.orm.domains.union.<genexpr>" = "what is made of it reads it to its end at once"
+"collections.abc.Set.__and__.<genexpr>" = "what asks for it changes nothing that it reads"
+"collections.abc.Set.__or__.<genexpr>" = "what asks for it changes nothing that it reads"
+"collections.abc.Set.__sub__.<genexpr>" = "what asks for it changes nothing that it reads"
+"collections.abc.Set.__rsub__.<genexpr>" = "what asks for it changes nothing that it reads"
+"collections.abc.Set.__rand__.<genexpr>" = "what asks for it changes nothing that it reads"
+"collections.abc.Set.__ror__.<genexpr>" = "what asks for it changes nothing that it reads"
+"collections.abc.ItemsView.__iter__" = "what asks for it changes nothing that it reads"
+"collections.abc.KeysView.__iter__" = "what asks for it changes nothing that it reads"
+"collections.abc.ValuesView.__iter__" = "what asks for it changes nothing that it reads"
+"odoo.tools.query.Query.from_clause.<genexpr>" = "reads what nothing changes"
+"odoo.tools.sql.SQL.__iter__" = "SQL does not change"
+"account.fiscal.position.map_tax.<genexpr>" = "reads only, and unique() takes all of it"
+"odoo.tools.misc.unique" = "reads its argument, and browse() and list() take all of it"
+"analytic.mixin._compute_distribution_analytic_account_ids.<genexpr>" = "reads only, and list() takes all of it"
+"account.move._stolen_move" = "reads its argument and which move a line is of, and set() takes all of it"
+"account.full.reconcile.create.get_ids" = "reads its argument, and list() takes all of it"
 "account.tax._propagate_extra_taxes_base.get_tax_before" = "reads self and each tax's 'batch'; the loop over it writes only 'extra_base_for_tax' and 'extra_base_for_base'"
 "account.tax._propagate_extra_taxes_base.get_tax_after" = "reads self and each tax's 'batch'; the loop over it writes only 'extra_base_for_tax' and 'extra_base_for_base'"
 
 "account.move._sync_tax_lines.get_changed_lines.<genexpr>" = "reads only; its consumers any() and list() cannot tell"
+"account.move._get_sync_stack.<genexpr>" = "makes empty dictionaries"
 "account.move._sync_unbalanced_lines.<genexpr>" = "reads each move's state, which the loop over it does not change"
 
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
+functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.formatLang", "odoo.tools.get_lang", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.format_date", "markupsafe.Markup", "odoo.fields.parse_field_expr"]
+# What the ORM defines below the methods compiled here, and what it sets of a
+# model when it loads it.
+base = ["_order", "_rec_name", "_active_name", "_check_access", "_read_group", "exists", "fetch", "search", "search_count", "with_prefetch", "_field_to_sql", "_mail_track", "_message_log", "_search", "copy", "copy_data", "create", "default_get", "fields_get", "filtered_domain", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "search_fetch", "unlink", "write"]
 calls = [
+    # not here yet
+    # who may do what
+    "_user_can_trust", "_get_records_action", "_activate_group_account_secured",
+    # what `ormcache` keeps is forgotten
+    "clear_cache",
+    # hashing, and a table that groups rows
+    "encode", "hexdigest",
+    # what else has no place here
+    "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "account.tax._search", "_get_most_frequent_account_for_partner", "_description_string", "date", "message_post", "map_conditions",
+    "account.account._field_to_sql", "account.move.line._field_to_sql", "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
+    # master data
+    "account.account.create", "account.account.write", "account.account.copy_data", "account.journal.copy_data", "account.tax.copy_data", "account.payment.term.copy_data", "res.partner.copy_data", "account.group.create", "account.group.write", "account.group.unlink",
+    "account.analytic.applicability.create", "account.analytic.applicability.write", "account.analytic.plan.create", "account.analytic.plan.unlink", "account.analytic.plan.write", "account.fiscal.position.create", "account.fiscal.position.write", "account.journal.create", "account.journal.unlink", "account.journal.write", "account.tax.create", "account.tax.write", "res.company.create", "res.company.write", "res.currency.create", "res.currency.rate.create", "res.currency.rate.write", "res.currency.unlink", "res.currency.write", "res.partner.create", "res.partner.write",
+    # the schema
+    "ir.model.create", "ir.model.write", "ir.model.unlink", "ir.model.fields.create", "ir.model.fields.write", "ir.model.fields.unlink", "ir.model.fields.selection.create", "ir.model.fields.selection.write", "ir.model.fields.selection.unlink", "ir.model.data.create", "ir.model.data.write", "ir.model.data.unlink", "ir.model.data.copy_data",
     # the ORM
-    "add_to_compute", "contains", "convert_to_cache", "convert_to_write", "create", "execute", "exists", "fetch", "fetchall",
-    "copy", "copy_data", "filtered_domain", "flush_model", "get_currency_field", "invalidate_recordset", "is_protected", "new", "unlink", "write",
+    "execute_query", "fetchone", "rollback", "savepoint",
+    "add_to_compute", "protecting", "contains", "convert_to_cache", "convert_to_write", "execute", "fetchall",
+    "get_currency_field", "is_protected",
     # SQL behind a method
-    "_get_all_plans", "_get_company_ids", "_get_filtered_supplier", "_get_most_frequent_account_for_partner", "_get_rates", "_get_unbalanced_moves",
-    "execute_query_dict",
+
+    "execute_query_dict", "_get_rates",
     # grouping by matching number, and writing one, in SQL
-    "_reconciled_by_number", "execute_values", "flush_recordset",
-    # entries that reconciling creates
-    "_create_tax_cash_basis_moves", "_post", "_reconcile_plan", "_filtered_access", "_invoice_paid_hook", "_set_draft_caba_move_vals",
-    # numbers and payment references, which od-posting gives
-    "_deduce_sequence_number_reset", "_get_invoice_computed_reference", "_get_last_sequence", "_sequence_matches_date", "_set_next_sequence", "_update_sequence_made_gap",
-    # who and where, and how it is written there
-    "_format_lock_dates",
-    "_accessible_branches", "_build_no_journal_error_msg", "_is_internal", "get_param", "ref", "search",
+    "execute_values",
+    # what is said of a move in its chatter
+    "_get_html_link", "_message_log_batch",
+    # payments and bank statements that follow their entry
+    "_synchronize_from_moves", "action_undo_reconciliation",
+    # who and where
+    "_build_no_journal_error_msg", "ref",
     # defaults of an invoice line, taken as given
-    "_check_company_domain", "_get_distribution", "_get_tax_included_unit_price", "get_product_accounts", "map_account", "map_tax", "precision_get",
+    "_get_tax_included_unit_price", "get_product_accounts",
     # analytic lines and the columns of their plans
-    "_inverse_analytic_distribution", "_sync_all_plan_column",
-    # a field of account.account that shares its name with a method of the journal item
-    "reconcile",
+    "_sync_all_plan_column",
 ]
 
+# Those of them that the slice defines, and why the host answers instead: what is
+# written by hand here is left to compile.
+[boundary.instead]
+"ir.model.create" = "the schema does not change here"
+"ir.model.write" = "the schema does not change here"
+"ir.model.unlink" = "the schema does not change here"
+"ir.model.fields.create" = "the schema does not change here"
+"ir.model.fields.write" = "the schema does not change here"
+"ir.model.fields.unlink" = "the schema does not change here"
+"ir.model.fields.selection.create" = "the schema does not change here"
+"ir.model.fields.selection.write" = "the schema does not change here"
+"ir.model.fields.selection.unlink" = "the schema does not change here"
+"ir.model.data.create" = "the schema does not change here"
+"ir.model.data.write" = "the schema does not change here"
+"ir.model.data.unlink" = "the schema does not change here"
+"ir.model.data.copy_data" = "the schema does not change here"
+_get_rates = "asks with the queries of _search, which od-orm answers with records"
+"account.analytic.applicability.create" = "invoices change no master data"
+"account.analytic.applicability.write" = "invoices change no master data"
+"account.analytic.plan.create" = "invoices change no master data"
+"account.analytic.plan.unlink" = "invoices change no master data"
+"account.analytic.plan.write" = "invoices change no master data"
+"account.fiscal.position.create" = "invoices change no master data"
+"account.fiscal.position.write" = "invoices change no master data"
+"account.journal.create" = "invoices change no master data"
+"account.journal.unlink" = "invoices change no master data"
+"account.journal.write" = "invoices change no master data"
+"account.account.create" = "invoices change no master data"
+"account.account.write" = "invoices change no master data"
+"account.account.copy_data" = "invoices change no master data"
+"account.journal.copy_data" = "invoices change no master data"
+"account.tax.copy_data" = "invoices change no master data"
+"account.payment.term.copy_data" = "invoices change no master data"
+"res.partner.copy_data" = "invoices change no master data"
+"account.group.create" = "invoices change no master data"
+"account.group.write" = "invoices change no master data"
+"account.group.unlink" = "invoices change no master data"
+_user_can_trust = "who may do what"
+_detach_attachments = "the files of a move are not here"
+_get_most_frequent_account_for_partner = "a query of its own"
+_increase_rank = "in a transaction of its own, after this one"
+"account.account._field_to_sql" = "a query of its own"
+"account.move.line._field_to_sql" = "a query of its own"
+"account.move.line.invalidate_model" = "od-orm forgets the moves too"
+"account.move.line.invalidate_recordset" = "od-orm forgets the moves too"
+"account.tax._message_log_repartition_lines" = "nothing is said in the chatter here"
+"account.tax._search" = "nobody searches a tax by its name"
+"odoo.tools.misc.format_date" = "dates in the user's language"
+"account.tax.create" = "invoices change no master data"
+"account.tax.write" = "invoices change no master data"
+"res.company.create" = "invoices change no master data"
+"res.company.write" = "invoices change no master data"
+"res.currency.create" = "invoices change no master data"
+"res.currency.rate.create" = "invoices change no master data"
+"res.currency.rate.write" = "invoices change no master data"
+"res.currency.unlink" = "invoices change no master data"
+"res.currency.write" = "invoices change no master data"
+"res.partner.create" = "invoices change no master data"
+"res.partner.write" = "invoices change no master data"
+_sync_all_plan_column = "changes the schema"
+
+# Where the others are defined, which says what shape their answer has.
+[boundary.intake]
+orm = ["odoo/orm/models.py", "odoo/orm/fields.py", "odoo/orm/fields_numeric.py", "odoo/orm/environments.py", "odoo/orm/domains.py"]
+sql = ["odoo/sql_db.py"]
+base = ["odoo/addons/base/models/res_users.py", "odoo/addons/base/models/ir_config_parameter.py"]
+mail = ["addons/mail/models/models.py", "addons/mail/models/mail_thread.py"]
+ore = ["addons/account/models/product.py", "addons/account/models/decimal_precision.py", "addons/account/models/account_journal_dashboard.py", "addons/analytic/models/analytic_distribution_model.py", "addons/product/models/product_supplierinfo.py"]
+
 [exceptions]
+"odoo.exceptions.AccessError" = "odoo.exceptions.UserError"
+"odoo.exceptions.MissingError" = "odoo.exceptions.UserError"
+"odoo.exceptions.RedirectWarning" = "Exception"
 "odoo.exceptions.UserError" = "Exception"
+"psycopg2.errors.ExclusionViolation" = "Exception"
+"psycopg2.errors.UniqueViolation" = "Exception"
 "odoo.exceptions.ValidationError" = "odoo.exceptions.UserError"

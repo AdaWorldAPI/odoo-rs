@@ -1,0 +1,42 @@
+# What other addons redefine of the compiled rules and was found to make no difference here: addon, model, name, why. Any other row of harvest/lower/odoo.overrides.tsv refuses, while its addon is installed.
+account_edi_ubl_cii	res.partner	invoice_edi_format	computed another way, and read by no rule here
+account_peppol	account.journal	_compute_show_fetch_in_einvoices_button	a button
+account_peppol	account.journal	_compute_show_refresh_out_einvoices_status_button	a button
+account_peppol	account.move	_compute_display_send_button	a button
+account_peppol	account.move	_compute_show_reset_to_draft_button	a button
+account_peppol	account.move	peppol_move_state	only for a company that sends over Peppol, which is refused
+account_peppol	res.partner	invoice_sending_method	more choices of a selection
+account_peppol_response	account.move	_post	answers a bill received over Peppol, which is refused
+account_peppol_response	account.move	button_cancel	answers a bill received over Peppol, which is refused
+analytic	ir.config_parameter	write	no parameter is written here
+auth_passkey	res.users	_get_session_token_fields	says which caches are forgotten, and nothing is kept here
+auth_passkey	res.users.identitycheck	auth_method	a way to log in
+auth_signup	res.users	create	no user is created here
+auth_signup	res.users	write	asks for active, and only the groups of a user are written here
+auth_totp	res.users	_get_session_token_fields	says which caches are forgotten, and nothing is kept here
+auth_totp_mail	res.users	_notify_security_setting_update_prepare_values	what a user is told of a new password
+auth_totp_mail	res.users	write	asks for totp_secret, and only the groups of a user are written here
+base_iban	res.partner.bank	create	no bank account is written here
+base_iban	res.partner.bank	retrieve_acc_type	what follows a change of a bank account
+base_iban	res.partner.bank	write	no bank account is written here
+base_vat	res.partner	_get_vat_required_valid	asks for a number that the European register knows, only of a company that wants it
+base_vat	res.partner	_run_vat_checks	what follows a change of a partner
+base_vat	res.partner	vat	what follows a change of a partner
+digest	res.users	create	no user is created here
+google_gmail	res.users	outgoing_mail_server_type	how mail is sent
+l10n_be	account.journal	invoice_reference_model	more choices of a selection
+l10n_be	account.tax	tax_scope	more choices of a selection
+l10n_be	res.partner	_compute_company_registry	what follows a change of a partner
+l10n_de	res.partner	_get_company_registry_labels	a label
+mail	ir.config_parameter	create	no parameter is written here
+mail	ir.config_parameter	write	no parameter is written here
+mail	res.partner	email	tracked in the chatter
+mail	res.partner	name	tracked in the chatter
+mail	res.partner	phone	tracked in the chatter
+mail	res.partner	vat	tracked in the chatter
+microsoft_outlook	res.users	outgoing_mail_server_type	how mail is sent
+resource	res.users	write	asks for tz, and only the groups of a user are written here
+snailmail	res.partner	_get_address_format	only on a letter
+snailmail	res.partner	_get_country_name	only on a letter
+snailmail_account	account.move	unlink_snailmail_letters	a move with a letter is refused
+snailmail_account	res.partner	invoice_sending_method	more choices of a selection

@@ -8,4 +8,4 @@ repository.workspace = true
 
 [dependencies]
 ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }

@@ -5,8 +5,9 @@
 //! records in memory which follow what Odoo's registry declares of their
 //! fields ([`Registry`]).
 
+pub mod database;
 mod registry;
 mod store;
 
 pub use registry::{Field, Registry};
-pub use store::{Answer, Query, Setup, Store};
+pub use store::{Answer, Function, Query, Setup, Store};

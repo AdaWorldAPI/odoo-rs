@@ -77,6 +77,8 @@ fn encode(v: &Value) -> Json {
         Value::None => Json::Null,
         Value::Bool(b) => json!(b),
         Value::Int(i) => json!(i),
+        // A member of an `IntEnum`, as JSON has it.
+        Value::Instance(i) if i.number.is_some() => json!(i.number),
         Value::Str(s) => json!(&**s),
         Value::Float(f) => json!({ "f": ruff_python_polyfill::format::float_repr(*f) }),
         Value::List(l) => Json::Array(l.borrow().iter().map(encode).collect()),
@@ -188,7 +190,8 @@ fn oracle() -> Oracle {
         Rc::clone(&host) as Rc<dyn Host>,
         od_generated::METHODS,
         minor,
-    );
+    )
+    .with_classes(od_generated::CLASSES);
     Oracle {
         host,
         ctx,

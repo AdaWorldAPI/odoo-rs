@@ -13,15 +13,18 @@ edits, lines = (open(path).read().splitlines() for path in sys.argv[1:3])
 assert len(edits) == len(lines), f"{len(edits)} edits, {len(lines)} answers"
 counts, wrong = collections.Counter(), 0
 for edit, line in zip(map(json.loads, edits), lines):
-    _, answer = line.split("\t", 1)
-    posting, step = edit[0] == "post", isinstance(edit[0], str)
-    if len(edit) == (2 if step else 3):
-        fits = answer == ("posted" if posting else "done") if step else answer in ("edited", "created")
-        answer = edit[0] if answer == "done" else answer
-        counts[answer if fits else "wrongly refused"] += 1
+    answer = line.split("\t")[0]
+    step = edit[0] if isinstance(edit[0], str) else "create" if isinstance(edit[0], dict) else "write"
+    if len(edit) == {"reverse": 4, "create": 3, "write": 3}.get(step, 2):
+        fits = answer == "done"
+        counts[step if fits else "wrongly refused"] += 1
     else:
-        # od-posting names the rule, not Odoo's message.
-        fits = answer.startswith("refused: ") and (posting or edit[-1].replace("\n", " | ") in answer)
+        # `_post` collects its messages in a set of strings, whose order is
+        # another in every run of Python.
+        said = answer.removeprefix("refused: ").split(" | ")
+        said[0] = said[0].split(": ", 1)[-1] if said[0].startswith("odoo.exceptions.") else said[0]
+        wanted = edit[-1].split("\n")
+        fits = answer.startswith("refused: ") and sorted(said[: len(wanted)]) == sorted(wanted)
         counts[f"refused: {edit[-1]}" if fits else "wrongly made or for another reason"] += 1
     if not fits:
         wrong += 1

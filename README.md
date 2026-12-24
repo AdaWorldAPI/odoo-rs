@@ -230,8 +230,11 @@ ontology-shape: Odoo *running as* a SurrealDB schema.
 
 ```
 odoo-rs/
-├── crates/od-posting/         # posts account.move drafts on Odoo's PostgreSQL schema
-│                              #   (docs/POSTING-PARITY.md)
+├── crates/od-generated/       # Odoo's accounting rules, compiled from its source
+│                              #   (docs/GENERATED-TAX-ENGINE.md)
+├── crates/od-orm/             # records, fields and flushing below them
+├── crates/od-invoice/         # invoices and entries in Odoo's PostgreSQL schema
+│                              #   (docs/INVOICES.md, docs/POSTING-PARITY.md)
 ├── crates/od-ontology/        # corpus → SurrealQL DDL (this crate)
 │   ├── src/surreal_ast.rs     #   typed DDL AST + ToSql
 │   ├── src/triple.rs          #   SPO corpus loader ({s,p,o,f,c} ndjson)

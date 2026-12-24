@@ -38,8 +38,14 @@ install_base() { # module
   odoo "${run}_base" -i "$1" --without-demo=True --stop-after-init >"$work/install.log" 2>&1 ||
     { tail -20 "$work/install.log" >&2; exit 1; }
 }
-build_poster() {
-  (cd "$root" && cargo build -q -p od-posting)
-  poster="${CARGO_TARGET_DIR:-$root/target}/debug/od-post"
+build_editor() {
+  (cd "$root" && cargo build -q -p od-invoice)
+  editor="${CARGO_TARGET_DIR:-$root/target}/debug/od-edit"
+  minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
+}
+# What od-edit makes of the actions in a file; it exits with 1 when any is not
+# done, which some must not be.
+edit() { # database, actions, further arguments
+  "$editor" "${@:3}" "$(connection "$1")" 1 "$minor" "$2" || [ $? -eq 1 ]
 }
 connection() { echo "host=$PGHOST port=$PGPORT user=$PGUSER dbname=$1"; }

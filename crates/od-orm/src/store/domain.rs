@@ -1,0 +1,487 @@
+//! A domain as SQL, for a store in front of a database.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
+
+use ruff_python_polyfill::{iter, ops, Args, Ctx, Env, Exc, Records, Set, Value, R};
+
+use super::live::{table_of, Live};
+use super::{by_name, text, Store};
+use crate::database::{literal, Cell};
+use crate::registry::Field;
+
+/// The condition a domain is, and the fields it reads.
+struct Search<'a> {
+    store: &'a Store,
+    ctx: &'a Ctx,
+    env: Rc<Env>,
+    live: &'a Live,
+    company: i64,
+    active_test: bool,
+    aliases: usize,
+    reads: BTreeMap<String, BTreeSet<Rc<str>>>,
+}
+
+fn is_falsy(value: &Value) -> bool {
+    matches!(value, Value::None | Value::Bool(false))
+}
+
+impl Search<'_> {
+    fn alias(&mut self) -> String {
+        self.aliases += 1;
+        format!("t{}", self.aliases)
+    }
+
+    /// `domain` over the rows `alias` of a model.
+    fn condition(&mut self, model: &str, alias: &str, domain: &Value) -> R<String> {
+        let mut stack: Vec<String> = Vec::new();
+        let refused = || Exc::new("ValueError", format!("Invalid domain {domain:?}"));
+        for item in iter(domain)?.collect()?.iter().rev() {
+            let sql = match item {
+                Value::Str(op) => {
+                    let first = stack.pop().ok_or_else(refused)?;
+                    match &**op {
+                        "!" => format!("(({first}) IS NOT TRUE)"),
+                        "&" => format!("({first} AND {})", stack.pop().ok_or_else(refused)?),
+                        "|" => format!("({first} OR {})", stack.pop().ok_or_else(refused)?),
+                        _ => return Err(refused()),
+                    }
+                }
+                Value::Bool(b) => b.to_string(),
+                leaf => {
+                    let parts = iter(leaf)?.collect()?;
+                    match &*parts {
+                        // `(1, '=', 1)` and `(0, '=', 1)`.
+                        [Value::Int(a), Value::Str(op), Value::Int(b)] if &**op == "=" => {
+                            (a == b).to_string()
+                        }
+                        [Value::Str(field), Value::Str(op), value] => {
+                            self.leaf(model, alias, field, op, value)?
+                        }
+                        _ => return Err(refused()),
+                    }
+                }
+            };
+            stack.push(sql);
+        }
+        stack.reverse();
+        Ok(if stack.is_empty() {
+            "TRUE".to_owned()
+        } else {
+            format!("({})", stack.join(" AND "))
+        })
+    }
+
+    /// The rows of a model that meet a condition, as `SELECT what`.
+    fn rows(
+        &mut self,
+        model: &str,
+        what: &str,
+        condition: impl FnOnce(&mut Self, &str) -> R<String>,
+    ) -> R<String> {
+        let alias = self.alias();
+        let condition = condition(self, &alias)?;
+        let table = table_of(model);
+        Ok(format!(
+            "(SELECT {alias}.\"{what}\" FROM {table} {alias} WHERE {condition})"
+        ))
+    }
+
+    fn leaf(&mut self, model: &str, alias: &str, path: &str, op: &str, value: &Value) -> R<String> {
+        let store = self.store;
+        let (name, rest) = match path.split_once('.') {
+            Some((name, rest)) => (name, Some(rest)),
+            None => (path, None),
+        };
+        if name == "id" && rest.is_none() {
+            return self.compare(alias, "id", &Field::default(), op, value);
+        }
+        let field = store.known(model, name)?;
+        // What is related is what it leads to.
+        if !field.stored && !field.related.is_empty() {
+            let mut full = field.related.join(".");
+            if let Some(rest) = rest {
+                full = format!("{full}.{rest}");
+            }
+            return self.leaf(model, alias, &full, op, value);
+        }
+        if let (false, false, None) = (field.stored, field.search.is_empty(), rest) {
+            return self.by_method(model, alias, &field.search, op, value);
+        }
+        let refused = || {
+            Err(Exc::not_lowered(format!(
+                "the domain leaf ({path}, {op}, {value:?}) of {model}"
+            )))
+        };
+        let reads = self.reads.entry(model.to_owned()).or_default();
+        reads.insert(name.into());
+        let any = |this: &mut Self, model: &str, alias: &str| match rest {
+            Some(rest) => this.leaf(model, alias, rest, op, value),
+            None => this.condition(model, alias, value),
+        };
+        let is_any = rest.is_some() || op == "any" || op == "not any";
+        let negated = |sql: String| match op {
+            "not any" if rest.is_none() => format!("({sql}) IS NOT TRUE"),
+            _ => sql,
+        };
+        let comodel = field.comodel.as_str();
+        match (field.kind.as_str(), &field.relation) {
+            ("one2many", _) => {
+                let inverse = store.known(comodel, &field.inverse_name)?;
+                if !inverse.stored || !is_any {
+                    return refused();
+                }
+                let reads = self.reads.entry(comodel.to_owned()).or_default();
+                reads.insert(field.inverse_name.as_str().into());
+                let rows = self.rows(comodel, &field.inverse_name, |this, x| {
+                    any(this, comodel, x)
+                })?;
+                Ok(negated(format!("{alias}.id IN {rows}")))
+            }
+            ("many2many", Some((table, one, other))) => {
+                let with = |inner: &str| {
+                    format!(
+                        "EXISTS (SELECT 1 FROM {table} r WHERE r.{one} = {alias}.id AND r.{other} IN {inner})"
+                    )
+                };
+                if is_any {
+                    let rows = self.rows(comodel, "id", |this, x| any(this, comodel, x))?;
+                    return Ok(negated(with(&rows)));
+                }
+                let none =
+                    format!("NOT EXISTS (SELECT 1 FROM {table} r WHERE r.{one} = {alias}.id)");
+                let given = match value {
+                    Value::List(_) | Value::Tuple(_) => iter(value)?.collect()?,
+                    value => vec![value.clone()],
+                };
+                let empty = given.iter().any(is_falsy);
+                let ids: Vec<String> = given
+                    .iter()
+                    .filter(|v| !is_falsy(v))
+                    .map(literal)
+                    .collect::<R<_>>()?;
+                let mut either = Vec::new();
+                if empty {
+                    either.push(none);
+                }
+                if !ids.is_empty() {
+                    either.push(with(&format!("({})", ids.join(", "))));
+                }
+                let found = if either.is_empty() {
+                    "FALSE".to_owned()
+                } else {
+                    format!("({})", either.join(" OR "))
+                };
+                match op {
+                    "=" | "in" => Ok(found),
+                    "!=" | "not in" => Ok(format!("NOT {found}")),
+                    _ => refused(),
+                }
+            }
+            ("many2one", _) if field.stored && !field.company_dependent => {
+                if is_any {
+                    let rows = self.rows(comodel, "id", |this, x| any(this, comodel, x))?;
+                    return Ok(negated(format!("{alias}.\"{name}\" IN {rows}")));
+                }
+                self.compare(alias, name, field, op, value)
+            }
+            (_, None) if field.stored && !is_any => self.compare(alias, name, field, op, value),
+            _ => refused(),
+        }
+    }
+
+    /// The condition that the search method of a field makes of one on it. It
+    /// may know only an operator or only its opposite.
+    fn by_method(
+        &mut self,
+        model: &str,
+        alias: &str,
+        method: &str,
+        op: &str,
+        value: &Value,
+    ) -> R<String> {
+        let is_many = matches!(value, Value::List(_) | Value::Tuple(_) | Value::Set(_));
+        let (op, value) = match op {
+            "=" | "!=" => {
+                let values = if is_many {
+                    iter(value)?.collect()?
+                } else {
+                    vec![value.clone()]
+                };
+                let op = if op == "=" { "in" } else { "not in" };
+                (op, Value::set(Set::collect(values)?))
+            }
+            "in" | "not in" => (op, Value::set(Set::collect(iter(value)?.collect()?)?)),
+            op => (op, value.clone()),
+        };
+        let own = format!("{model}.{method}");
+        let search = self
+            .ctx
+            .method(model, method)
+            .ok_or_else(|| Exc::not_lowered(own.as_str()))?;
+        let records = Value::records(model, Vec::new(), Rc::clone(&self.env));
+        let ask = |op: &str| -> R<Option<Value>> {
+            let args = Args::new().pos(records.clone()).pos(Value::str(op));
+            let domain = (search.f)(self.ctx, args.pos(value.clone()))?;
+            let unknown = ops::is(&domain, &Value::Builtin("NotImplemented"));
+            Ok((!unknown).then_some(domain))
+        };
+        if let Some(domain) = ask(op)? {
+            return self.condition(model, alias, &domain);
+        }
+        let opposite = match op {
+            "in" => "not in",
+            "not in" => "in",
+            _ => return Err(Exc::not_lowered(format!("{own}({op:?})"))),
+        };
+        match ask(opposite)? {
+            Some(domain) => {
+                let condition = self.condition(model, alias, &domain)?;
+                Ok(format!("(({condition}) IS NOT TRUE)"))
+            }
+            None => Err(Exc::not_lowered(format!("{own}({op:?})"))),
+        }
+    }
+
+    fn compare(
+        &self,
+        alias: &str,
+        name: &str,
+        field: &Field,
+        op: &str,
+        value: &Value,
+    ) -> R<String> {
+        let kind = field.kind.as_str();
+        let column = if field.company_dependent {
+            return Err(Exc::not_lowered(format!(
+                "a search by {name}, kept by company {}",
+                self.company
+            )));
+        } else {
+            format!("{alias}.\"{name}\"")
+        };
+        let is_number = matches!(kind, "integer" | "float" | "monetary");
+        let is_text = matches!(kind, "char" | "text" | "html" | "selection");
+        // What a field without a value is taken for.
+        let nothing = || match kind {
+            "boolean" => format!("({column} IS NULL OR {column} = false)"),
+            "char" | "text" | "html" => format!("({column} IS NULL OR {column} = '')"),
+            _ if is_number => format!("({column} IS NULL OR {column} = 0)"),
+            _ => format!("{column} IS NULL"),
+        };
+        let equal = |value: &Value| -> R<String> {
+            Ok(match value {
+                v if is_falsy(v) => nothing(),
+                Value::Int(0) | Value::Float(0.0) if is_number => nothing(),
+                Value::Str(s) if s.is_empty() && is_text => nothing(),
+                Value::Records(r) => match r.ids.first() {
+                    Some(id) => format!("{column} = {id}"),
+                    None => nothing(),
+                },
+                v => format!("{column} = {}", literal(v)?),
+            })
+        };
+        let one_of = |value: &Value| -> R<String> {
+            let mut either = Vec::new();
+            let mut plain = Vec::new();
+            for v in iter(value)?.collect()? {
+                match v {
+                    Value::Int(i) if i != 0 => plain.push(literal(&v)?),
+                    Value::Str(ref s) if !s.is_empty() => plain.push(literal(&v)?),
+                    v => either.push(equal(&v)?),
+                }
+            }
+            if !plain.is_empty() {
+                either.push(format!("{column} IN ({})", plain.join(", ")));
+            }
+            Ok(if either.is_empty() {
+                "FALSE".to_owned()
+            } else {
+                format!("({})", either.join(" OR "))
+            })
+        };
+        let is_list = matches!(
+            value,
+            Value::List(_) | Value::Tuple(_) | Value::Set(_) | Value::FrozenSet(_)
+        );
+        Ok(match op {
+            "=" if !is_list => equal(value)?,
+            "!=" if !is_list => format!("({} IS NOT TRUE)", equal(value)?),
+            "=" | "in" => one_of(value)?,
+            "!=" | "not in" => format!("({} IS NOT TRUE)", one_of(value)?),
+            "<" | ">" | "<=" | ">=" => {
+                let bound = literal(value)?;
+                let compared = format!("{column} {op} {bound}");
+                if is_number {
+                    format!("({compared} OR ({column} IS NULL AND 0 {op} {bound}))")
+                } else {
+                    compared
+                }
+            }
+            "=like" => format!("{column} LIKE {}", literal(value)?),
+            "=ilike" => format!("{column} ILIKE {}", literal(value)?),
+            "parent_of" | "child_of" if kind == "many2one" || name == "id" => {
+                let model = if name == "id" {
+                    return Err(Exc::not_lowered("the relatives of ids"));
+                } else {
+                    &field.comodel
+                };
+                let table = table_of(model);
+                let columns = self.live.columns(model)?;
+                if !columns.is_some_and(|c| c.contains_key("parent_path")) {
+                    return Err(Exc::not_lowered(format!(
+                        "the relatives in {model}, which has no paths"
+                    )));
+                }
+                let ids = match value {
+                    Value::Records(r) => r.ids.iter().map(|id| Value::Int(*id)).collect(),
+                    Value::Int(_) => vec![value.clone()],
+                    v => iter(v)?.collect()?,
+                };
+                let ids: Vec<String> = ids
+                    .iter()
+                    .filter(|v| !is_falsy(v))
+                    .map(literal)
+                    .collect::<R<_>>()?;
+                if ids.is_empty() {
+                    return Ok("FALSE".into());
+                }
+                let ids = ids.join(", ");
+                if op == "parent_of" {
+                    format!("{column} IN (SELECT unnest(string_to_array(trim(BOTH '/' FROM parent_path), '/')::int[]) FROM {table} WHERE id IN ({ids}))")
+                } else {
+                    format!("{column} IN (SELECT c.id FROM {table} c JOIN {table} p ON c.parent_path LIKE p.parent_path || '%' WHERE p.id IN ({ids}))")
+                }
+            }
+            _ => {
+                return Err(Exc::not_lowered(format!(
+                    "the domain leaf ({name}, {op}, {value:?})"
+                )))
+            }
+        })
+    }
+}
+
+impl Store {
+    /// The ids `model.search(domain, offset, limit, order)` finds in the
+    /// database, or how many there are.
+    pub(super) fn found(
+        &self,
+        ctx: &Ctx,
+        live: &Live,
+        records: &Records,
+        domain: &Value,
+        args: &Args,
+        count: bool,
+    ) -> R {
+        let model = &*records.model;
+        let test = records.env.context.get(&Value::str("active_test"));
+        let mut search = Search {
+            store: self,
+            ctx,
+            env: Rc::clone(&records.env),
+            live,
+            company: records.env.company.unwrap_or(self.0.company),
+            active_test: test.is_none_or(Value::truthy),
+            aliases: 0,
+            reads: BTreeMap::new(),
+        };
+        let mut condition = search.condition(model, "t0", domain)?;
+        // Archived records are found only when asked for.
+        let named = |item: &Value| {
+            let first = iter(item).and_then(|mut i| i.next());
+            matches!((item, first), (Value::Tuple(_) | Value::List(_), Ok(Some(Value::Str(name)))) if &*name == "active")
+        };
+        let asks = iter(domain)?.collect()?.iter().any(named);
+        if search.active_test
+            && !asks
+            && self
+                .0
+                .registry
+                .field(model, "active")
+                .is_some_and(|f| f.stored)
+        {
+            condition = format!("{condition} AND t0.active = true");
+            let reads = search.reads.entry(model.to_owned()).or_default();
+            reads.insert("active".into());
+        }
+        let given = by_name(args, "order").filter(|o| o.truthy());
+        let order: Vec<(String, String)> = match given {
+            Some(order) => {
+                let mut parts = Vec::new();
+                for part in text(order)?.split(',') {
+                    let part = part.trim().to_lowercase();
+                    let (field, how) = part.split_once(char::is_whitespace).unwrap_or((&part, ""));
+                    let how = match how.trim() {
+                        "" | "asc" => "",
+                        "desc" => " DESC",
+                        "asc nulls first" | "nulls first" => " NULLS FIRST",
+                        "desc nulls last" => " DESC NULLS LAST",
+                        how => return Err(Exc::not_lowered(format!("the order {how}"))),
+                    };
+                    parts.push((field.to_owned(), how.to_owned()));
+                }
+                parts
+            }
+            None => match self.0.registry.order(model) {
+                Some(order) => {
+                    let how = |down: &bool| if *down { " DESC" } else { "" }.to_owned();
+                    let parts = order.iter().map(|(field, down)| (field.clone(), how(down)));
+                    parts.collect()
+                }
+                None => return Err(Exc::not_lowered(format!("the order of {model}"))),
+            },
+        };
+        let mut by = Vec::new();
+        for (name, how) in &order {
+            if name != "id" {
+                let field = self.known(model, name)?;
+                if !field.stored || field.is_relation() || field.company_dependent {
+                    return Err(Exc::not_lowered(format!("{model} in the order of {name}")));
+                }
+                let reads = search.reads.entry(model.to_owned()).or_default();
+                reads.insert(name.as_str().into());
+            }
+            by.push(format!("t0.\"{name}\"{how}"));
+        }
+        let reads = search.reads;
+        for (model, names) in reads {
+            let names: Vec<Rc<str>> = names.into_iter().collect();
+            self.flush_fields(ctx, &model, &names, &records.env)?;
+        }
+        let table = table_of(model);
+        let number = |name: &str| match by_name(args, name) {
+            None | Some(Value::None | Value::Bool(false)) => Ok(None),
+            Some(Value::Int(n)) => Ok(Some(*n)),
+            Some(other) => Err(Exc::type_error(format!("{name}={other:?}"))),
+        };
+        if count {
+            let rows = live.run(&format!(
+                "SELECT count(*) FROM {table} t0 WHERE {condition}"
+            ))?;
+            return rows
+                .rows
+                .first()
+                .and_then(|row| row.first())
+                .map_or(Ok(Value::Int(0)), Cell::value);
+        }
+        let mut sql = format!(
+            "SELECT t0.id FROM {table} t0 WHERE {condition} ORDER BY {}",
+            by.join(", ")
+        );
+        if let Some(limit) = number("limit")? {
+            sql = format!("{sql} LIMIT {limit}");
+        }
+        if let Some(offset) = number("offset")? {
+            sql = format!("{sql} OFFSET {offset}");
+        }
+        let mut ids = Vec::new();
+        for row in live.run(&sql)?.rows {
+            match row.first() {
+                Some(Cell::Int(id)) => ids.push(*id),
+                other => return Err(Exc::type_error(format!("the id {other:?}"))),
+            }
+        }
+        Ok(Value::records(model, ids, Rc::clone(&records.env)))
+    }
+}
