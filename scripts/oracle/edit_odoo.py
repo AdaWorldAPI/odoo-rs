@@ -63,7 +63,7 @@ def attempt(action, what, printed):
         # What the database refuses, od-edit learns from it as well, but too late
         # for the sequence.
         if not isinstance(e, psycopg2.IntegrityError):
-            print("EDIT " + json.dumps(printed + ["" if isinstance(e, ZeroDivisionError) else str(e)]))
+            print("EDIT " + json.dumps(printed + ["ZeroDivisionError" if isinstance(e, ZeroDivisionError) else str(e)]))
         return None
     env.invalidate_all()
     print("EDIT " + json.dumps(printed))
@@ -115,7 +115,7 @@ def new():
     for name in ("currency_id", "invoice_payment_term_id", "invoice_cash_rounding_id", "ref", "payment_reference"):
         if rng.random() < 0.3:
             del vals[name]
-    if vals["move_type"].startswith("out_") and rng.random() < 0.5:
+    if rng.random() < 0.5:
         del vals["date"]
     printed = [{"company": company_ids[0]}, {k: plain(v) for k, v in vals.items()}, [line[2] for line in lines]]
     return attempt(lambda: env["account.move"].create({**vals, "invoice_line_ids": lines}), "created", printed)

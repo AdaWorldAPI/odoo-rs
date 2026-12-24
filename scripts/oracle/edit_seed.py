@@ -64,6 +64,8 @@ def another(vals=None, **move):
     return env["account.move"].create({"move_type": "out_invoice", "partner_id": partner.id, "invoice_date": day, "date": day, "invoice_line_ids": [Command.create(line)], **move})
 
 
+# What comes before these days is closed: a bill's accounting date moves on.
+company.write(rng.choice([{}, {"purchase_lock_date": "2024-03-31"}, {"fiscalyear_lock_date": "2024-02-29", "tax_lock_date": "2024-04-15"}]))
 posted, reset, numbered = another(), another(), another(name="INV/2024/05/0100")
 (posted | reset).action_post()
 reset.button_draft()
