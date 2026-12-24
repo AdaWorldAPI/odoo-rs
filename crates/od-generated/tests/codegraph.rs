@@ -82,6 +82,6 @@ fn nothing_was_left_out() {
     assert_eq!(report["not_lowered"], 0);
     assert_eq!(report["slag"], serde_json::json!([]));
     let compiled = od_generated::METHODS.len() + od_generated::FUNCTIONS.len();
-    let constants = 1; // `_INVERTDICT`
+    let constants = 2; // `_INVERTDICT` and `BYPASS_LOCK_CHECK`
     assert_eq!(report["lowered"], compiled + constants);
 }

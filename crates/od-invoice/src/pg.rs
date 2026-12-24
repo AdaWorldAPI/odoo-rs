@@ -15,7 +15,10 @@ use postgres::Transaction;
 use ruff_python_polyfill::{ops, Date, Dict, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
-use crate::{names, Change, Invoices, EXCEPTIONS, LINE, MOVE, NUMBERS, PROJECTS, WANTED};
+use crate::{
+    names, Change, Invoices, BY_HAND, EXCEPTIONS, LEAVING, LINE, MOVE, NUMBERS, PROJECTS,
+    RENUMBERED, WANTED,
+};
 
 const ROWS: &str = include_str!("rows.tsv");
 const REFUSED: &str = include_str!("refused.tsv");
@@ -124,8 +127,8 @@ struct Draft {
     before: BTreeMap<(&'static str, i64), BTreeMap<String, Option<Value>>>,
 }
 
-/// Change a draft: its own values, then commands on its invoice lines, as
-/// `account.move.write` takes them.
+/// Change an invoice: its own values, then commands on its invoice lines, as
+/// `account.move.write` takes them. Of a posted one, few fields change.
 ///
 /// The transaction is the caller's. After an error it must be rolled back.
 pub fn edit(
@@ -154,7 +157,7 @@ pub fn edit(
     })?;
     draft.write_back(tx, context, id)?;
     // It may have become one of those left alone.
-    check(tx, stored)
+    refuse(tx, stored, &["not a draft"])
 }
 
 /// Create a draft invoice of a company with the values a user gives it and its
@@ -279,6 +282,37 @@ impl od_posting::Drafts for Rules {
         set(tx).map_err(posting)
     }
 
+    fn date_invoice(
+        &mut self,
+        tx: &mut Transaction<'_>,
+        id: i32,
+        date: NaiveDate,
+    ) -> Result<bool, od_posting::PostError> {
+        match check(tx, id) {
+            Err(EditError::Unsupported(_)) => return Ok(false),
+            other => other.map_err(posting)?,
+        }
+        let set = |tx: &mut Transaction<'_>| -> Done<bool> {
+            let created: NaiveDate = tx
+                .query_one(
+                    "SELECT create_date::date FROM account_move WHERE id = $1",
+                    &[&id],
+                )?
+                .get(0);
+            let (date, created) = (
+                Date::parse(&date.to_string())?,
+                Date::parse(&created.to_string())?,
+            );
+            let start = |tx: &mut Transaction<'_>| read(tx, self.0, id.into(), &Value::None, &[]);
+            let (draft, ()) = change(tx, id, start, |draft| {
+                Ok(draft.invoices.date_invoice(id.into(), date, created)?)
+            })?;
+            draft.write_back(tx, self.0, id.into())?;
+            Ok(true)
+        };
+        set(tx).map_err(posting)
+    }
+
     fn book(&mut self, tx: &mut Transaction<'_>, ids: &[i32]) -> Result<(), od_posting::PostError> {
         book(tx, self.0, ids).map_err(posting)
     }
@@ -353,12 +387,130 @@ fn insert_analytic_line(tx: &mut Transaction<'_>, context: Context, values: &Val
     Ok(())
 }
 
+/// Reset posted or cancelled invoices to draft, as `button_draft` does.
+///
+/// The transaction is the caller's. After an error it must be rolled back.
+pub fn reset(tx: &mut Transaction<'_>, context: Context, ids: &[i32]) -> Done<()> {
+    let refused = |what: &str| Exc::new("odoo.exceptions.UserError", what);
+    let rows = tx.query(
+        "SELECT m.id, m.state IN ('posted', 'cancel'),
+                EXISTS (SELECT 1 FROM account_partial_reconcile p WHERE p.exchange_move_id = m.id),
+                m.tax_cash_basis_rec_id IS NOT NULL OR m.tax_cash_basis_origin_move_id IS NOT NULL,
+                COALESCE(m.inalterable_hash, '') <> '',
+                m.auto_post_origin_id IS NOT NULL,
+                EXISTS (SELECT 1 FROM ir_attachment a WHERE a.res_model = 'account.move'
+                           AND a.res_id = m.id AND a.res_field = 'invoice_pdf_report_file')
+           FROM account_move m WHERE m.id = ANY($1) ORDER BY array_position($1, m.id) FOR UPDATE",
+        &[&ids],
+    )?;
+    if rows.len() != ids.len() {
+        return unsupported("a move id that is missing or given twice");
+    }
+    if rows.iter().any(|row| !row.get::<_, bool>(1)) {
+        let what = "Only posted/cancelled journal entries can be reset to draft.";
+        return Err(refused(what).into());
+    }
+    for row in &rows {
+        for (column, what) in [
+            (
+                2,
+                "You cannot reset to draft an exchange difference journal entry.",
+            ),
+            (
+                3,
+                "You cannot reset to draft a tax cash basis journal entry.",
+            ),
+            (4, "You cannot reset to draft a locked journal entry."),
+        ] {
+            if row.get(column) {
+                return Err(refused(what).into());
+            }
+        }
+        for (column, what) in [(5, "a recurring invoice"), (6, "an invoice with its PDF")] {
+            if row.get(column) {
+                return unsupported(format!("{what} (move {})", row.get::<_, i32>(0)));
+            }
+        }
+    }
+    tx.execute(
+        "DELETE FROM account_analytic_line WHERE move_line_id IN (SELECT id FROM account_move_line WHERE move_id = ANY($1))",
+        &[&ids],
+    )?;
+    for id in ids {
+        set_state(tx, context, *id, &[("state", "draft")])?;
+    }
+    tx.execute(
+        "UPDATE account_move SET sending_data = NULL WHERE id = ANY($1) AND sending_data IS NOT NULL",
+        &[&ids],
+    )?;
+    Ok(())
+}
+
+/// Cancel invoices, as `button_cancel` does. Posted ones are drafts first.
+///
+/// The transaction is the caller's. After an error it must be rolled back.
+pub fn cancel(tx: &mut Transaction<'_>, context: Context, ids: &[i32]) -> Done<()> {
+    let states = |tx: &mut Transaction<'_>, state: &str| -> Done<Vec<i32>> {
+        let row = tx.query_one(
+            "SELECT COALESCE(array_agg(id ORDER BY array_position($1, id)), '{}') FROM account_move WHERE id = ANY($1) AND state = $2",
+            &[&ids, &state],
+        )?;
+        Ok(row.get(0))
+    };
+    let posted = states(tx, "posted")?;
+    if !posted.is_empty() {
+        reset(tx, context, &posted)?;
+    }
+    if states(tx, "draft")?.len() != ids.len() {
+        let what = "Only draft journal entries can be cancelled.";
+        return Err(Exc::new("odoo.exceptions.UserError", what).into());
+    }
+    for id in ids {
+        set_state(
+            tx,
+            context,
+            *id,
+            &[("auto_post", "no"), ("state", "cancel")],
+        )?;
+    }
+    Ok(())
+}
+
+/// Write the state of a move, with what follows from it.
+fn set_state(tx: &mut Transaction<'_>, context: Context, id: i32, to: &[(&str, &str)]) -> Done<()> {
+    let mut values = Dict::default();
+    for (name, value) in to {
+        values.insert(Value::str(*name), Value::str(*value))?;
+    }
+    values.insert(Value::str("is_manually_modified"), Value::Bool(true))?;
+    let values = Value::dict(values);
+    refuse(tx, id, &["not a draft"])?;
+    let start = |tx: &mut Transaction<'_>| {
+        let company = tx.query_one("SELECT company_id FROM account_move WHERE id = $1", &[&id])?;
+        let read = needed(tx, context, id, company.get(0))?;
+        open(tx, context, &read)
+    };
+    let (draft, ()) = change(tx, id, start, |draft| {
+        Ok(draft.invoices.write(id.into(), &values, Vec::new())?)
+    })?;
+    draft.write_back(tx, context, id.into())?;
+    Ok(())
+}
+
 /// Refuse the drafts of `refused.tsv`.
 fn check(tx: &mut Transaction<'_>, id: i32) -> Done<()> {
+    refuse(tx, id, &[])
+}
+
+/// Refuse the moves of `refused.tsv`, but for these reasons.
+fn refuse(tx: &mut Transaction<'_>, id: i32, except: &[&str]) -> Done<()> {
     for line in table_rows(REFUSED) {
         let [what, condition] = line[..] else {
             return unsupported(format!("refused.tsv: {line:?}"));
         };
+        if except.contains(&what) {
+            continue;
+        }
         let sql = format!(
             "SELECT COALESCE(({condition}), FALSE) FROM account_move m
                JOIN account_journal j ON j.id = m.journal_id JOIN res_company c ON c.id = m.company_id
@@ -389,7 +541,7 @@ fn read(
     let Some(company) = row.get::<_, Option<i32>>(0) else {
         return unsupported(format!("move {id} has no company"));
     };
-    check(tx, id)?;
+    refuse(tx, id, &["not a draft"])?;
     let mut read = needed(tx, context, id, company)?;
     read.products.extend(ids_given(changes, "product_id"));
     read.partners.extend(ids_given(changes, "partner_id"));
@@ -674,9 +826,22 @@ impl Draft {
             ids.insert(new, taken);
         }
         let stored = |id: i64| ids.get(&id).copied().unwrap_or(id);
+        let by_hand = self.invoices.store.noted(BY_HAND, id).is_some();
+        let gaps = |tx: &mut Transaction<'_>, leaving: bool| -> Done<()> {
+            od_posting::mark_gaps(tx, int(stored(id))?, leaving, by_hand).map_err(|e| match e {
+                od_posting::PostError::Db(e) => EditError::Database(e),
+                other => EditError::Unsupported(other.to_string()),
+            })
+        };
+        if self.invoices.store.noted(LEAVING, id).is_some() {
+            gaps(tx, true)?;
+        }
         self.store_row(tx, context, MOVE, id, stored(id), stored(id))?;
         for line in now {
             self.store_row(tx, context, LINE, line, stored(line), stored(id))?;
+        }
+        if self.invoices.store.noted(RENUMBERED, id).is_some() {
+            gaps(tx, false)?;
         }
         Ok(stored(id))
     }

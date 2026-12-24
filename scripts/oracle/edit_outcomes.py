@@ -14,13 +14,14 @@ assert len(edits) == len(lines), f"{len(edits)} edits, {len(lines)} answers"
 counts, wrong = collections.Counter(), 0
 for edit, line in zip(map(json.loads, edits), lines):
     _, answer = line.split("\t", 1)
-    posting = edit[0] == "post"
-    if len(edit) == (2 if posting else 3):
-        fits = answer == "posted" if posting else answer in ("edited", "created")
+    posting, step = edit[0] == "post", isinstance(edit[0], str)
+    if len(edit) == (2 if step else 3):
+        fits = answer == ("posted" if posting else "done") if step else answer in ("edited", "created")
+        answer = edit[0] if answer == "done" else answer
         counts[answer if fits else "wrongly refused"] += 1
     else:
         # od-posting names the rule, not Odoo's message.
-        fits = answer.startswith("refused: ") and (posting or edit[3].replace("\n", " | ") in answer)
+        fits = answer.startswith("refused: ") and (posting or edit[-1].replace("\n", " | ") in answer)
         counts[f"refused: {edit[-1]}" if fits else "wrongly made or for another reason"] += 1
     if not fits:
         wrong += 1

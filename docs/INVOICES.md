@@ -72,6 +72,19 @@ rules give a draft its new date when its period is locked, its totals as a
 posted move and its analytic lines. `edit` reads the draft with what it refers to,
 changes it as above, and writes back what became different, in one transaction.
 
+`reset` makes a posted or cancelled invoice a draft again, and `cancel` cancels
+one. `edit` takes those too. Odoo then has more rules, and they are here:
+
+- Of a posted invoice, the lines, dates, partner, currency, payment term and
+  cash rounding are fixed. The rest can change, but not when that changes a
+  journal item of a closed period.
+- Nothing leaves `posted` in a closed period.
+- A draft that was posted once keeps its number and its journal. One that only
+  has a number may go to another journal if it is the first of its period, and
+  loses the number.
+- A number that is given up, and a draft between two posted invoices, mark the
+  gap they make, on the invoice and on its neighbours.
+
 - `src/rows.tsv` says which rows are read. Columns, their types and the tables
   of many2many fields come from the registry. A list that was not read
   completely is an error when a rule asks for it, never a short list.
@@ -107,10 +120,22 @@ Creating, changing and posting in one run, on seeds made after the last change:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 34–36, 211 | 280 | 703 | 261 | 85 | 266 | 159,194 | 0 |
 
+And with what follows posting: a reset, a cancellation, changes to posted,
+cancelled and once posted invoices, another journal, closed periods, and
+posting without a date or before the day it waits for:
+
+| Seeds | Changed | Created | Posted together | Reset | Cancelled | Refused | Rows compared | Differences |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 401–404 | 1,531 | 323 | 154 | 142 | 125 | 721 | 161,692 | 0 |
+
+Seed 404 found one difference, which was fixed: a refused posting had used up
+the ids of its analytic lines. The others agreed on their first run. Thirteen of
+these rules were switched off one at a time, and each time the comparison failed.
+
 ## Limits
 
-- Drafts only, one company, no fiscal position. Resetting
-  a posted invoice, reversing and paying one are not here.
+- One company, no fiscal position. Reversing and paying an invoice are not here.
+- An invoice with a PDF, or one that recurs, is not reset.
 - What the database refuses, and not Odoo's code, is not compared.
 - A change of the state, the name, the tax totals or a file is refused.
 - An exception to a lock date is refused when the date is locked.

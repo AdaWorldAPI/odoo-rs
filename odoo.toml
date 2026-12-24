@@ -116,6 +116,9 @@ roots = [
     "account.move._compute_partner_shipping_id",
     # What posting makes of an analytic distribution.
     "account.move.line._prepare_analytic_lines",
+    # What a reset to draft asks.
+    "account.move._check_fiscal_lock_dates",
+    "account.move.line._check_tax_lock_date",
     # What `@api.constrains` checks.
     "account.move._check_invoice_currency_rate",
     "account.move._check_journal_move_type",
@@ -186,7 +189,8 @@ calls = [
     "execute_query_dict",
     # numbers, which od-posting gives
     "_deduce_sequence_number_reset", "_get_last_sequence", "_sequence_matches_date", "_set_next_sequence", "_update_sequence_made_gap",
-    # who and where
+    # who and where, and how it is written there
+    "_format_lock_dates",
     "_accessible_branches", "_build_no_journal_error_msg", "_is_internal", "get_param", "ref", "search",
     # defaults of an invoice line, taken as given
     "_check_company_domain", "_get_distribution", "_get_tax_included_unit_price", "get_product_accounts", "map_account", "map_tax", "precision_get",
