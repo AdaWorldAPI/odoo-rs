@@ -342,7 +342,7 @@ impl Store {
 
     /// The same, for what cannot be done to one that is not there.
     pub(super) fn must_be_there(&self, model: &str, id: i64) -> R<()> {
-        if self.is_there(model, id)? {
+        if self.live().is_none() || self.is_there(model, id)? {
             return Ok(());
         }
         let what = format!("Record does not exist or has been deleted.\n(Record: {model}({id},))");

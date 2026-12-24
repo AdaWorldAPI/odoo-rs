@@ -123,6 +123,12 @@ fn a_record_is_written_that_nobody_read() {
     store.flush_all(&ctx, &store.env()).unwrap();
     let changes = asked.since("UPDATE doc");
     assert!(changes[0].contains(r#"{"code":"new"}"#), "{changes:?}");
+    // An assignment that is no `write`.
+    ops::setitem(&ctx, &docs(&[2]), Value::str("code"), Value::str("set")).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let changes = asked.since("UPDATE doc");
+    let set = |sql: &String| sql.starts_with("UPDATE") && sql.contains(r#"{"code":"set"}"#);
+    assert!(changes.iter().any(set), "{changes:?}");
     let gone = write(&ctx, &[7], "code", Value::str("new")).unwrap_err();
     assert_eq!(&*gone.kind, "odoo.exceptions.MissingError");
 }

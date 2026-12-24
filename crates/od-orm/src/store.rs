@@ -1082,6 +1082,8 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let field = self.known(model, name)?;
+        // A value has no place in a row that was not loaded.
+        self.must_be_there(model, id)?;
         let record = single(model, id, env);
         let value = self.convert(ctx, &record, name, value)?;
         if !field.related.is_empty() {
@@ -2286,11 +2288,6 @@ impl Store {
             ("create", Some(values)) => self.create_all(ctx, records, std::slice::from_ref(values)),
             ("write", Some(values)) => {
                 let (model, env) = (&*records.model, &records.env);
-                if self.live().is_some() {
-                    for id in records.ids.iter() {
-                        self.must_be_there(model, *id)?;
-                    }
-                }
                 let (plain, lists) = self.split(model, values)?;
                 for id in records.ids.iter() {
                     let mut names = self.set(ctx, model, *id, &plain, env)?;
