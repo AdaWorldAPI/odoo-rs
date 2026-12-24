@@ -19,6 +19,8 @@ use ruff_python_polyfill::{func, iter, ops, Args, Ctx, Date, Dict, Env, Exc, Rec
 
 const MOVE: &str = "account.move";
 const LINE: &str = "account.move.line";
+/// The note of a company with exceptions to its lock dates.
+const EXCEPTIONS: &str = "exceptions";
 /// The note of a journal's numbers.
 const NUMBERS: &str = "numbers";
 
@@ -132,6 +134,27 @@ fn reset_of(number: &Value) -> R {
 /// `_deduce_sequence_number_reset(name)`.
 fn number_reset(_: &Store, _: &Ctx, _: &Records, args: Args) -> R {
     reset_of(args.pos.first().unwrap_or(&Value::None))
+}
+
+/// The exception to a lock date of a company that applies to the user.
+fn lock_exception(store: &Store, _: &Ctx, records: &Records, args: Args) -> R {
+    // The domain names the company last.
+    let company = match args.pos.first().map(iter) {
+        Some(domain) => match domain?.collect()?.last() {
+            Some(leaf) => iter(leaf)?.collect()?.pop(),
+            None => None,
+        },
+        None => None,
+    };
+    let Some(Value::Int(company)) = company else {
+        return Err(Exc::type_error("a lock exception of no company"));
+    };
+    match store.noted(EXCEPTIONS, company) {
+        Some(some) if !some.truthy() => Ok(Value::Records(Rc::new(records.clone()))),
+        _ => Err(Exc::not_lowered(format!(
+            "an exception to a lock date of company {company}"
+        ))),
+    }
 }
 
 /// Whether the matching number of journal items fits: a draft has none.
@@ -505,6 +528,7 @@ impl Invoices {
                 ("_sequence_matches_date", unnumbered),
                 ("_update_sequence_made_gap", no_gap),
                 ("_get_last_sequence", last_number),
+                ("account.lock_exception.search", lock_exception),
                 ("_deduce_sequence_number_reset", number_reset),
                 ("account.move._compute_split_sequence", no_number),
                 ("account.move._constrains_date_sequence", no_gap),

@@ -19,7 +19,7 @@ for edit, line in zip(map(json.loads, edits), lines):
         counts[answer if fits else "wrongly refused"] += 1
     else:
         fits = answer.startswith("refused: ") and edit[3].replace("\n", " | ") in answer
-        counts[f"refused: {edit[3] or 'division by zero'}" if fits else "wrongly made or for another reason"] += 1
+        counts[f"refused: {edit[3]}" if fits else "wrongly made or for another reason"] += 1
     if not fits:
         wrong += 1
         print("  DIFFERENT ", json.dumps(edit), "->", answer)

@@ -48,9 +48,10 @@ last bit.
 | --- | --- | --- | --- |
 | seed 1, the committed fixture | 40 | 95 | 0 |
 | seed 41 | 1,000 | 2,384 | 0 |
+| seed 51 | 400 | 1,001 | 0 |
 
-Seed 41 was recorded after the last change to the code and agreed on its first
-run. Before it, 2,240 other invoices were recorded; the first 1,240 found the
+Seed 51 was recorded after the last change to the code and agreed on its first
+run, as 41 did before the database was added. Before 41, 2,240 other invoices were recorded; the first 1,240 found the
 differences that were fixed, and the last 1,000 agreed at once.
 
 `scripts/oracle/invoice_parity.sh [cases] [seed]` repeats this with other seeds.
@@ -88,8 +89,12 @@ refuses must be refused here with the same message.
 | --- | --- | --- | --- | --- | --- | --- |
 | 3 | 60 | 151 | 56 | 27 | 39,453 | 0 |
 | 4 | 150 | 383 | 138 | 79 | 42,820 | 0 |
+| 201 | 100 | 243 | 95 | 47 | 41,253 | 0 |
+| 202 | 100 | 239 | 95 | 47 | 40,981 | 0 |
+| 24–27, with lock dates and bills without a date | 240 | 586 | 223 | 131 | 158,896 | 0 |
 
-These seeds also found the differences that were fixed.
+Seeds 3 and 4 also found the differences that were fixed. 201, 202 and 24–27 were made
+afterwards and agreed on their first run.
 
 Numbers can differ in trailing zeros (`634.60` and `634.600`): Odoo writes an
 amount again when the currency changes, even if its value stays.
@@ -100,6 +105,7 @@ amount again when the currency changes, even if its value stays.
   a posted invoice, reversing and paying one are not here.
 - What the database refuses, and not Odoo's code, is not compared.
 - A change of the state, the name, the tax totals or a file is refused.
+- An exception to a lock date is refused when the date is locked.
 - A bill without a date needs the format of its journal's last number. A journal
   whose numbers start again in several ways is refused.
 - An edit writes no chatter, and reads all taxes, accounts and currencies of
