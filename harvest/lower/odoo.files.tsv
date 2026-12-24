@@ -1,6 +1,7 @@
 #version 1
 #schema path	fnv64
 addons/account/models/account_account.py	785092f87489a2eb
+addons/account/models/account_account_tag.py	e48ae9b48593c91d
 addons/account/models/account_analytic_distribution_model.py	87836080ed2c3bb5
 addons/account/models/account_analytic_line.py	7e4f4be3365679c6
 addons/account/models/account_analytic_plan.py	4f95f20844dd9b13
@@ -19,8 +20,10 @@ addons/account/models/chart_template.py	ef90c3ff199dee53
 addons/account/models/company.py	789e1e274a09cb71
 addons/account/models/decimal_precision.py	3978930b284e8d98
 addons/account/models/partner.py	c1b44f2d54f83c2d
+addons/account/models/product.py	c30668e2eb4beb43
 addons/account/models/res_partner_bank.py	186b08432ee28ee2
 addons/account/models/sequence_mixin.py	cbd1487560cef261
+addons/account/models/uom_uom.py	7b29e258f0b7692f
 addons/account/tools/structured_reference.py	76ade5f4b9bc11a7
 addons/account/wizard/account_move_reversal.py	66c86a50fefcc2a6
 addons/account/wizard/account_payment_register.py	860d3e600927adc0
@@ -37,15 +40,19 @@ addons/analytic/models/analytic_mixin.py	063b7216d81807b9
 addons/analytic/models/analytic_plan.py	e1d90d2f52313224
 addons/l10n_be/models/account_move.py	5a7fc58eddf0ad03
 addons/l10n_de/models/account_move.py	ae566e49b85f550b
+addons/l10n_de/models/datev.py	48cf6bd6b7ec6f0f
 addons/l10n_de/models/res_company.py	962f01e217638af8
 addons/mail/models/res_users.py	90b5a8f52e12bd52
 addons/payment/models/payment_transaction.py	3e97a088fe559b42
+addons/product/models/product_category.py	8e45da18ccbc6dc9
 addons/product/models/product_product.py	b63dd8e4fc31f724
 addons/product/models/product_supplierinfo.py	3603a4391970e3ad
+addons/product/models/product_template.py	80c98545eb02ccad
 addons/product/models/product_template_attribute_line.py	5b718d6e08eb9500
 addons/product/models/product_template_attribute_value.py	b3712ad72749d0ff
 addons/snailmail/models/snailmail_letter.py	fab2166d797db23b
 addons/snailmail_account/models/account_move.py	7fbddddb3f02bccd
+addons/uom/models/uom_uom.py	68c7a9d26b52f042
 crates/od-generated/tests/class_cases.py	fea98f5aabfe9e79
 odoo/addons/base/models/decimal_precision.py	4c67e9085f4ba529
 odoo/addons/base/models/ir_config_parameter.py	ae918e5dd40aa940
@@ -54,6 +61,7 @@ odoo/addons/base/models/ir_model.py	f48e9f17b3f8f151
 odoo/addons/base/models/ir_sequence.py	5a012d967661c46a
 odoo/addons/base/models/res_bank.py	dcda8dabd282e088
 odoo/addons/base/models/res_company.py	80a74f1b4e304235
+odoo/addons/base/models/res_country.py	1b853d56f1e502e4
 odoo/addons/base/models/res_currency.py	2eea95efff72bde3
 odoo/addons/base/models/res_groups.py	12e3485c7b6793d7
 odoo/addons/base/models/res_partner.py	55adad0697fd4d16

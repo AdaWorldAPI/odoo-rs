@@ -23,6 +23,7 @@ pool = [Tax.browse(i) for i in seeded["pool"]]
 currencies = [env["res.currency"].browse(i) for i in seeded["currencies"]]
 partners = [env["res.partner"].browse(i) for i in seeded["partners"]]
 products = [env["product.product"].browse(i) for i in seeded["products"]]
+positions = [env["account.fiscal.position"].browse(i) for i in seeded.get("positions", [])]
 exec(open(os.path.join(os.environ["ORACLE"], "invoice_moves.py")).read())
 
 

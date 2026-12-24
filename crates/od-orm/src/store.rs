@@ -141,6 +141,9 @@ type Rows = BTreeMap<String, BTreeMap<i64, Row>>;
 type Place = (String, i64, String);
 /// Answers a method the slice leaves to its host.
 pub type Answer = fn(&Store, &Ctx, &Records, Args) -> R;
+/// A term of a module in a language, by these three; `None` when nobody
+/// translated it.
+pub type Texts = fn(module: &str, language: &str, term: &str) -> Option<&'static str>;
 /// Answers a function that is not compiled.
 pub type Function = fn(&Store, &Ctx, Args) -> R;
 
@@ -155,6 +158,7 @@ struct Inner {
     protected: RefCell<HashSet<Place>>,
     answers: BTreeMap<&'static str, Answer>,
     functions: BTreeMap<&'static str, Function>,
+    texts: Option<Texts>,
     complete: Option<BTreeSet<(String, String)>>,
     /// The database behind the records, if there is one.
     live: Option<Live>,
@@ -170,8 +174,6 @@ struct Inner {
     today: Option<Date>,
     company: i64,
     user: i64,
-    /// `odoo.tools.float_round`.
-    float_round: Option<fn(&Ctx, Args) -> R>,
 }
 
 /// The records and the registry they follow. A clone is another handle.
@@ -187,13 +189,14 @@ pub struct Setup {
     /// Whose environment it is; 0 for Odoo's own user.
     pub user: i64,
     pub today: Option<Date>,
-    pub float_round: Option<fn(&Ctx, Args) -> R>,
     /// The context of whatever nobody gave one.
     pub context: Dict,
     /// By method name, or by `model.method`, which wins.
     pub answers: BTreeMap<&'static str, Answer>,
     /// By qualified name.
     pub functions: BTreeMap<&'static str, Function>,
+    /// Without it, a text in another language than English is an error.
+    pub texts: Option<Texts>,
     /// The one2many fields, by model and name, whose records are all loaded
     /// with it. Reading another list is an error. `None`: all are complete.
     pub complete: Option<BTreeSet<(String, String)>>,
@@ -275,12 +278,12 @@ impl Store {
             next_id: Cell::new(1),
             answers: setup.answers,
             functions: setup.functions,
+            texts: setup.texts,
             complete: setup.complete,
             live: setup.database.map(|database| Live::new(database, models)),
             today: setup.today,
             company: setup.company,
             user: if setup.user == 0 { 1 } else { setup.user },
-            float_round: setup.float_round,
             env: Rc::new(Env {
                 context: Rc::new(setup.context),
                 ..Env::default()
@@ -526,6 +529,9 @@ impl Store {
             if field.company_dependent && id > 0 {
                 return self.of_company(live, model, id, field, env);
             }
+            if let Some(language) = self.other_language(field, env).filter(|_| id > 0) {
+                return self.of_language(live, model, id, field, &language, env);
+            }
         }
         let Some(created) = self
             .0
@@ -589,6 +595,7 @@ impl Store {
         let kept = !created && field.stored && slot.is_none();
         if let (Some(live), true, false) = (self.live(), kept, field.kind == "one2many") {
             self.fetch(live, model, &[id])?;
+            self.load_shown(ctx, live, (model, id), field)?;
             if let Some(slot) = self.slot(model, id, name) {
                 return Ok(slot.shown(field, env));
             }
@@ -1007,51 +1014,15 @@ impl Store {
         self.convert_field(ctx, self.known(&r.model, name)?, record, value)
     }
 
-    /// The record gives the currency and may be of another model than the
-    /// field: a move for the amounts of its future lines.
+    /// The same for a field of the record's model. What its class makes of the
+    /// value is Odoo's own code; what a relation leads to is kept as records.
     fn convert_field(&self, ctx: &Ctx, field: &Field, record: &Value, value: &Value) -> R {
         let Value::Records(r) = record else {
             return Err(Exc::type_error("convert() takes a record"));
         };
         let name = field.name.as_str();
-        let number = |value: &Value| {
-            let value = if value.truthy() {
-                value.clone()
-            } else {
-                Value::Int(0)
-            };
-            builtins::call(ctx, "float", Args::new().pos(value))
-        };
         let relation = |ids| Value::records(&field.comodel, ids, Rc::clone(&r.env));
         Ok(match (field.kind.as_str(), value) {
-            ("monetary", v) => {
-                let amount = number(v)?;
-                let currency =
-                    ops::getitem(ctx, record, &Value::str(field.currency_field.as_str()))?;
-                if amount.truthy() && currency.truthy() {
-                    ops::call_method(ctx, &currency, "round", Args::new().pos(amount))?
-                } else {
-                    amount
-                }
-            }
-            ("float", v) => match (field.digits, self.0.float_round) {
-                (None, _) => number(v)?,
-                (Some(digits), Some(round)) => round(
-                    ctx,
-                    Args::new()
-                        .pos(number(v)?)
-                        .kw("precision_digits", Value::Int(digits)),
-                )?,
-                _ => {
-                    return Err(Exc::not_lowered(format!(
-                        "the digits of {}.{name}",
-                        r.model
-                    )))
-                }
-            },
-            ("integer", v) if v.truthy() => builtins::call(ctx, "int", Args::new().pos(v.clone()))?,
-            ("integer", _) => Value::Int(0),
-            ("boolean", v) => Value::Bool(v.truthy()),
             ("many2one", Value::Int(id)) => relation(vec![*id]),
             ("many2one" | "many2many", Value::Records(v)) if *v.model == *field.comodel => {
                 relation(v.ids.to_vec())
@@ -1081,28 +1052,22 @@ impl Store {
                 relation(ids)
             }
             ("many2one" | "many2many", v) if !v.truthy() => relation(Vec::new()),
-            ("date", Value::Str(s)) => Value::Date(Date::parse(s)?),
+            ("many2one" | "many2many", v) => {
+                return Err(Exc::not_lowered(format!(
+                    "a '{}' for {}.{name}, a {}",
+                    v.type_name(),
+                    r.model,
+                    field.kind
+                )))
+            }
+            // Its class makes bytes of it, which nothing here writes.
             ("binary", Value::None) => Value::Bool(false),
             ("binary", v) => v.clone(),
-            ("date" | "char" | "text" | "html" | "selection" | "json" | "properties", v)
-                if !v.truthy() =>
-            {
-                // An empty string stays one.
-                if matches!(v, Value::Str(_)) {
-                    v.clone()
-                } else {
-                    Value::Bool(false)
-                }
-            }
-            ("date", v @ Value::Date(_))
-            | ("char" | "text" | "html" | "selection", v @ Value::Str(_))
-            | ("json", v @ (Value::Dict(_) | Value::FrozenDict(_))) => v.clone(),
-            (kind, v) => {
-                return Err(Exc::not_lowered(format!(
-                    "a '{}' for {}.{name}, a {kind}",
-                    v.type_name(),
-                    r.model
-                )));
+            (_, v) => {
+                let field = Value::Field(Rc::new((Rc::clone(&r.model), name.into())));
+                let args = |value| Args::new().pos(value).pos(record.clone());
+                let kept = ops::call_method(ctx, &field, "convert_to_cache", args(v.clone()))?;
+                ops::call_method(ctx, &field, "convert_to_record", args(kept))?
             }
         })
     }
@@ -1991,6 +1956,9 @@ impl Host for Store {
     fn field_call(&self, _: &Ctx, model: &str, name: &str, method: &str, args: Args) -> R {
         self.known(model, name)?;
         match (method, &*args.pos) {
+            // Only of an empty text is it known what is left of it.
+            ("_convert", [Value::Str(text), ..]) if text.is_empty() => Ok(Value::str("")),
+            ("_convert", [Value::None | Value::Bool(false), ..]) => Ok(Value::None),
             ("_description_string", [_]) if self.live().is_some() => {
                 let sql = "SELECT field_description ->> 'en_US' FROM ir_model_fields WHERE model = %s AND name = %s";
                 let label =
@@ -2014,6 +1982,28 @@ impl Host for Store {
         self.0
             .today
             .ok_or_else(|| Exc::not_lowered("the current day"))
+    }
+
+    fn language(&self) -> R<Option<Rc<str>>> {
+        if self.live().is_none() {
+            return Ok(None);
+        }
+        let sql = "SELECT p.lang FROM res_users u JOIN res_partner p ON p.id = u.partner_id WHERE u.id = %s";
+        let user = Value::list(vec![Value::Int(self.0.user)]);
+        match self.ask(sql, &user)?.into_iter().flatten().next() {
+            Some(Value::Str(language)) if !language.is_empty() => Ok(Some(language)),
+            _ => Ok(None),
+        }
+    }
+
+    fn translation(&self, module: &str, language: &str, term: &str) -> R<Option<Rc<str>>> {
+        let Some(texts) = self.0.texts else {
+            return Err(Exc::not_lowered(format!("texts in {language}")));
+        };
+        // What is no addon is translated with `base`.
+        let addon = module.strip_prefix("odoo.addons.");
+        let addon = addon.and_then(|rest| rest.split('.').next());
+        Ok(texts(addon.unwrap_or("base"), language, term).map(Rc::from))
     }
 
     /// The database's clock, which is the one of the transaction.

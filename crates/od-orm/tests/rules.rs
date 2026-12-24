@@ -2,6 +2,8 @@
 //! its own. The recordings there show that Odoo has them; these say which one
 //! broke.
 
+mod common;
+
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -21,7 +23,7 @@ const FIELDS: &[&str] = &[
     "model=box field=count type=integer store=1 copy=1",
     "model=box field=early type=float compute=_nothing store=1 precompute=1",
     "model=box field=late type=float compute=_nothing store=1",
-    "model=box field=digits type=float store=1 digits=2",
+    r#"model=box field=digits type=float store=1 digits=2 own={"_digits":[16,2]}"#,
     "model=box field=split type=json store=1",
     "model=box field=owner type=char store=1 copy=1",
     "model=item field=box_id type=many2one comodel=box store=1 copy=1 ondelete=cascade",
@@ -53,6 +55,9 @@ fn table() -> String {
             "{field}"
         );
         let cell = |column: &&str| {
+            if *column == "class" {
+                return common::class_of(given[2].1).to_owned();
+            }
             given
                 .iter()
                 .find(|(name, _)| name == column)
@@ -194,9 +199,6 @@ impl Boxes {
         .unwrap();
         let store = Store::new(Setup {
             registry,
-            float_round: Some(|_, args| {
-                Ok(Value::Float((number(&args.pos[0]) * 100.0).round() / 100.0))
-            }),
             answers: [
                 (
                     "_label",
@@ -226,7 +228,7 @@ impl Boxes {
             store.load("item", id, "box_id", Self::of("box", 1));
         }
         RUN.with_borrow_mut(Vec::clear);
-        let ctx = Ctx::new(store.host(), METHODS, 12);
+        let ctx = Ctx::new(store.host(), METHODS, 12).with_classes(od_generated::CLASSES);
         Self { store, ctx }
     }
 
@@ -359,11 +361,10 @@ fn a_protected_value_survives_changes() {
 #[test]
 fn a_transaction_ends_with_what_the_columns_give_back() {
     let boxes = Boxes::new();
+    // What is assigned is read as a zero without a sign.
     boxes.write("box", 1, "digits", Value::Float(-0.001));
-    assert!(
-        number(&boxes.read("digits").unwrap()).is_sign_negative(),
-        "rounded to a negative zero"
-    );
+    assert!(number(&boxes.read("digits").unwrap()).is_sign_positive());
+    boxes.store.load("box", 1, "digits", Value::Float(-0.0));
     boxes.store.load("item", 1, "qty", Value::Float(-0.0));
     boxes.write(
         "box",

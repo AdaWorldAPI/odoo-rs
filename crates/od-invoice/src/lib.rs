@@ -13,6 +13,7 @@
 
 mod guard;
 mod host;
+mod i18n;
 mod server;
 pub mod transcript;
 
@@ -372,10 +373,10 @@ impl Session {
             company: company.into(),
             user: context.user.into(),
             today: Some(context.today),
-            float_round: Some(od_generated::odoo_tools_float_utils__float_round),
             context: quiet,
             answers: host::answers(),
             functions: host::functions(),
+            texts: Some(i18n::text),
             database: Some(Rc::clone(database)),
             ..Setup::default()
         });

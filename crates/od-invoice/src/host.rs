@@ -148,11 +148,28 @@ fn shown(date: Date) -> String {
 
 /// `format_date(env, date)`.
 fn format_date(_: &Store, _: &Ctx, args: Args) -> R {
+    in_english(&args, "a date")?;
     Ok(match args.pos.get(1) {
         Some(Value::Date(date)) => Value::str(shown(*date)),
         Some(value) if !value.truthy() => Value::str(""),
         other => return Err(Exc::not_lowered(format!("format_date() of {other:?}"))),
     })
+}
+
+/// Whether a text that is formatted for an environment, or for `lang_code`, is
+/// an English one. How others are written is not here.
+fn in_english(args: &Args, what: &str) -> R<()> {
+    let named = args.kw.iter().find(|(name, _)| &**name == "lang_code");
+    let own = match args.pos.first() {
+        Some(Value::Env(env)) => env.context.get(&Value::str("lang")),
+        _ => None,
+    };
+    match named.map(|(_, language)| language).or(own) {
+        Some(Value::Str(language)) if !language.is_empty() && !language.starts_with("en_") => {
+            Err(Exc::not_lowered(format!("{what} in {language}")))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// `format_list(env, items)`: `a, b, and c`.
@@ -168,8 +185,14 @@ fn format_list(_: &Store, _: &Ctx, args: Args) -> R {
     Ok(Value::str(match &*all {
         [] => String::new(),
         [one] => one.clone(),
-        [one, two] => format!("{one} and {two}"),
-        [most @ .., last] => format!("{}, and {last}", most.join(", ")),
+        [one, two] => {
+            in_english(&args, "a list")?;
+            format!("{one} and {two}")
+        }
+        [most @ .., last] => {
+            in_english(&args, "a list")?;
+            format!("{}, and {last}", most.join(", "))
+        }
     }))
 }
 

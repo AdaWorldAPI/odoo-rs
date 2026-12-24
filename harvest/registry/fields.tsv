@@ -442,6 +442,15 @@ account.fiscal.position	write_date	datetime						1											1		1		fields_tempor
 account.fiscal.position	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 account.fiscal.position	zip_from	char						1											1				fields_textual.Char	
 account.fiscal.position	zip_to	char						1											1				fields_textual.Char	
+account.fiscal.position.account	account_dest_id	many2one	account.account					1											1	restrict			fields_relational.Many2one	{"check_company":true,"required":true}
+account.fiscal.position.account	account_src_id	many2one	account.account					1											1	restrict			fields_relational.Many2one	{"check_company":true,"required":true}
+account.fiscal.position.account	company_id	many2one	res.company			position_id.company_id		1								position_id.company_id					1		fields_relational.Many2one	{"compute_sudo":true}
+account.fiscal.position.account	create_date	datetime						1											1		1		fields_temporal.Datetime	
+account.fiscal.position.account	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+account.fiscal.position.account	display_name	char					_compute_display_name									position_id					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+account.fiscal.position.account	position_id	many2one	account.fiscal.position					1											1	cascade			fields_relational.Many2one	{"required":true}
+account.fiscal.position.account	write_date	datetime						1											1		1		fields_temporal.Datetime	
+account.fiscal.position.account	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 account.full.reconcile	create_date	datetime						1											1		1		fields_temporal.Datetime	
 account.full.reconcile	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 account.full.reconcile	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
@@ -1346,6 +1355,32 @@ product.attribute.value	pav_attribute_line_ids	many2many	product.template.attrib
 product.attribute.value	sequence	integer						1											1				fields_numeric.Integer	{"aggregator":null,"index":true}
 product.attribute.value	write_date	datetime						1											1		1		fields_temporal.Datetime	
 product.attribute.value	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.category	child_id	one2many	product.category	parent_id				1															fields_relational.One2many	{"prefetch":false}
+product.category	complete_name	char					_compute_complete_name	1								name,parent_id.complete_name					1		fields_textual.Char	{"compute_sudo":true,"recursive":true}
+product.category	create_date	datetime						1											1		1		fields_temporal.Datetime	
+product.category	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.category	display_name	char					_compute_display_name								hierarchical_naming	complete_name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+product.category	has_message	boolean					_compute_has_message														1	_search_has_message	fields_misc.Boolean	{"prefetch":false}
+product.category	message_attachment_count	integer					_compute_message_attachment_count														1		fields_numeric.Integer	{"groups":"base.group_user","prefetch":false}
+product.category	message_follower_ids	one2many	mail.followers	res_id				1															fields_relational.One2many	{"groups":"base.group_user","prefetch":false}
+product.category	message_has_error	boolean					_compute_message_has_error														1	_search_message_has_error	fields_misc.Boolean	{"prefetch":false}
+product.category	message_has_error_counter	integer					_compute_message_has_error														1		fields_numeric.Integer	{"prefetch":false}
+product.category	message_has_sms_error	boolean					_compute_message_has_sms_error														1	_search_message_has_sms_error	fields_misc.Boolean	{"prefetch":false}
+product.category	message_ids	one2many	mail.message	res_id	?			1															fields_relational.One2many	{"bypass_search_access":true,"prefetch":false,"?":["domain"]}
+product.category	message_is_follower	boolean					_compute_message_is_follower									message_follower_ids					1	_search_message_is_follower	fields_misc.Boolean	{"prefetch":false}
+product.category	message_needaction	boolean					_compute_message_needaction														1	_search_message_needaction	fields_misc.Boolean	{"prefetch":false}
+product.category	message_needaction_counter	integer					_compute_message_needaction														1		fields_numeric.Integer	{"prefetch":false}
+product.category	message_partner_ids	many2many	res.partner				_compute_message_partner_ids		1					_inverse_message_partner_ids		message_follower_ids						_search_message_partner_ids	fields_relational.Many2many	{"groups":"base.group_user","prefetch":false}
+product.category	name	char						1											1				fields_textual.Char	{"index":"trigram","required":true}
+product.category	parent_id	many2one	product.category					1											1	cascade			fields_relational.Many2one	{"index":true}
+product.category	parent_path	char						1											1				fields_textual.Char	{"index":true}
+product.category	product_count	integer					_compute_product_count														1		fields_numeric.Integer	{"prefetch":false}
+product.category	product_properties_definition	properties_definition						1											1				fields_properties.PropertiesDefinition	{"?":["properties_fields"]}
+product.category	property_account_expense_categ_id	many2one	account.account					1				1			company					restrict			fields_relational.Many2one	{"domain":"[('account_type', 'not in', ('asset_receivable','liability_payable','asset_cash','liability_credit_card','off_balance'))]","index":"btree_not_null","prefetch":"company_dependent","tracking":true}
+product.category	property_account_income_categ_id	many2one	account.account					1				1			company					restrict			fields_relational.Many2one	{"domain":"[('account_type', 'not in', ('asset_receivable','liability_payable','asset_cash','liability_credit_card','off_balance'))]","index":"btree_not_null","prefetch":"company_dependent","tracking":true}
+product.category	website_message_ids	one2many	mail.message	res_id	?			1															fields_relational.One2many	{"bypass_search_access":true,"prefetch":false,"?":["domain"]}
+product.category	write_date	datetime						1											1		1		fields_temporal.Datetime	
+product.category	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 product.product	account_tag_ids	many2many	account.account.tag			product_tmpl_id.account_tag_ids										product_tmpl_id.account_tag_ids			1			?	fields_relational.Many2many	{"domain":null,"inherited":true,"prefetch":false,"related_sudo":false}
 product.product	active	boolean						1					true						1				fields_misc.Boolean	
 product.product	activity_date_deadline	date					_compute_activity_date_deadline									activity_ids.date_deadline					1	_search_activity_date_deadline	fields_temporal.Date	{"groups":"base.group_user","prefetch":false}
@@ -1755,6 +1790,24 @@ res.country	vat_label	char						1											1				fields_textual.Char	{"translate
 res.country	write_date	datetime						1											1		1		fields_temporal.Datetime	
 res.country	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 res.country	zip_required	boolean						1					true						1				fields_misc.Boolean	
+res.country.group	code	char						1											1				fields_textual.Char	
+res.country.group	country_ids	many2many	res.country					1									res_country_res_country_group_rel:res_country_group_id:res_country_id		1				fields_relational.Many2many	{"prefetch":false}
+res.country.group	create_date	datetime						1											1		1		fields_temporal.Datetime	
+res.country.group	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+res.country.group	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+res.country.group	exclude_state_ids	many2many	res.country.state					1									res_country_group_res_country_state_rel:res_country_group_id:res_country_state_id		1				fields_relational.Many2many	{"prefetch":false}
+res.country.group	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+res.country.group	pricelist_ids	many2many	product.pricelist					1									res_country_group_pricelist_rel:res_country_group_id:pricelist_id		1				fields_relational.Many2many	{"prefetch":false}
+res.country.group	write_date	datetime						1											1		1		fields_temporal.Datetime	
+res.country.group	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+res.country.state	code	char						1											1				fields_textual.Char	{"required":true}
+res.country.state	country_id	many2one	res.country					1											1	restrict			fields_relational.Many2one	{"index":true,"required":true}
+res.country.state	create_date	datetime						1											1		1		fields_temporal.Datetime	
+res.country.state	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+res.country.state	display_name	char					_compute_display_name								formatted_display_name	country_id,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+res.country.state	name	char						1											1				fields_textual.Char	{"required":true}
+res.country.state	write_date	datetime						1											1		1		fields_temporal.Datetime	
+res.country.state	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 res.currency	active	boolean						1					true						1				fields_misc.Boolean	
 res.currency	create_date	datetime						1											1		1		fields_temporal.Datetime	
 res.currency	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	

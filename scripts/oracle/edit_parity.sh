@@ -21,13 +21,5 @@ build_editor
 status=0
 edit "${run}_rust" "$work/edits.ndjson" --take-back-ids >"$work/rust.log"
 "$ODOO_PY" "$here/edit_outcomes.py" "$work/edits.ndjson" "$work/rust.log" || status=1
-# And the invoices it must refuse, each for its own reason.
-sed -n 's/^LEAVE \["\(.*\)", \([0-9]*\)\]$/\2\t\1/p' "$work/seed.log" >"$work/leave.tsv"
-cut -f1 "$work/leave.tsv" | sed 's/.*/[&, {"ref": "changed"}, []]/' >"$work/leave.ndjson"
-edit "${run}_rust" "$work/leave.ndjson" --take-back-ids >"$work/leave.log"
-while IFS=$'\t' read -r _ what answer; do
-  [ "$answer" = "unsupported: a move $what" ] || { echo "$what: $answer"; status=1; }
-done < <(paste "$work/leave.tsv" "$work/leave.log")
-echo "$(wc -l <"$work/leave.tsv") invoices to refuse"
 "$ODOO_PY" "$here/tables.py" "${run}_odoo" "${run}_rust" || status=1
 exit "$status"

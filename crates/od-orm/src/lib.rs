@@ -10,4 +10,4 @@ mod registry;
 mod store;
 
 pub use registry::{Field, Registry};
-pub use store::{Answer, Function, Setup, Store};
+pub use store::{Answer, Function, Setup, Store, Texts};
