@@ -73,12 +73,29 @@ impl Triggers {
         trees.collect::<Result<_, _>>().map(Self)
     }
 
-    /// The place of each field that is due after a change of these.
-    pub(crate) fn places(&self, model: &str, names: &[&str]) -> HashMap<Id, usize> {
+    /// What a change of a field makes due, on any record.
+    pub(crate) fn after(&self, model: &str, name: &str) -> Vec<&Id> {
+        let tree = self.0.get(&(model.to_owned(), name.to_owned()));
+        let mut all = Vec::new();
+        flatten(&tree.into_iter().collect::<Vec<_>>(), &mut all);
+        all
+    }
+
+    /// The place of each field that is due after a change of these. Odoo goes
+    /// through `relations` before it changes anything, and then through `names`,
+    /// which are all of them.
+    pub(crate) fn places(
+        &self,
+        model: &str,
+        relations: &[&str],
+        names: &[&str],
+    ) -> HashMap<Id, usize> {
         let field = |name: &&str| self.0.get(&(model.to_owned(), (*name).to_owned()));
-        let trees: Vec<&Tree> = names.iter().filter_map(field).collect();
         let mut order = Vec::new();
-        flatten(&trees, &mut order);
+        for names in [relations, names] {
+            let trees: Vec<&Tree> = names.iter().filter_map(field).collect();
+            flatten(&trees, &mut order);
+        }
         let mut places = HashMap::new();
         for (place, id) in order.into_iter().enumerate() {
             places.entry(id.clone()).or_insert(place);
@@ -97,16 +114,19 @@ mod tests {
             m.a\t[[\"m.x\"],[[\"m.of\",[[\"m.y\"],[]]],[\"n.of\",[[\"n.z\"],[]]]]]\n\
             m.b\t[[\"m.w\",\"m.x\"],[[\"n.of\",[[\"n.v\"],[]]],[\"m.of\",[[\"m.u\"],[]]]]]";
         let triggers = Triggers::parse(table).unwrap();
-        let order = |names: &[&str]| {
-            let mut all: Vec<_> = triggers.places("m", names).into_iter().collect();
+        let after = |relations: &[&str], names: &[&str]| {
+            let mut all: Vec<_> = triggers.places("m", relations, names).into_iter().collect();
             all.sort_by_key(|(_, place)| *place);
             let names = all.into_iter().map(|((_, name), _)| name);
             names.collect::<String>()
         };
+        let order = |names: &[&str]| after(&[], names);
         assert_eq!(order(&["a"]), "xyz");
         // By relation, not by which of the two changed.
         assert_eq!(order(&["a", "b"]), "xwyuzv");
         assert_eq!(order(&["c"]), "");
+        // Those of a relation come before all.
+        assert_eq!(after(&["b"], &["a", "b"]), "wxvuyz");
         assert!(Triggers::parse("field\ttree\nm.a\t[]").is_err());
     }
 }

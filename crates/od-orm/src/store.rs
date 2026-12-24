@@ -182,7 +182,9 @@ struct Inner {
     marked: RefCell<Vec<Place>>,
     /// The order of what is due after changes that there were, by the model and
     /// the fields.
-    places: RefCell<HashMap<Vec<String>, Places>>,
+    places: RefCell<HashMap<Vec<String>, Rc<Places>>>,
+    /// The same of what is still searched for, after all changes before that.
+    deferred: RefCell<Places>,
     env: Rc<Env>,
     today: Option<Date>,
     company: i64,
@@ -964,31 +966,71 @@ impl Store {
 
     /// The same for some fields that change together.
     fn all_changed(&self, model: &str, id: i64, names: &[&str]) {
-        for name in names {
-            let place = (model.to_owned(), id, (*name).to_owned());
-            self.spread(&mut HashSet::new(), place);
-        }
+        names
+            .iter()
+            .for_each(|name| self.mark_after(model, id, name));
         self.give_turns(model, names);
+    }
+
+    /// Mark what depends on a field of a record. It has no turn yet.
+    fn mark_after(&self, model: &str, id: i64, name: &str) {
+        let place = (model.to_owned(), id, name.to_owned());
+        self.spread(&mut HashSet::new(), place);
+    }
+
+    /// The order in which Odoo marks what is due after a change of these fields.
+    fn places_after(&self, model: &str, names: &[&str]) -> Rc<Places> {
+        let Some(triggers) = self.0.triggers.filter(|_| !names.is_empty()) else {
+            return Rc::default();
+        };
+        let of = [&model].into_iter().chain(names);
+        let of: Vec<String> = of.map(|name| (*name).to_owned()).collect();
+        if let Some(known) = self.0.places.borrow().get(&of) {
+            return Rc::clone(known);
+        }
+        let is_relation = |model: &str, name: &str| {
+            let field = self.0.registry.field(model, name);
+            field.is_some_and(Field::is_relation)
+        };
+        // `Registry.is_modifying_relations`.
+        let mut relations = names.to_vec();
+        relations.retain(|name| {
+            let after = || triggers.after(model, name);
+            is_relation(model, name) || after().iter().any(|(model, name)| is_relation(model, name))
+        });
+        let places = Rc::new(triggers.places(model, &relations, names));
+        let known = Rc::clone(&places);
+        self.0.places.borrow_mut().insert(of, known);
+        places
     }
 
     /// Put what was marked behind what is due already, in the order that Odoo
     /// marks it in after a change of these fields.
     fn give_turns(&self, model: &str, names: &[&str]) {
-        let mut marked = self.0.marked.take();
-        if marked.len() > 1 {
-            let of = [&model].into_iter().chain(names);
-            let of = of.map(|name| (*name).to_owned()).collect();
-            let mut places = self.0.places.borrow_mut();
-            let places = places.entry(of).or_insert_with(|| {
-                let triggers = self.0.triggers;
-                triggers.map_or_else(HashMap::new, |all| all.places(model, names))
-            });
-            marked.sort_by_cached_key(|(model, _, name)| {
-                let place = places.get(&(model.clone(), name.clone()));
-                let field = self.0.registry.field(model, name);
-                (place.copied().unwrap_or(usize::MAX), field.map(|f| f.place))
-            });
+        let is_later = self.live().is_some_and(Live::has_later);
+        if is_later || self.0.marked.borrow().len() > 1 {
+            let places = self.places_after(model, names);
+            if is_later {
+                let mut deferred = self.0.deferred.borrow_mut();
+                let behind = deferred.values().max().map_or(0, |last| last + 1);
+                for (id, place) in places.iter() {
+                    deferred.entry(id.clone()).or_insert(behind + place);
+                }
+            }
+            self.turns_by(&places);
+        } else {
+            self.turns_by(&Places::default());
         }
+    }
+
+    /// The same, where the order is known.
+    fn turns_by(&self, places: &Places) {
+        let mut marked = self.0.marked.take();
+        marked.sort_by_cached_key(|(model, _, name)| {
+            let place = places.get(&(model.clone(), name.clone()));
+            let field = self.0.registry.field(model, name);
+            (place.copied().unwrap_or(usize::MAX), field.map(|f| f.place))
+        });
         let mut due = self.0.due.borrow_mut();
         for (model, id, name) in marked {
             let field = (model, name);
@@ -1188,6 +1230,21 @@ impl Store {
         value: &Value,
         env: &Rc<Env>,
     ) -> R<()> {
+        self.assign_one(ctx, model, id, name, value, env)?;
+        self.give_turns(model, &[name]);
+        Ok(())
+    }
+
+    /// The same as one part of a change: what is marked has no turn yet.
+    fn assign_one(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        name: &str,
+        value: &Value,
+        env: &Rc<Env>,
+    ) -> R<()> {
         let field = self.known(model, name)?;
         if field.company_dependent && id > 0 && self.live().is_some() {
             return Err(Exc::not_lowered(format!(
@@ -1246,11 +1303,11 @@ impl Store {
                 .borrow()
                 .contains(&(model.to_owned(), id, field.compute.clone()));
         if !same && !computed {
-            self.changed(model, id, name);
+            self.mark_after(model, id, name);
             for (owner, lines) in self.0.registry.backwards(model, name) {
-                for id in &owners {
-                    self.changed(owner, *id, lines);
-                }
+                owners
+                    .iter()
+                    .for_each(|id| self.mark_after(owner, *id, lines));
             }
         }
         Ok(())
@@ -1369,20 +1426,22 @@ impl Store {
         let names: Vec<Rc<str>> = pairs.iter().map(|(n, _)| Rc::clone(n)).collect();
         self.protecting(model, &[id], &names, || {
             for (name, value) in &pairs {
-                self.assign(ctx, model, id, name, value, env)?;
+                self.assign_one(ctx, model, id, name, value, env)?;
             }
             // Written is changed, also when the value is the same, and so is the
             // list on the other side of a many2one.
             let changed: Vec<&str> = names.iter().map(|name| &**name).collect();
-            self.all_changed(model, id, &changed);
             for name in &names {
+                self.mark_after(model, id, name);
                 let slot = self.slot(model, id, name);
                 if let Some(Value::Records(r)) = slot.map(|s| s.value) {
                     for (owner, lines) in self.0.registry.backwards(model, name) {
-                        r.ids.iter().for_each(|id| self.changed(owner, *id, lines));
+                        let ids = r.ids.iter();
+                        ids.for_each(|id| self.mark_after(owner, *id, lines));
                     }
                 }
             }
+            self.give_turns(model, &changed);
             Ok(())
         })?;
         Ok(given)

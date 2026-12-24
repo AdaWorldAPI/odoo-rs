@@ -103,6 +103,11 @@ impl Live {
         self.whole.borrow().contains(&place)
     }
 
+    /// Whether there is a search to do for what is due.
+    pub(super) fn has_later(&self) -> bool {
+        !self.later.borrow().is_empty()
+    }
+
     /// Forget everything, also what was not written, and what went wrong with it.
     pub(super) fn forget(&self) {
         self.failed.borrow_mut().take();
@@ -700,6 +705,15 @@ impl Store {
     /// Search for what depends on the changes so far. A search writes out what
     /// it reads, so there must be no record that is only half made.
     pub(super) fn settle_later(&self, ctx: &Ctx, live: &Live) -> R<()> {
+        let searched = self.search_later(ctx, live);
+        self.turns_by(&self.0.deferred.borrow());
+        if !live.has_later() {
+            self.0.deferred.borrow_mut().clear();
+        }
+        searched
+    }
+
+    fn search_later(&self, ctx: &Ctx, live: &Live) -> R<()> {
         let mut done = BTreeSet::new();
         while live.unfinished.get() == 0 {
             let next = live.later.borrow_mut().pop_first();
@@ -732,7 +746,6 @@ impl Store {
                 for place in self.mark(&dependent, field, id, &mut seen) {
                     self.spread(&mut seen, place);
                 }
-                self.give_turns(&dependent.model, &[]);
             }
         }
         Ok(())

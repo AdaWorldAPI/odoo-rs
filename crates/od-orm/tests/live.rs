@@ -30,7 +30,7 @@ line\tactive\tboolean\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tdoc_id\tmany2one\tdoc\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\trank\tchar\t\t\t\t\t_rank\t1\t\t\t\t\t\t\t\tactive
-line\tarea\tchar\t\t\t\t\t_area\t1\t\t\t\t\t\t\t\tactive
+line\tarea\tchar\t\t\t\t\t_area\t1\t\t\t\t\t\t\t\tactive,kind
 tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
 const MODELS: &str =
     "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\t";
@@ -603,13 +603,25 @@ fn what_is_due_is_computed_in_its_turn() {
             f: |ctx, args| ran(ctx, &args, "rank"),
         },
     ];
-    let trees = "field\ttree\nline.active\t[[\"line.area\",\"line.rank\"],[]]";
-    let trees: &Triggers = Box::leak(Box::new(Triggers::parse(trees).unwrap()));
-    let (_, store, ctx) = open_in_order(METHODS, Some(trees));
     let line = Value::records("line", vec![1], Rc::new(Env::default()));
-    ops::setitem(&ctx, &line, Value::str("active"), Value::Bool(false)).unwrap();
-    store.flush_all(&ctx, &store.env()).unwrap();
-    assert_eq!(RAN.take(), ["area", "rank"]);
+    let ran_after = |trees: &str, names: &[&str]| {
+        let trees = Triggers::parse(&format!("field\ttree\n{trees}")).unwrap();
+        let (_, store, ctx) = open_in_order(METHODS, Some(Box::leak(Box::new(trees))));
+        let values = dict("active", Value::Bool(false));
+        for name in names {
+            ops::setitem(&ctx, &values, Value::str(*name), Value::str("new")).unwrap();
+        }
+        ops::call_method(&ctx, &line, "write", Args::new().pos(values)).unwrap();
+        store.flush_all(&ctx, &store.env()).unwrap();
+        RAN.take()
+    };
+    let trees = "line.active\t[[\"line.area\",\"line.rank\"],[]]";
+    assert_eq!(ran_after(trees, &[]), ["area", "rank"]);
+    // What is written together has one order: what is due on the same record goes
+    // before what is so by a relation, whichever of the two fields it is due for.
+    let trees = "line.active\t[[],[[\"line.doc_id\",[[\"line.rank\"],[]]]]]\n\
+                 line.kind\t[[\"line.area\"],[]]";
+    assert_eq!(ran_after(trees, &["kind"]), ["area", "rank"]);
 
     let (_, store, ctx) = open_with(METHODS);
     let lines = || match ops::getitem(&ctx, &docs(&[1]), &Value::str("lines")).unwrap() {
