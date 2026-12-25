@@ -372,7 +372,6 @@ CALLEE_NOT_NAMED	odoo::mail.thread::message_post
 CALLEE_NOT_NAMED	odoo::mail.thread::message_post_with_source
 CALLEE_NOT_NAMED	odoo::mail.thread::unlink
 CALLEE_NOT_NAMED	odoo::mail.thread::write
-CALLEE_NOT_NAMED	odoo::mail.tracking.value::_create_tracking_values
 CALLEE_NOT_NAMED	odoo::mail.tracking.value::_filter_has_field_access
 CALLEE_NOT_NAMED	odoo::mail.tracking.value::_tracking_value_format_model
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.account_move::account.move::_post

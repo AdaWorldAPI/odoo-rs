@@ -11978,8 +11978,6 @@ UNRESOLVED_CALL	odoo::mail.thread::unlink	dynamic	RUFF_LOWER	addons/mail/models/
 UNRESOLVED_CALL	odoo::mail.thread::unlink	dynamic	RUFF_LOWER	addons/mail/models/mail_thread.py	19583	19698
 UNRESOLVED_CALL	odoo::mail.thread::write	dynamic	RUFF_LOWER	addons/mail/models/mail_thread.py	18702	18715
 UNRESOLVED_CALL	odoo::mail.thread::write	dynamic	RUFF_LOWER	addons/mail/models/mail_thread.py	18864	18877
-UNRESOLVED_CALL	odoo::mail.tracking.value::_create_tracking_values	dynamic	RUFF_LOWER	addons/mail/models/mail_tracking_value.py	4669	4688
-UNRESOLVED_CALL	odoo::mail.tracking.value::_create_tracking_values	dynamic	RUFF_LOWER	addons/mail/models/mail_tracking_value.py	4832	4851
 UNRESOLVED_CALL	odoo::mail.tracking.value::_filter_has_field_access	dynamic	RUFF_LOWER	addons/mail/models/mail_tracking_value.py	2061	2076
 UNRESOLVED_CALL	odoo::mail.tracking.value::_tracking_value_format_model	dynamic	RUFF_LOWER	addons/mail/models/mail_tracking_value.py	10380	10474
 UNRESOLVED_CALL	odoo::odoo.addons.account.models.account_move::account.move::_post	dynamic	RUFF_LOWER	addons/account/models/account_move.py	276219	276264

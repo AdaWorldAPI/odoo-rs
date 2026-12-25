@@ -3312,6 +3312,7 @@
     "datetime.datetime.combine",
     "datetime.datetime.fromisoformat",
     "datetime.datetime.min",
+    "datetime.datetime.min.time",
     "datetime.datetime.now",
     "datetime.datetime.strptime",
     "datetime.time.max",
@@ -3565,7 +3566,7 @@
     {
       "reason": "method_not_resolved",
       "remedy": "add a slice module or a boundary call",
-      "count": 109,
+      "count": 107,
       "items": [
         "_action_send_mail at addons/mail/models/mail_thread.py:2640",
         "_action_send_mail at addons/mail/models/mail_thread.py:2718",
@@ -3670,8 +3671,6 @@
         "search at odoo/addons/base/models/res_lang.py:348",
         "send at addons/sms/models/mail_thread.py:231",
         "splitlines at addons/mail/models/mail_thread.py:3808",
-        "time at addons/mail/models/mail_tracking_value.py:102",
-        "time at addons/mail/models/mail_tracking_value.py:103",
         "time at odoo/tools/date_utils.py:117",
         "timetuple at odoo/orm/fields_temporal.py:60",
         "unaccent at odoo/orm/fields.py:1326",

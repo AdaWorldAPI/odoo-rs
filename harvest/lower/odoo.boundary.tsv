@@ -155,7 +155,6 @@ search	ORM	3	odoo/orm/models.py:1374	undeclared
 send	NOT_FOUND	1	-	undeclared
 sms_content_to_rendered_html	NOT_FOUND	1	-	-
 splitlines	NOT_FOUND	1	-	undeclared
-time	NOT_FOUND	1	-	undeclared
 tostring	NOT_FOUND	1	-	-
 unaccent	NOT_FOUND	1	-	undeclared
 unescape	NOT_FOUND	1	-	-
