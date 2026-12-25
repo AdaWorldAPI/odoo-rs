@@ -48020,12 +48020,12 @@ let mut l_reset_password_enabled = rt::Value::Unbound;
 let mut l_values = rt::Value::Unbound;
 l_reset_password_enabled = self::odoo_tools_misc__str2bool(ctx, rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.config_parameter"))?, "sudo", rt::Args::new())?, "get_param", rt::Args::new().pos(rt::Value::str("auth_signup.reset_password")).pos(rt::Value::Bool(true)))?))?;
 l_values = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("browser"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("content"), rt::call::load(&l_content, "content")?)?; d1.insert(rt::Value::str("event_datetime"), rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "now", rt::Args::new())?)?; d1.insert(rt::Value::str("ip_address"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("location_address"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("suggest_password_reset"), { let b2 = rt::ops::call_method(ctx, &rt::call::load(&l_kwargs, "kwargs")?, "get", rt::Args::new().pos(rt::Value::str("suggest_password_reset")).pos(rt::Value::Bool(true)))?; if !rt::ops::truth(&b2)? { b2 } else { rt::call::load(&l_reset_password_enabled, "reset_password_enabled")? } })?; d1.insert(rt::Value::str("user"), rt::call::load(&l_self, "self")?)?; d1.insert(rt::Value::str("useros"), rt::Value::Bool(false))?; rt::Value::dict(d1) };
-if !(rt::ops::truth(&self::odoo_http__const_request(ctx)?)?) {
+if !(rt::ops::truth(&rt::builtins::constant("None")?)?) {
 return Ok(rt::call::load(&l_values, "values")?);
 }
-l_city = { let b3 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "geoip")?, "get", rt::Args::new().pos(rt::Value::str("city")))?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::Bool(false) } };
-l_region = { let b4 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "geoip")?, "get", rt::Args::new().pos(rt::Value::str("region_name")))?; if rt::ops::truth(&b4)? { b4 } else { rt::Value::Bool(false) } };
-l_country = { let b5 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "geoip")?, "get", rt::Args::new().pos(rt::Value::str("country")))?; if rt::ops::truth(&b5)? { b5 } else { rt::Value::Bool(false) } };
+l_city = { let b3 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "geoip")?, "get", rt::Args::new().pos(rt::Value::str("city")))?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::Bool(false) } };
+l_region = { let b4 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "geoip")?, "get", rt::Args::new().pos(rt::Value::str("region_name")))?; if rt::ops::truth(&b4)? { b4 } else { rt::Value::Bool(false) } };
+l_country = { let b5 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "geoip")?, "get", rt::Args::new().pos(rt::Value::str("country")))?; if rt::ops::truth(&b5)? { b5 } else { rt::Value::Bool(false) } };
 if rt::ops::truth(&rt::call::load(&l_country, "country")?)? {
 if ((rt::ops::truth(&rt::call::load(&l_region, "region")?)?) && (rt::ops::truth(&rt::call::load(&l_city, "city")?)?)) {
 {
@@ -48045,19 +48045,19 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("loc
 }
 }
 {
-let v9 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "httprequest")?, "environ")?, &rt::Value::str("REMOTE_ADDR"))?;
+let v9 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "httprequest")?, "environ")?, &rt::Value::str("REMOTE_ADDR"))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("ip_address"), v9.clone())?;
 }
-if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "httprequest")?, "user_agent")?)? {
-if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "httprequest")?, "user_agent")?, "browser")?)? {
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "httprequest")?, "user_agent")?)? {
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "httprequest")?, "user_agent")?, "browser")?)? {
 {
-let v10 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "httprequest")?, "user_agent")?, "browser")?, "capitalize", rt::Args::new())?;
+let v10 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "httprequest")?, "user_agent")?, "browser")?, "capitalize", rt::Args::new())?;
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("browser"), v10.clone())?;
 }
 }
-if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "httprequest")?, "user_agent")?, "platform")?)? {
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "httprequest")?, "user_agent")?, "platform")?)? {
 {
-let v11 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "httprequest")?, "user_agent")?, "platform")?, "capitalize", rt::Args::new())?;
+let v11 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "httprequest")?, "user_agent")?, "platform")?, "capitalize", rt::Args::new())?;
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("useros"), v11.clone())?;
 }
 }
@@ -48192,7 +48192,7 @@ l__ = i9;
 x4.push(rt::call::load(&l_code, "code")?); } rt::Value::list(x4) };
 l_lang = rt::ops::call_method(ctx, &rt::call::load(&l_context, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?;
 if { let c10 = rt::call::load(&l_lang, "lang")?; let c11 = rt::call::load(&l_langs, "langs")?; !rt::ops::contains(ctx, &c11, &c10)? } {
-l_lang = if rt::ops::truth(&self::odoo_http__const_request(ctx)?)? { rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "best_lang")? } else { rt::Value::None };
+l_lang = if rt::ops::truth(&rt::builtins::constant("None")?)? { rt::ops::attr(ctx, &rt::builtins::constant("None")?, "best_lang")? } else { rt::Value::None };
 if { let c12 = rt::call::load(&l_lang, "lang")?; let c13 = rt::call::load(&l_langs, "langs")?; !rt::ops::contains(ctx, &c13, &c12)? } {
 l_lang = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "with_context", rt::Args::new().kw("prefetch_fields", rt::Value::Bool(false)))?, "company_id")?, "partner_id")?, "lang")?;
 if { let c14 = rt::call::load(&l_lang, "lang")?; let c15 = rt::call::load(&l_langs, "langs")?; !rt::ops::contains(ctx, &c15, &c14)? } {
@@ -48431,7 +48431,7 @@ return Err(e);
 }
 l_result = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_has_group", rt::Args::new().pos(rt::call::load(&l_group_ext_id, "group_ext_id")?))?;
 if { let c3 = rt::call::load(&l_group_ext_id, "group_ext_id")?; let c4 = rt::Value::str("base.group_no_one"); rt::ops::eq(&c3, &c4)? } {
-l_result = { let b5 = rt::call::load(&l_result, "result")?; if !rt::ops::truth(&b5)? { b5 } else { rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b6 = self::odoo_http__const_request(ctx)?; if !rt::ops::truth(&b6)? { b6 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &self::odoo_http__const_request(ctx)?, "session")?, "debug")? } }))? } };
+l_result = { let b5 = rt::call::load(&l_result, "result")?; if !rt::ops::truth(&b5)? { b5 } else { rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b6 = rt::builtins::constant("None")?; if !rt::ops::truth(&b6)? { b6 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::builtins::constant("None")?, "session")?, "debug")? } }))? } };
 }
 return Ok(rt::call::load(&l_result, "result")?);
 Ok(rt::Value::None)
@@ -53435,16 +53435,6 @@ pub fn odoo_addons_base_models_ir_config_parameter__const__default_parameters(_c
 /// `odoo.http.DEFAULT_LANG`, odoo/http.py:231-231
 pub fn odoo_http__const_DEFAULT_LANG(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.http.DEFAULT_LANG", |ctx| Ok(rt::Value::str("en_US")))
-}
-
-/// `odoo.http._request_stack`, odoo/http.py:1455-1455. Not lowered.
-pub fn odoo_http__const__request_stack(_ctx: &rt::Ctx) -> rt::R {
-    rt::call::not_lowered("odoo.http._request_stack: name_not_resolved (werkzeug.local.LocalStack) at odoo/http.py:1455")
-}
-
-/// `odoo.http.request`, odoo/http.py:1456-1456
-pub fn odoo_http__const_request(ctx: &rt::Ctx) -> rt::R {
-    ctx.global("odoo.http.request", |ctx| Ok(rt::call::call(ctx, &self::odoo_http__const__request_stack(ctx)?, rt::Args::new())?))
 }
 
 /// `odoo.addons.base.models.res_lang.intersperse_pat`, odoo/addons/base/models/res_lang.py:509-509

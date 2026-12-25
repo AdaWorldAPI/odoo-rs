@@ -719,8 +719,8 @@
     "class_cases.case_sql",
     "class_cases.case_stack_map"
   ],
-  "lowered": 2100,
-  "not_lowered": 75,
+  "lowered": 2099,
+  "not_lowered": 74,
   "units": {
     "odoo::_unknown::_name@get": "odoo/addons/base/models/ir_model.py:211-211",
     "odoo::account.account.tag::_field_to_sql": "addons/account/models/account_account_tag.py:50-68",
@@ -1868,8 +1868,6 @@
     "odoo::odoo.addons.payment.models.payment_transaction::payment.transaction::_post_process": "addons/payment/models/payment_transaction.py:1112-1122",
     "odoo::odoo.addons.product.models.product_template::_logger": "addons/product/models/product_template.py:14-14",
     "odoo::odoo.http::DEFAULT_LANG": "odoo/http.py:231-231",
-    "odoo::odoo.http::_request_stack": "odoo/http.py:1455-1455",
-    "odoo::odoo.http::request": "odoo/http.py:1456-1456",
     "odoo::odoo.orm.commands.Command::CLEAR": "odoo/orm/commands.py:40-40",
     "odoo::odoo.orm.commands.Command::CREATE": "odoo/orm/commands.py:35-35",
     "odoo::odoo.orm.commands.Command::DELETE": "odoo/orm/commands.py:37-37",
@@ -2899,6 +2897,7 @@
     "odoo::uom.uom::round": "addons/uom/models/uom_uom.py:116-119"
   },
   "primitives": [
+    "None",
     "NotImplemented",
     "abs",
     "all",
@@ -3085,7 +3084,7 @@
     {
       "reason": "name_not_resolved",
       "remedy": "add a slice module, an alias or a polyfill primitive",
-      "count": 54,
+      "count": 53,
       "items": [
         "account.account._get_closest_parent_account stops at addons/account/models/account_account.py:645: bisect.bisect_left",
         "account.account.default_get stops at addons/account/models/account_account.py:726: contextlib.suppress",
@@ -3121,7 +3120,6 @@
         "odoo.tools.misc.SENTINEL stops at odoo/tools/misc.py:136: odoo.tools.misc.Sentinel.SENTINEL",
         "odoo.addons.base.models.ir_model._lt stops at odoo/addons/base/models/ir_model.py:22: odoo.tools.translate.LazyTranslate",
         "odoo.addons.base.models.ir_config_parameter._default_parameters stops at odoo/addons/base/models/ir_config_parameter.py:19: uuid.uuid4",
-        "odoo.http._request_stack stops at odoo/http.py:1455: werkzeug.local.LocalStack",
         "odoo.addons.payment.models.payment_transaction._logger stops at addons/payment/models/payment_transaction.py:21: odoo.addons.payment.logging.get_payment_logger",
         "odoo.orm.fields.Field.__init_subclass__ stops at odoo/orm/fields.py:338: dir",
         "odoo.orm.fields.Field.__set_name__ stops at odoo/orm/fields.py:391: globals",
