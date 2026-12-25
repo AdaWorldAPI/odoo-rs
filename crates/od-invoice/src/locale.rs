@@ -49,8 +49,25 @@ pub(crate) fn list(items: &[String], style: &str, language: &str) -> R<String> {
         let pattern = of.and_then(|of| of.get(&*format!("list.{style}.{part}")));
         pattern.ok_or_else(|| Exc::new("KeyError", format!("'{style}'")))
     };
+    // The pattern is read once: what an item has in braces is its own.
     let join = |pattern: &str, one: &str, other: &str| {
-        pattern.replacen("{0}", one, 1).replacen("{1}", other, 1)
+        let mut out = String::new();
+        let mut rest = pattern;
+        while let Some(at) = rest.find(['{']) {
+            out.push_str(&rest[..at]);
+            rest = &rest[at..];
+            if let Some(after) = rest.strip_prefix("{0}") {
+                out.push_str(one);
+                rest = after;
+            } else if let Some(after) = rest.strip_prefix("{1}") {
+                out.push_str(other);
+                rest = after;
+            } else {
+                out.push('{');
+                rest = &rest[1..];
+            }
+        }
+        out + rest
     };
     Ok(match items {
         [] => String::new(),
@@ -206,5 +223,14 @@ mod tests {
             "KeyError"
         );
         assert!(has("fr_FR") && !has("xx_XX"));
+        let braces = ["Invoice {1}".to_owned(), "{0}".to_owned(), "c".to_owned()];
+        assert_eq!(
+            list(&braces[..2], "standard", "en_US").unwrap(),
+            "Invoice {1} and {0}"
+        );
+        assert_eq!(
+            list(&braces, "standard", "en_US").unwrap(),
+            "Invoice {1}, {0}, and c"
+        );
     }
 }
