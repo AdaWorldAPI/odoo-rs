@@ -771,6 +771,7 @@
 {"s":"odoo:ir_model","p":"has_callback","o":"ondelete:odoo:marketing_card/ir_model._delete_linked_campaigns","f":0.95,"c":0.9}
 {"s":"odoo:ir_model_fields","p":"has_callback","o":"ondelete:odoo:website/ir_model_fields._check_if_used_in_website_form","f":0.95,"c":0.9}
 {"s":"odoo:base_sparse_field/ir_model_fields.ttype","p":"virtually_overrides","o":"odoo:ir_model_fields.ttype","f":0.95,"c":0.9}
+{"s":"odoo:website/ir_rule._eval_context","p":"virtually_overrides","o":"odoo:ir_rule._eval_context","f":0.95,"c":0.9}
 {"s":"odoo:ir_sequence","p":"has_callback","o":"ondelete:odoo:point_of_sale/ir_sequence._unlink_sequence","f":0.95,"c":0.9}
 {"s":"odoo:payment_aps/payment_transaction._compute_reference","p":"virtually_overrides","o":"odoo:payment_transaction._compute_reference","f":0.95,"c":0.9}
 {"s":"odoo:payment_asiapay/payment_transaction._compute_reference","p":"virtually_overrides","o":"odoo:payment_transaction._compute_reference","f":0.95,"c":0.9}

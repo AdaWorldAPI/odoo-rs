@@ -4,7 +4,7 @@ usage: pick_actions.py <fixture.ndjson.gz> <record>...
 
 A record is what `od-edit --record` wrote in a run whose tables Odoo's equal. The
 fixture gets the first action of each kind and outcome: what was done to which
-values, or the message of the refusal.
+values, or the message of the refusal, by the superuser and by another user.
 """
 import gzip
 import json
@@ -33,7 +33,8 @@ for record in records:
         step = json.loads(line)
         # A payment has many values, of which one is enough.
         key = kind(step)[:2] if step["action"][0] in ("pay", "payment", "reverse") else kind(step)
-        picked.setdefault(key, step)
+        # Who is no superuser is asked whether they may, which is more questions.
+        picked.setdefault((step["user"] == 1, *key), step)
 with gzip.GzipFile(fixture, "wb", 9, mtime=0) as out:
     out.write("".join(json.dumps(step) + "\n" for step in picked.values()).encode())
 print(len(picked), "actions")

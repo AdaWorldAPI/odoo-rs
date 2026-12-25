@@ -13,9 +13,10 @@ edits, lines = (open(path).read().splitlines() for path in sys.argv[1:3])
 assert len(edits) == len(lines), f"{len(edits)} edits, {len(lines)} answers"
 counts, wrong = collections.Counter(), 0
 for edit, line in zip(map(json.loads, edits), lines):
-    answer = line.split("\t")[0]
+    # The ids of what was made come after a tab; a message may have tabs.
+    answer = "done" if line.startswith("done\t") else line
     step = edit[0] if isinstance(edit[0], str) else "create" if isinstance(edit[0], dict) else "write"
-    if len(edit) == {"reverse": 4, "create": 3, "write": 3, "pay": 3, "payment": 3}.get(step, 2):
+    if len(edit) == {"reverse": 4, "create": 3, "write": 3, "pay": 3, "payment": 3, "bank": 4}.get(step, 2):
         fits = answer == "done"
         counts[step if fits else "wrongly refused"] += 1
     else:

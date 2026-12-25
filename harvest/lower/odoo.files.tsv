@@ -60,6 +60,7 @@ odoo/addons/base/models/decimal_precision.py	4c67e9085f4ba529
 odoo/addons/base/models/ir_config_parameter.py	ae918e5dd40aa940
 odoo/addons/base/models/ir_default.py	920b8db2820bb184
 odoo/addons/base/models/ir_model.py	f48e9f17b3f8f151
+odoo/addons/base/models/ir_rule.py	662193742e19b7f1
 odoo/addons/base/models/ir_sequence.py	5a012d967661c46a
 odoo/addons/base/models/res_bank.py	dcda8dabd282e088
 odoo/addons/base/models/res_company.py	80a74f1b4e304235
@@ -91,4 +92,5 @@ odoo/tools/misc.py	da7f63a082360556
 odoo/tools/query.py	47ba203b0f3d168a
 odoo/tools/set_expression.py	00b83459ea73b5cb
 odoo/tools/sql.py	440d039029b0f208
+odoo/tools/translate.py	5551ecbb0cc0f67e
 vendor/python/_collections_abc.py	778b3756a67cc631

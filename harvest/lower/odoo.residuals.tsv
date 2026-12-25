@@ -16,7 +16,6 @@ BODY_NOT_STRUCTURED	odoo::base::_search_display_name
 BODY_NOT_STRUCTURED	odoo::base::get_property_definition
 BODY_NOT_STRUCTURED	odoo::base::modified
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_config_parameter::_default_parameters
-BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_model::_lt
 BODY_NOT_STRUCTURED	odoo::odoo.addons.payment.models.payment_transaction::_logger
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__init_subclass__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__set_name__
@@ -249,17 +248,13 @@ CALLEE_NOT_NAMED	odoo::analytic.plan.fields.mixin::default_get
 CALLEE_NOT_NAMED	odoo::analytic.plan.fields.mixin::fields_get
 CALLEE_NOT_NAMED	odoo::base::_compute_display_name
 CALLEE_NOT_NAMED	odoo::base::_fetch_query
-CALLEE_NOT_NAMED	odoo::base::_filtered_access
 CALLEE_NOT_NAMED	odoo::base::_has_cycle
 CALLEE_NOT_NAMED	odoo::base::_modified
 CALLEE_NOT_NAMED	odoo::base::_order_field_to_sql
 CALLEE_NOT_NAMED	odoo::base::_order_to_sql
 CALLEE_NOT_NAMED	odoo::base::_read_format
-CALLEE_NOT_NAMED	odoo::base::_search
 CALLEE_NOT_NAMED	odoo::base::_search_display_name
 CALLEE_NOT_NAMED	odoo::base::_update_cache
-CALLEE_NOT_NAMED	odoo::base::check_access
-CALLEE_NOT_NAMED	odoo::base::has_access
 CALLEE_NOT_NAMED	odoo::base::read
 CALLEE_NOT_NAMED	odoo::base::search_fetch
 CALLEE_NOT_NAMED	odoo::base::search_read
@@ -291,6 +286,11 @@ CALLEE_NOT_NAMED	odoo::ir.model.constraint::unlink
 CALLEE_NOT_NAMED	odoo::ir.model.data::_xmlid_lookup
 CALLEE_NOT_NAMED	odoo::ir.model.fields::_get_ids
 CALLEE_NOT_NAMED	odoo::ir.model::_get_id
+CALLEE_NOT_NAMED	odoo::ir.rule::_get_rules
+CALLEE_NOT_NAMED	odoo::ir.rule::_make_access_error
+CALLEE_NOT_NAMED	odoo::ir.rule::create
+CALLEE_NOT_NAMED	odoo::ir.rule::unlink
+CALLEE_NOT_NAMED	odoo::ir.rule::write
 CALLEE_NOT_NAMED	odoo::ir.sequence.date_range::_set_number_next_actual
 CALLEE_NOT_NAMED	odoo::ir.sequence.date_range::create
 CALLEE_NOT_NAMED	odoo::ir.sequence.date_range::default_get
@@ -414,7 +414,6 @@ CALLEE_NOT_NAMED	odoo::res.lang::copy_data
 CALLEE_NOT_NAMED	odoo::res.lang::create
 CALLEE_NOT_NAMED	odoo::res.lang::unlink
 CALLEE_NOT_NAMED	odoo::res.lang::write
-CALLEE_NOT_NAMED	odoo::res.partner.bank::_check_allow_out_payment
 CALLEE_NOT_NAMED	odoo::res.partner.bank::_get_qr_code_base64
 CALLEE_NOT_NAMED	odoo::res.partner.bank::create
 CALLEE_NOT_NAMED	odoo::res.partner.bank::default_get

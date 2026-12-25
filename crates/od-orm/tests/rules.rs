@@ -35,6 +35,8 @@ const FIELDS: &[&str] = &[
     "model=part field=name type=char store=1",
     "model=box field=part type=char related=lines.parts.name",
     "model=box field=label type=char store=1 inverse=_label",
+    r#"model=box field=hidden type=float compute=_hidden own={"compute_sudo":true}"#,
+    "model=box field=shown type=float compute=_shown",
     "model=note field=title type=float compute=_title store=1 precompute=1",
     "model=note field=body type=float compute=_body store=1 precompute=1",
     "model=note field=read type=float compute=_read store=1",
@@ -94,7 +96,18 @@ fn number(value: &Value) -> f64 {
     }
 }
 
+/// 1 when the record is computed as a superuser.
+fn as_superuser(ctx: &Ctx, one: &Value) -> R {
+    let su = ops::attr(ctx, &ops::attr(ctx, one, "env")?, "su")?;
+    Ok(Value::Float(if su.truthy() { 1.0 } else { 0.0 }))
+}
+
 static METHODS: &[Method] = &[
+    Method {
+        model: "box",
+        name: "_hidden",
+        f: |ctx, args| compute(ctx, &args, "hidden", as_superuser),
+    },
     Method {
         model: "box",
         name: "_no_large",
@@ -110,6 +123,11 @@ static METHODS: &[Method] = &[
         model: "box",
         name: "_nothing",
         f: |_, _| Ok(Value::None),
+    },
+    Method {
+        model: "box",
+        name: "_shown",
+        f: |ctx, args| compute(ctx, &args, "shown", as_superuser),
     },
     Method {
         model: "box",
@@ -245,7 +263,7 @@ impl Boxes {
     }
 
     fn of(model: &str, id: i64) -> Value {
-        Value::records(model, vec![id], Rc::new(Env::default()))
+        Value::records(model, vec![id], common::root())
     }
 
     fn read(&self, field: &str) -> R {
@@ -259,7 +277,7 @@ impl Boxes {
                 model,
                 id,
                 &dict([(field, value)]),
-                &Rc::new(Env::default()),
+                &common::root(),
             )
             .unwrap();
     }
@@ -302,7 +320,7 @@ fn a_change_reaches_what_depends_on_it_through_a_field_nobody_read() {
 #[test]
 fn a_record_is_checked_once_its_first_values_are_computed() {
     let boxes = Boxes::new();
-    let note = Value::records("note", Vec::new(), Rc::new(Env::default()));
+    let note = Value::records("note", Vec::new(), common::root());
     let values = Args::new().pos(dict([]));
     let note = ops::call_method(&boxes.ctx, &note, "create", values).unwrap();
     assert_eq!(boxes.ran(), ["title", "body", "checked"]);
@@ -338,7 +356,7 @@ fn a_value_written_again_is_still_a_change() {
 #[test]
 fn a_field_is_computed_on_request_without_what_depends_on_it() {
     let boxes = Boxes::new();
-    let env = Rc::new(Env::default());
+    let env = common::root();
     let field = Value::Field(Rc::new(("box".into(), "total".into())));
     let request = boxes.store.env_attr(&env, "add_to_compute").unwrap();
     ruff_python_polyfill::call::call(
@@ -446,7 +464,7 @@ fn a_related_field_follows_the_first_record_of_each_relation() {
 #[test]
 fn a_record_that_is_not_stored_follows_the_same_rules() {
     let boxes = Boxes::new();
-    let none = Value::records("box", Vec::new(), Rc::new(Env::default()));
+    let none = Value::records("box", Vec::new(), common::root());
     let given = dict([("total", Value::Float(7.0))]);
     let new = ops::call_method(&boxes.ctx, &none, "new", Args::new().pos(given)).unwrap();
     assert_eq!(number(&get(&boxes.ctx, &new, "twice").unwrap()), 14.0);
@@ -514,7 +532,7 @@ fn a_deletion_clears_the_record_and_keeps_its_place() {
     assert!(!boxes.store.has("item", 2, "rank"), "its value is zero too");
 
     // The same for one that was never stored.
-    let none = Value::records("box", Vec::new(), Rc::new(Env::default()));
+    let none = Value::records("box", Vec::new(), common::root());
     let new = || {
         let given = Args::new().pos(dict([("owner", Value::str("me"))]));
         match ops::call_method(&boxes.ctx, &none, "new", given).unwrap() {
@@ -574,7 +592,7 @@ fn null_comes_last_in_an_order() {
 #[test]
 fn a_constraint_is_checked_after_a_change_of_its_fields() {
     let boxes = Boxes::new();
-    let env = Rc::new(Env::default());
+    let env = common::root();
     let write = |model, id, field, value| {
         let values = dict([(field, value)]);
         boxes.store.write(&boxes.ctx, model, id, &values, &env)
@@ -714,7 +732,7 @@ fn a_many2one_takes_one_record_of_its_model() {
     let item = Boxes::of("item", 1);
     for (value, what) in [
         (
-            Value::records("box", vec![1, 2], Rc::new(Env::default())),
+            Value::records("box", vec![1, 2], common::root()),
             "box(1, 2)",
         ),
         (Boxes::of("part", 1), "part(1,)"),
@@ -735,9 +753,25 @@ fn a_written_related_field_goes_on_and_is_checked_after() {
     ops::call_method(&boxes.ctx, &item, "write", values).unwrap();
     assert!(boxes.read("owner").unwrap().py_eq(&Value::str("kept")));
     // What the check refuses is refused once it is written, too.
-    let env = Rc::new(Env::default());
+    let env = common::root();
     let other = dict([("owner", Value::str("other"))]);
     let refused_ = boxes.store.write(&boxes.ctx, "item", 2, &other, &env);
     refused(refused_.map(|()| Value::None), "not written");
     assert!(boxes.read("owner").unwrap().py_eq(&Value::str("other")));
+}
+
+/// A field that says `compute_sudo` is computed as a superuser, whoever reads
+/// it, and a model is in an environment when the registry has it.
+#[test]
+fn a_field_is_computed_as_who_it_says() {
+    let boxes = Boxes::new();
+    let user = Rc::new(Env::default());
+    let read = |field| {
+        let one = Value::records("box", vec![1], Rc::clone(&user));
+        number(&get(&boxes.ctx, &one, field).unwrap())
+    };
+    assert_eq!((read("hidden"), read("shown")), (1.0, 0.0));
+    let env = Value::Env(Rc::clone(&user));
+    let has = |model| ops::contains(&boxes.ctx, &env, &Value::str(model)).unwrap();
+    assert!(has("box") && !has("crate"));
 }

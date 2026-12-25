@@ -17,3 +17,12 @@ pub fn class_of(kind: &str) -> &'static str {
         kind => panic!("the class of a {kind}"),
     }
 }
+
+/// The environment of the superuser, whom nothing is checked for.
+#[allow(dead_code)]
+pub fn root() -> std::rc::Rc<ruff_python_polyfill::Env> {
+    std::rc::Rc::new(ruff_python_polyfill::Env {
+        su: true,
+        ..ruff_python_polyfill::Env::default()
+    })
+}

@@ -16,7 +16,12 @@ from odoo.exceptions import UserError, ValidationError
 rng = random.Random(int(os.environ["EDIT_SEED"]) + 1)
 seeded = json.loads(os.environ["EDIT_SEEDED"])
 company_ids = seeded["known"]["company"][1]
-env = env(context=dict(env.context, allowed_company_ids=company_ids))
+# A user who is not the superuser acts as a session of that user does.
+if seeded.get("user"):
+    env = env(user=seeded["user"])
+    env = env(context=dict(env["res.users"].context_get(), allowed_company_ids=company_ids))
+else:
+    env = env(context=dict(env.context, allowed_company_ids=company_ids))
 globals().update({name: env[model].browse(ids) for name, (model, ids) in seeded["known"].items()})
 Tax = env["account.tax"]
 pool = [Tax.browse(i) for i in seeded["pool"]]
@@ -48,8 +53,12 @@ counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "rec
 def attempt(action, what, printed):
     """Do it in a transaction of its own; what it returned, or None."""
     before = sequences()
+    # A session knows nothing of what this script read to choose the action.
+    env.invalidate_all()
     try:
         done = action()
+        # The commit would write what is left as the superuser of the shell.
+        env.flush_all()
         env.cr.commit()
     except (UserError, ValidationError, ValueError, ZeroDivisionError, psycopg2.IntegrityError) as e:
         env.cr.rollback()

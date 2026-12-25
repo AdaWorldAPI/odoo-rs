@@ -34,7 +34,10 @@ account.tax.repartition.line	document_type, repartition_type, sequence, id
 decimal.precision	id	name		
 ir.attachment	id desc	name		
 ir.config_parameter	key	key		
+ir.model	is_mail_thread DESC, name ASC	name		
+ir.model.access	model_id,group_id,name,id	name	active	
 ir.model.data	module, model, name	name		
+ir.rule	model_id DESC,id	name	active	
 ir.sequence	name, id	name	active	
 ir.sequence.date_range	id	sequence_id		
 payment.provider	module_state, state desc, sequence, name	name		

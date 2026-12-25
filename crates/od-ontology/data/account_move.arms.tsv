@@ -904,3 +904,5 @@ uom_uom::action_def::_compute_rounding	0xFB81
 uom_uom::action_def::_compute_sequence	0xFB82
 uom_uom::action_def::is_zero	0xFB83
 uom_uom::action_def::round	0xFB84
+base::action_def::_check_access	0xFB85
+base::action_def::_get_redirect_suggested_company	0xFB86

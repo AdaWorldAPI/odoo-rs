@@ -14,9 +14,10 @@ from decimal import Decimal
 
 import psycopg2
 
-# Odoo's chatter, which is not written here, and when a row was written.
+# Odoo's chatter and who follows a record, which are not written here, and when
+# a row was written.
 IGNORED_TABLES = {
-    "mail_message", "mail_tracking_value", "mail_notification", "mail_mail",
+    "mail_message", "mail_tracking_value", "mail_notification", "mail_mail", "mail_followers", "mail_followers_mail_message_subtype_rel",
 }
 IGNORED_COLUMNS = {"write_date", "create_date"}
 

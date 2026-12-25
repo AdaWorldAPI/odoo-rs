@@ -669,7 +669,7 @@ roots = [
 classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
-    "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict",
+    "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference",
     "odoo.orm.fields_temporal.BaseDate", "odoo.orm.fields_temporal.Datetime",
@@ -698,6 +698,7 @@ modules = [
     { name = "odoo.tools.date_utils", path = "odoo/tools/date_utils.py" },
     { name = "odoo.tools.misc", path = "odoo/tools/misc.py" },
     { name = "odoo.tools.json", path = "odoo/tools/json.py" },
+    { name = "odoo.tools.translate", path = "odoo/tools/translate.py" },
     { name = "odoo.addons.base.models.decimal_precision", path = "odoo/addons/base/models/decimal_precision.py" },
     # What the tests compare of Odoo's own classes.
     { name = "class_cases", path = "crates/od-generated/tests/class_cases.py", beside = true },
@@ -714,6 +715,7 @@ modules = [
     # For the language that a session falls back to.
     { name = "odoo.http", path = "odoo/http.py" },
     { name = "odoo.addons.base.models.res_lang", path = "odoo/addons/base/models/res_lang.py" },
+    { name = "odoo.addons.base.models.ir_rule", path = "odoo/addons/base/models/ir_rule.py" },
     { name = "odoo.addons.base.models.res_partner", path = "odoo/addons/base/models/res_partner.py" },
     { name = "odoo.addons.base.models.res_currency", path = "odoo/addons/base/models/res_currency.py" },
     { name = "odoo.addons.analytic.models.analytic_mixin", path = "addons/analytic/models/analytic_mixin.py" },
@@ -795,6 +797,14 @@ model = "base"
 "odoo.tools.formatLang" = "odoo.tools.misc.formatLang"
 "odoo.tools.get_lang" = "odoo.tools.misc.get_lang"
 "odoo.tools.partition" = "odoo.tools.misc.partition"
+# A rule's domain is an expression of names and literals.
+"odoo.tools.safe_eval.safe_eval" = "eval"
+# A text that is translated when it is read: Odoo's classes, over what finds the
+# language and the term.
+"odoo.tools.LazyTranslate" = "odoo.tools.translate.LazyTranslate"
+"odoo.tools.translate.get_translated_module" = "odoo.translate.module"
+"odoo.tools.translate._get_translation_source" = "odoo.translate.source"
+"odoo.tools.translate.get_translation" = "odoo.translate.text"
 "odoo.tools.str2bool" = "odoo.tools.misc.str2bool"
 "odoo.fields.Datetime" = "odoo.orm.fields_temporal.Datetime"
 "odoo.tools.DEFAULT_SERVER_DATE_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATE_FORMAT"
@@ -823,10 +833,15 @@ model = "base"
 [decorators]
 "odoo.tools.classproperty" = "class_property"
 "odoo.tools.ormcache" = "kept"
+# It keeps results or not, which changes none of them.
+"odoo.tools.conditional" = "transparent"
+# It adds comparisons to a class that refuses all of them.
+"functools.total_ordering" = "transparent"
 
 # These generators run to their end before the loop over them starts. That is
 # the same as interleaving them, because of what the loop does.
 [generators.eager]
+"ir.rule._get_failing.<genexpr>" = "evaluates the domains of rules, which Domain.OR takes all of"
 "res.groups._check_user_disjoint_groups.<genexpr>" = "Domain.OR only collects them"
 "odoo.orm.domains.Domain.__iter__" = "a domain does not change"
 "odoo.orm.domains.DomainBool.__iter__" = "a domain does not change"
@@ -886,11 +901,11 @@ model = "base"
 functions = ["odoo.addons.mail.tools.discuss.Store", "babel.dates.format_date", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.babel_locale_parse", "markupsafe.Markup", "markupsafe.escape"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
-base = ["_order", "_rec_name", "_active_name", "_check_access", "_read_group", "exists", "fetch", "with_prefetch", "_mail_track", "_message_log", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
+base = ["_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "_mail_track", "_message_log", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
 calls = [
     # not here yet
     # who may do what
-    "_user_can_trust", "_compute_domain", "_get_records_action", "_activate_group_account_secured",
+    "_get_records_action", "_activate_group_account_secured",
     # what `ormcache` keeps is forgotten
     "clear_cache",
     # hashing, and a table that groups rows
@@ -956,7 +971,6 @@ calls = [
 "account.group.create" = "invoices change no master data"
 "account.group.write" = "invoices change no master data"
 "account.group.unlink" = "invoices change no master data"
-_user_can_trust = "who may do what"
 _detach_attachments = "the files of a move are not here"
 _get_most_frequent_account_for_partner = "a query of its own"
 _increase_rank = "in a transaction of its own, after this one"
