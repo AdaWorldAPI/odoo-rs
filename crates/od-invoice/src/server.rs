@@ -2,6 +2,7 @@
 //! runs in a thread of its own and asks for every statement.
 
 use std::error::Error;
+use std::path::Path;
 use std::rc::Rc;
 use std::sync::mpsc::{channel, Receiver, Sender};
 use std::thread;
@@ -14,22 +15,94 @@ use postgres::Transaction;
 /// Methods call each other deeply, and a debug build needs much for each.
 const STACK: usize = 512 << 20;
 
+/// What compiled code asks for: the answer to a statement, or a file of Odoo's
+/// filestore.
+enum Ask {
+    Sql(String),
+    File(String),
+}
+
 struct Remote {
-    ask: Sender<String>,
+    ask: Sender<Ask>,
     answer: Receiver<Result<Rows, Failure>>,
 }
 
-impl Database for Remote {
-    fn query(&self, sql: &str) -> Result<Rows, Failure> {
+impl Remote {
+    fn asked(&self, ask: Ask) -> Result<Rows, Failure> {
         let gone = |what: String| Failure {
             state: String::new(),
             message: what,
         };
-        self.ask
-            .send(sql.to_owned())
-            .map_err(|e| gone(e.to_string()))?;
+        self.ask.send(ask).map_err(|e| gone(e.to_string()))?;
         self.answer.recv().map_err(|e| gone(e.to_string()))?
     }
+}
+
+impl Database for Remote {
+    fn query(&self, sql: &str) -> Result<Rows, Failure> {
+        self.asked(Ask::Sql(sql.to_owned()))
+    }
+
+    fn file(&self, name: &str) -> Result<Option<String>, Failure> {
+        Ok(contents(&self.asked(Ask::File(name.to_owned()))?))
+    }
+}
+
+/// The statement that stands for a file in what is watched and recorded.
+pub(crate) fn file_statement(name: &str) -> String {
+    format!("FILE {name}")
+}
+
+/// The contents of a file in the answer that stands for it.
+pub(crate) fn contents(rows: &Rows) -> Option<String> {
+    match rows.rows.first().map(|row| &**row) {
+        Some([Cell::Text(contents)]) => Some(contents.clone()),
+        _ => None,
+    }
+}
+
+/// Base64, as Python's `base64.b64encode`.
+fn base64(bytes: &[u8]) -> String {
+    const DIGITS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for chunk in bytes.chunks(3) {
+        let all = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
+        let bits = u32::from(all[0]) << 16 | u32::from(all[1]) << 8 | u32::from(all[2]);
+        for at in 0..4 {
+            if at <= chunk.len() {
+                out.push(char::from(DIGITS[(bits >> (18 - 6 * at) & 63) as usize]));
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+/// A file of the filestore as an answer: one row with its contents, or none
+/// where there is no filestore. Odoo names a file by two directories below it.
+fn file(filestore: Option<&Path>, name: &str) -> Result<Rows, Failure> {
+    let Some(filestore) = filestore else {
+        return Ok(Rows::default());
+    };
+    let refused = |what: String| Failure {
+        state: String::new(),
+        message: what,
+    };
+    let plain = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphanumeric());
+    if !name.split('/').all(plain) {
+        return Err(refused(format!("{name} is no file of a filestore")));
+    }
+    let bytes = std::fs::read(filestore.join(name))
+        .map_err(|e| refused(format!("{}: {e}", filestore.join(name).display())))?;
+    Ok(Rows {
+        names: Vec::new(),
+        rows: vec![vec![Cell::Text(base64(&bytes))]],
+    })
 }
 
 /// Run `program` with the stack that compiled methods need.
@@ -45,19 +118,26 @@ pub fn with_stack<T: Send>(program: impl FnOnce() -> T + Send) -> std::io::Resul
 /// Run `program` on the transaction, while `watch` sees what it asks.
 pub(crate) fn serve<T: Send>(
     tx: &mut Transaction<'_>,
+    filestore: Option<&Path>,
     program: impl FnOnce(Rc<dyn Database>) -> T + Send,
     mut watch: impl FnMut(&str, &Result<Rows, Failure>),
 ) -> std::io::Result<T> {
     thread::scope(|scope| {
-        let (ask, asked) = channel::<String>();
+        let (ask, asked) = channel::<Ask>();
         let (reply, answer) = channel();
         let own = thread::Builder::new().name("odoo".into()).stack_size(STACK);
         let running = own.spawn_scoped(scope, move || program(Rc::new(Remote { ask, answer })))?;
         // It ends when the program drops its side.
-        for sql in asked {
-            // Nobody waits for the answer when the program is gone.
-            let rows = statement(tx, &sql);
+        for ask in asked {
+            let (sql, rows) = match ask {
+                Ask::Sql(sql) => {
+                    let rows = statement(tx, &sql);
+                    (sql, rows)
+                }
+                Ask::File(name) => (file_statement(&name), file(filestore, &name)),
+            };
             watch(&sql, &rows);
+            // Nobody waits for the answer when the program is gone.
             let _ = reply.send(rows);
         }
         match running.join() {
@@ -156,7 +236,7 @@ impl<'a> FromSql<'a> for Read {
 
 #[cfg(test)]
 mod tests {
-    use super::numeric;
+    use super::{base64, contents, file, numeric};
 
     /// As `numeric_send` writes them.
     #[test]
@@ -174,5 +254,36 @@ mod tests {
         }
         assert!(numeric(&raw(&[0, 0, 0xC000, 0])).unwrap().is_nan());
         assert!(numeric(&raw(&[2, 0, 0, 2, 12])).is_err());
+    }
+
+    /// As Python's `base64.b64encode`.
+    #[test]
+    fn contents_are_in_base64() {
+        for (bytes, text) in [
+            ("", ""),
+            ("f", "Zg=="),
+            ("fo", "Zm8="),
+            ("foo", "Zm9v"),
+            ("foob", "Zm9vYg=="),
+        ] {
+            assert_eq!(base64(bytes.as_bytes()), text);
+        }
+        assert_eq!(base64(&[0xfb, 0xff, 0xfe]), "+//+");
+    }
+
+    #[test]
+    fn a_file_is_one_of_the_filestore_or_none() {
+        let here = std::env::temp_dir().join(format!("od-filestore-{}", std::process::id()));
+        std::fs::create_dir_all(here.join("ab")).unwrap();
+        std::fs::write(here.join("ab/abcd"), b"hi").unwrap();
+        let found = file(Some(&here), "ab/abcd").unwrap();
+        assert_eq!(contents(&found).as_deref(), Some("aGk="));
+        // No filestore: nothing, which the store refuses by name.
+        assert_eq!(contents(&file(None, "ab/abcd").unwrap()), None);
+        // A name that leaves the filestore, and a file that is not there.
+        for name in ["../ab/abcd", "/etc/passwd", "ab//abcd", "ab/none"] {
+            assert!(file(Some(&here), name).is_err(), "{name}");
+        }
+        std::fs::remove_dir_all(&here).unwrap();
     }
 }

@@ -172,6 +172,8 @@ pub struct Context {
     pub today: Date,
     /// Python 3.x adds and rounds as this one does.
     pub python_minor: u8,
+    /// Where Odoo keeps the files of this database, when they may be read.
+    pub filestore: Option<&'static std::path::Path>,
 }
 
 /// Why nothing was done.
@@ -261,7 +263,7 @@ pub fn observe(
     watch: impl FnMut(&str, &Result<od_orm::database::Rows, Failure>),
 ) -> Done<Vec<i32>> {
     let program = |database| run(&database, context, action).map_err(Raised::from);
-    let done = server::serve(tx, program, watch);
+    let done = server::serve(tx, context.filestore, program, watch);
     let done = done.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
     done.map_err(ActionError::from)
 }

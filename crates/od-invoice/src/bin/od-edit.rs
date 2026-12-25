@@ -12,6 +12,7 @@
 //! `--take-back-ids` sets the sequences back after an action that was not done.
 //! That is for comparing with Odoo, on a database that nobody else uses.
 //! `--today <date>` says which day it is, for comparing with what Odoo did then.
+//! `--filestore <directory>` is where Odoo keeps the files of this database.
 //! `--record <file>` writes down every statement with its answer.
 
 use std::io::Write;
@@ -23,11 +24,12 @@ use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
 use serde_json::{json, Value as Json};
 
-const USAGE: &str = "usage: od-edit [--take-back-ids] [--today <date>] [--record <file>] \
+const USAGE: &str = "usage: od-edit [--take-back-ids] [--today <date>] [--filestore <directory>] [--record <file>] \
                      <connection string> <user id> <Python 3 minor> <actions>";
 
 fn run(mut args: &[String]) -> Result<bool, String> {
     let (mut take_back, mut on, mut record_to) = (false, None, None);
+    let mut filestore = None;
     loop {
         args = match args {
             [flag, rest @ ..] if flag == "--take-back-ids" => {
@@ -36,6 +38,13 @@ fn run(mut args: &[String]) -> Result<bool, String> {
             }
             [flag, day, rest @ ..] if flag == "--today" => {
                 on = Some(day);
+                rest
+            }
+            [flag, path, rest @ ..] if flag == "--filestore" => {
+                // It is read for as long as this runs.
+                let path: &'static std::path::Path =
+                    Box::leak(std::path::PathBuf::from(path).into_boxed_path());
+                filestore = Some(path);
                 rest
             }
             [flag, path, rest @ ..] if flag == "--record" => {
@@ -83,6 +92,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         user,
         today: Date::parse(today).map_err(|e| e.to_string())?,
         python_minor,
+        filestore,
     };
     let mut all = true;
     for (given, action) in &actions {

@@ -233,6 +233,11 @@ impl Replay {
 }
 
 impl Database for Replay {
+    fn file(&self, name: &str) -> Result<Option<String>, Failure> {
+        let rows = self.query(&crate::server::file_statement(name))?;
+        Ok(crate::server::contents(&rows))
+    }
+
     fn query(&self, sql: &str) -> Result<Rows, Failure> {
         let next = self.left.borrow_mut().pop_front();
         let expected = match next {
