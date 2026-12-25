@@ -208,7 +208,12 @@ impl Held {
     /// Another change waits for the same search: it marks what it does not
     /// hold itself.
     fn and(&mut self, other: Self) {
-        self.0.extend(other.0);
+        // One that is there already says nothing more.
+        for set in other.0 {
+            if !self.0.contains(&set) {
+                self.0.push(set);
+            }
+        }
     }
 
     /// Whether every change held a field, as the field or as the method that
@@ -3766,6 +3771,10 @@ mod held {
         assert!(held.holds(&field, &method));
         held.and(Held::default().after(set(&["other"])));
         assert!(!held.holds(&field, &method));
+        // The same again adds nothing.
+        let sets = held.0.len();
+        held.and(Held::default().after(set(&["other"])));
+        assert_eq!(held.0.len(), sets);
     }
 
     /// What was held at an earlier step is held at every later one.
