@@ -6,7 +6,6 @@
 //! and after an error it is of no more use, as in Odoo.
 
 use std::cell::{OnceCell, RefCell};
-use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::rc::Rc;
 
@@ -56,7 +55,7 @@ pub(super) struct Live {
     pub(super) fetched: RefCell<(Vec<String>, VecDeque<Vec<Cell>>)>,
     /// What depends on a change in a way that only a search can follow, and the
     /// record that changed.
-    later: RefCell<BTreeMap<(Dependent, i64), Held>>,
+    later: RefCell<Vec<((Dependent, i64), Held)>>,
     /// How many records are being made that the database does not have yet.
     unfinished: std::cell::Cell<usize>,
     /// An error where nobody could be told.
@@ -709,11 +708,14 @@ impl Store {
             let held = earlier.after(held);
             // Of several changes that wait for one search, each marks what it
             // does not hold: only what all of them hold stays as it is.
-            match live.later.borrow_mut().entry((dependent.clone(), id)) {
-                Entry::Vacant(first) => {
-                    first.insert(held);
-                }
-                Entry::Occupied(mut earlier) => earlier.get_mut().and(held),
+            // They are searched for in the order in which they came to wait.
+            let mut later = live.later.borrow_mut();
+            let waiting = later
+                .iter_mut()
+                .find(|((known, of), _)| known == dependent && *of == id);
+            match waiting {
+                Some((_, earlier)) => earlier.and(held),
+                None => later.push(((dependent.clone(), id), held)),
             }
             return;
         }
@@ -799,7 +801,7 @@ impl Store {
     /// Whether a search is due that may find this field to be computed again.
     pub(super) fn may_be_due(&self, live: &Live, model: &str, name: &str) -> bool {
         let later = live.later.borrow();
-        let mut later = later.keys().map(|(dependent, _)| dependent);
+        let mut later = later.iter().map(|((dependent, _), _)| dependent);
         later.any(|d| d.model == model && d.field == name)
     }
 
@@ -823,7 +825,10 @@ impl Store {
         // would find nothing through one of those. Odoo searches when the
         // change is made, which is before any of them runs.
         while live.unfinished.get() == 0 && (now || self.0.computing.borrow().is_empty()) {
-            let next = live.later.borrow_mut().pop_first();
+            let next = {
+                let mut later = live.later.borrow_mut();
+                (!later.is_empty()).then(|| later.remove(0))
+            };
             let Some(((dependent, id), held)) = next else {
                 break;
             };
@@ -844,7 +849,7 @@ impl Store {
                 Ok(false) => continue,
                 // It stays due, for a savepoint may take the error back.
                 Err(e) => {
-                    live.later.borrow_mut().insert((dependent, id), held);
+                    live.later.borrow_mut().insert(0, ((dependent, id), held));
                     return Err(e);
                 }
             }

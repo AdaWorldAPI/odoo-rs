@@ -167,12 +167,7 @@ mod tests {
             .branches("m", &["a", "b"])
             .into_iter()
             .map(|((_, due), way)| {
-                let way: Vec<&str> = way
-                    .iter()
-                    .map(|(model, by)| &**model)
-                    .zip(way.iter().map(|(_, by)| &**by))
-                    .map(|(_, by)| by)
-                    .collect();
+                let way: Vec<&str> = way.iter().map(|(_, by)| &**by).collect();
                 format!("{due}<{}", way.join("<"))
             })
             .collect();
