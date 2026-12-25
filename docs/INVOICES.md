@@ -121,8 +121,9 @@ are compared, with who wrote each row, and none differs. Each action starts
 with nothing in memory, as a request does.
 
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
-each document as an editor would send it, `od-edit` the document. 28 notes are
-written to 21 invoices, and the 39,357 rows of that seed do not differ.
+each document as an editor would send it, `od-edit` the document. 89 notes are
+written, 59 invoices have one at the end, one of them the copy that a reversal
+made, and every note is the same in both databases.
 
 `cargo test -p od-invoice` needs neither Odoo nor a database:
 `tests/transcript.rs` replays recorded actions with every question that they ask
@@ -144,8 +145,10 @@ the database and its answer. `od-edit --record` writes such a file.
   renders it with a template (`templates/note.html`) to the HTML that Odoo's
   cleaning leaves as it is; `tests/fixtures/notes.ndjson` has Odoo's answers for
   400 documents. A text with a line break or another control character in it,
-  and an object within a note, are errors that say so. HTML given as a text is
-  refused, and so are the company's default terms: Odoo cleans those with lxml.
+  and an object within a note, are errors that say so. A text that the template
+  could have rendered is taken as it is wherever it comes from, so a reversal
+  copies the note of its invoice. Any other HTML given as a text is refused, and
+  so are the company's default terms: Odoo cleans those with lxml.
 - A stored text that has translations is read and never changed.
 - A binary field that Odoo keeps as an attachment is read from the database or,
   with `--filestore <directory>`, from Odoo's filestore. Without it, what the

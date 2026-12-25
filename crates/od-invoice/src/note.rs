@@ -43,6 +43,55 @@ mod filters {
     }
 }
 
+/// Whether a text is what the template renders of some document: blocks of
+/// `<p>` and `<h2>` to `<h6>` with nothing but text in them, written as
+/// [`filters::text`] writes it. Odoo's cleaning leaves such a text as it is,
+/// whoever rendered it and when, so a record that is copied keeps its note.
+pub fn is_rendered(text: &str) -> bool {
+    const BLOCKS: [(&str, &str); 6] = [
+        ("<p>", "</p>"),
+        ("<h2>", "</h2>"),
+        ("<h3>", "</h3>"),
+        ("<h4>", "</h4>"),
+        ("<h5>", "</h5>"),
+        ("<h6>", "</h6>"),
+    ];
+    let mut rest = text;
+    while !rest.is_empty() {
+        let block = BLOCKS
+            .iter()
+            .find_map(|(open, close)| Some((rest.strip_prefix(open)?, close)));
+        let Some((after, close)) = block else {
+            return false;
+        };
+        let Some(end) = after.find('<') else {
+            return false;
+        };
+        if !is_text(&after[..end]) {
+            return false;
+        }
+        match after[end..].strip_prefix(close) {
+            Some(after) => rest = after,
+            None => return false,
+        }
+    }
+    true
+}
+
+/// Whether [`filters::text`] could have written this of a run that [`run`]
+/// takes.
+fn is_text(written: &str) -> bool {
+    let mut rest = written;
+    while let Some(at) = rest.find('&') {
+        let named = ["&amp;", "&lt;", "&gt;", "&nbsp;"];
+        match named.iter().find_map(|name| rest[at..].strip_prefix(name)) {
+            Some(after) => rest = after,
+            None => return false,
+        }
+    }
+    !written.contains(['>', '\u{a0}']) && run(written).is_ok()
+}
+
 /// Whether a value of an action is a document, and not a text or a number.
 pub fn is_document(value: &Json) -> bool {
     value.get("version").and_then(Json::as_str) == Some(compose::DOC_COMPOSE_VERSION)

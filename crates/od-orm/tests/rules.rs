@@ -229,6 +229,8 @@ impl Boxes {
         .unwrap();
         let store = Store::new(Setup {
             registry,
+            // A paragraph stands for what a template renders.
+            clean: Some(|text| text.starts_with("<p>")),
             answers: [
                 (
                     "_label",
@@ -776,8 +778,8 @@ fn a_field_is_computed_as_who_it_says() {
     assert!(has("box") && !has("crate"));
 }
 
-/// A text with markup is taken as it is only when it was given as clean: what
-/// Odoo would make of any other is lxml's to say.
+/// A text with markup is taken as it is only when it is clean: what Odoo would
+/// make of any other is lxml's to say.
 #[test]
 fn a_text_with_markup_is_taken_when_it_is_clean() {
     let boxes = Boxes::new();
@@ -788,11 +790,9 @@ fn a_text_with_markup_is_taken_when_it_is_clean() {
             .pos(Value::Bool(true));
         (boxes.store.host()).field_call(&boxes.ctx, "box", "owner", "_convert", args)
     };
-    refused(convert("<p>Net 30</p>"), "_convert");
-    boxes.store.clean("<p>Net 30</p>");
     assert!(convert("<p>Net 30</p>")
         .unwrap()
         .py_eq(&Value::str("<p>Net 30</p>")));
-    // Another text is not clean because one is.
-    refused(convert("<p>Net 60</p>"), "_convert");
+    refused(convert("<div>Net 30</div>"), "_convert");
+    refused(convert("Net 30"), "_convert");
 }
