@@ -12,7 +12,6 @@ BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
 BODY_NOT_STRUCTURED	odoo::base::_cache@get
 BODY_NOT_STRUCTURED	odoo::base::_modified_triggers
 BODY_NOT_STRUCTURED	odoo::base::_search_display_name
-BODY_NOT_STRUCTURED	odoo::base::get_property_definition
 BODY_NOT_STRUCTURED	odoo::base::modified
 BODY_NOT_STRUCTURED	odoo::mail.alias::_check_unique
 BODY_NOT_STRUCTURED	odoo::mail.alias::_sanitize_alias_name
@@ -41,6 +40,11 @@ BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_binary::_BINARY
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_misc.Json::convert_to_column
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_numeric.Float::is_zero
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_numeric.Float::round
+BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_cache
+BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_read_multi
+BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_record
+BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.PropertiesDefinition::_validate_properties_definition
+BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties::check_property_field_value_name
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_relational.Many2one::convert_to_record
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_relational._RelationalMulti::convert_to_cache
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_relational._RelationalMulti::convert_to_record
@@ -262,9 +266,9 @@ CALLEE_NOT_NAMED	odoo::base::_mail_group_by_operation_for_mail_message_operation
 CALLEE_NOT_NAMED	odoo::base::_modified
 CALLEE_NOT_NAMED	odoo::base::_order_field_to_sql
 CALLEE_NOT_NAMED	odoo::base::_order_to_sql
-CALLEE_NOT_NAMED	odoo::base::_read_format
 CALLEE_NOT_NAMED	odoo::base::_search_display_name
 CALLEE_NOT_NAMED	odoo::base::_update_cache
+CALLEE_NOT_NAMED	odoo::base::get_property_definition
 CALLEE_NOT_NAMED	odoo::base::read
 CALLEE_NOT_NAMED	odoo::base::search_fetch
 CALLEE_NOT_NAMED	odoo::base::search_read
@@ -343,6 +347,7 @@ CALLEE_NOT_NAMED	odoo::mail.scheduled.message::_check
 CALLEE_NOT_NAMED	odoo::mail.scheduled.message::_search
 CALLEE_NOT_NAMED	odoo::mail.scheduled.message::create
 CALLEE_NOT_NAMED	odoo::mail.scheduled.message::write
+CALLEE_NOT_NAMED	odoo::mail.thread::_compute_field_value
 CALLEE_NOT_NAMED	odoo::mail.thread::_create_attachments_for_post
 CALLEE_NOT_NAMED	odoo::mail.thread::_is_notification_scheduled
 CALLEE_NOT_NAMED	odoo::mail.thread::_message_auto_subscribe_notify
@@ -397,6 +402,7 @@ CALLEE_NOT_NAMED	odoo::odoo.orm.fields.Field::get_company_dependent_fallback
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_binary.Binary::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_binary.Binary::convert_to_column
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_numeric.Monetary::convert_to_column_insert
+CALLEE_NOT_NAMED	odoo::odoo.orm.fields_properties.Properties::expression_getter
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_reference.Reference::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.Many2one::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.Many2one::convert_to_write

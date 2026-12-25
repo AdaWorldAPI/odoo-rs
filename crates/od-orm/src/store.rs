@@ -238,7 +238,8 @@ struct Inner {
     field_names: RefCell<BTreeMap<String, Rc<[Rc<str>]>>>,
     triggers: Option<&'static Triggers>,
     /// What is due by field, and which of them was the first to be so.
-    due: RefCell<BTreeMap<Id, (usize, BTreeSet<i64>)>>,
+    /// By field: its turn, and the records in the order they came to be due.
+    due: RefCell<BTreeMap<Id, (usize, Vec<i64>)>>,
     turns: Cell<usize>,
     /// Marked by the change that goes on now.
     marked: RefCell<Vec<Place>>,
@@ -856,6 +857,8 @@ impl Store {
         let mut batch = vec![id];
         if ctx.method(model, &field.compute).is_some() && !field.by_context {
             batch.extend(self.computed_together(model, id, name, field));
+            // In the order they came to be due, as Odoo computes them.
+            batch.sort_by_key(|other| (self.due_at(model, name, *other), *other));
         }
         let places = || {
             let ids = batch.iter();
@@ -864,7 +867,16 @@ impl Store {
         self.0.computing.borrow_mut().extend(places());
         let done = {
             let env = Self::computing_as(field, env);
-            self.run_on(ctx, model, batch.clone(), &field.compute, &env)
+            // Through `_compute_field_value`, where a model has its own: the
+            // chatter notes there what a field was before it is computed.
+            match ctx.method(model, "_compute_field_value") {
+                Some(method) if !batch.iter().any(|id| *id <= 0) => {
+                    let records = Value::records(model, batch.clone(), Rc::clone(&env));
+                    let of = Value::Field(Rc::new((model.into(), name.into())));
+                    (method.f)(ctx, Args::new().pos(records).pos(of))
+                }
+                _ => self.run_on(ctx, model, batch.clone(), &field.compute, &env),
+            }
         };
         for place in places() {
             self.0.computing.borrow_mut().remove(&place);
@@ -1191,10 +1203,11 @@ impl Store {
             let mut known = ids.into_iter().flatten();
             if !known.any(|other| *other != id && self.is_due(&field.0, *other, &field.1)) {
                 self.0.turns.set(self.0.turns.get() + 1);
-                due.insert(field.clone(), (self.0.turns.get(), BTreeSet::new()));
+                due.insert(field.clone(), (self.0.turns.get(), Vec::new()));
             }
-            if let Some((_, ids)) = due.get_mut(&field) {
-                ids.insert(id);
+            match due.get_mut(&field) {
+                Some((_, ids)) if !ids.contains(&id) => ids.push(id),
+                _ => {}
             }
         }
     }
@@ -2010,9 +2023,21 @@ impl Store {
             let turn = || turns.get(&(model.clone(), name.clone()));
             let turn = only.map_or_else(|| turn().map_or(usize::MAX, |(turn, _)| *turn), |_| 0);
             let field = self.0.registry.field(model, name);
-            (turn, model.clone(), field.map(|f| f.place), *id)
+            // The records of a field as they came to be due, which is the
+            // order that Odoo computes them in.
+            let known = turns.get(&(model.clone(), name.clone()));
+            let at = known.and_then(|(_, ids)| ids.iter().position(|other| other == id));
+            (turn, model.clone(), field.map(|f| f.place), at.unwrap_or(usize::MAX), *id)
         });
         due
+    }
+
+    /// Where a record stands among those that a field is due on.
+    fn due_at(&self, model: &str, name: &str, id: i64) -> usize {
+        let due = self.0.due.borrow();
+        let known = due.get(&(model.to_owned(), name.to_owned()));
+        let at = known.and_then(|(_, ids)| ids.iter().position(|other| *other == id));
+        at.unwrap_or(usize::MAX)
     }
 
     /// What the next transaction finds: everything computed, and the records of each
@@ -3106,6 +3131,11 @@ impl Store {
                 ops::call_method(ctx, &one, "create", Args::new().pos(all))
             }
             // A record that is not stored: only what it is given is of use.
+            // Below what a model adds to it: the method that computes the field.
+            ("_compute_field_value", Some(Value::Field(of))) => {
+                let field = self.known(&of.0, &of.1)?;
+                self.run_on(ctx, &records.model, records.ids.to_vec(), &field.compute, &records.env)
+            }
             ("new", Some(values)) => {
                 let (model, env) = (&*records.model, &records.env);
                 let id = self.unstored(ctx, model, values, env, &mut Vec::new())?;

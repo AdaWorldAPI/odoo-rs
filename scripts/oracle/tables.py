@@ -14,12 +14,12 @@ from decimal import Decimal
 
 import psycopg2
 
-# Odoo's chatter and who follows a record, which are not written here, and when
-# a row was written.
-IGNORED_TABLES = {
-    "mail_message", "mail_tracking_value", "mail_notification", "mail_mail", "mail_followers", "mail_followers_mail_message_subtype_rel",
-}
+IGNORED_TABLES = set()
+# When a row was written.
 IGNORED_COLUMNS = {"write_date", "create_date"}
+# What a message is known by among mail servers, which has a random number, the
+# time and the name of the machine in it, and the time that it was said at.
+IGNORED_OF = {"mail_message": {"message_id", "date"}}
 
 
 def tied(moves):
@@ -60,6 +60,8 @@ def differences(odoo_db, rust_db):
                 continue
             for column in A[key]:
                 if column == "made_sequence_gap" and key in same:
+                    continue
+                if column in IGNORED_OF.get(table, ()):
                     continue
                 if column not in IGNORED_COLUMNS and A[key][column] != B[key][column]:
                     bad.append(f"{table} {key} {column}: Odoo {A[key][column]!r}, Rust {B[key][column]!r}")

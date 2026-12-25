@@ -1,7 +1,7 @@
 #version 1
 #schema name	kind	callers	defined	reason
 Store	NOT_FOUND	2	-	-
-__get__	ORM	1	odoo/orm/fields.py:1643	-
+__get__	ORM	2	odoo/orm/fields.py:1643	-
 _action_send_mail	NOT_FOUND	2	-	undeclared
 _activate_group_account_secured	NOT_FOUND	1	-	-
 _avatar_generate_svg	NOT_FOUND	1	-	undeclared
@@ -9,6 +9,7 @@ _build_no_journal_error_msg	ORE	1	addons/account/models/account_journal_dashboar
 _bus_send	NOT_FOUND	6	-	undeclared
 _check_company_domain	BASE+ORM	3	odoo/addons/base/models/res_users.py:169,odoo/orm/models.py:4003	undeclared
 _check_groups	NOT_FOUND	1	-	undeclared
+_compute_field_value	MAIL+ORM	1	addons/mail/models/mail_thread.py:481,odoo/orm/models.py:4960	-
 _description_selection	NOT_FOUND	8	-	-
 _description_string	ORM	1	odoo/orm/fields.py:955	-
 _detach_attachments	INSTEAD	1	addons/account/models/account_move.py:6346	the files of a move are not here
@@ -74,7 +75,6 @@ calc_check_digits	NOT_FOUND	1	-	-
 capitalize	NOT_FOUND	1	-	undeclared
 clear_cache	NOT_FOUND	0	-	-
 contains	ORM	2	odoo/orm/environments.py:691	-
-convert_to_read_multi	NOT_FOUND	1	-	undeclared
 copy	BASE+ORM	12	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549	-
 copy_data	BASE+MAIL+ORM	10	odoo/addons/base/models/res_users.py:684,addons/mail/models/mail_thread.py:414,odoo/orm/models.py:5425	-
 create	BASE+MAIL+ORE+ORM	74	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
@@ -88,7 +88,7 @@ error	NOT_FOUND	1	-	undeclared
 exception	NOT_FOUND	1	-	undeclared
 execute	SQL	33	odoo/sql_db.py:202,odoo/sql_db.py:420	-
 execute_query	ORM	29	odoo/orm/environments.py:527	-
-execute_query_dict	ORM	3	odoo/orm/environments.py:537	-
+execute_query_dict	ORM	4	odoo/orm/environments.py:537	-
 execute_values	SQL	2	odoo/sql_db.py:478	-
 exists	ORM	18	odoo/orm/models.py:5563	-
 fetch	ORM	7	odoo/orm/models.py:3780	-
@@ -181,7 +181,7 @@ odoo.orm.fields.Field.compute_value	INSTEAD	-	odoo/orm/fields.py:1898,odoo/orm/f
 odoo.orm.fields.Field.create	INSTEAD	-	odoo/orm/fields.py:1491,odoo/orm/fields_binary.py:164,odoo/orm/fields_binary.py:272,odoo/orm/fields_relational.py:730	od-orm writes the database
 odoo.orm.fields.Field.read	INSTEAD	-	odoo/orm/fields.py:1486,odoo/orm/fields_binary.py:144,odoo/orm/fields_relational.py:1384,odoo/orm/fields_relational.py:947	od-orm reads the database
 odoo.orm.fields.Field.recompute	INSTEAD	-	odoo/orm/fields.py:1851	od-orm computes what is due
-odoo.orm.fields.Field.write	INSTEAD	-	odoo/orm/fields.py:1501,odoo/orm/fields_binary.py:183,odoo/orm/fields_binary.py:284,odoo/orm/fields_relational.py:400,odoo/orm/fields_relational.py:739,odoo/orm/fields_textual.py:301	od-orm writes the database
+odoo.orm.fields.Field.write	INSTEAD	-	odoo/orm/fields.py:1501,odoo/orm/fields_binary.py:183,odoo/orm/fields_binary.py:284,odoo/orm/fields_properties.py:284,odoo/orm/fields_relational.py:400,odoo/orm/fields_relational.py:739,odoo/orm/fields_textual.py:301	od-orm writes the database
 odoo.orm.fields_textual.Html._convert	INSTEAD	-	odoo/orm/fields_textual.py:634	Odoo has lxml parse a text and write it anew without what is not safe
 odoo.models.BaseModel	BY_HAND	-	odoo/orm/models.py:334	odoo.Model
 odoo.models.Model	BY_HAND	-	odoo/orm/models.py:7068	odoo.Model

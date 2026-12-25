@@ -97,6 +97,7 @@ odoo/orm/fields.py	f2b19d4b8fef3541
 odoo/orm/fields_binary.py	a1c15dd2f2b37b51
 odoo/orm/fields_misc.py	2bfd0da070a994d0
 odoo/orm/fields_numeric.py	62a9e28eb089724f
+odoo/orm/fields_properties.py	a2a1f46347d0e92f
 odoo/orm/fields_reference.py	4a9c352047117f40
 odoo/orm/fields_relational.py	dc486104efc0814f
 odoo/orm/fields_selection.py	9d9b7026e3a331c5
