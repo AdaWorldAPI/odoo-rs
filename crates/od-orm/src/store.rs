@@ -187,6 +187,42 @@ impl Row {
 type Rows = BTreeMap<String, BTreeMap<i64, Row>>;
 /// A field of a record.
 type Place = (String, i64, String);
+
+/// What was held as it is when each of several changes was made: the fields
+/// that were protected and the methods that were computing then, one set for
+/// each change. With no change there is nothing held.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Held(Vec<HashSet<Place>>);
+
+impl Held {
+    /// What one change held, on top of what `self` holds already at every
+    /// step that led to the change.
+    fn after(&self, now: HashSet<Place>) -> Self {
+        if self.0.is_empty() {
+            return Self(vec![now]);
+        }
+        let with = |earlier: &HashSet<Place>| earlier.union(&now).cloned().collect();
+        Self(self.0.iter().map(with).collect())
+    }
+
+    /// Another change waits for the same search: it marks what it does not
+    /// hold itself.
+    fn and(&mut self, other: Self) {
+        // One that is there already says nothing more.
+        for set in other.0 {
+            if !self.0.contains(&set) {
+                self.0.push(set);
+            }
+        }
+    }
+
+    /// Whether every change held a field, as the field or as the method that
+    /// computes it.
+    fn holds(&self, field: &Place, method: &Place) -> bool {
+        let held = |set: &HashSet<Place>| set.contains(field) || set.contains(method);
+        !self.0.is_empty() && self.0.iter().all(held)
+    }
+}
 /// Answers a method the slice leaves to its host.
 pub type Answer = fn(&Store, &Ctx, &Records, Args) -> R;
 /// A term of a module in a language, by these three; `None` when nobody
@@ -1139,7 +1175,7 @@ impl Store {
     /// Mark what depends on a field of a record. It has no turn yet.
     fn mark_after(&self, model: &str, id: i64, name: &str) {
         let place = (model.to_owned(), id, name.to_owned());
-        self.spread(&mut HashSet::new(), place);
+        self.spread(&mut HashSet::new(), place, &Held::default());
     }
 
     /// The order in which Odoo marks what is due after a change of these fields.
@@ -1237,7 +1273,10 @@ impl Store {
         self.give_turns(model, &names);
     }
 
-    fn spread(&self, seen: &mut HashSet<Place>, from: Place) {
+    /// Tell what depends on a place, and what depends on that. `held` is what
+    /// was held as it is when the change was made, if that was earlier: it
+    /// stays so at every step from there.
+    fn spread(&self, seen: &mut HashSet<Place>, from: Place, held: &Held) {
         let mut queue = vec![from];
         while let Some((model, id, name)) = queue.pop() {
             for dependent in self.0.registry.dependents(&model, &name) {
@@ -1248,10 +1287,10 @@ impl Store {
                     (self.live(), field.stored, dependent.path.is_empty())
                 {
                     if id > 0 && !self.is_new(&model, id) {
-                        self.load_dependents(live, dependent, id);
+                        self.load_dependents(live, dependent, id, held);
                     }
                 }
-                queue.extend(self.mark(dependent, field, id, seen, &HashSet::new()));
+                queue.extend(self.mark(dependent, field, id, seen, held));
             }
         }
     }
@@ -1264,7 +1303,7 @@ impl Store {
         field: &Field,
         id: i64,
         seen: &mut HashSet<Place>,
-        held: &HashSet<Place>,
+        held: &Held,
     ) -> Vec<Place> {
         // Without a path the record itself depends on its field.
         let others = if dependent.path.is_empty() {
@@ -1282,8 +1321,7 @@ impl Store {
             }
             if !self.0.protected.borrow().contains(&place)
                 && !self.0.computing.borrow().contains(&running)
-                && !held.contains(&place)
-                && !held.contains(&running)
+                && !held.holds(&place, &running)
             {
                 self.add_to_compute(&place.0, other, &place.2);
             }
@@ -3882,5 +3920,46 @@ impl Store {
                 "env.cr.{name}() without a database"
             ))),
         }
+    }
+}
+
+#[cfg(test)]
+mod held {
+    use super::{Held, Place};
+    use std::collections::HashSet;
+
+    fn place(name: &str) -> Place {
+        ("doc".to_owned(), 2, name.to_owned())
+    }
+
+    fn set(names: &[&str]) -> HashSet<Place> {
+        names.iter().map(|name| place(name)).collect()
+    }
+
+    /// A field stays as it is when every change held it, whether as the field
+    /// or as the method that computes it, and not when one of them did not.
+    #[test]
+    fn every_change_has_to_hold_a_field_under_either_name() {
+        let (field, method) = (place("total"), place("_total"));
+        assert!(!Held::default().holds(&field, &method));
+        let mut held = Held::default().after(set(&["total"]));
+        assert!(held.holds(&field, &method));
+        held.and(Held::default().after(set(&["_total"])));
+        assert!(held.holds(&field, &method));
+        held.and(Held::default().after(set(&["other"])));
+        assert!(!held.holds(&field, &method));
+        // The same again adds nothing.
+        let sets = held.0.len();
+        held.and(Held::default().after(set(&["other"])));
+        assert_eq!(held.0.len(), sets);
+    }
+
+    /// What was held at an earlier step is held at every later one.
+    #[test]
+    fn what_an_earlier_step_held_is_held_after_it() {
+        let (field, method) = (place("grand"), place("_grand"));
+        let first = Held::default().after(set(&["grand"]));
+        assert!(first.after(set(&[])).holds(&field, &method));
+        assert!(!Held::default().after(set(&[])).holds(&field, &method));
     }
 }
