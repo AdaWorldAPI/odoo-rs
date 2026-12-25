@@ -1142,7 +1142,7 @@ impl Store {
                         && row.slot(name).is_none();
                     if due {
                         let slot = Slot {
-                            state: State::Stale,
+                            state: State::Due,
                             ..Slot::null()
                         };
                         row.slots.insert(name.to_owned(), slot);

@@ -83,6 +83,8 @@ enum State {
     Current,
     /// Computed, and something it depends on changed since.
     Stale,
+    /// The same, and what the database has is not known here.
+    Due,
     /// Nothing is known here any more, not even that it is NULL.
     Cleared,
 }
@@ -131,7 +133,7 @@ impl Slot {
     }
 
     fn stale(&self) -> bool {
-        self.state == State::Stale
+        matches!(self.state, State::Stale | State::Due)
     }
 
     /// The value as Python sees it: NULL is the empty value of its field.
@@ -737,7 +739,7 @@ impl Store {
         for field in self.0.registry.inherited(model, &by.name) {
             let slot = self.slot(model, id, &field.name);
             if let Some(slot) = slot.filter(|slot| !slot.stale()) {
-                values.insert(Value::str(&*field.name), slot.value)?;
+                values.insert(Value::str(&*field.name), slot.shown(field, env))?;
             }
         }
         let parent = self.unstored(ctx, &by.comodel, &Value::dict(values), env, &mut Vec::new())?;
@@ -1239,13 +1241,12 @@ impl Store {
         if !self.is_due(model, id, name) {
             return Ok(());
         }
-        let is_new = self.is_new(model, id);
         let mut rows = self.0.rows.borrow_mut();
         if let Some(row) = rows.get_mut(model).and_then(|rows| rows.get_mut(&id)) {
             let slot = row.slots.entry(name.to_owned()).or_insert_with(Slot::null);
-            slot.state = match slot.present || is_new {
-                true => State::Current,
-                false => State::Cleared,
+            slot.state = match slot.state {
+                State::Due => State::Cleared,
+                _ => State::Current,
             };
         }
         drop(rows);
@@ -1504,7 +1505,24 @@ impl Store {
             self.assign_all(ctx, model, id, values, env)?;
             names
                 .iter()
-                .try_for_each(|name| self.inverse(ctx, model, &[id], name, env))
+                .try_for_each(|name| self.inverse(ctx, model, &[id], name, env))?;
+            // A related field that can be written is written where it comes
+            // from, as `write` on records does.
+            let record = Records {
+                model: model.into(),
+                ids: vec![id].into(),
+                env: Rc::clone(env),
+            };
+            for name in &names {
+                let field = self.known(model, name)?;
+                let as_given = field.is_inherited() && self.is_new(model, id);
+                if field.writes_on() && !as_given {
+                    let key = Value::Str(Rc::clone(name));
+                    let value = values.with_dict(|d| d.get(&key).cloned());
+                    self.write_on(ctx, &record, field, &value.unwrap_or(Value::None))?;
+                }
+            }
+            Ok(())
         })?;
         Ok(names)
     }
@@ -2954,7 +2972,10 @@ impl Store {
         }
         let (mut last, mut first): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
         for name in &names {
-            match self.known(model, name)?.inverse.is_empty() {
+            let field = self.known(model, name)?;
+            // What goes on to another record is checked once it is there, as
+            // what has an inverse method is.
+            match field.inverse.is_empty() && !field.writes_on() {
                 true => first.push(name),
                 false => last.push(name),
             }
@@ -2998,7 +3019,13 @@ impl Store {
                 at = ops::getitem(ctx, &first, &Value::str(part.as_str()))?;
             }
             let at = ops::slice(&at, &Value::None, &Value::Int(1))?;
-            if at.truthy() {
+            // Odoo writes on the other record only when both are stored or
+            // both are not.
+            let alike = match &at {
+                Value::Records(to) => to.ids.first().is_some_and(|to| (*to > 0) == (*id > 0)),
+                _ => false,
+            };
+            if at.truthy() && alike {
                 let mut values = Dict::default();
                 values.insert(Value::str(last.as_str()), value.clone())?;
                 ops::call_method(ctx, &at, "write", Args::new().pos(Value::dict(values)))?;

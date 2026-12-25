@@ -752,6 +752,24 @@ fn what_is_not_to_be_computed_any_more_is_as_it_was() {
     assert!(area.py_eq(&Value::str("x")), "{area:?}");
 }
 
+/// A field that is known to be empty stays so when it is not to be computed any
+/// more: the database is not asked for what it had before.
+#[test]
+fn what_is_known_to_be_empty_is_not_read_again() {
+    let (_, store, ctx) = open();
+    let line = Value::records("line", vec![1], store.env());
+    ops::setitem(&ctx, &line, Value::str("area"), Value::Bool(false)).unwrap();
+    ops::setitem(&ctx, &line, Value::str("active"), Value::Bool(false)).unwrap();
+    let remove = store.env_attr(&store.env(), "remove_to_compute").unwrap();
+    for name in ["area", "rank"] {
+        let field = Value::Field(Rc::new(("line".into(), name.into())));
+        call::call(&ctx, &remove, Args::new().pos(field).pos(line.clone())).unwrap();
+    }
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let area = ops::getitem(&ctx, &line, &Value::str("area")).unwrap();
+    assert!(!area.truthy(), "{area:?}");
+}
+
 /// Going back from a document to what depends on it loads its lines, and is no
 /// read of a list with a domain: that one is put in order when it is read.
 #[test]

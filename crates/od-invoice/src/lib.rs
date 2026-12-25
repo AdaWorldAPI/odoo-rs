@@ -272,7 +272,7 @@ pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Do
         Action::Create { company, .. }
         | Action::CreatePayment { company, .. }
         | Action::CreateBank { company, .. } => *company,
-        _ => company_of(&**database, action)?,
+        _ => company_of(&**database, context.user, action)?,
     };
     let (model, ids) = action.records();
     let installed = guard::installed(&**database)?;
@@ -361,7 +361,7 @@ fn array(ids: &[i32]) -> String {
 }
 
 /// The company of the records, which is the active one while they are changed.
-fn company_of(database: &dyn Database, action: &Action) -> Done<i32> {
+fn company_of(database: &dyn Database, user: i32, action: &Action) -> Done<i32> {
     let (model, ids) = action.records();
     let sql = format!(
         "SELECT DISTINCT company_id FROM {} WHERE id = ANY({})",
@@ -373,10 +373,17 @@ fn company_of(database: &dyn Database, action: &Action) -> Done<i32> {
         let what = format!("records of {model} of several companies");
         return Err(ActionError::Unsupported(what));
     }
-    let found = rows.rows.first().and_then(|row| match row.first() {
+    let company = |row: &Vec<Cell>| match row.first() {
         Some(Cell::Int(id)) => i32::try_from(*id).ok(),
         _ => None,
-    });
+    };
+    let mut found = rows.rows.first().and_then(company);
+    // A statement without transactions has no journal and so no company: the
+    // records are there, and who acts has a company.
+    if found.is_none() && !rows.rows.is_empty() {
+        let sql = format!("SELECT company_id FROM res_users WHERE id = {user}");
+        found = database.query(&sql)?.rows.first().and_then(company);
+    }
     found.ok_or_else(|| {
         let e = Exc::new("odoo.exceptions.MissingError", format!("{model}{ids:?}"));
         ActionError::from(e)

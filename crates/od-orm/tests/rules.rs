@@ -30,6 +30,7 @@ const FIELDS: &[&str] = &[
     "model=item field=qty type=float store=1 copy=1",
     "model=item field=rank type=integer store=1",
     "model=item field=parts type=one2many comodel=part inverse_name=item_id",
+    "model=item field=owner type=char related=box_id.owner",
     "model=part field=item_id type=many2one comodel=item store=1 ondelete=set_null",
     "model=part field=name type=char store=1",
     "model=box field=part type=char related=lines.parts.name",
@@ -147,6 +148,17 @@ static METHODS: &[Method] = &[
         },
     },
     Method {
+        model: "item",
+        name: "_owner_of_its_box",
+        f: |ctx, args| {
+            let owner = get(ctx, &get(ctx, &args.pos[0], "box_id")?, "owner")?;
+            match owner.py_eq(&Value::str("kept")) {
+                true => Ok(Value::None),
+                false => Err(Exc::new("odoo.exceptions.ValidationError", "not written")),
+            }
+        },
+    },
+    Method {
         model: "note",
         name: "_body",
         f: |ctx, args| compute(ctx, &args, "body", |_, _| Ok(Value::Float(2.0))),
@@ -193,7 +205,7 @@ impl Boxes {
         let registry = Registry::parse(
             &table(),
             "model\torder\ttransient\nbox\tid\t\nitem\trank, id\t\npart\tid\t\nnote\tid\t\nwizard\tid\t1\n",
-            "model\tmethod\tfields\nbox\t_no_large\tcount,total\nnote\t_complete\tbody,title\n",
+            "model\tmethod\tfields\nbox\t_no_large\tcount,total\nitem\t_owner_of_its_box\towner\nnote\t_complete\tbody,title\n",
             "model\tmethod\n",
         )
         .unwrap();
@@ -711,4 +723,21 @@ fn a_many2one_takes_one_record_of_its_model() {
         let what = format!("Wrong value for item.box_id: {what}");
         refused(set.map(|()| Value::None), &what);
     }
+}
+
+/// A related field that can be written is written where it comes from, by every
+/// way in, and is checked when it is there.
+#[test]
+fn a_written_related_field_goes_on_and_is_checked_after() {
+    let boxes = Boxes::new();
+    let item = Boxes::of("item", 1);
+    let values = Args::new().pos(dict([("owner", Value::str("kept"))]));
+    ops::call_method(&boxes.ctx, &item, "write", values).unwrap();
+    assert!(boxes.read("owner").unwrap().py_eq(&Value::str("kept")));
+    // What the check refuses is refused once it is written, too.
+    let env = Rc::new(Env::default());
+    let other = dict([("owner", Value::str("other"))]);
+    let refused_ = boxes.store.write(&boxes.ctx, "item", 2, &other, &env);
+    refused(refused_.map(|()| Value::None), "not written");
+    assert!(boxes.read("owner").unwrap().py_eq(&Value::str("other")));
 }
