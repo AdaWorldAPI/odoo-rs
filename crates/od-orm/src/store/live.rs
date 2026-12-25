@@ -13,7 +13,7 @@ use std::rc::Rc;
 use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
-use super::{plain, single, Place, Row, Slot, State, Store};
+use super::{plain, single, Held, Place, Row, Slot, State, Store};
 use crate::database::{bound, decode_json, quoted, Cell, Database, Rows};
 use crate::registry::{Dependent, Field};
 
@@ -56,7 +56,7 @@ pub(super) struct Live {
     pub(super) fetched: RefCell<(Vec<String>, VecDeque<Vec<Cell>>)>,
     /// What depends on a change in a way that only a search can follow, and the
     /// record that changed.
-    later: RefCell<BTreeMap<(Dependent, i64), HashSet<Place>>>,
+    later: RefCell<BTreeMap<(Dependent, i64), Held>>,
     /// How many records are being made that the database does not have yet.
     unfinished: std::cell::Cell<usize>,
     /// An error where nobody could be told.
@@ -697,7 +697,7 @@ impl Store {
         live: &Live,
         dependent: &Dependent,
         id: i64,
-        earlier: &HashSet<Place>,
+        earlier: &Held,
     ) {
         if self.is_searched(dependent) {
             // What a method computes or a write gives when the change is
@@ -706,16 +706,14 @@ impl Store {
             let mut held = self.0.protected.borrow().clone();
             held.extend(self.0.computing.borrow().iter().cloned());
             // And what was held when the change that led here was made.
-            held.extend(earlier.iter().cloned());
+            let held = earlier.after(held);
             // Of several changes that wait for one search, each marks what it
             // does not hold: only what all of them hold stays as it is.
             match live.later.borrow_mut().entry((dependent.clone(), id)) {
                 Entry::Vacant(first) => {
                     first.insert(held);
                 }
-                Entry::Occupied(mut earlier) => {
-                    earlier.get_mut().retain(|place| held.contains(place))
-                }
+                Entry::Occupied(mut earlier) => earlier.get_mut().and(held),
             }
             return;
         }
