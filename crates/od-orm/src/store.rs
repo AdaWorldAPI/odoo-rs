@@ -216,6 +216,8 @@ struct Inner {
     notes: RefCell<BTreeMap<(&'static str, i64), Value>>,
     /// `env.cr.cache`, a dictionary that lives as long as the transaction.
     cache: OnceCell<Value>,
+    /// The addons that the database has installed.
+    installed: OnceCell<BTreeSet<String>>,
     /// `registry.field_computed`: a computed field, and those computed with it.
     field_computed: OnceCell<Value>,
     field_triggers: OnceCell<Value>,
@@ -2407,6 +2409,25 @@ impl Host for Store {
             Some(Value::Str(language)) if !language.is_empty() => Ok(Some(language)),
             _ => Ok(None),
         }
+    }
+
+    /// An addon is installed when the database says so. Without a database
+    /// everything that is compiled is.
+    fn installed(&self, part: &str) -> R<bool> {
+        if self.live().is_none() {
+            return Ok(true);
+        }
+        if self.0.installed.get().is_none() {
+            let sql = "SELECT name FROM ir_module_module WHERE state = 'installed' ORDER BY name";
+            let names = self.ask(sql, &Value::None)?;
+            let names = names.into_iter().flatten();
+            let names = names.filter_map(|name| match name {
+                Value::Str(name) => Some(name.to_string()),
+                _ => None,
+            });
+            let _ = self.0.installed.set(names.collect());
+        }
+        Ok(self.0.installed.get().is_some_and(|all| all.contains(part)))
     }
 
     fn has_model(&self, model: &str) -> R<bool> {

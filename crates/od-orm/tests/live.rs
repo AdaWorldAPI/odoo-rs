@@ -149,6 +149,8 @@ impl Database for Asked {
             vec![vec![Cell::Json(json!(self.account.borrow().clone()))]]
         } else if sql.starts_with(r#"SELECT COALESCE("name" ->> 'fr_FR', "name" ->> 'en_US')"#) {
             vec![vec![text("Vieux")]]
+        } else if sql.starts_with("SELECT name FROM ir_module_module") {
+            vec![vec![text("base")], vec![text("docs")]]
         } else if sql.starts_with("SELECT nextval") {
             vec![vec![Cell::Int(3)]]
         } else if sql.starts_with("SELECT count") {
@@ -1019,4 +1021,14 @@ fn who_wrote_a_record_is_written_with_it() {
     let asks = asked.statements.borrow().len();
     ops::getitem(&ctx, &doc, &Value::str("write_uid")).unwrap();
     assert!(asked.statements.borrow().len() > asks);
+}
+
+/// An addon is installed when the database says so, which it is asked once.
+#[test]
+fn the_database_says_which_addons_it_has() {
+    let (asked, store, _) = open();
+    let host = store.host();
+    let has = |addon| host.installed(addon).unwrap();
+    assert!(has("docs") && has("base") && !has("tags"));
+    assert_eq!(asked.since("SELECT name FROM ir_module_module").len(), 1);
 }
