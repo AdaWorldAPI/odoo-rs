@@ -9,7 +9,10 @@ use std::collections::BTreeSet;
 
 use od_orm::database::{Cell, Database};
 
-use crate::{array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, PAYMENT, REGISTER, REVERSAL};
+use crate::{
+    array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, PAYMENT, REGISTER, REVERSAL, STATEMENT,
+    TRANSACTION,
+};
 
 const HARVEST: &str = include_str!("../../../harvest/lower/odoo.overrides.tsv");
 const REVIEWED: &str = include_str!("reviewed.tsv");
@@ -26,6 +29,8 @@ const WRITTEN: &[&str] = &[
     PAYMENT,
     REGISTER,
     "account.analytic.line",
+    TRANSACTION,
+    STATEMENT,
 ];
 
 fn rows<const N: usize>(table: &'static str) -> impl Iterator<Item = [&'static str; N]> {
@@ -109,10 +114,17 @@ pub(crate) fn check(
         }
         let rows = match of {
             "company" => format!("res_company c WHERE c.id = {company}"),
-            _ if model == LINE => format!(
-                "account_move m JOIN account_journal j ON j.id = m.journal_id
-                  WHERE m.id IN (SELECT move_id FROM account_move_line WHERE id = ANY({ids}))"
-            ),
+            _ if matches!(model, LINE | TRANSACTION | STATEMENT) => {
+                let (of, by) = match model {
+                    LINE => ("account_move_line", "id"),
+                    TRANSACTION => ("account_bank_statement_line", "id"),
+                    _ => ("account_bank_statement_line", "statement_id"),
+                };
+                format!(
+                    "account_move m JOIN account_journal j ON j.id = m.journal_id
+                      WHERE m.id IN (SELECT move_id FROM {of} WHERE {by} = ANY({ids}))"
+                )
+            }
             "payment" => format!("account_payment p WHERE p.id = ANY({ids})"),
             _ => format!(
                 "account_move m JOIN account_journal j ON j.id = m.journal_id

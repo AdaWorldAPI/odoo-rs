@@ -11,6 +11,7 @@
 //!
 //! `--take-back-ids` sets the sequences back after an action that was not done.
 //! That is for comparing with Odoo, on a database that nobody else uses.
+//! `--today <date>` says which day it is, for comparing with what Odoo did then.
 //! `--record <file>` writes down every statement with its answer.
 
 use std::io::Write;
@@ -22,15 +23,19 @@ use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
 use serde_json::{json, Value as Json};
 
-const USAGE: &str = "usage: od-edit [--take-back-ids] [--record <file>] \
+const USAGE: &str = "usage: od-edit [--take-back-ids] [--today <date>] [--record <file>] \
                      <connection string> <user id> <Python 3 minor> <actions>";
 
 fn run(mut args: &[String]) -> Result<bool, String> {
-    let (mut take_back, mut record_to) = (false, None);
+    let (mut take_back, mut on, mut record_to) = (false, None, None);
     loop {
         args = match args {
             [flag, rest @ ..] if flag == "--take-back-ids" => {
                 take_back = true;
+                rest
+            }
+            [flag, day, rest @ ..] if flag == "--today" => {
+                on = Some(day);
                 rest
             }
             [flag, path, rest @ ..] if flag == "--record" => {
@@ -73,9 +78,10 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         )
         .map_err(|e| e.to_string())?
         .get(0);
+    let today = on.unwrap_or(&today);
     let context = Context {
         user,
-        today: Date::parse(&today).map_err(|e| e.to_string())?,
+        today: Date::parse(today).map_err(|e| e.to_string())?,
         python_minor,
     };
     let mut all = true;

@@ -42,7 +42,7 @@ def sequences(before=None):
     return now
 
 
-counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "reversed": 0, "paid": 0, "payments": 0, "refused": 0}
+counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "reversed": 0, "paid": 0, "payments": 0, "bank": 0, "refused": 0}
 
 
 def attempt(action, what, printed):
@@ -51,7 +51,7 @@ def attempt(action, what, printed):
     try:
         done = action()
         env.cr.commit()
-    except (UserError, ValidationError, ZeroDivisionError, psycopg2.IntegrityError) as e:
+    except (UserError, ValidationError, ValueError, ZeroDivisionError, psycopg2.IntegrityError) as e:
         env.cr.rollback()
         env.invalidate_all()
         # A sequence does not roll back, and od-edit only asks it when it writes.
@@ -61,7 +61,9 @@ def attempt(action, what, printed):
         # What the database refuses, od-edit learns from it as well, but too late
         # for the sequence.
         if not isinstance(e, psycopg2.IntegrityError):
-            print("EDIT " + json.dumps(printed + ["ZeroDivisionError" if isinstance(e, ZeroDivisionError) else str(e)]))
+            said = "ZeroDivisionError" if isinstance(e, ZeroDivisionError) else str(e)
+            said = f"ValueError: {said}" if type(e) is ValueError else said
+            print("EDIT " + json.dumps(printed + [said]))
         return None
     env.invalidate_all()
     print("EDIT " + json.dumps(printed))
@@ -230,6 +232,8 @@ for _ in range(14):
             some = rng.choice([some, some.move_id.line_ids]).sorted("id")
             attempt(some.remove_move_reconcile, "undone", ["unreconcile", some.ids])
 exec(open(os.path.join(os.environ["ORACLE"], "payments.py")).read())
+if os.environ.get("EDIT_BANK"):
+    exec(open(os.path.join(os.environ["ORACLE"], "bank.py")).read())
 # What happens to an invoice that is reconciled.
 for _ in range(10):
     matched = env["account.move.line"].search([("company_id", "=", company_ids[0]), ("matching_number", "!=", False), ("move_id.move_type", "!=", "entry")], order="id").move_id
@@ -246,4 +250,4 @@ drafts = env["account.move"].search([("company_id", "=", company_ids[0]), ("stat
 for move in drafts:
     if rng.random() < 0.6:
         post(move)
-print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "reversed", counts["reversed"], "paid", counts["paid"], "payments", counts["payments"], "refused", counts["refused"])
+print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "reversed", counts["reversed"], "paid", counts["paid"], "payments", counts["payments"], "bank", counts["bank"], "refused", counts["refused"])

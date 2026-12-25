@@ -7,7 +7,7 @@ use std::collections::VecDeque;
 use od_orm::database::{Cell, Database, Failure, Rows};
 use serde_json::{json, Value as Json};
 
-use crate::{Action, Given, Line, Press};
+use crate::{Action, Bank, Given, Line, Press};
 
 fn id(of: &Json) -> Option<i32> {
     i32::try_from(of.as_i64()?).ok()
@@ -42,8 +42,20 @@ impl Action {
     ///   `["payment", [id], {values}]`: a change of one;
     ///   `["payment", [ids], "post"]`, and so `draft`, `validate`, `reject`,
     ///   `cancel` and `unlink`: a button on payments.
+    /// - `["bank", what, {"company": id}, {values}]`: a new `transaction` or
+    ///   `statement`; `["bank", what, [id], {values}]`: a change of one;
+    ///   `["bank", what, [ids], "unlink"]`, and `"undo"` for what transactions
+    ///   are reconciled with.
     pub fn parse(of: &Json) -> Option<Self> {
         let first = of.get(0)?;
+        if first.as_str() == Some("bank") {
+            let kind = match of.get(1)?.as_str()? {
+                "transaction" => Bank::Transaction,
+                "statement" => Bank::Statement,
+                _ => return None,
+            };
+            return Self::parse_bank(kind, of.get(2)?, of.get(3)?);
+        }
         if first.as_str() == Some("payment") {
             let (of, what) = (of.get(1)?, of.get(2)?);
             if let Some(company) = of.get("company") {
@@ -104,6 +116,31 @@ impl Action {
             values,
             lines: lines.map(line).collect::<Option<_>>()?,
         })
+    }
+}
+
+impl Action {
+    fn parse_bank(of: Bank, records: &Json, what: &Json) -> Option<Self> {
+        if let Some(company) = records.get("company") {
+            let (company, values) = (id(company)?, given(what)?);
+            return Some(Self::CreateBank {
+                of,
+                company,
+                values,
+            });
+        }
+        let ids = records.as_array()?.iter().map(id);
+        let ids: Vec<i32> = ids.collect::<Option<_>>()?;
+        match (what.as_str(), &ids[..]) {
+            (_, []) => None,
+            (Some("unlink"), _) => Some(Self::UnlinkBank(of, ids)),
+            (Some("undo"), _) if of == Bank::Transaction => Some(Self::UndoReconciliation(ids)),
+            (None, [id]) => {
+                let (id, values) = (*id, given(what)?);
+                Some(Self::WriteBank { of, id, values })
+            }
+            _ => None,
+        }
     }
 }
 

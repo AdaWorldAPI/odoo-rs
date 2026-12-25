@@ -40,6 +40,9 @@ const REVERSAL: &str = "account.move.reversal";
 const PAYMENT: &str = "account.payment";
 /// The wizard that pays invoices. Its records are not kept.
 const REGISTER: &str = "account.payment.register";
+/// A transaction of a bank account, which adds to a move.
+const TRANSACTION: &str = "account.bank.statement.line";
+const STATEMENT: &str = "account.bank.statement";
 
 /// The fields of the models in use, as Odoo's registry has them.
 const FIELDS: &str = include_str!("../../../harvest/registry/fields.tsv");
@@ -79,7 +82,23 @@ pub enum Press {
     Unlink,
 }
 
-/// What a user does with moves and payments.
+/// What a bank says: one transaction, or a statement of several.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Bank {
+    Transaction,
+    Statement,
+}
+
+impl Bank {
+    fn model(self) -> &'static str {
+        match self {
+            Self::Transaction => TRANSACTION,
+            Self::Statement => STATEMENT,
+        }
+    }
+}
+
+/// What a user does with moves, payments and bank statements.
 #[derive(Debug, Clone)]
 pub enum Action {
     /// `account.move.create`: a draft of a company, with its invoice lines.
@@ -128,6 +147,20 @@ pub enum Action {
         values: Given,
     },
     Payment(Press, Vec<i32>),
+    /// `create` of a transaction, which is posted at once, or of a statement.
+    CreateBank {
+        of: Bank,
+        company: i32,
+        values: Given,
+    },
+    WriteBank {
+        of: Bank,
+        id: i32,
+        values: Given,
+    },
+    UnlinkBank(Bank, Vec<i32>),
+    /// `account.bank.statement.line.action_undo_reconciliation`.
+    UndoReconciliation(Vec<i32>),
 }
 
 /// Who acts, and when.
@@ -162,8 +195,14 @@ impl std::error::Error for ActionError {}
 
 impl From<Exc> for ActionError {
     fn from(e: Exc) -> Self {
-        // Any other exception is a fault here, not Odoo's answer.
-        if e.kind.starts_with("odoo.exceptions.") || &*e.kind == "ZeroDivisionError" {
+        // Any other exception is a fault here, not Odoo's answer: of all values
+        // that are wrong, it says so of the one that a field does not take.
+        let is_answer = match &*e.kind {
+            "ZeroDivisionError" => true,
+            "ValueError" => e.message.starts_with("Wrong value for "),
+            kind => kind.starts_with("odoo.exceptions."),
+        };
+        if is_answer {
             Self::Refused(e)
         } else {
             Self::Unsupported(e.to_string())
@@ -230,8 +269,10 @@ pub fn observe(
 /// other deeply: this needs the stack of [`with_stack`].
 pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<Vec<i32>> {
     let company = match action {
-        Action::Create { company, .. } | Action::CreatePayment { company, .. } => *company,
-        _ => company_of(&**database, action)?,
+        Action::Create { company, .. }
+        | Action::CreatePayment { company, .. }
+        | Action::CreateBank { company, .. } => *company,
+        _ => company_of(&**database, context.user, action)?,
     };
     let (model, ids) = action.records();
     let installed = guard::installed(&**database)?;
@@ -257,8 +298,8 @@ pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Do
 }
 
 impl Action {
-    /// What it does, `ON :: DO`. None for the wizards, whose models have no
-    /// class.
+    /// What it does, `ON :: DO`. None for the wizards and for what a bank says,
+    /// whose models have no class.
     #[must_use]
     pub fn behaviour(&self) -> Option<u32> {
         use behaviour::at;
@@ -281,7 +322,12 @@ impl Action {
                 Press::Cancel => at::PAYMENT_CANCEL,
                 Press::Unlink => at::PAYMENT_UNLINK,
             },
-            Self::Reverse { .. } | Self::Pay { .. } => return None,
+            Self::Reverse { .. }
+            | Self::Pay { .. }
+            | Self::CreateBank { .. }
+            | Self::WriteBank { .. }
+            | Self::UnlinkBank(..)
+            | Self::UndoReconciliation(_) => return None,
         })
     }
 
@@ -300,6 +346,10 @@ impl Action {
             Self::WritePayment { id, .. } => (PAYMENT, std::slice::from_ref(id)),
             Self::Payment(_, ids) => (PAYMENT, ids),
             Self::Reconcile(ids) | Self::Unreconcile(ids) => (LINE, ids),
+            Self::CreateBank { of, .. } => (of.model(), &[]),
+            Self::WriteBank { of, id, .. } => (of.model(), std::slice::from_ref(id)),
+            Self::UnlinkBank(of, ids) => (of.model(), ids),
+            Self::UndoReconciliation(ids) => (TRANSACTION, ids),
         }
     }
 }
@@ -311,7 +361,7 @@ fn array(ids: &[i32]) -> String {
 }
 
 /// The company of the records, which is the active one while they are changed.
-fn company_of(database: &dyn Database, action: &Action) -> Done<i32> {
+fn company_of(database: &dyn Database, user: i32, action: &Action) -> Done<i32> {
     let (model, ids) = action.records();
     let sql = format!(
         "SELECT DISTINCT company_id FROM {} WHERE id = ANY({})",
@@ -323,10 +373,17 @@ fn company_of(database: &dyn Database, action: &Action) -> Done<i32> {
         let what = format!("records of {model} of several companies");
         return Err(ActionError::Unsupported(what));
     }
-    let found = rows.rows.first().and_then(|row| match row.first() {
+    let company = |row: &Vec<Cell>| match row.first() {
         Some(Cell::Int(id)) => i32::try_from(*id).ok(),
         _ => None,
-    });
+    };
+    let mut found = rows.rows.first().and_then(company);
+    // A statement without transactions has no journal and so no company: the
+    // records are there, and who acts has a company.
+    if found.is_none() && !rows.rows.is_empty() {
+        let sql = format!("SELECT company_id FROM res_users WHERE id = {user}");
+        found = database.query(&sql)?.rows.first().and_then(company);
+    }
     found.ok_or_else(|| {
         let e = Exc::new("odoo.exceptions.MissingError", format!("{model}{ids:?}"));
         ActionError::from(e)
@@ -506,6 +563,23 @@ impl Session {
             | Action::Unreconcile(_)
             | Action::Payment(..) => {
                 act(Args::new())?;
+                Ok(ids.to_vec())
+            }
+            Action::CreateBank { values, .. } => {
+                let all = Args::new().pos(Value::list(vec![Value::dict(dict(values)?)]));
+                self.ids(&self.call(&records, "create", all)?)
+            }
+            Action::WriteBank { values, .. } => {
+                let all = Args::new().pos(Value::dict(dict(values)?));
+                self.call(&records, "write", all)?;
+                Ok(ids.to_vec())
+            }
+            Action::UnlinkBank(..) => {
+                self.call(&records, "unlink", Args::new())?;
+                Ok(ids.to_vec())
+            }
+            Action::UndoReconciliation(_) => {
+                self.call(&records, "action_undo_reconciliation", Args::new())?;
                 Ok(ids.to_vec())
             }
         }

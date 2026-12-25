@@ -61,6 +61,8 @@
 //! - `addons/account/models/chart_template.py`
 //! - `addons/account/models/account_payment_method.py`
 //! - `addons/account/models/account_payment.py`
+//! - `addons/account/models/account_bank_statement.py`
+//! - `addons/account/models/account_bank_statement_line.py`
 //! - `addons/account/wizard/account_payment_register.py`
 //! - `addons/account/wizard/account_move_reversal.py`
 //! - `addons/account/tools/structured_reference.py`
@@ -149,7 +151,7 @@ rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.journal"))?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("type"), rt::Value::str("default_account_id")])))?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::Value::str("\n            SELECT journal.id\n              FROM account_journal journal\n              JOIN account_account account ON journal.default_account_id = account.id\n             WHERE account.account_type IN ('asset_receivable', 'liability_payable')\n               AND account.id IN %s\n             LIMIT 1;\n        ")).pos(rt::Value::list(vec![rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?))?])))?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "fetchone", rt::Args::new())?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot change the type of an account set as Bank Account on a journal to Receivable or Payable.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("You cannot change the type of an account set as Bank Account on a journal to Receivable or Payable.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -171,7 +173,7 @@ rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.journal"))?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("type"), rt::Value::str("default_account_id")])))?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::Value::str("\n            SELECT account.id\n            FROM account_account account\n            JOIN account_journal journal ON journal.default_account_id = account.id\n            WHERE account.id IN %s\n            AND account.account_type IN ('asset_receivable', 'liability_payable')\n            AND journal.type IN ('sale', 'purchase')\n            LIMIT 1;\n        ")).pos(rt::Value::list(vec![rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?))?])))?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "fetchone", rt::Args::new())?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The account is already in use in a 'sale' or 'purchase' journal. This means that the account's type couldn't be 'receivable' or 'payable'.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("The account is already in use in a 'sale' or 'purchase' journal. This means that the account's type couldn't be 'receivable' or 'payable'.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -212,7 +214,7 @@ p.finish()?;
 Ok({ let b5 = rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "account_type")?; let c7 = rt::Value::str("asset_cash"); rt::ops::eq(&c6, &c7)? }); if !rt::ops::truth(&b5)? { b5 } else { rt::Value::Bool({ let c8 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_a, "a")?, "sudo", rt::Args::new())?, "company_ids")?))?; let c9 = rt::Value::Int(1); rt::ops::gt(&c8, &c9)? }) } })
 })
 }))?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Bank & Cash accounts cannot be shared between companies.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("Bank & Cash accounts cannot be shared between companies.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 {
@@ -231,7 +233,7 @@ l_companies = i13;
 let i14 = u12.next().unwrap_or(rt::Value::None);
 l_accounts = i14;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?, "sudo", rt::Args::new())?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("account_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_accounts, "accounts")?, "ids")?]), rt::Value::str("!"), rt::Value::tuple(vec![rt::Value::str("company_id"), rt::Value::str("child_of"), rt::ops::attr(ctx, &rt::call::load(&l_companies, "companies")?, "ids")?])])).kw("limit", rt::Value::Int(1)))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't unlink this company from this account since there are some journal items linked to it.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("You can't unlink this company from this account since there are some journal items linked to it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -270,7 +272,7 @@ l_res = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::c
 if rt::ops::truth(&rt::call::load(&l_res, "res")?)? {
 l_account = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.account"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::Int(0))?))?;
 l_journal = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.journal"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::Int(1))?))?;
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The foreign currency set on the journal '%(journal)s' and the account '%(account)s' must be the same.")).kw("journal", rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "display_name")?).kw("account", rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "display_name")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("The foreign currency set on the journal '%(journal)s' and the account '%(account)s' must be the same.")).kw("journal", rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "display_name")?).kw("account", rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -291,7 +293,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_account = v2;
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "account_type")?; let c4 = rt::Value::tuple(vec![rt::Value::str("asset_receivable"), rt::Value::str("liability_payable")]); rt::ops::contains(ctx, &c4, &c3)? }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "reconcile")?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot have a receivable/payable account that is not reconcilable. (account code: %s)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "code")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("You cannot have a receivable/payable account that is not reconcilable. (account code: %s)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "code")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -534,7 +536,7 @@ while let Some(v4) = it3.next()? {
 l_account = v4;
 if ((rt::ops::truth(&rt::call::load(&l_formatted_display_name, "formatted_display_name")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "code")?)?)) {
 {
-let v7 = rt::Value::str([rt::format::text(&if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "has_group", rt::Args::new().pos(rt::Value::str("account.group_account_readonly")))?)? { rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "code")? } else { rt::Value::str("") })?, " ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "name")?)?, rt::format::text(&if { let c5 = rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?; let c6 = rt::call::load(&l_preferred_account_ids, "preferred_account_ids")?; rt::ops::contains(ctx, &c6, &c5)? } { rt::Value::str([" `".to_string(), rt::format::text(&rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Suggested")))?)?, "`".to_string()].concat()) } else { rt::Value::str("") })?, rt::format::text(&if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "description")?)? { rt::Value::str([rt::format::text(&rt::call::load(&l_new_line, "new_line")?)?, "--".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "description")?)?, "--".to_string()].concat()) } else { rt::Value::str("") })?].concat());
+let v7 = rt::Value::str([rt::format::text(&if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "has_group", rt::Args::new().pos(rt::Value::str("account.group_account_readonly")))?)? { rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "code")? } else { rt::Value::str("") })?, " ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "name")?)?, rt::format::text(&if { let c5 = rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?; let c6 = rt::call::load(&l_preferred_account_ids, "preferred_account_ids")?; rt::ops::contains(ctx, &c6, &c5)? } { rt::Value::str([" `".to_string(), rt::format::text(&rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("Suggested")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?, "`".to_string()].concat()) } else { rt::Value::str("") })?, rt::format::text(&if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "description")?)? { rt::Value::str([rt::format::text(&rt::call::load(&l_new_line, "new_line")?)?, "--".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "description")?)?, "--".to_string()].concat()) } else { rt::Value::str("") })?].concat());
 rt::ops::setattr(ctx, &rt::call::load(&l_account, "account")?, "display_name", v7.clone())?;
 }
 } else {
@@ -793,7 +795,7 @@ Ok(rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_accou
 })
 }))?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.tax"))?, "with_context", rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("tax_exigibility"), rt::Value::str("="), rt::Value::str("on_payment")]), rt::Value::tuple(vec![rt::Value::str("cash_basis_transition_account_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_non_reconcilable_accounts, "non_reconcilable_accounts")?, "ids")?])])).kw("limit", rt::Value::Int(1)))?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The cash basis transition account needs to allow reconciliation.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("The cash basis transition account needs to allow reconciliation.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -815,11 +817,11 @@ while let Some(v2) = it1.next()? {
 l_record = v2;
 if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "account_type")?; let c4 = rt::Value::str("off_balance"); rt::ops::eq(&c3, &c4)? } {
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "reconcile")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("An Off-Balance account can not be reconcilable")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("An Off-Balance account can not be reconcilable")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "tax_ids")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("An Off-Balance account can not have taxes")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("An Off-Balance account can not have taxes")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -1338,7 +1340,7 @@ let mut p = rt::Params::new("_unlink_except_contains_journal_items", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?, "sudo", rt::Args::new())?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("account_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?])])).kw("limit", rt::Value::Int(1)))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot perform this action on an account that contains journal items.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("You cannot perform this action on an account that contains journal items.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -1354,9 +1356,9 @@ let mut p = rt::Params::new("_unlink_except_linked_to_fiscal_position", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.fiscal.position.account"))?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("|"), rt::Value::tuple(vec![rt::Value::str("account_src_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?]), rt::Value::tuple(vec![rt::Value::str("account_dest_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?])])).kw("limit", rt::Value::Int(1)))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot remove/deactivate the accounts \"%s\" which are set on the account mapping of a fiscal position.")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_a = rt::Value::Unbound;
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("You cannot remove/deactivate the accounts \"%s\" which are set on the account mapping of a fiscal position.")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_a = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_a = v3;
-x1.push(rt::Value::str([rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "code")?)?, " - ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "name")?)?].concat())); } rt::Value::list(x1) }))?))?));
+x1.push(rt::Value::str([rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "code")?)?, " - ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "name")?)?].concat())); } rt::Value::list(x1) }))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -1372,9 +1374,9 @@ let mut p = rt::Params::new("_unlink_except_linked_to_tax_repartition_line", arg
 let mut l_self = p.required("self")?;
 p.finish()?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.tax.repartition.line"))?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("account_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?])])).kw("limit", rt::Value::Int(1)))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot remove/deactivate the accounts \"%s\" which are set on a tax repartition line.")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_a = rt::Value::Unbound;
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("You cannot remove/deactivate the accounts \"%s\" which are set on a tax repartition line.")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_a = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_a = v3;
-x1.push(rt::Value::str([rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "code")?)?, " - ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "name")?)?].concat())); } rt::Value::list(x1) }))?))?));
+x1.push(rt::Value::str([rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "code")?)?, " - ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "name")?)?].concat())); } rt::Value::list(x1) }))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -1419,7 +1421,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._name`, addons/account/models/account_account_tag.py:8-8
 pub fn account_account_tag___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._name#67.188", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._name#69.188", |ctx| {
 Ok(rt::Value::str("account.account.tag"))
 })?, args)
 }
@@ -1483,7 +1485,7 @@ l_accounts = i5;
 if ((rt::ops::truth(&rt::call::load(&l_company, "company")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.analytic.line"))?, "sudo", rt::Args::new())?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("auto_account_id"), rt::Value::str("in"), { let mut x6: Vec<rt::Value> = Vec::new(); let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_accounts, "accounts")?)?; let mut l_account = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_account = v8;
 x6.push(rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?); } rt::Value::list(x6) }]), rt::Value::str("!"), rt::Value::tuple(vec![rt::Value::str("company_id"), rt::Value::str("child_of"), rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "id")?])])).kw("limit", rt::Value::Int(1)))?)?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.analytic.models.analytic_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't change the company of an analytic account that already has analytic items! It's a recipe for an analytical disaster!")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.analytic.models.analytic_account", rt::Args::new().pos(rt::Value::str("You can't change the company of an analytic account that already has analytic items! It's a recipe for an analytical disaster!")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -1687,7 +1689,7 @@ if { let c1 = rt::call::load(&l_current_fname, "current_fname")?; let c2 = rt::c
 l_domain = rt::Value::list(vec![rt::Value::tuple(vec![rt::call::load(&l_new_fname, "new_fname")?, rt::Value::str("not in"), rt::ops::binary(rt::ops::Op::Add, &rt::ops::attr(ctx, &rt::call::load(&l_accounts, "accounts")?, "ids")?, &rt::Value::list(vec![rt::Value::Bool(false)]))?]), rt::Value::tuple(vec![rt::call::load(&l_current_fname, "current_fname")?, rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_accounts, "accounts")?, "ids")?])]);
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.analytic.line"))?, "sudo", rt::Args::new())?, "search_count", rt::Args::new().pos(rt::call::load(&l_domain, "domain")?).kw("limit", rt::Value::Int(1)))?)? {
 l_list_view = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("analytic.view_account_analytic_line_tree")).kw("raise_if_not_found", rt::Value::Bool(false)))?;
-let e = rt::call::exception("odoo.exceptions.RedirectWarning", &rt::Args::new().kw("message", rt::translate::here(ctx, "odoo.addons.analytic.models.analytic_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Whoa there! Making this change would wipe out your current data. Let's avoid that, shall we?")))?).kw("action", { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("res_model"), rt::Value::str("account.analytic.line"))?; d3.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d3.insert(rt::Value::str("domain"), rt::call::load(&l_domain, "domain")?)?; d3.insert(rt::Value::str("target"), rt::Value::str("new"))?; d3.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::tuple(vec![{ let b4 = rt::call::load(&l_list_view, "list_view")?; if !rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::call::load(&l_list_view, "list_view")?, "id")? } }, rt::Value::str("list")])]))?; rt::Value::dict(d3) }).kw("button_text", rt::translate::here(ctx, "odoo.addons.analytic.models.analytic_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("See them")))?));
+let e = rt::call::exception("odoo.exceptions.RedirectWarning", &rt::Args::new().kw("message", rt::translate::told(ctx, "odoo.addons.analytic.models.analytic_account", rt::Args::new().pos(rt::Value::str("Whoa there! Making this change would wipe out your current data. Let's avoid that, shall we?")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).kw("action", { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("res_model"), rt::Value::str("account.analytic.line"))?; d3.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d3.insert(rt::Value::str("domain"), rt::call::load(&l_domain, "domain")?)?; d3.insert(rt::Value::str("target"), rt::Value::str("new"))?; d3.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::tuple(vec![{ let b4 = rt::call::load(&l_list_view, "list_view")?; if !rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::call::load(&l_list_view, "list_view")?, "id")? } }, rt::Value::str("list")])]))?; rt::Value::dict(d3) }).kw("button_text", rt::translate::told(ctx, "odoo.addons.analytic.models.analytic_account", rt::Args::new().pos(rt::Value::str("See them")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new().pos(rt::Value::str("\n                UPDATE account_analytic_line\n                   SET %(new_fname)s = %(current_fname)s,\n                       %(current_fname)s = NULL\n                 WHERE %(current_fname)s = ANY(%(account_ids)s)\n                ")).kw("new_fname", rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, "identifier", rt::Args::new().pos(rt::call::load(&l_new_fname, "new_fname")?))?).kw("current_fname", rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, "identifier", rt::Args::new().pos(rt::call::load(&l_current_fname, "current_fname")?))?).kw("account_ids", rt::ops::attr(ctx, &rt::call::load(&l_accounts, "accounts")?, "ids")?))?))?;
@@ -1721,7 +1723,7 @@ l_account = i8;
 let i9 = u7.next().unwrap_or(rt::Value::None);
 l_vals = i9;
 {
-let v10 = rt::translate::here(ctx, "odoo.addons.analytic.models.analytic_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "name")?))?;
+let v10 = rt::translate::told(ctx, "odoo.addons.analytic.models.analytic_account", rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("name"), v10.clone())?;
 }
 }
@@ -2067,7 +2069,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_line = v2;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_line_id")?)?) && ({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "general_account_id")?; let c4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_line_id")?, "account_id")?; !rt::ops::eq(&c3, &c4)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_analytic_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The journal item is not linked to the correct financial account")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_analytic_line", rt::Args::new().pos(rt::Value::str("The journal item is not linked to the correct financial account")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -2396,7 +2398,7 @@ let kept = ("odoo.addons.analytic.models.analytic_plan#2966", rt::Value::tuple(v
 ctx.remember(kept, || {
 l_project_plan = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "browse", rt::Args::new().pos(rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.config_parameter"))?, "sudo", rt::Args::new())?, "get_param", rt::Args::new().pos(rt::Value::str("analytic.project_plan")).pos(rt::Value::Int(0)))?))?))?;
 if !(rt::ops::truth(&rt::call::load(&l_project_plan, "project_plan")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.analytic.models.analytic_plan", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("A 'Project' plan needs to exist and its id needs to be set as `analytic.project_plan` in the system variables")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.analytic.models.analytic_plan", rt::Args::new().pos(rt::Value::str("A 'Project' plan needs to exist and its id needs to be set as `analytic.project_plan` in the system variables")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_other_plans = rt::ops::binary(rt::ops::Op::Sub, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("parent_id"), rt::Value::str("="), rt::Value::Bool(false)])])))?, &rt::call::load(&l_project_plan, "project_plan")?)?;
@@ -2771,6 +2773,1463 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.analytic.plan.get_relevant_plans")
 }
 
+/// `account.bank.statement._check_attachments`, addons/account/models/account_bank_statement.py:339-357
+pub fn account_bank_statement___check_attachments(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_check_attachments", args);
+let mut l_self = p.required("self")?;
+let mut l_container = p.required("container")?;
+let mut l_values_list = p.required("values_list")?;
+p.finish()?;
+let l_self = rt::Cell::new(l_self);
+let l_container = rt::Cell::new(l_container);
+let l_values_list = rt::Cell::new(l_values_list);
+let l_attachment_id = rt::unbound();
+let l_attachment_ids = rt::unbound();
+let l_attachments = rt::unbound();
+let l_attachments_to_fix_list = rt::unbound();
+let l_orm_command = rt::unbound();
+let l_stmt = rt::unbound();
+let l_values = rt::unbound();
+Ok(rt::context::generator(move |ctx| {
+l_attachments_to_fix_list.set(rt::Value::list(vec![]));
+{
+let mut it1 = rt::builtins::iterate(ctx, &l_values_list.get("values_list")?)?;
+while let Some(v2) = it1.next()? {
+l_values.set(v2);
+l_attachment_ids.set(rt::builtins::call(ctx, "set", rt::Args::new())?);
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("attachment_ids")).pos(rt::Value::list(vec![])))?)?;
+while let Some(v4) = it3.next()? {
+l_orm_command.set(v4);
+if { let c5 = rt::ops::getitem(ctx, &l_orm_command.get("orm_command")?, &rt::Value::Int(0))?; let c6 = rt::builtins::constant("odoo.Command.LINK")?; rt::ops::eq(&c5, &c6)? } {
+rt::ops::call_method(ctx, &l_attachment_ids.get("attachment_ids")?, "add", rt::Args::new().pos(rt::ops::getitem(ctx, &l_orm_command.get("orm_command")?, &rt::Value::Int(1))?))?;
+} else if { let c7 = rt::ops::getitem(ctx, &l_orm_command.get("orm_command")?, &rt::Value::Int(0))?; let c8 = rt::builtins::constant("odoo.Command.SET")?; rt::ops::eq(&c7, &c8)? } {
+{
+let mut it9 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &l_orm_command.get("orm_command")?, &rt::Value::Int(2))?)?;
+while let Some(v10) = it9.next()? {
+l_attachment_id.set(v10);
+rt::ops::call_method(ctx, &l_attachment_ids.get("attachment_ids")?, "add", rt::Args::new().pos(l_attachment_id.get("attachment_id")?))?;
+}
+}
+}
+}
+}
+l_attachments.set(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("ir.attachment"))?, "browse", rt::Args::new().pos(rt::builtins::call(ctx, "list", rt::Args::new().pos(l_attachment_ids.get("attachment_ids")?))?))?);
+rt::ops::call_method(ctx, &l_attachments_to_fix_list.get("attachments_to_fix_list")?, "append", rt::Args::new().pos(l_attachments.get("attachments")?))?;
+}
+}
+return Ok(rt::context::Entry::At({
+let value = rt::Value::None;
+let l_attachment_id = l_attachment_id.clone();
+let l_attachment_ids = l_attachment_ids.clone();
+let l_attachments = l_attachments.clone();
+let l_attachments_to_fix_list = l_attachments_to_fix_list.clone();
+let l_container = l_container.clone();
+let l_orm_command = l_orm_command.clone();
+let l_self = l_self.clone();
+let l_stmt = l_stmt.clone();
+let l_values = l_values.clone();
+let l_values_list = l_values_list.clone();
+rt::Suspended::new(value, move |ctx, thrown| {
+if let Some(thrown) = thrown { return Err(thrown); }
+{
+let mut it11 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::ops::getitem(ctx, &l_container.get("container")?, &rt::Value::str("records"))?).pos(l_attachments_to_fix_list.get("attachments_to_fix_list")?))?)?;
+while let Some(v12) = it11.next()? {
+let mut u13 = rt::ops::unpack(&v12, 2)?;
+let i14 = u13.next().unwrap_or(rt::Value::None);
+l_stmt.set(i14);
+let i15 = u13.next().unwrap_or(rt::Value::None);
+l_attachments.set(i15);
+rt::ops::call_method(ctx, &l_attachments.get("attachments")?, "write", rt::Args::new().pos({ let mut d16 = rt::Dict::default(); d16.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &l_stmt.get("stmt")?, "id")?)?; d16.insert(rt::Value::str("res_model"), rt::ops::attr(ctx, &l_stmt.get("stmt")?, "_name")?)?; rt::Value::dict(d16) }))?;
+}
+}
+Ok(rt::Flow::Next)
+})
+}));
+}))
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._check_attachments")
+}
+
+/// `account.bank.statement._compute_balance_end`, addons/account/models/account_bank_statement.py:169-173
+pub fn account_bank_statement___compute_balance_end(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_balance_end", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_lines = rt::Value::Unbound;
+let mut l_stmt = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_stmt = v2;
+l_lines = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "line_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_x = p.required("x")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "state")?; let c4 = rt::Value::str("posted"); rt::ops::eq(&c3, &c4)? }))
+})
+}))?;
+{
+let v5 = rt::ops::binary(rt::ops::Op::Add, &rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "balance_start")?, &rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_lines, "lines")?, "mapped", rt::Args::new().pos(rt::Value::str("amount")))?))?)?;
+rt::ops::setattr(ctx, &rt::call::load(&l_stmt, "stmt")?, "balance_end", v5.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_balance_end")
+}
+
+/// `account.bank.statement._compute_balance_end_real`, addons/account/models/account_bank_statement.py:175-178
+pub fn account_bank_statement___compute_balance_end_real(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_balance_end_real", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_stmt = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_stmt = v2;
+{
+let v3 = rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "balance_end")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_stmt, "stmt")?, "balance_end_real", v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_balance_end_real")
+}
+
+/// `account.bank.statement._compute_balance_start`, addons/account/models/account_bank_statement.py:140-167
+pub fn account_bank_statement___compute_balance_start(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_balance_start", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_balance_start = rt::Value::Unbound;
+let mut l_journal_id = rt::Value::Unbound;
+let mut l_lines_in_between = rt::Value::Unbound;
+let mut l_lines_in_between_domain = rt::Value::Unbound;
+let mut l_lines_in_common = rt::Value::Unbound;
+let mut l_previous_line_with_statement = rt::Value::Unbound;
+let mut l_previous_st_lines = rt::Value::Unbound;
+let l_stmt = rt::unbound();
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sorted", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_x = p.required("x")?;
+p.finish()?;
+Ok({ let b2 = rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "first_line_index")?; if rt::ops::truth(&b2)? { b2 } else { rt::Value::str("0") } })
+})
+}))?)?;
+while let Some(v3) = it1.next()? {
+l_stmt.set(v3);
+l_journal_id = { let b4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_stmt.get("stmt")?, "journal_id")?, "id")?; if rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_stmt.get("stmt")?, "line_ids")?, "journal_id")?, "id")? } };
+l_previous_line_with_statement = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("internal_index"), rt::Value::str("<"), rt::ops::attr(ctx, &l_stmt.get("stmt")?, "first_line_index")?]), rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("="), rt::call::load(&l_journal_id, "journal_id")?]), rt::Value::tuple(vec![rt::Value::str("state"), rt::Value::str("="), rt::Value::str("posted")]), rt::Value::tuple(vec![rt::Value::str("statement_id"), rt::Value::str("!="), rt::Value::Bool(false)])])).kw("limit", rt::Value::Int(1)))?;
+l_balance_start = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_previous_line_with_statement, "previous_line_with_statement")?, "statement_id")?, "balance_end_real")?;
+l_lines_in_between_domain = rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("internal_index"), rt::Value::str("<"), rt::ops::attr(ctx, &l_stmt.get("stmt")?, "first_line_index")?]), rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("="), rt::call::load(&l_journal_id, "journal_id")?]), rt::Value::tuple(vec![rt::Value::str("state"), rt::Value::str("="), rt::Value::str("posted")])]);
+if rt::ops::truth(&rt::call::load(&l_previous_line_with_statement, "previous_line_with_statement")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_lines_in_between_domain, "lines_in_between_domain")?, "append", rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::str("internal_index"), rt::Value::str(">"), rt::ops::attr(ctx, &rt::call::load(&l_previous_line_with_statement, "previous_line_with_statement")?, "internal_index")?])))?;
+l_previous_st_lines = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_previous_line_with_statement, "previous_line_with_statement")?, "statement_id")?, "line_ids")?;
+l_lines_in_common = rt::ops::call_method(ctx, &rt::call::load(&l_previous_st_lines, "previous_st_lines")?, "filtered", rt::Args::new().pos({
+let l_stmt = l_stmt.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_l = p.required("l")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "id")?; let c6 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_stmt.get("stmt")?, "line_ids")?, "_origin")?, "ids")?; rt::ops::contains(ctx, &c6, &c5)? }))
+})
+}))?;
+l_balance_start = rt::ops::inplace(rt::ops::Op::Sub, &rt::call::load(&l_balance_start, "balance_start")?, &rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_lines_in_common, "lines_in_common")?, "mapped", rt::Args::new().pos(rt::Value::str("amount")))?))?)?;
+}
+l_lines_in_between = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "search", rt::Args::new().pos(rt::call::load(&l_lines_in_between_domain, "lines_in_between_domain")?))?;
+l_balance_start = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_balance_start, "balance_start")?, &rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_lines_in_between, "lines_in_between")?, "mapped", rt::Args::new().pos(rt::Value::str("amount")))?))?)?;
+{
+let v7 = rt::call::load(&l_balance_start, "balance_start")?;
+rt::ops::setattr(ctx, &l_stmt.get("stmt")?, "balance_start", v7.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_balance_start")
+}
+
+/// `account.bank.statement._compute_currency_id`, addons/account/models/account_bank_statement.py:180-183
+pub fn account_bank_statement___compute_currency_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_currency_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_statement = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_statement = v2;
+{
+let v4 = { let b3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_statement, "statement")?, "journal_id")?, "currency_id")?; if rt::ops::truth(&b3)? { b3 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_statement, "statement")?, "company_id")?, "currency_id")? } };
+rt::ops::setattr(ctx, &rt::call::load(&l_statement, "statement")?, "currency_id", v4.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_currency_id")
+}
+
+/// `account.bank.statement._compute_date`, addons/account/models/account_bank_statement.py:133-138
+pub fn account_bank_statement___compute_date(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_date", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_sorted_lines = rt::Value::Unbound;
+let mut l_statement = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_statement = v2;
+l_sorted_lines = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_statement, "statement")?, "line_ids")?, "filtered", rt::Args::new().pos(rt::Value::str("internal_index")))?, "sorted", rt::Args::new().pos(rt::Value::str("internal_index")))?;
+{
+let v5 = rt::ops::attr(ctx, &rt::ops::slice(&rt::ops::call_method(ctx, &rt::call::load(&l_sorted_lines, "sorted_lines")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_l = p.required("l")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "state")?; let c4 = rt::Value::str("posted"); rt::ops::eq(&c3, &c4)? }))
+})
+}))?, &rt::ops::neg(&rt::Value::Int(1))?, &rt::Value::None)?, "date")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_statement, "statement")?, "date", v5.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_date")
+}
+
+/// `account.bank.statement._compute_first_line_index`, addons/account/models/account_bank_statement.py:126-131
+pub fn account_bank_statement___compute_first_line_index(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_first_line_index", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_sorted_lines = rt::Value::Unbound;
+let mut l_stmt = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_stmt = v2;
+l_sorted_lines = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "line_ids")?, "filtered", rt::Args::new().pos(rt::Value::str("internal_index")))?, "sorted", rt::Args::new().pos(rt::Value::str("internal_index")))?;
+{
+let v3 = rt::ops::attr(ctx, &rt::ops::slice(&rt::call::load(&l_sorted_lines, "sorted_lines")?, &rt::Value::None, &rt::Value::Int(1))?, "internal_index")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_stmt, "stmt")?, "first_line_index", v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_first_line_index")
+}
+
+/// `account.bank.statement._compute_is_complete`, addons/account/models/account_bank_statement.py:190-194
+pub fn account_bank_statement___compute_is_complete(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_is_complete", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_stmt = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_stmt = v2;
+{
+let v8 = { let b3 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "line_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_l = p.required("l")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "state")?; let c5 = rt::Value::str("posted"); rt::ops::eq(&c4, &c5)? }))
+})
+}))?; if !rt::ops::truth(&b3)? { b3 } else { rt::Value::Bool({ let c6 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "currency_id")?, "compare_amounts", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "balance_end")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "balance_end_real")?))?; let c7 = rt::Value::Int(0); rt::ops::eq(&c6, &c7)? }) } };
+rt::ops::setattr(ctx, &rt::call::load(&l_stmt, "stmt")?, "is_complete", v8.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_is_complete")
+}
+
+/// `account.bank.statement._compute_is_valid`, addons/account/models/account_bank_statement.py:196-207
+pub fn account_bank_statement___compute_is_valid(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_is_valid", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let l_self = rt::Cell::new(l_self);
+let mut l_invalids = rt::Value::Unbound;
+if { let c1 = rt::builtins::call(ctx, "len", rt::Args::new().pos(l_self.get("self")?))?; let c2 = rt::Value::Int(1); rt::ops::eq(&c1, &c2)? } {
+{
+let v3 = rt::ops::call_method(ctx, &l_self.get("self")?, "_get_statement_validity", rt::Args::new())?;
+rt::ops::setattr(ctx, &l_self.get("self")?, "is_valid", v3.clone())?;
+}
+} else {
+l_invalids = rt::ops::call_method(ctx, &l_self.get("self")?, "filtered", rt::Args::new().pos({
+let l_self = l_self.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_s = p.required("s")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_s, "s")?, "id")?; let c5 = rt::ops::call_method(ctx, &l_self.get("self")?, "_get_invalid_statement_ids", rt::Args::new())?; rt::ops::contains(ctx, &c5, &c4)? }))
+})
+}))?;
+{
+let v6 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_invalids, "invalids")?, "is_valid", v6.clone())?;
+}
+{
+let v7 = rt::Value::Bool(true);
+rt::ops::setattr(ctx, &rt::ops::binary(rt::ops::Op::Sub, &l_self.get("self")?, &rt::call::load(&l_invalids, "invalids")?)?, "is_valid", v7.clone())?;
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_is_valid")
+}
+
+/// `account.bank.statement._compute_journal_id`, addons/account/models/account_bank_statement.py:185-188
+pub fn account_bank_statement___compute_journal_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_journal_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_statement = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_statement = v2;
+{
+let v3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_statement, "statement")?, "line_ids")?, "journal_id")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_statement, "statement")?, "journal_id", v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_journal_id")
+}
+
+/// `account.bank.statement._compute_name`, addons/account/models/account_bank_statement.py:118-124
+pub fn account_bank_statement___compute_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_name = rt::Value::Unbound;
+let mut l_stmt = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_stmt = v2;
+l_name = rt::Value::str("");
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "journal_id")?)? {
+l_name = rt::ops::binary(rt::ops::Op::Add, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "journal_id")?, "code")?, &rt::Value::str(" "))?;
+}
+{
+let v4 = rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_name, "name")?, &rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement", rt::Args::new().pos(rt::Value::str("Statement %(date)s")).kw("date", { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "date")?; if rt::ops::truth(&b3)? { b3 } else { rt::builtins::call(ctx, "odoo.fields.Date.to_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "create_date")?))? } }), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?;
+rt::ops::setattr(ctx, &rt::call::load(&l_stmt, "stmt")?, "name", v4.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_name")
+}
+
+/// `account.bank.statement._compute_problem_description`, addons/account/models/account_bank_statement.py:209-217
+pub fn account_bank_statement___compute_problem_description(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_problem_description", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_description = rt::Value::Unbound;
+let mut l_stmt = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_stmt = v2;
+l_description = rt::Value::None;
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "is_valid")?)?) {
+l_description = rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement", rt::Args::new().pos(rt::Value::str("The starting balance doesn't match the ending balance of the previous statement, or an earlier statement is missing.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+} else if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "is_complete")?)?) {
+l_description = rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement", rt::Args::new().pos(rt::Value::str("The running balance (%s) doesn't match the specified ending balance.")).pos(self::odoo_tools_misc__formatLang(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "balance_end")?).kw("currency_obj", rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "currency_id")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+}
+{
+let v3 = rt::call::load(&l_description, "description")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_stmt, "stmt")?, "problem_description", v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._compute_problem_description")
+}
+
+/// `account.bank.statement._get_invalid_statement_ids`, addons/account/models/account_bank_statement.py:242-275
+pub fn account_bank_statement___get_invalid_statement_ids(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_invalid_statement_ids", args);
+let mut l_self = p.required("self")?;
+let mut l_all_statements = p.optional("all_statements")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("statement_id"), rt::Value::str("internal_index")])))?;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement"))?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("balance_start"), rt::Value::str("balance_end_real"), rt::Value::str("first_line_index")])))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::Value::str(["\n             WITH statements AS (\n                     SELECT st.id,\n                            st.balance_start,\n                            st.journal_id,\n                            LAG(st.balance_end_real) OVER (\n                                PARTITION BY st.journal_id\n                                    ORDER BY st.first_line_index\n                            ) AS prev_balance_end_real,\n                            currency.decimal_places\n                       FROM account_bank_statement st\n                  LEFT JOIN res_company co ON st.company_id = co.id\n                  LEFT JOIN account_journal j ON st.journal_id = j.id\n                  LEFT JOIN res_currency currency ON COALESCE(j.currency_id, co.currency_id) = currency.id\n                      WHERE st.first_line_index IS NOT NULL\n                      ".to_string(), rt::format::text(&if rt::ops::truth(&rt::call::load(&l_all_statements, "all_statements")?)? { rt::Value::str("") } else { rt::Value::str("AND st.journal_id IN %(journal_ids)s") })?, "\n                  )\n           SELECT id\n             FROM statements\n            WHERE prev_balance_end_real IS NOT NULL\n              AND ROUND(prev_balance_end_real, decimal_places) != ROUND(balance_start, decimal_places)\n              ".to_string(), rt::format::text(&if rt::ops::truth(&rt::call::load(&l_all_statements, "all_statements")?)? { rt::Value::str("") } else { rt::Value::str("AND id IN %(ids)s") })?, ";\n        ".to_string()].concat())).pos({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("journal_ids"), rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "ids")?))?))?)?; d1.insert(rt::Value::str("ids"), rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?))?)?; rt::Value::dict(d1) }))?;
+l_res = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "fetchall", rt::Args::new())?;
+return Ok({ let mut x2: Vec<rt::Value> = Vec::new(); let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_res, "res")?)?; let mut l_r = rt::Value::Unbound;
+while let Some(v4) = it3.next()? { l_r = v4;
+x2.push(rt::ops::getitem(ctx, &rt::call::load(&l_r, "r")?, &rt::Value::Int(0))?); } rt::Value::list(x2) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._get_invalid_statement_ids")
+}
+
+/// `account.bank.statement._get_statement_validity`, addons/account/models/account_bank_statement.py:228-240
+pub fn account_bank_statement___get_statement_validity(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_statement_validity", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_previous = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+l_previous = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement"))?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("first_line_index"), rt::Value::str("<"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "first_line_index")?]), rt::Value::tuple(vec![rt::Value::str("first_line_index"), rt::Value::str("!="), rt::Value::Bool(false)]), rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "id")?])])).kw("limit", rt::Value::Int(1)).kw("order", rt::Value::str("first_line_index DESC")))?;
+return Ok({ let b1 = rt::Value::Bool(!(rt::ops::truth(&rt::call::load(&l_previous, "previous")?)?)); if rt::ops::truth(&b1)? { b1 } else { rt::Value::Bool({ let c2 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "compare_amounts", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "balance_start")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_previous, "previous")?, "balance_end_real")?))?; let c3 = rt::Value::Int(0); rt::ops::eq(&c2, &c3)? }) } });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._get_statement_validity")
+}
+
+/// `account.bank.statement._name`, addons/account/models/account_bank_statement.py:11-11
+pub fn account_bank_statement___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.bank.statement._name#60.268", |ctx| {
+Ok(rt::Value::str("account.bank.statement"))
+})?, args)
+}
+
+/// `account.bank.statement._order`, addons/account/models/account_bank_statement.py:13-13
+pub fn account_bank_statement___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.bank.statement._order#60.341", |ctx| {
+Ok(rt::Value::str("first_line_index desc"))
+})?, args)
+}
+
+/// `account.bank.statement._search_is_valid`, addons/account/models/account_bank_statement.py:219-223
+pub fn account_bank_statement___search_is_valid(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_search_is_valid", args);
+let mut l_self = p.required("self")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+let mut l_invalid_ids = rt::Value::Unbound;
+if { let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::str("in"); !rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::builtins::constant("NotImplemented")?);
+}
+l_invalid_ids = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_invalid_statement_ids", rt::Args::new().kw("all_statements", rt::Value::Bool(true)))?;
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("not in"), rt::call::load(&l_invalid_ids, "invalid_ids")?])]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement._search_is_valid")
+}
+
+/// `account.bank.statement.create`, addons/account/models/account_bank_statement.py:359-364
+pub fn account_bank_statement__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let mut l_container = rt::Value::Unbound;
+let mut l_stmts = rt::Value::Unbound;
+l_container = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("records"), rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement"))?)?; rt::Value::dict(d1) };
+{
+let rt::context::Entered { value: v3, exit: exit2 } = rt::context::enter(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_attachments", rt::Args::new().pos(rt::call::load(&l_container, "container")?).pos(rt::call::load(&l_vals_list, "vals_list")?))?)?;
+let flow5: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+{
+let v4 = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_container, "container")?, rt::Value::str("records"), v4.clone())?;
+l_stmts = v4.clone();
+}
+Ok(rt::Flow::Next)
+})()) };
+match rt::context::leave(ctx, exit2, flow5) {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v6)) => {
+return Ok(v6);
+}
+Ok(rt::Flow::Break | rt::Flow::Continue) => {}
+Err(e7) => return Err(e7),
+}
+}
+return Ok(rt::call::load(&l_stmts, "stmts")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, rt::call::create_multi(args)), "account.bank.statement.create")
+}
+
+/// `account.bank.statement.default_get`, addons/account/models/account_bank_statement.py:281-337
+pub fn account_bank_statement__default_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("default_get", args);
+let mut l_self = p.required("self")?;
+let mut l_fields = p.required("fields")?;
+p.finish()?;
+let mut l_active_ids = rt::Value::Unbound;
+let mut l_canceled_lines = rt::Value::Unbound;
+let mut l_context_split_line_id = rt::Value::Unbound;
+let mut l_context_st_line_id = rt::Value::Unbound;
+let mut l_current_st_line = rt::Value::Unbound;
+let mut l_defaults = rt::Value::Unbound;
+let mut l_indexes = rt::Value::Unbound;
+let mut l_line_before = rt::Value::Unbound;
+let mut l_lines = rt::Value::Unbound;
+let mut l_lines_between = rt::Value::Unbound;
+l_defaults = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "default_get", rt::Args::new().pos(rt::call::load(&l_fields, "fields")?))?;
+if { let c1 = rt::Value::str("line_ids"); let c2 = rt::call::load(&l_fields, "fields")?; !rt::ops::contains(ctx, &c2, &c1)? } {
+return Ok(rt::call::load(&l_defaults, "defaults")?);
+}
+l_active_ids = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("active_ids")).pos(rt::Value::list(vec![])))?;
+l_context_split_line_id = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("split_line_id")))?;
+l_context_st_line_id = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("st_line_id")))?;
+l_lines = rt::Value::None;
+if rt::ops::truth(&rt::call::load(&l_context_split_line_id, "context_split_line_id")?)? {
+l_current_st_line = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "browse", rt::Args::new().pos(rt::call::load(&l_context_split_line_id, "context_split_line_id")?))?;
+l_line_before = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "search", rt::Args::new().kw("domain", rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("internal_index"), rt::Value::str("<"), rt::ops::attr(ctx, &rt::call::load(&l_current_st_line, "current_st_line")?, "internal_index")?]), rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_current_st_line, "current_st_line")?, "journal_id")?, "id")?]), rt::Value::tuple(vec![rt::Value::str("statement_id"), rt::Value::str("!="), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_current_st_line, "current_st_line")?, "statement_id")?, "id")?]), rt::Value::tuple(vec![rt::Value::str("statement_id"), rt::Value::str("!="), rt::Value::Bool(false)])])).kw("order", rt::Value::str("internal_index desc")).kw("limit", rt::Value::Int(1)))?;
+l_lines = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "search", rt::Args::new().kw("domain", rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("internal_index"), rt::Value::str("<="), rt::ops::attr(ctx, &rt::call::load(&l_current_st_line, "current_st_line")?, "internal_index")?]), rt::Value::tuple(vec![rt::Value::str("internal_index"), rt::Value::str(">"), { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_line_before, "line_before")?, "internal_index")?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::str("") } }]), rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_current_st_line, "current_st_line")?, "journal_id")?, "id")?])])).kw("order", rt::Value::str("internal_index desc")))?;
+} else if ((rt::ops::truth(&rt::call::load(&l_context_st_line_id, "context_st_line_id")?)?) && ({ let c4 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_active_ids, "active_ids")?))?; let c5 = rt::Value::Int(1); rt::ops::le(&c4, &c5)? })) {
+l_lines = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "browse", rt::Args::new().pos(rt::call::load(&l_context_st_line_id, "context_st_line_id")?))?;
+} else if ((rt::ops::truth(&rt::call::load(&l_context_st_line_id, "context_st_line_id")?)?) && ({ let c6 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_active_ids, "active_ids")?))?; let c7 = rt::Value::Int(1); rt::ops::gt(&c6, &c7)? })) {
+l_lines = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "browse", rt::Args::new().pos(rt::call::load(&l_active_ids, "active_ids")?))?, "sorted", rt::Args::new())?;
+if { let c8 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "journal_id")?))?; let c9 = rt::Value::Int(1); rt::ops::gt(&c8, &c9)? } {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement", rt::Args::new().pos(rt::Value::str("A statement should only contain lines from the same journal.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+l_indexes = rt::ops::call_method(ctx, &rt::call::load(&l_lines, "lines")?, "mapped", rt::Args::new().pos(rt::Value::str("internal_index")))?;
+l_lines_between = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement.line"))?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("internal_index"), rt::Value::str(">="), rt::builtins::call(ctx, "min", rt::Args::new().pos(rt::call::load(&l_indexes, "indexes")?))?]), rt::Value::tuple(vec![rt::Value::str("internal_index"), rt::Value::str("<="), rt::builtins::call(ctx, "max", rt::Args::new().pos(rt::call::load(&l_indexes, "indexes")?))?]), rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "journal_id")?, "id")?])])))?;
+l_canceled_lines = rt::ops::call_method(ctx, &rt::call::load(&l_lines_between, "lines_between")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_l = p.required("l")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c10 = rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "state")?; let c11 = rt::Value::str("cancel"); rt::ops::eq(&c10, &c11)? }))
+})
+}))?;
+if { let c12 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_lines, "lines")?))?; let c13 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_lines_between, "lines_between")?, &rt::call::load(&l_canceled_lines, "canceled_lines")?)?))?; !rt::ops::eq(&c12, &c13)? } {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement", rt::Args::new().pos(rt::Value::str("Unable to create a statement due to missing transactions. You may want to reorder the transactions before proceeding.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+l_lines = rt::ops::inplace(rt::ops::Op::BitOr, &rt::call::load(&l_lines, "lines")?, &rt::call::load(&l_canceled_lines, "canceled_lines")?)?;
+}
+if rt::ops::truth(&rt::call::load(&l_lines, "lines")?)? {
+{
+let v14 = rt::Value::list(vec![rt::builtins::call(ctx, "odoo.Command.set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "ids")?))?]);
+rt::ops::setitem(ctx, &rt::call::load(&l_defaults, "defaults")?, rt::Value::str("line_ids"), v14.clone())?;
+}
+}
+return Ok(rt::call::load(&l_defaults, "defaults")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.default_get")
+}
+
+/// `account.bank.statement.write`, addons/account/models/account_bank_statement.py:366-373
+pub fn account_bank_statement__write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("write", args);
+let mut l_self = p.required("self")?;
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+let mut l_container = rt::Value::Unbound;
+let mut l_result = rt::Value::Unbound;
+if (({ let c1 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?; let c2 = rt::Value::Int(1); !rt::ops::eq(&c1, &c2)? }) && ({ let c3 = rt::Value::str("attachment_ids"); let c4 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c4, &c3)? })) {
+rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "pop", rt::Args::new().pos(rt::Value::str("attachment_ids")))?;
+}
+l_container = { let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("records"), rt::call::load(&l_self, "self")?)?; rt::Value::dict(d5) };
+{
+let rt::context::Entered { value: v7, exit: exit6 } = rt::context::enter(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_attachments", rt::Args::new().pos(rt::call::load(&l_container, "container")?).pos(rt::Value::list(vec![rt::call::load(&l_vals, "vals")?])))?)?;
+let flow8: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+l_result = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
+Ok(rt::Flow::Next)
+})()) };
+match rt::context::leave(ctx, exit6, flow8) {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v9)) => {
+return Ok(v9);
+}
+Ok(rt::Flow::Break | rt::Flow::Continue) => {}
+Err(e10) => return Err(e10),
+}
+}
+return Ok(rt::call::load(&l_result, "result")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.write")
+}
+
+/// `account.bank.statement.line._check_allow_unlink`, addons/account/models/account_bank_statement_line.py:481-485
+pub fn account_bank_statement_line___check_allow_unlink(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_check_allow_unlink", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "statement_id")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_stmt = p.required("stmt")?;
+p.finish()?;
+Ok({ let b1 = rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "is_valid")?; if !rt::ops::truth(&b1)? { b1 } else { rt::ops::attr(ctx, &rt::call::load(&l_stmt, "stmt")?, "is_complete")? } })
+})
+}))?)? {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement_line", rt::Args::new().pos(rt::Value::str("You can not delete a transaction from a valid statement.\nIf you want to delete it, please remove the statement first.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._check_allow_unlink")
+}
+
+/// `account.bank.statement.line._check_amounts_currencies`, addons/account/models/account_bank_statement_line.py:319-332
+pub fn account_bank_statement_line___check_amounts_currencies(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_check_amounts_currencies", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_st_line = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_st_line = v2;
+if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "foreign_currency_id")?; let c4 = rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "currency_id")?; rt::ops::eq(&c3, &c4)? } {
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement_line", rt::Args::new().pos(rt::Value::str("The foreign currency must be different than the journal one: %s")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "currency_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+if ((!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "foreign_currency_id")?)?)) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_currency")?)?)) {
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement_line", rt::Args::new().pos(rt::Value::str("You can't provide an amount in foreign currency without specifying a foreign currency.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+if ((!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_currency")?)?)) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "foreign_currency_id")?)?)) {
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement_line", rt::Args::new().pos(rt::Value::str("You can't provide a foreign currency without specifying an amount in 'Amount in Currency' field.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._check_amounts_currencies")
+}
+
+/// `account.bank.statement.line._compute_amount_currency`, addons/account/models/account_bank_statement_line.py:158-170
+pub fn account_bank_statement_line___compute_amount_currency(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_amount_currency", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_st_line = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_st_line = v2;
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "foreign_currency_id")?)?) {
+{
+let v3 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_currency", v3.clone())?;
+}
+} else if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "date")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_currency")?)?))) {
+{
+let v4 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "currency_id")?, "_convert", rt::Args::new().kw("from_amount", rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount")?).kw("to_currency", rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "foreign_currency_id")?).kw("company", rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "company_id")?).kw("date", rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "date")?))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_currency", v4.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._compute_amount_currency")
+}
+
+/// `account.bank.statement.line._compute_currency_id`, addons/account/models/account_bank_statement_line.py:172-175
+pub fn account_bank_statement_line___compute_currency_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_currency_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_st_line = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_st_line = v2;
+{
+let v4 = { let b3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "journal_id")?, "currency_id")?; if rt::ops::truth(&b3)? { b3 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "company_id")?, "currency_id")? } };
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "currency_id", v4.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._compute_currency_id")
+}
+
+/// `account.bank.statement.line._compute_internal_index`, addons/account/models/account_bank_statement_line.py:257-279
+pub fn account_bank_statement_line___compute_internal_index(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_internal_index", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_st_line = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_line = p.required("line")?;
+p.finish()?;
+Ok(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "_origin")?, "id")?)
+})
+}))?)?;
+while let Some(v2) = it1.next()? {
+l_st_line = v2;
+{
+let v3 = rt::Value::str([rt::format::text(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "date")?, "strftime", rt::Args::new().pos(rt::Value::str("%Y%m%d")))?)?, { let v = rt::ops::binary(rt::ops::Op::Sub, &rt::builtins::constant("xmlrpc.client.MAXINT")?, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "sequence")?)?; rt::format::format(&v, &["0>10".to_string()].concat())? }, { let v = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "_origin")?, "id")?; rt::format::format(&v, &["0>10".to_string()].concat())? }].concat());
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "internal_index", v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._compute_internal_index")
+}
+
+/// `account.bank.statement.line._compute_is_reconciled`, addons/account/models/account_bank_statement_line.py:281-313
+pub fn account_bank_statement_line___compute_is_reconciled(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_is_reconciled", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l__liquidity_lines = rt::Value::Unbound;
+let mut l__other_lines = rt::Value::Unbound;
+let mut l_st_line = rt::Value::Unbound;
+let mut l_suspense_lines = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_st_line = v2;
+{
+let v3 = rt::ops::call_method(ctx, &rt::call::load(&l_st_line, "st_line")?, "_seek_for_lines", rt::Args::new())?;
+let mut u4 = rt::ops::unpack(&v3.clone(), 3)?;
+let i5 = u4.next().unwrap_or(rt::Value::None);
+l__liquidity_lines = i5;
+let i6 = u4.next().unwrap_or(rt::Value::None);
+l_suspense_lines = i6;
+let i7 = u4.next().unwrap_or(rt::Value::None);
+l__other_lines = i7;
+}
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "checked")?)?) {
+{
+let v8 = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "foreign_currency_id")?)? { rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_currency")?)? } else { rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount")?)? };
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_residual", v8.clone())?;
+}
+} else if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "account_id")?, "reconcile")?)? {
+{
+let v9 = rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "mapped", rt::Args::new().pos(rt::Value::str("amount_residual_currency")))?))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_residual", v9.clone())?;
+}
+} else {
+{
+let v10 = rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "mapped", rt::Args::new().pos(rt::Value::str("amount_currency")))?))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_residual", v10.clone())?;
+}
+}
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "id")?)?) {
+{
+let v11 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "is_reconciled", v11.clone())?;
+}
+} else if rt::ops::truth(&rt::call::load(&l_suspense_lines, "suspense_lines")?)? {
+{
+let v12 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "currency_id")?, "is_zero", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount_residual")?))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "is_reconciled", v12.clone())?;
+}
+} else if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "currency_id")?, "is_zero", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "amount")?))?)? {
+{
+let v13 = rt::Value::Bool(true);
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "is_reconciled", v13.clone())?;
+}
+} else {
+{
+let v14 = rt::Value::Bool(true);
+rt::ops::setattr(ctx, &rt::call::load(&l_st_line, "st_line")?, "is_reconciled", v14.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._compute_is_reconciled")
+}
+
+/// `account.bank.statement.line._compute_running_balance`, addons/account/models/account_bank_statement_line.py:177-255
+pub fn account_bank_statement_line___compute_running_balance(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_running_balance", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_amount = rt::Value::Unbound;
+let mut l_balance_start = rt::Value::Unbound;
+let mut l_company2children = rt::Value::Unbound;
+let mut l_current_running_balance = rt::Value::Unbound;
+let mut l_extra_clause = rt::Value::Unbound;
+let mut l_is_anchor = rt::Value::Unbound;
+let mut l_item = rt::Value::Unbound;
+let l_journal = rt::unbound();
+let mut l_journal_lines_indexes = rt::Value::Unbound;
+let mut l_max_index = rt::Value::Unbound;
+let mut l_min_index = rt::Value::Unbound;
+let mut l_pending_items = rt::Value::Unbound;
+let mut l_record_by_id = rt::Value::Unbound;
+let mut l_row = rt::Value::Unbound;
+let mut l_st_line_id = rt::Value::Unbound;
+let mut l_starting_index = rt::Value::Unbound;
+let mut l_state = rt::Value::Unbound;
+l_record_by_id = { let mut d1 = rt::Dict::default(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_x = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_x = v3;
+d1.insert(rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "id")?, rt::call::load(&l_x, "x")?)?; } rt::Value::dict(d1) };
+l_company2children = { let mut d4 = rt::Dict::default(); let mut it5 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "company_id")?)?; let mut l_company = rt::Value::Unbound;
+while let Some(v6) = it5.next()? { l_company = v6;
+d4.insert(rt::call::load(&l_company, "company")?, rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("child_of"), rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "id")?])])))?)?; } rt::Value::dict(d4) };
+{
+let mut it7 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?)?;
+while let Some(v8) = it7.next()? {
+l_journal.set(v8);
+l_journal_lines_indexes = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos({
+let l_journal = l_journal.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_line = p.required("line")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "journal_id")?; let c10 = l_journal.get("journal")?; rt::ops::eq(&c9, &c10)? }))
+})
+}))?, "sorted", rt::Args::new().pos(rt::Value::str("internal_index")))?, "mapped", rt::Args::new().pos(rt::Value::str("internal_index")))?;
+{
+let v11 = rt::Value::tuple(vec![rt::ops::getitem(ctx, &rt::call::load(&l_journal_lines_indexes, "journal_lines_indexes")?, &rt::Value::Int(0))?, rt::ops::getitem(ctx, &rt::call::load(&l_journal_lines_indexes, "journal_lines_indexes")?, &rt::ops::neg(&rt::Value::Int(1))?)?]);
+let mut u12 = rt::ops::unpack(&v11.clone(), 2)?;
+let i13 = u12.next().unwrap_or(rt::Value::None);
+l_min_index = i13;
+let i14 = u12.next().unwrap_or(rt::Value::None);
+l_max_index = i14;
+}
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement"))?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("first_line_index"), rt::Value::str("journal_id"), rt::Value::str("balance_start")])))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::Value::str("\n                    SELECT first_line_index, COALESCE(balance_start, 0.0)\n                    FROM account_bank_statement\n                    WHERE\n                        first_line_index < %s\n                        AND journal_id = %s\n                    ORDER BY first_line_index DESC\n                    LIMIT 1\n                ")).pos(rt::Value::list(vec![{ let b15 = rt::call::load(&l_min_index, "min_index")?; if rt::ops::truth(&b15)? { b15 } else { rt::Value::str("") } }, rt::ops::attr(ctx, &l_journal.get("journal")?, "id")?])))?;
+l_current_running_balance = rt::Value::Float(0.0f64);
+l_extra_clause = rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new())?;
+l_row = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "fetchone", rt::Args::new())?;
+if rt::ops::truth(&rt::call::load(&l_row, "row")?)? {
+{
+let v16 = rt::call::load(&l_row, "row")?;
+let mut u17 = rt::ops::unpack(&v16.clone(), 2)?;
+let i18 = u17.next().unwrap_or(rt::Value::None);
+l_starting_index = i18;
+let i19 = u17.next().unwrap_or(rt::Value::None);
+l_current_running_balance = i19;
+}
+l_extra_clause = rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new().pos(rt::Value::str("AND st_line.internal_index >= %s")).pos(rt::call::load(&l_starting_index, "starting_index")?))?;
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("amount"), rt::Value::str("move_id"), rt::Value::str("statement_id"), rt::Value::str("journal_id"), rt::Value::str("internal_index")])))?;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement"))?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("first_line_index"), rt::Value::str("balance_start")])))?;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("state")])))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new().pos(rt::Value::str("\n                    SELECT\n                        st_line.id,\n                        st_line.amount,\n                        st.first_line_index = st_line.internal_index AS is_anchor,\n                        COALESCE(st.balance_start, 0.0),\n                        move.state\n                    FROM account_bank_statement_line st_line\n                    JOIN account_move move ON move.id = st_line.move_id\n                    LEFT JOIN account_bank_statement st ON st.id = st_line.statement_id\n                    WHERE\n                        st_line.internal_index <= %s\n                        AND st_line.journal_id = %s\n                        AND st_line.company_id = ANY(%s)\n                        %s\n                    ORDER BY st_line.internal_index\n                ")).pos({ let b20 = rt::call::load(&l_max_index, "max_index")?; if rt::ops::truth(&b20)? { b20 } else { rt::Value::str("") } }).pos(rt::ops::attr(ctx, &l_journal.get("journal")?, "id")?).pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_company2children, "company2children")?, &rt::ops::attr(ctx, &l_journal.get("journal")?, "company_id")?)?, "ids")?).pos(rt::call::load(&l_extra_clause, "extra_clause")?))?))?;
+l_pending_items = rt::call::load(&l_self, "self")?;
+{
+let mut it21 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "fetchall", rt::Args::new())?)?;
+while let Some(v22) = it21.next()? {
+let mut u23 = rt::ops::unpack(&v22, 5)?;
+let i24 = u23.next().unwrap_or(rt::Value::None);
+l_st_line_id = i24;
+let i25 = u23.next().unwrap_or(rt::Value::None);
+l_amount = i25;
+let i26 = u23.next().unwrap_or(rt::Value::None);
+l_is_anchor = i26;
+let i27 = u23.next().unwrap_or(rt::Value::None);
+l_balance_start = i27;
+let i28 = u23.next().unwrap_or(rt::Value::None);
+l_state = i28;
+if rt::ops::truth(&rt::call::load(&l_is_anchor, "is_anchor")?)? {
+l_current_running_balance = rt::call::load(&l_balance_start, "balance_start")?;
+}
+if { let c29 = rt::call::load(&l_state, "state")?; let c30 = rt::Value::str("posted"); rt::ops::eq(&c29, &c30)? } {
+l_current_running_balance = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_current_running_balance, "current_running_balance")?, &rt::call::load(&l_amount, "amount")?)?;
+}
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_record_by_id, "record_by_id")?, "get", rt::Args::new().pos(rt::call::load(&l_st_line_id, "st_line_id")?))?)? {
+{
+let v31 = rt::call::load(&l_current_running_balance, "current_running_balance")?;
+rt::ops::setattr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_record_by_id, "record_by_id")?, &rt::call::load(&l_st_line_id, "st_line_id")?)?, "running_balance", v31.clone())?;
+}
+l_pending_items = rt::ops::inplace(rt::ops::Op::Sub, &rt::call::load(&l_pending_items, "pending_items")?, &rt::ops::getitem(ctx, &rt::call::load(&l_record_by_id, "record_by_id")?, &rt::call::load(&l_st_line_id, "st_line_id")?)?)?;
+}
+}
+}
+{
+let mut it32 = rt::builtins::iterate(ctx, &rt::call::load(&l_pending_items, "pending_items")?)?;
+while let Some(v33) = it32.next()? {
+l_item = v33;
+{
+let v34 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, "running_balance")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, "running_balance", v34.clone())?;
+}
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._compute_running_balance")
+}
+
+/// `account.bank.statement.line._name`, addons/account/models/account_bank_statement_line.py:12-12
+pub fn account_bank_statement_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.bank.statement.line._name#61.286", |ctx| {
+Ok(rt::Value::str("account.bank.statement.line"))
+})?, args)
+}
+
+/// `account.bank.statement.line._order`, addons/account/models/account_bank_statement_line.py:15-15
+pub fn account_bank_statement_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.bank.statement.line._order#61.413", |ctx| {
+Ok(rt::Value::str("internal_index desc"))
+})?, args)
+}
+
+/// `account.bank.statement.line._prepare_move_line_default_vals`, addons/account/models/account_bank_statement_line.py:628-683
+pub fn account_bank_statement_line___prepare_move_line_default_vals(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_move_line_default_vals", args);
+let mut l_self = p.required("self")?;
+let mut l_counterpart_account_id = p.optional("counterpart_account_id")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_company_amount = rt::Value::Unbound;
+let mut l_company_currency = rt::Value::Unbound;
+let mut l_counterpart_line_vals = rt::Value::Unbound;
+let mut l_foreign_currency = rt::Value::Unbound;
+let mut l_journal_amount = rt::Value::Unbound;
+let mut l_journal_currency = rt::Value::Unbound;
+let mut l_liquidity_line_vals = rt::Value::Unbound;
+let mut l_transaction_amount = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+if !(rt::ops::truth(&rt::call::load(&l_counterpart_account_id, "counterpart_account_id")?)?) {
+l_counterpart_account_id = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "suspense_account_id")?, "id")?;
+}
+if !(rt::ops::truth(&rt::call::load(&l_counterpart_account_id, "counterpart_account_id")?)?) {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement_line", rt::Args::new().pos(rt::Value::str("You can't create a new statement line without a suspense account set on the %s journal.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+l_company_currency = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "company_id")?, "sudo", rt::Args::new())?, "currency_id")?;
+l_journal_currency = { let b1 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "currency_id")?; if rt::ops::truth(&b1)? { b1 } else { rt::call::load(&l_company_currency, "company_currency")? } };
+l_foreign_currency = { let b2 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "foreign_currency_id")?; if rt::ops::truth(&b2)? { b2 } else { let b3 = rt::call::load(&l_journal_currency, "journal_currency")?; if rt::ops::truth(&b3)? { b3 } else { rt::call::load(&l_company_currency, "company_currency")? } } };
+l_journal_amount = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?;
+if { let c4 = rt::call::load(&l_foreign_currency, "foreign_currency")?; let c5 = rt::call::load(&l_journal_currency, "journal_currency")?; rt::ops::eq(&c4, &c5)? } {
+l_transaction_amount = rt::call::load(&l_journal_amount, "journal_amount")?;
+} else {
+l_transaction_amount = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount_currency")?;
+}
+if { let c6 = rt::call::load(&l_journal_currency, "journal_currency")?; let c7 = rt::call::load(&l_company_currency, "company_currency")?; rt::ops::eq(&c6, &c7)? } {
+l_company_amount = rt::call::load(&l_journal_amount, "journal_amount")?;
+} else if { let c8 = rt::call::load(&l_foreign_currency, "foreign_currency")?; let c9 = rt::call::load(&l_company_currency, "company_currency")?; rt::ops::eq(&c8, &c9)? } {
+l_company_amount = rt::call::load(&l_transaction_amount, "transaction_amount")?;
+} else {
+l_company_amount = rt::ops::call_method(ctx, &rt::call::load(&l_journal_currency, "journal_currency")?, "_convert", rt::Args::new().pos(rt::call::load(&l_journal_amount, "journal_amount")?).pos(rt::call::load(&l_company_currency, "company_currency")?).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "company_id")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "date")?))?;
+}
+l_liquidity_line_vals = { let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("name"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_ref")?)?; d10.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "id")?)?; d10.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "id")?)?; d10.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "default_account_id")?, "id")?)?; d10.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::call::load(&l_journal_currency, "journal_currency")?, "id")?)?; d10.insert(rt::Value::str("amount_currency"), rt::call::load(&l_journal_amount, "journal_amount")?)?; d10.insert(rt::Value::str("debit"), { let b11 = { let b12 = rt::Value::Bool({ let c13 = rt::call::load(&l_company_amount, "company_amount")?; let c14 = rt::Value::Int(0); rt::ops::gt(&c13, &c14)? }); if !rt::ops::truth(&b12)? { b12 } else { rt::call::load(&l_company_amount, "company_amount")? } }; if rt::ops::truth(&b11)? { b11 } else { rt::Value::Float(0.0f64) } })?; d10.insert(rt::Value::str("credit"), { let b15 = { let b16 = rt::Value::Bool({ let c17 = rt::call::load(&l_company_amount, "company_amount")?; let c18 = rt::Value::Int(0); rt::ops::lt(&c17, &c18)? }); if !rt::ops::truth(&b16)? { b16 } else { rt::ops::neg(&rt::call::load(&l_company_amount, "company_amount")?)? } }; if rt::ops::truth(&b15)? { b15 } else { rt::Value::Float(0.0f64) } })?; rt::Value::dict(d10) };
+l_counterpart_line_vals = { let mut d19 = rt::Dict::default(); d19.insert(rt::Value::str("name"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_ref")?)?; d19.insert(rt::Value::str("account_id"), rt::call::load(&l_counterpart_account_id, "counterpart_account_id")?)?; d19.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "id")?)?; d19.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "id")?)?; d19.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::call::load(&l_foreign_currency, "foreign_currency")?, "id")?)?; d19.insert(rt::Value::str("amount_currency"), rt::ops::neg(&rt::call::load(&l_transaction_amount, "transaction_amount")?)?)?; d19.insert(rt::Value::str("debit"), if { let c20 = rt::call::load(&l_company_amount, "company_amount")?; let c21 = rt::Value::Float(0.0f64); rt::ops::lt(&c20, &c21)? } { rt::ops::neg(&rt::call::load(&l_company_amount, "company_amount")?)? } else { rt::Value::Float(0.0f64) })?; d19.insert(rt::Value::str("credit"), if { let c22 = rt::call::load(&l_company_amount, "company_amount")?; let c23 = rt::Value::Float(0.0f64); rt::ops::gt(&c22, &c23)? } { rt::call::load(&l_company_amount, "company_amount")? } else { rt::Value::Float(0.0f64) })?; rt::Value::dict(d19) };
+return Ok(rt::Value::list(vec![rt::call::load(&l_liquidity_line_vals, "liquidity_line_vals")?, rt::call::load(&l_counterpart_line_vals, "counterpart_line_vals")?]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._prepare_move_line_default_vals")
+}
+
+/// `account.bank.statement.line._seek_for_lines`, addons/account/models/account_bank_statement_line.py:685-706
+pub fn account_bank_statement_line___seek_for_lines(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_seek_for_lines", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_line = rt::Value::Unbound;
+let mut l_liquidity_lines = rt::Value::Unbound;
+let mut l_other_lines = rt::Value::Unbound;
+let mut l_suspense_lines = rt::Value::Unbound;
+l_liquidity_lines = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?;
+l_suspense_lines = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?;
+l_other_lines = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "line_ids")?)?;
+while let Some(v2) = it1.next()? {
+l_line = v2;
+if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?; let c4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "default_account_id")?; rt::ops::eq(&c3, &c4)? } {
+l_liquidity_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?, &rt::call::load(&l_line, "line")?)?;
+} else if { let c5 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?; let c6 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "suspense_account_id")?; rt::ops::eq(&c5, &c6)? } {
+l_suspense_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_suspense_lines, "suspense_lines")?, &rt::call::load(&l_line, "line")?)?;
+} else {
+l_other_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_other_lines, "other_lines")?, &rt::call::load(&l_line, "line")?)?;
+}
+}
+}
+if !(rt::ops::truth(&rt::call::load(&l_liquidity_lines, "liquidity_lines")?)?) {
+l_liquidity_lines = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "line_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_l = p.required("l")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c7 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "account_id")?, "account_type")?; let c8 = rt::Value::tuple(vec![rt::Value::str("asset_cash"), rt::Value::str("liability_credit_card")]); rt::ops::contains(ctx, &c8, &c7)? }))
+})
+}))?;
+l_other_lines = rt::ops::inplace(rt::ops::Op::Sub, &rt::call::load(&l_other_lines, "other_lines")?, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?)?;
+}
+return Ok(rt::Value::tuple(vec![rt::call::load(&l_liquidity_lines, "liquidity_lines")?, rt::call::load(&l_suspense_lines, "suspense_lines")?, rt::call::load(&l_other_lines, "other_lines")?]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._seek_for_lines")
+}
+
+/// `account.bank.statement.line._synchronize_from_moves`, addons/account/models/account_bank_statement_line.py:711-794
+pub fn account_bank_statement_line___synchronize_from_moves(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_synchronize_from_moves", args);
+let mut l_self = p.required("self")?;
+let mut l_changed_fields = p.required("changed_fields")?;
+p.finish()?;
+let mut l_company_currency = rt::Value::Unbound;
+let mut l_journal_currency = rt::Value::Unbound;
+let mut l_liquidity_lines = rt::Value::Unbound;
+let mut l_move = rt::Value::Unbound;
+let mut l_move_vals_to_write = rt::Value::Unbound;
+let mut l_other_lines = rt::Value::Unbound;
+let mut l_st_line = rt::Value::Unbound;
+let mut l_st_line_vals_to_write = rt::Value::Unbound;
+let mut l_suspense_lines = rt::Value::Unbound;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("skip_account_move_synchronization")))?)? {
+return Ok(rt::Value::None);
+}
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("skip_account_move_synchronization", rt::Value::Bool(true)))?)?;
+while let Some(v2) = it1.next()? {
+l_st_line = v2;
+l_move = rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?;
+l_move_vals_to_write = { let mut d3 = rt::Dict::default(); rt::Value::dict(d3) };
+l_st_line_vals_to_write = { let mut d4 = rt::Dict::default(); rt::Value::dict(d4) };
+if { let c5 = rt::Value::str("line_ids"); let c6 = rt::call::load(&l_changed_fields, "changed_fields")?; rt::ops::contains(ctx, &c6, &c5)? } {
+{
+let v7 = rt::ops::call_method(ctx, &rt::call::load(&l_st_line, "st_line")?, "_seek_for_lines", rt::Args::new())?;
+let mut u8 = rt::ops::unpack(&v7.clone(), 3)?;
+let i9 = u8.next().unwrap_or(rt::Value::None);
+l_liquidity_lines = i9;
+let i10 = u8.next().unwrap_or(rt::Value::None);
+l_suspense_lines = i10;
+let i11 = u8.next().unwrap_or(rt::Value::None);
+l_other_lines = i11;
+}
+l_company_currency = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "journal_id")?, "company_id")?, "currency_id")?;
+l_journal_currency = if { let c12 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "journal_id")?, "currency_id")?; let c13 = rt::call::load(&l_company_currency, "company_currency")?; !rt::ops::eq(&c12, &c13)? } { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "journal_id")?, "currency_id")? } else { rt::Value::Bool(false) };
+if { let c14 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_liquidity_lines, "liquidity_lines")?))?; let c15 = rt::Value::Int(1); !rt::ops::eq(&c14, &c15)? } {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement_line", rt::Args::new().pos(rt::Value::str("The journal entry %s reached an invalid state regarding its related statement line.\nTo be consistent, the journal entry must always have exactly one journal item involving the bank/cash account.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_st_line_vals_to_write, "st_line_vals_to_write")?, "update", rt::Args::new().pos({ let mut d16 = rt::Dict::default(); d16.insert(rt::Value::str("payment_ref"), rt::ops::attr(ctx, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?, "name")?)?; d16.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?, "partner_id")?, "id")?)?; rt::Value::dict(d16) }))?;
+if rt::ops::truth(&rt::call::load(&l_journal_currency, "journal_currency")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_st_line_vals_to_write, "st_line_vals_to_write")?, "update", rt::Args::new().pos({ let mut d17 = rt::Dict::default(); d17.insert(rt::Value::str("amount"), rt::ops::attr(ctx, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?, "amount_currency")?)?; rt::Value::dict(d17) }))?;
+} else {
+rt::ops::call_method(ctx, &rt::call::load(&l_st_line_vals_to_write, "st_line_vals_to_write")?, "update", rt::Args::new().pos({ let mut d18 = rt::Dict::default(); d18.insert(rt::Value::str("amount"), rt::ops::attr(ctx, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?, "balance")?)?; rt::Value::dict(d18) }))?;
+}
+if { let c19 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_suspense_lines, "suspense_lines")?))?; let c20 = rt::Value::Int(1); rt::ops::gt(&c19, &c20)? } {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_bank_statement_line", rt::Args::new().pos(rt::Value::str("%(move)s reached an invalid state regarding its related statement line.\nTo be consistent, the journal entry must always have exactly one suspense line.")).kw("move", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+} else if { let c21 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_suspense_lines, "suspense_lines")?))?; let c22 = rt::Value::Int(1); rt::ops::eq(&c21, &c22)? } {
+if ((rt::ops::truth(&rt::call::load(&l_journal_currency, "journal_currency")?)?) && ({ let c23 = rt::ops::attr(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "currency_id")?; let c24 = rt::call::load(&l_journal_currency, "journal_currency")?; rt::ops::eq(&c23, &c24)? })) {
+rt::ops::call_method(ctx, &rt::call::load(&l_st_line_vals_to_write, "st_line_vals_to_write")?, "update", rt::Args::new().pos({ let mut d25 = rt::Dict::default(); d25.insert(rt::Value::str("amount_currency"), rt::Value::Float(0.0f64))?; d25.insert(rt::Value::str("foreign_currency_id"), rt::Value::Bool(false))?; rt::Value::dict(d25) }))?;
+} else if ((!(rt::ops::truth(&rt::call::load(&l_journal_currency, "journal_currency")?)?)) && ({ let c26 = rt::ops::attr(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "currency_id")?; let c27 = rt::call::load(&l_company_currency, "company_currency")?; rt::ops::eq(&c26, &c27)? })) {
+rt::ops::call_method(ctx, &rt::call::load(&l_st_line_vals_to_write, "st_line_vals_to_write")?, "update", rt::Args::new().pos({ let mut d28 = rt::Dict::default(); d28.insert(rt::Value::str("amount_currency"), rt::Value::Float(0.0f64))?; d28.insert(rt::Value::str("foreign_currency_id"), rt::Value::Bool(false))?; rt::Value::dict(d28) }))?;
+} else if !(rt::ops::truth(&rt::call::load(&l_other_lines, "other_lines")?)?) {
+rt::ops::call_method(ctx, &rt::call::load(&l_st_line_vals_to_write, "st_line_vals_to_write")?, "update", rt::Args::new().pos({ let mut d29 = rt::Dict::default(); d29.insert(rt::Value::str("amount_currency"), rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "amount_currency")?)?)?; d29.insert(rt::Value::str("foreign_currency_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "currency_id")?, "id")?)?; rt::Value::dict(d29) }))?;
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_move_vals_to_write, "move_vals_to_write")?, "update", rt::Args::new().pos({ let mut d30 = rt::Dict::default(); d30.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?, "partner_id")?, "id")?)?; d30.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &{ let b31 = rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "foreign_currency_id")?; if rt::ops::truth(&b31)? { b31 } else { let b32 = rt::call::load(&l_journal_currency, "journal_currency")?; if rt::ops::truth(&b32)? { b32 } else { rt::call::load(&l_company_currency, "company_currency")? } } }, "id")?)?; rt::Value::dict(d30) }))?;
+}
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "with_context", rt::Args::new().kw("skip_readonly_check", rt::Value::Bool(true)))?, "write", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_cleanup_write_orm_values", rt::Args::new().pos(rt::call::load(&l_move, "move")?).pos(rt::call::load(&l_move_vals_to_write, "move_vals_to_write")?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_st_line, "st_line")?, "write", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_cleanup_write_orm_values", rt::Args::new().pos(rt::call::load(&l_st_line, "st_line")?).pos(rt::call::load(&l_st_line_vals_to_write, "st_line_vals_to_write")?))?))?;
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._synchronize_from_moves")
+}
+
+/// `account.bank.statement.line._synchronize_to_moves`, addons/account/models/account_bank_statement_line.py:796-835
+pub fn account_bank_statement_line___synchronize_to_moves(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_synchronize_to_moves", args);
+let mut l_self = p.required("self")?;
+let mut l_changed_fields = p.required("changed_fields")?;
+p.finish()?;
+let mut l_company_currency = rt::Value::Unbound;
+let mut l_journal = rt::Value::Unbound;
+let mut l_journal_currency = rt::Value::Unbound;
+let mut l_line = rt::Value::Unbound;
+let mut l_line_ids_commands = rt::Value::Unbound;
+let mut l_line_vals_list = rt::Value::Unbound;
+let mut l_liquidity_lines = rt::Value::Unbound;
+let mut l_other_lines = rt::Value::Unbound;
+let mut l_st_line = rt::Value::Unbound;
+let mut l_st_line_vals = rt::Value::Unbound;
+let mut l_suspense_lines = rt::Value::Unbound;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("skip_account_move_synchronization")))?)? {
+return Ok(rt::Value::None);
+}
+if !(rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::Value::tuple(vec![rt::Value::str("payment_ref"), rt::Value::str("amount"), rt::Value::str("amount_currency"), rt::Value::str("foreign_currency_id"), rt::Value::str("currency_id"), rt::Value::str("partner_id")]))?; let mut l_field_name = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_field_name = v3;
+if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::call::load(&l_field_name, "field_name")?; let c5 = rt::call::load(&l_changed_fields, "changed_fields")?; rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?) {
+return Ok(rt::Value::None);
+}
+{
+let mut it6 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("skip_account_move_synchronization", rt::Value::Bool(true)))?)?;
+while let Some(v7) = it6.next()? {
+l_st_line = v7;
+{
+let v8 = rt::ops::call_method(ctx, &rt::call::load(&l_st_line, "st_line")?, "_seek_for_lines", rt::Args::new())?;
+let mut u9 = rt::ops::unpack(&v8.clone(), 3)?;
+let i10 = u9.next().unwrap_or(rt::Value::None);
+l_liquidity_lines = i10;
+let i11 = u9.next().unwrap_or(rt::Value::None);
+l_suspense_lines = i11;
+let i12 = u9.next().unwrap_or(rt::Value::None);
+l_other_lines = i12;
+}
+l_journal = rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "journal_id")?;
+l_company_currency = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "sudo", rt::Args::new())?, "currency_id")?;
+l_journal_currency = if { let c13 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "currency_id")?; let c14 = rt::call::load(&l_company_currency, "company_currency")?; !rt::ops::eq(&c13, &c14)? } { rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "currency_id")? } else { rt::Value::Bool(false) };
+l_line_vals_list = rt::ops::call_method(ctx, &rt::call::load(&l_st_line, "st_line")?, "_prepare_move_line_default_vals", rt::Args::new())?;
+l_line_ids_commands = rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::Int(1), rt::ops::attr(ctx, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?, "id")?, rt::ops::getitem(ctx, &rt::call::load(&l_line_vals_list, "line_vals_list")?, &rt::Value::Int(0))?])]);
+if rt::ops::truth(&rt::call::load(&l_suspense_lines, "suspense_lines")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_line_ids_commands, "line_ids_commands")?, "append", rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::Int(1), rt::ops::attr(ctx, &rt::call::load(&l_suspense_lines, "suspense_lines")?, "id")?, rt::ops::getitem(ctx, &rt::call::load(&l_line_vals_list, "line_vals_list")?, &rt::Value::Int(1))?])))?;
+} else {
+rt::ops::call_method(ctx, &rt::call::load(&l_line_ids_commands, "line_ids_commands")?, "append", rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::Int(0), rt::Value::Int(0), rt::ops::getitem(ctx, &rt::call::load(&l_line_vals_list, "line_vals_list")?, &rt::Value::Int(1))?])))?;
+}
+{
+let mut it15 = rt::builtins::iterate(ctx, &rt::call::load(&l_other_lines, "other_lines")?)?;
+while let Some(v16) = it15.next()? {
+l_line = v16;
+rt::ops::call_method(ctx, &rt::call::load(&l_line_ids_commands, "line_ids_commands")?, "append", rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::Int(2), rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?])))?;
+}
+}
+l_st_line_vals = { let mut d17 = rt::Dict::default(); d17.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &{ let b18 = rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "foreign_currency_id")?; if rt::ops::truth(&b18)? { b18 } else { let b19 = rt::call::load(&l_journal_currency, "journal_currency")?; if rt::ops::truth(&b19)? { b19 } else { rt::call::load(&l_company_currency, "company_currency")? } } }, "id")?)?; d17.insert(rt::Value::str("line_ids"), rt::call::load(&l_line_ids_commands, "line_ids_commands")?)?; rt::Value::dict(d17) };
+if { let c20 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?, "journal_id")?; let c21 = rt::call::load(&l_journal, "journal")?; !rt::ops::eq(&c20, &c21)? } {
+{
+let v22 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_st_line_vals, "st_line_vals")?, rt::Value::str("journal_id"), v22.clone())?;
+}
+}
+if { let c23 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?, "partner_id")?; let c24 = rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "partner_id")?; !rt::ops::eq(&c23, &c24)? } {
+{
+let v25 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "partner_id")?, "id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_st_line_vals, "st_line_vals")?, rt::Value::str("partner_id"), v25.clone())?;
+}
+}
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?, "with_context", rt::Args::new().kw("skip_readonly_check", rt::Value::Bool(true)))?, "write", rt::Args::new().pos(rt::call::load(&l_st_line_vals, "st_line_vals")?))?;
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line._synchronize_to_moves")
+}
+
+/// `account.bank.statement.line.action_undo_reconciliation`, addons/account/models/account_bank_statement_line.py:459-475
+pub fn account_bank_statement_line__action_undo_reconciliation(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("action_undo_reconciliation", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_st_line = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_st_line = v2;
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "checked")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "is_reconciled")?)?) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?, "_is_user_able_to_review", rt::Args::new())?)?))) {
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.account.models.account_bank_statement_line", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Validated entries can only be changed by your accountant.")))?));
+return Err(e);
+}
+}
+}
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "line_ids")?, "remove_move_reconcile", rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_ids")?, "unlink", rt::Args::new())?;
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v4) = it3.next()? {
+l_st_line = v4;
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_st_line, "st_line")?, "with_context", rt::Args::new().kw("force_delete", rt::Value::Bool(true)).kw("skip_readonly_check", rt::Value::Bool(true)))?, "write", rt::Args::new().pos({ let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("checked"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?, "_is_user_able_to_review", rt::Args::new())?)?; d5.insert(rt::Value::str("line_ids"), rt::ops::binary(rt::ops::Op::Add, &rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "clear", rt::Args::new())?]), &{ let mut x6: Vec<rt::Value> = Vec::new(); let mut it7 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_st_line, "st_line")?, "_prepare_move_line_default_vals", rt::Args::new())?)?; let mut l_line_vals = rt::Value::Unbound;
+while let Some(v8) = it7.next()? { l_line_vals = v8;
+x6.push(rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "create", rt::Args::new().pos(rt::call::load(&l_line_vals, "line_vals")?))?); } rt::Value::list(x6) })?)?; rt::Value::dict(d5) }))?;
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line.action_undo_reconciliation")
+}
+
+/// `account.bank.statement.line.create`, addons/account/models/account_bank_statement_line.py:365-420
+pub fn account_bank_statement_line__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let mut l_counterpart_account_ids = rt::Value::Unbound;
+let mut l_i = rt::Value::Unbound;
+let mut l_journal = rt::Value::Unbound;
+let mut l_journal_currency = rt::Value::Unbound;
+let mut l_st_line = rt::Value::Unbound;
+let mut l_st_lines = rt::Value::Unbound;
+let mut l_statement = rt::Value::Unbound;
+let mut l_to_create_lines_vals = rt::Value::Unbound;
+let mut l_to_write = rt::Value::Unbound;
+let mut l_vals = rt::Value::Unbound;
+l_counterpart_account_ids = rt::Value::list(vec![]);
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?;
+while let Some(v2) = it1.next()? {
+l_vals = v2;
+if (({ let c3 = rt::Value::str("statement_id"); let c4 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c4, &c3)? }) && ({ let c5 = rt::Value::str("journal_id"); let c6 = rt::call::load(&l_vals, "vals")?; !rt::ops::contains(ctx, &c6, &c5)? })) {
+l_statement = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.bank.statement"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("statement_id"))?))?;
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_statement, "statement")?, "journal_id")?)? {
+{
+let v7 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_statement, "statement")?, "journal_id")?, "id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("journal_id"), v7.clone())?;
+}
+}
+}
+if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("journal_id")))?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("foreign_currency_id")))?)?)) {
+l_journal = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.journal"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("journal_id"))?))?;
+l_journal_currency = { let b8 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "currency_id")?; if rt::ops::truth(&b8)? { b8 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "currency_id")? } };
+if { let c9 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("foreign_currency_id"))?; let c10 = rt::ops::attr(ctx, &rt::call::load(&l_journal_currency, "journal_currency")?, "id")?; rt::ops::eq(&c9, &c10)? } {
+{
+let v11 = rt::Value::None;
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("foreign_currency_id"), v11.clone())?;
+}
+{
+let v12 = rt::Value::Float(0.0f64);
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("amount_currency"), v12.clone())?;
+}
+}
+}
+{
+let v13 = rt::Value::str("entry");
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("move_type"), v13.clone())?;
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_counterpart_account_ids, "counterpart_account_ids")?, "append", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "pop", rt::Args::new().pos(rt::Value::str("counterpart_account_id")).pos(rt::Value::None))?))?;
+if { let c14 = rt::Value::str("amount"); let c15 = rt::call::load(&l_vals, "vals")?; !rt::ops::contains(ctx, &c15, &c14)? } {
+{
+let v16 = rt::Value::Int(0);
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("amount"), v16.clone())?;
+}
+}
+}
+}
+l_st_lines = rt::ops::call_super(ctx, &rt::call::of_model(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("is_statement_line", rt::Value::Bool(true)))?, &["account.bank.statement.line"])?, "create", rt::Args::new().pos({ let mut x17: Vec<rt::Value> = Vec::new(); let mut it18 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v19) = it18.next()? { l_vals = v19;
+x17.push({ let mut d20 = rt::Dict::default(); d20.insert(rt::Value::str("name"), rt::Value::Bool(false))?; rt::ops::update(&mut d20, &rt::call::load(&l_vals, "vals")?)?; rt::Value::dict(d20) }); } rt::Value::list(x17) }))?;
+l_to_create_lines_vals = rt::Value::list(vec![]);
+{
+let mut it21 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "enumerate", rt::Args::new().pos(rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::call::load(&l_st_lines, "st_lines")?).pos(rt::call::load(&l_vals_list, "vals_list")?))?))?)?;
+while let Some(v22) = it21.next()? {
+let mut u23 = rt::ops::unpack(&v22, 2)?;
+let i24 = u23.next().unwrap_or(rt::Value::None);
+l_i = i24;
+let i25 = u23.next().unwrap_or(rt::Value::None);
+let mut u26 = rt::ops::unpack(&i25, 2)?;
+let i27 = u26.next().unwrap_or(rt::Value::None);
+l_st_line = i27;
+let i28 = u26.next().unwrap_or(rt::Value::None);
+l_vals = i28;
+if { let c29 = rt::Value::str("line_ids"); let c30 = rt::ops::getitem(ctx, &rt::call::load(&l_vals_list, "vals_list")?, &rt::call::load(&l_i, "i")?)?; !rt::ops::contains(ctx, &c30, &c29)? } {
+{ let o31 = rt::call::load(&l_to_create_lines_vals, "to_create_lines_vals")?; let f32 = rt::methods::Feed::new(&o31, "extend")?; let mut it33 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_st_line, "st_line")?, "_prepare_move_line_default_vals", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_counterpart_account_ids, "counterpart_account_ids")?, &rt::call::load(&l_i, "i")?)?))?)?; let mut l_line_vals = rt::Value::Unbound;
+while let Some(v34) = it33.next()? { l_line_vals = v34;
+f32.push(rt::call::load(&l_line_vals, "line_vals")?)?; } rt::Value::None };
+}
+l_to_write = { let mut d35 = rt::Dict::default(); d35.insert(rt::Value::str("statement_line_id"), rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "id")?)?; d35.insert(rt::Value::str("narration"), rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "narration")?)?; d35.insert(rt::Value::str("name"), rt::Value::Bool(false))?; rt::Value::dict(d35) };
+{
+let rt::context::Entered { value: v37, exit: exit36 } = rt::context::enter(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "protecting", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_get_protected_vals", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?).pos(rt::call::load(&l_st_line, "st_line")?))?))?)?;
+let flow38: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_line, "st_line")?, "move_id")?, "with_context", rt::Args::new().kw("clear_sequence_mixin_cache", rt::Value::Bool(false)))?, "write", rt::Args::new().pos(rt::call::load(&l_to_write, "to_write")?))?;
+Ok(rt::Flow::Next)
+})()) };
+match rt::context::leave(ctx, exit36, flow38) {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v39)) => {
+return Ok(v39);
+}
+Ok(rt::Flow::Break) => {
+break;
+}
+Ok(rt::Flow::Continue) => {
+continue;
+}
+Err(e40) => return Err(e40),
+}
+}
+}
+}
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?, "create", rt::Args::new().pos(rt::call::load(&l_to_create_lines_vals, "to_create_lines_vals")?))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "add_to_compute", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_fields")?, &rt::Value::str("name"))?).pos(rt::ops::attr(ctx, &rt::call::load(&l_st_lines, "st_lines")?, "move_id")?))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "remove_to_compute", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_fields")?, &rt::Value::str("narration"))?).pos(rt::ops::attr(ctx, &rt::call::load(&l_st_lines, "st_lines")?, "move_id")?))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_st_lines, "st_lines")?, "move_id")?, "action_post", rt::Args::new())?;
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_st_lines, "st_lines")?, "with_env", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, rt::call::create_multi(args)), "account.bank.statement.line.create")
+}
+
+/// `account.bank.statement.line.default_get`, addons/account/models/account_bank_statement_line.py:338-359
+pub fn account_bank_statement_line__default_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("default_get", args);
+let mut l_self = p.required("self")?;
+let mut l_fields = p.required("fields")?;
+p.finish()?;
+let mut l_defaults = rt::Value::Unbound;
+let mut l_last_line = rt::Value::Unbound;
+let mut l_self_ctx = rt::Value::Unbound;
+let mut l_statement = rt::Value::Unbound;
+l_self_ctx = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("is_statement_line", rt::Value::Bool(true)))?;
+l_defaults = rt::ops::call_super(ctx, &rt::call::of_model(rt::call::load(&l_self_ctx, "self_ctx")?, &["account.bank.statement.line"])?, "default_get", rt::Args::new().pos(rt::call::load(&l_fields, "fields")?))?;
+if (({ let c1 = rt::Value::str("journal_id"); let c2 = rt::call::load(&l_fields, "fields")?; rt::ops::contains(ctx, &c2, &c1)? }) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_defaults, "defaults")?, "get", rt::Args::new().pos(rt::Value::str("journal_id")))?)?))) {
+{
+let v3 = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self_ctx, "self_ctx")?, "env")?, &rt::Value::str("account.move"))?, "_search_default_journal", rt::Args::new())?, "id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_defaults, "defaults")?, rt::Value::str("journal_id"), v3.clone())?;
+}
+}
+if (({ let c4 = rt::Value::str("date"); let c5 = rt::call::load(&l_fields, "fields")?; rt::ops::contains(ctx, &c5, &c4)? }) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_defaults, "defaults")?, "get", rt::Args::new().pos(rt::Value::str("date")))?)?)) && ({ let c6 = rt::Value::str("journal_id"); let c7 = rt::call::load(&l_defaults, "defaults")?; rt::ops::contains(ctx, &c7, &c6)? })) {
+l_last_line = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("="), rt::ops::getitem(ctx, &rt::call::load(&l_defaults, "defaults")?, &rt::Value::str("journal_id"))?]), rt::Value::tuple(vec![rt::Value::str("state"), rt::Value::str("="), rt::Value::str("posted")])])).kw("limit", rt::Value::Int(1)))?;
+l_statement = rt::ops::attr(ctx, &rt::call::load(&l_last_line, "last_line")?, "statement_id")?;
+if rt::ops::truth(&rt::call::load(&l_statement, "statement")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_defaults, "defaults")?, "setdefault", rt::Args::new().pos(rt::Value::str("date")).pos(rt::ops::attr(ctx, &rt::call::load(&l_statement, "statement")?, "date")?))?;
+} else if rt::ops::truth(&rt::call::load(&l_last_line, "last_line")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_defaults, "defaults")?, "setdefault", rt::Args::new().pos(rt::Value::str("date")).pos(rt::ops::attr(ctx, &rt::call::load(&l_last_line, "last_line")?, "date")?))?;
+}
+}
+return Ok(rt::call::load(&l_defaults, "defaults")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line.default_get")
+}
+
+/// `account.bank.statement.line.new`, addons/account/models/account_bank_statement_line.py:361-363
+pub fn account_bank_statement_line__new(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("new", args);
+let mut l_self = p.required("self")?;
+let mut l_values = p.optional("values")?.unwrap_or(rt::Value::None);
+let mut l_origin = p.optional("origin")?.unwrap_or(rt::Value::None);
+let mut l_ref = p.optional("ref")?.unwrap_or(rt::Value::None);
+p.finish()?;
+return Ok(rt::ops::call_super(ctx, &rt::call::of_model(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("is_statement_line", rt::Value::Bool(true)))?, &["account.bank.statement.line"])?, "new", rt::Args::new().pos(rt::call::load(&l_values, "values")?).pos(rt::call::load(&l_origin, "origin")?).pos(rt::call::load(&l_ref, "ref")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line.new")
+}
+
+/// `account.bank.statement.line.unlink`, addons/account/models/account_bank_statement_line.py:429-436
+pub fn account_bank_statement_line__unlink(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("unlink", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_moves_to_delete = rt::Value::Unbound;
+let mut l_res = rt::Value::Unbound;
+let mut l_tracked_lines = rt::Value::Unbound;
+l_tracked_lines = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_stl = p.required("stl")?;
+p.finish()?;
+Ok(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_stl, "stl")?, "company_id")?, "restrictive_audit_trail")?)
+})
+}))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracked_lines, "tracked_lines")?, "move_id")?, "button_cancel", rt::Args::new())?;
+l_moves_to_delete = rt::ops::attr(ctx, &rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_tracked_lines, "tracked_lines")?)?, "move_id")?;
+l_res = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "unlink", rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_moves_to_delete, "moves_to_delete")?, "with_context", rt::Args::new().kw("force_delete", rt::Value::Bool(true)))?, "unlink", rt::Args::new())?;
+return Ok(rt::call::load(&l_res, "res")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line.unlink")
+}
+
+/// `account.bank.statement.line.write`, addons/account/models/account_bank_statement_line.py:422-427
+pub fn account_bank_statement_line__write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("write", args);
+let mut l_self = p.required("self")?;
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+l_res = rt::ops::call_super(ctx, &rt::call::of_model(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("skip_readonly_check", rt::Value::Bool(true)))?, &["account.bank.statement.line"])?, "write", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_synchronize_to_moves", rt::Args::new().pos(rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "keys", rt::Args::new())?))?))?;
+return Ok(rt::call::load(&l_res, "res")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.bank.statement.line.write")
+}
+
 /// `account.cash.rounding._name`, addons/account/models/account_cash_rounding.py:15-15
 pub fn account_cash_rounding___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
 rt::ops::class_value(ctx.global("account.cash.rounding._name#48.590", |ctx| {
@@ -2822,7 +4281,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_record = v2;
 if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "rounding")?; let c4 = rt::Value::Int(0); rt::ops::le(&c3, &c4)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_cash_rounding", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Please set a strictly positive rounding value.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_cash_rounding", rt::Args::new().pos(rt::Value::str("Please set a strictly positive rounding value.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -2974,7 +4433,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_position = v2;
 if (({ let c3 = rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_position, "position")?, "zip_from")?))?; let c4 = rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_position, "position")?, "zip_to")?))?; !rt::ops::eq(&c3, &c4)? }) || ({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_position, "position")?, "zip_from")?; let c6 = rt::ops::attr(ctx, &rt::call::load(&l_position, "position")?, "zip_to")?; rt::ops::gt(&c5, &c6)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invalid \"Zip Range\", You have to configure both \"From\" and \"To\" values for the zip range and \"To\" should be greater than \"From\".")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.partner", rt::Args::new().pos(rt::Value::str("Invalid \"Zip Range\", You have to configure both \"From\" and \"To\" values for the zip range and \"To\" should be greater than \"From\".")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -3285,7 +4744,7 @@ if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "
 continue;
 }
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_id")?)? {
-l_fp_label = rt::translate::here(ctx, "odoo.addons.account.models.partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("fiscal position [%s]")).pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "name")?))?;
+l_fp_label = rt::translate::told(ctx, "odoo.addons.account.models.partner", rt::Args::new().pos(rt::Value::str("fiscal position [%s]")).pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 {
 let v3 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, "_run_vat_checks", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_id")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "foreign_vat")?).kw("partner_name", rt::call::load(&l_fp_label, "fp_label")?))?;
 let mut u4 = rt::ops::unpack(&v3.clone(), 2)?;
@@ -3331,26 +4790,26 @@ while let Some(v2) = it1.next()? {
 l_record = v2;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "foreign_vat")?)? {
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_id")?)?) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The country of the foreign VAT number could not be detected. Please assign a country to the fiscal position.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.partner", rt::Args::new().pos(rt::Value::str("The country of the foreign VAT number could not be detected. Please assign a country to the fiscal position.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_id")?; let c4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_id")?, "account_fiscal_country_id")?; rt::ops::eq(&c3, &c4)? } {
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "state_ids")?)?) {
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_id")?, "account_fiscal_country_id")?, "state_ids")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot create a fiscal position with a foreign VAT within your fiscal country without assigning it a state.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.partner", rt::Args::new().pos(rt::Value::str("You cannot create a fiscal position with a foreign VAT within your fiscal country without assigning it a state.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_group_id")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_id")?)?)) {
 if { let c5 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_id")?; let c6 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_group_id")?, "country_ids")?; !rt::ops::contains(ctx, &c6, &c5)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot create a fiscal position with a country outside of the selected country group.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.partner", rt::Args::new().pos(rt::Value::str("You cannot create a fiscal position with a country outside of the selected country group.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
 l_similar_fpos_count = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.fiscal.position"))?, "search_count", rt::Args::new().pos(rt::Value::list({ let mut x7: Vec<rt::Value> = Vec::new(); x7.extend(rt::iter(&{ let o8 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.fiscal.position"))?; match rt::ops::property(ctx, &o8, "_check_company_domain")? { Some(f) => rt::call::call(ctx, &f, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_id")?))?, None => rt::ops::call_method(ctx, &o8, "_check_company_domain", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_id")?))? } })?.collect()?); x7.push(rt::Value::tuple(vec![rt::Value::str("foreign_vat"), rt::Value::str("not in"), rt::Value::tuple(vec![rt::Value::Bool(false), rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "foreign_vat")?])])); x7.push(rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("!="), rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?])); x7.push(rt::Value::tuple(vec![rt::Value::str("country_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_id")?, "id")?])); x7 })))?;
 if rt::ops::truth(&rt::call::load(&l_similar_fpos_count, "similar_fpos_count")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("A fiscal position with a foreign VAT already exists in this country.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.partner", rt::Args::new().pos(rt::Value::str("A fiscal position with a foreign VAT already exists in this country.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -3430,7 +4889,7 @@ Ok(rt::Value::str("position_id"))
 
 /// `account.full.reconcile._name`, addons/account/models/account_full_reconcile.py:6-6
 pub fn account_full_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._name#78.118", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._name#80.118", |ctx| {
 Ok(rt::Value::str("account.full.reconcile"))
 })?, args)
 }
@@ -3540,7 +4999,7 @@ let mut p = rt::Params::new("_check_parent_not_circular", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_has_cycle", rt::Args::new())?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot create recursive groups.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("You cannot create recursive groups.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -3640,7 +5099,7 @@ l_query = rt::Value::str("\n            SELECT other.id FROM account_group this\
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "execute", rt::Args::new().pos(rt::call::load(&l_query, "query")?).pos({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("ids"), rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?))?)?; rt::Value::dict(d1) }))?;
 l_res = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "cr")?, "fetchall", rt::Args::new())?;
 if rt::ops::truth(&rt::call::load(&l_res, "res")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_account", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Account Groups with the same granularity can't overlap")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_account", rt::Args::new().pos(rt::Value::str("Account Groups with the same granularity can't overlap")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -3730,7 +5189,7 @@ while let Some(v2) = it1.next()? {
 l_journal = v2;
 l_pending_moves = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "id")?]), rt::Value::tuple(vec![rt::Value::str("state"), rt::Value::str("="), rt::Value::str("draft")])])).kw("limit", rt::Value::Int(1)))?;
 if rt::ops::truth(&rt::call::load(&l_pending_moves, "pending_moves")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can not archive a journal containing draft journal entries.\n\nTo proceed:\n1/ go to Accounting > Accounting > Journal Entries\n2/ filter on this journal and on 'Unposted' entries\n3/ select them all and post or delete them through the action menu")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("You can not archive a journal containing draft journal entries.\n\nTo proceed:\n1/ go to Accounting > Accounting > Journal Entries\n2/ filter on this journal and on 'Unposted' entries\n3/ select them all and post or delete them through the action menu")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -3754,11 +5213,11 @@ while let Some(v2) = it1.next()? {
 l_journal = v2;
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "type")?; let c4 = rt::Value::str("bank"); rt::ops::eq(&c3, &c4)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "bank_account_id")?)?)) {
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "bank_account_id")?, "company_id")?)?) && ({ let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "bank_account_id")?, "company_id")?; let c6 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?; !rt::ops::eq(&c5, &c6)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The bank account of a bank journal must belong to the same company (%s).")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("The bank account of a bank journal must belong to the same company (%s).")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if { let c7 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "bank_account_id")?, "partner_id")?; let c8 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "partner_id")?; !rt::ops::eq(&c7, &c8)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The holder of a journal's bank account must be the company (%s).")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("The holder of a journal's bank account must be the company (%s).")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -3796,7 +5255,7 @@ l_journals = i5;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("journal_id"), rt::Value::str("in"), { let mut x6: Vec<rt::Value> = Vec::new(); let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_journals, "journals")?)?; let mut l_journal = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_journal = v8;
 x6.push(rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "id")?); } rt::Value::list(x6) }]), rt::Value::str("!"), rt::Value::tuple(vec![rt::Value::str("company_id"), rt::Value::str("child_of"), rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "id")?])])).kw("limit", rt::Value::Int(1)))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't change the company of your journal since there are some journal entries linked to it.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("You can't change the company of your journal since there are some journal entries linked to it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -3886,7 +5345,7 @@ let v13 = rt::ops::inplace(rt::ops::Op::Add, &rt::ops::getitem(ctx, &o11, &k12)?
 rt::ops::setitem(ctx, &o11, k12, v13)?;
 }
 if { let c14 = rt::ops::getitem(ctx, &rt::call::load(&l_counter, "counter")?, &rt::call::load(&l_key, "key")?)?; let c15 = rt::Value::Int(1); rt::ops::gt(&c14, &c15)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't have two payment method lines of the same payment type (%(payment_type)s) and with the same name (%(name)s) on a single journal.")).kw("payment_type", rt::call::load(&l_payment_type, "payment_type")?).kw("name", rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("You can't have two payment method lines of the same payment type (%(payment_type)s) and with the same name (%(name)s) on a single journal.")).kw("payment_type", rt::call::load(&l_payment_type, "payment_type")?).kw("name", rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -3932,7 +5391,7 @@ l_failing_unicity_payment_methods = rt::ops::inplace(rt::ops::Op::BitOr, &rt::ca
 }
 }
 if rt::ops::truth(&rt::call::load(&l_failing_unicity_payment_methods, "failing_unicity_payment_methods")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Some payment methods supposed to be unique already exists somewhere else.\n(%s)")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_failing_unicity_payment_methods, "failing_unicity_payment_methods")?, "mapped", rt::Args::new().pos(rt::Value::str("display_name")))?))?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("Some payment methods supposed to be unique already exists somewhere else.\n(%s)")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_failing_unicity_payment_methods, "failing_unicity_payment_methods")?, "mapped", rt::Args::new().pos(rt::Value::str("display_name")))?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -3953,7 +5412,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_journal = v2;
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "type")?; let c4 = rt::Value::tuple(vec![rt::Value::str("sale"), rt::Value::str("purchase")]); rt::ops::contains(ctx, &c4, &c3)? }) && ({ let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "default_account_id")?, "account_type")?; let c6 = rt::Value::tuple(vec![rt::Value::str("asset_receivable"), rt::Value::str("liability_payable")]); rt::ops::contains(ctx, &c6, &c5)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The type of the journal's default credit/debit account shouldn't be 'receivable' or 'payable'.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("The type of the journal's default credit/debit account shouldn't be 'receivable' or 'payable'.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -4293,14 +5752,14 @@ let mut l_code_suffix = rt::Value::Unbound;
 let mut l_journal = rt::Value::Unbound;
 let mut l_match = rt::Value::Unbound;
 let mut l_type_to_default_name = rt::Value::Unbound;
-l_type_to_default_name = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("sale"), rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Customer Invoices")))?)?; d1.insert(rt::Value::str("purchase"), rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Vendor Bills")))?)?; d1.insert(rt::Value::str("cash"), rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Cash")))?)?; d1.insert(rt::Value::str("bank"), rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Bank")))?)?; d1.insert(rt::Value::str("credit"), rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Credit Card")))?)?; d1.insert(rt::Value::str("general"), rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Miscellaneous Operations")))?)?; rt::Value::dict(d1) };
+l_type_to_default_name = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("sale"), rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("Customer Invoices")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d1.insert(rt::Value::str("purchase"), rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("Vendor Bills")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d1.insert(rt::Value::str("cash"), rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("Cash")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d1.insert(rt::Value::str("bank"), rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("Bank")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d1.insert(rt::Value::str("credit"), rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("Credit Card")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d1.insert(rt::Value::str("general"), rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("Miscellaneous Operations")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; rt::Value::dict(d1) };
 {
 let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v3) = it2.next()? {
 l_journal = v3;
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "type")?)?) {
 {
-let v4 = rt::translate::here(ctx, "odoo.addons.account.models.account_journal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Select a type")))?;
+let v4 = rt::translate::told(ctx, "odoo.addons.account.models.account_journal", rt::Args::new().pos(rt::Value::str("Select a type")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setattr(ctx, &rt::call::load(&l_journal, "journal")?, "name_placeholder", v4.clone())?;
 }
 } else {
@@ -4849,7 +6308,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._name`, addons/account/models/account_lock_exception.py:12-12
 pub fn account_lock_exception___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._name#66.325", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._name#68.325", |ctx| {
 Ok(rt::Value::str("account.lock_exception"))
 })?, args)
 }
@@ -4969,7 +6428,7 @@ let mut p = rt::Params::new("copy", args);
 let mut l_self = p.required("self")?;
 let mut l_default = p.optional("default")?.unwrap_or(rt::Value::None);
 p.finish()?;
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_lock_exception", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot duplicate a Lock Date Exception.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_lock_exception", rt::Args::new().pos(rt::Value::str("You cannot duplicate a Lock Date Exception.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 Ok(rt::Value::None)
     };
@@ -5006,7 +6465,7 @@ l_changed_fields = { let mut x7: Vec<rt::Value> = Vec::new(); let mut it8 = rt::
 while let Some(v9) = it8.next()? { l_field = v9;
 if { let c10 = rt::call::load(&l_field, "field")?; let c11 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c11, &c10)? } { x7.push(rt::call::load(&l_field, "field")?); } } rt::Value::list(x7) };
 if { let c12 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_changed_fields, "changed_fields")?))?; let c13 = rt::Value::Int(1); !rt::ops::eq(&c12, &c13)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_lock_exception", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("A single exception must change exactly one lock date field.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_lock_exception", rt::Args::new().pos(rt::Value::str("A single exception must change exactly one lock date field.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_field = rt::ops::getitem(ctx, &rt::call::load(&l_changed_fields, "changed_fields")?, &rt::Value::Int(0))?;
@@ -5039,9 +6498,9 @@ l_value = rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "lock_
 l_field_info = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_exception, "exception")?, "fields_get", rt::Args::new().pos(rt::Value::list(vec![rt::call::load(&l_field, "field")?])))?, &rt::call::load(&l_field, "field")?)?;
 l_tracking_values = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.tracking.value"))?, "_create_tracking_values", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_company, "company")?, &rt::call::load(&l_field, "field")?)?).pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_field, "field")?).pos(rt::call::load(&l_field_info, "field_info")?).pos(rt::call::load(&l_exception, "exception")?))?;
 l_tracking_value_ids = rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "create", rt::Args::new().pos(rt::call::load(&l_tracking_values, "tracking_values")?))?]);
-l_end_datetime_string = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "end_datetime")?)? { rt::translate::here(ctx, "odoo.addons.account.models.account_lock_exception", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str(" valid until %s")).pos(self::odoo_tools_misc__format_datetime(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "end_datetime")?))?))? } else { rt::Value::str("") };
-l_reason_string = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "reason")?)? { rt::translate::here(ctx, "odoo.addons.account.models.account_lock_exception", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str(" for '%s'")).pos(rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "reason")?))? } else { rt::Value::str("") };
-l_company_chatter_message = rt::translate::here(ctx, "odoo.addons.account.models.account_lock_exception", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%(exception)s for %(user)s%(end_datetime_string)s%(reason)s.")).kw("exception", rt::ops::call_method(ctx, &rt::call::load(&l_exception, "exception")?, "_get_html_link", rt::Args::new().kw("title", rt::translate::here(ctx, "odoo.addons.account.models.account_lock_exception", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Exception")))?))?).kw("user", if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "user_id")?)? { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "user_id")?, "display_name")? } else { rt::translate::here(ctx, "odoo.addons.account.models.account_lock_exception", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("everyone")))? }).kw("end_datetime_string", rt::call::load(&l_end_datetime_string, "end_datetime_string")?).kw("reason", rt::call::load(&l_reason_string, "reason_string")?))?;
+l_end_datetime_string = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "end_datetime")?)? { rt::translate::told(ctx, "odoo.addons.account.models.account_lock_exception", rt::Args::new().pos(rt::Value::str(" valid until %s")).pos(self::odoo_tools_misc__format_datetime(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "end_datetime")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } else { rt::Value::str("") };
+l_reason_string = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "reason")?)? { rt::translate::told(ctx, "odoo.addons.account.models.account_lock_exception", rt::Args::new().pos(rt::Value::str(" for '%s'")).pos(rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "reason")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } else { rt::Value::str("") };
+l_company_chatter_message = rt::translate::told(ctx, "odoo.addons.account.models.account_lock_exception", rt::Args::new().pos(rt::Value::str("%(exception)s for %(user)s%(end_datetime_string)s%(reason)s.")).kw("exception", rt::ops::call_method(ctx, &rt::call::load(&l_exception, "exception")?, "_get_html_link", rt::Args::new().kw("title", rt::translate::told(ctx, "odoo.addons.account.models.account_lock_exception", rt::Args::new().pos(rt::Value::str("Exception")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?))?).kw("user", if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "user_id")?)? { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_exception, "exception")?, "user_id")?, "display_name")? } else { rt::translate::told(ctx, "odoo.addons.account.models.account_lock_exception", rt::Args::new().pos(rt::Value::str("everyone")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? }).kw("end_datetime_string", rt::call::load(&l_end_datetime_string, "end_datetime_string")?).kw("reason", rt::call::load(&l_reason_string, "reason_string")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_company, "company")?, "sudo", rt::Args::new())?, "message_post", rt::Args::new().kw("body", rt::call::load(&l_company_chatter_message, "company_chatter_message")?).kw("tracking_value_ids", rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?))?;
 }
 }
@@ -5109,16 +6568,16 @@ l_total_credit = rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op:
 if ((!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "credit_limit")?)?)) || ({ let c1 = rt::call::load(&l_total_credit, "total_credit")?; let c2 = rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "credit_limit")?; rt::ops::le(&c1, &c2)? })) {
 return Ok(rt::Value::str(""));
 }
-l_msg = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%(partner_name)s has reached its credit limit of: %(credit_limit)s")).kw("partner_name", rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "name")?).kw("credit_limit", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "credit_limit")?).kw("currency_obj", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_id")?, "currency_id")?))?))?;
+l_msg = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("%(partner_name)s has reached its credit limit of: %(credit_limit)s")).kw("partner_name", rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "name")?).kw("credit_limit", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "credit_limit")?).kw("currency_obj", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_id")?, "currency_id")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 l_total_credit_formatted = ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_total_credit, "total_credit")?).kw("currency_obj", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_id")?, "currency_id")?))?;
 if (({ let c3 = rt::call::load(&l_credit_to_invoice, "credit_to_invoice")?; let c4 = rt::Value::Int(0); rt::ops::gt(&c3, &c4)? }) && ({ let c5 = rt::call::load(&l_current_amount, "current_amount")?; let c6 = rt::Value::Int(0); rt::ops::gt(&c5, &c6)? })) {
-return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_msg, "msg")?, &rt::Value::str("\n"))?, &rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Total amount due (including sales orders and this document): %(total_credit)s")).kw("total_credit", rt::call::load(&l_total_credit_formatted, "total_credit_formatted")?))?)?);
+return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_msg, "msg")?, &rt::Value::str("\n"))?, &rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Total amount due (including sales orders and this document): %(total_credit)s")).kw("total_credit", rt::call::load(&l_total_credit_formatted, "total_credit_formatted")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?);
 } else if { let c7 = rt::call::load(&l_credit_to_invoice, "credit_to_invoice")?; let c8 = rt::Value::Int(0); rt::ops::gt(&c7, &c8)? } {
-return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_msg, "msg")?, &rt::Value::str("\n"))?, &rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Total amount due (including sales orders): %(total_credit)s")).kw("total_credit", rt::call::load(&l_total_credit_formatted, "total_credit_formatted")?))?)?);
+return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_msg, "msg")?, &rt::Value::str("\n"))?, &rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Total amount due (including sales orders): %(total_credit)s")).kw("total_credit", rt::call::load(&l_total_credit_formatted, "total_credit_formatted")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?);
 } else if { let c9 = rt::call::load(&l_current_amount, "current_amount")?; let c10 = rt::Value::Int(0); rt::ops::gt(&c9, &c10)? } {
-return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_msg, "msg")?, &rt::Value::str("\n"))?, &rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Total amount due (including this document): %(total_credit)s")).kw("total_credit", rt::call::load(&l_total_credit_formatted, "total_credit_formatted")?))?)?);
+return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_msg, "msg")?, &rt::Value::str("\n"))?, &rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Total amount due (including this document): %(total_credit)s")).kw("total_credit", rt::call::load(&l_total_credit_formatted, "total_credit_formatted")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?);
 } else {
-return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_msg, "msg")?, &rt::Value::str("\n"))?, &rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Total amount due: %(total_credit)s")).kw("total_credit", rt::call::load(&l_total_credit_formatted, "total_credit_formatted")?))?)?);
+return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_msg, "msg")?, &rt::Value::str("\n"))?, &rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Total amount due: %(total_credit)s")).kw("total_credit", rt::call::load(&l_total_credit_formatted, "total_credit_formatted")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?);
 }
 Ok(rt::Value::None)
     };
@@ -5258,10 +6717,10 @@ if let rt::Flow::Return(v) = rt::context::leave(ctx, exit1, done)? { return Ok(r
 if rt::ops::truth(&{ let w5 = rt::ops::call_method(ctx, &l_self.get("self")?, "_get_unbalanced_moves", rt::Args::new().pos(l_container.get("container")?))?; l_unbalanced_moves.set(w5.clone());
 w5 })? {
 if { let c6 = rt::builtins::call(ctx, "len", rt::Args::new().pos(l_unbalanced_moves.get("unbalanced_moves")?))?; let c7 = rt::Value::Int(1); rt::ops::eq(&c6, &c7)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The entry is not balanced.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The entry is not balanced.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
-l_error_msg.set(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The following entries are unbalanced:\n\n")))?);
+l_error_msg.set(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The following entries are unbalanced:\n\n")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?);
 {
 let mut it8 = rt::builtins::iterate(ctx, &l_unbalanced_moves.get("unbalanced_moves")?)?;
 while let Some(v9) = it8.next()? {
@@ -5289,10 +6748,10 @@ if let rt::Flow::Return(v) = rt::context::leave(ctx, exit1, flow4)? { return Ok(
 if rt::ops::truth(&{ let w10 = rt::ops::call_method(ctx, &l_self.get("self")?, "_get_unbalanced_moves", rt::Args::new().pos(l_container.get("container")?))?; l_unbalanced_moves.set(w10.clone());
 w10 })? {
 if { let c11 = rt::builtins::call(ctx, "len", rt::Args::new().pos(l_unbalanced_moves.get("unbalanced_moves")?))?; let c12 = rt::Value::Int(1); rt::ops::eq(&c11, &c12)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The entry is not balanced.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The entry is not balanced.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
-l_error_msg.set(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The following entries are unbalanced:\n\n")))?);
+l_error_msg.set(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The following entries are unbalanced:\n\n")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?);
 {
 let mut it13 = rt::builtins::iterate(ctx, &l_unbalanced_moves.get("unbalanced_moves")?)?;
 while let Some(v14) = it13.next()? {
@@ -5336,15 +6795,15 @@ let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v7) = it6.next()? {
 l_move = v7;
 if { let c8 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "id")?; let c9 = rt::call::load(&l_exchange_move_ids, "exchange_move_ids")?; rt::ops::contains(ctx, &c9, &c8)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot reset to draft an exchange difference journal entry.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot reset to draft an exchange difference journal entry.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "tax_cash_basis_rec_id")?)?) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "tax_cash_basis_origin_move_id")?)?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot reset to draft a tax cash basis journal entry.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot reset to draft a tax cash basis journal entry.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "inalterable_hash")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot reset to draft a locked journal entry.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot reset to draft a locked journal entry.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -5375,7 +6834,7 @@ l_move = v4;
 l_journal = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?;
 l_violated_lock_dates = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "_get_lock_date_violations", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?).kw("fiscalyear", rt::Value::Bool(true)).kw("sale", { let b5 = rt::call::load(&l_journal, "journal")?; if !rt::ops::truth(&b5)? { b5 } else { rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "type")?; let c7 = rt::Value::str("sale"); rt::ops::eq(&c6, &c7)? }) } }).kw("purchase", { let b8 = rt::call::load(&l_journal, "journal")?; if !rt::ops::truth(&b8)? { b8 } else { rt::Value::Bool({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "type")?; let c10 = rt::Value::str("purchase"); rt::ops::eq(&c9, &c10)? }) } }).kw("tax", rt::Value::Bool(false)).kw("hard", rt::Value::Bool(true)))?;
 if rt::ops::truth(&rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?)? {
-l_message = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot add/modify entries prior to and inclusive of: %(lock_date_info)s.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?))?))?;
+l_message = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot add/modify entries prior to and inclusive of: %(lock_date_info)s.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::call::load(&l_message, "message")?));
 return Err(e);
 }
@@ -5400,7 +6859,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_move = v2;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?)?) && ({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?; let c4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "currency_id")?; !rt::ops::eq(&c3, &c4)? }) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_invoice", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?) && ({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "invoice_currency_rate")?; let c6 = rt::Value::Int(0); rt::ops::le(&c5, &c6)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The currency rate must be strictly positive.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The currency rate must be strictly positive.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -5423,11 +6882,11 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_move = v2;
 if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_purchase_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?) && ({ let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "type")?; let c4 = rt::Value::str("purchase"); !rt::ops::eq(&c3, &c4)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Cannot create a purchase document in a non purchase journal")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Cannot create a purchase document in a non purchase journal")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_sale_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?) && ({ let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "type")?; let c6 = rt::Value::str("sale"); !rt::ops::eq(&c5, &c6)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Cannot create a sale document in a non sale journal")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Cannot create a sale document in a non sale journal")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -5436,6 +6895,33 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "account.move._check_journal_move_type")
+}
+
+/// `account.move._cleanup_write_orm_values`, addons/account/models/account_move.py:7093-7099
+pub fn account_move___cleanup_write_orm_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_cleanup_write_orm_values", args);
+let mut l_self = p.required("self")?;
+let mut l_record = p.required("record")?;
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+let mut l_cleaned_vals = rt::Value::Unbound;
+let mut l_field_name = rt::Value::Unbound;
+l_cleaned_vals = rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "keys", rt::Args::new())?)?;
+while let Some(v2) = it1.next()? {
+l_field_name = v2;
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_field_will_change", rt::Args::new().pos(rt::call::load(&l_record, "record")?).pos(rt::call::load(&l_vals, "vals")?).pos(rt::call::load(&l_field_name, "field_name")?))?)?) {
+rt::ops::delitem(&rt::call::load(&l_cleaned_vals, "cleaned_vals")?, &rt::call::load(&l_field_name, "field_name")?)?;
+}
+}
+}
+return Ok(rt::call::load(&l_cleaned_vals, "cleaned_vals")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._cleanup_write_orm_values")
 }
 
 /// `account.move._collect_tax_cash_basis_values`, addons/account/models/account_move.py:4145-4212
@@ -5594,12 +7080,12 @@ l_date_diff_deviation = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_da
 }
 l_wiggle_room_date = rt::ops::binary(rt::ops::Op::Mul, &rt::Value::Int(2), &rt::call::load(&l_date_diff_deviation, "date_diff_deviation")?)?;
 {
-let v32 = { let b28 = { let b29 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "ignore_abnormal_invoice_date")?)?)); if !rt::ops::truth(&b29)? { b29 } else { rt::Value::Bool({ let c30 = rt::ops::attr(ctx, &rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_invoice_date, "invoice_date")?, &rt::call::load(&l_last_invoice_date, "last_invoice_date")?)?, "days")?; let c31 = rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_date_diff_mean, "date_diff_mean")?, &rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?)?))?; rt::ops::lt(&c30, &c31)? }) } }; if !rt::ops::truth(&b28)? { b28 } else { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The billing frequency for %(partner_name)s appears unusual. Based on your historical data, the expected next invoice date is not before %(expected_date)s (every %(mean)s (± %(wiggle)s) days).\nPlease verify if this date is accurate.")).kw("partner_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "display_name")?).kw("expected_date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(ctx.host.function(ctx, "odoo.fields.Date.add", rt::Args::new().pos(rt::call::load(&l_last_invoice_date, "last_invoice_date")?).kw("days", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_date_diff_mean, "date_diff_mean")?, &rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?)?))?))?))?).kw("mean", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_date_diff_mean, "date_diff_mean")?))?).kw("wiggle", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?))?))? } };
+let v32 = { let b28 = { let b29 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "ignore_abnormal_invoice_date")?)?)); if !rt::ops::truth(&b29)? { b29 } else { rt::Value::Bool({ let c30 = rt::ops::attr(ctx, &rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_invoice_date, "invoice_date")?, &rt::call::load(&l_last_invoice_date, "last_invoice_date")?)?, "days")?; let c31 = rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_date_diff_mean, "date_diff_mean")?, &rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?)?))?; rt::ops::lt(&c30, &c31)? }) } }; if !rt::ops::truth(&b28)? { b28 } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The billing frequency for %(partner_name)s appears unusual. Based on your historical data, the expected next invoice date is not before %(expected_date)s (every %(mean)s (± %(wiggle)s) days).\nPlease verify if this date is accurate.")).kw("partner_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "display_name")?).kw("expected_date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(ctx.host.function(ctx, "odoo.fields.Date.add", rt::Args::new().pos(rt::call::load(&l_last_invoice_date, "last_invoice_date")?).kw("days", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_date_diff_mean, "date_diff_mean")?, &rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?)?))?))?))?).kw("mean", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_date_diff_mean, "date_diff_mean")?))?).kw("wiggle", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } };
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "abnormal_date_warning", v32.clone())?;
 }
 l_wiggle_room_amount = rt::ops::binary(rt::ops::Op::Mul, &rt::Value::Int(2), &rt::call::load(&l_amount_deviation, "amount_deviation")?)?;
 {
-let v38 = { let b33 = { let b34 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "ignore_abnormal_invoice_amount")?)?)); if !rt::ops::truth(&b34)? { b34 } else { rt::Value::Bool(!({ let c35 = rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_amount_mean, "amount_mean")?, &rt::call::load(&l_wiggle_room_amount, "wiggle_room_amount")?)?; let c36 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "amount_total")?; rt::ops::le(&c35, &c36)? && { let c37 = rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_amount_mean, "amount_mean")?, &rt::call::load(&l_wiggle_room_amount, "wiggle_room_amount")?)?; rt::ops::le(&c36, &c37)? } })) } }; if !rt::ops::truth(&b33)? { b33 } else { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The amount for %(partner_name)s appears unusual. Based on your historical data, the expected amount is %(mean)s (± %(wiggle)s).\nPlease verify if this amount is accurate.")).kw("partner_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "display_name")?).kw("mean", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?, "format", rt::Args::new().pos(rt::call::load(&l_amount_mean, "amount_mean")?))?).kw("wiggle", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?, "format", rt::Args::new().pos(rt::call::load(&l_wiggle_room_amount, "wiggle_room_amount")?))?))? } };
+let v38 = { let b33 = { let b34 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "ignore_abnormal_invoice_amount")?)?)); if !rt::ops::truth(&b34)? { b34 } else { rt::Value::Bool(!({ let c35 = rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_amount_mean, "amount_mean")?, &rt::call::load(&l_wiggle_room_amount, "wiggle_room_amount")?)?; let c36 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "amount_total")?; rt::ops::le(&c35, &c36)? && { let c37 = rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_amount_mean, "amount_mean")?, &rt::call::load(&l_wiggle_room_amount, "wiggle_room_amount")?)?; rt::ops::le(&c36, &c37)? } })) } }; if !rt::ops::truth(&b33)? { b33 } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The amount for %(partner_name)s appears unusual. Based on your historical data, the expected amount is %(mean)s (± %(wiggle)s).\nPlease verify if this amount is accurate.")).kw("partner_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "display_name")?).kw("mean", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?, "format", rt::Args::new().pos(rt::call::load(&l_amount_mean, "amount_mean")?))?).kw("wiggle", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?, "format", rt::Args::new().pos(rt::call::load(&l_wiggle_room_amount, "wiggle_room_amount")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } };
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "abnormal_amount_warning", v38.clone())?;
 }
 }
@@ -6626,7 +8112,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_move = v2;
 {
-let v3 = if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "incoterm_id")?)? { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "incoterm_id")?, "display_name")? } else { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Define a default in the settings")))? };
+let v3 = if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "incoterm_id")?)? { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "incoterm_id")?, "display_name")? } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Define a default in the settings")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? };
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "invoice_incoterm_placeholder", v3.clone())?;
 }
 }
@@ -6652,9 +8138,9 @@ l_move = v2;
 l_vendor_display_name = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "with_context", rt::Args::new().pos({ let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("lang"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "lang")?)?; rt::Value::dict(d3) }))?, "display_name")?;
 if !(rt::ops::truth(&rt::call::load(&l_vendor_display_name, "vendor_display_name")?)?) {
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "invoice_source_email")?)? {
-l_vendor_display_name = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("@From: %(email)s")).kw("email", rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "invoice_source_email")?))?;
+l_vendor_display_name = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("@From: %(email)s")).kw("email", rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "invoice_source_email")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else {
-l_vendor_display_name = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("#Created by: %s")).pos({ let b4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "sudo", rt::Args::new())?, "create_uid")?, "name")?; if rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "name")? } }))?;
+l_vendor_display_name = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("#Created by: %s")).pos({ let b4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "sudo", rt::Args::new())?, "create_uid")?, "name")?; if rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "name")? } }), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 }
 }
 {
@@ -6950,7 +8436,7 @@ l_narration = if !(rt::ops::truth(&ctx.host.function(ctx, "odoo.tools.mail.is_ht
 } else {
 l_baseurl = rt::ops::binary(rt::ops::Op::Add, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "get_base_url", rt::Args::new())?, &rt::Value::str("/terms"))?;
 l_context = { let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("lang"), rt::call::load(&l_lang, "lang")?)?; rt::Value::dict(d7) };
-l_narration = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [l_context.clone(), rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Terms & Conditions: %s")).pos(rt::call::load(&l_baseurl, "baseurl")?))?;
+l_narration = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Terms & Conditions: %s")).pos(rt::call::load(&l_baseurl, "baseurl")?), [l_context.clone(), rt::Value::Unbound, l_self.clone()])?;
 l_context = rt::Value::Unbound;
 }
 {
@@ -7578,7 +9064,7 @@ let mut l_reconciliation_ref = rt::Value::Unbound;
 let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_move = v2;
-l_payments_widget_vals = { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("title"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Less Payment")))?)?; d3.insert(rt::Value::str("outstanding"), rt::Value::Bool(false))?; d3.insert(rt::Value::str("content"), rt::Value::list(vec![]))?; rt::Value::dict(d3) };
+l_payments_widget_vals = { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("title"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Less Payment")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d3.insert(rt::Value::str("outstanding"), rt::Value::Bool(false))?; d3.insert(rt::Value::str("content"), rt::Value::list(vec![]))?; rt::Value::dict(d3) };
 if (({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c5 = rt::Value::set(rt::Set::collect(vec![rt::Value::str("draft"), rt::Value::str("posted")])?); rt::ops::contains(ctx, &c5, &c4)? }) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_invoice", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?)) {
 l_reconciled_vals = rt::Value::list(vec![]);
 l_reconciled_partials = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "sudo", rt::Args::new())?, "_get_all_reconciled_invoice_partials", rt::Args::new())?;
@@ -7656,7 +9142,7 @@ Ok(rt::Value::Bool({ let c8 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::
 })
 }))?;
 l_domain = rt::Value::list({ let mut x10: Vec<rt::Value> = Vec::new(); x10.push(rt::Value::tuple(vec![rt::Value::str("account_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pay_term_lines, "pay_term_lines")?, "account_id")?, "ids")?])); x10.push(rt::Value::tuple(vec![rt::Value::str("parent_state"), rt::Value::str("="), rt::Value::str("posted")])); x10.push(rt::Value::str("|")); x10.extend(rt::iter(&{ let o11 = rt::call::load(&l_move, "move")?; match rt::ops::property(ctx, &o11, "_check_company_domain")? { Some(f) => rt::call::call(ctx, &f, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?))?, None => rt::ops::call_method(ctx, &o11, "_check_company_domain", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?))? } })?.collect()?); x10.push(rt::Value::tuple(vec![rt::Value::str("company_id"), rt::Value::str("child_of"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "id")?])); x10.push(rt::Value::tuple(vec![rt::Value::str("partner_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "commercial_partner_id")?, "id")?])); x10.push(rt::Value::tuple(vec![rt::Value::str("reconciled"), rt::Value::str("="), rt::Value::Bool(false)])); x10.push(rt::Value::tuple(vec![rt::Value::str("balance"), if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_inbound", rt::Args::new())?)? { rt::Value::str("<") } else { rt::Value::str(">") }, rt::Value::Float(0.0f64)])); x10.push(rt::Value::str("|")); x10.push(rt::Value::tuple(vec![rt::Value::str("amount_residual"), rt::Value::str("!="), rt::Value::Float(0.0f64)])); x10.push(rt::Value::tuple(vec![rt::Value::str("amount_residual_currency"), rt::Value::str("!="), rt::Value::Float(0.0f64)])); x10 });
-l_payments_widget_vals = { let mut d12 = rt::Dict::default(); d12.insert(rt::Value::str("outstanding"), rt::Value::Bool(true))?; d12.insert(rt::Value::str("content"), rt::Value::list(vec![]))?; d12.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "id")?)?; d12.insert(rt::Value::str("title"), if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_inbound", rt::Args::new())?)? { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Outstanding credits")))? } else { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Outstanding debits")))? })?; rt::Value::dict(d12) };
+l_payments_widget_vals = { let mut d12 = rt::Dict::default(); d12.insert(rt::Value::str("outstanding"), rt::Value::Bool(true))?; d12.insert(rt::Value::str("content"), rt::Value::list(vec![]))?; d12.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "id")?)?; d12.insert(rt::Value::str("title"), if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_inbound", rt::Args::new())?)? { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Outstanding credits")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Outstanding debits")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? })?; rt::Value::dict(d12) };
 {
 let mut it13 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?, "search", rt::Args::new().pos(rt::call::load(&l_domain, "domain")?))?)?;
 while let Some(v14) = it13.next()? {
@@ -8340,7 +9826,7 @@ let mut l_self = p.required("self")?;
 p.finish()?;
 let mut l_record = rt::Value::Unbound;
 let mut l_type_name_mapping = rt::Value::Unbound;
-l_type_name_mapping = rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::Value::str("move_type"))?, "_description_selection", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?).kw("out_invoice", rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoice")))?).kw("out_refund", rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Credit Note")))?))?;
+l_type_name_mapping = rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::Value::str("move_type"))?, "_description_selection", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?).kw("out_invoice", rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Invoice")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).kw("out_refund", rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Credit Note")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?))?;
 {
 let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
@@ -8862,15 +10348,15 @@ rt::ops::setitem(ctx, &rt::call::load(&l_alerts, "alerts")?, rt::Value::str("acc
 }
 if { let c6 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "auto_post")?; let c7 = rt::Value::str("at_date"); rt::ops::eq(&c6, &c7)? } {
 {
-let v9 = { let mut d8 = rt::Dict::default(); d8.insert(rt::Value::str("level"), rt::Value::str("info"))?; d8.insert(rt::Value::str("message"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This move is configured to be posted automatically at the accounting date: %s.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "date")?))?)?; rt::Value::dict(d8) };
+let v9 = { let mut d8 = rt::Dict::default(); d8.insert(rt::Value::str("level"), rt::Value::str("info"))?; d8.insert(rt::Value::str("message"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This move is configured to be posted automatically at the accounting date: %s.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "date")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; rt::Value::dict(d8) };
 rt::ops::setitem(ctx, &rt::call::load(&l_alerts, "alerts")?, rt::Value::str("account_auto_post_at_date"), v9.clone())?;
 }
 }
 if { let c10 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "auto_post")?; let c11 = rt::Value::tuple(vec![rt::Value::str("yearly"), rt::Value::str("quarterly"), rt::Value::str("monthly")]); rt::ops::contains(ctx, &c11, &c10)? } {
-l_message = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%(auto_post_name)s auto-posting enabled. Next accounting date: %(move_date)s.")).kw("auto_post_name", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "auto_post")?).kw("move_date", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "date")?))?;
+l_message = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("%(auto_post_name)s auto-posting enabled. Next accounting date: %(move_date)s.")).kw("auto_post_name", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "auto_post")?).kw("move_date", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "date")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "auto_post_until")?)? {
 l_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_message, "message")?, &rt::Value::str(" "))?;
-l_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_message, "message")?, &rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The recurrence will end on %s (included).")).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "auto_post_until")?))?)?;
+l_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_message, "message")?, &rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The recurrence will end on %s (included).")).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "auto_post_until")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?;
 }
 {
 let v13 = { let mut d12 = rt::Dict::default(); d12.insert(rt::Value::str("level"), rt::Value::str("info"))?; d12.insert(rt::Value::str("message"), rt::call::load(&l_message, "message")?)?; rt::Value::dict(d12) };
@@ -8887,14 +10373,14 @@ Ok(rt::Value::Bool({ let c14 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line
 }))?; l_zero_lines = w16.clone();
 w16 })?) && ({ let c17 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_zero_lines, "zero_lines")?))?; let c18 = rt::Value::Int(2); rt::ops::ge(&c17, &c18)? })) {
 {
-let v20 = { let mut d19 = rt::Dict::default(); d19.insert(rt::Value::str("level"), rt::Value::str("info"))?; d19.insert(rt::Value::str("message"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("We've noticed some empty lines on your invoice.")))?)?; d19.insert(rt::Value::str("action_text"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Remove empty lines")))?)?; d19.insert(rt::Value::str("action_call"), rt::Value::tuple(vec![rt::Value::str("account.move.line"), rt::Value::str("unlink"), rt::ops::attr(ctx, &rt::call::load(&l_zero_lines, "zero_lines")?, "ids")?]))?; rt::Value::dict(d19) };
+let v20 = { let mut d19 = rt::Dict::default(); d19.insert(rt::Value::str("level"), rt::Value::str("info"))?; d19.insert(rt::Value::str("message"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("We've noticed some empty lines on your invoice.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d19.insert(rt::Value::str("action_text"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Remove empty lines")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d19.insert(rt::Value::str("action_call"), rt::Value::tuple(vec![rt::Value::str("account.move.line"), rt::Value::str("unlink"), rt::ops::attr(ctx, &rt::call::load(&l_zero_lines, "zero_lines")?, "ids")?]))?; rt::Value::dict(d19) };
 rt::ops::setitem(ctx, &rt::call::load(&l_alerts, "alerts")?, rt::Value::str("account_remove_empty_lines"), v20.clone())?;
 }
 }
 }
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "is_being_sent")?)? {
 {
-let v22 = { let mut d21 = rt::Dict::default(); d21.insert(rt::Value::str("level"), rt::Value::str("info"))?; d21.insert(rt::Value::str("message"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This invoice is being sent in the background.")))?)?; rt::Value::dict(d21) };
+let v22 = { let mut d21 = rt::Dict::default(); d21.insert(rt::Value::str("level"), rt::Value::str("info"))?; d21.insert(rt::Value::str("message"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This invoice is being sent in the background.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; rt::Value::dict(d21) };
 rt::ops::setitem(ctx, &rt::call::load(&l_alerts, "alerts")?, rt::Value::str("account_is_being_sent"), v22.clone())?;
 }
 }
@@ -9061,7 +10547,7 @@ l_moves = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_moves, "moves")?
 }
 l_available_reports = rt::ops::call_method(ctx, &rt::call::load(&l_moves, "moves")?, "_get_available_action_reports", rt::Args::new())?;
 if !(rt::ops::truth(&rt::call::load(&l_available_reports, "available_reports")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("There is no template that applies to invoices.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("There is no template that applies to invoices.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 return Ok(rt::call::load(&l_available_reports, "available_reports")?);
@@ -9205,15 +10691,15 @@ let v8 = rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "restrict_m
 rt::ops::setitem(ctx, &rt::call::load(&l_chain_info, "chain_info")?, rt::Value::str("journal_restrict_mode"), v8.clone())?;
 }
 if { let c9 = rt::Value::str("unreconciled"); let c10 = rt::ops::getitem(ctx, &rt::call::load(&l_chain_info, "chain_info")?, &rt::Value::str("warnings"))?; rt::ops::contains(ctx, &c10, &c9)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("An error occurred when computing the inalterability. All entries have to be reconciled.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("An error occurred when computing the inalterability. All entries have to be reconciled.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::call::load(&l_raise_if_no_document, "raise_if_no_document")?)?) && ({ let c11 = rt::Value::str("no_document"); let c12 = rt::ops::getitem(ctx, &rt::call::load(&l_chain_info, "chain_info")?, &rt::Value::str("warnings"))?; rt::ops::contains(ctx, &c12, &c11)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This move could not be locked either because some move with the same sequence prefix has a higher number. You may need to resequence it.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This move could not be locked either because some move with the same sequence prefix has a higher number. You may need to resequence it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::call::load(&l_raise_if_gap, "raise_if_gap")?)?) && ({ let c13 = rt::Value::str("gap"); let c14 = rt::ops::getitem(ctx, &rt::call::load(&l_chain_info, "chain_info")?, &rt::Value::str("warnings"))?; rt::ops::contains(ctx, &c14, &c13)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("An error occurred when computing the inalterability. A gap has been detected in the sequence.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("An error occurred when computing the inalterability. A gap has been detected in the sequence.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 rt::ops::call_method(ctx, &rt::call::load(&l_res, "res")?, "append", rt::Args::new().pos(rt::call::load(&l_chain_info, "chain_info")?))?;
@@ -9238,7 +10724,7 @@ let mut p = rt::Params::new("_get_copy_message_content", args);
 let mut l_self = p.required("self")?;
 let mut l_default = p.required("default")?;
 p.finish()?;
-return Ok(if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_default, "default")?, "get", rt::Args::new().pos(rt::Value::str("reversed_entry_id")))?)? { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This entry has been reversed from %s")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_html_link", rt::Args::new())?))? } else { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This entry has been duplicated from %s")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_html_link", rt::Args::new())?))? });
+return Ok(if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_default, "default")?, "get", rt::Args::new().pos(rt::Value::str("reversed_entry_id")))?)? { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This entry has been reversed from %s")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_html_link", rt::Args::new())?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This entry has been duplicated from %s")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_html_link", rt::Args::new())?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? });
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -9417,7 +10903,7 @@ let mut l_ref_function = rt::Value::Unbound;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
 l_ref_function = rt::builtins::call(ctx, "getattr", rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::Value::str(["_get_invoice_reference_".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "invoice_reference_model")?)?, "_".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "invoice_reference_type")?)?].concat())).pos(rt::Value::None))?;
 if { let c1 = rt::call::load(&l_ref_function, "ref_function")?; let c2 = rt::Value::None; rt::ops::is(&c1, &c2) } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The combination of reference model and reference type on the journal is not implemented")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The combination of reference model and reference type on the journal is not implemented")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 return Ok(rt::call::call(ctx, &rt::call::load(&l_ref_function, "ref_function")?, rt::Args::new())?);
@@ -9500,7 +10986,7 @@ l_exchange_line_account = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load
 l_exchange_line_account = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_aml, "aml")?, "company_id")?, "income_currency_exchange_account_id")?;
 }
 l_grouping_dict = { let mut d30 = rt::Dict::default(); d30.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::call::load(&l_exchange_line_account, "exchange_line_account")?, "id")?)?; d30.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_aml, "aml")?, "currency_id")?, "id")?)?; d30.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_aml, "aml")?, "partner_id")?, "id")?)?; rt::Value::dict(d30) };
-l_line_vals = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::str("exchange_lines"))?, "setdefault", rt::Args::new().pos(rt::builtins::call(ctx, "odoo.frozendict", rt::Args::new().pos(rt::call::load(&l_grouping_dict, "grouping_dict")?))?).pos({ let mut d31 = rt::Dict::default(); rt::ops::update(&mut d31, &rt::call::load(&l_grouping_dict, "grouping_dict")?)?; d31.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Early Payment Discount (Exchange Difference)")))?)?; d31.insert(rt::Value::str("amount_currency"), rt::Value::Float(0.0f64))?; d31.insert(rt::Value::str("balance"), rt::Value::Float(0.0f64))?; rt::Value::dict(d31) }))?;
+l_line_vals = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::str("exchange_lines"))?, "setdefault", rt::Args::new().pos(rt::builtins::call(ctx, "odoo.frozendict", rt::Args::new().pos(rt::call::load(&l_grouping_dict, "grouping_dict")?))?).pos({ let mut d31 = rt::Dict::default(); rt::ops::update(&mut d31, &rt::call::load(&l_grouping_dict, "grouping_dict")?)?; d31.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Early Payment Discount (Exchange Difference)")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d31.insert(rt::Value::str("amount_currency"), rt::Value::Float(0.0f64))?; d31.insert(rt::Value::str("balance"), rt::Value::Float(0.0f64))?; rt::Value::dict(d31) }))?;
 {
 let o32 = rt::call::load(&l_line_vals, "line_vals")?;
 let k33 = rt::Value::str("balance");
@@ -9777,7 +11263,7 @@ l_tax_rep = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx,
 l_tax = rt::ops::attr(ctx, &rt::call::load(&l_tax_rep, "tax_rep")?, "tax_id")?;
 l_grouping_dict = { let mut d68 = rt::Dict::default(); d68.insert(rt::Value::str("account_id"), rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("account_id"))?)?; d68.insert(rt::Value::str("partner_id"), rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("partner_id"))?)?; d68.insert(rt::Value::str("currency_id"), rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("currency_id"))?)?; d68.insert(rt::Value::str("analytic_distribution"), rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("analytic_distribution"))?)?; d68.insert(rt::Value::str("tax_repartition_line_id"), rt::ops::attr(ctx, &rt::call::load(&l_tax_rep, "tax_rep")?, "id")?)?; d68.insert(rt::Value::str("tax_ids"), rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("tax_ids"))?)?; d68.insert(rt::Value::str("tax_tag_ids"), rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("tax_tag_ids"))?)?; d68.insert(rt::Value::str("group_tax_id"), rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("group_tax_id"))?)?; rt::Value::dict(d68) };
 {
-let v70 = { let mut d69 = rt::Dict::default(); d69.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Early Payment Discount (%s)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "name")?))?)?; d69.insert(rt::Value::str("amount_currency"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_term_line, "payment_term_line")?, "currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mul, &rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("amount_currency"))?, &rt::call::load(&l_percentage_paid, "percentage_paid")?)?))?)?; d69.insert(rt::Value::str("balance"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_term_line, "payment_term_line")?, "company_currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mul, &rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("balance"))?, &rt::call::load(&l_percentage_paid, "percentage_paid")?)?))?)?; rt::Value::dict(d69) };
+let v70 = { let mut d69 = rt::Dict::default(); d69.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Early Payment Discount (%s)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d69.insert(rt::Value::str("amount_currency"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_term_line, "payment_term_line")?, "currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mul, &rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("amount_currency"))?, &rt::call::load(&l_percentage_paid, "percentage_paid")?)?))?)?; d69.insert(rt::Value::str("balance"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_term_line, "payment_term_line")?, "company_currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mul, &rt::ops::getitem(ctx, &rt::call::load(&l_tax_line_vals, "tax_line_vals")?, &rt::Value::str("balance"))?, &rt::call::load(&l_percentage_paid, "percentage_paid")?)?))?)?; rt::Value::dict(d69) };
 rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::str("tax_lines"))?, &rt::call::load(&l_payment_term_line, "payment_term_line")?)?, rt::builtins::call(ctx, "odoo.frozendict", rt::Args::new().pos(rt::call::load(&l_grouping_dict, "grouping_dict")?))?, v70.clone())?;
 }
 }
@@ -9792,7 +11278,7 @@ l_grouping_dict = i74;
 let i75 = u73.next().unwrap_or(rt::Value::None);
 l_base_detail = i75;
 {
-let v77 = { let mut d76 = rt::Dict::default(); d76.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Early Payment Discount")))?)?; d76.insert(rt::Value::str("amount_currency"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_term_line, "payment_term_line")?, "currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mul, &rt::ops::getitem(ctx, &rt::call::load(&l_base_detail, "base_detail")?, &rt::Value::str("amount_currency"))?, &rt::call::load(&l_percentage_paid, "percentage_paid")?)?))?)?; d76.insert(rt::Value::str("balance"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_term_line, "payment_term_line")?, "company_currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mul, &rt::ops::getitem(ctx, &rt::call::load(&l_base_detail, "base_detail")?, &rt::Value::str("balance"))?, &rt::call::load(&l_percentage_paid, "percentage_paid")?)?))?)?; rt::Value::dict(d76) };
+let v77 = { let mut d76 = rt::Dict::default(); d76.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Early Payment Discount")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d76.insert(rt::Value::str("amount_currency"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_term_line, "payment_term_line")?, "currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mul, &rt::ops::getitem(ctx, &rt::call::load(&l_base_detail, "base_detail")?, &rt::Value::str("amount_currency"))?, &rt::call::load(&l_percentage_paid, "percentage_paid")?)?))?)?; d76.insert(rt::Value::str("balance"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment_term_line, "payment_term_line")?, "company_currency_id")?, "round", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mul, &rt::ops::getitem(ctx, &rt::call::load(&l_base_detail, "base_detail")?, &rt::Value::str("balance"))?, &rt::call::load(&l_percentage_paid, "percentage_paid")?)?))?)?; rt::Value::dict(d76) };
 rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::str("base_lines"))?, &rt::call::load(&l_payment_term_line, "payment_term_line")?)?, rt::call::load(&l_grouping_dict, "grouping_dict")?, v77.clone())?;
 }
 }
@@ -10038,7 +11524,7 @@ p.finish()?;
 let mut l_prefix = rt::Value::Unbound;
 let mut l_ref = rt::Value::Unbound;
 l_ref = { let b1 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "ref")?; if rt::ops::truth(&b1)? { b1 } else { rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "id")?))? } };
-l_prefix = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("CUST")))?;
+l_prefix = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("CUST")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 return Ok(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%s/%s"), &rt::Value::tuple(vec![rt::call::load(&l_prefix, "prefix")?, rt::call::load(&l_ref, "ref")?]))?);
 Ok(rt::Value::None)
     };
@@ -10169,7 +11655,7 @@ let mut l_tax_lock_date_message = rt::Value::Unbound;
 l_lock_dates = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_violated_lock_dates", rt::Args::new().pos(rt::call::load(&l_invoice_date, "invoice_date")?).pos(rt::call::load(&l_has_tax, "has_tax")?))?;
 if rt::ops::truth(&rt::call::load(&l_lock_dates, "lock_dates")?)? {
 l_invoice_date = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_accounting_date", rt::Args::new().pos(rt::call::load(&l_invoice_date, "invoice_date")?).pos(rt::call::load(&l_has_tax, "has_tax")?).kw("lock_dates", rt::call::load(&l_lock_dates, "lock_dates")?))?;
-l_tax_lock_date_message = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The date is being set prior to: %(lock_date_info)s. The Journal Entry will be accounted on %(invoice_date)s upon posting.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_lock_dates, "lock_dates")?))?).kw("invoice_date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_invoice_date, "invoice_date")?))?))?;
+l_tax_lock_date_message = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The date is being set prior to: %(lock_date_info)s. The Journal Entry will be accounted on %(invoice_date)s upon posting.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_lock_dates, "lock_dates")?))?).kw("invoice_date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_invoice_date, "invoice_date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 return Ok(rt::call::load(&l_tax_lock_date_message, "tax_lock_date_message")?);
 }
 return Ok(rt::Value::Bool(false));
@@ -10550,7 +12036,7 @@ if { let c10 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "
 l_starting_sequence = rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%s/%s/%s"), &rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "code")?, rt::call::load(&l_year_part, "year_part")?, if rt::ops::truth(&rt::call::load(&l_is_staggered_year, "is_staggered_year")?)? { rt::Value::str("0000") } else { rt::Value::str("00000") }]))?;
 } else {
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "is_self_billing")?)? {
-l_partner_identifier = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?)? { rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "commercial_partner_id")?, "id")?))? } else { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("[Partner id]")))? };
+l_partner_identifier = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?)? { rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "commercial_partner_id")?, "id")?))? } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("[Partner id]")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? };
 l_starting_sequence = rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%s%s/%s/%02d/0000"), &rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "code")?, rt::ops::call_method(ctx, &rt::call::load(&l_partner_identifier, "partner_identifier")?, "zfill", rt::Args::new().pos(rt::Value::Int(5)))?, rt::call::load(&l_year_part, "year_part")?, rt::ops::attr(ctx, &rt::call::load(&l_move_date, "move_date")?, "month")?]))?;
 } else {
 l_starting_sequence = rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%s/%s/%02d/0000"), &rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "code")?, rt::call::load(&l_year_part, "year_part")?, rt::ops::attr(ctx, &rt::call::load(&l_move_date, "move_date")?, "month")?]))?;
@@ -10891,7 +12377,7 @@ let mut it1 = rt::builtins::iterate(ctx, &l_self.get("self")?)?;
 while let Some(v2) = it1.next()? {
 l_move = v2;
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?)?) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("We can't leave this document without any company. Please select a company for this document.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("We can't leave this document without any company. Please select a company for this document.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
 }
@@ -11348,7 +12834,7 @@ let mut l_to_post = rt::Value::Unbound;
 let mut l_validation_msgs = rt::Value::Unbound;
 let mut l_wrong_lines = rt::Value::Unbound;
 if ((!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "su")?)?)) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "user")?, "has_group", rt::Args::new().pos(rt::Value::str("account.group_account_invoice")))?)?))) {
-let e = rt::call::exception("odoo.exceptions.AccessError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("You don't have the access rights to post an invoice.")))?));
+let e = rt::call::exception("odoo.exceptions.AccessError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You don't have the access rights to post an invoice.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
 l_self.set(rt::ops::call_method(ctx, &l_self.get("self")?, "with_context", rt::Args::new().kw("skip_is_manually_modified", rt::Value::Bool(true)))?);
@@ -11365,10 +12851,10 @@ Ok(rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_invoice", rt
 while let Some(v2) = it1.next()? {
 l_invoice.set(v2);
 if ((rt::ops::truth(&rt::ops::attr(ctx, &l_invoice.get("invoice")?, "quick_edit_mode")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &l_invoice.get("invoice")?, "quick_edit_total_amount")?)?) && ({ let c3 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "currency_id")?, "compare_amounts", rt::Args::new().pos(rt::ops::attr(ctx, &l_invoice.get("invoice")?, "quick_edit_total_amount")?).pos(rt::ops::attr(ctx, &l_invoice.get("invoice")?, "amount_total")?))?; let c4 = rt::Value::Int(0); !rt::ops::eq(&c3, &c4)? })) {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The current total is %(current_total)s but the expected total is %(expected_total)s. In order to post the invoice/bill, you can adjust its lines or the expected Total (tax inc.).")).kw("current_total", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?).pos(rt::ops::attr(ctx, &l_invoice.get("invoice")?, "amount_total")?).kw("currency_obj", rt::ops::attr(ctx, &l_invoice.get("invoice")?, "currency_id")?))?).kw("expected_total", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?).pos(rt::ops::attr(ctx, &l_invoice.get("invoice")?, "quick_edit_total_amount")?).kw("currency_obj", rt::ops::attr(ctx, &l_invoice.get("invoice")?, "currency_id")?))?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The current total is %(current_total)s but the expected total is %(expected_total)s. In order to post the invoice/bill, you can adjust its lines or the expected Total (tax inc.).")).kw("current_total", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?).pos(rt::ops::attr(ctx, &l_invoice.get("invoice")?, "amount_total")?).kw("currency_obj", rt::ops::attr(ctx, &l_invoice.get("invoice")?, "currency_id")?))?).kw("expected_total", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?).pos(rt::ops::attr(ctx, &l_invoice.get("invoice")?, "quick_edit_total_amount")?).kw("currency_obj", rt::ops::attr(ctx, &l_invoice.get("invoice")?, "currency_id")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?, "active")?)?))) {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The recipient bank account linked to this invoice is archived.\nSo you cannot confirm the invoice.")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The recipient bank account linked to this invoice is archived.\nSo you cannot confirm the invoice.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &l_invoice.get("invoice")?, "is_inbound", rt::Args::new())?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?, "allow_out_payment")?)?))) {
 if (({ let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "user")?, "id")?; let c6 = self::odoo_orm_utils__const_SUPERUSER_ID(ctx)?; rt::ops::eq(&c5, &c6)? }) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "user")?, "has_groups", rt::Args::new().pos(rt::Value::str("base.group_public")))?)?) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "user")?, "has_groups", rt::Args::new().pos(rt::Value::str("base.group_portal")))?)?)) {
@@ -11377,21 +12863,21 @@ let v7 = rt::Value::Bool(false);
 rt::ops::setattr(ctx, &l_invoice.get("invoice")?, "partner_bank_id", v7.clone())?;
 }
 } else if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?, "_user_can_trust", rt::Args::new())?)? {
-let e = rt::call::exception("odoo.exceptions.RedirectWarning", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The company bank account (%(account_number)s) linked to this invoice is not trusted. Go to the Bank Settings, double-check that it is yours or correct the number, and click on Send Money to trust it.")).kw("account_number", rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?, "display_name")?))?).pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?, "_get_records_action", rt::Args::new())?).pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("Bank settings")))?));
+let e = rt::call::exception("odoo.exceptions.RedirectWarning", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The company bank account (%(account_number)s) linked to this invoice is not trusted. Go to the Bank Settings, double-check that it is yours or correct the number, and click on Send Money to trust it.")).kw("account_number", rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?).pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_bank_id")?, "_get_records_action", rt::Args::new())?).pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Bank settings")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 } else {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The bank account of your company is not trusted. Please ask an admin or someone with approval rights to check it.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The bank account of your company is not trusted. Please ask an admin or someone with approval rights to check it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
 }
 if { let c8 = self::odoo_tools_float_utils__float_compare(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &l_invoice.get("invoice")?, "amount_total")?).pos(rt::Value::Float(0.0f64)).kw("precision_rounding", rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_invoice.get("invoice")?, "currency_id")?, "rounding")?))?; let c9 = rt::Value::Int(0); rt::ops::lt(&c8, &c9)? } {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("You cannot validate an invoice with a negative total amount. You should create a credit note instead. Use the action menu to transform it into a credit note or refund.")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot validate an invoice with a negative total amount. You should create a credit note instead. Use the action menu to transform it into a credit note or refund.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 if !(rt::ops::truth(&rt::ops::attr(ctx, &l_invoice.get("invoice")?, "partner_id")?)?) {
 if rt::ops::truth(&rt::ops::call_method(ctx, &l_invoice.get("invoice")?, "is_sale_document", rt::Args::new())?)? {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The 'Customer' field is required to validate the invoice.\nYou probably don't want to explain to your auditor that you invoiced an invisible man :)")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The 'Customer' field is required to validate the invoice.\nYou probably don't want to explain to your auditor that you invoiced an invisible man :)")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 } else if rt::ops::truth(&rt::ops::call_method(ctx, &l_invoice.get("invoice")?, "is_purchase_document", rt::Args::new())?)? {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The field 'Vendor' is required, please complete it to validate the Vendor Bill.")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The field 'Vendor' is required, please complete it to validate the Vendor Bill.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 }
 if !(rt::ops::truth(&rt::ops::attr(ctx, &l_invoice.get("invoice")?, "invoice_date")?)?) {
@@ -11422,7 +12908,7 @@ Err(e15) => return Err(e15),
 }
 }
 } else if rt::ops::truth(&rt::ops::call_method(ctx, &l_invoice.get("invoice")?, "is_purchase_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)? {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The Bill/Refund date is required to validate this document.")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The Bill/Refund date is required to validate this document.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 }
 }
@@ -11433,7 +12919,7 @@ while let Some(v17) = it16.next()? {
 l_move = v17;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "line_ids")?, "_check_constrains_account_id_journal_id", rt::Args::new())?;
 if { let c18 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c19 = rt::Value::list(vec![rt::Value::str("posted"), rt::Value::str("cancel")]); rt::ops::contains(ctx, &c19, &c18)? } {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("The entry %(name)s (id %(id)s) must be in draft.")).kw("name", rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?).kw("id", rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "id")?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The entry %(name)s (id %(id)s) must be in draft.")).kw("name", rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?).kw("id", rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "id")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "line_ids")?, "filtered", rt::Args::new().pos({
 rt::func("<lambda>", move |ctx, args| {
@@ -11443,17 +12929,17 @@ p.finish()?;
 Ok(rt::Value::Bool({ let c20 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "display_type")?; let c21 = rt::Value::tuple(vec![rt::Value::str("line_section"), rt::Value::str("line_subsection"), rt::Value::str("line_note")]); !rt::ops::contains(ctx, &c21, &c20)? }))
 })
 }))?)?) {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("Even magicians can't post nothing!")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Even magicians can't post nothing!")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 if ((!(rt::ops::truth(&rt::call::load(&l_soft, "soft")?)?)) && ({ let c22 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "auto_post")?; let c23 = rt::Value::str("no"); !rt::ops::eq(&c22, &c23)? }) && ({ let c24 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?; let c25 = rt::builtins::call(ctx, "odoo.fields.Date.context_today", rt::Args::new().pos(l_self.get("self")?))?; rt::ops::gt(&c24, &c25)? })) {
 l_date_msg = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?, "strftime", rt::Args::new().pos(rt::ops::attr(ctx, &ctx.host.function(ctx, "odoo.tools.get_lang", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?))?, "date_format")?))?;
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("This move is configured to be auto-posted on %(date)s")).kw("date", rt::call::load(&l_date_msg, "date_msg")?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This move is configured to be auto-posted on %(date)s")).kw("date", rt::call::load(&l_date_msg, "date_msg")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "active")?)?) {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("You cannot post an entry in an archived journal (%(journal)s)")).kw("journal", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "display_name")?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot post an entry in an archived journal (%(journal)s)")).kw("journal", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "display_inactive_currency_warning")?)? {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("You cannot validate a document with an inactive currency: %s")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?, "name")?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot validate a document with an inactive currency: %s")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "currency_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "line_ids")?, "account_id")?, "filtered", rt::Args::new().pos({
 rt::func("<lambda>", move |ctx, args| {
@@ -11463,7 +12949,7 @@ p.finish()?;
 Ok(rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "active")?)?)))
 })
 }))?)?) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("skip_account_deprecation_check")))?)?))) {
-rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("A line of this move is using a archived account, you cannot post it.")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_validation_msgs, "validation_msgs")?, "add", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("A line of this move is using a archived account, you cannot post it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?))?;
 }
 l_move_company_and_parents.set(rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "sudo", rt::Args::new())?, "parent_ids")?);
 l_mismatched_accounts = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "line_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("account_id")))?, "filtered", rt::Args::new().pos({
@@ -11509,7 +12995,7 @@ Ok(rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_a, "a
 })
 }))?; l_inactive_analytic_ids = w31.clone();
 w31 })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("You cannot post an entry with an archived analytic account: %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_inactive_analytic_ids, "inactive_analytic_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("name")))?))?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot post an entry with an archived analytic account: %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_inactive_analytic_ids, "inactive_analytic_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("name")))?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
 if rt::ops::truth(&rt::call::load(&l_soft, "soft")?)? {
@@ -11532,7 +13018,7 @@ let v38 = rt::Value::str("at_date");
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "auto_post", v38.clone())?;
 }
 }
-l_msg = rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("This move will be posted at the accounting date: %(date)s")).kw("date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?))?))?;
+l_msg = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This move will be posted at the accounting date: %(date)s")).kw("date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?;
 rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "message_post", rt::Args::new().kw("body", rt::call::load(&l_msg, "msg")?))?;
 }
 }
@@ -11681,7 +13167,7 @@ let mut it85 = rt::builtins::iterate(ctx, &rt::call::load(&l_non_deductible_line
 while let Some(v86) = it85.next()? {
 l_line = v86;
 {
-let v89 = if { let c87 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "display_type")?; let c88 = rt::Value::str("non_deductible_product_total"); rt::ops::eq(&c87, &c88)? } { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("%s - private part")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "name")?))? } else { rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("%s - private part (taxes)")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "name")?))? };
+let v89 = if { let c87 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "display_type")?; let c88 = rt::Value::str("non_deductible_product_total"); rt::ops::eq(&c87, &c88)? } { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("%s - private part")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])? } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("%s - private part (taxes)")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])? };
 rt::ops::setattr(ctx, &rt::call::load(&l_line, "line")?, "name", v89.clone())?;
 }
 }
@@ -12100,7 +13586,7 @@ l_biggest_tax_line = rt::call::load(&l_tax_line, "tax_line")?;
 if !(rt::ops::truth(&rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?)?) {
 return Ok(rt::Value::None);
 }
-rt::ops::call_method(ctx, &rt::call::load(&l_rounding_line_vals, "rounding_line_vals")?, "update", rt::Args::new().pos({ let mut d12 = rt::Dict::default(); d12.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%(tax_name)s (rounding)")).kw("tax_name", rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "name")?))?)?; d12.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "account_id")?, "id")?)?; d12.insert(rt::Value::str("tax_repartition_line_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "tax_repartition_line_id")?, "id")?)?; d12.insert(rt::Value::str("tax_tag_ids"), rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::Int(6), rt::Value::Int(0), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "tax_tag_ids")?, "ids")?])]))?; d12.insert(rt::Value::str("tax_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "tax_ids")?, "ids")?))?]))?; rt::Value::dict(d12) }))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_rounding_line_vals, "rounding_line_vals")?, "update", rt::Args::new().pos({ let mut d12 = rt::Dict::default(); d12.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("%(tax_name)s (rounding)")).kw("tax_name", rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d12.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "account_id")?, "id")?)?; d12.insert(rt::Value::str("tax_repartition_line_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "tax_repartition_line_id")?, "id")?)?; d12.insert(rt::Value::str("tax_tag_ids"), rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::Int(6), rt::Value::Int(0), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "tax_tag_ids")?, "ids")?])]))?; d12.insert(rt::Value::str("tax_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_biggest_tax_line, "biggest_tax_line")?, "tax_ids")?, "ids")?))?]))?; rt::Value::dict(d12) }))?;
 } else if { let c13 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "invoice_cash_rounding_id")?, "strategy")?; let c14 = rt::Value::str("add_invoice_line"); rt::ops::eq(&c13, &c14)? } {
 l_cash_rounding = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "invoice_cash_rounding_id")?, "with_company", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?))?;
 if (({ let c15 = rt::call::load(&l_diff_balance, "diff_balance")?; let c16 = rt::Value::Float(0.0f64); rt::ops::gt(&c15, &c16)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_cash_rounding, "cash_rounding")?, "loss_account_id")?)?)) {
@@ -12254,7 +13740,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_record = v2;
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "auto_post")?; let c4 = rt::Value::str("no"); !rt::ops::eq(&c3, &c4)? }) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "is_purchase_document", rt::Args::new())?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "invoice_date")?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("For this entry to be automatically posted, it required a bill date.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("For this entry to be automatically posted, it required a bill date.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -12645,7 +14131,7 @@ if { let c12 = rt::call::load(&l_nb_unmodified_bills, "nb_unmodified_bills")?; l
 return Ok(rt::Value::Bool(false));
 }
 l_wizard = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.autopost.bills.wizard"))?, "create", rt::Args::new().pos({ let mut d14 = rt::Dict::default(); d14.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "id")?)?; d14.insert(rt::Value::str("nb_unmodified_bills"), rt::call::load(&l_nb_unmodified_bills, "nb_unmodified_bills")?)?; rt::Value::dict(d14) }))?;
-return Ok({ let mut d15 = rt::Dict::default(); d15.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Autopost Bills")))?)?; d15.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d15.insert(rt::Value::str("res_model"), rt::Value::str("account.autopost.bills.wizard"))?; d15.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "id")?)?; d15.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::Bool(false), rt::Value::str("form")])]))?; d15.insert(rt::Value::str("target"), rt::Value::str("new"))?; rt::Value::dict(d15) });
+return Ok({ let mut d15 = rt::Dict::default(); d15.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Autopost Bills")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d15.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d15.insert(rt::Value::str("res_model"), rt::Value::str("account.autopost.bills.wizard"))?; d15.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "id")?)?; d15.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::Bool(false), rt::Value::str("form")])]))?; d15.insert(rt::Value::str("target"), rt::Value::str("new"))?; rt::Value::dict(d15) });
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -13549,7 +15035,7 @@ Ok(rt::Value::Bool({ let c37 = rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")
 }))?, "ids")?))?]))?; d36.insert(rt::Value::str("sequence"), rt::ops::binary(rt::ops::Op::Add, &rt::ops::attr(ctx, &l_line.get("line")?, "sequence")?, &rt::Value::Int(1))?)?; rt::Value::dict(d36) }))?;
 }
 }
-rt::ops::call_method(ctx, &l_to_create.get("to_create")?, "append", rt::Args::new().pos({ let mut d39 = rt::Dict::default(); d39.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &l_move.get("move")?, "id")?)?; d39.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &{ let b40 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "journal_id")?, "non_deductible_account_id")?; if rt::ops::truth(&b40)? { b40 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "journal_id")?, "default_account_id")? } }, "id")?)?; d39.insert(rt::Value::str("display_type"), rt::Value::str("non_deductible_product_total"))?; d39.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("private part")))?)?; d39.insert(rt::Value::str("balance"), l_non_deductible_base_total.get("non_deductible_base_total")?)?; d39.insert(rt::Value::str("amount_currency"), l_non_deductible_base_currency_total.get("non_deductible_base_currency_total")?)?; d39.insert(rt::Value::str("tax_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "clear", rt::Args::new())?]))?; d39.insert(rt::Value::str("sequence"), rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "max", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "line_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("sequence")))?))?, &rt::Value::Int(1))?)?; rt::Value::dict(d39) }))?;
+rt::ops::call_method(ctx, &l_to_create.get("to_create")?, "append", rt::Args::new().pos({ let mut d39 = rt::Dict::default(); d39.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &l_move.get("move")?, "id")?)?; d39.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &{ let b40 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "journal_id")?, "non_deductible_account_id")?; if rt::ops::truth(&b40)? { b40 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "journal_id")?, "default_account_id")? } }, "id")?)?; d39.insert(rt::Value::str("display_type"), rt::Value::str("non_deductible_product_total"))?; d39.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("private part")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?)?; d39.insert(rt::Value::str("balance"), l_non_deductible_base_total.get("non_deductible_base_total")?)?; d39.insert(rt::Value::str("amount_currency"), l_non_deductible_base_currency_total.get("non_deductible_base_currency_total")?)?; d39.insert(rt::Value::str("tax_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "clear", rt::Args::new())?]))?; d39.insert(rt::Value::str("sequence"), rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "max", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "line_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("sequence")))?))?, &rt::Value::Int(1))?)?; rt::Value::dict(d39) }))?;
 }
 }
 while ((rt::ops::truth(&l_to_create.get("to_create")?)?) && (rt::ops::truth(&l_to_delete.get("to_delete")?)?)) {
@@ -13932,7 +15418,7 @@ rt::ops::setitem(ctx, &o101, k102, v103)?;
 }
 }
 }
-l_non_deductable_tax_line_values.set({ let mut d104 = rt::Dict::default(); d104.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &l_move.get("move")?, "id")?)?; d104.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &{ let b105 = rt::ops::attr(ctx, &l_non_deductible_tax_line.get("non_deductible_tax_line")?, "account_id")?; if rt::ops::truth(&b105)? { b105 } else { let b106 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "journal_id")?, "non_deductible_account_id")?; if rt::ops::truth(&b106)? { b106 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "journal_id")?, "default_account_id")? } } }, "id")?)?; d104.insert(rt::Value::str("display_type"), rt::Value::str("non_deductible_tax"))?; d104.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("private part (taxes)")))?)?; d104.insert(rt::Value::str("balance"), rt::ops::getitem(ctx, &l_non_deductible_tax_values.get("non_deductible_tax_values")?, &rt::Value::str("tax_amount"))?)?; d104.insert(rt::Value::str("amount_currency"), rt::ops::getitem(ctx, &l_non_deductible_tax_values.get("non_deductible_tax_values")?, &rt::Value::str("tax_amount_currency"))?)?; d104.insert(rt::Value::str("sequence"), rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "max", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "line_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("sequence")))?))?, &rt::Value::Int(1))?)?; rt::Value::dict(d104) });
+l_non_deductable_tax_line_values.set({ let mut d104 = rt::Dict::default(); d104.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &l_move.get("move")?, "id")?)?; d104.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &{ let b105 = rt::ops::attr(ctx, &l_non_deductible_tax_line.get("non_deductible_tax_line")?, "account_id")?; if rt::ops::truth(&b105)? { b105 } else { let b106 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "journal_id")?, "non_deductible_account_id")?; if rt::ops::truth(&b106)? { b106 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "journal_id")?, "default_account_id")? } } }, "id")?)?; d104.insert(rt::Value::str("display_type"), rt::Value::str("non_deductible_tax"))?; d104.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("private part (taxes)")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?)?; d104.insert(rt::Value::str("balance"), rt::ops::getitem(ctx, &l_non_deductible_tax_values.get("non_deductible_tax_values")?, &rt::Value::str("tax_amount"))?)?; d104.insert(rt::Value::str("amount_currency"), rt::ops::getitem(ctx, &l_non_deductible_tax_values.get("non_deductible_tax_values")?, &rt::Value::str("tax_amount_currency"))?)?; d104.insert(rt::Value::str("sequence"), rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "max", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "line_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("sequence")))?))?, &rt::Value::Int(1))?)?; rt::Value::dict(d104) });
 if rt::ops::truth(&l_non_deductible_tax_line.get("non_deductible_tax_line")?)? {
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &l_tax_results.get("tax_results")?, &rt::Value::str("tax_lines_to_update"))?, "append", rt::Args::new().pos(rt::Value::tuple(vec![{ let mut d107 = rt::Dict::default(); d107.insert(rt::Value::str("record"), l_non_deductible_tax_line.get("non_deductible_tax_line")?)?; rt::Value::dict(d107) }, rt::Value::str("unused_grouping_key"), { let mut d108 = rt::Dict::default(); d108.insert(rt::Value::str("amount_currency"), rt::ops::getitem(ctx, &l_non_deductable_tax_line_values.get("non_deductable_tax_line_values")?, &rt::Value::str("amount_currency"))?)?; d108.insert(rt::Value::str("balance"), rt::ops::getitem(ctx, &l_non_deductable_tax_line_values.get("non_deductable_tax_line_values")?, &rt::Value::str("balance"))?)?; rt::Value::dict(d108) }])))?;
 } else {
@@ -14081,7 +15567,7 @@ let v11 = rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, 
 rt::ops::setattr(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "line_ids")?, "tax_tag_ids", v11.clone())?;
 }
 }
-l_balance_name.set(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("Automatic Balancing Line")))?);
+l_balance_name.set(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Automatic Balancing Line")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?);
 l_existing_balancing_line.set(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_move.get("move")?, "line_ids")?, "filtered", rt::Args::new().pos({
 let l_balance_name = l_balance_name.clone();
 rt::func("<lambda>", move |ctx, args| {
@@ -14157,7 +15643,7 @@ p.finish()?;
 if ((!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("force_delete")))?)?)) && (rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_move = v3;
 if rt::ops::truth(&{ let b4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "posted_before")?; if !rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "restrictive_audit_trail")? } })? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("To keep the restrictive audit trail, you can not delete journal entries once they have been posted.\nInstead, you can cancel the journal entry.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("To keep the restrictive audit trail, you can not delete journal entries once they have been posted.\nInstead, you can cancel the journal entry.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -14173,7 +15659,7 @@ let mut p = rt::Params::new("_unlink_forbid_parts_of_chain", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 if !(((rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "has_group", rt::Args::new().pos(rt::Value::str("account.group_account_manager")))?)?) || (rt::ops::truth(&rt::builtins::call(ctx, "any", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "mapped", rt::Args::new().pos(rt::Value::str("quick_edit_mode")))?))?)?) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("force_delete")))?)?) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "check_move_sequence_chain", rt::Args::new())?)?))) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot delete this entry, as it has already consumed a sequence number and is not the last one in the chain. You should probably revert it instead.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot delete this entry, as it has already consumed a sequence number and is not the last one in the chain. You should probably revert it instead.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -14396,10 +15882,10 @@ l_amls = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "line_ids")?;
 l_impacted_countries = rt::ops::binary(rt::ops::Op::BitOr, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_amls, "amls")?, "tax_ids")?, "country_id")?, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_amls, "amls")?, "tax_line_id")?, "country_id")?)?;
 if ((rt::ops::truth(&rt::call::load(&l_impacted_countries, "impacted_countries")?)?) && ({ let c3 = rt::call::load(&l_impacted_countries, "impacted_countries")?; let c4 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "tax_country_id")?; !rt::ops::eq(&c3, &c4)? })) {
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "fiscal_position_id")?)?) && ({ let c5 = rt::call::load(&l_impacted_countries, "impacted_countries")?; let c6 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "fiscal_position_id")?, "country_id")?; !rt::ops::eq(&c5, &c6)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This entry contains taxes that are not compatible with your fiscal position. Check the country set in fiscal position and in your tax configuration.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This entry contains taxes that are not compatible with your fiscal position. Check the country set in fiscal position and in your tax configuration.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This entry contains one or more taxes that are incompatible with your fiscal country. Check company fiscal country in the settings and tax country in taxes configuration.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This entry contains one or more taxes that are incompatible with your fiscal country. Check company fiscal country in the settings and tax country in taxes configuration.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -14427,7 +15913,7 @@ Ok({ let b1 = rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "abnormal_amount_w
 })
 }))?)?)) {
 l_wizard = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("validate.account.move"))?, "create", rt::Args::new().pos({ let mut d2 = rt::Dict::default(); d2.insert(rt::Value::str("move_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?))?]))?; rt::Value::dict(d2) }))?;
-return Ok({ let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Confirm Entries")))?)?; d3.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d3.insert(rt::Value::str("res_model"), rt::Value::str("validate.account.move"))?; d3.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "id")?)?; d3.insert(rt::Value::str("view_mode"), rt::Value::str("form"))?; d3.insert(rt::Value::str("target"), rt::Value::str("new"))?; rt::Value::dict(d3) });
+return Ok({ let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Confirm Entries")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d3.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d3.insert(rt::Value::str("res_model"), rt::Value::str("validate.account.move"))?; d3.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "id")?)?; d3.insert(rt::Value::str("view_mode"), rt::Value::str("form"))?; d3.insert(rt::Value::str("target"), rt::Value::str("new"))?; rt::Value::dict(d3) });
 }
 if rt::ops::truth(&rt::call::load(&l_self, "self")?)? {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_post", rt::Args::new().kw("soft", rt::Value::Bool(false)))?;
@@ -14464,7 +15950,7 @@ rt::ops::call_method(ctx, &rt::call::load(&l_moves_to_reset_draft, "moves_to_res
 if rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_move = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c7 = rt::Value::str("draft"); !rt::ops::eq(&c6, &c7)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Only draft journal entries can be cancelled.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Only draft journal entries can be cancelled.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "line_ids")?, "remove_move_reconcile", rt::Args::new())?;
@@ -14488,13 +15974,13 @@ p.finish()?;
 if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_move = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c5 = rt::Value::tuple(vec![rt::Value::str("cancel"), rt::Value::str("posted")]); !rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Only posted/cancelled journal entries can be reset to draft.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Only posted/cancelled journal entries can be reset to draft.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_move = v8;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "need_cancel_request")?)? { break 'g6 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't reset to draft those journal entries. You need to request a cancellation instead.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You can't reset to draft those journal entries. You need to request a cancellation instead.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_draftable", rt::Args::new())?;
@@ -14583,7 +16069,7 @@ let i7 = u6.next().unwrap_or(rt::Value::None);
 l_old_move = i7;
 let i8 = u6.next().unwrap_or(rt::Value::None);
 l_new_move = i8;
-l_message_origin = if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_new_move, "new_move")?, "auto_post_origin_id")?)?) { rt::Value::str("") } else { rt::ops::binary(rt::ops::Op::Add, &ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<br/>")))?, &rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This recurring entry originated from %s")).pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_new_move, "new_move")?, "auto_post_origin_id")?, "_get_html_link", rt::Args::new())?))?)? };
+l_message_origin = if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_new_move, "new_move")?, "auto_post_origin_id")?)?) { rt::Value::str("") } else { rt::ops::binary(rt::ops::Op::Add, &ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<br/>")))?, &rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This recurring entry originated from %s")).pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_new_move, "new_move")?, "auto_post_origin_id")?, "_get_html_link", rt::Args::new())?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)? };
 l_message_content = rt::ops::call_method(ctx, &rt::call::load(&l_old_move, "old_move")?, "_get_copy_message_content", rt::Args::new().pos(rt::call::load(&l_default, "default")?))?;
 {
 let v9 = rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_message_content, "message_content")?, &rt::call::load(&l_message_origin, "message_origin")?)?;
@@ -14680,7 +16166,7 @@ let mut l_vals = rt::Value::Unbound;
 if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_vals = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_vals = v3;
 if rt::ops::truth(&{ let b4 = rt::Value::Bool({ let c5 = rt::Value::str("state"); let c6 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c6, &c5)? }); if !rt::ops::truth(&b4)? { b4 } else { rt::Value::Bool({ let c7 = rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("state")))?; let c8 = rt::Value::str("posted"); rt::ops::eq(&c7, &c8)? }) } })? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot create a move already in the posted state. Please create a draft move and post it after.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot create a move already in the posted state. Please create a draft move and post it after.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_container = { let mut d9 = rt::Dict::default(); d9.insert(rt::Value::str("records"), rt::call::load(&l_self, "self")?)?; rt::Value::dict(d9) };
@@ -15026,26 +16512,26 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_move = v2;
 if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("checked")))?)?) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_is_user_able_to_review", rt::Args::new())?)?))) {
-let e = rt::call::exception("odoo.exceptions.AccessError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You don't have the access rights to perform this action.")))?));
+let e = rt::call::exception("odoo.exceptions.AccessError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You don't have the access rights to perform this action.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if (({ let c3 = rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("state")))?; let c4 = rt::Value::str("draft"); rt::ops::eq(&c3, &c4)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "checked")?)?) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_is_user_able_to_review", rt::Args::new())?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Validated entries can only be changed by your accountant.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Validated entries can only be changed by your accountant.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_violated_fields = rt::ops::call_method(ctx, &rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?, "intersection", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Add, &rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_get_integrity_hash_fields", rt::Args::new())?, &rt::Value::list(vec![rt::Value::str("inalterable_hash")]))?))?;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "inalterable_hash")?)?) && (rt::ops::truth(&rt::call::load(&l_violated_fields, "violated_fields")?)?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This document is protected by a hash. Therefore, you cannot edit the following fields: %s.")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x5: Vec<rt::Value> = Vec::new(); let mut it6 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "fields_get", rt::Args::new().pos(rt::call::load(&l_violated_fields, "violated_fields")?))?, "values", rt::Args::new())?)?; let mut l_f = rt::Value::Unbound;
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This document is protected by a hash. Therefore, you cannot edit the following fields: %s.")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x5: Vec<rt::Value> = Vec::new(); let mut it6 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "fields_get", rt::Args::new().pos(rt::call::load(&l_violated_fields, "violated_fields")?))?, "values", rt::Args::new())?)?; let mut l_f = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_f = v7;
-x5.push(rt::ops::getitem(ctx, &rt::call::load(&l_f, "f")?, &rt::Value::str("string"))?); } rt::Value::list(x5) }))?))?));
+x5.push(rt::ops::getitem(ctx, &rt::call::load(&l_f, "f")?, &rt::Value::str("string"))?); } rt::Value::list(x5) }))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "posted_before")?)?) && ({ let c8 = rt::Value::str("journal_id"); let c9 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c9, &c8)? }) && ({ let c10 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "id")?; let c11 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("journal_id"))?; !rt::ops::eq(&c10, &c11)? }) && (!((({ let c12 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?; let c13 = rt::Value::str("/"); rt::ops::eq(&c12, &c13)? }) || (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?)?)) || ((({ let c14 = rt::Value::str("name"); let c15 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c15, &c14)? }) && ((({ let c16 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?; let c17 = rt::Value::str("/"); rt::ops::eq(&c16, &c17)? }) || (!(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?)?)))))))))) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot edit the journal of an account move if it has been posted once, unless the name is removed or set to \"/\". This might create a gap in the sequence.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot edit the journal of an account move if it has been posted once, unless the name is removed or set to \"/\". This might create a gap in the sequence.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?)?) && ({ let c18 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?; let c19 = rt::Value::str("/"); !rt::ops::eq(&c18, &c19)? }) && ({ let c20 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "sequence_number")?; let c21 = rt::Value::tuple(vec![rt::Value::Int(0), rt::Value::Int(1)]); !rt::ops::contains(ctx, &c21, &c20)? }) && ({ let c22 = rt::Value::str("journal_id"); let c23 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c23, &c22)? }) && ({ let c24 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "id")?; let c25 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("journal_id"))?; !rt::ops::eq(&c24, &c25)? }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "quick_edit_mode")?)?)) && (!((({ let c26 = rt::Value::str("name"); let c27 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c27, &c26)? }) && ((({ let c28 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?; let c29 = rt::Value::str("/"); rt::ops::eq(&c28, &c29)? }) || (!(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?)?)))))))) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot edit the journal of an account move with a sequence number assigned, unless the name is removed or set to \"/\". This might create a gap in the sequence.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot edit the journal of an account move with a sequence number assigned, unless the name is removed or set to \"/\". This might create a gap in the sequence.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if (({ let c30 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c31 = rt::Value::str("posted"); rt::ops::eq(&c30, &c31)? }) && ((((({ let c32 = rt::Value::str("name"); let c33 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c33, &c32)? }) && ({ let c34 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")?; let c35 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?; !rt::ops::eq(&c34, &c35)? }))) || ((({ let c36 = rt::Value::str("date"); let c37 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c37, &c36)? }) && ({ let c38 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?; let c39 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("date"))?; !rt::ops::eq(&c38, &c39)? })))))) {
@@ -15067,7 +16553,7 @@ return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "sequence_override_regex")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("name")))?)?) && ({ let c55 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?; let c56 = rt::Value::str("/"); !rt::ops::eq(&c55, &c56)? }) && (!(rt::ops::truth(&rt::builtins::call(ctx, "re.match", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "sequence_override_regex")?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?))?)?))) {
 if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "has_group", rt::Args::new().pos(rt::Value::str("account.group_account_manager")))?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The Journal Entry sequence is not conform to the current format. Only the Accountant can change it.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The Journal Entry sequence is not conform to the current format. Only the Accountant can change it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 {
@@ -15256,13 +16742,13 @@ return Ok(rt::Value::None);
 if rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_aml = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_aml = v8;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_aml, "aml")?, "reconciled")?)? { break 'g6 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You are trying to reconcile some entries that are already reconciled.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You are trying to reconcile some entries that are already reconciled.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&'g9: { let mut it10 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_aml = rt::Value::Unbound;
 while let Some(v11) = it10.next()? { l_aml = v11;
 if rt::ops::truth(&rt::Value::Bool({ let c12 = rt::ops::attr(ctx, &rt::call::load(&l_aml, "aml")?, "parent_state")?; let c13 = rt::Value::str("cancel"); rt::ops::eq(&c12, &c13)? }))? { break 'g9 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can not reconcile cancelled entries.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You can not reconcile cancelled entries.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_accounts = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "mapped", rt::Args::new().pos({
@@ -15275,15 +16761,15 @@ Ok(rt::ops::call_method(ctx, &rt::call::load(&l_x, "x")?, "_get_reconciliation_a
 })
 }))?;
 if { let c14 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_accounts, "accounts")?))?; let c15 = rt::Value::Int(1); rt::ops::gt(&c14, &c15)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Entries are not from the same account: %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_accounts, "accounts")?, "mapped", rt::Args::new().pos(rt::Value::str("display_name")))?))?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Entries are not from the same account: %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_accounts, "accounts")?, "mapped", rt::Args::new().pos(rt::Value::str("display_name")))?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if { let c16 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "root_id")?))?; let c17 = rt::Value::Int(1); rt::ops::gt(&c16, &c17)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Entries don't belong to the same company: %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "mapped", rt::Args::new().pos(rt::Value::str("display_name")))?))?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Entries don't belong to the same company: %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "mapped", rt::Args::new().pos(rt::Value::str("display_name")))?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_accounts, "accounts")?, "reconcile")?)?)) && ({ let c18 = rt::ops::attr(ctx, &rt::call::load(&l_accounts, "accounts")?, "account_type")?; let c19 = rt::Value::tuple(vec![rt::Value::str("asset_cash"), rt::Value::str("liability_credit_card")]); !rt::ops::contains(ctx, &c19, &c18)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Account %s does not allow reconciliation. First change the configuration of this account to allow it.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_accounts, "accounts")?, "display_name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Account %s does not allow reconciliation. First change the configuration of this account to allow it.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_accounts, "accounts")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -15362,7 +16848,7 @@ l_comparison_tags = if { let c11 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::o
 l_common_tags = rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::load(&l_tax_tags, "tax_tags")?, &rt::call::load(&l_comparison_tags, "comparison_tags")?)?;
 }
 if rt::ops::truth(&rt::call::load(&l_common_tags, "common_tags")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("Taxes exigible on payment and on invoice cannot be mixed on the same journal item if they share some tag.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Taxes exigible on payment and on invoice cannot be mixed on the same journal item if they share some tag.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
 }
@@ -15397,12 +16883,12 @@ l_line = v4;
 l_account = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?;
 l_journal = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "journal_id")?;
 if !(((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "active")?)?) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "is_imported")?)?) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("skip_account_deprecation_check")))?)?))) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The account %(name)s (%(code)s) is archived.")).kw("name", rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "name")?).kw("code", rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "code")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("The account %(name)s (%(code)s) is archived.")).kw("name", rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "name")?).kw("code", rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "code")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_account_currency = rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "currency_id")?;
 if ((rt::ops::truth(&rt::call::load(&l_account_currency, "account_currency")?)?) && ({ let c5 = rt::call::load(&l_account_currency, "account_currency")?; let c6 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "company_currency_id")?; !rt::ops::eq(&c5, &c6)? }) && ({ let c7 = rt::call::load(&l_account_currency, "account_currency")?; let c8 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "currency_id")?; !rt::ops::eq(&c7, &c8)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The account selected on your journal entry forces to provide a secondary currency. You should remove the secondary currency on the account.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("The account selected on your journal entry forces to provide a secondary currency. You should remove the secondary currency on the account.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if { let c9 = rt::call::load(&l_account, "account")?; let c10 = rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "default_account_id")?, rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "suspense_account_id")?]); rt::ops::contains(ctx, &c10, &c9)? } {
@@ -15431,15 +16917,15 @@ if { let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "l
 if rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "line_ids")?, "account_id")?)?; let mut l_a = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_a = v7;
 if rt::ops::truth(&rt::Value::Bool({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "account_type")?; let c9 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "account_type")?; !rt::ops::eq(&c8, &c9)? }))? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("If you want to use \"Off-Balance Sheet\" accounts, all the accounts of the journal entry must be of this type")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("If you want to use \"Off-Balance Sheet\" accounts, all the accounts of the journal entry must be of this type")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "tax_ids")?)?) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "tax_line_id")?)?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot use taxes on lines with an Off-Balance account")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot use taxes on lines with an Off-Balance account")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "reconciled")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Lines from \"Off-Balance Sheet\" accounts cannot be reconciled")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Lines from \"Off-Balance Sheet\" accounts cannot be reconciled")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -15466,21 +16952,21 @@ l_line = v2;
 l_account_type = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "account_type")?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "is_sale_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)? {
 if { let c3 = rt::call::load(&l_account_type, "account_type")?; let c4 = rt::Value::str("liability_payable"); rt::ops::eq(&c3, &c4)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Account %s is of payable type, but is used in a sale operation.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "code")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Account %s is of payable type, but is used in a sale operation.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "code")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&rt::ops::binary(rt::ops::Op::BitXor, &rt::Value::Bool({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "display_type")?; let c6 = rt::Value::str("payment_term"); rt::ops::eq(&c5, &c6)? }), &rt::Value::Bool({ let c7 = rt::call::load(&l_account_type, "account_type")?; let c8 = rt::Value::str("asset_receivable"); rt::ops::eq(&c7, &c8)? }))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Any journal item on a receivable account must have a due date and vice versa.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Any journal item on a receivable account must have a due date and vice versa.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "is_purchase_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)? {
 if { let c9 = rt::call::load(&l_account_type, "account_type")?; let c10 = rt::Value::str("asset_receivable"); rt::ops::eq(&c9, &c10)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Account %s is of receivable type, but is used in a purchase operation.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "code")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Account %s is of receivable type, but is used in a purchase operation.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "code")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&rt::ops::binary(rt::ops::Op::BitXor, &rt::Value::Bool({ let c11 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "display_type")?; let c12 = rt::Value::str("payment_term"); rt::ops::eq(&c11, &c12)? }), &rt::Value::Bool({ let c13 = rt::call::load(&l_account_type, "account_type")?; let c14 = rt::Value::str("liability_payable"); rt::ops::eq(&c13, &c14)? }))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Any journal item on a payable account must have a due date and vice versa.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Any journal item on a payable account must have a due date and vice versa.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -15511,7 +16997,7 @@ Ok(rt::Value::Bool({ let c2 = rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "p
 while let Some(v4) = it1.next()? {
 l_line = v4;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matched_debit_ids")?)?) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matched_credit_ids")?)?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot do this modification on a reconciled journal entry. You can just change some non legal fields or you must unreconcile first.\nJournal Entry (id): %(entry)s (%(id)s)")).kw("entry", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "name")?).kw("id", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "id")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot do this modification on a reconciled journal entry. You can just change some non legal fields or you must unreconcile first.\nJournal Entry (id): %(entry)s (%(id)s)")).kw("entry", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "name")?).kw("id", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "id")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -15541,7 +17027,7 @@ continue;
 }
 l_violated_lock_dates = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "_get_lock_date_violations", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?).kw("fiscalyear", rt::Value::Bool(false)).kw("sale", rt::Value::Bool(false)).kw("purchase", rt::Value::Bool(false)).kw("tax", rt::Value::Bool(true)).kw("hard", rt::Value::Bool(true)))?;
 if ((rt::ops::truth(&rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_affect_tax_report", rt::Args::new())?)?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The operation is refused as it would impact an already issued tax statement. Please change the journal entry date or the following lock dates to proceed: %(lock_date_info)s.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?))?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("The operation is refused as it would impact an already issued tax statement. Please change the journal entry date or the following lock dates to proceed: %(lock_date_info)s.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_violated_lock_dates, "violated_lock_dates")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -16267,7 +17753,7 @@ l_key = rt::builtins::call(ctx, "odoo.frozendict", rt::Args::new().pos({ let mut
 l_dist = rt::ops::getitem(ctx, &rt::call::load(&l_distribution_totals, "distribution_totals")?, &rt::call::load(&l_key, "key")?)?;
 l_total = { let b50 = rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_dist, "dist")?, "values", rt::Args::new())?))?; if rt::ops::truth(&b50)? { b50 } else { rt::Value::Int(1) } };
 {
-let v58 = rt::builtins::call(ctx, "odoo.frozendict", rt::Args::new().pos({ let mut d51 = rt::Dict::default(); d51.insert(rt::Value::str("display_type"), rt::Value::str("discount"))?; d51.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("Discount")))?)?; d51.insert(rt::Value::str("amount_currency"), rt::call::load(&l_amount_currency, "amount_currency")?)?; d51.insert(rt::Value::str("balance"), rt::call::load(&l_amount, "amount")?)?; d51.insert(rt::Value::str("analytic_distribution"), { let mut d52 = rt::Dict::default(); let mut it53 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_dist, "dist")?, "items", rt::Args::new())?)?; let mut l_account_id = rt::Value::Unbound;
+let v58 = rt::builtins::call(ctx, "odoo.frozendict", rt::Args::new().pos({ let mut d51 = rt::Dict::default(); d51.insert(rt::Value::str("display_type"), rt::Value::str("discount"))?; d51.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Discount")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?)?; d51.insert(rt::Value::str("amount_currency"), rt::call::load(&l_amount_currency, "amount_currency")?)?; d51.insert(rt::Value::str("balance"), rt::call::load(&l_amount, "amount")?)?; d51.insert(rt::Value::str("analytic_distribution"), { let mut d52 = rt::Dict::default(); let mut it53 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_dist, "dist")?, "items", rt::Args::new())?)?; let mut l_account_id = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 while let Some(v54) = it53.next()? { let mut u55 = rt::ops::unpack(&v54, 2)?;
 let i56 = u55.next().unwrap_or(rt::Value::None);
@@ -16521,7 +18007,7 @@ while let Some(v42) = it41.next()? {
 l_base_line = v42;
 l_invoice_line = rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("_invoice_line"))?;
 {
-let v46 = { let mut d43 = rt::Dict::default(); d43.insert(rt::call::load(&l_grouping_key_line, "grouping_key_line")?, { let mut d44 = rt::Dict::default(); d44.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Early Payment Discount (%s)")).pos(rt::call::load(&l_discount_percentage_name, "discount_percentage_name")?))?)?; d44.insert(rt::Value::str("amount_currency"), rt::Value::Float(0.0f64))?; d44.insert(rt::Value::str("balance"), rt::Value::Float(0.0f64))?; rt::Value::dict(d44) })?; d43.insert(rt::call::load(&l_grouping_key_counterpart, "grouping_key_counterpart")?, { let mut d45 = rt::Dict::default(); d45.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Early Payment Discount (%s)")).pos(rt::call::load(&l_discount_percentage_name, "discount_percentage_name")?))?)?; d45.insert(rt::Value::str("amount_currency"), rt::Value::Float(0.0f64))?; d45.insert(rt::Value::str("balance"), rt::Value::Float(0.0f64))?; d45.insert(rt::Value::str("tax_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "clear", rt::Args::new())?]))?; rt::Value::dict(d45) })?; rt::Value::dict(d43) };
+let v46 = { let mut d43 = rt::Dict::default(); d43.insert(rt::call::load(&l_grouping_key_line, "grouping_key_line")?, { let mut d44 = rt::Dict::default(); d44.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Early Payment Discount (%s)")).pos(rt::call::load(&l_discount_percentage_name, "discount_percentage_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d44.insert(rt::Value::str("amount_currency"), rt::Value::Float(0.0f64))?; d44.insert(rt::Value::str("balance"), rt::Value::Float(0.0f64))?; rt::Value::dict(d44) })?; d43.insert(rt::call::load(&l_grouping_key_counterpart, "grouping_key_counterpart")?, { let mut d45 = rt::Dict::default(); d45.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Early Payment Discount (%s)")).pos(rt::call::load(&l_discount_percentage_name, "discount_percentage_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d45.insert(rt::Value::str("amount_currency"), rt::Value::Float(0.0f64))?; d45.insert(rt::Value::str("balance"), rt::Value::Float(0.0f64))?; d45.insert(rt::Value::str("tax_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "clear", rt::Args::new())?]))?; rt::Value::dict(d45) })?; rt::Value::dict(d43) };
 rt::ops::setitem(ctx, &rt::call::load(&l_result_per_invoice_line, "result_per_invoice_line")?, { let b47 = rt::ops::attr(ctx, &rt::call::load(&l_invoice_line, "invoice_line")?, "_origin")?; if rt::ops::truth(&b47)? { b47 } else { rt::call::load(&l_invoice_line, "invoice_line")? } }, v46.clone())?;
 }
 }
@@ -16861,7 +18347,7 @@ l_name = rt::Value::Bool(false);
 }
 if { let c18 = rt::call::load(&l_n_terms, "n_terms")?; let c19 = rt::Value::Int(1); rt::ops::gt(&c18, &c19)? } {
 l_index = if { let c20 = rt::call::load(&l_line, "line")?; let c21 = rt::call::load(&l_term_lines, "term_lines")?; rt::ops::contains(ctx, &c21, &c20)? } { rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_term_lines, "term_lines")?, "_ids")?, "index", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?))? } else { rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_term_lines, "term_lines")?))? };
-l_name = rt::ops::call_method(ctx, &rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%(name)s installment #%(number)s")).kw("name", if rt::ops::truth(&rt::call::load(&l_name, "name")?)? { rt::call::load(&l_name, "name")? } else { rt::Value::str("") }).kw("number", rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_index, "index")?, &rt::Value::Int(1))?))?, "lstrip", rt::Args::new())?;
+l_name = rt::ops::call_method(ctx, &rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("%(name)s installment #%(number)s")).kw("name", if rt::ops::truth(&rt::call::load(&l_name, "name")?)? { rt::call::load(&l_name, "name")? } else { rt::Value::str("") }).kw("number", rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_index, "index")?, &rt::Value::Int(1))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, "lstrip", rt::Args::new())?;
 }
 if rt::ops::truth(&rt::call::load(&l_name, "name")?)? {
 {
@@ -17414,11 +18900,11 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_line = v2;
 if ((!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "is_purchase_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?)) && (rt::ops::truth(&self::odoo_tools_float_utils__float_compare(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "deductible_amount")?).pos(rt::Value::Int(100)).kw("precision_digits", rt::Value::Int(2)))?)?)) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Only vendor bills allow for deductibility of product/services.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Only vendor bills allow for deductibility of product/services.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "deductible_amount")?; let c4 = rt::Value::Int(0); rt::ops::lt(&c3, &c4)? }) || ({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "deductible_amount")?; let c6 = rt::Value::Int(100); rt::ops::gt(&c5, &c6)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The deductibility must be a value between 0 and 100.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("The deductibility must be a value between 0 and 100.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -17445,7 +18931,7 @@ if !(rt::ops::truth(&rt::builtins::call(ctx, "re.match", rt::Args::new().pos(rt:
 let e = rt::call::exception("Exception", &rt::Args::new().pos(rt::Value::str("Invalid matching number format")));
 return Err(e);
 } else if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matching_number")?, "startswith", rt::Args::new().pos(rt::Value::str("I")))?)?) && (((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matched_debit_ids")?)?) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matched_credit_ids")?)?)))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("A temporary number can not be used in a real matching")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("A temporary number can not be used in a real matching")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 } else if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matching_number")?, "startswith", rt::Args::new().pos(rt::Value::str("P")))?)?) && (!(((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matched_debit_ids")?)?) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matched_credit_ids")?)?))))) {
 let e = rt::call::exception("Exception", &rt::Args::new().pos(rt::Value::str("Should have partials")));
@@ -17546,7 +19032,7 @@ l_exchange_diff_values = v2;
 l_move_vals = rt::ops::getitem(ctx, &rt::call::load(&l_exchange_diff_values, "exchange_diff_values")?, &rt::Value::str("move_values"))?;
 rt::ops::call_method(ctx, &rt::call::load(&l_exchange_move_values_list, "exchange_move_values_list")?, "append", rt::Args::new().pos(rt::call::load(&l_move_vals, "move_vals")?))?;
 if !(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_move_vals, "move_vals")?, &rt::Value::str("journal_id"))?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You have to configure the 'Exchange Gain or Loss Journal' in your company settings, to manage automatically the booking of accounting entries related to differences between exchange rates.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You have to configure the 'Exchange Gain or Loss Journal' in your company settings, to manage automatically the booking of accounting entries related to differences between exchange rates.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 rt::ops::call_method(ctx, &rt::call::load(&l_journal_ids, "journal_ids")?, "add", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_move_vals, "move_vals")?, &rt::Value::str("journal_id"))?))?;
@@ -17558,11 +19044,11 @@ let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_journals, "journals"
 while let Some(v4) = it3.next()? {
 l_journal = v4;
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "expense_currency_exchange_account_id")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You should configure the 'Loss Exchange Rate Account' in your company settings, to manage automatically the booking of accounting entries related to differences between exchange rates.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You should configure the 'Loss Exchange Rate Account' in your company settings, to manage automatically the booking of accounting entries related to differences between exchange rates.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_journal, "journal")?, "company_id")?, "income_currency_exchange_account_id")?, "id")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You should configure the 'Gain Exchange Rate Account' in your company settings, to manage automatically the booking of accounting entries related to differences between exchange rates.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You should configure the 'Gain Exchange Rate Account' in your company settings, to manage automatically the booking of accounting entries related to differences between exchange rates.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -17604,7 +19090,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_line = v2;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "inalterable_hash")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot delete journal items belonging to a locked journal entry.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot delete journal items belonging to a locked journal entry.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -17693,7 +19179,7 @@ if ((rt::ops::truth(&rt::call::load(&l_line_name, "line_name")?)?) && ({ let c5 
 rt::ops::call_method(ctx, &rt::call::load(&l_names, "names")?, "append", rt::Args::new().pos(rt::call::load(&l_line_name, "line_name")?))?;
 }
 l_name = rt::ops::call_method(ctx, &rt::Value::str(" "), "join", rt::Args::new().pos(rt::call::load(&l_names, "names")?))?;
-return Ok({ let b7 = rt::call::load(&l_name, "name")?; if rt::ops::truth(&b7)? { b7 } else { rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Draft Entry")))? } });
+return Ok({ let b7 = rt::call::load(&l_name, "name")?; if rt::ops::truth(&b7)? { b7 } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Draft Entry")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } });
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -18559,7 +20045,7 @@ continue;
 }
 l_exchange_line_account = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_exchange_account", rt::Args::new().pos(rt::call::load(&l_company, "company")?).pos(rt::call::load(&l_amount_residual_to_fix, "amount_residual_to_fix")?))?;
 l_sequence = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_move_vals, "move_vals")?, &rt::Value::str("line_ids"))?))?;
-l_line_vals = rt::Value::list(vec![{ let mut d16 = rt::Dict::default(); d16.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()], rt::Args::new().pos(rt::Value::str("Currency exchange rate difference")))?)?; d16.insert(rt::Value::str("debit"), if { let c17 = rt::call::load(&l_amount_residual, "amount_residual")?; let c18 = rt::Value::Float(0.0f64); rt::ops::lt(&c17, &c18)? } { rt::ops::neg(&rt::call::load(&l_amount_residual, "amount_residual")?)? } else { rt::Value::Float(0.0f64) })?; d16.insert(rt::Value::str("credit"), if { let c19 = rt::call::load(&l_amount_residual, "amount_residual")?; let c20 = rt::Value::Float(0.0f64); rt::ops::gt(&c19, &c20)? } { rt::call::load(&l_amount_residual, "amount_residual")? } else { rt::Value::Float(0.0f64) })?; d16.insert(rt::Value::str("amount_currency"), rt::ops::neg(&rt::call::load(&l_amount_residual_currency, "amount_residual_currency")?)?)?; d16.insert(rt::Value::str("full_reconcile_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "full_reconcile_id")?, "id")?)?; d16.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "id")?)?; d16.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "currency_id")?, "id")?)?; d16.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "partner_id")?, "id")?)?; d16.insert(rt::Value::str("sequence"), rt::call::load(&l_sequence, "sequence")?)?; d16.insert(rt::Value::str("reconciled_lines_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "ids")?))?]))?; rt::Value::dict(d16) }, { let mut d21 = rt::Dict::default(); d21.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()], rt::Args::new().pos(rt::Value::str("Currency exchange rate difference")))?)?; d21.insert(rt::Value::str("debit"), if { let c22 = rt::call::load(&l_amount_residual, "amount_residual")?; let c23 = rt::Value::Float(0.0f64); rt::ops::gt(&c22, &c23)? } { rt::call::load(&l_amount_residual, "amount_residual")? } else { rt::Value::Float(0.0f64) })?; d21.insert(rt::Value::str("credit"), if { let c24 = rt::call::load(&l_amount_residual, "amount_residual")?; let c25 = rt::Value::Float(0.0f64); rt::ops::lt(&c24, &c25)? } { rt::ops::neg(&rt::call::load(&l_amount_residual, "amount_residual")?)? } else { rt::Value::Float(0.0f64) })?; d21.insert(rt::Value::str("amount_currency"), rt::call::load(&l_amount_residual_currency, "amount_residual_currency")?)?; d21.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::call::load(&l_exchange_line_account, "exchange_line_account")?, "id")?)?; d21.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "currency_id")?, "id")?)?; d21.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "partner_id")?, "id")?)?; d21.insert(rt::Value::str("sequence"), rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_sequence, "sequence")?, &rt::Value::Int(1))?)?; rt::Value::dict(d21) }]);
+l_line_vals = rt::Value::list(vec![{ let mut d16 = rt::Dict::default(); d16.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Currency exchange rate difference")), [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()])?)?; d16.insert(rt::Value::str("debit"), if { let c17 = rt::call::load(&l_amount_residual, "amount_residual")?; let c18 = rt::Value::Float(0.0f64); rt::ops::lt(&c17, &c18)? } { rt::ops::neg(&rt::call::load(&l_amount_residual, "amount_residual")?)? } else { rt::Value::Float(0.0f64) })?; d16.insert(rt::Value::str("credit"), if { let c19 = rt::call::load(&l_amount_residual, "amount_residual")?; let c20 = rt::Value::Float(0.0f64); rt::ops::gt(&c19, &c20)? } { rt::call::load(&l_amount_residual, "amount_residual")? } else { rt::Value::Float(0.0f64) })?; d16.insert(rt::Value::str("amount_currency"), rt::ops::neg(&rt::call::load(&l_amount_residual_currency, "amount_residual_currency")?)?)?; d16.insert(rt::Value::str("full_reconcile_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "full_reconcile_id")?, "id")?)?; d16.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "id")?)?; d16.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "currency_id")?, "id")?)?; d16.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "partner_id")?, "id")?)?; d16.insert(rt::Value::str("sequence"), rt::call::load(&l_sequence, "sequence")?)?; d16.insert(rt::Value::str("reconciled_lines_ids"), rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.commands.Command")?, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "ids")?))?]))?; rt::Value::dict(d16) }, { let mut d21 = rt::Dict::default(); d21.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Currency exchange rate difference")), [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()])?)?; d21.insert(rt::Value::str("debit"), if { let c22 = rt::call::load(&l_amount_residual, "amount_residual")?; let c23 = rt::Value::Float(0.0f64); rt::ops::gt(&c22, &c23)? } { rt::call::load(&l_amount_residual, "amount_residual")? } else { rt::Value::Float(0.0f64) })?; d21.insert(rt::Value::str("credit"), if { let c24 = rt::call::load(&l_amount_residual, "amount_residual")?; let c25 = rt::Value::Float(0.0f64); rt::ops::lt(&c24, &c25)? } { rt::ops::neg(&rt::call::load(&l_amount_residual, "amount_residual")?)? } else { rt::Value::Float(0.0f64) })?; d21.insert(rt::Value::str("amount_currency"), rt::call::load(&l_amount_residual_currency, "amount_residual_currency")?)?; d21.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::call::load(&l_exchange_line_account, "exchange_line_account")?, "id")?)?; d21.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "currency_id")?, "id")?)?; d21.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "partner_id")?, "id")?)?; d21.insert(rt::Value::str("sequence"), rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_sequence, "sequence")?, &rt::Value::Int(1))?)?; rt::Value::dict(d21) }]);
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_kwargs, "kwargs")?, "get", rt::Args::new().pos(rt::Value::str("exchange_analytic_distribution")))?)? {
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_line_vals, "line_vals")?, &rt::Value::Int(1))?, "update", rt::Args::new().pos({ let mut d26 = rt::Dict::default(); d26.insert(rt::Value::str("analytic_distribution"), rt::ops::getitem(ctx, &rt::call::load(&l_kwargs, "kwargs")?, &rt::Value::str("exchange_analytic_distribution"))?)?; rt::Value::dict(d26) }))?;
 }
@@ -19158,10 +20644,10 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_line = v2;
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "display_type")?; let c4 = rt::Value::str("tax"); rt::ops::eq(&c3, &c4)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "line_ids")?, "tax_ids")?)?)) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot delete a tax line as it would impact the tax report")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot delete a tax line as it would impact the tax report")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 } else if { let c5 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "display_type")?; let c6 = rt::Value::str("payment_term"); rt::ops::eq(&c5, &c6)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot delete a payable/receivable line as it would not be consistent with the payment terms")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot delete a payable/receivable line as it would not be consistent with the payment terms")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -20033,7 +21519,7 @@ Ok(rt::Value::Bool({ let c2 = rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "s
 })
 }))?;
 if rt::ops::truth(&rt::call::load(&l_restricted, "restricted")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't delete a posted journal item. Don’t play games with your accounting records; reset the journal entry to draft before deleting it.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You can't delete a posted journal item. Don’t play games with your accounting records; reset the journal entry to draft before deleting it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -20118,12 +21604,12 @@ Err(e7) => return Err(e7),
 }
 }
 if rt::ops::truth(&rt::call::load(&l_lines_with_missing_analytic_distribution, "lines_with_missing_analytic_distribution")?)? {
-l_msg = rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("One or more lines require a 100% analytic distribution.")))?;
+l_msg = rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("One or more lines require a 100% analytic distribution.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 if { let c8 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?))?; let c9 = rt::Value::Int(1); rt::ops::eq(&c8, &c9)? } {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::call::load(&l_msg, "msg")?));
 return Err(e);
 }
-let e = rt::call::exception("odoo.exceptions.RedirectWarning", &rt::Args::new().kw("message", rt::call::load(&l_msg, "msg")?).kw("action", { let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("view_mode"), rt::Value::str("list"))?; d10.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Items With Missing Analytic Distribution")))?)?; d10.insert(rt::Value::str("res_model"), rt::Value::str("account.move.line"))?; d10.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d10.insert(rt::Value::str("domain"), rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_lines_with_missing_analytic_distribution, "lines_with_missing_analytic_distribution")?, "ids")?])]))?; d10.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("account.view_move_line_tree")))?, "id")?, rt::Value::str("list")])]))?; rt::Value::dict(d10) }).kw("button_text", rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("See items")))?));
+let e = rt::call::exception("odoo.exceptions.RedirectWarning", &rt::Args::new().kw("message", rt::call::load(&l_msg, "msg")?).kw("action", { let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("view_mode"), rt::Value::str("list"))?; d10.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Items With Missing Analytic Distribution")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d10.insert(rt::Value::str("res_model"), rt::Value::str("account.move.line"))?; d10.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d10.insert(rt::Value::str("domain"), rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_lines_with_missing_analytic_distribution, "lines_with_missing_analytic_distribution")?, "ids")?])]))?; d10.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("account.view_move_line_tree")))?, "id")?, rt::Value::str("list")])]))?; rt::Value::dict(d10) }).kw("button_text", rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("See items")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -20321,7 +21807,7 @@ while let Some(v58) = it57.next()? {
 l_line = v58;
 if rt::ops::truth(&{ let w59 = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_mail_track", rt::Args::new().pos(rt::call::load(&l_ref_fields, "ref_fields")?).pos(rt::call::load(&l_empty_values, "empty_values")?))?, &rt::Value::Int(1))?; l_tracking_value_ids = w59.clone();
 w59 })? {
-rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "_message_log", rt::Args::new().kw("body", rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Journal Item %s created")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?)?].concat())))?))?).kw("tracking_value_ids", rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "_message_log", rt::Args::new().kw("body", rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Journal Item %s created")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?)?].concat())))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).kw("tracking_value_ids", rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?))?;
 }
 }
 }
@@ -20593,7 +22079,7 @@ while let Some(v18) = it17.next()? {
 l_line = v18;
 if rt::ops::truth(&{ let w19 = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_empty_line, "empty_line")?, "_mail_track", rt::Args::new().pos(rt::call::load(&l_ref_fields, "ref_fields")?).pos(rt::call::load(&l_line, "line")?))?, &rt::Value::Int(1))?; l_tracking_value_ids = w19.clone();
 w19 })? {
-rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "_message_log", rt::Args::new().kw("body", rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Journal Item %s deleted")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?)?].concat())))?))?).kw("tracking_value_ids", rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?))?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "_message_log", rt::Args::new().kw("body", rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Journal Item %s deleted")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?)?].concat())))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).kw("tracking_value_ids", rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?))?;
 }
 }
 }
@@ -20676,16 +22162,16 @@ return Ok(rt::Value::Bool(true));
 l_protected_fields = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_lock_date_protected_fields", rt::Args::new())?;
 l_account_to_write = if { let c1 = rt::Value::str("account_id"); let c2 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c2, &c1)? } { rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.account"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("account_id"))?))? } else { rt::Value::None };
 if ((rt::ops::truth(&rt::call::load(&l_account_to_write, "account_to_write")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account_to_write, "account_to_write")?, "active")?)?))) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot use an archived account.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot use an archived account.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_inalterable_fields = rt::ops::call_method(ctx, &rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_integrity_hash_fields", rt::Args::new())?))?, "union", rt::Args::new().pos(rt::Value::set(rt::Set::collect(vec![rt::Value::str("inalterable_hash")])?)))?;
 l_hashed_moves = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "filtered", rt::Args::new().pos(rt::Value::str("inalterable_hash")))?;
 l_violated_fields = rt::ops::binary(rt::ops::Op::BitAnd, &rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?, &rt::call::load(&l_inalterable_fields, "inalterable_fields")?)?;
 if ((rt::ops::truth(&rt::call::load(&l_hashed_moves, "hashed_moves")?)?) && (rt::ops::truth(&rt::call::load(&l_violated_fields, "violated_fields")?)?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot edit the following fields: %(fields)s.\nThe following entries are already hashed:\n%(entries)s")).kw("fields", { let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "fields_get", rt::Args::new().pos(rt::call::load(&l_violated_fields, "violated_fields")?))?, "values", rt::Args::new())?)?; let mut l_f = rt::Value::Unbound;
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot edit the following fields: %(fields)s.\nThe following entries are already hashed:\n%(entries)s")).kw("fields", { let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "fields_get", rt::Args::new().pos(rt::call::load(&l_violated_fields, "violated_fields")?))?, "values", rt::Args::new())?)?; let mut l_f = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_f = v5;
-x3.push(rt::ops::getitem(ctx, &rt::call::load(&l_f, "f")?, &rt::Value::str("string"))?); } rt::Value::list(x3) }).kw("entries", rt::ops::call_method(ctx, &rt::Value::str("\n"), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_hashed_moves, "hashed_moves")?, "mapped", rt::Args::new().pos(rt::Value::str("name")))?))?))?));
+x3.push(rt::ops::getitem(ctx, &rt::call::load(&l_f, "f")?, &rt::Value::str("string"))?); } rt::Value::list(x3) }).kw("entries", rt::ops::call_method(ctx, &rt::Value::str("\n"), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_hashed_moves, "hashed_moves")?, "mapped", rt::Args::new().pos(rt::Value::str("name")))?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_line_to_write = rt::call::load(&l_self, "self")?;
@@ -20707,7 +22193,7 @@ continue;
 if (({ let c11 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "parent_state")?; let c12 = rt::Value::str("posted"); rt::ops::eq(&c11, &c12)? }) && (rt::ops::truth(&'g13: { let mut it14 = rt::builtins::iterate(ctx, &rt::Value::tuple(vec![rt::Value::str("tax_ids"), rt::Value::str("tax_line_id")]))?; let mut l_field_name = rt::Value::Unbound;
 while let Some(v15) = it14.next()? { l_field_name = v15;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_field_will_change", rt::Args::new().pos(rt::call::load(&l_line, "line")?).pos(rt::call::load(&l_vals, "vals")?).pos(rt::call::load(&l_field_name, "field_name")?))?)? { break 'g13 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot modify the taxes related to a posted journal item, you should reset the journal entry to draft to do so.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot modify the taxes related to a posted journal item, you should reset the journal entry to draft to do so.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if (({ let c16 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "parent_state")?; let c17 = rt::Value::str("posted"); rt::ops::eq(&c16, &c17)? }) && (rt::ops::truth(&'g18: { let mut it19 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_protected_fields, "protected_fields")?, &rt::Value::str("fiscal"))?)?; let mut l_field_name = rt::Value::Unbound;
@@ -20861,7 +22347,7 @@ while let Some(v77) = it74.next()? {
 l_line = v77;
 l_tracking_value_ids = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_mail_track", rt::Args::new().pos(rt::call::load(&l_ref_fields, "ref_fields")?).pos(rt::call::load(&l_modified_lines, "modified_lines")?))?, &rt::Value::Int(1))?;
 if rt::ops::truth(&rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?)? {
-l_msg = rt::translate::here(ctx, "odoo.addons.account.models.account_move_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Journal Item %s updated")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?)?].concat())))?))?;
+l_msg = rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("Journal Item %s updated")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?)?].concat())))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "_message_log", rt::Args::new().kw("body", rt::call::load(&l_msg, "msg")?).kw("tracking_value_ids", rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?))?;
 }
 }
@@ -20946,7 +22432,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_record = v2;
 if { let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "journal_id")?, "type")?; let c4 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "move_ids")?, "journal_id")?, "mapped", rt::Args::new().pos(rt::Value::str("type")))?; !rt::ops::contains(ctx, &c4, &c3)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_move_reversal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Journal should be the same type as the reversed entry.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_move_reversal", rt::Args::new().pos(rt::Value::str("Journal should be the same type as the reversed entry.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -21084,7 +22570,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._name`, addons/account/wizard/account_move_reversal.py:11-11
 pub fn account_move_reversal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._name#61.292", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._name#63.292", |ctx| {
 Ok(rt::Value::str("account.move.reversal"))
 })?, args)
 }
@@ -21121,13 +22607,13 @@ let mut l_res = rt::Value::Unbound;
 l_res = rt::ops::call_super(ctx, &rt::call::of_model(rt::call::load(&l_self, "self")?, &["account.move.reversal"])?, "default_get", rt::Args::new().pos(rt::call::load(&l_fields, "fields")?))?;
 l_move_ids = if { let c1 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("active_model")))?; let c2 = rt::Value::str("account.move"); rt::ops::eq(&c1, &c2)? } { rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("active_ids"))?))? } else { rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))? };
 if { let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_move_ids, "move_ids")?, "company_id")?))?; let c4 = rt::Value::Int(1); rt::ops::gt(&c3, &c4)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_move_reversal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("All selected moves for reversal must belong to the same company.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_move_reversal", rt::Args::new().pos(rt::Value::str("All selected moves for reversal must belong to the same company.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_move_ids, "move_ids")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_move = v7;
 if rt::ops::truth(&rt::Value::Bool({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c9 = rt::Value::str("posted"); !rt::ops::eq(&c8, &c9)? }))? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_move_reversal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("To reverse a journal entry, it has to be posted first.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_move_reversal", rt::Args::new().pos(rt::Value::str("To reverse a journal entry, it has to be posted first.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if { let c10 = rt::Value::str("company_id"); let c11 = rt::call::load(&l_fields, "fields")?; rt::ops::contains(ctx, &c11, &c10)? } {
@@ -21247,7 +22733,7 @@ l_moves_to_redirect = rt::ops::inplace(rt::ops::Op::BitOr, &rt::call::load(&l_mo
 let v38 = rt::call::load(&l_moves_to_redirect, "moves_to_redirect")?;
 rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "new_move_ids", v38.clone())?;
 }
-l_action = { let mut d39 = rt::Dict::default(); d39.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.wizard.account_move_reversal", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Reverse Moves")))?)?; d39.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d39.insert(rt::Value::str("res_model"), rt::Value::str("account.move"))?; rt::Value::dict(d39) };
+l_action = { let mut d39 = rt::Dict::default(); d39.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.wizard.account_move_reversal", rt::Args::new().pos(rt::Value::str("Reverse Moves")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d39.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d39.insert(rt::Value::str("res_model"), rt::Value::str("account.move"))?; rt::Value::dict(d39) };
 if { let c40 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_moves_to_redirect, "moves_to_redirect")?))?; let c41 = rt::Value::Int(1); rt::ops::eq(&c40, &c41)? } {
 rt::ops::call_method(ctx, &rt::call::load(&l_action, "action")?, "update", rt::Args::new().pos({ let mut d42 = rt::Dict::default(); d42.insert(rt::Value::str("view_mode"), rt::Value::str("form"))?; d42.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_moves_to_redirect, "moves_to_redirect")?, "id")?)?; d42.insert(rt::Value::str("context"), { let mut d43 = rt::Dict::default(); d43.insert(rt::Value::str("default_move_type"), rt::ops::attr(ctx, &rt::call::load(&l_moves_to_redirect, "moves_to_redirect")?, "move_type")?)?; rt::Value::dict(d43) })?; rt::Value::dict(d42) }))?;
 } else {
@@ -21282,7 +22768,7 @@ Ok({ let b1 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::lo
 })
 }))?;
 if rt::ops::truth(&rt::call::load(&l_bad_partials, "bad_partials")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_partial_reconcile", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Missing foreign currencies on partials having ids: %s")).pos(rt::ops::attr(ctx, &rt::call::load(&l_bad_partials, "bad_partials")?, "ids")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_partial_reconcile", rt::Args::new().pos(rt::Value::str("Missing foreign currencies on partials having ids: %s")).pos(rt::ops::attr(ctx, &rt::call::load(&l_bad_partials, "bad_partials")?, "ids")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -21350,7 +22836,7 @@ continue;
 }
 l_journal = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partial, "partial")?, "company_id")?, "tax_cash_basis_journal_id")?;
 if !(rt::ops::truth(&rt::call::load(&l_journal, "journal")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_partial_reconcile", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("There is no tax cash basis journal defined for the '%s' company.\nConfigure it in Accounting/Configuration/Settings")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partial, "partial")?, "company_id")?, "display_name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_partial_reconcile", rt::Args::new().pos(rt::Value::str("There is no tax cash basis journal defined for the '%s' company.\nConfigure it in Accounting/Configuration/Settings")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partial, "partial")?, "company_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_partial_amount = rt::Value::Float(0.0f64);
@@ -21873,7 +23359,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._name`, addons/account/models/account_partial_reconcile.py:11-11
 pub fn account_partial_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._name#87.292", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._name#89.292", |ctx| {
 Ok(rt::Value::str("account.partial.reconcile"))
 })?, args)
 }
@@ -22257,7 +23743,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_payment = v2;
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "state")?; let c4 = rt::Value::tuple(vec![rt::Value::str("draft"), rt::Value::str("canceled")]); !rt::ops::contains(ctx, &c4, &c3)? }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "move_id")?)?)) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "outstanding_account_id")?)?)) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("A payment with an outstanding account cannot be confirmed without having a journal entry.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("A payment with an outstanding account cannot be confirmed without having a journal entry.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -22280,10 +23766,10 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_pay = v2;
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "payment_method_line_id")?)?) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Please define a payment method line on your payment.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("Please define a payment method line on your payment.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 } else if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "payment_method_line_id")?, "journal_id")?)?) && ({ let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "payment_method_line_id")?, "journal_id")?; let c4 = rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "journal_id")?; !rt::ops::eq(&c3, &c4)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The selected payment method is not available for this payment, please select the payment method again.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("The selected payment method is not available for this payment, please select the payment method again.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -22572,7 +24058,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_payment = v2;
 {
-let v4 = { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "name")?; if rt::ops::truth(&b3)? { b3 } else { rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Draft Payment")))? } };
+let v4 = { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "name")?; if rt::ops::truth(&b3)? { b3 } else { rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("Draft Payment")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } };
 rt::ops::setattr(ctx, &rt::call::load(&l_payment, "payment")?, "display_name", v4.clone())?;
 }
 }
@@ -22824,7 +24310,7 @@ let mut p = rt::Params::new("_compute_payment_receipt_title", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 {
-let v1 = rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Payment Receipt")))?;
+let v1 = rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("Payment Receipt")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "payment_receipt_title", v1.clone())?;
 }
 Ok(rt::Value::None)
@@ -22853,7 +24339,7 @@ l_qr_code = rt::Value::None;
 }
 if rt::ops::truth(&rt::call::load(&l_qr_code, "qr_code")?)? {
 {
-let v9 = rt::ops::call_method(ctx, &rt::Value::str("\n                        <br/>\n                        <img class=\"border border-dark rounded\" src=\"{qr_code}\"/>\n                        <br/>\n                        <strong class=\"text-center\">{txt}</strong>\n                        "), "format", rt::Args::new().kw("txt", rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Scan me with your banking app.")))?).kw("qr_code", rt::call::load(&l_qr_code, "qr_code")?))?;
+let v9 = rt::ops::call_method(ctx, &rt::Value::str("\n                        <br/>\n                        <img class=\"border border-dark rounded\" src=\"{qr_code}\"/>\n                        <br/>\n                        <strong class=\"text-center\">{txt}</strong>\n                        "), "format", rt::Args::new().kw("txt", rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("Scan me with your banking app.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).kw("qr_code", rt::call::load(&l_qr_code, "qr_code")?))?;
 rt::ops::setattr(ctx, &rt::call::load(&l_pay, "pay")?, "qr_code", v9.clone())?;
 }
 continue;
@@ -23303,10 +24789,10 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_payment = v2;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "payment_transaction_id")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account_payment.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("A payment transaction with reference %s already exists.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "payment_transaction_id")?, "reference")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account_payment.models.account_payment", rt::Args::new().pos(rt::Value::str("A payment transaction with reference %s already exists.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "payment_transaction_id")?, "reference")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 } else if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "payment_token_id")?)?) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account_payment.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("A token is required to create a new payment transaction.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account_payment.models.account_payment", rt::Args::new().pos(rt::Value::str("A token is required to create a new payment transaction.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -23469,7 +24955,7 @@ let mut l_self = p.required("self")?;
 p.finish()?;
 let mut l_label = rt::Value::Unbound;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
-l_label = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?)? { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?, "name")? } else { rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("No Payment Method")))? };
+l_label = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?)? { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?, "name")? } else { rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("No Payment Method")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? };
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "memo")?)? {
 return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("label"), rt::call::load(&l_label, "label")?]), rt::Value::tuple(vec![rt::Value::str("sep"), rt::Value::str(": ")]), rt::Value::tuple(vec![rt::Value::str("memo"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "memo")?])]));
 }
@@ -23520,7 +25006,7 @@ l_account_ref = if { let c1 = rt::call::load(&l_payment_type, "payment_type")?; 
 l_chart_template = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("allowed_company_ids", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "root_id")?, "ids")?))?, "env")?, &rt::Value::str("account.chart.template"))?;
 l_outstanding_account = { let b3 = rt::ops::call_method(ctx, &rt::call::load(&l_chart_template, "chart_template")?, "ref", rt::Args::new().pos(rt::call::load(&l_account_ref, "account_ref")?).kw("raise_if_not_found", rt::Value::Bool(false)))?; if rt::ops::truth(&b3)? { b3 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "transfer_account_id")? } };
 if !(rt::ops::truth(&rt::call::load(&l_outstanding_account, "outstanding_account")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("No outstanding account could be found to make the payment")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("No outstanding account could be found to make the payment")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 return Ok(rt::call::load(&l_outstanding_account, "outstanding_account")?);
@@ -23692,7 +25178,7 @@ let mut l_write_off_balance = rt::Value::Unbound;
 let mut l_write_off_lines = rt::Value::Unbound;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "outstanding_account_id")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't create a new payment without an outstanding payments/receipts account set either on the company or the %(payment_method)s payment method in the %(journal)s journal.")).kw("payment_method", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?, "name")?).kw("journal", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "display_name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("You can't create a new payment without an outstanding payments/receipts account set either on the company or the %(payment_method)s payment method in the %(journal)s journal.")).kw("payment_method", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?, "name")?).kw("journal", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "journal_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_line_name = rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_aml_default_display_name_list", rt::Args::new())?)?; let mut l_x = rt::Value::Unbound;
@@ -23934,7 +25420,7 @@ let i14 = u11.next().unwrap_or(rt::Value::None);
 l_writeoff_lines = i14;
 }
 if (({ let c15 = rt::Value::str("amount"); let c16 = rt::call::load(&l_changed_fields, "changed_fields")?; rt::ops::contains(ctx, &c16, &c15)? }) && ({ let c17 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_liquidity_lines, "liquidity_lines")?))?; let c18 = rt::Value::Int(1); rt::ops::gt(&c17, &c18)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot change the amount of a payment with multiple liquidity lines.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("You cannot change the amount of a payment with multiple liquidity lines.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_write_off_line_vals = rt::Value::list(vec![]);
@@ -24046,7 +25532,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_payment = v2;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "require_partner_bank_account")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "partner_bank_id")?, "allow_out_payment")?)?)) && ({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "payment_type")?; let c4 = rt::Value::str("outbound"); rt::ops::eq(&c3, &c4)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("To record payments with %(method_name)s, the recipient bank account must be manually validated. You should go on the partner bank account of %(partner)s in order to validate it.")).kw("method_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?, "name")?).kw("partner", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "partner_id")?, "display_name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment", rt::Args::new().pos(rt::Value::str("To record payments with %(method_name)s, the recipient bank account must be manually validated. You should go on the partner bank account of %(partner)s in order to validate it.")).kw("method_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?, "name")?).kw("partner", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "partner_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -24706,9 +26192,9 @@ Ok(rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_provider, "p
 })
 }))?;
 if rt::ops::truth(&rt::call::load(&l_active_provider, "active_provider")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account_payment.models.account_payment_method_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't delete a payment method that is linked to a provider in the enabled or test state.\nLinked providers(s): %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_active_provider, "active_provider")?)?; let mut l_a = rt::Value::Unbound;
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account_payment.models.account_payment_method_line", rt::Args::new().pos(rt::Value::str("You can't delete a payment method that is linked to a provider in the enabled or test state.\nLinked providers(s): %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_active_provider, "active_provider")?)?; let mut l_a = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_a = v5;
-x3.push(rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "display_name")?); } rt::Value::list(x3) }))?))?));
+x3.push(rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "display_name")?); } rt::Value::list(x3) }))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -24913,11 +26399,11 @@ while let Some(v2) = it1.next()? {
 l_wizard = v2;
 l_lines = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "line_ids")?, "_origin")?;
 if { let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?, "root_id")?))?; let c4 = rt::Value::Int(1); rt::ops::gt(&c3, &c4)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("You can't create payments for entries belonging to different companies.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("You can't create payments for entries belonging to different companies.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
 if !(rt::ops::truth(&rt::call::load(&l_lines, "lines")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("You can't open the register payment wizard without at least one receivable/payable line.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("You can't open the register payment wizard without at least one receivable/payable line.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
 l_batches = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos({
@@ -25383,28 +26869,28 @@ let v8 = if rt::ops::truth(&rt::call::load(&l_is_full_match, "is_full_match")?)?
 rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_switch_amount", v8.clone())?;
 }
 if ((!(rt::ops::truth(&rt::call::load(&l_is_full_match, "is_full_match")?)?)) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "currency_id")?, "is_zero", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "amount")?))?)?))) {
-l_switch_message = if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_total_amount_values, "total_amount_values")?, &rt::Value::str("epd_applied"))?)? { rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Consider paying the amount with %(btn_start)searly payment discount%(btn_end)s instead.")))? } else { rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Consider paying in %(btn_start)sinstallments%(btn_end)s instead.")))? };
-l_html_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_html_lines, "html_lines")?, &rt::Value::list(vec![rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This is the full amount.")))?, rt::call::load(&l_switch_message, "switch_message")?]))?;
+l_switch_message = if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_total_amount_values, "total_amount_values")?, &rt::Value::str("epd_applied"))?)? { rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("Consider paying the amount with %(btn_start)searly payment discount%(btn_end)s instead.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } else { rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("Consider paying in %(btn_start)sinstallments%(btn_end)s instead.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? };
+l_html_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_html_lines, "html_lines")?, &rt::Value::list(vec![rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("This is the full amount.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, rt::call::load(&l_switch_message, "switch_message")?]))?;
 }
 } else if { let c9 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_mode")?; let c10 = rt::Value::str("overdue"); rt::ops::eq(&c9, &c10)? } {
 {
 let v11 = rt::ops::getitem(ctx, &rt::call::load(&l_total_amount_values, "total_amount_values")?, &rt::Value::str("full_amount"))?;
 rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_switch_amount", v11.clone())?;
 }
-l_html_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_html_lines, "html_lines")?, &rt::Value::list(vec![rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This is the overdue amount.")))?, rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Consider paying the %(btn_start)sfull amount%(btn_end)s.")))?]))?;
+l_html_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_html_lines, "html_lines")?, &rt::Value::list(vec![rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("This is the overdue amount.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("Consider paying the %(btn_start)sfull amount%(btn_end)s.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?]))?;
 } else if { let c12 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_mode")?; let c13 = rt::Value::str("before_date"); rt::ops::eq(&c12, &c13)? } {
 {
 let v14 = rt::ops::getitem(ctx, &rt::call::load(&l_total_amount_values, "total_amount_values")?, &rt::Value::str("full_amount"))?;
 rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_switch_amount", v14.clone())?;
 }
 l_next_payment_date = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_next_payment_date_in_context", rt::Args::new())?;
-l_html_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_html_lines, "html_lines")?, &rt::Value::list(vec![rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Total for the installments before %(date)s.")).kw("date", { let b15 = rt::call::load(&l_next_payment_date, "next_payment_date")?; if rt::ops::truth(&b15)? { b15 } else { rt::builtins::call(ctx, "odoo.fields.Date.context_today", rt::Args::new().pos(rt::call::load(&l_self, "self")?))? } }))?, rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Consider paying the %(btn_start)sfull amount%(btn_end)s.")))?]))?;
+l_html_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_html_lines, "html_lines")?, &rt::Value::list(vec![rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("Total for the installments before %(date)s.")).kw("date", { let b15 = rt::call::load(&l_next_payment_date, "next_payment_date")?; if rt::ops::truth(&b15)? { b15 } else { rt::builtins::call(ctx, "odoo.fields.Date.context_today", rt::Args::new().pos(rt::call::load(&l_self, "self")?))? } }), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("Consider paying the %(btn_start)sfull amount%(btn_end)s.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?]))?;
 } else if { let c16 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_mode")?; let c17 = rt::Value::str("next"); rt::ops::eq(&c16, &c17)? } {
 {
 let v18 = rt::ops::getitem(ctx, &rt::call::load(&l_total_amount_values, "total_amount_values")?, &rt::Value::str("full_amount"))?;
 rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_switch_amount", v18.clone())?;
 }
-l_html_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_html_lines, "html_lines")?, &rt::Value::list(vec![rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("This is the next unreconciled installment.")))?, rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Consider paying the %(btn_start)sfull amount%(btn_end)s.")))?]))?;
+l_html_lines = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_html_lines, "html_lines")?, &rt::Value::list(vec![rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("This is the next unreconciled installment.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("Consider paying the %(btn_start)sfull amount%(btn_end)s.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?]))?;
 } else {
 {
 let v19 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_switch_amount")?;
@@ -25746,7 +27232,7 @@ l_qr_html = rt::Value::Bool(false);
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "partner_bank_id")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "partner_bank_id")?, "allow_out_payment")?)?) && ({ let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "payment_method_line_id")?, "code")?; let c4 = rt::Value::str("manual"); rt::ops::eq(&c3, &c4)? }) && ({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "payment_type")?; let c6 = rt::Value::str("outbound"); rt::ops::eq(&c5, &c6)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "amount")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "currency_id")?)?)) {
 l_b64_qr = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "partner_bank_id")?, "build_qr_code_base64", rt::Args::new().kw("amount", rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "amount")?).kw("free_communication", rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "communication")?).kw("structured_communication", rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "communication")?).kw("currency", rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "currency_id")?).kw("debtor_partner", rt::ops::attr(ctx, &rt::call::load(&l_pay, "pay")?, "partner_id")?))?;
 if rt::ops::truth(&rt::call::load(&l_b64_qr, "b64_qr")?)? {
-l_qr_html = rt::Value::str(["\n                        <img class=\"border border-dark rounded\" src=\"".to_string(), rt::format::text(&rt::call::load(&l_b64_qr, "b64_qr")?)?, "\"/>\n                        <br/>\n                        <strong>".to_string(), rt::format::text(&rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Scan me with your banking app.")))?)?, "</strong>\n                    ".to_string()].concat());
+l_qr_html = rt::Value::str(["\n                        <img class=\"border border-dark rounded\" src=\"".to_string(), rt::format::text(&rt::call::load(&l_b64_qr, "b64_qr")?)?, "\"/>\n                        <br/>\n                        <strong>".to_string(), rt::format::text(&rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("Scan me with your banking app.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?, "</strong>\n                    ".to_string()].concat());
 }
 }
 {
@@ -26241,7 +27727,7 @@ rt::ops::call_method(ctx, &rt::call::load(&l_batches, "batches")?, "append", rt:
 }
 }
 if !(rt::ops::truth(&rt::call::load(&l_batches, "batches")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("To record payments with %(payment_method)s, the recipient bank account must be manually validated. You should go on the partner bank account in order to validate it.")).kw("payment_method", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("To record payments with %(payment_method)s, the recipient bank account must be manually validated. You should go on the partner bank account in order to validate it.")).kw("payment_method", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "payment_method_line_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_first_batch_result = rt::ops::getitem(ctx, &rt::call::load(&l_batches, "batches")?, &rt::Value::Int(0))?;
@@ -26807,7 +28293,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._name`, addons/account/wizard/account_payment_register.py:13-13
 pub fn account_payment_register___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._name#60.316", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._name#62.316", |ctx| {
 Ok(rt::Value::str("account.payment.register"))
 })?, args)
 }
@@ -26898,7 +28384,7 @@ l_payments = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_crea
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("dont_redirect_to_payments")))?)? {
 return Ok(rt::Value::Bool(true));
 }
-l_action = { let mut d2 = rt::Dict::default(); d2.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Payments")))?)?; d2.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d2.insert(rt::Value::str("res_model"), rt::Value::str("account.payment"))?; d2.insert(rt::Value::str("context"), { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("create"), rt::Value::Bool(false))?; rt::Value::dict(d3) })?; rt::Value::dict(d2) };
+l_action = { let mut d2 = rt::Dict::default(); d2.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("Payments")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d2.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d2.insert(rt::Value::str("res_model"), rt::Value::str("account.payment"))?; d2.insert(rt::Value::str("context"), { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("create"), rt::Value::Bool(false))?; rt::Value::dict(d3) })?; rt::Value::dict(d2) };
 if { let c4 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_payments, "payments")?))?; let c5 = rt::Value::Int(1); rt::ops::eq(&c4, &c5)? } {
 rt::ops::call_method(ctx, &rt::call::load(&l_action, "action")?, "update", rt::Args::new().pos({ let mut d6 = rt::Dict::default(); d6.insert(rt::Value::str("view_mode"), rt::Value::str("form"))?; d6.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_payments, "payments")?, "id")?)?; rt::Value::dict(d6) }))?;
 } else {
@@ -26930,7 +28416,7 @@ l_lines = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &
 } else if { let c7 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("active_model")))?; let c8 = rt::Value::str("account.move.line"); rt::ops::eq(&c7, &c8)? } {
 l_lines = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?, "browse", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("active_ids")).pos(rt::Value::list(vec![])))?))?;
 } else {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The register payment wizard should only be called on account.move or account.move.line records.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("The register payment wizard should only be called on account.move or account.move.line records.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if (({ let c9 = rt::Value::str("journal_id"); let c10 = rt::call::load(&l_res, "res")?; rt::ops::contains(ctx, &c10, &c9)? }) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.journal"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::str("journal_id"))?))?, "filtered_domain", rt::Args::new().pos(rt::Value::list({ let mut x11: Vec<rt::Value> = Vec::new(); x11.extend(rt::iter(&{ let o12 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.journal"))?; match rt::ops::property(ctx, &o12, "_check_company_domain")? { Some(f) => rt::call::call(ctx, &f, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?))?, None => rt::ops::call_method(ctx, &o12, "_check_company_domain", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?))? } })?.collect()?); x11.push(rt::Value::tuple(vec![rt::Value::str("type"), rt::Value::str("in"), rt::Value::tuple(vec![rt::Value::str("bank"), rt::Value::str("cash"), rt::Value::str("credit")])])); x11 })))?)?))) {
@@ -26958,19 +28444,19 @@ l_available_lines = rt::ops::inplace(rt::ops::Op::BitOr, &rt::call::load(&l_avai
 }
 }
 if !(rt::ops::truth(&rt::call::load(&l_available_lines, "available_lines")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("There's nothing left to pay for the selected journal items, so no payment registration is necessary. You've got your finances under control like a boss!")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("There's nothing left to pay for the selected journal items, so no payment registration is necessary. You've got your finances under control like a boss!")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if { let c17 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?, "root_id")?))?; let c18 = rt::Value::Int(1); rt::ops::gt(&c17, &c18)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't create payments for entries belonging to different companies.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("You can't create payments for entries belonging to different companies.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_from_sibling_companies", rt::Args::new().pos(rt::call::load(&l_lines, "lines")?))?)?) && ({ let c19 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?, "root_id")?; let c20 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "company_ids")?; !rt::ops::contains(ctx, &c20, &c19)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't create payments for entries belonging to different branches without access to parent company.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("You can't create payments for entries belonging to different branches without access to parent company.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if { let c21 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_available_lines, "available_lines")?, "mapped", rt::Args::new().pos(rt::Value::str("account_type")))?))?))?; let c22 = rt::Value::Int(1); rt::ops::gt(&c21, &c22)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.wizard.account_payment_register", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't register payments\u{a0}for both inbound and outbound moves at the same time.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("You can't register payments\u{a0}for both inbound and outbound moves at the same time.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&'g23: { let mut it24 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_available_lines, "available_lines")?, "move_id")?)?; let mut l_move = rt::Value::Unbound;
@@ -27016,19 +28502,19 @@ l_total_percent = rt::builtins::call(ctx, "sum", rt::Args::new().pos({ let mut x
 while let Some(v6) = it5.next()? { l_line = v6;
 if { let c7 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "value")?; let c8 = rt::Value::str("percent"); rt::ops::eq(&c7, &c8)? } { x4.push(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "value_amount")?); } } rt::Value::list(x4) }))?;
 if { let c9 = self::odoo_tools_float_utils__float_round(ctx, rt::Args::new().pos(rt::call::load(&l_total_percent, "total_percent")?).kw("precision_digits", rt::call::load(&l_round_precision, "round_precision")?))?; let c10 = rt::Value::Int(100); !rt::ops::eq(&c9, &c10)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The Payment Term must have at least one percent line and the sum of the percent must be 100%.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("The Payment Term must have at least one percent line and the sum of the percent must be 100%.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if (({ let c11 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_terms, "terms")?, "line_ids")?))?; let c12 = rt::Value::Int(1); rt::ops::gt(&c11, &c12)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_terms, "terms")?, "early_discount")?)?)) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The Early Payment Discount functionality can only be used with payment terms using a single 100% line. ")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("The Early Payment Discount functionality can only be used with payment terms using a single 100% line. ")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_terms, "terms")?, "early_discount")?)?) && ({ let c13 = rt::ops::attr(ctx, &rt::call::load(&l_terms, "terms")?, "discount_percentage")?; let c14 = rt::Value::Float(0.0f64); rt::ops::le(&c13, &c14)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The Early Payment Discount must be strictly positive.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("The Early Payment Discount must be strictly positive.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_terms, "terms")?, "early_discount")?)?) && ({ let c15 = rt::ops::attr(ctx, &rt::call::load(&l_terms, "terms")?, "discount_days")?; let c16 = rt::Value::Int(0); rt::ops::le(&c15, &c16)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The Early Payment Discount days must be strictly positive.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("The Early Payment Discount days must be strictly positive.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -27151,7 +28637,7 @@ if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "ea
 l_date = rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "_get_last_discount_date_formatted", rt::Args::new().pos({ let b4 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "example_date")?; if rt::ops::truth(&b4)? { b4 } else { rt::builtins::call(ctx, "odoo.fields.Date.context_today", rt::Args::new().pos(rt::call::load(&l_record, "record")?))? } }))?;
 l_discount_amount = rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "_get_amount_due_after_discount", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "example_amount")?).pos(rt::Value::Float(0.0f64)))?;
 {
-let v5 = rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Early Payment Discount: <b>%(amount)s</b> if paid before <b>%(date)s</b>")).kw("amount", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_discount_amount, "discount_amount")?).kw("currency_obj", rt::call::load(&l_currency, "currency")?))?).kw("date", rt::call::load(&l_date, "date")?))?;
+let v5 = rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("Early Payment Discount: <b>%(amount)s</b> if paid before <b>%(date)s</b>")).kw("amount", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_discount_amount, "discount_amount")?).kw("currency_obj", rt::call::load(&l_currency, "currency")?))?).kw("date", rt::call::load(&l_date, "date")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setattr(ctx, &rt::call::load(&l_record, "record")?, "example_preview_discount", v5.clone())?;
 }
 }
@@ -27168,7 +28654,7 @@ l_info_by_dates = i11;
 l_date = rt::ops::getitem(ctx, &rt::call::load(&l_info_by_dates, "info_by_dates")?, &rt::Value::str("date"))?;
 l_amount = rt::ops::getitem(ctx, &rt::call::load(&l_info_by_dates, "info_by_dates")?, &rt::Value::str("amount"))?;
 l_example_preview = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_example_preview, "example_preview")?, &rt::Value::str("<div>"))?;
-l_example_preview = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_example_preview, "example_preview")?, &rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("<b>%(count)s#</b> Installment of <b>%(amount)s</b> due on <b style='color: #704A66;'>%(date)s</b>")).kw("count", rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_i, "i")?, &rt::Value::Int(1))?).kw("amount", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_amount, "amount")?).kw("currency_obj", rt::call::load(&l_currency, "currency")?))?).kw("date", rt::call::load(&l_date, "date")?))?)?;
+l_example_preview = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_example_preview, "example_preview")?, &rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("<b>%(count)s#</b> Installment of <b>%(amount)s</b> due on <b style='color: #704A66;'>%(date)s</b>")).kw("count", rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_i, "i")?, &rt::Value::Int(1))?).kw("amount", ctx.host.function(ctx, "odoo.tools.formatLang", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_amount, "amount")?).kw("currency_obj", rt::call::load(&l_currency, "currency")?))?).kw("date", rt::call::load(&l_date, "date")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?;
 l_example_preview = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_example_preview, "example_preview")?, &rt::Value::str("</div>"))?;
 }
 }
@@ -27497,7 +28983,7 @@ let mut p = rt::Params::new("_unlink_except_referenced_terms", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("invoice_payment_term_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?])])).kw("limit", rt::Value::Int(1)))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Uh-oh! Those payment terms are quite popular and can't be deleted since there are still some records referencing them. How about archiving them instead?")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("Uh-oh! Those payment terms are quite popular and can't be deleted since there are still some records referencing them. How about archiving them instead?")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -27518,7 +29004,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_term_line = v2;
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_term_line, "term_line")?, "value")?; let c4 = rt::Value::str("percent"); rt::ops::eq(&c3, &c4)? }) && ((({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_term_line, "term_line")?, "value_amount")?; let c6 = rt::Value::Float(0.0f64); rt::ops::lt(&c5, &c6)? }) || ({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_term_line, "term_line")?, "value_amount")?; let c8 = rt::Value::Float(100.0f64); rt::ops::gt(&c7, &c8)? })))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Percentages on the Payment Terms lines must be between 0 and 100.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("Percentages on the Payment Terms lines must be between 0 and 100.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -27542,11 +29028,11 @@ while let Some(v2) = it1.next()? {
 l_record = v2;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "days_next_month")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "days_next_month")?, "removeprefix", rt::Args::new().pos(rt::Value::str("-")))?, "isnumeric", rt::Args::new())?)?)) {
 if !({ let c3 = rt::Value::Int(0); let c4 = rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "days_next_month")?))?; rt::ops::le(&c3, &c4)? && { let c5 = rt::Value::Int(31); rt::ops::le(&c4, &c5)? } }) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The days added must be between 0 and 31.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("The days added must be between 0 and 31.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 } else {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_payment_term", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The days added must be a number and has to be between 0 and 31.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_payment_term", rt::Args::new().pos(rt::Value::str("The days added must be a number and has to be between 0 and 31.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -28586,19 +30072,19 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_tax = v2;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_tax, "tax")?, "_has_cycle", rt::Args::new().pos(rt::Value::str("children_tax_ids")))?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Recursion found for tax “%s”.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Recursion found for tax “%s”.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "children_tax_ids")?)?; let mut l_child = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_child = v5;
 if rt::ops::truth(&{ let b6 = rt::Value::Bool({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_child, "child")?, "type_tax_use")?; let c8 = rt::Value::tuple(vec![rt::Value::str("none"), rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "type_tax_use")?]); !rt::ops::contains(ctx, &c8, &c7)? }); if rt::ops::truth(&b6)? { b6 } else { rt::Value::Bool({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_child, "child")?, "tax_scope")?; let c10 = rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "tax_scope")?, rt::Value::Bool(false)]); !rt::ops::contains(ctx, &c10, &c9)? }) } })? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The application scope of taxes in a group must be either the same as the group or left empty.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("The application scope of taxes in a group must be either the same as the group or left empty.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&'g11: { let mut it12 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "children_tax_ids")?)?; let mut l_child = rt::Value::Unbound;
 while let Some(v13) = it12.next()? { l_child = v13;
 if rt::ops::truth(&rt::Value::Bool({ let c14 = rt::ops::attr(ctx, &rt::call::load(&l_child, "child")?, "amount_type")?; let c15 = rt::Value::str("group"); rt::ops::eq(&c14, &c15)? }))? { break 'g11 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Nested group of taxes are not allowed.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Nested group of taxes are not allowed.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -28640,7 +30126,7 @@ while let Some(v10) = it9.next()? { l_tax = v10;
 x8.push(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "id")?); } rt::Value::list(x8) }]), rt::Value::tuple(vec![rt::Value::str("tax_ids"), rt::Value::str("in"), { let mut x11: Vec<rt::Value> = Vec::new(); let mut it12 = rt::builtins::iterate(ctx, &rt::call::load(&l_taxes, "taxes")?)?; let mut l_tax = rt::Value::Unbound;
 while let Some(v13) = it12.next()? { l_tax = v13;
 x11.push(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "id")?); } rt::Value::list(x11) }]), rt::Value::str("!"), rt::Value::tuple(vec![rt::Value::str("company_id"), rt::Value::str("child_of"), rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "id")?])])).kw("limit", rt::Value::Int(1)))?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can't change the company of your tax since there are some journal items linked to it.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("You can't change the company of your tax since there are some journal items linked to it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -28676,7 +30162,7 @@ Ok(rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "r
 })
 }))?;
 if { let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_base_line, "base_line")?))?; let c4 = rt::Value::Int(1); !rt::ops::eq(&c3, &c4)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should each contain exactly one line for the base.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should each contain exactly one line for the base.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -29000,7 +30486,7 @@ l_sequence = if { let c7 = rt::ops::attr(ctx, &rt::call::load(&l_repartition_lin
 w9 } } else { { let w10 = rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_refund_sequence, "refund_sequence")?, &rt::Value::Int(1))?; l_refund_sequence = w10.clone();
 w10 } };
 {
-let v14 = { let mut d11 = rt::Dict::default(); d11.insert(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Factor Percent")))?, rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "factor_percent")?)?; d11.insert(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Account")))?, { let b12 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "account_id")?, "display_name")?; if rt::ops::truth(&b12)? { b12 } else { rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("None")))? } })?; d11.insert(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Tax Grids")))?, { let b13 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "tag_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("name")))?; if rt::ops::truth(&b13)? { b13 } else { rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("None")))? } })?; d11.insert(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Use in tax closing")))?, if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "use_in_tax_closing")?)? { rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("True")))? } else { rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("False")))? })?; rt::Value::dict(d11) };
+let v14 = { let mut d11 = rt::Dict::default(); d11.insert(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Factor Percent")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "factor_percent")?)?; d11.insert(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Account")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, { let b12 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "account_id")?, "display_name")?; if rt::ops::truth(&b12)? { b12 } else { rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("None")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } })?; d11.insert(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Tax Grids")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, { let b13 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "tag_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("name")))?; if rt::ops::truth(&b13)? { b13 } else { rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("None")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } })?; d11.insert(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Use in tax closing")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "use_in_tax_closing")?)? { rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("True")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } else { rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("False")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? })?; rt::Value::dict(d11) };
 rt::ops::setitem(ctx, &rt::call::load(&l_repartition_line_info, "repartition_line_info")?, rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_repartition_line, "repartition_line")?, "document_type")?, rt::call::load(&l_sequence, "sequence")?]), v14.clone())?;
 }
 }
@@ -29105,7 +30591,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_record = v2;
 if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "tax_exigibility")?; let c4 = rt::Value::str("on_payment"); rt::ops::eq(&c3, &c4)? }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "cash_basis_transition_account_id")?, "reconcile")?)?)) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("chart_template_load")))?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The cash basis transition account needs to allow reconciliation.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("The cash basis transition account needs to allow reconciliation.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -30232,7 +31718,7 @@ rt::ops::setitem(ctx, &o17, k18, v19)?;
 }
 }
 }
-l_untaxed_amount_subtotal_label = rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Untaxed Amount")))?;
+l_untaxed_amount_subtotal_label = rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Untaxed Amount")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 l_subtotals = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos({
 rt::func("<lambda>", move |ctx, args| {
 let mut p = rt::Params::new("<lambda>", args);
@@ -32272,7 +33758,7 @@ Ok(rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "sequen
 rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "_check_repartition_lines", rt::Args::new().pos(rt::call::load(&l_invoice_repartition_line_ids, "invoice_repartition_line_ids")?))?;
 rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "_check_repartition_lines", rt::Args::new().pos(rt::call::load(&l_refund_repartition_line_ids, "refund_repartition_line_ids")?))?;
 if { let c5 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_invoice_repartition_line_ids, "invoice_repartition_line_ids")?))?; let c6 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_refund_repartition_line_ids, "refund_repartition_line_ids")?))?; !rt::ops::eq(&c5, &c6)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should have the same number of lines.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should have the same number of lines.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_invoice_repartition_line_ids, "invoice_repartition_line_ids")?, "filtered", rt::Args::new().pos({
@@ -32290,7 +33776,7 @@ p.finish()?;
 Ok(rt::Value::Bool({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "repartition_type")?; let c10 = rt::Value::str("tax"); rt::ops::eq(&c9, &c10)? }))
 })
 }))?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoice and credit note repartition should have at least one tax repartition line.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Invoice and credit note repartition should have at least one tax repartition line.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_index = rt::Value::Int(0);
@@ -32298,7 +33784,7 @@ while { let c11 = rt::call::load(&l_index, "index")?; let c12 = rt::builtins::ca
 l_inv_rep_ln = rt::ops::getitem(ctx, &rt::call::load(&l_invoice_repartition_line_ids, "invoice_repartition_line_ids")?, &rt::call::load(&l_index, "index")?)?;
 l_ref_rep_ln = rt::ops::getitem(ctx, &rt::call::load(&l_refund_repartition_line_ids, "refund_repartition_line_ids")?, &rt::call::load(&l_index, "index")?)?;
 if (({ let c13 = rt::ops::attr(ctx, &rt::call::load(&l_inv_rep_ln, "inv_rep_ln")?, "repartition_type")?; let c14 = rt::ops::attr(ctx, &rt::call::load(&l_ref_rep_ln, "ref_rep_ln")?, "repartition_type")?; !rt::ops::eq(&c13, &c14)? }) || ({ let c15 = rt::ops::attr(ctx, &rt::call::load(&l_inv_rep_ln, "inv_rep_ln")?, "factor_percent")?; let c16 = rt::ops::attr(ctx, &rt::call::load(&l_ref_rep_ln, "ref_rep_ln")?, "factor_percent")?; !rt::ops::eq(&c15, &c16)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should match (same percentages, in the same order).")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should match (same percentages, in the same order).")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_index = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_index, "index")?, &rt::Value::Int(1))?;
@@ -32320,7 +33806,7 @@ Ok(rt::Value::Bool({ let c19 = rt::ops::attr(ctx, &rt::call::load(&l_tax_rep, "t
 })
 }))?, "mapped", rt::Args::new().pos(rt::Value::str("factor")))?))?;
 if rt::ops::truth(&self::odoo_tools_float_utils__float_compare(ctx, rt::Args::new().pos(rt::call::load(&l_total_pos_factor, "total_pos_factor")?).pos(rt::Value::Float(1.0f64)).kw("precision_digits", rt::Value::Int(2)))?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should have a total factor (+) equals to 100.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should have a total factor (+) equals to 100.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_total_neg_factor = rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_tax_reps, "tax_reps")?, "filtered", rt::Args::new().pos({
@@ -32332,7 +33818,7 @@ Ok(rt::Value::Bool({ let c21 = rt::ops::attr(ctx, &rt::call::load(&l_tax_rep, "t
 })
 }))?, "mapped", rt::Args::new().pos(rt::Value::str("factor")))?))?;
 if ((rt::ops::truth(&rt::call::load(&l_total_neg_factor, "total_neg_factor")?)?) && (rt::ops::truth(&self::odoo_tools_float_utils__float_compare(ctx, rt::Args::new().pos(rt::call::load(&l_total_neg_factor, "total_neg_factor")?).pos(rt::ops::neg(&rt::Value::Float(1.0f64))?).kw("precision_digits", rt::Value::Int(2)))?)?)) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should have a total factor (-) equals to 100.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Invoice and credit note distribution should have a total factor (-) equals to 100.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -32491,7 +33977,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_record = v2;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "tax_group_id")?, "country_id")?)?) && ({ let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "tax_group_id")?, "country_id")?; let c4 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "country_id")?; !rt::ops::eq(&c3, &c4)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.account_tax", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The tax group must have the same country_id as the tax using it.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("The tax group must have the same country_id as the tax using it.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -33060,7 +34546,7 @@ let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_mandatory_plans_ids
 while let Some(v18) = it17.next()? {
 l_plan_id = v18;
 if { let c19 = self::odoo_tools_float_utils__float_compare(ctx, rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_distribution_by_root_plan, "distribution_by_root_plan")?, "get", rt::Args::new().pos(rt::call::load(&l_plan_id, "plan_id")?).pos(rt::Value::Int(0)))?).pos(rt::Value::Int(100)).kw("precision_digits", rt::call::load(&l_decimal_precision, "decimal_precision")?))?; let c20 = rt::Value::Int(0); !rt::ops::eq(&c19, &c20)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.analytic.models.analytic_mixin", [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()], rt::Args::new().pos(rt::Value::str("One or more lines require a 100% analytic distribution.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.analytic.models.analytic_mixin", rt::Args::new().pos(rt::Value::str("One or more lines require a 100% analytic distribution.")), [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()])?));
 return Err(e);
 }
 }
@@ -33345,22 +34831,22 @@ return Ok(rt::Value::None);
 }
 rt::ops::call_method(ctx, &self::odoo_orm_models__const__logger(ctx)?, "info", rt::Args::new().pos(rt::Value::str("Access Denied by ACLs for operation: %s, uid: %s, model: %s, field: %s")).pos(rt::call::load(&l_operation, "operation")?).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "uid")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "name")?))?;
 l_description = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.model"))?, "_get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?))?, "name")?;
-l_error_msg = rt::translate::here(ctx, "odoo.orm.models", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You do not have enough rights to access the field \"%(field)s\" on %(document_kind)s (%(document_model)s). Please contact your system administrator.\n\nOperation: %(operation)s")).kw("field", rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "name")?).kw("document_kind", rt::call::load(&l_description, "description")?).kw("document_model", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?).kw("operation", rt::call::load(&l_operation, "operation")?))?;
+l_error_msg = rt::translate::told(ctx, "odoo.orm.models", rt::Args::new().pos(rt::Value::str("You do not have enough rights to access the field \"%(field)s\" on %(document_kind)s (%(document_model)s). Please contact your system administrator.\n\nOperation: %(operation)s")).kw("field", rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "name")?).kw("document_kind", rt::call::load(&l_description, "description")?).kw("document_model", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?).kw("operation", rt::call::load(&l_operation, "operation")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "_has_group", rt::Args::new().pos(rt::Value::str("base.group_no_one")))?)? {
 if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "groups")?; let c2 = self::odoo_orm_models__const_NO_ACCESS(ctx)?; rt::ops::eq(&c1, &c2)? } {
-l_allowed_groups_msg = rt::translate::here(ctx, "odoo.orm.models", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("always forbidden")))?;
+l_allowed_groups_msg = rt::translate::told(ctx, "odoo.orm.models", rt::Args::new().pos(rt::Value::str("always forbidden")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "groups")?)?) {
-l_allowed_groups_msg = rt::translate::here(ctx, "odoo.orm.models", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("custom field access rules")))?;
+l_allowed_groups_msg = rt::translate::told(ctx, "odoo.orm.models", rt::Args::new().pos(rt::Value::str("custom field access rules")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else {
 l_groups_list = { let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "groups")?, "split", rt::Args::new().pos(rt::Value::str(",")))?)?; let mut l_g = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_g = v5;
 x3.push(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::call::load(&l_g, "g")?))?); } rt::Value::list(x3) };
 l_groups = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.groups"))?, "union", rt::Args::new().star(&rt::call::load(&l_groups_list, "groups_list")?)?)?, "sorted", rt::Args::new().pos(rt::Value::str("id")))?;
-l_allowed_groups_msg = rt::translate::here(ctx, "odoo.orm.models", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("allowed for groups %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x6: Vec<rt::Value> = Vec::new(); let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_groups, "groups")?)?; let mut l_g = rt::Value::Unbound;
+l_allowed_groups_msg = rt::translate::told(ctx, "odoo.orm.models", rt::Args::new().pos(rt::Value::str("allowed for groups %s")).pos(rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x6: Vec<rt::Value> = Vec::new(); let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_groups, "groups")?)?; let mut l_g = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_g = v8;
-x6.push(rt::builtins::call(ctx, "repr", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_g, "g")?, "display_name")?))?); } rt::Value::list(x6) }))?))?;
+x6.push(rt::builtins::call(ctx, "repr", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_g, "g")?, "display_name")?))?); } rt::Value::list(x6) }))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 }
-l_error_msg = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_error_msg, "error_msg")?, &rt::translate::here(ctx, "odoo.orm.models", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("\nUser: %(user)s\nGroups: %(allowed_groups_msg)s")).kw("user", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "uid")?).kw("allowed_groups_msg", rt::call::load(&l_allowed_groups_msg, "allowed_groups_msg")?))?)?;
+l_error_msg = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_error_msg, "error_msg")?, &rt::translate::told(ctx, "odoo.orm.models", rt::Args::new().pos(rt::Value::str("\nUser: %(user)s\nGroups: %(allowed_groups_msg)s")).kw("user", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "uid")?).kw("allowed_groups_msg", rt::call::load(&l_allowed_groups_msg, "allowed_groups_msg")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?;
 }
 let e = rt::call::exception("odoo.exceptions.AccessError", &rt::Args::new().pos(rt::call::load(&l_error_msg, "error_msg")?));
 return Err(e);
@@ -33378,7 +34864,7 @@ let mut l_self = p.required("self")?;
 let mut l_word = p.required("word")?;
 p.finish()?;
 if !(rt::ops::truth(&rt::ops::call_method(ctx, &self::odoo_orm_models__const_regex_order(ctx)?, "match", rt::Args::new().pos(rt::call::load(&l_word, "word")?))?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.orm.models", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invalid \"order\" specified (%s). A valid \"order\" specification is a comma-separated list of valid field names (optionally followed by asc/desc for the direction)")).pos(rt::call::load(&l_word, "word")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.orm.models", rt::Args::new().pos(rt::Value::str("Invalid \"order\" specified (%s). A valid \"order\" specification is a comma-separated list of valid field names (optionally followed by asc/desc for the direction)")).pos(rt::call::load(&l_word, "word")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -35894,7 +37380,7 @@ return Ok(v15);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
 Err(e16) if matches!(&*e16.kind, "KeyError" | "TypeError" | "ValueError") => {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.ir_sequence", [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)], rt::Args::new().pos(rt::Value::str("Invalid prefix or suffix for sequence “%s”")).pos(rt::ops::attr(ctx, &l_self.get("self")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.ir_sequence", rt::Args::new().pos(rt::Value::str("Invalid prefix or suffix for sequence “%s”")).pos(rt::ops::attr(ctx, &l_self.get("self")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
 Err(e16) => return Err(e16),
@@ -36547,7 +38033,7 @@ let mut p = rt::Params::new("_ensure_provider_is_not_disabled", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 if { let c1 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "provider_id")?, "state")?; let c2 = rt::Value::str("disabled"); rt::ops::eq(&c1, &c2)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Making a request to the provider is not possible because the provider is disabled.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("Making a request to the provider is not possible because the provider is disabled.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -36585,15 +38071,15 @@ l_msg_values = { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("tx_
 {
 let m6 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state")?;
 if rt::ops::eq(&m6, &rt::Value::str("pending"))? {
-l_received_message = rt::translate::here(ctx, "odoo.addons.payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s is pending.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?)?;
+l_received_message = rt::translate::told(ctx, "odoo.addons.payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s is pending.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?, [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else if rt::ops::eq(&m6, &rt::Value::str("authorized"))? {
-l_received_message = rt::translate::here(ctx, "odoo.addons.payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s has been authorized.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?)?;
+l_received_message = rt::translate::told(ctx, "odoo.addons.payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s has been authorized.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?, [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else if rt::ops::eq(&m6, &rt::Value::str("done"))? {
-l_received_message = rt::translate::here(ctx, "odoo.addons.payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s has been confirmed.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?)?;
+l_received_message = rt::translate::told(ctx, "odoo.addons.payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s has been confirmed.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?, [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else if rt::ops::eq(&m6, &rt::Value::str("cancel"))? {
-l_received_message = rt::translate::here(ctx, "odoo.addons.payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s has been canceled.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?)?;
+l_received_message = rt::translate::told(ctx, "odoo.addons.payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s has been canceled.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?, [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else if rt::ops::eq(&m6, &rt::Value::str("error"))? {
-l_received_message = rt::translate::here(ctx, "odoo.addons.payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s encountered an error.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?)?;
+l_received_message = rt::translate::told(ctx, "odoo.addons.payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("The %(tx_label)s %(ref)s of %(formatted_amount)s encountered an error.")).star_kw(&rt::call::load(&l_msg_values, "msg_values")?)?, [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else if true {
 l_received_message = rt::Value::None;
 }
@@ -36617,9 +38103,9 @@ p.finish()?;
 let mut l_sent_message = rt::Value::Unbound;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
 if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "operation")?; let c2 = rt::Value::set(rt::Set::collect(vec![rt::Value::str("online_redirect"), rt::Value::str("online_direct"), rt::Value::str("online_token"), rt::Value::str("offline")])?); rt::ops::contains(ctx, &c2, &c1)? } {
-l_sent_message = rt::translate::here(ctx, "odoo.addons.payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The transaction %(ref)s of %(formatted_amount)s has been initiated.")).kw("ref", rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_html_link", rt::Args::new())?).kw("formatted_amount", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "format", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?))?))?;
+l_sent_message = rt::translate::told(ctx, "odoo.addons.payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("The transaction %(ref)s of %(formatted_amount)s has been initiated.")).kw("ref", rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_html_link", rt::Args::new())?).kw("formatted_amount", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "format", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "operation")?; let c4 = rt::Value::str("refund"); rt::ops::eq(&c3, &c4)? } {
-l_sent_message = rt::translate::here(ctx, "odoo.addons.payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The refund %(ref)s of %(formatted_amount)s has been initiated.")).kw("ref", rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_html_link", rt::Args::new())?).kw("formatted_amount", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "format", rt::Args::new().pos(rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?)?))?))?;
+l_sent_message = rt::translate::told(ctx, "odoo.addons.payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("The refund %(ref)s of %(formatted_amount)s has been initiated.")).kw("ref", rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_html_link", rt::Args::new())?).kw("formatted_amount", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "format", rt::Args::new().pos(rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?)?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 } else {
 l_sent_message = rt::Value::None;
 }
@@ -36722,14 +38208,14 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._name`, addons/payment/models/payment_transaction.py:25-25
 pub fn payment_transaction___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._name#79.708", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._name#81.708", |ctx| {
 Ok(rt::Value::str("payment.transaction"))
 })?, args)
 }
 
 /// `payment.transaction._order`, addons/payment/models/payment_transaction.py:27-27
 pub fn payment_transaction___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._order#79.783", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._order#81.783", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -36808,7 +38294,7 @@ l__writeoff_lines = i22;
 l_name = rt::Value::str([rt::format::text(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "payment_id")?, "payment_method_line_id")?, "name")?)?, ": ".to_string(), rt::format::text(&rt::call::load(&l_reference, "reference")?)?].concat());
 rt::ops::call_method(ctx, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_liquidity_lines, "liquidity_lines")?, &rt::call::load(&l_counterpart_lines, "counterpart_lines")?)?, "write", rt::Args::new().pos({ let mut d23 = rt::Dict::default(); d23.insert(rt::Value::str("name"), rt::call::load(&l_name, "name")?)?; rt::Value::dict(d23) }))?;
 }
-l_message = rt::translate::here(ctx, "odoo.addons.account_payment.models.payment_transaction", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The payment related to transaction %(ref)s has been posted: %(link)s")).kw("ref", rt::ops::call_method(ctx, &rt::call::load(&l_tx, "tx")?, "_get_html_link", rt::Args::new())?).kw("link", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "payment_id")?, "_get_html_link", rt::Args::new())?))?;
+l_message = rt::translate::told(ctx, "odoo.addons.account_payment.models.payment_transaction", rt::Args::new().pos(rt::Value::str("The payment related to transaction %(ref)s has been posted: %(link)s")).kw("ref", rt::ops::call_method(ctx, &rt::call::load(&l_tx, "tx")?, "_get_html_link", rt::Args::new())?).kw("link", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "payment_id")?, "_get_html_link", rt::Args::new())?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::call_method(ctx, &rt::call::load(&l_tx, "tx")?, "_log_message_on_linked_documents", rt::Args::new().pos(rt::call::load(&l_message, "message")?))?;
 }
 }
@@ -36835,7 +38321,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._rec_name`, addons/payment/models/payment_transaction.py:28-28
 pub fn payment_transaction___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._rec_name#79.806", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._rec_name#81.806", |ctx| {
 Ok(rt::Value::str("reference"))
 })?, args)
 }
@@ -37063,35 +38549,35 @@ Ok(rt::Value::None)
 
 /// `product.category._name`, addons/product/models/product_category.py:9-9
 pub fn product_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._name#70.227", |ctx| {
+rt::ops::class_value(ctx.global("product.category._name#72.227", |ctx| {
 Ok(rt::Value::str("product.category"))
 })?, args)
 }
 
 /// `product.category._order`, addons/product/models/product_category.py:15-15
 pub fn product_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._order#70.415", |ctx| {
+rt::ops::class_value(ctx.global("product.category._order#72.415", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
 
 /// `product.category._parent_name`, addons/product/models/product_category.py:12-12
 pub fn product_category___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_name#70.327", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_name#72.327", |ctx| {
 Ok(rt::Value::str("parent_id"))
 })?, args)
 }
 
 /// `product.category._parent_store`, addons/product/models/product_category.py:13-13
 pub fn product_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_store#70.358", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_store#72.358", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `product.category._rec_name`, addons/product/models/product_category.py:14-14
 pub fn product_category___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._rec_name#70.383", |ctx| {
+rt::ops::class_value(ctx.global("product.category._rec_name#72.383", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -37118,7 +38604,7 @@ l_category = i8;
 let i9 = u7.next().unwrap_or(rt::Value::None);
 l_vals = i9;
 {
-let v10 = rt::translate::here(ctx, "odoo.addons.product.models.product_category", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_category, "category")?, "name")?))?;
+let v10 = rt::translate::told(ctx, "odoo.addons.product.models.product_category", rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_category, "category")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("name"), v10.clone())?;
 }
 }
@@ -37133,7 +38619,7 @@ Ok(rt::Value::None)
 
 /// `product.product._check_company_domain`, addons/product/models/product_product.py:22-22
 pub fn product_product___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._check_company_domain#75.676", |ctx| {
+rt::ops::class_value(ctx.global("product.product._check_company_domain#77.676", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -37633,14 +39119,14 @@ Ok(rt::Value::None)
 
 /// `product.product._name`, addons/product/models/product_product.py:17-17
 pub fn product_product___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._name#75.461", |ctx| {
+rt::ops::class_value(ctx.global("product.product._name#77.461", |ctx| {
 Ok(rt::Value::str("product.product"))
 })?, args)
 }
 
 /// `product.product._order`, addons/product/models/product_product.py:21-21
 pub fn product_product___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._order#75.638", |ctx| {
+rt::ops::class_value(ctx.global("product.product._order#77.638", |ctx| {
 Ok(rt::Value::str("default_code, name, id"))
 })?, args)
 }
@@ -38115,7 +39601,7 @@ Ok(rt::Value::None)
 
 /// `product.template._check_company_domain`, addons/product/models/product_template.py:24-24
 pub fn product_template___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._check_company_domain#71.701", |ctx| {
+rt::ops::class_value(ctx.global("product.template._check_company_domain#73.701", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -38593,11 +40079,11 @@ l_res = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx,
 l_joined = rt::Value::list(vec![]);
 l_included = rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::str("total_included"))?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_currency, "currency")?, "compare_amounts", rt::Args::new().pos(rt::call::load(&l_included, "included")?).pos(rt::call::load(&l_price, "price")?))?)? {
-rt::ops::call_method(ctx, &rt::call::load(&l_joined, "joined")?, "append", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.product", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%(amount)s Incl. Taxes")).kw("amount", ctx.host.function(ctx, "odoo.tools.format_amount", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_included, "included")?).pos(rt::call::load(&l_currency, "currency")?))?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_joined, "joined")?, "append", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.product", rt::Args::new().pos(rt::Value::str("%(amount)s Incl. Taxes")).kw("amount", ctx.host.function(ctx, "odoo.tools.format_amount", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_included, "included")?).pos(rt::call::load(&l_currency, "currency")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?))?;
 }
 l_excluded = rt::ops::getitem(ctx, &rt::call::load(&l_res, "res")?, &rt::Value::str("total_excluded"))?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_currency, "currency")?, "compare_amounts", rt::Args::new().pos(rt::call::load(&l_excluded, "excluded")?).pos(rt::call::load(&l_price, "price")?))?)? {
-rt::ops::call_method(ctx, &rt::call::load(&l_joined, "joined")?, "append", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.product", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%(amount)s Excl. Taxes")).kw("amount", ctx.host.function(ctx, "odoo.tools.format_amount", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_excluded, "excluded")?).pos(rt::call::load(&l_currency, "currency")?))?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_joined, "joined")?, "append", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.product", rt::Args::new().pos(rt::Value::str("%(amount)s Excl. Taxes")).kw("amount", ctx.host.function(ctx, "odoo.tools.format_amount", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_excluded, "excluded")?).pos(rt::call::load(&l_currency, "currency")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?))?;
 }
 if rt::ops::truth(&rt::call::load(&l_joined, "joined")?)? {
 l_tax_string = rt::Value::str(["(= ".to_string(), rt::format::text(&rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::call::load(&l_joined, "joined")?))?)?, ")".to_string()].concat());
@@ -39104,14 +40590,14 @@ Ok(rt::Value::None)
 
 /// `product.template._name`, addons/product/models/product_template.py:19-19
 pub fn product_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._name#71.503", |ctx| {
+rt::ops::class_value(ctx.global("product.template._name#73.503", |ctx| {
 Ok(rt::Value::str("product.template"))
 })?, args)
 }
 
 /// `product.template._order`, addons/product/models/product_template.py:22-22
 pub fn product_template___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._order#71.632", |ctx| {
+rt::ops::class_value(ctx.global("product.template._order#73.632", |ctx| {
 Ok(rt::Value::str("is_favorite desc, name"))
 })?, args)
 }
@@ -39187,7 +40673,7 @@ l_template = i8;
 let i9 = u7.next().unwrap_or(rt::Value::None);
 l_vals = i9;
 {
-let v10 = rt::translate::here(ctx, "odoo.addons.product.models.product_template", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, "name")?))?;
+let v10 = rt::translate::told(ctx, "odoo.addons.product.models.product_template", rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("name"), v10.clone())?;
 }
 }
@@ -39409,28 +40895,28 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._name`, addons/product/models/product_template_attribute_line.py:12-12
 pub fn product_template_attribute_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._name#76.450", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._name#78.450", |ctx| {
 Ok(rt::Value::str("product.template.attribute.line"))
 })?, args)
 }
 
 /// `product.template.attribute.line._order`, addons/product/models/product_template_attribute_line.py:16-16
 pub fn product_template_attribute_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._order#76.634", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._order#78.634", |ctx| {
 Ok(rt::Value::str("sequence, attribute_id, id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_name`, addons/product/models/product_template_attribute_line.py:13-13
 pub fn product_template_attribute_line___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#76.496", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#78.496", |ctx| {
 Ok(rt::Value::str("attribute_id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_names_search`, addons/product/models/product_template_attribute_line.py:14-14
 pub fn product_template_attribute_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#76.527", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#78.527", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("attribute_id"), rt::Value::str("value_ids")]))
 })?, args)
 }
@@ -39597,7 +41083,7 @@ let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v4) = it3.next()? {
 l_ptal = v4;
 if { let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "product_tmpl_id")?, "id")?; let c6 = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("product_tmpl_id"))?; !rt::ops::eq(&c5, &c6)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.product.models.product_template_attribute_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot move the attribute %(attribute)s from the product %(product_src)s to the product %(product_dest)s.")).kw("attribute", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "attribute_id")?, "display_name")?).kw("product_src", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "product_tmpl_id")?, "display_name")?).kw("product_dest", rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("product_tmpl_id"))?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.product.models.product_template_attribute_line", rt::Args::new().pos(rt::Value::str("You cannot move the attribute %(attribute)s from the product %(product_src)s to the product %(product_dest)s.")).kw("attribute", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "attribute_id")?, "display_name")?).kw("product_src", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "product_tmpl_id")?, "display_name")?).kw("product_dest", rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("product_tmpl_id"))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -39609,7 +41095,7 @@ let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v10) = it9.next()? {
 l_ptal = v10;
 if { let c11 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "attribute_id")?, "id")?; let c12 = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("attribute_id"))?; !rt::ops::eq(&c11, &c12)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.product.models.product_template_attribute_line", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("On the product %(product)s you cannot transform the attribute %(attribute_src)s into the attribute %(attribute_dest)s.")).kw("product", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "product_tmpl_id")?, "display_name")?).kw("attribute_src", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "attribute_id")?, "display_name")?).kw("attribute_dest", rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("attribute_id"))?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.product.models.product_template_attribute_line", rt::Args::new().pos(rt::Value::str("On the product %(product)s you cannot transform the attribute %(attribute_src)s into the attribute %(attribute_dest)s.")).kw("product", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "product_tmpl_id")?, "display_name")?).kw("attribute_src", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "attribute_id")?, "display_name")?).kw("attribute_dest", rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("attribute_id"))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -39740,7 +41226,7 @@ pub fn product_template_attribute_value___is_from_single_value_line(_ctx: &rt::C
 
 /// `product.template.attribute.value._name`, addons/product/models/product_template_attribute_value.py:15-15
 pub fn product_template_attribute_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._name#77.460", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._name#79.460", |ctx| {
 Ok(rt::Value::str("product.template.attribute.value"))
 })?, args)
 }
@@ -39767,7 +41253,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._order`, addons/product/models/product_template_attribute_value.py:17-17
 pub fn product_template_attribute_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._order#77.561", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._order#79.561", |ctx| {
 Ok(rt::Value::str("attribute_line_id, product_attribute_value_id, id"))
 })?, args)
 }
@@ -39802,7 +41288,7 @@ p.finish()?;
 if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_v = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::Value::str("ptav_product_variant_ids"); let c5 = rt::call::load(&l_v, "v")?; rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.product.models.product_template_attribute_value", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot update related variants from the values. Please update related values from the variants.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.product.models.product_template_attribute_value", rt::Args::new().pos(rt::Value::str("You cannot update related variants from the values. Please update related values from the variants.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 return Ok(rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?);
@@ -39831,7 +41317,7 @@ let mut l_res = rt::Value::Unbound;
 let mut l_values = rt::Value::Unbound;
 l_values = rt::call::load(&l_vals, "vals")?;
 if { let c1 = rt::Value::str("ptav_product_variant_ids"); let c2 = rt::call::load(&l_values, "values")?; rt::ops::contains(ctx, &c2, &c1)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.product.models.product_template_attribute_value", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot update related variants from the values. Please update related values from the variants.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.product.models.product_template_attribute_value", rt::Args::new().pos(rt::Value::str("You cannot update related variants from the values. Please update related values from the variants.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_pav_in_values = rt::Value::Bool({ let c3 = rt::Value::str("product_attribute_value_id"); let c4 = rt::call::load(&l_values, "values")?; rt::ops::contains(ctx, &c4, &c3)? });
@@ -39842,11 +41328,11 @@ let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v8) = it7.next()? {
 l_ptav = v8;
 if ((rt::ops::truth(&rt::call::load(&l_pav_in_values, "pav_in_values")?)?) && ({ let c9 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "product_attribute_value_id")?, "id")?; let c10 = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("product_attribute_value_id"))?; !rt::ops::eq(&c9, &c10)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.product.models.product_template_attribute_value", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot change the value of the value %(value)s set on product %(product)s.")).kw("value", rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "display_name")?).kw("product", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "product_tmpl_id")?, "display_name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.product.models.product_template_attribute_value", rt::Args::new().pos(rt::Value::str("You cannot change the value of the value %(value)s set on product %(product)s.")).kw("value", rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "display_name")?).kw("product", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "product_tmpl_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if ((rt::ops::truth(&rt::call::load(&l_product_in_values, "product_in_values")?)?) && ({ let c11 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "product_tmpl_id")?, "id")?; let c12 = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("product_tmpl_id"))?; !rt::ops::eq(&c11, &c12)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.product.models.product_template_attribute_value", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot change the product of the value %(value)s set on product %(product)s.")).kw("value", rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "display_name")?).kw("product", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "product_tmpl_id")?, "display_name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.product.models.product_template_attribute_value", rt::Args::new().pos(rt::Value::str("You cannot change the product of the value %(value)s set on product %(product)s.")).kw("value", rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "display_name")?).kw("product", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "product_tmpl_id")?, "display_name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -40017,7 +41503,7 @@ Ok({ let b1 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::lo
 })
 }))?;
 if rt::ops::truth(&rt::call::load(&l_companies, "companies")?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.company", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Can't disable restricted audit trail: forced by localization.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.company", rt::Args::new().pos(rt::Value::str("Can't disable restricted audit trail: forced by localization.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -40049,7 +41535,7 @@ l_year = rt::ops::attr(ctx, &rt::builtins::call(ctx, "datetime.datetime.now", rt
 }
 l_max_day = rt::ops::getitem(ctx, &rt::builtins::call(ctx, "calendar.monthrange", rt::Args::new().pos(rt::call::load(&l_year, "year")?).pos(rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "fiscalyear_last_month")?))?))?, &rt::Value::Int(1))?;
 if (({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "fiscalyear_last_day")?; let c8 = rt::Value::Int(0); rt::ops::le(&c7, &c8)? }) || ({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "fiscalyear_last_day")?; let c10 = rt::call::load(&l_max_day, "max_day")?; rt::ops::gt(&c9, &c10)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.company", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invalid fiscal year last day")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.company", rt::Args::new().pos(rt::Value::str("Invalid fiscal year last day")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -41272,21 +42758,21 @@ Ok(rt::Value::None)
 
 /// `res.country._name`, odoo/addons/base/models/res_country.py:33-33
 pub fn res_country___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._name#72.648", |ctx| {
+rt::ops::class_value(ctx.global("res.country._name#74.648", |ctx| {
 Ok(rt::Value::str("res.country"))
 })?, args)
 }
 
 /// `res.country._order`, odoo/addons/base/models/res_country.py:35-35
 pub fn res_country___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._order#72.703", |ctx| {
+rt::ops::class_value(ctx.global("res.country._order#74.703", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.country._rec_names_search`, odoo/addons/base/models/res_country.py:36-36
 pub fn res_country___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._rec_names_search#72.727", |ctx| {
+rt::ops::class_value(ctx.global("res.country._rec_names_search#74.727", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -41363,7 +42849,7 @@ Ok(rt::Value::None)
 
 /// `res.country.group._name`, odoo/addons/base/models/res_country.py:182-182
 pub fn res_country_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._name#72.7672", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._name#74.7672", |ctx| {
 Ok(rt::Value::str("res.country.group"))
 })?, args)
 }
@@ -41452,21 +42938,21 @@ Ok(rt::Value::None)
 
 /// `res.country.state._name`, odoo/addons/base/models/res_country.py:209-209
 pub fn res_country_state___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._name#72.8539", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._name#74.8539", |ctx| {
 Ok(rt::Value::str("res.country.state"))
 })?, args)
 }
 
 /// `res.country.state._order`, odoo/addons/base/models/res_country.py:211-211
 pub fn res_country_state___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._order#72.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._order#74.8606", |ctx| {
 Ok(rt::Value::str("code, id"))
 })?, args)
 }
 
 /// `res.country.state._rec_names_search`, odoo/addons/base/models/res_country.py:212-212
 pub fn res_country_state___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._rec_names_search#72.8630", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._rec_names_search#74.8630", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -42684,7 +44170,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_partner = v2;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "barcode")?)?) && ({ let c3 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("barcode"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "barcode")?])])))?; let c4 = rt::Value::Int(1); rt::ops::gt(&c3, &c4)? })) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Another partner already has this barcode")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("Another partner already has this barcode")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -42709,7 +44195,7 @@ let mut p = rt::Params::new("_check_parent_id", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_has_cycle", rt::Args::new())?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot create recursive Partner hierarchies.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("You cannot create recursive Partner hierarchies.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -42741,7 +44227,7 @@ let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_companies, "companie
 while let Some(v3) = it2.next()? {
 l_company = v3;
 if { let c4 = rt::call::load(&l_company, "company")?; let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "partner_id")?, "company_id")?; !rt::ops::eq(&c4, &c5)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The company assigned to this partner does not match the company this partner represents.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("The company assigned to this partner does not match the company this partner represents.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -42892,7 +44378,7 @@ Ok(rt::ops::call_method(ctx, &rt::call::load(&l_p, "p")?, "_get_account_statisti
 }))?)?;
 while let Some(v2) = it1.next()? {
 l_partner = v2;
-l_stat_info = { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("iconClass"), rt::Value::str("fa-pencil-square-o"))?; d3.insert(rt::Value::str("value"), rt::ops::call_method(ctx, &rt::call::load(&l_partner, "partner")?, "_get_account_statistics_count", rt::Args::new())?)?; d3.insert(rt::Value::str("label"), rt::translate::here(ctx, "odoo.addons.account.models.partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoices/Bills/Mandates")))?)?; d3.insert(rt::Value::str("tagClass"), rt::Value::str("o_tag_color_9"))?; rt::Value::dict(d3) };
+l_stat_info = { let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("iconClass"), rt::Value::str("fa-pencil-square-o"))?; d3.insert(rt::Value::str("value"), rt::ops::call_method(ctx, &rt::call::load(&l_partner, "partner")?, "_get_account_statistics_count", rt::Args::new())?)?; d3.insert(rt::Value::str("label"), rt::translate::told(ctx, "odoo.addons.account.models.partner", rt::Args::new().pos(rt::Value::str("Invoices/Bills/Mandates")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d3.insert(rt::Value::str("tagClass"), rt::Value::str("o_tag_color_9"))?; rt::Value::dict(d3) };
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_data_list, "data_list")?, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "id")?)?, "append", rt::Args::new().pos(rt::call::load(&l_stat_info, "stat_info")?))?;
 }
 }
@@ -43079,7 +44565,7 @@ while let Some(v2) = it1.next()? {
 l_company = v2;
 l_country_code = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "country_id")?, "code")?;
 {
-let v3 = rt::ops::call_method(ctx, &rt::call::load(&l_label_by_country, "label_by_country")?, "get", rt::Args::new().pos(rt::call::load(&l_country_code, "country_code")?).pos(rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Company ID")))?))?;
+let v3 = rt::ops::call_method(ctx, &rt::call::load(&l_label_by_country, "label_by_country")?, "get", rt::Args::new().pos(rt::call::load(&l_country_code, "country_code")?).pos(rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("Company ID")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?))?;
 rt::ops::setattr(ctx, &rt::call::load(&l_company, "company")?, "company_registry_label", v3.clone())?;
 }
 }
@@ -43717,22 +45203,22 @@ while let Some(v2) = it1.next()? {
 l_partner = v2;
 if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "type")?; let c4 = rt::Value::str("invoice"); rt::ops::eq(&c3, &c4)? } {
 {
-let v5 = rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Invoice Address")))?;
+let v5 = rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("Invoice Address")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setattr(ctx, &rt::call::load(&l_partner, "partner")?, "type_address_label", v5.clone())?;
 }
 } else if { let c6 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "type")?; let c7 = rt::Value::str("delivery"); rt::ops::eq(&c6, &c7)? } {
 {
-let v8 = rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Delivery Address")))?;
+let v8 = rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("Delivery Address")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setattr(ctx, &rt::call::load(&l_partner, "partner")?, "type_address_label", v8.clone())?;
 }
 } else if (({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "type")?; let c10 = rt::Value::str("contact"); rt::ops::eq(&c9, &c10)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "parent_id")?)?)) {
 {
-let v11 = rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Company Address")))?;
+let v11 = rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("Company Address")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setattr(ctx, &rt::call::load(&l_partner, "partner")?, "type_address_label", v11.clone())?;
 }
 } else {
 {
-let v12 = rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Address")))?;
+let v12 = rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("Address")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setattr(ctx, &rt::call::load(&l_partner, "partner")?, "type_address_label", v12.clone())?;
 }
 }
@@ -43811,7 +45297,7 @@ let mut p = rt::Params::new("_compute_vat_label", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 {
-let v2 = { let b1 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "country_id")?, "vat_label")?; if rt::ops::truth(&b1)? { b1 } else { rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Tax ID")))? } };
+let v2 = { let b1 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "country_id")?, "vat_label")?; if rt::ops::truth(&b1)? { b1 } else { rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("Tax ID")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } };
 rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "vat_label", v2.clone())?;
 }
 Ok(rt::Value::None)
@@ -44329,16 +45815,16 @@ if !(rt::ops::truth(&rt::call::load(&l_users, "users")?)?) {
 return Ok(rt::Value::None);
 }
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.users"))?, "sudo", rt::Args::new().pos(rt::Value::Bool(false)))?, "has_access", rt::Args::new().pos(rt::Value::str("write")))?)? {
-l_error_msg = rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot delete contacts linked to an active user.\nYou should rather archive them after archiving their associated user.\n\nLinked active users : %(names)s")).kw("names", rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_users, "users")?)?; let mut l_u = rt::Value::Unbound;
+l_error_msg = rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("You cannot delete contacts linked to an active user.\nYou should rather archive them after archiving their associated user.\n\nLinked active users : %(names)s")).kw("names", rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_users, "users")?)?; let mut l_u = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_u = v3;
-x1.push(rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "display_name")?); } rt::Value::list(x1) }))?))?;
+x1.push(rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "display_name")?); } rt::Value::list(x1) }))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 l_action_error = rt::ops::call_method(ctx, &rt::call::load(&l_users, "users")?, "_action_show", rt::Args::new())?;
-let e = rt::call::exception("odoo.exceptions.RedirectWarning", &rt::Args::new().pos(rt::call::load(&l_error_msg, "error_msg")?).pos(rt::call::load(&l_action_error, "action_error")?).pos(rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Go to users")))?));
+let e = rt::call::exception("odoo.exceptions.RedirectWarning", &rt::Args::new().pos(rt::call::load(&l_error_msg, "error_msg")?).pos(rt::call::load(&l_action_error, "action_error")?).pos(rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("Go to users")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 } else {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot delete contacts linked to an active user.\nAsk an administrator to archive their associated user first.\n\nLinked active users :\n%(names)s")).kw("names", rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x4: Vec<rt::Value> = Vec::new(); let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_users, "users")?)?; let mut l_u = rt::Value::Unbound;
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("You cannot delete contacts linked to an active user.\nAsk an administrator to archive their associated user first.\n\nLinked active users :\n%(names)s")).kw("names", rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x4: Vec<rt::Value> = Vec::new(); let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_users, "users")?)?; let mut l_u = rt::Value::Unbound;
 while let Some(v6) = it5.next()? { l_u = v6;
-x4.push(rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "display_name")?); } rt::Value::list(x4) }))?))?));
+x4.push(rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "display_name")?); } rt::Value::list(x4) }))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -44356,7 +45842,7 @@ p.finish()?;
 let mut l_moves = rt::Value::Unbound;
 l_moves = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "env")?, &rt::Value::str("account.move"))?, "search_count", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("partner_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?]), rt::Value::tuple(vec![rt::Value::str("state"), rt::Value::str("in"), rt::Value::list(vec![rt::Value::str("draft"), rt::Value::str("posted")])])])))?;
 if rt::ops::truth(&rt::call::load(&l_moves, "moves")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The partner cannot be deleted because it is used in Accounting")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.partner", rt::Args::new().pos(rt::Value::str("The partner cannot be deleted because it is used in Accounting")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -44513,7 +45999,7 @@ return Ok(rt::Value::None);
 }
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
 if !(rt::ops::truth(&rt::call::load(&l_currency, "currency")?)?) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Currency must always be provided in order to generate a QR-code")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("Currency must always be provided in order to generate a QR-code")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_available_qr_methods = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "get_available_qr_methods_in_sequence", rt::Args::new())?;
@@ -44558,7 +46044,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_bank = v2;
 if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_bank, "bank")?, "allow_out_payment")?)?) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_bank, "bank")?, "_user_can_trust", rt::Args::new())?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You do not have the right to trust or un-trust a bank account.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("You do not have the right to trust or un-trust a bank account.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -44702,7 +46188,7 @@ if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(
 let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_acc = v2;
-l_trusted_label = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_acc, "acc")?, "allow_out_payment")?)? { rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("trusted")))? } else { rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("untrusted")))? };
+l_trusted_label = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_acc, "acc")?, "allow_out_payment")?)? { rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("trusted")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } else { rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("untrusted")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? };
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_acc, "acc")?, "bank_id")?)? {
 l_name = rt::Value::str([rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_acc, "acc")?, "acc_number")?)?, " - ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_acc, "acc")?, "bank_id")?, "name")?)?, " (".to_string(), rt::format::text(&rt::call::load(&l_trusted_label, "trusted_label")?)?, ")".to_string()].concat());
 } else {
@@ -44951,7 +46437,7 @@ w9 })?) && (rt::ops::truth(&{ let w10 = rt::ops::call_method(ctx, &rt::call::loa
 w10 })?)) {
 l_archived_res_partner_bank = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner.bank"))?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("active"), rt::Value::str("="), rt::Value::Bool(false)]), rt::Value::tuple(vec![rt::Value::str("partner_id"), rt::Value::str("="), rt::call::load(&l_partner_id, "partner_id")?]), rt::Value::tuple(vec![rt::Value::str("acc_number"), rt::Value::str("="), rt::call::load(&l_acc_number, "acc_number")?])])))?;
 if rt::ops::truth(&rt::call::load(&l_archived_res_partner_bank, "archived_res_partner_bank")?)? {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("A bank account with Account Number %(number)s already exists for Partner %(partner)s, but is archived. Please unarchive it instead.")).kw("number", rt::call::load(&l_acc_number, "acc_number")?).kw("partner", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_archived_res_partner_bank, "archived_res_partner_bank")?, "partner_id")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("A bank account with Account Number %(number)s already exists for Partner %(partner)s, but is archived. Please unarchive it instead.")).kw("number", rt::call::load(&l_acc_number, "acc_number")?).kw("partner", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_archived_res_partner_bank, "archived_res_partner_bank")?, "partner_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -44972,7 +46458,7 @@ let v16 = rt::Value::Bool(true);
 rt::ops::setattr(ctx, &rt::call::load(&l_account, "account")?, "allow_out_payment", v16.clone())?;
 }
 }
-l_msg = rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Bank Account %s created")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_account, "account")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?)?].concat())))?))?;
+l_msg = rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("Bank Account %s created")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_account, "account")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?)?].concat())))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "partner_id")?, "_message_log", rt::Args::new().kw("body", rt::call::load(&l_msg, "msg")?))?;
 }
 }
@@ -45075,7 +46561,7 @@ let mut l_msg = rt::Value::Unbound;
 let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_account = v2;
-l_msg = rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Bank Account %(link)s with number %(number)s archived")).kw("link", rt::ops::call_method(ctx, &rt::call::load(&l_account, "account")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?)?].concat())))?).kw("number", rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "acc_number")?))?;
+l_msg = rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("Bank Account %(link)s with number %(number)s archived")).kw("link", rt::ops::call_method(ctx, &rt::call::load(&l_account, "account")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?)?].concat())))?).kw("number", rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "acc_number")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "partner_id")?, "_message_log", rt::Args::new().kw("body", rt::call::load(&l_msg, "msg")?))?;
 }
 }
@@ -45169,13 +46655,13 @@ let mut l_fname = rt::Value::Unbound;
 while let Some(v16) = it15.next()? { l_fname = v16;
 let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_trusted_accounts, "trusted_accounts")?)?; while let Some(v18) = it17.next()? { l_account = v18;
 if rt::ops::truth(&rt::Value::Bool({ let c19 = rt::ops::getitem(ctx, &rt::call::load(&l_account, "account")?, &rt::call::load(&l_fname, "fname")?)?; let c20 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?, "convert_to_record", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?, "convert_to_cache", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::call::load(&l_fname, "fname")?)?).pos(rt::call::load(&l_account, "account")?))?).pos(rt::call::load(&l_account, "account")?))?; !rt::ops::eq(&c19, &c20)? }))? { break 'g14 rt::Value::Bool(true); } } } rt::Value::Bool(false) })?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot modify the account number or partner of an account that has been trusted.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("You cannot modify the account number or partner of an account that has been trusted.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if (({ let c21 = rt::Value::str("allow_out_payment"); let c22 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c22, &c21)? }) && (rt::ops::truth(&'g23: { let mut it24 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_bank = rt::Value::Unbound;
 while let Some(v25) = it24.next()? { l_bank = v25;
 if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_bank, "bank")?, "_user_can_trust", rt::Args::new())?)?)))? { break 'g23 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You do not have the rights to trust or un-trust accounts.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("You do not have the rights to trust or un-trust accounts.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_res = self::res_partner_bank__write__0(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_vals, "vals")?))?;
@@ -45192,7 +46678,7 @@ let i32 = u30.next().unwrap_or(rt::Value::None);
 l_initial_values = i32;
 l_tracking_value_ids = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_account, "account")?, "_mail_track", rt::Args::new().pos(rt::call::load(&l_fields_definition, "fields_definition")?).pos(rt::call::load(&l_initial_values, "initial_values")?))?, &rt::Value::Int(1))?;
 if rt::ops::truth(&rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?)? {
-l_msg = rt::translate::here(ctx, "odoo.addons.account.models.res_partner_bank", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Bank Account %s updated")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_account, "account")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?)?].concat())))?))?;
+l_msg = rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("Bank Account %s updated")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_account, "account")?, "_get_html_link", rt::Args::new().kw("title", rt::Value::str(["#".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?)?].concat())))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "partner_id")?, "_message_log", rt::Args::new().kw("body", rt::call::load(&l_msg, "msg")?).kw("tracking_value_ids", rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?))?;
 if { let c33 = rt::Value::str("partner_id"); let c34 = rt::call::load(&l_initial_values, "initial_values")?; rt::ops::contains(ctx, &c34, &c33)? } {
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_initial_values, "initial_values")?, &rt::Value::str("partner_id"))?, "_message_log", rt::Args::new().kw("body", rt::call::load(&l_msg, "msg")?).kw("tracking_value_ids", rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?))?;
@@ -45214,7 +46700,7 @@ let mut p = rt::Params::new("_check_parent_id", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_has_cycle", rt::Args::new())?)? {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_partner", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can not create recursive tags.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("You can not create recursive tags.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -45375,7 +46861,7 @@ let mut l_view_id = rt::Value::Unbound;
 l_view_id = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("base.view_users_form")))?, "id")?;
 l_action = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d1.insert(rt::Value::str("res_model"), rt::Value::str("res.users"))?; d1.insert(rt::Value::str("context"), { let mut d2 = rt::Dict::default(); d2.insert(rt::Value::str("create"), rt::Value::Bool(false))?; rt::Value::dict(d2) })?; rt::Value::dict(d1) };
 if { let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?; let c4 = rt::Value::Int(1); rt::ops::gt(&c3, &c4)? } {
-rt::ops::call_method(ctx, &rt::call::load(&l_action, "action")?, "update", rt::Args::new().pos({ let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("name"), rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Users")))?)?; d5.insert(rt::Value::str("view_mode"), rt::Value::str("list,form"))?; d5.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::list(vec![rt::Value::None, rt::Value::str("list")]), rt::Value::list(vec![rt::call::load(&l_view_id, "view_id")?, rt::Value::str("form")])]))?; d5.insert(rt::Value::str("domain"), rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?])]))?; rt::Value::dict(d5) }))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_action, "action")?, "update", rt::Args::new().pos({ let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("Users")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d5.insert(rt::Value::str("view_mode"), rt::Value::str("list,form"))?; d5.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::list(vec![rt::Value::None, rt::Value::str("list")]), rt::Value::list(vec![rt::call::load(&l_view_id, "view_id")?, rt::Value::str("form")])]))?; d5.insert(rt::Value::str("domain"), rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?])]))?; rt::Value::dict(d5) }))?;
 } else {
 rt::ops::call_method(ctx, &rt::call::load(&l_action, "action")?, "update", rt::Args::new().pos({ let mut d6 = rt::Dict::default(); d6.insert(rt::Value::str("view_mode"), rt::Value::str("form"))?; d6.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::list(vec![rt::call::load(&l_view_id, "view_id")?, rt::Value::str("form")])]))?; d6.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?)?; rt::Value::dict(d6) }))?;
 }
@@ -45399,7 +46885,7 @@ l_action_open_website = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call:
 if ((rt::ops::truth(&rt::call::load(&l_action_open_website, "action_open_website")?)?) && (rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_user = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_user = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "action_id")?, "id")?; let c5 = rt::ops::attr(ctx, &rt::call::load(&l_action_open_website, "action_open_website")?, "id")?; rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The \"App Switcher\" action cannot be selected as home action.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("The \"App Switcher\" action cannot be selected as home action.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 {
@@ -45409,7 +46895,7 @@ l_user = v7;
 if { let c8 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "action_id")?, "type")?; let c9 = rt::Value::str("ir.actions.client"); rt::ops::eq(&c8, &c9)? } {
 l_action = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.actions.client"))?, "browse", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "action_id")?, "id")?))?;
 if { let c10 = rt::ops::attr(ctx, &rt::call::load(&l_action, "action")?, "tag")?; let c11 = rt::Value::str("reload"); rt::ops::eq(&c10, &c11)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The \"%s\" action cannot be selected as home action.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_action, "action")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("The \"%s\" action cannot be selected as home action.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_action, "action")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 } else if { let c12 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "action_id")?, "type")?; let c13 = rt::Value::str("ir.actions.act_window"); rt::ops::eq(&c12, &c13)? } {
@@ -45418,7 +46904,7 @@ if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_action, "action")?, "
 continue;
 }
 if { let c14 = rt::Value::str("active_id"); let c15 = rt::ops::attr(ctx, &rt::call::load(&l_action, "action")?, "context")?; rt::ops::contains(ctx, &c15, &c14)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The action \"%s\" cannot be set as the home action because it requires a record to be selected beforehand.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_action, "action")?, "name")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("The action \"%s\" cannot be set as the home action because it requires a record to be selected beforehand.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_action, "action")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -45440,7 +46926,7 @@ if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, 
 return Ok(rt::Value::None);
 }
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("base.group_system")))?, "user_ids")?)?) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You must have at least an administrator user.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("You must have at least an administrator user.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -45484,9 +46970,9 @@ while let Some(v2) = it1.next()? {
 l_user = v2;
 l_disjoint_groups = rt::ops::binary(rt::ops::Op::BitAnd, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "all_group_ids")?, &rt::call::load(&l_user_type_groups, "user_type_groups")?)?;
 if { let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_disjoint_groups, "disjoint_groups")?))?; let c4 = rt::Value::Int(1); rt::ops::gt(&c3, &c4)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("User %(user)s cannot be at the same time in exclusive groups %(groups)s.")).kw("user", rt::builtins::call(ctx, "repr", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "name")?))?).kw("groups", rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x5: Vec<rt::Value> = Vec::new(); let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_disjoint_groups, "disjoint_groups")?)?; let mut l_g = rt::Value::Unbound;
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("User %(user)s cannot be at the same time in exclusive groups %(groups)s.")).kw("user", rt::builtins::call(ctx, "repr", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "name")?))?).kw("groups", rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos({ let mut x5: Vec<rt::Value> = Vec::new(); let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_disjoint_groups, "disjoint_groups")?)?; let mut l_g = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_g = v7;
-x5.push(rt::builtins::call(ctx, "repr", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_g, "g")?, "display_name")?))?); } rt::Value::list(x5) }))?))?));
+x5.push(rt::builtins::call(ctx, "repr", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_g, "g")?, "display_name")?))?); } rt::Value::list(x5) }))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -45516,7 +47002,7 @@ Ok(rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "active")?)
 while let Some(v2) = it1.next()? {
 l_user = v2;
 if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "company_id")?; let c4 = rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "company_ids")?; !rt::ops::contains(ctx, &c4, &c3)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Company %(company_name)s is not in the allowed companies for user %(user_name)s (%(company_allowed)s).")).kw("company_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "company_id")?, "name")?).kw("user_name", rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "name")?).kw("company_allowed", rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_user, "user")?, "mapped", rt::Args::new().pos(rt::Value::str("company_ids.name")))?))?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("Company %(company_name)s is not in the allowed companies for user %(user_name)s (%(company_allowed)s).")).kw("company_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "company_id")?, "name")?).kw("user_name", rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "name")?).kw("company_allowed", rt::ops::call_method(ctx, &rt::Value::str(", "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_user, "user")?, "mapped", rt::Args::new().pos(rt::Value::str("company_ids.name")))?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -45959,7 +47445,7 @@ let mut l_self = p.required("self")?;
 let mut l_access_granted = p.required("access_granted")?;
 p.finish()?;
 let mut l_body = rt::Value::Unbound;
-l_body = if rt::ops::truth(&rt::call::load(&l_access_granted, "access_granted")?)? { rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Portal Access Granted")))? } else { rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Portal Access Revoked")))? };
+l_body = if rt::ops::truth(&rt::call::load(&l_access_granted, "access_granted")?)? { rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Portal Access Granted")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } else { rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Portal Access Revoked")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? };
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "email")?)? {
 return Ok(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%s (%s)"), &rt::Value::tuple(vec![rt::call::load(&l_body, "body")?, rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "email")?]))?);
 }
@@ -46092,17 +47578,17 @@ l_country = { let b5 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::builti
 if rt::ops::truth(&rt::call::load(&l_country, "country")?)? {
 if ((rt::ops::truth(&rt::call::load(&l_region, "region")?)?) && (rt::ops::truth(&rt::call::load(&l_city, "city")?)?)) {
 {
-let v6 = rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()], rt::Args::new().pos(rt::Value::str("Near %(city)s, %(region)s, %(country)s")).kw("city", rt::call::load(&l_city, "city")?).kw("region", rt::call::load(&l_region, "region")?).kw("country", rt::call::load(&l_country, "country")?))?;
+let v6 = rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Near %(city)s, %(region)s, %(country)s")).kw("city", rt::call::load(&l_city, "city")?).kw("region", rt::call::load(&l_region, "region")?).kw("country", rt::call::load(&l_country, "country")?), [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()])?;
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("location_address"), v6.clone())?;
 }
 } else if rt::ops::truth(&rt::call::load(&l_region, "region")?)? {
 {
-let v7 = rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()], rt::Args::new().pos(rt::Value::str("Near %(region)s, %(country)s")).kw("region", rt::call::load(&l_region, "region")?).kw("country", rt::call::load(&l_country, "country")?))?;
+let v7 = rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Near %(region)s, %(country)s")).kw("region", rt::call::load(&l_region, "region")?).kw("country", rt::call::load(&l_country, "country")?), [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()])?;
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("location_address"), v7.clone())?;
 }
 } else {
 {
-let v8 = rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()], rt::Args::new().pos(rt::Value::str("In %(country)s")).kw("country", rt::call::load(&l_country, "country")?))?;
+let v8 = rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("In %(country)s")).kw("country", rt::call::load(&l_country, "country")?), [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()])?;
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("location_address"), v8.clone())?;
 }
 }
@@ -46237,13 +47723,13 @@ let i7 = u5.next().unwrap_or(rt::Value::None);
 l_vals = i7;
 if (({ let c8 = rt::Value::str("name"); let c9 = rt::call::load(&l_default, "default")?; !rt::ops::contains(ctx, &c9, &c8)? }) && ({ let c10 = rt::Value::str("partner_id"); let c11 = rt::call::load(&l_default, "default")?; !rt::ops::contains(ctx, &c11, &c10)? })) {
 {
-let v12 = rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "name")?))?;
+let v12 = rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("name"), v12.clone())?;
 }
 }
 if { let c13 = rt::Value::str("login"); let c14 = rt::call::load(&l_default, "default")?; !rt::ops::contains(ctx, &c14, &c13)? } {
 {
-let v15 = rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "login")?))?;
+let v15 = rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("%s (copy)")).pos(rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "login")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("login"), v15.clone())?;
 }
 }
@@ -46422,7 +47908,7 @@ p.finish()?;
 let mut l_result = rt::Value::Unbound;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
 if !(((rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "su")?)?) || ({ let c1 = rt::call::load(&l_self, "self")?; let c2 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?; rt::ops::eq(&c1, &c2)? }) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "_has_group", rt::Args::new().pos(rt::Value::str("base.group_user")))?)?))) {
-let e = rt::call::exception("odoo.exceptions.AccessError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You can ony call user.has_group() with your current user.")))?));
+let e = rt::call::exception("odoo.exceptions.AccessError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("You can ony call user.has_group() with your current user.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_result = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_has_group", rt::Args::new().pos(rt::call::load(&l_group_ext_id, "group_ext_id")?))?;
@@ -46556,11 +48042,11 @@ let mut l_res = rt::Value::Unbound;
 let mut l_user = rt::Value::Unbound;
 let mut l_writeable = rt::Value::Unbound;
 if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("active")))?)?) && ({ let c1 = self::odoo_orm_utils__const_SUPERUSER_ID(ctx)?; let c2 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_ids")?; rt::ops::contains(ctx, &c2, &c1)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot activate the superuser.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("You cannot activate the superuser.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if (({ let c3 = rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("active")))?; let c4 = rt::Value::Bool(false); rt::ops::eq(&c3, &c4)? }) && ({ let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "uid")?; let c6 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_ids")?; rt::ops::contains(ctx, &c6, &c5)? })) {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot deactivate the user you're currently logged in as.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("You cannot deactivate the user you're currently logged in as.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("active")))?)? {
@@ -46724,10 +48210,10 @@ rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?,
 }
 }
 if { let c23 = rt::Value::str("login"); let c24 = l_vals.get("vals")?; rt::ops::contains(ctx, &c24, &c23)? } {
-rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_security_setting_update", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Security Update: Login Changed")))?).pos(rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Your account login has been updated")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_security_setting_update", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Security Update: Login Changed")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).pos(rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Your account login has been updated")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?))?;
 }
 if { let c25 = rt::Value::str("password"); let c26 = l_vals.get("vals")?; rt::ops::contains(ctx, &c26, &c25)? } {
-rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_security_setting_update", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Security Update: Password Changed")))?).pos(rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Your account password has been updated")))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_security_setting_update", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Security Update: Password Changed")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).pos(rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Your account password has been updated")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?))?;
 }
 if { let c27 = rt::Value::str("email"); let c28 = l_vals.get("vals")?; rt::ops::contains(ctx, &c28, &c27)? } {
 {
@@ -46738,7 +48224,7 @@ let i32 = u31.next().unwrap_or(rt::Value::None);
 l_user = i32;
 let i33 = u31.next().unwrap_or(rt::Value::None);
 l_previous_email = i33;
-rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_security_setting_update", rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Security Update: Email Changed")))?).pos(rt::translate::here(ctx, "odoo.addons.mail.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Your account email has been changed from %(old_email)s to %(new_email)s.")).kw("old_email", rt::call::load(&l_previous_email, "previous_email")?).kw("new_email", rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "email")?))?).kw("mail_values", { let mut d34 = rt::Dict::default(); d34.insert(rt::Value::str("email_to"), rt::call::load(&l_previous_email, "previous_email")?)?; rt::Value::dict(d34) }).kw("suggest_password_reset", rt::Value::Bool(false)))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_security_setting_update", rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Security Update: Email Changed")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).pos(rt::translate::told(ctx, "odoo.addons.mail.models.res_users", rt::Args::new().pos(rt::Value::str("Your account email has been changed from %(old_email)s to %(new_email)s.")).kw("old_email", rt::call::load(&l_previous_email, "previous_email")?).kw("new_email", rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "email")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).kw("mail_values", { let mut d34 = rt::Dict::default(); d34.insert(rt::Value::str("email_to"), rt::call::load(&l_previous_email, "previous_email")?)?; rt::Value::dict(d34) }).kw("suggest_password_reset", rt::Value::Bool(false)))?;
 }
 }
 }
@@ -46770,18 +48256,18 @@ if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load
 return Ok(rt::Value::None);
 }
 if !(rt::ops::truth(&rt::call::load(&l_date, "date")?)?) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The API key must have an expiration date")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("The API key must have an expiration date")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 l_max_duration = { let b1 = rt::builtins::call(ctx, "max", rt::Args::new().pos({ let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "all_group_ids")?)?; let mut l_group = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_group = v5;
 x3.push(rt::ops::attr(ctx, &rt::call::load(&l_group, "group")?, "api_key_duration")?); } rt::Value::list(x3) }))?; if rt::ops::truth(&b1)? { b1 } else { rt::Value::Float(1.0f64) } };
 if { let c6 = rt::call::load(&l_date, "date")?; let c7 = rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "datetime.datetime.now", rt::Args::new())?, &rt::builtins::call(ctx, "datetime.timedelta", rt::Args::new().kw("days", rt::call::load(&l_max_duration, "max_duration")?))?)?; rt::ops::gt(&c6, &c7)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot exceed %(duration)s days.")).kw("duration", rt::call::load(&l_max_duration, "max_duration")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("You cannot exceed %(duration)s days.")).kw("duration", rt::call::load(&l_max_duration, "max_duration")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 if { let c8 = rt::call::load(&l_date, "date")?; let c9 = rt::builtins::call(ctx, "datetime.datetime.now", rt::Args::new())?; rt::ops::le(&c8, &c9)? } {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.res_users", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("You cannot set an expiration date in the past.")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("You cannot set an expiration date in the past.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 Ok(rt::Value::None)
@@ -46908,7 +48394,7 @@ continue;
 l_date = rt::builtins::call(ctx, "odoo.fields.Date.to_date", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_sequence_date_field")?)?))?;
 l_sequence = rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_sequence_field")?)?;
 if ((rt::ops::truth(&rt::call::load(&l_sequence, "sequence")?)?) && (rt::ops::truth(&rt::call::load(&l_date, "date")?)?) && ({ let c3 = rt::call::load(&l_date, "date")?; let c4 = rt::call::load(&l_constraint_date, "constraint_date")?; rt::ops::gt(&c3, &c4)? }) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "_sequence_matches_date", rt::Args::new())?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.sequence_mixin", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The %(date_field)s (%(date)s) you've entered isn't aligned with the existing sequence number (%(sequence)s). Clear the sequence number to proceed.\nTo maintain date-based sequences, select entries and use the resequence option from the actions menu, available in developer mode.")).kw("date_field", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_fields")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_sequence_date_field")?)?, "_description_string", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?).kw("date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_date, "date")?))?).kw("sequence", rt::call::load(&l_sequence, "sequence")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.sequence_mixin", rt::Args::new().pos(rt::Value::str("The %(date_field)s (%(date)s) you've entered isn't aligned with the existing sequence number (%(sequence)s). Clear the sequence number to proceed.\nTo maintain date-based sequences, select entries and use the resequence option from the actions menu, available in developer mode.")).kw("date_field", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_fields")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_sequence_date_field")?)?, "_description_string", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?).kw("date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_date, "date")?))?).kw("sequence", rt::call::load(&l_sequence, "sequence")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -46955,7 +48441,7 @@ return Ok(rt::call::load(&l_ret_val, "ret_val")?);
 }
 }
 }
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.sequence_mixin", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("The sequence regex should at least contain the seq grouping keys. For instance:\n^(?P<prefix1>.*?)(?P<seq>\\d*)(?P<suffix>\\D*?)$")))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.sequence_mixin", rt::Args::new().pos(rt::Value::str("The sequence regex should at least contain the seq grouping keys. For instance:\n^(?P<prefix1>.*?)(?P<seq>\\d*)(?P<suffix>\\D*?)$")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 Ok(rt::Value::None)
     };
@@ -46976,7 +48462,7 @@ let mut l_query = rt::Value::Unbound;
 let mut l_where_string = rt::Value::Unbound;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
 if (({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_sequence_field")?; let c2 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?; !rt::ops::contains(ctx, &c2, &c1)? }) || (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_sequence_field")?)?, "store")?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.account.models.sequence_mixin", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("%s is not a stored field")).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_sequence_field")?))?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.sequence_mixin", rt::Args::new().pos(rt::Value::str("%s is not a stored field")).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_sequence_field")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 {
@@ -47752,7 +49238,7 @@ let mut l_vals = rt::Value::Unbound;
 let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?;
 while let Some(v2) = it1.next()? {
 l_vals = v2;
-l_msg_id = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("model"))?)?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("res_id"))?))?, "message_post", rt::Args::new().kw("body", rt::translate::here(ctx, "odoo.addons.snailmail.models.snailmail_letter", [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()], rt::Args::new().pos(rt::Value::str("Letter sent by post with Snailmail")))?).kw("message_type", rt::Value::str("snailmail")))?;
+l_msg_id = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("model"))?)?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("res_id"))?))?, "message_post", rt::Args::new().kw("body", rt::translate::told(ctx, "odoo.addons.snailmail.models.snailmail_letter", rt::Args::new().pos(rt::Value::str("Letter sent by post with Snailmail")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).kw("message_type", rt::Value::str("snailmail")))?;
 l_partner_id = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("partner_id"))?))?;
 rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "update", rt::Args::new().pos({ let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("message_id"), rt::ops::attr(ctx, &rt::call::load(&l_msg_id, "msg_id")?, "id")?)?; d3.insert(rt::Value::str("street"), rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "street")?)?; d3.insert(rt::Value::str("street2"), rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "street2")?)?; d3.insert(rt::Value::str("zip"), rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "zip")?)?; d3.insert(rt::Value::str("city"), rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "city")?)?; d3.insert(rt::Value::str("state_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "state_id")?, "id")?)?; d3.insert(rt::Value::str("country_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner_id, "partner_id")?, "country_id")?, "id")?)?; rt::Value::dict(d3) }))?;
 }
@@ -47943,28 +49429,28 @@ Ok(rt::Value::None)
 
 /// `uom.uom._name`, addons/uom/models/uom_uom.py:18-18
 pub fn uom_uom___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._name#73.449", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._name#75.449", |ctx| {
 Ok(rt::Value::str("uom.uom"))
 })?, args)
 }
 
 /// `uom.uom._order`, addons/uom/models/uom_uom.py:22-22
 pub fn uom_uom___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._order#73.578", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._order#75.578", |ctx| {
 Ok(rt::Value::str("sequence, relative_uom_id, id"))
 })?, args)
 }
 
 /// `uom.uom._parent_name`, addons/uom/models/uom_uom.py:20-20
 pub fn uom_uom___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_name#73.516", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_name#75.516", |ctx| {
 Ok(rt::Value::str("relative_uom_id"))
 })?, args)
 }
 
 /// `uom.uom._parent_store`, addons/uom/models/uom_uom.py:21-21
 pub fn uom_uom___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_store#73.553", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_store#75.553", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -48067,15 +49553,15 @@ if { let c12 = rt::ops::attr(ctx, &rt::call::load(&l_c, "c")?, "operator")?; let
 l_field_expr = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_conditions, "conditions")?, &rt::Value::Int(0))?, "field_expr")?;
 if { let c14 = rt::ops::attr(ctx, &rt::call::load(&l_cls, "cls")?, "OPERATOR")?; let c15 = rt::Value::str("&"); rt::ops::eq(&c14, &c15)? } {
 if rt::ops::truth(&rt::call::load(&l_in_sets, "in_sets")?)? {
-return Ok(rt::Value::list(vec![rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::Value::str("in")).pos(rt::ops::binary(rt::ops::Op::Sub, &self::odoo_orm_domains__intersection(ctx, rt::Args::new().pos(rt::call::load(&l_in_sets, "in_sets")?))?, &self::odoo_orm_domains__union(ctx, rt::Args::new().pos(rt::call::load(&l_not_in_sets, "not_in_sets")?))?)?))?]));
+return Ok(rt::Value::list(vec![rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::Value::str("in")).pos(rt::ops::binary(rt::ops::Op::Sub, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__intersection(ctx, rt::Args::new().pos(rt::call::load(&l_in_sets, "in_sets")?))? }, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__union(ctx, rt::Args::new().pos(rt::call::load(&l_not_in_sets, "not_in_sets")?))? })?))?]));
 } else {
-return Ok(rt::Value::list(vec![rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::Value::str("not in")).pos(self::odoo_orm_domains__union(ctx, rt::Args::new().pos(rt::call::load(&l_not_in_sets, "not_in_sets")?))?))?]));
+return Ok(rt::Value::list(vec![rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::Value::str("not in")).pos({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__union(ctx, rt::Args::new().pos(rt::call::load(&l_not_in_sets, "not_in_sets")?))? }))?]));
 }
 } else {
 if rt::ops::truth(&rt::call::load(&l_not_in_sets, "not_in_sets")?)? {
-return Ok(rt::Value::list(vec![rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::Value::str("not in")).pos(rt::ops::binary(rt::ops::Op::Sub, &self::odoo_orm_domains__intersection(ctx, rt::Args::new().pos(rt::call::load(&l_not_in_sets, "not_in_sets")?))?, &self::odoo_orm_domains__union(ctx, rt::Args::new().pos(rt::call::load(&l_in_sets, "in_sets")?))?)?))?]));
+return Ok(rt::Value::list(vec![rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::Value::str("not in")).pos(rt::ops::binary(rt::ops::Op::Sub, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__intersection(ctx, rt::Args::new().pos(rt::call::load(&l_not_in_sets, "not_in_sets")?))? }, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__union(ctx, rt::Args::new().pos(rt::call::load(&l_in_sets, "in_sets")?))? })?))?]));
 } else {
-return Ok(rt::Value::list(vec![rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::Value::str("in")).pos(self::odoo_orm_domains__union(ctx, rt::Args::new().pos(rt::call::load(&l_in_sets, "in_sets")?))?))?]));
+return Ok(rt::Value::list(vec![rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::Value::str("in")).pos({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__union(ctx, rt::Args::new().pos(rt::call::load(&l_in_sets, "in_sets")?))? }))?]));
 }
 }
 Ok(rt::Value::None)
@@ -48410,6 +49896,62 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.orm.domains._optimize_any_domain")
 }
 
+/// `odoo.orm.domains._optimize_any_domain_at_level`, odoo/orm/domains.py:1382-1405
+pub fn odoo_orm_domains___optimize_any_domain_at_level(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_optimize_any_domain_at_level", args);
+let mut l_level = p.required("level")?;
+let mut l_condition = p.required("condition")?;
+let mut l_model = p.required("model")?;
+p.finish()?;
+let mut l_comodel = rt::Value::Unbound;
+let mut l_domain = rt::Value::Unbound;
+let mut l_field = rt::Value::Unbound;
+l_domain = rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?;
+if !(rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_domain, "domain")?).pos(rt::class::named(ctx, "odoo.orm.domains.Domain")?))?)?) {
+return Ok(rt::call::load(&l_condition, "condition")?);
+}
+l_field = rt::ops::call_method(ctx, &rt::call::load(&l_condition, "condition")?, "_field", rt::Args::new().pos(rt::call::load(&l_model, "model")?))?;
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "relational")?)?) {
+rt::ops::call_method(ctx, &rt::call::load(&l_condition, "condition")?, "_raise", rt::Args::new().pos(rt::Value::str("Cannot use 'any' with non-relational fields")))?;
+}
+{
+let flow1: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+l_comodel = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "comodel_name")?)?;
+Ok(rt::Flow::Next)
+})()) };
+match flow1 {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v2)) => {
+return Ok(v2);
+}
+Ok(rt::Flow::Break | rt::Flow::Continue) => {}
+Err(e3) if matches!(&*e3.kind, "KeyError") => {
+rt::ops::call_method(ctx, &rt::call::load(&l_condition, "condition")?, "_raise", rt::Args::new().pos(rt::Value::str("Cannot determine the comodel relation")))?;
+}
+Err(e3) => return Err(e3),
+}
+}
+if { let c4 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c5 = rt::Value::tuple(vec![rt::Value::str("many2many"), rt::Value::str("one2many")]); rt::ops::contains(ctx, &c5, &c4)? } {
+l_comodel = rt::ops::call_method(ctx, &rt::call::load(&l_comodel, "comodel")?, "with_context", rt::Args::new().star_kw(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "context")?)?)?;
+} else {
+l_comodel = rt::ops::call_method(ctx, &rt::call::load(&l_comodel, "comodel")?, "with_context", rt::Args::new().kw("active_test", rt::Value::Bool(false)))?;
+}
+l_domain = rt::ops::call_method(ctx, &rt::call::load(&l_domain, "domain")?, "_optimize", rt::Args::new().pos(rt::call::load(&l_comodel, "comodel")?).pos(rt::call::load(&l_level, "level")?))?;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_domain, "domain")?, "is_false", rt::Args::new())?)? {
+return Ok(if { let c6 = rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "operator")?; let c7 = rt::Value::tuple(vec![rt::Value::str("any"), rt::Value::str("any!")]); rt::ops::contains(ctx, &c7, &c6)? } { { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__const__FALSE_DOMAIN(ctx)? } } else { { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__const__TRUE_DOMAIN(ctx)? } });
+}
+if { let c8 = rt::call::load(&l_domain, "domain")?; let c9 = rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?; rt::ops::is(&c8, &c9) } {
+return Ok(rt::call::load(&l_condition, "condition")?);
+}
+return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "field_expr")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "operator")?).pos(rt::call::load(&l_domain, "domain")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.domains._optimize_any_domain_at_level")
+}
+
 /// `odoo.orm.domains._optimize_any_with_rights`, odoo/orm/domains.py:1858-1862
 pub fn odoo_orm_domains___optimize_any_with_rights(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -48718,7 +50260,7 @@ l_field = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_co
 if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c2 = rt::Value::tuple(vec![rt::Value::str("many2many"), rt::Value::str("one2many"), rt::Value::str("properties")]); rt::ops::contains(ctx, &c2, &c1)? } {
 return Ok(rt::call::load(&l_conditions, "conditions")?);
 }
-return Ok(self::odoo_orm_domains___merge_set_conditions(ctx, rt::Args::new().pos(rt::call::load(&l_cls, "cls")?).pos(rt::call::load(&l_conditions, "conditions")?))?);
+return Ok({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___merge_set_conditions(ctx, rt::Args::new().pos(rt::call::load(&l_cls, "cls")?).pos(rt::call::load(&l_conditions, "conditions")?))? });
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -48736,7 +50278,7 @@ p.finish()?;
 if { let c1 = rt::call::load(&l_cls, "cls")?; let c2 = rt::class::named(ctx, "odoo.orm.domains.DomainAnd")?; rt::ops::is(&c1, &c2) } {
 return Ok(rt::call::load(&l_conditions, "conditions")?);
 }
-return Ok(self::odoo_orm_domains___merge_set_conditions(ctx, rt::Args::new().pos(rt::call::load(&l_cls, "cls")?).pos(rt::call::load(&l_conditions, "conditions")?))?);
+return Ok({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___merge_set_conditions(ctx, rt::Args::new().pos(rt::call::load(&l_cls, "cls")?).pos(rt::call::load(&l_conditions, "conditions")?))? });
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -48754,7 +50296,7 @@ p.finish()?;
 if { let c1 = rt::call::load(&l_cls, "cls")?; let c2 = rt::class::named(ctx, "odoo.orm.domains.DomainOr")?; rt::ops::is(&c1, &c2) } {
 return Ok(rt::call::load(&l_conditions, "conditions")?);
 }
-return Ok(self::odoo_orm_domains___merge_set_conditions(ctx, rt::Args::new().pos(rt::call::load(&l_cls, "cls")?).pos(rt::call::load(&l_conditions, "conditions")?))?);
+return Ok({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___merge_set_conditions(ctx, rt::Args::new().pos(rt::call::load(&l_cls, "cls")?).pos(rt::call::load(&l_conditions, "conditions")?))? });
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -48815,10 +50357,10 @@ return Ok(rt::call::load(&l_condition, "condition")?);
 l_definition = rt::ops::call_method(ctx, &rt::call::load(&l_model, "model")?, "get_property_definition", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "field_expr")?))?;
 l_property_type = rt::ops::call_method(ctx, &rt::call::load(&l_definition, "definition")?, "get", rt::Args::new().pos(rt::Value::str("type")))?;
 if { let c5 = rt::call::load(&l_property_type, "property_type")?; let c6 = rt::Value::str("date"); rt::ops::eq(&c5, &c6)? } {
-l_value = self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?))?;
+l_value = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?))? };
 } else if { let c7 = rt::call::load(&l_property_type, "property_type")?; let c8 = rt::Value::str("datetime"); rt::ops::eq(&c7, &c8)? } {
 {
-let v9 = self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?))?;
+let v9 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?))? };
 let mut u10 = rt::ops::unpack(&v9.clone(), 2)?;
 let i11 = u10.next().unwrap_or(rt::Value::None);
 l_value = i11;
@@ -48996,7 +50538,7 @@ l_operator = rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "op
 if (({ let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("not in"), rt::Value::str(">"), rt::Value::str("<"), rt::Value::str("<="), rt::Value::str(">=")]); !rt::ops::contains(ctx, &c2, &c1)? }) || ({ let c3 = rt::Value::str("."); let c4 = rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "field_expr")?; rt::ops::contains(ctx, &c4, &c3)? })) {
 return Ok(rt::call::load(&l_condition, "condition")?);
 }
-l_value = self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?).kw("iso_only", rt::Value::Bool(true)))?;
+l_value = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?).kw("iso_only", rt::Value::Bool(true)))? };
 if (({ let c5 = rt::call::load(&l_value, "value")?; let c6 = rt::Value::Bool(false); rt::ops::is(&c5, &c6) }) && ({ let c7 = rt::ops::getitem(ctx, &rt::call::load(&l_operator, "operator")?, &rt::Value::Int(0))?; let c8 = rt::Value::tuple(vec![rt::Value::str("<"), rt::Value::str(">")]); rt::ops::contains(ctx, &c8, &c7)? })) {
 return Ok({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__const__FALSE_DOMAIN(ctx)? });
 }
@@ -49020,7 +50562,7 @@ l_operator = rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "op
 if (({ let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("not in"), rt::Value::str(">"), rt::Value::str("<"), rt::Value::str("<="), rt::Value::str(">=")]); !rt::ops::contains(ctx, &c2, &c1)? }) || ({ let c3 = rt::Value::str("."); let c4 = rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "field_expr")?; rt::ops::contains(ctx, &c4, &c3)? }) || (!(rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::Value::tuple(vec![rt::Value::Builtin("str"), rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?])))?)?))) {
 return Ok(rt::call::load(&l_condition, "condition")?);
 }
-l_value = self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?))?;
+l_value = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?))? };
 return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.DomainCondition")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "field_expr")?).pos(rt::call::load(&l_operator, "operator")?).pos(rt::call::load(&l_value, "value")?))?);
 Ok(rt::Value::None)
     };
@@ -49047,7 +50589,7 @@ if (({ let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::tu
 return Ok(rt::call::load(&l_condition, "condition")?);
 }
 {
-let v5 = self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?).kw("iso_only", rt::Value::Bool(true)))?;
+let v5 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?).kw("iso_only", rt::Value::Bool(true)))? };
 let mut u6 = rt::ops::unpack(&v5.clone(), 2)?;
 let i7 = u6.next().unwrap_or(rt::Value::None);
 l_value = i7;
@@ -49144,7 +50686,7 @@ if (({ let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::tu
 return Ok(rt::call::load(&l_condition, "condition")?);
 }
 {
-let v5 = self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?))?;
+let v5 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "value")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?))? };
 let mut u6 = rt::ops::unpack(&v5.clone(), 2)?;
 let i7 = u6.next().unwrap_or(rt::Value::None);
 l_value = i7;
@@ -49199,12 +50741,12 @@ if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt:
 l_value = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "replace", rt::Args::new().kw("tzinfo", rt::builtins::constant("datetime.timezone.utc")?))?, "astimezone", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_env, "env")?, "tz")?))?, "date", rt::Args::new())?;
 }
 }
-return Ok(self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))?);
+return Ok({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))? });
 }
 if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(self::odoo_orm_utils__const_COLLECTION_TYPES(ctx)?))?)? {
 return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?, rt::Args::new().pos({ let mut x6: Vec<rt::Value> = Vec::new(); let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_v = v8;
-x6.push(self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::call::load(&l_v, "v")?).kw("env", rt::call::load(&l_env, "env")?).kw("iso_only", rt::call::load(&l_iso_only, "iso_only")?))?); } rt::generator(x6) }))?);
+x6.push({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_date(ctx, rt::Args::new().pos(rt::call::load(&l_v, "v")?).kw("env", rt::call::load(&l_env, "env")?).kw("iso_only", rt::call::load(&l_iso_only, "iso_only")?))? }); } rt::generator(x6) }))?);
 }
 if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::class::named(ctx, "odoo.tools.sql.SQL")?))?)? {
 rt::builtins::call(ctx, "warnings.warn", rt::Args::new().pos(rt::Value::str("Since 19.0, use Domain.custom(to_sql=lambda model, alias, query: SQL(...))")).pos(rt::Value::ErrorClass(&["DeprecationWarning"])))?;
@@ -49255,7 +50797,7 @@ return Ok(v4);
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
 Err(e5) if matches!(&*e5.kind, "ValueError") => {
 {
-let v6 = self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(self::odoo_tools_date_utils__parse_date(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))?).pos(rt::call::load(&l_env, "env")?))?;
+let v6 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(self::odoo_tools_date_utils__parse_date(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))?).pos(rt::call::load(&l_env, "env")?))? };
 let mut u7 = rt::ops::unpack(&v6.clone(), 2)?;
 let i8 = u7.next().unwrap_or(rt::Value::None);
 l__dt = i8;
@@ -49270,7 +50812,7 @@ Err(e5) => return Err(e5),
 } else {
 l_value = self::odoo_tools_date_utils__parse_date(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))?;
 }
-return Ok(self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))?);
+return Ok({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))? });
 }
 if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::Value::Builtin("datetime.date")))?)? {
 if { let c10 = rt::ops::attr(ctx, &rt::call::load(&l_value, "value")?, "year")?; let c11 = rt::Value::tuple(vec![rt::Value::Int(1), rt::Value::Int(9999)]); rt::ops::contains(ctx, &c11, &c10)? } {
@@ -49291,7 +50833,7 @@ if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt:
 {
 let v20 = rt::builtins::call(ctx, "zip", rt::Args::new().star(&{ let mut x17: Vec<rt::Value> = Vec::new(); let mut it18 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v19) = it18.next()? { l_v = v19;
-x17.push(self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::call::load(&l_v, "v")?).kw("env", rt::call::load(&l_env, "env")?).kw("iso_only", rt::call::load(&l_iso_only, "iso_only")?))?); } rt::generator(x17) })?)?;
+x17.push({ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(rt::call::load(&l_v, "v")?).kw("env", rt::call::load(&l_env, "env")?).kw("iso_only", rt::call::load(&l_iso_only, "iso_only")?))? }); } rt::generator(x17) })?)?;
 let mut u21 = rt::ops::unpack(&v20.clone(), 2)?;
 let i22 = u21.next().unwrap_or(rt::Value::None);
 l_value = i22;
@@ -50287,9 +51829,50 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.tools.misc.clean_context")
 }
 
+/// `odoo.tools.misc.formatLang`, odoo/tools/misc.py:1347-1414. Not lowered.
+pub fn odoo_tools_misc__formatLang(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("odoo.tools.misc.formatLang: syntax_not_in_subset (a slice with a step) at odoo/tools/misc.py:1412")
+}
+
 /// `odoo.tools.misc.format_datetime`, odoo/tools/misc.py:1480-1528. Not lowered.
 pub fn odoo_tools_misc__format_datetime(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("odoo.tools.misc.format_datetime: syntax_not_in_subset (an import in a function) at odoo/tools/misc.py:1500")
+}
+
+/// `odoo.tools.misc.get_lang`, odoo/tools/misc.py:1313-1331
+pub fn odoo_tools_misc__get_lang(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("get_lang", args);
+let mut l_env = p.required("env")?;
+let mut l_lang_code = p.optional("lang_code")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_company_lang = rt::Value::Unbound;
+let mut l_context_lang = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
+let mut l_langs = rt::Value::Unbound;
+l_langs = { let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_env, "env")?, &rt::Value::str("res.lang"))?, "get_installed", rt::Args::new())?)?; let mut l__ = rt::Value::Unbound;
+let mut l_code = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { let mut u4 = rt::ops::unpack(&v3, 2)?;
+let i5 = u4.next().unwrap_or(rt::Value::None);
+l_code = i5;
+let i6 = u4.next().unwrap_or(rt::Value::None);
+l__ = i6;
+x1.push(rt::call::load(&l_code, "code")?); } rt::Value::list(x1) };
+l_lang = if { let c7 = rt::Value::str("en_US"); let c8 = rt::call::load(&l_langs, "langs")?; rt::ops::contains(ctx, &c8, &c7)? } { rt::Value::str("en_US") } else { rt::ops::getitem(ctx, &rt::call::load(&l_langs, "langs")?, &rt::Value::Int(0))? };
+if ((rt::ops::truth(&rt::call::load(&l_lang_code, "lang_code")?)?) && ({ let c9 = rt::call::load(&l_lang_code, "lang_code")?; let c10 = rt::call::load(&l_langs, "langs")?; rt::ops::contains(ctx, &c10, &c9)? })) {
+l_lang = rt::call::load(&l_lang_code, "lang_code")?;
+} else if { let c11 = { let w12 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_env, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?; l_context_lang = w12.clone();
+w12 }; let c13 = rt::call::load(&l_langs, "langs")?; rt::ops::contains(ctx, &c13, &c11)? } {
+l_lang = rt::call::load(&l_context_lang, "context_lang")?;
+} else if { let c14 = { let w15 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_env, "env")?, "user")?, "with_context", rt::Args::new().kw("lang", rt::Value::str("en_US")))?, "company_id")?, "partner_id")?, "lang")?; l_company_lang = w15.clone();
+w15 }; let c16 = rt::call::load(&l_langs, "langs")?; rt::ops::contains(ctx, &c16, &c14)? } {
+l_lang = rt::call::load(&l_company_lang, "company_lang")?;
+}
+return Ok(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_env, "env")?, &rt::Value::str("res.lang"))?, "_get_data", rt::Args::new().kw("code", rt::call::load(&l_lang, "lang")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.misc.get_lang")
 }
 
 /// `odoo.tools.misc.groupby`, odoo/tools/misc.py:1206-1215
@@ -50785,7 +52368,7 @@ let mut l_number_next = p.optional("number_next")?.unwrap_or(rt::Value::None);
 p.finish()?;
 let mut l_statement = rt::Value::Unbound;
 if { let c1 = rt::call::load(&l_number_increment, "number_increment")?; let c2 = rt::Value::Int(0); rt::ops::eq(&c1, &c2)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.ir_sequence", [rt::Value::Unbound, rt::Value::Unbound, rt::Value::Unbound], rt::Args::new().pos(rt::Value::str("Step must not be zero.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.ir_sequence", rt::Args::new().pos(rt::Value::str("Step must not be zero.")), [rt::Value::Unbound, rt::Value::Unbound, rt::Value::Unbound])?));
 return Err(e);
 }
 rt::ops::call_method(ctx, &rt::call::load(&l_cr, "cr")?, "execute", rt::Args::new().pos(rt::Value::str("SELECT relname FROM pg_class WHERE relkind = %s AND relname = %s   AND relnamespace = current_schema::regnamespace")).pos(rt::Value::tuple(vec![rt::Value::str("S"), rt::call::load(&l_seq_name, "seq_name")?])))?;
@@ -50811,7 +52394,7 @@ let mut l_number_next = p.required("number_next")?;
 p.finish()?;
 let mut l_sql = rt::Value::Unbound;
 if { let c1 = rt::call::load(&l_number_increment, "number_increment")?; let c2 = rt::Value::Int(0); rt::ops::eq(&c1, &c2)? } {
-let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::here(ctx, "odoo.addons.base.models.ir_sequence", [rt::Value::Unbound, rt::Value::Unbound, rt::Value::Unbound], rt::Args::new().pos(rt::Value::str("Step must not be zero.")))?));
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.ir_sequence", rt::Args::new().pos(rt::Value::str("Step must not be zero.")), [rt::Value::Unbound, rt::Value::Unbound, rt::Value::Unbound])?));
 return Err(e);
 }
 l_sql = rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("CREATE SEQUENCE %s INCREMENT BY %%s START WITH %%s"), &rt::call::load(&l_seq_name, "seq_name")?)?;
@@ -51137,6 +52720,11 @@ pub fn odoo_tools_misc__const_DEFAULT_SERVER_TIME_FORMAT(ctx: &rt::Ctx) -> rt::R
     ctx.global("odoo.tools.misc.DEFAULT_SERVER_TIME_FORMAT", |ctx| Ok(rt::Value::str("%H:%M:%S")))
 }
 
+/// `odoo.tools.misc.NON_BREAKING_SPACE`, odoo/tools/misc.py:125-125
+pub fn odoo_tools_misc__const_NON_BREAKING_SPACE(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.tools.misc.NON_BREAKING_SPACE", |ctx| Ok(rt::Value::str("\u{a0}")))
+}
+
 /// `odoo.tools.misc.SENTINEL`, odoo/tools/misc.py:136-136. Not lowered.
 pub fn odoo_tools_misc__const_SENTINEL(_ctx: &rt::Ctx) -> rt::R {
     rt::call::not_lowered("odoo.tools.misc.SENTINEL: name_not_resolved (odoo.tools.misc.Sentinel.SENTINEL) at odoo/tools/misc.py:136")
@@ -51280,115 +52868,118 @@ pub fn odoo_addons_payment_models_payment_transaction__const__logger(_ctx: &rt::
 /// `odoo.orm.domains.<module>`, odoo/orm/domains.py:1-1
 pub fn odoo_orm_domains__import(ctx: &rt::Ctx) -> rt::R {
 ctx.import("odoo.orm.domains.<module>", |ctx| {
-let by1 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("=?")])))?;
+let by1 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("=?")])))? };
 let mut f = rt::func("odoo.orm.domains._operator_equal_if_value", self::odoo_orm_domains___operator_equal_if_value);
 f = rt::call::call(ctx, &by1, rt::Args::new().pos(f))?;
 ctx.bind("odoo.orm.domains._operator_equal_if_value", f);
-let by2 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("<>")])))?;
+let by2 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("<>")])))? };
 let mut f = rt::func("odoo.orm.domains._operator_different", self::odoo_orm_domains___operator_different);
 f = rt::call::call(ctx, &by2, rt::Args::new().pos(f))?;
 ctx.bind("odoo.orm.domains._operator_different", f);
-let by3 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("==")])))?;
+let by3 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("==")])))? };
 let mut f = rt::func("odoo.orm.domains._operator_equals", self::odoo_orm_domains___operator_equals);
 f = rt::call::call(ctx, &by3, rt::Args::new().pos(f))?;
 ctx.bind("odoo.orm.domains._operator_equals", f);
-let by4 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("="), rt::Value::str("!=")])))?;
+let by4 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("="), rt::Value::str("!=")])))? };
 let mut f = rt::func("odoo.orm.domains._operator_equal_as_in", self::odoo_orm_domains___operator_equal_as_in);
 f = rt::call::call(ctx, &by4, rt::Args::new().pos(f))?;
 ctx.bind("odoo.orm.domains._operator_equal_as_in", f);
-let by5 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("in"), rt::Value::str("not in")])))?;
+let by5 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("in"), rt::Value::str("not in")])))? };
 let mut f = rt::func("odoo.orm.domains._optimize_in_set", self::odoo_orm_domains___optimize_in_set);
 f = rt::call::call(ctx, &by5, rt::Args::new().pos(f))?;
 ctx.bind("odoo.orm.domains._optimize_in_set", f);
-let by6 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("in"), rt::Value::str("not in")])))?;
+let by6 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("in"), rt::Value::str("not in")])))? };
 let mut f = rt::func("odoo.orm.domains._optimize_in_required", self::odoo_orm_domains___optimize_in_required);
 f = rt::call::call(ctx, &by6, rt::Args::new().pos(f))?;
 ctx.bind("odoo.orm.domains._optimize_in_required", f);
-let by7 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("any"), rt::Value::str("not any"), rt::Value::str("any!"), rt::Value::str("not any!")])))?;
+let by7 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("any"), rt::Value::str("not any"), rt::Value::str("any!"), rt::Value::str("not any!")])))? };
 let mut f = rt::func("odoo.orm.domains._optimize_any_domain", self::odoo_orm_domains___optimize_any_domain);
 f = rt::call::call(ctx, &by7, rt::Args::new().pos(f))?;
 ctx.bind("odoo.orm.domains._optimize_any_domain", f);
-let by8 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos({ let mut x9: Vec<rt::Value> = Vec::new(); let mut it10 = rt::builtins::iterate(ctx, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__const_CONDITION_OPERATORS(ctx)? })?; let mut l_op = rt::Value::Unbound;
-while let Some(v11) = it10.next()? { l_op = v11;
-if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_op, "op")?, "endswith", rt::Args::new().pos(rt::Value::str("like")))?)? { x9.push(rt::call::load(&l_op, "op")?); } } rt::Value::list(x9) }))?;
+{ let mut x8: Vec<rt::Value> = Vec::new(); let mut it9 = rt::builtins::iterate(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?)?; let mut l_level = rt::Value::Unbound;
+while let Some(v10) = it9.next()? { l_level = v10;
+if { let c11 = rt::call::load(&l_level, "level")?; let c12 = rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "NONE")?; rt::ops::gt(&c11, &c12)? } { x8.push(rt::call::call(ctx, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::str("any"), rt::Value::str("not any"), rt::Value::str("any!"), rt::Value::str("not any!")])).pos(rt::call::load(&l_level, "level")?))? }, rt::Args::new().pos(rt::builtins::call(ctx, "functools.partial", rt::Args::new().pos({ self::odoo_orm_domains__import(ctx)?; ctx.global("odoo.orm.domains._optimize_any_domain_at_level", |_| Ok(rt::func("odoo.orm.domains._optimize_any_domain_at_level", self::odoo_orm_domains___optimize_any_domain_at_level)))? }).pos(rt::call::load(&l_level, "level")?))?))?); } } rt::Value::list(x8) };
+let by13 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos({ let mut x14: Vec<rt::Value> = Vec::new(); let mut it15 = rt::builtins::iterate(ctx, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__const_CONDITION_OPERATORS(ctx)? })?; let mut l_op = rt::Value::Unbound;
+while let Some(v16) = it15.next()? { l_op = v16;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_op, "op")?, "endswith", rt::Args::new().pos(rt::Value::str("like")))?)? { x14.push(rt::call::load(&l_op, "op")?); } } rt::Value::list(x14) }))? };
 let mut f = rt::func("odoo.orm.domains._optimize_like_str", self::odoo_orm_domains___optimize_like_str);
-f = rt::call::call(ctx, &by8, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_like_str", f);
-let by12 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_relational_name_search", self::odoo_orm_domains___optimize_relational_name_search);
-f = rt::call::call(ctx, &by12, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_relational_name_search", f);
-let by13 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("boolean")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_boolean_in", self::odoo_orm_domains___optimize_boolean_in);
 f = rt::call::call(ctx, &by13, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_boolean_in", f);
-let by14 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("boolean")])).pos(rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "FULL")?))?;
-let mut f = rt::func("odoo.orm.domains._optimize_boolean_in_all", self::odoo_orm_domains___optimize_boolean_in_all);
-f = rt::call::call(ctx, &by14, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_boolean_in_all", f);
-let by15 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("date")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_type_date", self::odoo_orm_domains___optimize_type_date);
-f = rt::call::call(ctx, &by15, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_type_date", f);
-let by16 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("date")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "DYNAMIC_VALUES")?))?;
-let mut f = rt::func("odoo.orm.domains._optimize_type_date_relative", self::odoo_orm_domains___optimize_type_date_relative);
-f = rt::call::call(ctx, &by16, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_type_date_relative", f);
-let by17 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("datetime")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_type_datetime", self::odoo_orm_domains___optimize_type_datetime);
+ctx.bind("odoo.orm.domains._optimize_like_str", f);
+let by17 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_relational_name_search", self::odoo_orm_domains___optimize_relational_name_search);
 f = rt::call::call(ctx, &by17, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_type_datetime", f);
-let by18 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("datetime")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "DYNAMIC_VALUES")?))?;
-let mut f = rt::func("odoo.orm.domains._optimize_type_datetime_relative", self::odoo_orm_domains___optimize_type_datetime_relative);
+ctx.bind("odoo.orm.domains._optimize_relational_name_search", f);
+let by18 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("boolean")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_boolean_in", self::odoo_orm_domains___optimize_boolean_in);
 f = rt::call::call(ctx, &by18, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_type_datetime_relative", f);
-let by19 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("properties")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "DYNAMIC_VALUES")?))?;
-let mut f = rt::func("odoo.orm.domains._optimize_properties_date_datetime", self::odoo_orm_domains___optimize_properties_date_datetime);
+ctx.bind("odoo.orm.domains._optimize_boolean_in", f);
+let by19 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("boolean")])).pos(rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "FULL")?))? };
+let mut f = rt::func("odoo.orm.domains._optimize_boolean_in_all", self::odoo_orm_domains___optimize_boolean_in_all);
 f = rt::call::call(ctx, &by19, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_properties_date_datetime", f);
-let by20 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("binary")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_type_binary_attachment", self::odoo_orm_domains___optimize_type_binary_attachment);
+ctx.bind("odoo.orm.domains._optimize_boolean_in_all", f);
+let by20 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("date")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_type_date", self::odoo_orm_domains___optimize_type_date);
 f = rt::call::call(ctx, &by20, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_type_binary_attachment", f);
-let by21 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("parent_of"), rt::Value::str("child_of")])).pos(rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "FULL")?))?;
-let mut f = rt::func("odoo.orm.domains._operator_hierarchy", self::odoo_orm_domains___operator_hierarchy);
+ctx.bind("odoo.orm.domains._optimize_type_date", f);
+let by21 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("date")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "DYNAMIC_VALUES")?))? };
+let mut f = rt::func("odoo.orm.domains._optimize_type_date_relative", self::odoo_orm_domains___optimize_type_date_relative);
 f = rt::call::call(ctx, &by21, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._operator_hierarchy", f);
-let by22 = self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("any"), rt::Value::str("not any")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "FULL")?))?;
-let mut f = rt::func("odoo.orm.domains._optimize_any_with_rights", self::odoo_orm_domains___optimize_any_with_rights);
+ctx.bind("odoo.orm.domains._optimize_type_date_relative", f);
+let by22 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("datetime")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_type_datetime", self::odoo_orm_domains___optimize_type_datetime);
 f = rt::call::call(ctx, &by22, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_any_with_rights", f);
-let by23 = self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("many2one")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "FULL")?))?;
-let mut f = rt::func("odoo.orm.domains._optimize_m2o_bypass_comodel_id_lookup", self::odoo_orm_domains___optimize_m2o_bypass_comodel_id_lookup);
+ctx.bind("odoo.orm.domains._optimize_type_datetime", f);
+let by23 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("datetime")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "DYNAMIC_VALUES")?))? };
+let mut f = rt::func("odoo.orm.domains._optimize_type_datetime_relative", self::odoo_orm_domains___optimize_type_datetime_relative);
 f = rt::call::call(ctx, &by23, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_m2o_bypass_comodel_id_lookup", f);
-let by24 = self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().kw("operators", rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("not in")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_merge_set_conditions_mono_value", self::odoo_orm_domains___optimize_merge_set_conditions_mono_value);
+ctx.bind("odoo.orm.domains._optimize_type_datetime_relative", f);
+let by24 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("properties")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "DYNAMIC_VALUES")?))? };
+let mut f = rt::func("odoo.orm.domains._optimize_properties_date_datetime", self::odoo_orm_domains___optimize_properties_date_datetime);
 f = rt::call::call(ctx, &by24, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_merge_set_conditions_mono_value", f);
-let by25 = self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().kw("operators", rt::Value::tuple(vec![rt::Value::str("in")])).kw("field_types", rt::Value::list(vec![rt::Value::str("many2many"), rt::Value::str("one2many")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_merge_set_conditions_x2many_in", self::odoo_orm_domains___optimize_merge_set_conditions_x2many_in);
+ctx.bind("odoo.orm.domains._optimize_properties_date_datetime", f);
+let by25 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("binary")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_type_binary_attachment", self::odoo_orm_domains___optimize_type_binary_attachment);
 f = rt::call::call(ctx, &by25, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_merge_set_conditions_x2many_in", f);
-let by26 = self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().kw("operators", rt::Value::tuple(vec![rt::Value::str("not in")])).kw("field_types", rt::Value::list(vec![rt::Value::str("many2many"), rt::Value::str("one2many")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_merge_set_conditions_x2many_not_in", self::odoo_orm_domains___optimize_merge_set_conditions_x2many_not_in);
+ctx.bind("odoo.orm.domains._optimize_type_binary_attachment", f);
+let by26 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("parent_of"), rt::Value::str("child_of")])).pos(rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "FULL")?))? };
+let mut f = rt::func("odoo.orm.domains._operator_hierarchy", self::odoo_orm_domains___operator_hierarchy);
 f = rt::call::call(ctx, &by26, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_merge_set_conditions_x2many_not_in", f);
-let by27 = self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("any")])).pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))?;
-let by28 = self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("any!")])).pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_merge_any", self::odoo_orm_domains___optimize_merge_any);
-f = rt::call::call(ctx, &by28, rt::Args::new().pos(f))?;
+ctx.bind("odoo.orm.domains._operator_hierarchy", f);
+let by27 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__operator_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("any"), rt::Value::str("not any")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "FULL")?))? };
+let mut f = rt::func("odoo.orm.domains._optimize_any_with_rights", self::odoo_orm_domains___optimize_any_with_rights);
 f = rt::call::call(ctx, &by27, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_merge_any", f);
-let by29 = self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("not any")])).pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))?;
-let by30 = self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("not any!")])).pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))?;
-let mut f = rt::func("odoo.orm.domains._optimize_merge_not_any", self::odoo_orm_domains___optimize_merge_not_any);
-f = rt::call::call(ctx, &by30, rt::Args::new().pos(f))?;
+ctx.bind("odoo.orm.domains._optimize_any_with_rights", f);
+let by28 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__field_type_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("many2one")])).kw("level", rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.OptimizationLevel")?, "FULL")?))? };
+let mut f = rt::func("odoo.orm.domains._optimize_m2o_bypass_comodel_id_lookup", self::odoo_orm_domains___optimize_m2o_bypass_comodel_id_lookup);
+f = rt::call::call(ctx, &by28, rt::Args::new().pos(f))?;
+ctx.bind("odoo.orm.domains._optimize_m2o_bypass_comodel_id_lookup", f);
+let by29 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().kw("operators", rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("not in")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_merge_set_conditions_mono_value", self::odoo_orm_domains___optimize_merge_set_conditions_mono_value);
 f = rt::call::call(ctx, &by29, rt::Args::new().pos(f))?;
-ctx.bind("odoo.orm.domains._optimize_merge_not_any", f);
-let by31 = { self::odoo_orm_domains__import(ctx)?; ctx.global("odoo.orm.domains.nary_optimization", |_| Ok(rt::func("odoo.orm.domains.nary_optimization", self::odoo_orm_domains__nary_optimization)))? };
-let mut f = rt::func("odoo.orm.domains._optimize_same_conditions", self::odoo_orm_domains___optimize_same_conditions);
+ctx.bind("odoo.orm.domains._optimize_merge_set_conditions_mono_value", f);
+let by30 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().kw("operators", rt::Value::tuple(vec![rt::Value::str("in")])).kw("field_types", rt::Value::list(vec![rt::Value::str("many2many"), rt::Value::str("one2many")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_merge_set_conditions_x2many_in", self::odoo_orm_domains___optimize_merge_set_conditions_x2many_in);
+f = rt::call::call(ctx, &by30, rt::Args::new().pos(f))?;
+ctx.bind("odoo.orm.domains._optimize_merge_set_conditions_x2many_in", f);
+let by31 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().kw("operators", rt::Value::tuple(vec![rt::Value::str("not in")])).kw("field_types", rt::Value::list(vec![rt::Value::str("many2many"), rt::Value::str("one2many")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_merge_set_conditions_x2many_not_in", self::odoo_orm_domains___optimize_merge_set_conditions_x2many_not_in);
 f = rt::call::call(ctx, &by31, rt::Args::new().pos(f))?;
+ctx.bind("odoo.orm.domains._optimize_merge_set_conditions_x2many_not_in", f);
+let by32 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("any")])).pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))? };
+let by33 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("any!")])).pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_merge_any", self::odoo_orm_domains___optimize_merge_any);
+f = rt::call::call(ctx, &by33, rt::Args::new().pos(f))?;
+f = rt::call::call(ctx, &by32, rt::Args::new().pos(f))?;
+ctx.bind("odoo.orm.domains._optimize_merge_any", f);
+let by34 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("not any")])).pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))? };
+let by35 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__nary_condition_optimization(ctx, rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("not any!")])).pos(rt::Value::list(vec![rt::Value::str("many2one"), rt::Value::str("one2many"), rt::Value::str("many2many")])))? };
+let mut f = rt::func("odoo.orm.domains._optimize_merge_not_any", self::odoo_orm_domains___optimize_merge_not_any);
+f = rt::call::call(ctx, &by35, rt::Args::new().pos(f))?;
+f = rt::call::call(ctx, &by34, rt::Args::new().pos(f))?;
+ctx.bind("odoo.orm.domains._optimize_merge_not_any", f);
+let by36 = { self::odoo_orm_domains__import(ctx)?; ctx.global("odoo.orm.domains.nary_optimization", |_| Ok(rt::func("odoo.orm.domains.nary_optimization", self::odoo_orm_domains__nary_optimization)))? };
+let mut f = rt::func("odoo.orm.domains._optimize_same_conditions", self::odoo_orm_domains___optimize_same_conditions);
+f = rt::call::call(ctx, &by36, rt::Args::new().pos(f))?;
 ctx.bind("odoo.orm.domains._optimize_same_conditions", f);
 Ok(())
 })?;
@@ -60604,6 +62195,131 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "search_fetch", f: base__search_fetch },
     rt::Method { model: "account.analytic.plan", name: "search_read", f: base__search_read },
     rt::Method { model: "account.analytic.plan", name: "update", f: base__update },
+    rt::Method { model: "account.bank.statement", name: "_as_query", f: base___as_query },
+    rt::Method { model: "account.bank.statement", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "account.bank.statement", name: "_check_attachments", f: account_bank_statement___check_attachments },
+    rt::Method { model: "account.bank.statement", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "account.bank.statement", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "account.bank.statement", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "account.bank.statement", name: "_compute_balance_end", f: account_bank_statement___compute_balance_end },
+    rt::Method { model: "account.bank.statement", name: "_compute_balance_end_real", f: account_bank_statement___compute_balance_end_real },
+    rt::Method { model: "account.bank.statement", name: "_compute_balance_start", f: account_bank_statement___compute_balance_start },
+    rt::Method { model: "account.bank.statement", name: "_compute_currency_id", f: account_bank_statement___compute_currency_id },
+    rt::Method { model: "account.bank.statement", name: "_compute_date", f: account_bank_statement___compute_date },
+    rt::Method { model: "account.bank.statement", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "account.bank.statement", name: "_compute_first_line_index", f: account_bank_statement___compute_first_line_index },
+    rt::Method { model: "account.bank.statement", name: "_compute_is_complete", f: account_bank_statement___compute_is_complete },
+    rt::Method { model: "account.bank.statement", name: "_compute_is_valid", f: account_bank_statement___compute_is_valid },
+    rt::Method { model: "account.bank.statement", name: "_compute_journal_id", f: account_bank_statement___compute_journal_id },
+    rt::Method { model: "account.bank.statement", name: "_compute_name", f: account_bank_statement___compute_name },
+    rt::Method { model: "account.bank.statement", name: "_compute_problem_description", f: account_bank_statement___compute_problem_description },
+    rt::Method { model: "account.bank.statement", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "account.bank.statement", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "account.bank.statement", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "account.bank.statement", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "account.bank.statement", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "account.bank.statement", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "account.bank.statement", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "account.bank.statement", name: "_get_invalid_statement_ids", f: account_bank_statement___get_invalid_statement_ids },
+    rt::Method { model: "account.bank.statement", name: "_get_statement_validity", f: account_bank_statement___get_statement_validity },
+    rt::Method { model: "account.bank.statement", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "account.bank.statement", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "account.bank.statement", name: "_modified", f: base___modified },
+    rt::Method { model: "account.bank.statement", name: "_modified_triggers", f: base___modified_triggers },
+    rt::Method { model: "account.bank.statement", name: "_name@get", f: account_bank_statement___name_get },
+    rt::Method { model: "account.bank.statement", name: "_order@get", f: account_bank_statement___order_get },
+    rt::Method { model: "account.bank.statement", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "account.bank.statement", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "account.bank.statement", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "account.bank.statement", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "account.bank.statement", name: "_read_format", f: base___read_format },
+    rt::Method { model: "account.bank.statement", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "account.bank.statement", name: "_search", f: base___search },
+    rt::Method { model: "account.bank.statement", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "account.bank.statement", name: "_search_is_valid", f: account_bank_statement___search_is_valid },
+    rt::Method { model: "account.bank.statement", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "account.bank.statement", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "account.bank.statement", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "account.bank.statement", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "account.bank.statement", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "account.bank.statement", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "account.bank.statement", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.bank.statement", name: "create", f: account_bank_statement__create },
+    rt::Method { model: "account.bank.statement", name: "default_get", f: account_bank_statement__default_get },
+    rt::Method { model: "account.bank.statement", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "account.bank.statement", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "account.bank.statement", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "account.bank.statement", name: "has_access", f: base__has_access },
+    rt::Method { model: "account.bank.statement", name: "modified", f: base__modified },
+    rt::Method { model: "account.bank.statement", name: "read", f: base__read },
+    rt::Method { model: "account.bank.statement", name: "search", f: base__search },
+    rt::Method { model: "account.bank.statement", name: "search_count", f: base__search_count },
+    rt::Method { model: "account.bank.statement", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "account.bank.statement", name: "search_read", f: base__search_read },
+    rt::Method { model: "account.bank.statement", name: "update", f: base__update },
+    rt::Method { model: "account.bank.statement", name: "write", f: account_bank_statement__write },
+    rt::Method { model: "account.bank.statement.line", name: "_as_query", f: base___as_query },
+    rt::Method { model: "account.bank.statement.line", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "account.bank.statement.line", name: "_check_allow_unlink", f: account_bank_statement_line___check_allow_unlink },
+    rt::Method { model: "account.bank.statement.line", name: "_check_amounts_currencies", f: account_bank_statement_line___check_amounts_currencies },
+    rt::Method { model: "account.bank.statement.line", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "account.bank.statement.line", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "account.bank.statement.line", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "account.bank.statement.line", name: "_compute_amount_currency", f: account_bank_statement_line___compute_amount_currency },
+    rt::Method { model: "account.bank.statement.line", name: "_compute_currency_id", f: account_bank_statement_line___compute_currency_id },
+    rt::Method { model: "account.bank.statement.line", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "account.bank.statement.line", name: "_compute_internal_index", f: account_bank_statement_line___compute_internal_index },
+    rt::Method { model: "account.bank.statement.line", name: "_compute_is_reconciled", f: account_bank_statement_line___compute_is_reconciled },
+    rt::Method { model: "account.bank.statement.line", name: "_compute_running_balance", f: account_bank_statement_line___compute_running_balance },
+    rt::Method { model: "account.bank.statement.line", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "account.bank.statement.line", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "account.bank.statement.line", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "account.bank.statement.line", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "account.bank.statement.line", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "account.bank.statement.line", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "account.bank.statement.line", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "account.bank.statement.line", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "account.bank.statement.line", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "account.bank.statement.line", name: "_modified", f: base___modified },
+    rt::Method { model: "account.bank.statement.line", name: "_modified_triggers", f: base___modified_triggers },
+    rt::Method { model: "account.bank.statement.line", name: "_name@get", f: account_bank_statement_line___name_get },
+    rt::Method { model: "account.bank.statement.line", name: "_order@get", f: account_bank_statement_line___order_get },
+    rt::Method { model: "account.bank.statement.line", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "account.bank.statement.line", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "account.bank.statement.line", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "account.bank.statement.line", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "account.bank.statement.line", name: "_prepare_move_line_default_vals", f: account_bank_statement_line___prepare_move_line_default_vals },
+    rt::Method { model: "account.bank.statement.line", name: "_read_format", f: base___read_format },
+    rt::Method { model: "account.bank.statement.line", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "account.bank.statement.line", name: "_search", f: base___search },
+    rt::Method { model: "account.bank.statement.line", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "account.bank.statement.line", name: "_seek_for_lines", f: account_bank_statement_line___seek_for_lines },
+    rt::Method { model: "account.bank.statement.line", name: "_synchronize_from_moves", f: account_bank_statement_line___synchronize_from_moves },
+    rt::Method { model: "account.bank.statement.line", name: "_synchronize_to_moves", f: account_bank_statement_line___synchronize_to_moves },
+    rt::Method { model: "account.bank.statement.line", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "account.bank.statement.line", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "account.bank.statement.line", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "account.bank.statement.line", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "account.bank.statement.line", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "account.bank.statement.line", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "account.bank.statement.line", name: "action_undo_reconciliation", f: account_bank_statement_line__action_undo_reconciliation },
+    rt::Method { model: "account.bank.statement.line", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.bank.statement.line", name: "create", f: account_bank_statement_line__create },
+    rt::Method { model: "account.bank.statement.line", name: "default_get", f: account_bank_statement_line__default_get },
+    rt::Method { model: "account.bank.statement.line", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "account.bank.statement.line", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "account.bank.statement.line", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "account.bank.statement.line", name: "has_access", f: base__has_access },
+    rt::Method { model: "account.bank.statement.line", name: "modified", f: base__modified },
+    rt::Method { model: "account.bank.statement.line", name: "new", f: account_bank_statement_line__new },
+    rt::Method { model: "account.bank.statement.line", name: "read", f: base__read },
+    rt::Method { model: "account.bank.statement.line", name: "search", f: base__search },
+    rt::Method { model: "account.bank.statement.line", name: "search_count", f: base__search_count },
+    rt::Method { model: "account.bank.statement.line", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "account.bank.statement.line", name: "search_read", f: base__search_read },
+    rt::Method { model: "account.bank.statement.line", name: "unlink", f: account_bank_statement_line__unlink },
+    rt::Method { model: "account.bank.statement.line", name: "update", f: base__update },
+    rt::Method { model: "account.bank.statement.line", name: "write", f: account_bank_statement_line__write },
     rt::Method { model: "account.cash.rounding", name: "_as_query", f: base___as_query },
     rt::Method { model: "account.cash.rounding", name: "_cache@get", f: base___cache_get },
     rt::Method { model: "account.cash.rounding", name: "_check_company_domain", f: base___check_company_domain },
@@ -61084,6 +62800,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_check_invoice_currency_rate", f: account_move___check_invoice_currency_rate },
     rt::Method { model: "account.move", name: "_check_journal_move_type", f: account_move___check_journal_move_type },
     rt::Method { model: "account.move", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "account.move", name: "_cleanup_write_orm_values", f: account_move___cleanup_write_orm_values },
     rt::Method { model: "account.move", name: "_collect_tax_cash_basis_values", f: account_move___collect_tax_cash_basis_values },
     rt::Method { model: "account.move", name: "_compute_abnormal_warnings", f: account_move___compute_abnormal_warnings },
     rt::Method { model: "account.move", name: "_compute_access_url", f: account_move___compute_access_url },
@@ -64917,6 +66634,7 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.orm.domains._operator_hierarchy", odoo_orm_domains___operator_hierarchy),
     ("odoo.orm.domains._operator_parent_of_domain", odoo_orm_domains___operator_parent_of_domain),
     ("odoo.orm.domains._optimize_any_domain", odoo_orm_domains___optimize_any_domain),
+    ("odoo.orm.domains._optimize_any_domain_at_level", odoo_orm_domains___optimize_any_domain_at_level),
     ("odoo.orm.domains._optimize_any_with_rights", odoo_orm_domains___optimize_any_with_rights),
     ("odoo.orm.domains._optimize_boolean_in", odoo_orm_domains___optimize_boolean_in),
     ("odoo.orm.domains._optimize_boolean_in_all", odoo_orm_domains___optimize_boolean_in_all),
@@ -64973,7 +66691,9 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.tools.date_utils.parse_date", odoo_tools_date_utils__parse_date),
     ("odoo.tools.date_utils.parse_iso_date", odoo_tools_date_utils__parse_iso_date),
     ("odoo.tools.misc.clean_context", odoo_tools_misc__clean_context),
+    ("odoo.tools.misc.formatLang", odoo_tools_misc__formatLang),
     ("odoo.tools.misc.format_datetime", odoo_tools_misc__format_datetime),
+    ("odoo.tools.misc.get_lang", odoo_tools_misc__get_lang),
     ("odoo.tools.misc.groupby", odoo_tools_misc__groupby),
     ("odoo.tools.misc.named_to_positional_printf", odoo_tools_misc__named_to_positional_printf),
     ("odoo.tools.misc.partition", odoo_tools_misc__partition),
