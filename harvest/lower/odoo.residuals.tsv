@@ -164,7 +164,6 @@ CALLEE_NOT_NAMED	odoo::account.move::_compute_date
 CALLEE_NOT_NAMED	odoo::account.move::_compute_is_sale_installed
 CALLEE_NOT_NAMED	odoo::account.move::_compute_narration
 CALLEE_NOT_NAMED	odoo::account.move::_compute_payment_state
-CALLEE_NOT_NAMED	odoo::account.move::_compute_payment_term_details
 CALLEE_NOT_NAMED	odoo::account.move::_compute_reconciled_payment_ids
 CALLEE_NOT_NAMED	odoo::account.move::_compute_tax_country_id
 CALLEE_NOT_NAMED	odoo::account.move::_compute_taxes_legal_notes
@@ -180,8 +179,6 @@ CALLEE_NOT_NAMED	odoo::account.move::_get_copy_message_content
 CALLEE_NOT_NAMED	odoo::account.move::_get_default_currency_rate_date
 CALLEE_NOT_NAMED	odoo::account.move::_get_default_read_fields
 CALLEE_NOT_NAMED	odoo::account.move::_get_frequent_account_and_taxes
-CALLEE_NOT_NAMED	odoo::account.move::_get_lock_date_message
-CALLEE_NOT_NAMED	odoo::account.move::_get_move_display_name
 CALLEE_NOT_NAMED	odoo::account.move::_get_unbalanced_moves
 CALLEE_NOT_NAMED	odoo::account.move::_hash_moves
 CALLEE_NOT_NAMED	odoo::account.move::_inverse_amount_total
@@ -221,8 +218,6 @@ CALLEE_NOT_NAMED	odoo::account.payment.register::_create_payments
 CALLEE_NOT_NAMED	odoo::account.payment.register::_fetch_duplicate_reference
 CALLEE_NOT_NAMED	odoo::account.payment.register::_init_payments
 CALLEE_NOT_NAMED	odoo::account.payment.register::default_get
-CALLEE_NOT_NAMED	odoo::account.payment.term::_get_amount_by_date
-CALLEE_NOT_NAMED	odoo::account.payment.term::_get_last_discount_date_formatted
 CALLEE_NOT_NAMED	odoo::account.payment::_compute_refunds_count
 CALLEE_NOT_NAMED	odoo::account.payment::_compute_stat_buttons_from_reconciliation
 CALLEE_NOT_NAMED	odoo::account.payment::_compute_state
@@ -351,6 +346,7 @@ CALLEE_NOT_NAMED	odoo::odoo.orm.fields_textual.Html::convert_to_record
 CALLEE_NOT_NAMED	odoo::odoo.tools.date_utils::_localize_wall_time
 CALLEE_NOT_NAMED	odoo::odoo.tools.date_utils::parse_date
 CALLEE_NOT_NAMED	odoo::odoo.tools.misc.OrderedSet::copy
+CALLEE_NOT_NAMED	odoo::odoo.tools.misc::format_date
 CALLEE_NOT_NAMED	odoo::odoo.tools.query.Query::__len__
 CALLEE_NOT_NAMED	odoo::odoo.tools.query.Query::get_result_ids
 CALLEE_NOT_NAMED	odoo::odoo.tools.query.Query::order
