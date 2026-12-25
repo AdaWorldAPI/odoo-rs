@@ -1172,6 +1172,44 @@ impl Store {
         self.give_turns(model, names);
     }
 
+    /// The same for several records that change together, as when they are
+    /// deleted. Odoo goes through what depends on their fields once for all
+    /// of them: what is due by one way is marked on every record before what
+    /// is due by the next way is marked on any.
+    fn all_changed_together(&self, model: &str, ids: &[i64], names: &[&str]) {
+        if let Some(triggers) = self.0.triggers {
+            // In the order in which the model defines its fields.
+            let mut defined = names.to_vec();
+            defined.sort_by_key(|name| self.0.registry.field(model, name).map(|f| f.place));
+            let held = Held::default();
+            for ((due_model, due), way) in triggers.branches(model, &defined) {
+                let Some(field) = self.0.registry.field(&due_model, &due) else {
+                    continue;
+                };
+                // From the record that is due to the one that changed.
+                let path = way.iter().rev().map(|(_, by)| by.clone()).collect();
+                let dependent = Dependent {
+                    model: due_model,
+                    field: due,
+                    path,
+                };
+                if !field.stored || (field.compute.is_empty() && field.related.is_empty()) {
+                    continue;
+                }
+                for id in ids {
+                    self.tell(&dependent, *id, model, &mut HashSet::new(), &held);
+                }
+            }
+        }
+        // And whatever that left out, record by record.
+        for id in ids {
+            names
+                .iter()
+                .for_each(|name| self.mark_after(model, *id, name));
+        }
+        self.give_turns(model, names);
+    }
+
     /// Mark what depends on a field of a record. It has no turn yet.
     fn mark_after(&self, model: &str, id: i64, name: &str) {
         let place = (model.to_owned(), id, name.to_owned());
@@ -1280,19 +1318,30 @@ impl Store {
         let mut queue = vec![from];
         while let Some((model, id, name)) = queue.pop() {
             for dependent in self.0.registry.dependents(&model, &name) {
-                let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) else {
-                    continue;
-                };
-                if let (Some(live), true, false) =
-                    (self.live(), field.stored, dependent.path.is_empty())
-                {
-                    if id > 0 && !self.is_new(&model, id) {
-                        self.load_dependents(live, dependent, id, held);
-                    }
-                }
-                queue.extend(self.mark(dependent, field, id, seen, held));
+                queue.extend(self.tell(dependent, id, &model, seen, held));
             }
         }
+    }
+
+    /// Tell one field that depends on a record of `model` that it changed, and
+    /// answer where that was.
+    fn tell(
+        &self,
+        dependent: &Dependent,
+        id: i64,
+        model: &str,
+        seen: &mut HashSet<Place>,
+        held: &Held,
+    ) -> Vec<Place> {
+        let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) else {
+            return Vec::new();
+        };
+        if let (Some(live), true, false) = (self.live(), field.stored, dependent.path.is_empty()) {
+            if id > 0 && !self.is_new(model, id) {
+                self.load_dependents(live, dependent, id, held);
+            }
+        }
+        self.mark(dependent, field, id, seen, held)
     }
 
     /// Mark a field to be computed again on the records that lead to this one,
@@ -2065,7 +2114,13 @@ impl Store {
             // order that Odoo computes them in.
             let known = turns.get(&(model.clone(), name.clone()));
             let at = known.and_then(|(_, ids)| ids.iter().position(|other| other == id));
-            (turn, model.clone(), field.map(|f| f.place), at.unwrap_or(usize::MAX), *id)
+            (
+                turn,
+                model.clone(),
+                field.map(|f| f.place),
+                at.unwrap_or(usize::MAX),
+                *id,
+            )
         });
         due
     }
@@ -3127,10 +3182,8 @@ impl Store {
                     let names = self.0.registry.fields(&records.model);
                     let names: Vec<Rc<str>> = names.map(|(name, _)| name.into()).collect();
                     self.protecting(&records.model, &records.ids, &names, || {
-                        for id in records.ids.iter() {
-                            let names: Vec<&str> = names.iter().map(|name| &**name).collect();
-                            self.all_changed(&records.model, *id, &names);
-                        }
+                        let names: Vec<&str> = names.iter().map(|name| &**name).collect();
+                        self.all_changed_together(&records.model, &records.ids, &names);
                         // What is searched for is found only while they are there.
                         self.settle_later(ctx, live, true)
                     })?;
@@ -3172,7 +3225,13 @@ impl Store {
             // Below what a model adds to it: the method that computes the field.
             ("_compute_field_value", Some(Value::Field(of))) => {
                 let field = self.known(&of.0, &of.1)?;
-                self.run_on(ctx, &records.model, records.ids.to_vec(), &field.compute, &records.env)
+                self.run_on(
+                    ctx,
+                    &records.model,
+                    records.ids.to_vec(),
+                    &field.compute,
+                    &records.env,
+                )
             }
             ("new", Some(values)) => {
                 let (model, env) = (&*records.model, &records.env);
