@@ -6,13 +6,14 @@
 //! and after an error it is of no more use, as in Odoo.
 
 use std::cell::{OnceCell, RefCell};
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::rc::Rc;
 
 use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Value, R};
 use serde_json::{json, Map, Value as Json};
 
-use super::{plain, single, Place, Row, Slot, State, Store};
+use super::{plain, single, Held, Place, Row, Slot, State, Store};
 use crate::database::{bound, decode_json, quoted, Cell, Database, Rows};
 use crate::registry::{Dependent, Field};
 
@@ -55,7 +56,7 @@ pub(super) struct Live {
     pub(super) fetched: RefCell<(Vec<String>, VecDeque<Vec<Cell>>)>,
     /// What depends on a change in a way that only a search can follow, and the
     /// record that changed.
-    later: RefCell<BTreeMap<(Dependent, i64), HashSet<Place>>>,
+    later: RefCell<BTreeMap<(Dependent, i64), Held>>,
     /// How many records are being made that the database does not have yet.
     unfinished: std::cell::Cell<usize>,
     /// An error where nobody could be told.
@@ -691,18 +692,29 @@ impl Store {
 
     /// Load the records from which a path of relations leads to one, so that
     /// they can be told that it changed.
-    pub(super) fn load_dependents(&self, live: &Live, dependent: &Dependent, id: i64) {
+    pub(super) fn load_dependents(
+        &self,
+        live: &Live,
+        dependent: &Dependent,
+        id: i64,
+        earlier: &Held,
+    ) {
         if self.is_searched(dependent) {
             // What a method computes or a write gives when the change is
             // made is not computed again because of it, as in Odoo, which
             // looks for what depends on a change when it is made.
             let mut held = self.0.protected.borrow().clone();
             held.extend(self.0.computing.borrow().iter().cloned());
-            let mut later = live.later.borrow_mut();
-            later
-                .entry((dependent.clone(), id))
-                .or_default()
-                .extend(held);
+            // And what was held when the change that led here was made.
+            let held = earlier.after(held);
+            // Of several changes that wait for one search, each marks what it
+            // does not hold: only what all of them hold stays as it is.
+            match live.later.borrow_mut().entry((dependent.clone(), id)) {
+                Entry::Vacant(first) => {
+                    first.insert(held);
+                }
+                Entry::Occupied(mut earlier) => earlier.get_mut().and(held),
+            }
             return;
         }
         if let Err(e) = self.load_path(None, live, dependent, id) {
@@ -839,7 +851,7 @@ impl Store {
             if let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) {
                 let mut seen = HashSet::new();
                 for place in self.mark(&dependent, field, id, &mut seen, &held) {
-                    self.spread(&mut seen, place);
+                    self.spread(&mut seen, place, &held);
                 }
             }
         }
