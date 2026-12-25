@@ -33,7 +33,8 @@ line\tdoc_id\tmany2one\tdoc\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\trank\tchar\t\t\t\t\t_rank\t1\t\t\t\t\t\t\t\tactive
 line\tarea\tchar\t\t\t\t\t_area\t1\t\t\t\t\t\t\t\tactive,kind
-tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
+tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+tag\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
 const MODELS: &str =
     "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\t";
 
@@ -118,6 +119,10 @@ impl Database for Asked {
             vec![vec![text("doc"), Cell::Int(7)]]
         } else if sql.starts_with("SELECT tag_id FROM doc_kind") {
             vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
+        } else if sql.starts_with("SELECT id FROM ir_attachment") {
+            // The tag 2 has an image.
+            let has = sql.contains("res_id = 2");
+            has.then(|| vec![Cell::Int(9)]).into_iter().collect()
         } else if sql.starts_with("SELECT id FROM") {
             there().map(|id| vec![Cell::Int(id)]).collect()
         } else if sql.starts_with("SELECT DISTINCT ON") {
@@ -768,6 +773,29 @@ fn what_is_known_to_be_empty_is_not_read_again() {
     store.flush_all(&ctx, &store.env()).unwrap();
     let area = ops::getitem(&ctx, &line, &Value::str("area")).unwrap();
     assert!(!area.truthy(), "{area:?}");
+}
+
+/// A binary field without a column is an attachment: who has none has `False`,
+/// and the contents of one are not here.
+#[test]
+fn a_record_without_an_attachment_has_none() {
+    let (asked, store, ctx) = open();
+    let image = |id| {
+        ops::getitem(
+            &ctx,
+            &Value::records("tag", vec![id], store.env()),
+            &Value::str("image"),
+        )
+    };
+    let none = image(1).unwrap();
+    assert!(matches!(none, Value::Bool(false)), "{none:?}");
+    let asked = asked.since("SELECT id FROM ir_attachment");
+    assert_eq!(
+        asked,
+        ["SELECT id FROM ir_attachment WHERE res_model = 'tag' AND res_field = 'image' AND res_id = 1 LIMIT 1"]
+    );
+    let refused = image(2).unwrap_err();
+    assert_eq!(&*refused.kind, "NotLoweredError", "{refused}");
 }
 
 /// Going back from a document to what depends on it loads its lines, and is no

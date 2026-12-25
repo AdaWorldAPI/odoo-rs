@@ -401,6 +401,41 @@ impl Store {
         Ok(())
     }
 
+    /// Load a binary field that Odoo keeps as an attachment: `False` when the
+    /// record has none. The contents of one are in Odoo's filestore, which is
+    /// not read here.
+    pub(super) fn load_attached(
+        &self,
+        live: &Live,
+        (model, id): (&str, i64),
+        field: &Field,
+    ) -> R<()> {
+        let column = live
+            .columns(model)?
+            .is_some_and(|columns| columns.contains_key(&field.name));
+        if field.kind != "binary" || column {
+            return Ok(());
+        }
+        let found = live.run(&format!(
+            "SELECT id FROM ir_attachment WHERE res_model = {} AND res_field = {} AND res_id = {id} LIMIT 1",
+            quoted(model)?,
+            quoted(&field.name)?
+        ))?;
+        if !found.rows.is_empty() {
+            return Err(Exc::not_lowered(format!(
+                "the contents of {model}({id}).{}, which the filestore has",
+                field.name
+            )));
+        }
+        let none = Value::Bool(false);
+        let mut kept = live.kept.borrow_mut();
+        let kept = kept.entry(model.to_owned()).or_default().entry(id);
+        kept.or_default()
+            .insert(field.name.clone(), Some(none.clone()));
+        self.take(model, id, &field.name, Some(none));
+        Ok(())
+    }
+
     /// Put a value of the database where the store has none of its own.
     fn take(&self, model: &str, id: i64, name: &str, value: Option<Value>) {
         let slot = match value {

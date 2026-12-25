@@ -1074,6 +1074,8 @@
 {"s":"odoo:auth_timeout/res_groups.write","p":"virtually_overrides","o":"odoo:res_groups.write","f":0.95,"c":0.9}
 {"s":"odoo:im_livechat/res_groups.write","p":"virtually_overrides","o":"odoo:res_groups.write","f":0.95,"c":0.9}
 {"s":"odoo:website_slides/res_groups.write","p":"virtually_overrides","o":"odoo:res_groups.write","f":0.95,"c":0.9}
+{"s":"odoo:survey/res_lang.write","p":"virtually_overrides","o":"odoo:res_lang.write","f":0.95,"c":0.9}
+{"s":"odoo:website/res_lang.write","p":"virtually_overrides","o":"odoo:res_lang.write","f":0.95,"c":0.9}
 {"s":"odoo:base_address_extended/res_partner._address_fields","p":"virtually_overrides","o":"odoo:res_partner._address_fields","f":0.95,"c":0.9}
 {"s":"odoo:l10n_eg_edi_eta/res_partner._address_fields","p":"virtually_overrides","o":"odoo:res_partner._address_fields","f":0.95,"c":0.9}
 {"s":"odoo:l10n_sa_edi/res_partner._address_fields","p":"virtually_overrides","o":"odoo:res_partner._address_fields","f":0.95,"c":0.9}

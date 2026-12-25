@@ -669,6 +669,7 @@ impl Store {
         if let (Some(live), true, false) = (self.live(), kept, field.kind == "one2many") {
             self.fetch(live, model, &[id])?;
             self.load_shown(ctx, live, (model, id), field)?;
+            self.load_attached(live, (model, id), field)?;
             if let Some(slot) = self.slot(model, id, name) {
                 return Ok(slot.shown(field, env));
             }

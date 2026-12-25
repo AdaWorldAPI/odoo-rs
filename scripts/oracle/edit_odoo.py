@@ -114,7 +114,12 @@ def go_on(move):
             change(move)
         elif what == "note":
             values = {rng.choice(["ref", "payment_reference", "invoice_origin"]): rng.choice(["Changed", "R-1", False])}
+            if os.environ.get("EDIT_QUICK") and rng.random() < 0.6:
+                # The total that the user expects, which posting compares.
+                values = {"quick_edit_total_amount": rng.choice([0.0, move.amount_total, round(move.amount_total + 1, 2), 1234567.891, 99.5])}
             attempt(lambda: move.write(dict(values)), "made", [move.id, values, []])
+            if "quick_edit_total_amount" in values and move.state == "draft" and rng.random() < 0.7:
+                post(move)
         elif what == "post":
             post(move)
         elif what == "journal":

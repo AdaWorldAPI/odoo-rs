@@ -66,6 +66,7 @@ odoo/addons/base/models/res_company.py	80a74f1b4e304235
 odoo/addons/base/models/res_country.py	1b853d56f1e502e4
 odoo/addons/base/models/res_currency.py	2eea95efff72bde3
 odoo/addons/base/models/res_groups.py	12e3485c7b6793d7
+odoo/addons/base/models/res_lang.py	2bb3091dba5d6822
 odoo/addons/base/models/res_partner.py	55adad0697fd4d16
 odoo/addons/base/models/res_users.py	4f868abba08968ab
 odoo/orm/commands.py	a966eb7af7e89d3d
