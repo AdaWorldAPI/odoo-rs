@@ -83,10 +83,16 @@ def attempt(action, what, printed):
 
 def change(move):
     values, changes = edit(move)
+    shown = {k: plain(v) for k, v in values.items()}
+    if os.environ.get("EDIT_NOTES") and rng.random() < 0.3:
+        # A note with the change, which stays on the invoice when it is posted,
+        # and which a reversal copies.
+        document = note_document(rng, note_text)
+        values["narration"], shown["narration"] = note_html(document), document
     lines = move.invoice_line_ids.sorted("id").ids
     given = [[what] + ([lines[at]] if at is not None else []) + ([vals] if vals is not None else []) for what, at, vals in changes]
     write = {**values, **({"invoice_line_ids": commands(move, changes)} if changes else {})}
-    attempt(lambda: move.write(write), "made", [move.id, {k: plain(v) for k, v in values.items()}, given])
+    attempt(lambda: move.write(write), "made", [move.id, shown, given])
 
 
 def post(moves):

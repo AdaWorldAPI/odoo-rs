@@ -72,3 +72,33 @@ fn what_html_would_not_keep_is_refused() {
     assert!(!note::is_document(&json!("<p>Net 30</p>")));
     assert!(!note::is_document(&json!({ "version": "doc-compose.v2" })));
 }
+
+/// What the template renders is known again, so that a copy of a record keeps
+/// its note; any other markup is not.
+#[test]
+fn what_was_rendered_is_known_again() {
+    for line in KEPT.lines() {
+        let case: Json = serde_json::from_str(line).unwrap();
+        let kept = case["kept"].as_str().unwrap();
+        assert!(note::is_rendered(kept), "{kept}");
+    }
+    for other in [
+        "Net 30",
+        "<p>Net 30",
+        "<p>Net 30</p>tail",
+        "<p>a<br>b</p>",
+        "<p class=\"x\">a</p>",
+        "<div>a</div>",
+        "<h1>a</h1>",
+        "<h2>a</h3>",
+        "<p>a &copy; b</p>",
+        "<p>a & b</p>",
+        "<p>a > b</p>",
+        "<p>a\u{a0}b</p>",
+        "<p>two\nlines</p>",
+        "<p><b>bold</b></p>",
+        "<!-- c --><p>a</p>",
+    ] {
+        assert!(!note::is_rendered(other), "{other}");
+    }
+}

@@ -471,6 +471,7 @@ impl Session {
             answers: host::answers(),
             functions: host::functions(),
             texts: Some(i18n::text),
+            clean: Some(note::is_rendered),
             database: Some(Rc::clone(database)),
             ..Setup::default()
         });
@@ -487,14 +488,13 @@ impl Session {
     }
 
     /// The values of an action as Odoo's methods take them. A document is the
-    /// HTML that Odoo keeps of it, which the store then takes as it is.
+    /// HTML that Odoo keeps of it, which the store takes as it is.
     fn dict(&self, given: &Given) -> R<Dict> {
         let mut out = Dict::default();
         for (name, value) in given {
             let value = if note::is_document(value) {
                 let html = note::html(value)
                     .map_err(|why| Exc::not_lowered(format!("{why}, for {name}")))?;
-                self.store.clean(&html);
                 Value::str(html.as_str())
             } else {
                 decode_json(value)

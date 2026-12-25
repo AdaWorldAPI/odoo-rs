@@ -192,6 +192,10 @@ pub type Answer = fn(&Store, &Ctx, &Records, Args) -> R;
 /// A term of a module in a language, by these three; `None` when nobody
 /// translated it.
 pub type Texts = fn(module: &str, language: &str, term: &str) -> Option<&'static str>;
+/// Whether a text with markup is one that Odoo's cleaning leaves as it is. A
+/// field of such texts takes it unchanged, also when a record is copied; any
+/// other text with markup is refused, since cleaning it is lxml's work.
+pub type Clean = fn(text: &str) -> bool;
 /// Answers a function that is not compiled.
 pub type Function = fn(&Store, &Ctx, Args) -> R;
 
@@ -210,6 +214,7 @@ struct Inner {
     answers: BTreeMap<&'static str, Answer>,
     functions: BTreeMap<&'static str, Function>,
     texts: Option<Texts>,
+    clean: Option<Clean>,
     complete: Option<BTreeSet<(String, String)>>,
     /// The database behind the records, if there is one.
     live: Option<Live>,
@@ -218,8 +223,6 @@ struct Inner {
     cache: OnceCell<Value>,
     /// The addons that the database has installed.
     installed: OnceCell<BTreeSet<String>>,
-    /// Texts with markup that Odoo's cleaning leaves as they are.
-    clean: RefCell<BTreeSet<Rc<str>>>,
     /// `registry.field_computed`: a computed field, and those computed with it.
     field_computed: OnceCell<Value>,
     field_triggers: OnceCell<Value>,
@@ -266,6 +269,8 @@ pub struct Setup {
     pub functions: BTreeMap<&'static str, Function>,
     /// Without it, a text in another language than English is an error.
     pub texts: Option<Texts>,
+    /// Without it, every text with markup is refused.
+    pub clean: Option<Clean>,
     /// The one2many fields, by model and name, whose records are all loaded
     /// with it. Reading another list is an error. `None`: all are complete.
     pub complete: Option<BTreeSet<(String, String)>>,
@@ -349,6 +354,7 @@ impl Store {
             answers: setup.answers,
             functions: setup.functions,
             texts: setup.texts,
+            clean: setup.clean,
             complete: setup.complete,
             live: setup.database.map(|database| Live::new(database, models)),
             today: setup.today,
@@ -475,13 +481,6 @@ impl Store {
     /// Whether what a field of a record has is NULL. `None`: it has nothing.
     pub fn is_null(&self, model: &str, id: i64, field: &str) -> Option<bool> {
         self.slot(model, id, field).map(|slot| !slot.present)
-    }
-
-    /// A text with markup that Odoo's cleaning would leave as it is, as what is
-    /// rendered from a document is: a field of such texts takes it unchanged.
-    /// Any other text with markup is refused, since cleaning it is lxml's work.
-    pub fn clean(&self, text: &str) {
-        self.0.clean.borrow_mut().insert(text.into());
     }
 
     /// Forget the records `new()` made of a model.
@@ -2382,10 +2381,10 @@ impl Host for Store {
                 Ok(value.clone())
             }
             // Only of an empty text is it known what is left of it, and of one
-            // that was given as clean.
+            // that is clean.
             ("_convert", [Value::Str(text), ..]) if text.is_empty() => Ok(Value::str("")),
             ("_convert", [value @ Value::Str(text), ..])
-                if self.0.clean.borrow().contains(&**text) =>
+                if self.0.clean.is_some_and(|clean| clean(text)) =>
             {
                 Ok(value.clone())
             }

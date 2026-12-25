@@ -11,5 +11,5 @@ mod store;
 mod triggers;
 
 pub use registry::{Field, Registry};
-pub use store::{Answer, Function, Setup, Store, Texts};
+pub use store::{Answer, Clean, Function, Setup, Store, Texts};
 pub use triggers::Triggers;
