@@ -775,3 +775,24 @@ fn a_field_is_computed_as_who_it_says() {
     let has = |model| ops::contains(&boxes.ctx, &env, &Value::str(model)).unwrap();
     assert!(has("box") && !has("crate"));
 }
+
+/// A text with markup is taken as it is only when it was given as clean: what
+/// Odoo would make of any other is lxml's to say.
+#[test]
+fn a_text_with_markup_is_taken_when_it_is_clean() {
+    let boxes = Boxes::new();
+    let convert = |text: &str| {
+        let args = Args::new()
+            .pos(Value::str(text))
+            .pos(Boxes::of("box", 1))
+            .pos(Value::Bool(true));
+        (boxes.store.host()).field_call(&boxes.ctx, "box", "owner", "_convert", args)
+    };
+    refused(convert("<p>Net 30</p>"), "_convert");
+    boxes.store.clean("<p>Net 30</p>");
+    assert!(convert("<p>Net 30</p>")
+        .unwrap()
+        .py_eq(&Value::str("<p>Net 30</p>")));
+    // Another text is not clean because one is.
+    refused(convert("<p>Net 60</p>"), "_convert");
+}
