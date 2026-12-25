@@ -964,6 +964,29 @@ fn who_is_no_superuser_is_asked_whether_they_may() {
     assert_eq!(asked(), [""; 0]);
 }
 
+/// A write that the database refuses is made again by who made it.
+#[test]
+fn who_wrote_a_record_is_kept_until_it_is_written() {
+    let (asked, store, ctx) = open();
+    let user = Rc::new(Env {
+        su: true,
+        user: Some(7),
+        ..Env::default()
+    });
+    let doc = Value::records("doc", vec![1], user);
+    let entered = savepoint(&store, &ctx, false);
+    let same = Args::new().pos(dict("code", Value::str("old")));
+    ops::call_method(&ctx, &doc, "write", same).unwrap();
+    asked.fails.set(true);
+    let raised = store.flush_all(&ctx, &store.env()).unwrap_err();
+    assert!(!(entered.exit)(&ctx, Some(raised)).unwrap());
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let stamp = "UPDATE doc SET write_uid = 7, write_date = now() AT TIME ZONE 'UTC' WHERE id = 1";
+    let all = asked.statements.borrow();
+    let changes: Vec<&String> = all.iter().filter(|sql| sql.starts_with("UPDATE")).collect();
+    assert_eq!(changes, [stamp, stamp]);
+}
+
 /// Who called `write` on a record is written with it, also when the values are
 /// those that it had.
 #[test]

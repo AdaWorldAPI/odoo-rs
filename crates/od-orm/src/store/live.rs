@@ -1013,7 +1013,10 @@ impl Store {
             row.insert(name.clone(), value);
         }
         // Whoever called `write` on it wrote it, and the session what it computed.
-        let by = live.written.borrow_mut().remove(&(model.to_owned(), id));
+        // It stays noted until the row is written, for a write that fails and
+        // is made again.
+        let wrote = (model.to_owned(), id);
+        let by = live.written.borrow().get(&wrote).copied();
         let user = self.0.user;
         if new {
             row.insert("id".into(), id.into());
@@ -1094,6 +1097,7 @@ impl Store {
         let mut kept = live.kept.borrow_mut();
         let kept = kept.entry(model.to_owned()).or_default();
         kept.entry(id).or_default().extend(unwritten);
+        live.written.borrow_mut().remove(&wrote);
         Ok(())
     }
 
