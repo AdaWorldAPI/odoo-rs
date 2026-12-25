@@ -196,16 +196,6 @@ fn format_list(_: &Store, _: &Ctx, args: Args) -> R {
     }))
 }
 
-/// The language of the user, of whom only the format of a date is asked.
-fn language(store: &Store, _: &Ctx, _: Args) -> R {
-    let sql = "SELECT l.id FROM res_users u JOIN res_partner p ON p.id = u.partner_id
-                 JOIN res_lang l ON l.code = 'en_US' AND l.code = COALESCE(p.lang, 'en_US') WHERE u.id = %s";
-    match first(store, sql, vec![Value::Int(store.user())])? {
-        Some(Value::Int(id)) => Ok(Value::records("res.lang", vec![id], store.env())),
-        _ => Err(Exc::not_lowered("a user who does not read English")),
-    }
-}
-
 /// `calc_check_digits(text)` of ISO 7064 Mod 97, 10: the digits that make the
 /// number, in which a letter counts from 10 on, one more than a multiple of 97.
 fn check_digits(_: &Store, _: &Ctx, args: Args) -> R {
@@ -228,7 +218,6 @@ pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
         ("odoo.tools.misc.format_date", format_date as Function),
         ("odoo.tools.format_list", format_list),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
-        ("odoo.tools.get_lang", language),
         ("markupsafe.Markup", |_, _, args| {
             args.pos
                 .into_iter()

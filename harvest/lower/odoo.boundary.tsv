@@ -95,7 +95,6 @@ flush_model	ORM	30	odoo/orm/models.py:6371	-
 flush_recordset	ORM	7	odoo/orm/models.py:6385	-
 format_amount	NOT_FOUND	2	-	-
 format_list	NOT_FOUND	2	-	-
-get_lang	NOT_FOUND	1	-	-
 get_records	ORM	1	odoo/orm/environments.py:817	undeclared
 get_trigger_tree	NOT_FOUND	1	-	undeclared
 hexdigest	NOT_FOUND	2	-	-

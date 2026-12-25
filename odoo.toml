@@ -789,6 +789,7 @@ model = "base"
 "odoo.tools.json_default" = "odoo.tools.json.json_default"
 "odoo.fields.parse_field_expr" = "odoo.orm.utils.parse_field_expr"
 "odoo.tools.formatLang" = "odoo.tools.misc.formatLang"
+"odoo.tools.get_lang" = "odoo.tools.misc.get_lang"
 "odoo.tools.partition" = "odoo.tools.misc.partition"
 "odoo.tools.str2bool" = "odoo.tools.misc.str2bool"
 "odoo.fields.Datetime" = "odoo.orm.fields_temporal.Datetime"
@@ -878,7 +879,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.get_lang", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.format_date", "markupsafe.Markup", "markupsafe.escape"]
+functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.format_date", "markupsafe.Markup", "markupsafe.escape"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_order", "_rec_name", "_active_name", "_check_access", "_read_group", "exists", "fetch", "with_prefetch", "_mail_track", "_message_log", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]

@@ -1151,6 +1151,7 @@ CALLS_RESOLVED	odoo::odoo.addons.account.models.account_move::account.move::_pos
 CALLS_RESOLVED	odoo::odoo.addons.account.models.account_move::account.move::_post	odoo::odoo.tools.float_utils::float_compare	RUFF_LOWER	addons/account/models/account_move.py	277895	278136
 CALLS_RESOLVED	odoo::odoo.addons.account.models.account_move::account.move::_post	odoo::odoo.tools.misc::formatLang	RUFF_LOWER	addons/account/models/account_move.py	274778	274854
 CALLS_RESOLVED	odoo::odoo.addons.account.models.account_move::account.move::_post	odoo::odoo.tools.misc::formatLang	RUFF_LOWER	addons/account/models/account_move.py	274891	274978
+CALLS_RESOLVED	odoo::odoo.addons.account.models.account_move::account.move::_post	odoo::odoo.tools.misc::get_lang	RUFF_LOWER	addons/account/models/account_move.py	279148	279166
 CALLS_RESOLVED	odoo::odoo.addons.account.models.product::product.template::_get_product_accounts	odoo::product.template::_get_category_account	RUFF_LOWER	addons/account/models/product.py	3613	3675
 CALLS_RESOLVED	odoo::odoo.addons.account.models.product::product.template::_get_product_accounts	odoo::product.template::_get_category_account	RUFF_LOWER	addons/account/models/product.py	3836	3899
 CALLS_RESOLVED	odoo::odoo.addons.account.wizard.account_payment_register::account.payment.register::_create_payment_vals_from_wizard	odoo::account.move::_get_invoice_counterpart_amls_for_early_payment_discount	RUFF_LOWER	addons/account/wizard/account_payment_register.py	52201	52317
@@ -9811,7 +9812,6 @@ UNRESOLVED_CALL	odoo::ir.sequence::write	dynamic	RUFF_LOWER	odoo/addons/base/mod
 UNRESOLVED_CALL	odoo::odoo.addons.account.models.account_move::account.move::_post	dynamic	RUFF_LOWER	addons/account/models/account_move.py	275712	275753
 UNRESOLVED_CALL	odoo::odoo.addons.account.models.account_move::account.move::_post	dynamic	RUFF_LOWER	addons/account/models/account_move.py	276219	276264
 UNRESOLVED_CALL	odoo::odoo.addons.account.models.account_move::account.move::_post	dynamic	RUFF_LOWER	addons/account/models/account_move.py	278162	278231
-UNRESOLVED_CALL	odoo::odoo.addons.account.models.account_move::account.move::_post	dynamic	RUFF_LOWER	addons/account/models/account_move.py	279148	279166
 UNRESOLVED_CALL	odoo::odoo.addons.account.models.account_move::account.move::_post	dynamic	RUFF_LOWER	addons/account/models/account_move.py	280491	280556
 UNRESOLVED_CALL	odoo::odoo.addons.account.models.account_move::account.move::_post	dynamic	RUFF_LOWER	addons/account/models/account_move.py	280971	281033
 UNRESOLVED_CALL	odoo::odoo.addons.account.models.account_move::account.move::_post	dynamic	RUFF_LOWER	addons/account/models/account_move.py	281865	281897
