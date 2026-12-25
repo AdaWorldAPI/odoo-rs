@@ -1119,7 +1119,7 @@ impl Store {
     /// Mark what depends on a field of a record. It has no turn yet.
     fn mark_after(&self, model: &str, id: i64, name: &str) {
         let place = (model.to_owned(), id, name.to_owned());
-        self.spread(&mut HashSet::new(), place);
+        self.spread(&mut HashSet::new(), place, &HashSet::new());
     }
 
     /// The order in which Odoo marks what is due after a change of these fields.
@@ -1216,7 +1216,10 @@ impl Store {
         self.give_turns(model, &names);
     }
 
-    fn spread(&self, seen: &mut HashSet<Place>, from: Place) {
+    /// Tell what depends on a place, and what depends on that. `held` is what
+    /// was held as it is when the change was made, if that was earlier: it
+    /// stays so at every step from there.
+    fn spread(&self, seen: &mut HashSet<Place>, from: Place, held: &HashSet<Place>) {
         let mut queue = vec![from];
         while let Some((model, id, name)) = queue.pop() {
             for dependent in self.0.registry.dependents(&model, &name) {
@@ -1227,10 +1230,10 @@ impl Store {
                     (self.live(), field.stored, dependent.path.is_empty())
                 {
                     if id > 0 && !self.is_new(&model, id) {
-                        self.load_dependents(live, dependent, id);
+                        self.load_dependents(live, dependent, id, held);
                     }
                 }
-                queue.extend(self.mark(dependent, field, id, seen, &HashSet::new()));
+                queue.extend(self.mark(dependent, field, id, seen, held));
             }
         }
     }

@@ -100,6 +100,8 @@ impl Database for Asked {
             vec![
                 column("doc", "account", "jsonb"),
                 column("doc", "code", "varchar"),
+                // Of one test alone, which adds the field.
+                column("doc", "grand", "varchar"),
                 column("doc", "kind", "varchar"),
                 column("doc", "id", "int4"),
                 column("doc", "name", "jsonb"),
@@ -639,6 +641,153 @@ fn what_depends_on_a_record_is_found_before_a_method_deletes_it() {
     let changes = asked.since("");
     let again = |sql: &&String| sql.starts_with("UPDATE") && sql.contains(r#"{"total":"again"}"#);
     assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
+}
+
+thread_local! {
+    /// The store of the test that runs, for a method that asks it itself.
+    static STORE: RefCell<Option<Store>> = const { RefCell::new(None) };
+}
+
+/// Of two changes that wait for one search, each marks what it does not hold:
+/// what only the first held is computed again because of the second.
+#[test]
+fn a_change_marks_what_an_earlier_one_held() {
+    const METHODS: &[Method] = &[
+        Method {
+            model: "doc",
+            name: "_found",
+            f: LEADING[0].f,
+        },
+        Method {
+            model: "doc",
+            name: "_total",
+            f: LEADING[1].f,
+        },
+        Method {
+            model: "doc",
+            name: "search",
+            f: |_, _| Ok(docs(&[2])),
+        },
+        Method {
+            model: "line",
+            name: "_area",
+            f: |ctx, args| {
+                ops::setattr(ctx, &args.pos[0], "area", Value::str("x"))?;
+                Ok(Value::None)
+            },
+        },
+        // It changes the tag twice: once while the total is held, once not.
+        Method {
+            model: "line",
+            name: "_rank",
+            f: |ctx, args| {
+                let store = STORE.with(|store| store.borrow().clone()).unwrap();
+                let tag = Value::records("tag", vec![1], common::root());
+                let change = |code: &str| {
+                    let given = Args::new().pos(dict("code", Value::str(code)));
+                    ops::call_method(ctx, &tag, "write", given)
+                };
+                store.protecting("doc", &[2], &["total".into()], || change("new"))?;
+                change("newer")?;
+                ops::setattr(ctx, &args.pos[0], "rank", Value::str("0"))?;
+                Ok(Value::None)
+            },
+        },
+    ];
+    let (asked, store, ctx) = open_with(METHODS);
+    STORE.set(Some(store.clone()));
+    let line = Value::records("line", vec![1], common::root());
+    let given = Args::new().pos(dict("active", Value::Bool(false)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    STORE.set(None);
+    let changes = asked.since("");
+    let again = |sql: &&String| sql.starts_with("UPDATE") && sql.contains(r#"{"total":"again"}"#);
+    assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
+}
+
+/// What was held when a change was made stays as it is at every step from
+/// there, also when what depends on the change is searched for later.
+#[test]
+fn what_was_held_stays_so_beyond_the_first_step() {
+    thread_local! {
+        static GRAND: Flag<u8> = const { Flag::new(0) };
+        static TOTALS: Flag<u8> = const { Flag::new(0) };
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "doc",
+            name: "_found",
+            f: LEADING[0].f,
+        },
+        // In the order of their names, by which a method is found.
+        Method {
+            model: "doc",
+            name: "_grand",
+            f: |ctx, args| {
+                GRAND.set(GRAND.get() + 1);
+                ops::setattr(ctx, &args.pos[0], "grand", Value::str("g"))?;
+                Ok(Value::None)
+            },
+        },
+        // The total stays what it was, so that nothing follows from computing it.
+        Method {
+            model: "doc",
+            name: "_total",
+            f: |ctx, args| {
+                TOTALS.set(TOTALS.get() + 1);
+                ops::setattr(ctx, &args.pos[0], "total", Value::Bool(false))?;
+                Ok(Value::None)
+            },
+        },
+        Method {
+            model: "doc",
+            name: "search",
+            f: |_, _| Ok(docs(&[2])),
+        },
+        Method {
+            model: "line",
+            name: "_area",
+            f: |ctx, args| {
+                ops::setattr(ctx, &args.pos[0], "area", Value::str("x"))?;
+                Ok(Value::None)
+            },
+        },
+        // It changes the tag while what depends on the total is held.
+        Method {
+            model: "line",
+            name: "_rank",
+            f: |ctx, args| {
+                let store = STORE.with(|store| store.borrow().clone()).unwrap();
+                let tag = Value::records("tag", vec![1], common::root());
+                let given = Args::new().pos(dict("code", Value::str("new")));
+                store.protecting("doc", &[2], &["grand".into()], || {
+                    ops::call_method(ctx, &tag, "write", given)
+                })?;
+                ops::setattr(ctx, &args.pos[0], "rank", Value::str("0"))?;
+                Ok(Value::None)
+            },
+        },
+    ];
+    // A field that depends on the total, which depends on the tags found.
+    let grand = "doc\tgrand\tchar\t\t\t\t\t_grand\t1\t\t\t\t\t\t\t\ttotal";
+    let asked = Rc::new(Asked::default());
+    let store = Store::new(Setup {
+        registry: Registry::parse(&with_classes(&format!("{FIELDS}\n{grand}")), MODELS, "", "")
+            .unwrap(),
+        company: 1,
+        database: Some(Rc::clone(&asked) as Rc<dyn Database>),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), METHODS, 12).with_classes(od_generated::CLASSES);
+    STORE.set(Some(store.clone()));
+    let line = Value::records("line", vec![1], common::root());
+    let given = Args::new().pos(dict("active", Value::Bool(false)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    STORE.set(None);
+    // The total was computed again, and what was held was not.
+    assert_eq!((TOTALS.get(), GRAND.get()), (1, 0));
 }
 
 #[test]
