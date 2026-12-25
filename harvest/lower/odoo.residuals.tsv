@@ -18,6 +18,7 @@ BODY_NOT_STRUCTURED	odoo::base::modified
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_config_parameter::_default_parameters
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_model::_lt
 BODY_NOT_STRUCTURED	odoo::odoo.addons.payment.models.payment_transaction::_logger
+BODY_NOT_STRUCTURED	odoo::odoo.http::_request_stack
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__init_subclass__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__set_name__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::convert_to_column_insert

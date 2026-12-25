@@ -6,6 +6,7 @@
 # other taxes and accounts; with EDIT_LANGUAGES, partners read others than English.
 # With EDIT_BANK, bank transactions and statements are entered too.
 # With EDIT_QUICK, the company checks the total that a user expects of an invoice.
+# EDIT_READS is the language of the user who acts, with EDIT_LANGUAGES.
 # EDIT_BRANCHES gives the company a branch and says who acts: `branch` or `mother`.
 import json
 import os
@@ -93,6 +94,8 @@ if os.environ.get("EDIT_LANGUAGES"):
     for code in ("fr_FR", "nl_NL"):
         env["res.lang"]._activate_lang(code)
     in_french, in_dutch = (dict(lang=code) for code in ("fr_FR", "nl_NL"))
+    if os.environ.get("EDIT_READS"):
+        env.user.lang = os.environ["EDIT_READS"]
     for product in products[1:]:
         # Not each has each text in each language.
         product.with_context(**in_french).name = f"{product.name} (fr)"

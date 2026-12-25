@@ -659,6 +659,8 @@ roots = [
     "class_cases.case_query",
     # What Odoo keeps of a language, for the format of a number.
     "res.lang._compute_field_flag_image_url",
+    # What a session knows of its user: the language and the time zone.
+    "res.users.context_get",
     "class_cases.case_sql",
     "class_cases.case_stack_map",
 ]
@@ -709,6 +711,8 @@ modules = [
     { name = "odoo.addons.base.models.res_users", path = "odoo/addons/base/models/res_users.py" },
     { name = "odoo.addons.mail.models.res_users", path = "addons/mail/models/res_users.py" },
     { name = "odoo.addons.base.models.res_bank", path = "odoo/addons/base/models/res_bank.py" },
+    # For the language that a session falls back to.
+    { name = "odoo.http", path = "odoo/http.py" },
     { name = "odoo.addons.base.models.res_lang", path = "odoo/addons/base/models/res_lang.py" },
     { name = "odoo.addons.base.models.res_partner", path = "odoo/addons/base/models/res_partner.py" },
     { name = "odoo.addons.base.models.res_currency", path = "odoo/addons/base/models/res_currency.py" },

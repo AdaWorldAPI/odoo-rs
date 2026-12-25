@@ -480,6 +480,13 @@ impl Session {
         });
         let ctx = Ctx::new(store.host(), od_generated::METHODS, context.python_minor)
             .with_classes(od_generated::CLASSES);
+        // The language of the user and the time zone, as a session of Odoo has them.
+        let users = Value::records("res.users", Vec::new(), store.env());
+        match ops::call_method(&ctx, &users, "context_get", Args::new())? {
+            Value::FrozenDict(of_user) => store.know_user(&of_user)?,
+            Value::Dict(of_user) => store.know_user(&of_user.borrow())?,
+            other => return Err(Exc::type_error(format!("context_get() gave {other:?}")).into()),
+        }
         Ok(Self { store, ctx })
     }
 

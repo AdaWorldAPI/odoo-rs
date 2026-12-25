@@ -232,7 +232,8 @@ struct Inner {
     places: RefCell<HashMap<Vec<String>, Rc<Places>>>,
     /// The same of what is still searched for, after all changes before that.
     deferred: RefCell<Places>,
-    env: Rc<Env>,
+    /// Of the session, which learns of its user once the store is there.
+    env: RefCell<Rc<Env>>,
     today: Option<Date>,
     company: i64,
     user: i64,
@@ -349,10 +350,10 @@ impl Store {
             today: setup.today,
             company: setup.company,
             user: if setup.user == 0 { 1 } else { setup.user },
-            env: Rc::new(Env {
+            env: RefCell::new(Rc::new(Env {
                 context: Rc::new(setup.context),
                 ..Env::default()
-            }),
+            })),
             ..Inner::default()
         }))
     }
@@ -1907,7 +1908,7 @@ impl Store {
     /// many2many of the model's records in the order of their own model, not in the order they
     /// were given.
     pub fn settle(&self, ctx: &Ctx, model: &str) -> R<()> {
-        self.flush(ctx, None, &self.0.env)?;
+        self.flush(ctx, None, &self.env())?;
         self.read_again(ctx, model)
     }
 
@@ -2628,7 +2629,20 @@ const OWN: &[&str] = &["create_date", "create_uid", "id", "write_date", "write_u
 impl Store {
     /// The environment of whatever nobody gave one.
     pub fn env(&self) -> Rc<Env> {
-        Rc::clone(&self.0.env)
+        Rc::clone(&self.0.env.borrow())
+    }
+
+    /// Add to the context of the session what is known of its user, as Odoo's
+    /// `res.users.context_get()` says it. What the session was given stays.
+    pub fn know_user(&self, of_user: &Dict) -> R<()> {
+        let env = self.env();
+        let mut context = of_user.clone();
+        ops::update(&mut context, &Value::dict((*env.context).clone()))?;
+        *self.0.env.borrow_mut() = Rc::new(Env {
+            context: Rc::new(context),
+            ..(*env).clone()
+        });
+        Ok(())
     }
 
     /// `registry._field_triggers`: for a field, the fields that depend on it, by
@@ -3423,15 +3437,15 @@ impl Store {
         let store = self.clone();
         context::manager(move |ctx| {
             if flush {
-                store.flush_all(ctx, &store.0.env)?;
+                store.flush_all(ctx, &store.env())?;
             }
             store.with_live(|live| live.run("SAVEPOINT od_orm"))?;
             let kind = if flush { FLUSHING } else { PLAIN };
             Ok(context::Entered {
-                value: single(SAVEPOINT, kind, &store.0.env),
+                value: single(SAVEPOINT, kind, &store.env()),
                 exit: Box::new(move |ctx, thrown| {
                     let written = if flush && thrown.is_none() {
-                        store.flush_all(ctx, &store.0.env)
+                        store.flush_all(ctx, &store.env())
                     } else {
                         Ok(())
                     };

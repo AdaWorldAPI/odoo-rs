@@ -106,8 +106,9 @@ payment, or fiscal positions replace taxes and accounts, or partners read French
 Dutch or no language at all, or a branch works beside its mother company, with
 her accounts and some journals of its own, or the company checks the total that
 a user expects of an invoice, whose refusal names both amounts as Odoo writes
-them (`EDIT_DUE`, `EDIT_POSITIONS`, `EDIT_LANGUAGES`, `EDIT_BRANCHES`, `EDIT_BANK`
-and `EDIT_QUICK` in `edit_seed.py`). Periods are closed. Many
+them, or the user reads French or Dutch and gets Odoo's texts, names and
+numbers in it (`EDIT_DUE`, `EDIT_POSITIONS`, `EDIT_LANGUAGES`, `EDIT_BRANCHES`,
+`EDIT_BANK`, `EDIT_QUICK` and `EDIT_READS` in `edit_seed.py`). Periods are closed. Many
 actions are wrong on purpose, and some columns are NULL as an import leaves them.
 
 `cargo test -p od-invoice` needs neither Odoo nor a database:
@@ -118,8 +119,9 @@ the database and its answer. `od-edit --record` writes such a file.
 
 ## Limits
 
-- A user who reads English, and records of one company at a time. Partners can read
-  other languages; a date or a list in a message in one is an error.
+- Records of one company at a time. The user and the partners read any language
+  that the database has; a date or a list in a message in another than English
+  is an error.
 - Payments through a payment provider are refused.
 - The models of bank transactions and statements have no classid yet, so their
   methods are called by name.

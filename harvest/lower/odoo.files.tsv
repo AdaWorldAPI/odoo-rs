@@ -69,6 +69,7 @@ odoo/addons/base/models/res_groups.py	12e3485c7b6793d7
 odoo/addons/base/models/res_lang.py	2bb3091dba5d6822
 odoo/addons/base/models/res_partner.py	55adad0697fd4d16
 odoo/addons/base/models/res_users.py	4f868abba08968ab
+odoo/http.py	6eb6307c89885080
 odoo/orm/commands.py	a966eb7af7e89d3d
 odoo/orm/domains.py	014965581b634f8f
 odoo/orm/fields.py	f2b19d4b8fef3541
