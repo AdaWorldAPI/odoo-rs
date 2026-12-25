@@ -45,13 +45,16 @@ addons/l10n_be/models/account_move.py	5a7fc58eddf0ad03
 addons/l10n_de/models/account_move.py	ae566e49b85f550b
 addons/l10n_de/models/datev.py	48cf6bd6b7ec6f0f
 addons/l10n_de/models/res_company.py	962f01e217638af8
+addons/mail/models/discuss/mail_guest.py	282e51be287be147
 addons/mail/models/mail_activity.py	4fbcf707822f6a87
 addons/mail/models/mail_activity_mixin.py	55ab78b8758d1222
+addons/mail/models/mail_alias.py	212712696e6ea88b
 addons/mail/models/mail_alias_domain.py	e15b3ec6af0b676b
 addons/mail/models/mail_followers.py	140dd442de1eec9d
 addons/mail/models/mail_message.py	29872e2ba6c600e4
 addons/mail/models/mail_message_subtype.py	dc9e6b7b99e6e63b
 addons/mail/models/mail_notification.py	640748062d8b1332
+addons/mail/models/mail_scheduled_message.py	4baabfce3173d6b9
 addons/mail/models/mail_thread.py	04c980aed61e9b94
 addons/mail/models/mail_thread_main_attachment.py	4228d4d64f095406
 addons/mail/models/mail_tracking_value.py	5df9eb2572498cc1

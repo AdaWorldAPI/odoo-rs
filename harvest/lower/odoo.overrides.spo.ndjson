@@ -789,6 +789,7 @@
 {"s":"odoo:ir_sequence","p":"has_callback","o":"ondelete:odoo:point_of_sale/ir_sequence._unlink_sequence","f":0.95,"c":0.9}
 {"s":"odoo:calendar/mail_activity.write","p":"virtually_overrides","o":"odoo:mail_activity.write","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity_mixin","p":"has_callback","o":"depends:odoo:calendar/mail_activity_mixin._compute_activity_calendar_event_id","f":0.95,"c":0.9}
+{"s":"odoo:hr/mail_alias.alias_contact","p":"virtually_overrides","o":"odoo:mail_alias.alias_contact","f":0.95,"c":0.9}
 {"s":"odoo:mail_message","p":"has_callback","o":"depends:odoo:rating/mail_message._compute_rating_id","f":0.95,"c":0.9}
 {"s":"odoo:mail_message","p":"has_callback","o":"depends:odoo:rating/mail_message._compute_rating_value","f":0.95,"c":0.9}
 {"s":"odoo:mail_message","p":"has_callback","o":"depends:odoo:snailmail/mail_message._compute_snailmail_error","f":0.95,"c":0.9}

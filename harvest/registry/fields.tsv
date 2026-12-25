@@ -1399,6 +1399,24 @@ mail.activity	create_uid	many2one	res.users					1											1	set null	1		fields
 mail.activity	create_date	datetime						1											1		1		fields_temporal.Datetime	
 mail.activity	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 mail.activity	write_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.alias	display_name	char					_compute_display_name									alias_domain,alias_name,alias_name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+mail.alias	alias_name	char						1															fields_textual.Char	
+mail.alias	alias_full_name	char					_compute_alias_full_name	1								alias_domain_id.name,alias_name					1		fields_textual.Char	{"compute_sudo":true,"index":"btree_not_null"}
+mail.alias	alias_domain_id	many2one	mail.alias.domain					1					?						1	restrict			fields_relational.Many2one	
+mail.alias	alias_domain	char				alias_domain_id.name										alias_domain_id.name					1	?	fields_textual.Char	{"compute_sudo":true,"prefetch":false}
+mail.alias	alias_model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	{"domain":"[('field_id.name', '=', 'message_ids')]","required":true}
+mail.alias	alias_defaults	text						1					"{}"						1				fields_textual.Text	{"required":true}
+mail.alias	alias_force_thread_id	integer						1											1				fields_numeric.Integer	
+mail.alias	alias_parent_model_id	many2one	ir.model					1											1	set null			fields_relational.Many2one	
+mail.alias	alias_parent_thread_id	integer						1											1				fields_numeric.Integer	
+mail.alias	alias_contact	selection						1					"everyone"						1				fields_selection.Selection	{"_selection":{"everyone":"Everyone","partners":"Authenticated Partners","followers":"Followers only"},"required":true,"selection":[["everyone","Everyone"],["partners","Authenticated Partners"],["followers","Followers only"]]}
+mail.alias	alias_incoming_local	boolean						1					false						1				fields_misc.Boolean	
+mail.alias	alias_bounced_content	html						1											1				fields_textual.Html	{"?":["translate"]}
+mail.alias	alias_status	selection					_compute_alias_status	1								alias_contact,alias_defaults,alias_model_id					1		fields_selection.Selection	{"_selection":{"not_tested":"Not Tested","valid":"Valid","invalid":"Invalid"},"compute_sudo":true,"selection":[["not_tested","Not Tested"],["valid","Valid"],["invalid","Invalid"]]}
+mail.alias	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.alias	create_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.alias	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.alias	write_date	datetime						1											1		1		fields_temporal.Datetime	
 mail.alias.domain	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 mail.alias.domain	name	char						1											1				fields_textual.Char	{"required":true}
 mail.alias.domain	company_ids	one2many	res.company	alias_domain_id				1															fields_relational.One2many	{"prefetch":false}
@@ -1421,6 +1439,109 @@ mail.followers	subtype_ids	many2many	mail.message.subtype					1									mail_fol
 mail.followers	name	char				partner_id.name										partner_id.name					1	?	fields_textual.Char	{"compute_sudo":true,"prefetch":false}
 mail.followers	email	char				partner_id.email										partner_id.email					1	?	fields_textual.Char	{"compute_sudo":true,"prefetch":false}
 mail.followers	is_active	boolean				partner_id.active										partner_id.active					1	?	fields_misc.Boolean	{"compute_sudo":true,"prefetch":false}
+mail.guest	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+mail.guest	image_1920	binary						1							bin_size				1				fields_binary.Image	{"max_height":1920,"max_width":1920}
+mail.guest	image_1024	binary				image_1920		1							bin_size	image_1920					1		fields_binary.Image	{"compute_sudo":true,"max_height":1024,"max_width":1024}
+mail.guest	image_512	binary				image_1920		1							bin_size	image_1920					1		fields_binary.Image	{"compute_sudo":true,"max_height":512,"max_width":512}
+mail.guest	image_256	binary				image_1920		1							bin_size	image_1920					1		fields_binary.Image	{"compute_sudo":true,"max_height":256,"max_width":256}
+mail.guest	image_128	binary				image_1920		1							bin_size	image_1920					1		fields_binary.Image	{"compute_sudo":true,"max_height":128,"max_width":128}
+mail.guest	avatar_1920	binary					_compute_avatar_1920								bin_size	name,image_1920					1		fields_binary.Image	{"attachment":false}
+mail.guest	avatar_1024	binary					_compute_avatar_1024								bin_size	name,image_1024					1		fields_binary.Image	{"attachment":false}
+mail.guest	avatar_512	binary					_compute_avatar_512								bin_size	name,image_512					1		fields_binary.Image	{"attachment":false}
+mail.guest	avatar_256	binary					_compute_avatar_256								bin_size	name,image_256					1		fields_binary.Image	{"attachment":false}
+mail.guest	avatar_128	binary					_compute_avatar_128								bin_size	name,image_128					1		fields_binary.Image	{"attachment":false}
+mail.guest	name	char						1											1				fields_textual.Char	{"required":true}
+mail.guest	access_token	char						1					?								1		fields_textual.Char	{"groups":"base.group_system","required":true}
+mail.guest	country_id	many2one	res.country					1											1	set null			fields_relational.Many2one	
+mail.guest	email	char						1											1				fields_textual.Char	
+mail.guest	lang	selection						1											1				fields_selection.Selection	{"_selection":null,"?":["selection"]}
+mail.guest	timezone	selection						1											1				fields_selection.Selection	{"_selection":null,"?":["selection"]}
+mail.guest	channel_ids	many2many	discuss.channel					1									discuss_channel_member:guest_id:channel_id						fields_relational.Many2many	{"prefetch":false}
+mail.guest	presence_ids	one2many	mail.presence	guest_id				1															fields_relational.One2many	{"groups":"base.group_system","prefetch":false}
+mail.guest	im_status	char					_compute_im_status									presence_ids.status					1		fields_textual.Char	{"compute_sudo":true,"prefetch":false}
+mail.guest	offline_since	datetime					_compute_im_status									presence_ids.status					1		fields_temporal.Datetime	{"compute_sudo":true,"prefetch":false}
+mail.guest	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.guest	create_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.guest	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.guest	write_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.mail	display_name	char					_compute_display_name									subject					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+mail.mail	mail_message_id	many2one	mail.message					1											1	cascade			fields_relational.Many2one	{"bypass_search_access":true,"delegate":true,"index":true,"required":true}
+mail.mail	mail_message_id_int	integer					_compute_mail_message_id_int														1		fields_numeric.Integer	{"compute_sudo":true,"prefetch":false}
+mail.mail	message_type	selection				mail_message_id.message_type							"email_outgoing"			mail_message_id.message_type					1	?	fields_selection.Selection	{"_selection":null,"compute_sudo":true,"inherited":true,"prefetch":false,"required":true,"?":["selection"]}
+mail.mail	body_html	text						1											1				fields_textual.Text	
+mail.mail	body_content	html					_compute_body_content														1	_search_body_content	fields_textual.Html	{"prefetch":false}
+mail.mail	references	text						1											1		1		fields_textual.Text	
+mail.mail	headers	text						1															fields_textual.Text	
+mail.mail	restricted_attachment_count	integer					_compute_restricted_attachments									attachment_ids					1		fields_numeric.Integer	{"prefetch":false}
+mail.mail	unrestricted_attachment_ids	many2many	ir.attachment				_compute_restricted_attachments		1					_inverse_unrestricted_attachment_ids		attachment_ids							fields_relational.Many2many	{"prefetch":false}
+mail.mail	is_notification	boolean						1											1				fields_misc.Boolean	
+mail.mail	email_to	text						1											1				fields_textual.Text	
+mail.mail	email_cc	char						1											1				fields_textual.Char	
+mail.mail	recipient_ids	many2many	res.partner					1									mail_mail_res_partner_rel:mail_mail_id:res_partner_id		1				fields_relational.Many2many	{"context":{"active_test":false},"prefetch":false}
+mail.mail	state	selection						1					"outgoing"								1		fields_selection.Selection	{"_selection":{"outgoing":"Outgoing","sent":"Sent","received":"Received","exception":"Delivery Failed","cancel":"Cancelled"},"selection":[["outgoing","Outgoing"],["sent","Sent"],["received","Received"],["exception","Delivery Failed"],["cancel","Cancelled"]]}
+mail.mail	failure_type	selection						1											1				fields_selection.Selection	{"_selection":{"unknown":"Unknown error","mail_spam":"Detected As Spam","mail_email_invalid":"Invalid email address","mail_email_missing":"Missing email","mail_from_invalid":"Invalid from address","mail_from_missing":"Missing from address","mail_smtp":"Connection failed (outgoing mail server problem)","mail_bl":"Blacklisted Address","mail_optout":"Opted Out","mail_dup":"Duplicated Email"},"selection":[["unknown","Unknown error"],["mail_spam","Detected As Spam"],["mail_email_invalid","Invalid email address"],["mail_email_missing","Missing email"],["mail_from_invalid","Invalid from address"],["mail_from_missing","Missing from address"],["mail_smtp","Connection failed (outgoing mail server problem)"],["mail_bl","Blacklisted Address"],["mail_optout","Opted Out"],["mail_dup","Duplicated Email"]]}
+mail.mail	failure_reason	text						1													1		fields_textual.Text	
+mail.mail	auto_delete	boolean						1											1				fields_misc.Boolean	
+mail.mail	scheduled_date	datetime						1											1				fields_temporal.Datetime	
+mail.mail	fetchmail_server_id	many2one	fetchmail.server					1											1	set null	1		fields_relational.Many2one	{"index":"btree_not_null"}
+mail.mail	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.mail	create_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.mail	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.mail	write_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.mail	subject	char				mail_message_id.subject										mail_message_id.subject			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	date	datetime				mail_message_id.date										mail_message_id.date			1			?	fields_temporal.Datetime	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	body	html				mail_message_id.body										mail_message_id.body			1			?	fields_textual.Html	{"inherited":true,"prefetch":false,"related_sudo":false,"sanitize_style":true}
+mail.mail	preview	char				mail_message_id.preview										mail_message_id.preview					1		fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	linked_message_ids	many2many	mail.message			mail_message_id.linked_message_ids									uid	mail_message_id.linked_message_ids					1		fields_relational.Many2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	message_link_preview_ids	one2many	mail.message.link.preview			mail_message_id.message_link_preview_ids										mail_message_id.message_link_preview_ids						?	fields_relational.One2many	{"groups":"base.group_erp_manager","inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	reaction_ids	one2many	mail.message.reaction			mail_message_id.reaction_ids										mail_message_id.reaction_ids						?	fields_relational.One2many	{"groups":"base.group_system","inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	attachment_ids	many2many	ir.attachment			mail_message_id.attachment_ids										mail_message_id.attachment_ids			1			?	fields_relational.Many2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	parent_id	many2one	mail.message			mail_message_id.parent_id										mail_message_id.parent_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	child_ids	one2many	mail.message			mail_message_id.child_ids										mail_message_id.child_ids						?	fields_relational.One2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	model	char				mail_message_id.model										mail_message_id.model			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	res_id	many2one_reference				mail_message_id.res_id										mail_message_id.res_id			1			?	fields_reference.Many2oneReference	{"inherited":true,"model_field":"model","prefetch":false,"related_sudo":false}
+mail.mail	record_name	char				mail_message_id.record_name										mail_message_id.record_name					1		fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	record_alias_domain_id	many2one	mail.alias.domain			mail_message_id.record_alias_domain_id										mail_message_id.record_alias_domain_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	record_company_id	many2one	res.company			mail_message_id.record_company_id										mail_message_id.record_company_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	subtype_id	many2one	mail.message.subtype			mail_message_id.subtype_id										mail_message_id.subtype_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	mail_activity_type_id	many2one	mail.activity.type			mail_message_id.mail_activity_type_id										mail_message_id.mail_activity_type_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	is_internal	boolean				mail_message_id.is_internal										mail_message_id.is_internal			1			?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	email_from	char				mail_message_id.email_from										mail_message_id.email_from			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	author_id	many2one	res.partner			mail_message_id.author_id										mail_message_id.author_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	author_avatar	binary				mail_message_id.author_avatar									bin_size	mail_message_id.author_avatar							fields_binary.Binary	{"attachment":false,"inherited":true,"related_sudo":false}
+mail.mail	author_guest_id	many2one	mail.guest			mail_message_id.author_guest_id										mail_message_id.author_guest_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	is_current_user_or_guest_author	boolean				mail_message_id.is_current_user_or_guest_author									guest,uid	mail_message_id.is_current_user_or_guest_author					1		fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	partner_ids	many2many	res.partner			mail_message_id.partner_ids										mail_message_id.partner_ids			1			?	fields_relational.Many2many	{"context":{"active_test":false},"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	incoming_email_to	text				mail_message_id.incoming_email_to										mail_message_id.incoming_email_to			1			?	fields_textual.Text	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	incoming_email_cc	char				mail_message_id.incoming_email_cc										mail_message_id.incoming_email_cc			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	outgoing_email_to	char				mail_message_id.outgoing_email_to										mail_message_id.outgoing_email_to			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	notified_partner_ids	many2many	res.partner			mail_message_id.notified_partner_ids										mail_message_id.notified_partner_ids						?	fields_relational.Many2many	{"context":{"active_test":false},"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	needaction	boolean				mail_message_id.needaction										mail_message_id.needaction					1	?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	has_error	boolean				mail_message_id.has_error										mail_message_id.has_error					1	?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	notification_ids	one2many	mail.notification			mail_message_id.notification_ids										mail_message_id.notification_ids						?	fields_relational.One2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	starred_partner_ids	many2many	res.partner			mail_message_id.starred_partner_ids										mail_message_id.starred_partner_ids			1			?	fields_relational.Many2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	pinned_at	datetime				mail_message_id.pinned_at										mail_message_id.pinned_at			1			?	fields_temporal.Datetime	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	starred	boolean				mail_message_id.starred									uid	mail_message_id.starred					1	?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	tracking_value_ids	one2many	mail.tracking.value			mail_message_id.tracking_value_ids										mail_message_id.tracking_value_ids						?	fields_relational.One2many	{"groups":"base.group_system","inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	reply_to_force_new	boolean				mail_message_id.reply_to_force_new										mail_message_id.reply_to_force_new			1			?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	message_id	char				mail_message_id.message_id										mail_message_id.message_id					1	?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	reply_to	char				mail_message_id.reply_to										mail_message_id.reply_to			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	mail_server_id	many2one	ir.mail_server			mail_message_id.mail_server_id										mail_message_id.mail_server_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	email_layout_xmlid	char				mail_message_id.email_layout_xmlid										mail_message_id.email_layout_xmlid						?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	email_add_signature	boolean				mail_message_id.email_add_signature										mail_message_id.email_add_signature			1			?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	mail_ids	one2many	mail.mail			mail_message_id.mail_ids										mail_message_id.mail_ids						?	fields_relational.One2many	{"groups":"base.group_system","inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	call_history_ids	one2many	discuss.call.history			mail_message_id.call_history_ids										mail_message_id.call_history_ids						?	fields_relational.One2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	channel_id	many2one	discuss.channel			mail_message_id.channel_id										mail_message_id.channel_id					1		fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	has_sms_error	boolean				mail_message_id.has_sms_error										mail_message_id.has_sms_error					1	?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	snailmail_error	boolean				mail_message_id.snailmail_error										mail_message_id.snailmail_error					1	?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	letter_ids	one2many	snailmail.letter			mail_message_id.letter_ids										mail_message_id.letter_ids						?	fields_relational.One2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	account_audit_log_preview	text				mail_message_id.account_audit_log_preview										mail_message_id.account_audit_log_preview					1	?	fields_textual.Text	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	account_audit_log_move_id	many2one	account.move			mail_message_id.account_audit_log_move_id										mail_message_id.account_audit_log_move_id					1	?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	account_audit_log_partner_id	many2one	res.partner			mail_message_id.account_audit_log_partner_id										mail_message_id.account_audit_log_partner_id					1	?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	account_audit_log_account_id	many2one	account.account			mail_message_id.account_audit_log_account_id										mail_message_id.account_audit_log_account_id					1	?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	account_audit_log_tax_id	many2one	account.tax			mail_message_id.account_audit_log_tax_id										mail_message_id.account_audit_log_tax_id					1	?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	account_audit_log_company_id	many2one	res.company			mail_message_id.account_audit_log_company_id										mail_message_id.account_audit_log_company_id					1	?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+mail.mail	account_audit_log_restricted	boolean				mail_message_id.account_audit_log_restricted										mail_message_id.account_audit_log_restricted					1	?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
 mail.message	display_name	char					_compute_display_name									subject					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 mail.message	subject	char						1											1				fields_textual.Char	
 mail.message	date	datetime						1					?odoo.orm.fields_temporal.Datetime.now						1				fields_temporal.Datetime	
@@ -1481,6 +1602,14 @@ mail.message	account_audit_log_account_id	many2one	account.account				_compute_a
 mail.message	account_audit_log_tax_id	many2one	account.tax				_compute_account_audit_log_tax_id														1	_search_account_audit_log_tax_id	fields_relational.Many2one	{"prefetch":false}
 mail.message	account_audit_log_company_id	many2one	res.company				_compute_account_audit_log_company_id														1	_search_account_audit_log_company_id	fields_relational.Many2one	{"prefetch":false}
 mail.message	account_audit_log_restricted	boolean					_compute_account_audit_log_restricted														1	_search_account_audit_log_restricted	fields_misc.Boolean	{"prefetch":false}
+mail.message.schedule	display_name	char					_compute_display_name									mail_message_id					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+mail.message.schedule	mail_message_id	many2one	mail.message					1											1	cascade			fields_relational.Many2one	{"required":true}
+mail.message.schedule	notification_parameters	text						1											1				fields_textual.Text	
+mail.message.schedule	scheduled_datetime	datetime						1											1				fields_temporal.Datetime	{"required":true}
+mail.message.schedule	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.message.schedule	create_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.message.schedule	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.message.schedule	write_date	datetime						1											1		1		fields_temporal.Datetime	
 mail.message.subtype	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 mail.message.subtype	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
 mail.message.subtype	description	text						1											1				fields_textual.Text	{"translate":true}
@@ -1513,6 +1642,57 @@ mail.notification	sms_id	many2one	sms.sms				_compute_sms_id									sms_id_int,
 mail.notification	sms_tracker_ids	one2many	sms.tracker	mail_notification_id				1															fields_relational.One2many	{"prefetch":false}
 mail.notification	sms_number	char						1											1				fields_textual.Char	{"groups":"base.group_user"}
 mail.notification	letter_id	many2one	snailmail.letter					1											1	cascade			fields_relational.Many2one	{"index":"btree_not_null"}
+mail.scheduled.message	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
+mail.scheduled.message	subject	char						1											1				fields_textual.Char	
+mail.scheduled.message	body	html						1											1				fields_textual.Html	{"sanitize_style":true}
+mail.scheduled.message	scheduled_date	datetime						1											1				fields_temporal.Datetime	{"required":true}
+mail.scheduled.message	attachment_ids	many2many	ir.attachment					1									scheduled_message_attachment_rel:scheduled_message_id:attachment_id		1				fields_relational.Many2many	{"bypass_search_access":true,"prefetch":false}
+mail.scheduled.message	composition_comment_option	selection						1											1				fields_selection.Selection	{"_selection":{"reply_all":"Reply-All","forward":"Forward"},"selection":[["reply_all","Reply-All"],["forward","Forward"]]}
+mail.scheduled.message	model	char						1											1				fields_textual.Char	{"required":true}
+mail.scheduled.message	res_id	many2one_reference						1											1				fields_reference.Many2oneReference	{"model_field":"model","required":true}
+mail.scheduled.message	author_id	many2one	res.partner					1											1	restrict			fields_relational.Many2one	{"required":true}
+mail.scheduled.message	partner_ids	many2many	res.partner					1									mail_scheduled_message_res_partner_rel:mail_scheduled_message_id:res_partner_id		1				fields_relational.Many2many	{"prefetch":false}
+mail.scheduled.message	is_note	boolean						1					false						1				fields_misc.Boolean	
+mail.scheduled.message	notification_parameters	text						1											1				fields_textual.Text	
+mail.scheduled.message	send_context	json						1											1				fields_misc.Json	
+mail.scheduled.message	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.scheduled.message	create_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.scheduled.message	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.scheduled.message	write_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.template	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+mail.template	template_fs	char						1															fields_textual.Char	
+mail.template	lang	char						1											1				fields_textual.Char	
+mail.template	render_model	char					_compute_render_model									model					1		fields_textual.Char	{"prefetch":false}
+mail.template	name	char						1											1				fields_textual.Char	{"translate":true}
+mail.template	description	text						1											1				fields_textual.Text	{"translate":true}
+mail.template	active	boolean						1					true						1				fields_misc.Boolean	
+mail.template	template_category	selection					_compute_template_category									active,description					1	_search_template_category	fields_selection.Selection	{"_selection":{"base_template":"Base Template","hidden_template":"Hidden Template","custom_template":"Custom Template"},"prefetch":false,"selection":[["base_template","Base Template"],["hidden_template","Hidden Template"],["custom_template","Custom Template"]]}
+mail.template	model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	{"?":["domain"]}
+mail.template	model	char				model_id.model		1								model_id.model					1		fields_textual.Char	{"compute_sudo":true,"index":true}
+mail.template	subject	char						1											1				fields_textual.Char	{"translate":true}
+mail.template	email_from	char						1											1				fields_textual.Char	
+mail.template	user_id	many2one	res.users					1											1	set null			fields_relational.Many2one	{"domain":"[('share', '=', False)]"}
+mail.template	use_default_to	boolean						1					true						1				fields_misc.Boolean	
+mail.template	email_to	char						1											1				fields_textual.Char	
+mail.template	partner_to	char						1											1				fields_textual.Char	
+mail.template	email_cc	char						1											1				fields_textual.Char	
+mail.template	reply_to	char						1											1				fields_textual.Char	
+mail.template	body_html	html						1											1				fields_textual.Html	{"render_engine":"qweb","render_options":{"post_process":true},"sanitize_attributes":false,"sanitize_conditional_comments":false,"sanitize_output_method":"xml","sanitize_tags":false,"translate":true}
+mail.template	attachment_ids	many2many	ir.attachment					1									email_template_attachment_rel:email_template_id:attachment_id		1				fields_relational.Many2many	{"bypass_search_access":true,"prefetch":false}
+mail.template	report_template_ids	many2many	ir.actions.report					1									mail_template_ir_actions_report_rel:mail_template_id:ir_actions_report_id		1				fields_relational.Many2many	{"domain":"[('model', '=', model)]","prefetch":false}
+mail.template	email_layout_xmlid	char						1															fields_textual.Char	
+mail.template	mail_server_id	many2one	ir.mail_server					1											1	set null			fields_relational.Many2one	{"index":"btree_not_null"}
+mail.template	scheduled_date	char						1											1				fields_textual.Char	
+mail.template	auto_delete	boolean						1					true						1				fields_misc.Boolean	
+mail.template	ref_ir_act_window	many2one	ir.actions.act_window					1												set null	1		fields_relational.Many2one	
+mail.template	can_write	boolean					_compute_can_write								uid						1		fields_misc.Boolean	{"prefetch":false}
+mail.template	is_template_editor	boolean					_compute_is_template_editor								uid						1		fields_misc.Boolean	{"prefetch":false}
+mail.template	has_dynamic_reports	boolean					_compute_has_dynamic_reports									model					1		fields_misc.Boolean	{"prefetch":false}
+mail.template	has_mail_server	boolean					_compute_has_mail_server														1		fields_misc.Boolean	{"prefetch":false}
+mail.template	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.template	create_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.template	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.template	write_date	datetime						1											1		1		fields_temporal.Datetime	
 mail.tracking.value	display_name	char					_compute_display_name									field_id					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 mail.tracking.value	field_id	many2one	ir.model.fields					1											1	set null	1		fields_relational.Many2one	{"index":true}
 mail.tracking.value	field_info	json						1											1				fields_misc.Json	

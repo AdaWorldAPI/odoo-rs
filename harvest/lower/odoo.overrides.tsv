@@ -791,6 +791,7 @@ ir.rule	_eval_context	method	website	addons/website/models/ir_rule.py:9
 ir.sequence	_unlink_sequence	ondelete	point_of_sale	addons/point_of_sale/models/ir_sequence.py:8
 mail.activity	write	method	calendar	addons/calendar/models/mail_activity.py:15
 mail.activity.mixin	_compute_activity_calendar_event_id	depends	calendar	addons/calendar/models/mail_activity_mixin.py:13
+mail.alias	alias_contact	field	hr	addons/hr/models/mail_alias.py:10
 mail.message	_compute_rating_id	depends	rating	addons/rating/models/mail_message.py:17
 mail.message	_compute_rating_value	depends	rating	addons/rating/models/mail_message.py:24
 mail.message	_compute_snailmail_error	depends	snailmail	addons/snailmail/models/mail_message.py:16

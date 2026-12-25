@@ -18,6 +18,7 @@ mod i18n;
 mod locale;
 mod mail;
 pub mod note;
+pub mod said;
 mod server;
 pub mod transcript;
 pub mod when;
@@ -444,6 +445,16 @@ fn command(what: i64, line: i64, values: Option<Value>) -> Value {
     Value::tuple(parts.into_iter().chain(values).collect())
 }
 
+/// What Odoo's cleaning leaves of a text with markup: a note that was rendered
+/// here stays as it is, and of a message of the chatter it is what
+/// [`said::cleaned`] knows.
+fn kept(model: &str, field: &str, text: &str) -> Option<String> {
+    if note::is_rendered(text) {
+        return Some(text.to_owned());
+    }
+    ((model, field) == ("mail.message", "body")).then(|| said::cleaned(text))?
+}
+
 /// Records of the database, for one piece of work.
 struct Session {
     store: Store,
@@ -470,7 +481,7 @@ impl Session {
             answers: host::answers(),
             functions: host::functions(),
             texts: Some(i18n::text),
-            clean: Some(note::is_rendered),
+            clean: Some(kept),
             database: Some(Rc::clone(database)),
             ..Setup::default()
         });

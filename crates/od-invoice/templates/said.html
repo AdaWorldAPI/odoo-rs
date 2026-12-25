@@ -1,0 +1,19 @@
+{%- match frame -%}
+{%- when Frame::None -%}
+{%- when Frame::Paragraph -%}<p>
+{%- when Frame::Span -%}<span>
+{%- when Frame::Notification -%}<div summary="o_mail_notification"><p>
+{%- endmatch -%}
+{%- for part in parts -%}
+{%- match part -%}
+{%- when Part::Text with (text) -%}{{ text|text|safe }}
+{%- when Part::Link with { slot, title } -%}
+<a href="#" data-oe-model="{{ slot.target.class }}" data-oe-id="{{ slot.target.id }}">{{ title|text|safe }}</a>
+{%- endmatch -%}
+{%- endfor -%}
+{%- match frame -%}
+{%- when Frame::None -%}
+{%- when Frame::Paragraph -%}</p>
+{%- when Frame::Span -%}</span>
+{%- when Frame::Notification -%}</p></div>
+{%- endmatch -%}

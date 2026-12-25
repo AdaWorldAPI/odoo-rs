@@ -269,7 +269,7 @@ fn encode_json(value: &Value) -> R<Json> {
         }
         Value::Int(i) => json!(i),
         Value::Float(x) => json!(x),
-        Value::Str(s) => json!(&**s),
+        Value::Str(s) | Value::Markup(s) => json!(&**s),
         Value::Bool(b) => json!(b),
         Value::None => Json::Null,
         other => {
@@ -931,8 +931,9 @@ impl Store {
             Value::Int(i) => json!(i),
             Value::Float(x) => json!(x),
             Value::Bool(b) => json!(b),
-            Value::Str(s) => json!(&*s),
+            Value::Str(s) | Value::Markup(s) => json!(&*s),
             Value::Date(d) => json!(d.to_string()),
+            Value::DateTime(at) => json!(at.to_string()),
             other => {
                 return Err(Exc::not_lowered(format!(
                     "a '{}' in a column of {}",

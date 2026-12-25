@@ -130,7 +130,7 @@ pub fn literal(value: &Value) -> R<String> {
                 text
             }
         }
-        Value::Str(s) => quoted(s)?,
+        Value::Str(s) | Value::Markup(s) => quoted(s)?,
         Value::Date(d) => format!("'{d}'::date"),
         Value::DateTime(d) => format!("'{d}'::timestamp"),
         Value::List(_) => match all(value)?.as_slice() {

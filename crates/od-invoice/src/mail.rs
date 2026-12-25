@@ -59,6 +59,64 @@ pub(crate) fn addresses(_: &Store, _: &Ctx, args: Args) -> R {
     Ok(Value::list(all))
 }
 
+/// `html2plaintext(html)`, for what [`crate::said::plain`] knows the text of.
+pub(crate) fn plain_text(_: &Store, _: &Ctx, args: Args) -> R {
+    let known = match args.pos.first() {
+        Some(Value::None | Value::Bool(false)) => Some(String::new()),
+        Some(Value::Str(html) | Value::Markup(html)) => crate::said::plain(html),
+        _ => None,
+    };
+    let known = known.ok_or_else(|| Exc::not_lowered("the text of this HTML"))?;
+    Ok(Value::str(known))
+}
+
+/// The references that `html.unescape` is asked to read here, of the 2231
+/// that HTML names.
+const NAMED: [(&str, &str); 7] = [
+    ("&amp;", "&"),
+    ("&lt;", "<"),
+    ("&gt;", ">"),
+    ("&quot;", "\""),
+    ("&#39;", "'"),
+    ("&#34;", "\""),
+    ("&nbsp;", "\u{a0}"),
+];
+
+/// A text without its character references, when it has none but [`NAMED`].
+fn unescaped(text: &str) -> Option<String> {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find('&') {
+        out.push_str(&rest[..at]);
+        rest = &rest[at..];
+        match NAMED.iter().find(|(name, _)| rest.starts_with(name)) {
+            Some((name, of)) => {
+                out.push_str(of);
+                rest = &rest[name.len()..];
+            }
+            // Another reference, with or without its semicolon.
+            None if rest[1..].starts_with(|c: char| c.is_ascii_alphanumeric() || c == '#') => {
+                return None;
+            }
+            None => {
+                out.push('&');
+                rest = &rest[1..];
+            }
+        }
+    }
+    out.push_str(rest);
+    Some(out)
+}
+
+/// `html.unescape(text)`.
+pub(crate) fn unescape(_: &Store, _: &Ctx, args: Args) -> R {
+    let [Value::Str(text) | Value::Markup(text)] = &*args.pos else {
+        return Err(Exc::type_error("unescape() takes a text"));
+    };
+    let read = unescaped(text).ok_or_else(|| Exc::not_lowered("a character reference"))?;
+    Ok(Value::str(read))
+}
+
 /// `idna.encode(domain)`, which Odoo asks only for a domain that is not ASCII.
 pub(crate) fn idna(_: &Store, _: &Ctx, _: Args) -> R {
     Err(Exc::not_lowered("a domain that is not ASCII"))
@@ -94,6 +152,10 @@ mod tests {
         assert_eq!(read(" <a@b.c> ").as_deref(), Some("|a@b.c"));
         assert_eq!(read("\"Odoo  Bot\" <a@b.c>").as_deref(), Some("Odoo Bot|a@b.c"));
         assert_eq!(read("Odoo Bot <a@b.c>").as_deref(), Some("Odoo Bot|a@b.c"));
+        assert_eq!(unescaped("a &amp;&lt; &#39;b&nbsp;& c &").as_deref(), Some("a &< 'b\u{a0}& c &"));
+        assert_eq!(unescaped("&eacute;"), None);
+        assert_eq!(unescaped("&amp"), None);
+        assert_eq!(unescaped("&#233;"), None);
         for other in ["a b@c.d", "\"a\\\"b\" <a@b.c>", "a (b) <a@b.c>", "<a@b.c", "x: a@b.c;"] {
             assert_eq!(read(other), None, "{other}");
         }

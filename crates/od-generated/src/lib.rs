@@ -49,7 +49,10 @@
 //! - `addons/mail/models/res_partner.py`
 //! - `addons/mail/models/res_company.py`
 //! - `addons/mail/models/mail_alias_domain.py`
+//! - `addons/mail/models/mail_alias.py`
+//! - `addons/mail/models/mail_scheduled_message.py`
 //! - `addons/mail/models/mail_activity.py`
+//! - `addons/mail/models/discuss/mail_guest.py`
 //! - `addons/mail/models/mail_notification.py`
 //! - `addons/account/models/mail_message.py`
 //! - `addons/sms/models/mail_thread.py`
@@ -269,7 +272,7 @@ Ok(rt::Value::None)
 
 /// `account.account._check_company_domain`, addons/account/models/account_account.py:25-25
 pub fn account_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._check_company_domain#68.706", |ctx| {
+rt::ops::class_value(ctx.global("account.account._check_company_domain#71.706", |ctx| {
 Ok(ctx.global("odoo.models.check_companies_domain_parent_of", |_| Ok(rt::func("odoo.models.check_companies_domain_parent_of", self::odoo_orm_models__check_companies_domain_parent_of)))?)
 })?, args)
 }
@@ -1059,7 +1062,7 @@ Ok(rt::Value::None)
 
 /// `account.account._name`, addons/account/models/account_account.py:20-20
 pub fn account_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._name#68.520", |ctx| {
+rt::ops::class_value(ctx.global("account.account._name#71.520", |ctx| {
 Ok(rt::Value::str("account.account"))
 })?, args)
 }
@@ -1089,7 +1092,7 @@ Ok(rt::Value::None)
 
 /// `account.account._order`, addons/account/models/account_account.py:23-23
 pub fn account_account___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._order#68.633", |ctx| {
+rt::ops::class_value(ctx.global("account.account._order#71.633", |ctx| {
 Ok(rt::Value::str("code, placeholder_code, id"))
 })?, args)
 }
@@ -1413,6 +1416,37 @@ pub fn account_account__default_get(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("account.account.default_get: name_not_resolved (contextlib.suppress) at addons/account/models/account_account.py:726")
 }
 
+/// `account.account.tag._compute_display_name`, addons/account/models/account_account_tag.py:27-37
+pub fn account_account_tag___compute_display_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_display_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_name = rt::Value::Unbound;
+let mut l_tag = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "multi_vat_foreign_country_ids")?)?) {
+return Ok(self::base___compute_display_name(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?);
+}
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_tag = v2;
+l_name = rt::ops::attr(ctx, &rt::call::load(&l_tag, "tag")?, "name")?;
+if (({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_tag, "tag")?, "applicability")?; let c4 = rt::Value::str("taxes"); rt::ops::eq(&c3, &c4)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_tag, "tag")?, "country_id")?)?) && ({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_tag, "tag")?, "country_id")?; let c6 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "account_fiscal_country_id")?; !rt::ops::eq(&c5, &c6)? })) {
+l_name = rt::translate::told(ctx, "odoo.addons.account.models.account_account_tag", rt::Args::new().pos(rt::Value::str("%(tag)s (%(country_code)s)")).kw("tag", rt::ops::attr(ctx, &rt::call::load(&l_tag, "tag")?, "name")?).kw("country_code", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tag, "tag")?, "country_id")?, "code")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+}
+{
+let v7 = rt::call::load(&l_name, "name")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_tag, "tag")?, "display_name", v7.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.account.tag._compute_display_name")
+}
+
 /// `account.account.tag._field_to_sql`, addons/account/models/account_account_tag.py:50-68
 pub fn account_account_tag___field_to_sql(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -1444,7 +1478,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._name`, addons/account/models/account_account_tag.py:8-8
 pub fn account_account_tag___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._name#92.188", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._name#95.188", |ctx| {
 Ok(rt::Value::str("account.account.tag"))
 })?, args)
 }
@@ -1521,7 +1555,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._check_company_domain`, addons/analytic/models/analytic_account.py:17-17
 pub fn account_analytic_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._check_company_domain#60.506", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._check_company_domain#63.506", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -1678,21 +1712,21 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._name`, addons/analytic/models/analytic_account.py:12-12
 pub fn account_analytic_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._name#60.334", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._name#63.334", |ctx| {
 Ok(rt::Value::str("account.analytic.account"))
 })?, args)
 }
 
 /// `account.analytic.account._order`, addons/analytic/models/analytic_account.py:15-15
 pub fn account_analytic_account___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._order#60.442", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._order#63.442", |ctx| {
 Ok(rt::Value::str("plan_id, name asc"))
 })?, args)
 }
 
 /// `account.analytic.account._rec_names_search`, addons/analytic/models/analytic_account.py:18-18
 pub fn account_analytic_account___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._rec_names_search#60.572", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._rec_names_search#63.572", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -1794,7 +1828,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._check_company_domain`, addons/analytic/models/analytic_plan.py:451-451
 pub fn account_analytic_applicability___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._check_company_domain#62.18358", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._check_company_domain#65.18358", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -1866,7 +1900,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._name`, addons/analytic/models/analytic_plan.py:448-448
 pub fn account_analytic_applicability___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._name#62.18229", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._name#65.18229", |ctx| {
 Ok(rt::Value::str("account.analytic.applicability"))
 })?, args)
 }
@@ -1886,7 +1920,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._check_company_domain`, addons/analytic/models/analytic_distribution_model.py:16-16
 pub fn account_analytic_distribution_model___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._check_company_domain#63.492", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._check_company_domain#66.492", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -2073,21 +2107,21 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._name`, addons/analytic/models/analytic_distribution_model.py:10-10
 pub fn account_analytic_distribution_model___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._name#63.265", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._name#66.265", |ctx| {
 Ok(rt::Value::str("account.analytic.distribution.model"))
 })?, args)
 }
 
 /// `account.analytic.distribution.model._order`, addons/analytic/models/analytic_distribution_model.py:14-14
 pub fn account_analytic_distribution_model___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._order#63.428", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._order#66.428", |ctx| {
 Ok(rt::Value::str("sequence, id desc"))
 })?, args)
 }
 
 /// `account.analytic.distribution.model._rec_name`, addons/analytic/models/analytic_distribution_model.py:13-13
 pub fn account_analytic_distribution_model___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._rec_name#63.398", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._rec_name#66.398", |ctx| {
 Ok(rt::Value::str("create_date"))
 })?, args)
 }
@@ -2301,14 +2335,14 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._name`, addons/analytic/models/analytic_line.py:164-164
 pub fn account_analytic_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._name#61.7014", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._name#64.7014", |ctx| {
 Ok(rt::Value::str("account.analytic.line"))
 })?, args)
 }
 
 /// `account.analytic.line._order`, addons/analytic/models/analytic_line.py:167-167
 pub fn account_analytic_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._order#61.7131", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._order#64.7131", |ctx| {
 Ok(rt::Value::str("date desc, id desc"))
 })?, args)
 }
@@ -2697,28 +2731,28 @@ Ok(rt::Value::None)
 
 /// `account.analytic.plan._name`, addons/analytic/models/analytic_plan.py:14-14
 pub fn account_analytic_plan___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._name#62.405", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._name#65.405", |ctx| {
 Ok(rt::Value::str("account.analytic.plan"))
 })?, args)
 }
 
 /// `account.analytic.plan._order`, addons/analytic/models/analytic_plan.py:18-18
 pub fn account_analytic_plan___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._order#62.534", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._order#65.534", |ctx| {
 Ok(rt::Value::str("sequence asc, id"))
 })?, args)
 }
 
 /// `account.analytic.plan._parent_store`, addons/analytic/models/analytic_plan.py:16-16
 pub fn account_analytic_plan___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._parent_store#62.477", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._parent_store#65.477", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `account.analytic.plan._rec_name`, addons/analytic/models/analytic_plan.py:17-17
 pub fn account_analytic_plan___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._rec_name#62.502", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._rec_name#65.502", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -3277,14 +3311,14 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._name`, addons/account/models/account_bank_statement.py:11-11
 pub fn account_bank_statement___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._name#83.268", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._name#86.268", |ctx| {
 Ok(rt::Value::str("account.bank.statement"))
 })?, args)
 }
 
 /// `account.bank.statement._order`, addons/account/models/account_bank_statement.py:13-13
 pub fn account_bank_statement___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._order#83.341", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._order#86.341", |ctx| {
 Ok(rt::Value::str("first_line_index desc"))
 })?, args)
 }
@@ -3774,21 +3808,21 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement.line._inherits`, addons/account/models/account_bank_statement_line.py:13-13
 pub fn account_bank_statement_line___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#84.328", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#87.328", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("account.move"), rt::Value::str("move_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `account.bank.statement.line._name`, addons/account/models/account_bank_statement_line.py:12-12
 pub fn account_bank_statement_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._name#84.286", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._name#87.286", |ctx| {
 Ok(rt::Value::str("account.bank.statement.line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._order`, addons/account/models/account_bank_statement_line.py:15-15
 pub fn account_bank_statement_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._order#84.413", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._order#87.413", |ctx| {
 Ok(rt::Value::str("internal_index desc"))
 })?, args)
 }
@@ -4283,7 +4317,7 @@ Ok(rt::Value::None)
 
 /// `account.cash.rounding._name`, addons/account/models/account_cash_rounding.py:15-15
 pub fn account_cash_rounding___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.cash.rounding._name#71.590", |ctx| {
+rt::ops::class_value(ctx.global("account.cash.rounding._name#74.590", |ctx| {
 Ok(rt::Value::str("account.cash.rounding"))
 })?, args)
 }
@@ -4386,7 +4420,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._name`, addons/account/models/chart_template.py:92-92
 pub fn account_chart_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._name#80.2954", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._name#83.2954", |ctx| {
 Ok(rt::Value::str("account.chart.template"))
 })?, args)
 }
@@ -4467,7 +4501,7 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._check_company_domain`, addons/account/models/partner.py:31-31
 pub fn account_fiscal_position___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._check_company_domain#75.808", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._check_company_domain#78.808", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -4815,14 +4849,14 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._name`, addons/account/models/partner.py:27-27
 pub fn account_fiscal_position___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._name#75.674", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._name#78.674", |ctx| {
 Ok(rt::Value::str("account.fiscal.position"))
 })?, args)
 }
 
 /// `account.fiscal.position._order`, addons/account/models/partner.py:29-29
 pub fn account_fiscal_position___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._order#75.749", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._order#78.749", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -4919,28 +4953,28 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position.account._check_company_domain`, addons/account/models/partner.py:316-316
 pub fn account_fiscal_position_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._check_company_domain#75.15032", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._check_company_domain#78.15032", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.fiscal.position.account._name`, addons/account/models/partner.py:312-312
 pub fn account_fiscal_position_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._name#75.14868", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._name#78.14868", |ctx| {
 Ok(rt::Value::str("account.fiscal.position.account"))
 })?, args)
 }
 
 /// `account.fiscal.position.account._rec_name`, addons/account/models/partner.py:314-314
 pub fn account_fiscal_position_account___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._rec_name#75.14971", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._rec_name#78.14971", |ctx| {
 Ok(rt::Value::str("position_id"))
 })?, args)
 }
 
 /// `account.full.reconcile._name`, addons/account/models/account_full_reconcile.py:6-6
 pub fn account_full_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._name#103.118", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._name#106.118", |ctx| {
 Ok(rt::Value::str("account.full.reconcile"))
 })?, args)
 }
@@ -5038,7 +5072,7 @@ Ok(rt::Value::None)
 
 /// `account.group._check_company_domain`, addons/account/models/account_account.py:1530-1530
 pub fn account_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._check_company_domain#68.75890", |ctx| {
+rt::ops::class_value(ctx.global("account.group._check_company_domain#71.75890", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -5161,14 +5195,14 @@ Ok(rt::Value::None)
 
 /// `account.group._name`, addons/account/models/account_account.py:1526-1526
 pub fn account_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._name#68.75763", |ctx| {
+rt::ops::class_value(ctx.global("account.group._name#71.75763", |ctx| {
 Ok(rt::Value::str("account.group"))
 })?, args)
 }
 
 /// `account.group._order`, addons/account/models/account_account.py:1528-1528
 pub fn account_group___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._order#68.75826", |ctx| {
+rt::ops::class_value(ctx.global("account.group._order#71.75826", |ctx| {
 Ok(rt::Value::str("code_prefix_start"))
 })?, args)
 }
@@ -5319,7 +5353,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._check_company_domain`, addons/account/models/account_journal.py:52-52
 pub fn account_journal___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._check_company_domain#77.1757", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._check_company_domain#80.1757", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -6236,35 +6270,35 @@ Ok(rt::Value::None)
 
 /// `account.journal._name`, addons/account/models/account_journal.py:43-43
 pub fn account_journal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._name#77.1467", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._name#80.1467", |ctx| {
 Ok(rt::Value::str("account.journal"))
 })?, args)
 }
 
 /// `account.journal._order`, addons/account/models/account_journal.py:45-45
 pub fn account_journal___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._order#77.1526", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._order#80.1526", |ctx| {
 Ok(rt::Value::str("sequence, type, code"))
 })?, args)
 }
 
 /// `account.journal._rec_names_search`, addons/account/models/account_journal.py:53-53
 pub fn account_journal___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._rec_names_search#77.1823", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._rec_names_search#80.1823", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
 
 /// `account.journal.group._check_company_domain`, addons/account/models/account_journal.py:20-20
 pub fn account_journal_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._check_company_domain#77.608", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._check_company_domain#80.608", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.journal.group._name`, addons/account/models/account_journal.py:17-17
 pub fn account_journal_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._name#77.498", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._name#80.498", |ctx| {
 Ok(rt::Value::str("account.journal.group"))
 })?, args)
 }
@@ -6362,7 +6396,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._name`, addons/account/models/account_lock_exception.py:12-12
 pub fn account_lock_exception___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._name#91.325", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._name#94.325", |ctx| {
 Ok(rt::Value::str("account.lock_exception"))
 })?, args)
 }
@@ -8512,7 +8546,7 @@ while let Some(v3) = it2.next()? {
 l_move = v3;
 l_lang = { let b4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "lang")?; if rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "lang")? } };
 if { let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "terms_type")?; let c6 = rt::Value::str("html"); !rt::ops::eq(&c5, &c6)? } {
-l_narration = if !(rt::ops::truth(&ctx.host.function(ctx, "odoo.tools.mail.is_html_empty", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "invoice_terms")?))?)?) { rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "with_context", rt::Args::new().kw("lang", rt::call::load(&l_lang, "lang")?))?, "invoice_terms")? } else { rt::Value::str("") };
+l_narration = if !(rt::ops::truth(&self::odoo_tools_mail__is_html_empty(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "invoice_terms")?))?)?) { rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "with_context", rt::Args::new().kw("lang", rt::call::load(&l_lang, "lang")?))?, "invoice_terms")? } else { rt::Value::str("") };
 } else {
 l_baseurl = rt::ops::binary(rt::ops::Op::Add, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "get_base_url", rt::Args::new())?, &rt::Value::str("/terms"))?;
 l_context = { let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("lang"), rt::call::load(&l_lang, "lang")?)?; rt::Value::dict(d7) };
@@ -9893,7 +9927,7 @@ l_move = v2;
 {
 let v6 = rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos({ let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "line_ids")?, "tax_ids")?))?)?; let mut l_tax = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_tax = v5;
-if !(rt::ops::truth(&ctx.host.function(ctx, "odoo.tools.mail.is_html_empty", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "invoice_legal_notes")?))?)?) { x3.push(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "invoice_legal_notes")?); } } rt::Value::list(x3) }))?;
+if !(rt::ops::truth(&self::odoo_tools_mail__is_html_empty(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "invoice_legal_notes")?))?)?) { x3.push(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "invoice_legal_notes")?); } } rt::Value::list(x3) }))?;
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "taxes_legal_notes", v6.clone())?;
 }
 }
@@ -11822,9 +11856,53 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move._get_lock_date_message")
 }
 
-/// `account.move._get_move_display_name`, addons/account/models/account_move.py:5350-5386. Not lowered.
-pub fn account_move___get_move_display_name(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move._get_move_display_name: name_not_resolved (textwrap.shorten) at addons/account/models/account_move.py:5386")
+/// `account.move._get_move_display_name`, addons/account/models/account_move.py:5350-5386
+pub fn account_move___get_move_display_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_move_display_name", args);
+let mut l_self = p.required("self")?;
+let mut l_show_ref = p.optional("show_ref")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l_currency_amount = rt::Value::Unbound;
+let mut l_label = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+let mut l_ref = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("name_as_amount_total")))?)? {
+l_currency_amount = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "format", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount_total")?))?;
+if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "is_sale_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?) && ({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state")?; let c2 = rt::Value::str("posted"); rt::ops::eq(&c1, &c2)? })) {
+l_ref = if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?)? { rt::Value::str([" - ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?)?].concat()) } else { rt::Value::str("") };
+return Ok(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("%(name)s%(ref)s at %(currency_amount)s")).kw("name", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "name")?).kw("ref", rt::call::load(&l_ref, "ref")?).kw("currency_amount", rt::call::load(&l_currency_amount, "currency_amount")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?);
+}
+l_label = if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "is_purchase_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)? { { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?; if rt::ops::truth(&b3)? { b3 } else { let b4 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "name")?; if rt::ops::truth(&b4)? { b4 } else { rt::Value::str("") } } } } else { { let b5 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "name")?; if rt::ops::truth(&b5)? { b5 } else { rt::Value::str("") } } };
+if rt::ops::truth(&rt::call::load(&l_label, "label")?)? {
+if { let c6 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state")?; let c7 = rt::Value::str("draft"); rt::ops::eq(&c6, &c7)? } {
+return Ok(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("%(label)s at %(currency_amount)s (Draft)")).kw("label", rt::call::load(&l_label, "label")?).kw("currency_amount", rt::call::load(&l_currency_amount, "currency_amount")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?);
+}
+return Ok(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("%(label)s at %(currency_amount)s")).kw("label", rt::call::load(&l_label, "label")?).kw("currency_amount", rt::call::load(&l_currency_amount, "currency_amount")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?);
+}
+return Ok(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Draft (%(currency_amount)s)")).kw("currency_amount", rt::call::load(&l_currency_amount, "currency_amount")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?);
+}
+l_name = rt::Value::str("");
+if { let c8 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state")?; let c9 = rt::Value::str("draft"); rt::ops::eq(&c8, &c9)? } {
+l_name = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_name, "name")?, &rt::ops::getitem(ctx, &{ let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("out_invoice"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Draft Invoice")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d10.insert(rt::Value::str("out_refund"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Draft Credit Note")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d10.insert(rt::Value::str("in_invoice"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Draft Bill")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d10.insert(rt::Value::str("in_refund"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Draft Vendor Credit Note")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d10.insert(rt::Value::str("out_receipt"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Draft Sales Receipt")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d10.insert(rt::Value::str("in_receipt"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Draft Purchase Receipt")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d10.insert(rt::Value::str("entry"), rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Draft Entry")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; rt::Value::dict(d10) }, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_type")?)?)?;
+}
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "name")?)?) && ({ let c11 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "name")?; let c12 = rt::Value::str("/"); !rt::ops::eq(&c11, &c12)? })) {
+l_name = rt::ops::call_method(ctx, &rt::Value::str([rt::format::text(&rt::call::load(&l_name, "name")?)?, " ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "name")?)?].concat()), "strip", rt::Args::new())?;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("input_full_display_name")))?)? {
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?)? {
+l_name = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_name, "name")?, &rt::Value::str([", ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "name")?)?].concat()))?;
+}
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "date")?)? {
+l_name = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_name, "name")?, &rt::Value::str([", ".to_string(), rt::format::text(&self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "date")?))?)?].concat()))?;
+}
+}
+}
+return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_name, "name")?, &if ((rt::ops::truth(&rt::call::load(&l_show_ref, "show_ref")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?)?)) { rt::Value::str([" (".to_string(), rt::format::text(&rt::builtins::call(ctx, "textwrap.shorten", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?).kw("width", rt::Value::Int(50)))?)?, ")".to_string()].concat()) } else { rt::Value::str("") })?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._get_move_display_name")
 }
 
 /// `account.move._get_move_hash_domain`, addons/account/models/account_move.py:4625-4635
@@ -12912,7 +12990,7 @@ Ok(rt::Value::None)
 
 /// `account.move._mail_post_access`, addons/account/models/account_move.py:78-78
 pub fn account_move___mail_post_access_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._mail_post_access#78.2217", |ctx| {
+rt::ops::class_value(ctx.global("account.move._mail_post_access#81.2217", |ctx| {
 Ok(rt::Value::str("read"))
 })?, args)
 }
@@ -13037,9 +13115,30 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move._message_post_after_hook")
 }
 
-/// `account.move._message_set_main_attachment_id`, addons/account/models/account_move.py:6981-6986. Not lowered.
-pub fn account_move___message_set_main_attachment_id(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move._message_set_main_attachment_id: name_not_resolved (odoo.tools.mimetypes.guess_mimetype) at addons/account/models/account_move.py:6984")
+/// `account.move._message_set_main_attachment_id`, addons/account/models/account_move.py:6981-6986
+pub fn account_move___message_set_main_attachment_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_message_set_main_attachment_id", args);
+let mut l_self = p.required("self")?;
+let mut l_attachments = p.required("attachments")?;
+let mut l_force = p.optional("force")?.unwrap_or(rt::Value::Bool(false));
+let mut l_filter_xml = p.optional("filter_xml")?.unwrap_or(rt::Value::Bool(true));
+p.finish()?;
+if rt::ops::truth(&rt::call::load(&l_filter_xml, "filter_xml")?)? {
+l_attachments = rt::ops::call_method(ctx, &rt::call::load(&l_attachments, "attachments")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_att = p.required("att")?;
+p.finish()?;
+Ok(rt::Value::Bool(!((({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_att, "att")?, "mimetype")?; let c2 = rt::Value::str("text/plain"); rt::ops::eq(&c1, &c2)? }) && (rt::ops::truth(&rt::ops::call_method(ctx, &ctx.host.function(ctx, "odoo.tools.mimetypes.guess_mimetype", rt::Args::new().pos({ let b3 = rt::ops::attr(ctx, &rt::call::load(&l_att, "att")?, "raw")?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::Bytes(std::rc::Rc::from(&[][..] as &[u8])) } }))?, "endswith", rt::Args::new().pos(rt::Value::str("/xml")))?)?)))))
+})
+}))?;
+}
+self::mail_thread_main_attachment___message_set_main_attachment_id(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_attachments, "attachments")?).kw("force", rt::call::load(&l_force, "force")?).kw("filter_xml", rt::call::load(&l_filter_xml, "filter_xml")?))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._message_set_main_attachment_id")
 }
 
 /// `account.move._must_check_constrains_date_sequence`, addons/account/models/account_move.py:4218-4220
@@ -13057,7 +13156,7 @@ Ok(rt::Value::None)
 
 /// `account.move._name`, addons/account/models/account_move.py:74-74
 pub fn account_move___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._name#78.1929", |ctx| {
+rt::ops::class_value(ctx.global("account.move._name#81.1929", |ctx| {
 Ok(rt::Value::str("account.move"))
 })?, args)
 }
@@ -13078,7 +13177,7 @@ Ok(rt::Value::None)
 
 /// `account.move._order`, addons/account/models/account_move.py:77-77
 pub fn account_move___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._order#78.2153", |ctx| {
+rt::ops::class_value(ctx.global("account.move._order#81.2153", |ctx| {
 Ok(rt::Value::str("date desc, name desc, invoice_date desc, id desc"))
 })?, args)
 }
@@ -13805,7 +13904,7 @@ Ok(rt::Value::None)
 
 /// `account.move._rec_names_search`, addons/account/models/account_move.py:81-81
 pub fn account_move___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._rec_names_search#78.2314", |ctx| {
+rt::ops::class_value(ctx.global("account.move._rec_names_search#81.2314", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("partner_id.name"), rt::Value::str("ref")]))
 })?, args)
 }
@@ -14335,7 +14434,7 @@ Ok(rt::Value::None)
 
 /// `account.move._sequence_index`, addons/account/models/account_move.py:80-80
 pub fn account_move___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._sequence_index#78.2279", |ctx| {
+rt::ops::class_value(ctx.global("account.move._sequence_index#81.2279", |ctx| {
 Ok(rt::Value::str("journal_id"))
 })?, args)
 }
@@ -16390,7 +16489,7 @@ let i7 = u6.next().unwrap_or(rt::Value::None);
 l_old_move = i7;
 let i8 = u6.next().unwrap_or(rt::Value::None);
 l_new_move = i8;
-l_message_origin = if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_new_move, "new_move")?, "auto_post_origin_id")?)?) { rt::Value::str("") } else { rt::ops::binary(rt::ops::Op::Add, &ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<br/>")))?, &rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This recurring entry originated from %s")).pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_new_move, "new_move")?, "auto_post_origin_id")?, "_get_html_link", rt::Args::new())?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)? };
+l_message_origin = if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_new_move, "new_move")?, "auto_post_origin_id")?)?) { rt::Value::str("") } else { rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<br/>")))?, &rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This recurring entry originated from %s")).pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_new_move, "new_move")?, "auto_post_origin_id")?, "_get_html_link", rt::Args::new())?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)? };
 l_message_content = rt::ops::call_method(ctx, &rt::call::load(&l_old_move, "old_move")?, "_get_copy_message_content", rt::Args::new().pos(rt::call::load(&l_default, "default")?))?;
 {
 let v9 = rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_message_content, "message_content")?, &rt::call::load(&l_message_origin, "message_origin")?)?;
@@ -20020,7 +20119,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._name`, addons/account/models/account_move_line.py:21-21
 pub fn account_move_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._name#79.616", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._name#82.616", |ctx| {
 Ok(rt::Value::str("account.move.line"))
 })?, args)
 }
@@ -20188,7 +20287,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._order`, addons/account/models/account_move_line.py:24-24
 pub fn account_move_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._order#79.716", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._order#82.716", |ctx| {
 Ok(rt::Value::str("date desc, move_name desc, id"))
 })?, args)
 }
@@ -20982,7 +21081,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._rec_names_search`, addons/account/models/account_move_line.py:26-26
 pub fn account_move_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._rec_names_search#79.792", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._rec_names_search#82.792", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("move_id"), rt::Value::str("product_id")]))
 })?, args)
 }
@@ -22891,7 +22990,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._name`, addons/account/wizard/account_move_reversal.py:11-11
 pub fn account_move_reversal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._name#86.292", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._name#89.292", |ctx| {
 Ok(rt::Value::str("account.move.reversal"))
 })?, args)
 }
@@ -23680,7 +23779,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._name`, addons/account/models/account_partial_reconcile.py:11-11
 pub fn account_partial_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._name#112.292", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._name#115.292", |ctx| {
 Ok(rt::Value::str("account.partial.reconcile"))
 })?, args)
 }
@@ -25420,14 +25519,14 @@ Ok(rt::Value::None)
 
 /// `account.payment._name`, addons/account/models/account_payment.py:8-8
 pub fn account_payment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._name#82.207", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._name#85.207", |ctx| {
 Ok(rt::Value::str("account.payment"))
 })?, args)
 }
 
 /// `account.payment._order`, addons/account/models/account_payment.py:11-11
 pub fn account_payment___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._order#82.337", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._order#85.337", |ctx| {
 Ok(rt::Value::str("date desc, name desc"))
 })?, args)
 }
@@ -26289,7 +26388,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._name`, addons/account/models/account_payment_method.py:8-8
 pub fn account_payment_method___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._name#81.192", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._name#84.192", |ctx| {
 Ok(rt::Value::str("account.payment.method"))
 })?, args)
 }
@@ -26328,7 +26427,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._check_company_domain`, addons/account/models/account_payment_method.py:99-99
 pub fn account_payment_method_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#81.4274", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#84.4274", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -26494,14 +26593,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._name`, addons/account/models/account_payment_method.py:96-96
 pub fn account_payment_method_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._name#81.4167", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._name#84.4167", |ctx| {
 Ok(rt::Value::str("account.payment.method.line"))
 })?, args)
 }
 
 /// `account.payment.method.line._order`, addons/account/models/account_payment_method.py:98-98
 pub fn account_payment_method_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._order#81.4246", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._order#84.4246", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -27234,7 +27333,7 @@ rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_switc
 }
 } else {
 {
-let v22 = rt::ops::binary(rt::ops::Op::Mod, &rt::ops::call_method(ctx, &ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<br/>")))?, "join", rt::Args::new().pos(rt::call::load(&l_html_lines, "html_lines")?))?, &{ let mut d21 = rt::Dict::default(); d21.insert(rt::Value::str("btn_start"), ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<span class=\"installments_switch_button btn btn-link p-0 align-baseline\">")))?)?; d21.insert(rt::Value::str("btn_end"), ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("</span>")))?)?; rt::Value::dict(d21) })?;
+let v22 = rt::ops::binary(rt::ops::Op::Mod, &rt::ops::call_method(ctx, &rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<br/>")))?, "join", rt::Args::new().pos(rt::call::load(&l_html_lines, "html_lines")?))?, &{ let mut d21 = rt::Dict::default(); d21.insert(rt::Value::str("btn_start"), rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<span class=\"installments_switch_button btn btn-link p-0 align-baseline\">")))?)?; d21.insert(rt::Value::str("btn_end"), rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("</span>")))?)?; rt::Value::dict(d21) })?;
 rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "installments_switch_html", v22.clone())?;
 }
 }
@@ -28626,7 +28725,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._name`, addons/account/wizard/account_payment_register.py:13-13
 pub fn account_payment_register___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._name#85.316", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._name#88.316", |ctx| {
 Ok(rt::Value::str("account.payment.register"))
 })?, args)
 }
@@ -28812,7 +28911,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._check_company_domain`, addons/account/models/account_payment_term.py:15-15
 pub fn account_payment_term___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._check_company_domain#70.441", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._check_company_domain#73.441", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -29297,14 +29396,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._name`, addons/account/models/account_payment_term.py:12-12
 pub fn account_payment_term___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._name#70.343", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._name#73.343", |ctx| {
 Ok(rt::Value::str("account.payment.term"))
 })?, args)
 }
 
 /// `account.payment.term._order`, addons/account/models/account_payment_term.py:14-14
 pub fn account_payment_term___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._order#70.413", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._order#73.413", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -29504,7 +29603,7 @@ Ok(rt::Flow::Return(v9)) => {
 return Ok(v9);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e10) if matches!(&*e10.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e10) if matches!(&*e10.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 l_days_next_month = rt::Value::Int(1);
 }
 Err(e10) => return Err(e10),
@@ -29524,14 +29623,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.term.line._name`, addons/account/models/account_payment_term.py:282-282
 pub fn account_payment_term_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._name#70.15411", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._name#73.15411", |ctx| {
 Ok(rt::Value::str("account.payment.term.line"))
 })?, args)
 }
 
 /// `account.payment.term.line._order`, addons/account/models/account_payment_term.py:284-284
 pub fn account_payment_term_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._order#70.15491", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._order#73.15491", |ctx| {
 Ok(rt::Value::str("id"))
 })?, args)
 }
@@ -30472,7 +30571,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._check_company_domain`, addons/account/models/account_tax.py:77-77
 pub fn account_tax___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._check_company_domain#69.2994", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._check_company_domain#72.2994", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -32650,7 +32749,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._name`, addons/account/models/account_tax.py:71-71
 pub fn account_tax___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._name#69.2789", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._name#72.2789", |ctx| {
 Ok(rt::Value::str("account.tax"))
 })?, args)
 }
@@ -32699,7 +32798,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._order`, addons/account/models/account_tax.py:74-74
 pub fn account_tax___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._order#69.2871", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._order#72.2871", |ctx| {
 Ok(rt::Value::str("sequence,id"))
 })?, args)
 }
@@ -33229,7 +33328,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._rec_names_search`, addons/account/models/account_tax.py:76-76
 pub fn account_tax___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._rec_names_search#69.2929", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._rec_names_search#72.2929", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("description"), rt::Value::str("invoice_label")]))
 })?, args)
 }
@@ -34323,7 +34422,7 @@ Ok(rt::Value::None)
 
 /// `account.tax.group._check_company_domain`, addons/account/models/account_tax.py:29-29
 pub fn account_tax_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._check_company_domain#69.779", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._check_company_domain#72.779", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -34353,21 +34452,21 @@ Ok(rt::Value::None)
 
 /// `account.tax.group._name`, addons/account/models/account_tax.py:25-25
 pub fn account_tax_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._name#69.653", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._name#72.653", |ctx| {
 Ok(rt::Value::str("account.tax.group"))
 })?, args)
 }
 
 /// `account.tax.group._order`, addons/account/models/account_tax.py:27-27
 pub fn account_tax_group___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._order#69.716", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._order#72.716", |ctx| {
 Ok(rt::Value::str("sequence asc, id"))
 })?, args)
 }
 
 /// `account.tax.repartition.line._check_company_domain`, addons/account/models/account_tax.py:5348-5348
 pub fn account_tax_repartition_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._check_company_domain#69.279661", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._check_company_domain#72.279661", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -34464,14 +34563,14 @@ Ok(rt::Value::None)
 
 /// `account.tax.repartition.line._name`, addons/account/models/account_tax.py:5344-5344
 pub fn account_tax_repartition_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._name#69.279484", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._name#72.279484", |ctx| {
 Ok(rt::Value::str("account.tax.repartition.line"))
 })?, args)
 }
 
 /// `account.tax.repartition.line._order`, addons/account/models/account_tax.py:5346-5346
 pub fn account_tax_repartition_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._order#69.279569", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._order#72.279569", |ctx| {
 Ok(rt::Value::str("document_type, repartition_type, sequence, id"))
 })?, args)
 }
@@ -34796,7 +34895,7 @@ Ok(rt::Value::None)
 
 /// `analytic.mixin._name`, addons/analytic/models/analytic_mixin.py:13-13
 pub fn analytic_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.mixin._name#59.443", |ctx| {
+rt::ops::class_value(ctx.global("analytic.mixin._name#62.443", |ctx| {
 Ok(rt::Value::str("analytic.mixin"))
 })?, args)
 }
@@ -35037,7 +35136,7 @@ Ok(rt::Value::None)
 
 /// `analytic.plan.fields.mixin._name`, addons/analytic/models/analytic_line.py:13-13
 pub fn analytic_plan_fields_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._name#61.417", |ctx| {
+rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._name#64.417", |ctx| {
 Ok(rt::Value::str("analytic.plan.fields.mixin"))
 })?, args)
 }
@@ -35550,7 +35649,7 @@ let mut l_self = p.required("self")?;
 let mut l_title = p.optional("title")?.unwrap_or(rt::Value::None);
 p.finish()?;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
-return Ok(rt::ops::binary(rt::ops::Op::Mod, &ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<a href=# data-oe-model='%s' data-oe-id='%s'>%s</a>")))?, &rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?, { let b1 = rt::call::load(&l_title, "title")?; if rt::ops::truth(&b1)? { b1 } else { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "display_name")? } }]))?);
+return Ok(rt::ops::binary(rt::ops::Op::Mod, &rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<a href=# data-oe-model='%s' data-oe-id='%s'>%s</a>")))?, &rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?, rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?, { let b1 = rt::call::load(&l_title, "title")?; if rt::ops::truth(&b1)? { b1 } else { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "display_name")? } }]))?);
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -37166,9 +37265,18 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "base.update")
 }
 
-/// `base.with_user`, addons/mail/models/models.py:37-40. Not lowered.
-pub fn base__with_user(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("base.with_user: super_leaves_the_slice (super().with_user) at addons/mail/models/models.py:40")
+/// `base.with_user`, addons/mail/models/models.py:37-40
+pub fn base__with_user(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("with_user", args);
+let mut l_self = p.required("self")?;
+let mut l_user = p.required("user")?;
+p.finish()?;
+return Ok(rt::ops::call_method(ctx, &rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "with_user", rt::Args::new().pos(rt::call::load(&l_user, "user")?))?, "with_context", rt::Args::new().kw("guest", rt::Value::None))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "base.with_user")
 }
 
 /// `change.password.own._name`, odoo/addons/base/models/res_users.py:1487-1487
@@ -37299,14 +37407,14 @@ Ok(rt::Value::None)
 
 /// `format.address.mixin._name`, odoo/addons/base/models/res_partner.py:62-62
 pub fn format_address_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.address.mixin._name#57.1814", |ctx| {
+rt::ops::class_value(ctx.global("format.address.mixin._name#60.1814", |ctx| {
 Ok(rt::Value::str("format.address.mixin"))
 })?, args)
 }
 
 /// `format.vat.label.mixin._name`, odoo/addons/base/models/res_partner.py:46-46
 pub fn format_vat_label_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.vat.label.mixin._name#57.1124", |ctx| {
+rt::ops::class_value(ctx.global("format.vat.label.mixin._name#60.1124", |ctx| {
 Ok(rt::Value::str("format.vat.label.mixin"))
 })?, args)
 }
@@ -37491,7 +37599,7 @@ Ok(rt::Flow::Return(v7)) => {
 return Ok(v7);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e8) if matches!(&*e8.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e8) if matches!(&*e8.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 return Ok(rt::Value::None);
 }
 Err(e8) => return Err(e8),
@@ -37652,7 +37760,7 @@ Err(e9) if matches!(&*e9.kind, "KeyError") => {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.base.models.ir_default", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Invalid field %(model)s.%(field)s")).kw("model", rt::call::load(&l_model_name, "model_name")?).kw("field", rt::call::load(&l_field_name, "field_name")?))?));
 return Err(e);
 }
-Err(e9) if matches!(&*e9.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.UniqueViolation") => {
+Err(e9) if matches!(&*e9.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.UniqueViolation") => {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.base.models.ir_default", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Invalid value for %(model)s.%(field)s: %(value)s")).kw("model", rt::call::load(&l_model_name, "model_name")?).kw("field", rt::call::load(&l_field_name, "field_name")?).kw("value", rt::call::load(&l_value, "value")?))?));
 return Err(e);
 }
@@ -38139,7 +38247,7 @@ Ok(rt::Flow::Return(v2)) => {
 return Ok(v2);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e3) if matches!(&*e3.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e3) if matches!(&*e3.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 if rt::ops::truth(&rt::call::load(&l_raise_if_not_found, "raise_if_not_found")?)? {
 return Err(e3.clone());
 }
@@ -38242,7 +38350,7 @@ Ok(rt::Value::str("ir.model.relation"))
 
 /// `ir.rule._MODES`, odoo/addons/base/models/ir_rule.py:19-19
 pub fn ir_rule___MODES_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._MODES#56.495", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._MODES#59.495", |ctx| {
 Ok(rt::Value::tuple(vec![rt::Value::str("read"), rt::Value::str("write"), rt::Value::str("create"), rt::Value::str("unlink")]))
 })?, args)
 }
@@ -38522,14 +38630,14 @@ Ok(rt::Value::None)
 
 /// `ir.rule._name`, odoo/addons/base/models/ir_rule.py:16-16
 pub fn ir_rule___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._name#56.408", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._name#59.408", |ctx| {
 Ok(rt::Value::str("ir.rule"))
 })?, args)
 }
 
 /// `ir.rule._order`, odoo/addons/base/models/ir_rule.py:18-18
 pub fn ir_rule___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._order#56.463", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._order#59.463", |ctx| {
 Ok(rt::Value::str("model_id DESC,id"))
 })?, args)
 }
@@ -38749,7 +38857,7 @@ Ok(rt::Flow::Return(v15)) => {
 return Ok(v15);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e16) if matches!(&*e16.kind, "KeyError" | "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e16) if matches!(&*e16.kind, "KeyError" | "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.ir_sequence", rt::Args::new().pos(rt::Value::str("Invalid prefix or suffix for sequence “%s”")).pos(rt::ops::attr(ctx, &l_self.get("self")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
 return Err(e);
 }
@@ -39360,7 +39468,7 @@ Ok(rt::Value::None)
 
 /// `mail.activity._description`, addons/mail/models/mail_activity.py:27-27
 pub fn mail_activity___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._description#48.981", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._description#50.981", |ctx| {
 Ok(rt::Value::str("Activity"))
 })?, args)
 }
@@ -39381,21 +39489,21 @@ Ok(rt::Value::None)
 
 /// `mail.activity._name`, addons/mail/models/mail_activity.py:26-26
 pub fn mail_activity___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._name#48.953", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._name#50.953", |ctx| {
 Ok(rt::Value::str("mail.activity"))
 })?, args)
 }
 
 /// `mail.activity._order`, addons/mail/models/mail_activity.py:28-28
 pub fn mail_activity___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._order#48.1011", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._order#50.1011", |ctx| {
 Ok(rt::Value::str("date_deadline ASC, id ASC"))
 })?, args)
 }
 
 /// `mail.activity._rec_name`, addons/mail/models/mail_activity.py:29-29
 pub fn mail_activity___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._rec_name#48.1052", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._rec_name#50.1052", |ctx| {
 Ok(rt::Value::str("summary"))
 })?, args)
 }
@@ -39550,7 +39658,7 @@ if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_act
 l_activity = rt::ops::call_method(ctx, &rt::call::load(&l_activity, "activity")?, "with_context", rt::Args::new().kw("lang", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "user_id")?, "lang")?))?;
 }
 l_model_description = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "env")?, &rt::Value::str("ir.model"))?, "_get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "res_model")?))?, "display_name")?;
-l_body = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "env")?, &rt::Value::str("ir.qweb"))?, "_render", rt::Args::new().pos(rt::Value::str("mail.message_activity_assigned")).pos({ let mut d11 = rt::Dict::default(); d11.insert(rt::Value::str("activity"), rt::call::load(&l_activity, "activity")?)?; d11.insert(rt::Value::str("model_description"), rt::call::load(&l_model_description, "model_description")?)?; d11.insert(rt::Value::str("is_html_empty"), ctx.global("odoo.tools.is_html_empty", |_| Ok(rt::func("odoo.tools.is_html_empty", |ctx, args| ctx.host.function(ctx, "odoo.tools.is_html_empty", args))))?)?; rt::Value::dict(d11) }).kw("minimal_qcontext", rt::Value::Bool(true)))?;
+l_body = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "env")?, &rt::Value::str("ir.qweb"))?, "_render", rt::Args::new().pos(rt::Value::str("mail.message_activity_assigned")).pos({ let mut d11 = rt::Dict::default(); d11.insert(rt::Value::str("activity"), rt::call::load(&l_activity, "activity")?)?; d11.insert(rt::Value::str("model_description"), rt::call::load(&l_model_description, "model_description")?)?; d11.insert(rt::Value::str("is_html_empty"), ctx.global("odoo.tools.is_html_empty", |_| Ok(rt::func("odoo.tools.is_html_empty", self::odoo_tools_mail__is_html_empty)))?)?; rt::Value::dict(d11) }).kw("minimal_qcontext", rt::Value::Bool(true)))?;
 l_record = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "res_model")?)?, "browse", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "res_id")?))?;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "user_id")?)? {
 rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "message_notify", rt::Args::new().kw("partner_ids", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "user_id")?, "partner_id")?, "ids")?).kw("body", rt::call::load(&l_body, "body")?).kw("model_description", rt::call::load(&l_model_description, "model_description")?).kw("email_layout_xmlid", rt::Value::str("mail.mail_notification_layout")).kw("subject", rt::translate::told(ctx, "odoo.addons.mail.models.mail_activity", rt::Args::new().pos(rt::Value::str("\"%(activity_name)s: %(summary)s\" assigned to you")).kw("activity_name", rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "res_name")?).kw("summary", { let b12 = rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "summary")?; if rt::ops::truth(&b12)? { b12 } else { let b13 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "activity_type_id")?, "name")?; if rt::ops::truth(&b13)? { b13 } else { rt::Value::str("") } } }), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?).kw("subtitles", rt::Value::list(vec![rt::translate::told(ctx, "odoo.addons.mail.models.mail_activity", rt::Args::new().pos(rt::Value::str("Activity: %s")).pos({ let b14 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "activity_type_id")?, "name")?; if rt::ops::truth(&b14)? { b14 } else { rt::translate::told(ctx, "odoo.addons.mail.models.mail_activity", rt::Args::new().pos(rt::Value::str("Todo")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } }), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, rt::translate::told(ctx, "odoo.addons.mail.models.mail_activity", rt::Args::new().pos(rt::Value::str("Deadline: %s")).pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "date_deadline")?, "strftime", rt::Args::new().pos(rt::ops::attr(ctx, &self::odoo_tools_misc__get_lang(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_activity, "activity")?, "env")?))?, "date_format")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?])))?;
@@ -39895,6 +40003,135 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "mail.activity.mixin.write")
+}
+
+/// `mail.alias._check_unique`, addons/mail/models/mail_alias.py:292-349. Not lowered.
+pub fn mail_alias___check_unique(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("mail.alias._check_unique: generator_not_declared_eager (mail.alias._check_unique.<genexpr>) at addons/mail/models/mail_alias.py:321")
+}
+
+/// `mail.alias._name`, addons/mail/models/mail_alias.py:32-32
+pub fn mail_alias___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("mail.alias._name#48.1316", |ctx| {
+Ok(rt::Value::str("mail.alias"))
+})?, args)
+}
+
+/// `mail.alias._order`, addons/mail/models/mail_alias.py:34-34
+pub fn mail_alias___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("mail.alias._order#48.1376", |ctx| {
+Ok(rt::Value::str("alias_model_id, alias_name"))
+})?, args)
+}
+
+/// `mail.alias._rec_name`, addons/mail/models/mail_alias.py:35-35
+pub fn mail_alias___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("mail.alias._rec_name#48.1418", |ctx| {
+Ok(rt::Value::str("alias_name"))
+})?, args)
+}
+
+/// `mail.alias._rec_names_search`, addons/mail/models/mail_alias.py:36-36
+pub fn mail_alias___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("mail.alias._rec_names_search#48.1447", |ctx| {
+Ok(rt::Value::list(vec![rt::Value::str("alias_name"), rt::Value::str("alias_domain")]))
+})?, args)
+}
+
+/// `mail.alias._sanitize_alias_name`, addons/mail/models/mail_alias.py:365-393. Not lowered.
+pub fn mail_alias___sanitize_alias_name(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("mail.alias._sanitize_alias_name: name_not_resolved (odoo.tools.remove_accents) at addons/mail/models/mail_alias.py:385")
+}
+
+/// `mail.alias.create`, addons/mail/models/mail_alias.py:246-263
+pub fn mail_alias__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let mut l_alias_domains = rt::Value::Unbound;
+let mut l_alias_names = rt::Value::Unbound;
+let mut l_vals = rt::Value::Unbound;
+{
+let v1 = rt::Value::tuple(vec![rt::Value::list(vec![]), rt::Value::list(vec![])]);
+let mut u2 = rt::ops::unpack(&v1.clone(), 2)?;
+let i3 = u2.next().unwrap_or(rt::Value::None);
+l_alias_names = i3;
+let i4 = u2.next().unwrap_or(rt::Value::None);
+l_alias_domains = i4;
+}
+{
+let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?;
+while let Some(v6) = it5.next()? {
+l_vals = v6;
+{
+let v7 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_sanitize_alias_name", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("alias_name")))?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("alias_name"), v7.clone())?;
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_alias_names, "alias_names")?, "append", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("alias_name"))?))?;
+{
+let v8 = rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("alias_domain_id")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "alias_domain_id")?, "id")?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("alias_domain_id"), v8.clone())?;
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_alias_domains, "alias_domains")?, "append", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.alias.domain"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("alias_domain_id"))?))?))?;
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_unique", rt::Args::new().pos(rt::call::load(&l_alias_names, "alias_names")?).pos(rt::call::load(&l_alias_domains, "alias_domains")?))?;
+return Ok(rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, rt::call::create_multi(args)), "mail.alias.create")
+}
+
+/// `mail.alias.write`, addons/mail/models/mail_alias.py:265-290
+pub fn mail_alias__write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("write", args);
+let mut l_self = p.required("self")?;
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+let mut l_alias_domains = rt::Value::Unbound;
+let mut l_alias_names = rt::Value::Unbound;
+let mut l_tocheck_records = rt::Value::Unbound;
+{
+let v1 = rt::Value::tuple(vec![rt::Value::list(vec![]), rt::Value::list(vec![])]);
+let mut u2 = rt::ops::unpack(&v1.clone(), 2)?;
+let i3 = u2.next().unwrap_or(rt::Value::None);
+l_alias_names = i3;
+let i4 = u2.next().unwrap_or(rt::Value::None);
+l_alias_domains = i4;
+}
+if { let c5 = rt::Value::str("alias_name"); let c6 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c6, &c5)? } {
+{
+let v7 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_sanitize_alias_name", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("alias_name"))?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("alias_name"), v7.clone())?;
+}
+}
+if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("alias_name")))?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ids")?)?)) {
+l_alias_names = rt::ops::binary(rt::ops::Op::Mul, &rt::Value::list(vec![rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("alias_name"))?]), &rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?)?;
+} else if (({ let c8 = rt::Value::str("alias_name"); let c9 = rt::call::load(&l_vals, "vals")?; !rt::ops::contains(ctx, &c9, &c8)? }) && ({ let c10 = rt::Value::str("alias_domain_id"); let c11 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c11, &c10)? })) {
+if { let c12 = rt::Value::list(vec![rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("alias_domain_id"))?]); let c13 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "alias_domain_id")?, "ids")?; !rt::ops::eq(&c12, &c13)? } {
+l_alias_names = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos(rt::Value::str("alias_name")))?, "mapped", rt::Args::new().pos(rt::Value::str("alias_name")))?;
+}
+}
+if rt::ops::truth(&rt::call::load(&l_alias_names, "alias_names")?)? {
+l_tocheck_records = if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("alias_name")))?)? { rt::call::load(&l_self, "self")? } else { rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos(rt::Value::str("alias_name")))? };
+if { let c14 = rt::Value::str("alias_domain_id"); let c15 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c15, &c14)? } {
+l_alias_domains = rt::ops::binary(rt::ops::Op::Mul, &rt::Value::list(vec![rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.alias.domain"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("alias_domain_id"))?))?]), &rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_tocheck_records, "tocheck_records")?))?)?;
+} else {
+l_alias_domains = { let mut x16: Vec<rt::Value> = Vec::new(); let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_tocheck_records, "tocheck_records")?)?; let mut l_record = rt::Value::Unbound;
+while let Some(v18) = it17.next()? { l_record = v18;
+x16.push(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "alias_domain_id")?); } rt::Value::list(x16) };
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_unique", rt::Args::new().pos(rt::call::load(&l_alias_names, "alias_names")?).pos(rt::call::load(&l_alias_domains, "alias_domains")?))?;
+}
+return Ok(rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.alias.write")
 }
 
 /// `mail.alias.domain._check_default_from_not_used_by_users`, addons/mail/models/mail_alias_domain.py:175-184
@@ -40542,6 +40779,34 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.followers.write")
 }
 
+/// `mail.guest._get_guest_from_context`, addons/mail/models/discuss/mail_guest.py:62-68
+pub fn mail_guest___get_guest_from_context(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_guest_from_context", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_guest = rt::Value::Unbound;
+l_guest = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("guest")))?;
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_guest, "guest")?).pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?, &rt::Value::str("mail.guest"))?))?)? {
+if !({ let c1 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_guest, "guest")?))?; let c2 = rt::Value::Int(1); rt::ops::le(&c1, &c2)? }) {
+return Err(rt::call::exception("AssertionError", &rt::Args::new().pos(rt::Value::str("Context guest should be empty or a single record."))));
+}
+return Ok(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_guest, "guest")?, "sudo", rt::Args::new().pos(rt::Value::Bool(false)))?, "with_context", rt::Args::new().kw("guest", rt::call::load(&l_guest, "guest")?))?);
+}
+return Ok(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.guest"))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.guest._get_guest_from_context")
+}
+
+/// `mail.guest._name`, addons/mail/models/discuss/mail_guest.py:17-17
+pub fn mail_guest___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("mail.guest._name#51.488", |ctx| {
+Ok(rt::Value::str("mail.guest"))
+})?, args)
+}
+
 /// `mail.message._check_access`, addons/mail/models/mail_message.py:453-491
 pub fn mail_message___check_access(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -40579,6 +40844,195 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "mail.message._check_access")
+}
+
+/// `mail.message._compute_account_audit_log_account_id`, addons/account/models/mail_message.py:116-117
+pub fn mail_message___compute_account_audit_log_account_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_account_audit_log_account_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_compute_audit_log_related_record_id", rt::Args::new().pos(rt::Value::str("account.account")).pos(rt::Value::str("account_audit_log_account_id")))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._compute_account_audit_log_account_id")
+}
+
+/// `mail.message._compute_account_audit_log_company_id`, addons/account/models/mail_message.py:128-129
+pub fn mail_message___compute_account_audit_log_company_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_account_audit_log_company_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_compute_audit_log_related_record_id", rt::Args::new().pos(rt::Value::str("res.company")).pos(rt::Value::str("account_audit_log_company_id")))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._compute_account_audit_log_company_id")
+}
+
+/// `mail.message._compute_account_audit_log_move_id`, addons/account/models/mail_message.py:110-111
+pub fn mail_message___compute_account_audit_log_move_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_account_audit_log_move_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_compute_audit_log_related_record_id", rt::Args::new().pos(rt::Value::str("account.move")).pos(rt::Value::str("account_audit_log_move_id")))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._compute_account_audit_log_move_id")
+}
+
+/// `mail.message._compute_account_audit_log_partner_id`, addons/account/models/mail_message.py:134-135
+pub fn mail_message___compute_account_audit_log_partner_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_account_audit_log_partner_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_compute_audit_log_related_record_id", rt::Args::new().pos(rt::Value::str("res.partner")).pos(rt::Value::str("account_audit_log_partner_id")))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._compute_account_audit_log_partner_id")
+}
+
+/// `mail.message._compute_account_audit_log_preview`, addons/account/models/mail_message.py:77-97
+pub fn mail_message___compute_account_audit_log_preview(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_account_audit_log_preview", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_audit_log_preview = rt::Value::Unbound;
+let mut l_audit_messages = rt::Value::Unbound;
+let mut l_message = rt::Value::Unbound;
+let mut l_title = rt::Value::Unbound;
+let mut l_tracking_value_ids = rt::Value::Unbound;
+l_audit_messages = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_m = p.required("m")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "message_type")?; let c2 = rt::Value::str("notification"); rt::ops::eq(&c1, &c2)? }))
+})
+}))?;
+{
+let v3 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_audit_messages, "audit_messages")?)?, "account_audit_log_preview", v3.clone())?;
+}
+{
+let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_audit_messages, "audit_messages")?)?;
+while let Some(v5) = it4.next()? {
+l_message = v5;
+l_title = { let b6 = rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "subject")?; if rt::ops::truth(&b6)? { b6 } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "preview")? } };
+l_tracking_value_ids = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_message, "message")?, "sudo", rt::Args::new())?, "tracking_value_ids")?, "_filter_has_field_access", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?;
+if ((!(rt::ops::truth(&rt::call::load(&l_title, "title")?)?)) && (rt::ops::truth(&rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?)?)) {
+l_title = rt::translate::by(ctx, "odoo.addons.account.models.mail_message", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Updated")))?;
+}
+if ((!(rt::ops::truth(&rt::call::load(&l_title, "title")?)?)) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "subtype_id")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "subtype_id")?, "internal")?)?))) {
+l_title = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "subtype_id")?, "display_name")?;
+}
+l_audit_log_preview = rt::ops::binary(rt::ops::Op::Add, &{ let b7 = rt::call::load(&l_title, "title")?; if rt::ops::truth(&b7)? { b7 } else { rt::Value::str("") } }, &rt::Value::str("\n"))?;
+l_audit_log_preview = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_audit_log_preview, "audit_log_preview")?, &rt::ops::call_method(ctx, &rt::Value::str("\n"), "join", rt::Args::new().pos({ let mut x8: Vec<rt::Value> = Vec::new(); let mut it9 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?, "_tracking_value_format", rt::Args::new())?)?; let mut l_fmt_vals = rt::Value::Unbound;
+while let Some(v10) = it9.next()? { l_fmt_vals = v10;
+x8.push(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%(old_value)s ⇨ %(new_value)s (%(field)s)"), &{ let mut d11 = rt::Dict::default(); d11.insert(rt::Value::str("old_value"), rt::ops::getitem(ctx, &rt::call::load(&l_fmt_vals, "fmt_vals")?, &rt::Value::str("oldValue"))?)?; d11.insert(rt::Value::str("new_value"), rt::ops::getitem(ctx, &rt::call::load(&l_fmt_vals, "fmt_vals")?, &rt::Value::str("newValue"))?)?; d11.insert(rt::Value::str("field"), rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_fmt_vals, "fmt_vals")?, &rt::Value::str("fieldInfo"))?, &rt::Value::str("changedField"))?)?; rt::Value::dict(d11) })?); } rt::Value::list(x8) }))?)?;
+{
+let v12 = rt::call::load(&l_audit_log_preview, "audit_log_preview")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_message, "message")?, "account_audit_log_preview", v12.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._compute_account_audit_log_preview")
+}
+
+/// `mail.message._compute_account_audit_log_restricted`, addons/account/models/mail_message.py:140-144
+pub fn mail_message___compute_account_audit_log_restricted(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_account_audit_log_restricted", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_potentially_restricted = rt::Value::Unbound;
+let mut l_restricted = rt::Value::Unbound;
+{
+let v1 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "account_audit_log_restricted", v1.clone())?;
+}
+if rt::ops::truth(&{ let w4 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_r = p.required("r")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c2 = rt::ops::attr(ctx, &rt::call::load(&l_r, "r")?, "model")?; let c3 = self::odoo_addons_account_models_mail_message__const_DOMAINS(ctx)?; rt::ops::contains(ctx, &c3, &c2)? }))
+})
+}))?; l_potentially_restricted = w4.clone();
+w4 })? {
+l_restricted = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "search", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Add, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("id")).pos(rt::Value::str("in")).pos(rt::ops::attr(ctx, &rt::call::load(&l_potentially_restricted, "potentially_restricted")?, "ids")?))?, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_search_account_audit_log_restricted", rt::Args::new().pos(rt::Value::str("in")).pos(rt::Value::list(vec![rt::Value::Bool(true)])))?)?))?;
+{
+let v5 = rt::Value::Bool(true);
+rt::ops::setattr(ctx, &rt::call::load(&l_restricted, "restricted")?, "account_audit_log_restricted", v5.clone())?;
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._compute_account_audit_log_restricted")
+}
+
+/// `mail.message._compute_account_audit_log_tax_id`, addons/account/models/mail_message.py:122-123
+pub fn mail_message___compute_account_audit_log_tax_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_account_audit_log_tax_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_compute_audit_log_related_record_id", rt::Args::new().pos(rt::Value::str("account.tax")).pos(rt::Value::str("account_audit_log_tax_id")))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._compute_account_audit_log_tax_id")
+}
+
+/// `mail.message._compute_audit_log_related_record_id`, addons/account/models/mail_message.py:155-159
+pub fn mail_message___compute_audit_log_related_record_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_audit_log_related_record_id", args);
+let mut l_self = p.required("self")?;
+let mut l_model = p.required("model")?;
+let mut l_fname = p.required("fname")?;
+p.finish()?;
+let l_model = rt::Cell::new(l_model);
+let mut l_message = rt::Value::Unbound;
+let mut l_messages_of_related = rt::Value::Unbound;
+l_messages_of_related = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos({
+let l_model = l_model.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_m = p.required("m")?;
+p.finish()?;
+Ok({ let b1 = rt::Value::Bool({ let c2 = rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "model")?; let c3 = l_model.get("model")?; rt::ops::eq(&c2, &c3)? }); if !rt::ops::truth(&b1)? { b1 } else { rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "res_id")? } })
+})
+}))?;
+{
+let v4 = rt::Value::Bool(false);
+rt::ops::setitem(ctx, &rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_messages_of_related, "messages_of_related")?)?, rt::call::load(&l_fname, "fname")?, v4.clone())?;
+}
+{
+let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_messages_of_related, "messages_of_related")?)?;
+while let Some(v6) = it5.next()? {
+l_message = v6;
+{
+let v7 = rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "res_id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_message, "message")?, rt::call::load(&l_fname, "fname")?, v7.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._compute_audit_log_related_record_id")
 }
 
 /// `mail.message._description`, addons/mail/models/mail_message.py:73-73
@@ -41032,9 +41486,33 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.message._get_search_domain_share")
 }
 
-/// `mail.message._invalidate_documents`, addons/mail/models/mail_message.py:1447-1455. Not lowered.
-pub fn mail_message___invalidate_documents(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("mail.message._invalidate_documents: name_not_resolved (issubclass) at addons/mail/models/mail_message.py:1454")
+/// `mail.message._invalidate_documents`, addons/mail/models/mail_message.py:1447-1455
+pub fn mail_message___invalidate_documents(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_invalidate_documents", args);
+let mut l_self = p.required("self")?;
+let mut l_model = p.optional("model")?.unwrap_or(rt::Value::None);
+let mut l_res_id = p.optional("res_id")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_fnames = rt::Value::Unbound;
+let mut l_record = rt::Value::Unbound;
+l_fnames = rt::Value::list(vec![rt::Value::str("message_ids"), rt::Value::str("message_needaction"), rt::Value::str("message_needaction_counter")]);
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "flush_recordset", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("model"), rt::Value::str("res_id")])))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_record = v2;
+l_model = { let b3 = rt::call::load(&l_model, "model")?; if rt::ops::truth(&b3)? { b3 } else { rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "model")? } };
+l_res_id = { let b4 = rt::call::load(&l_res_id, "res_id")?; if rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "res_id")? } };
+if (({ let c5 = rt::call::load(&l_model, "model")?; let c6 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?; rt::ops::contains(ctx, &c6, &c5)? }) && (rt::ops::truth(&rt::builtins::call(ctx, "issubclass", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?, &rt::call::load(&l_model, "model")?)?).pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?, &rt::Value::str("mail.thread"))?))?)?)) {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::call::load(&l_model, "model")?)?, "browse", rt::Args::new().pos(rt::call::load(&l_res_id, "res_id")?))?, "invalidate_recordset", rt::Args::new().pos(rt::call::load(&l_fnames, "fnames")?))?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._invalidate_documents")
 }
 
 /// `mail.message._is_thread_message`, addons/mail/models/mail_message.py:1431-1436
@@ -41201,6 +41679,31 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.message._search")
 }
 
+/// `mail.message._search_account_audit_log_restricted`, addons/account/models/mail_message.py:146-153
+pub fn mail_message___search_account_audit_log_restricted(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_search_account_audit_log_restricted", args);
+let mut l_self = p.required("self")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+if { let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("not in")]); !rt::ops::contains(ctx, &c2, &c1)? } {
+return Ok(rt::builtins::constant("NotImplemented")?);
+}
+return Ok(rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("message_type")).pos(rt::Value::str("=")).pos(rt::Value::str("notification")))?, &rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, "OR", rt::Args::new().pos({ let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &self::odoo_addons_account_models_mail_message__const_DOMAINS(ctx)?, "items", rt::Args::new())?)?; let mut l_domain_factory = rt::Value::Unbound;
+let mut l_model = rt::Value::Unbound;
+while let Some(v5) = it4.next()? { let mut u6 = rt::ops::unpack(&v5, 2)?;
+let i7 = u6.next().unwrap_or(rt::Value::None);
+l_model = i7;
+let i8 = u6.next().unwrap_or(rt::Value::None);
+l_domain_factory = i8;
+x3.push(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("model"), rt::Value::str("="), rt::call::load(&l_model, "model")?]), rt::Value::tuple(vec![rt::Value::str("res_id"), rt::Value::str("in"), rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::call::load(&l_model, "model")?)?, "_search", rt::Args::new().pos(rt::call::call(ctx, &rt::call::load(&l_domain_factory, "domain_factory")?, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_operator, "operator")?).pos(rt::call::load(&l_value, "value")?))?))?])])); } rt::generator(x3) }))?)?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.message._search_account_audit_log_restricted")
+}
+
 /// `mail.message.copy_data`, addons/mail/models/mail_message.py:793-797
 pub fn mail_message__copy_data(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -41216,9 +41719,245 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.message.copy_data")
 }
 
-/// `mail.message.create`, addons/mail/models/mail_message.py:683-785. Not lowered.
-pub fn mail_message__create(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("mail.message.create: name_not_resolved (binascii.Error) at addons/mail/models/mail_message.py:717")
+/// `mail.message.create`, addons/mail/models/mail_message.py:683-785
+pub fn mail_message__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let mut l_AttachmentSudo = rt::Value::Unbound;
+let l_Attachments = rt::unbound();
+let mut l__author_id = rt::Value::Unbound;
+let mut l_attachment_ids_all = rt::Value::Unbound;
+let mut l_attachments_tocheck = rt::Value::Unbound;
+let mut l_base64_to_boundary = rt::Value::Unbound;
+let mut l_command = rt::Value::Unbound;
+let l_data_to_url = rt::unbound();
+let mut l_doc_attachment_ids = rt::Value::Unbound;
+let mut l_doc_to_attachment_ids = rt::Value::Unbound;
+let mut l_email_from = rt::Value::Unbound;
+let mut l_key = rt::Value::Unbound;
+let mut l_message = rt::Value::Unbound;
+let mut l_message_attachment_ids = rt::Value::Unbound;
+let mut l_messages = rt::Value::Unbound;
+let l_model = rt::unbound();
+let mut l_other_cmd = rt::Value::Unbound;
+let l_res_id = rt::unbound();
+let mut l_tracking_values_cmd = rt::Value::Unbound;
+let mut l_tracking_values_list = rt::Value::Unbound;
+let mut l_vals_lst = rt::Value::Unbound;
+let l_values = rt::unbound();
+l_tracking_values_list = rt::Value::list(vec![]);
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?;
+while let Some(v2) = it1.next()? {
+l_values.set(v2);
+if !(((rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "su")?)?) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "has_group", rt::Args::new().pos(rt::Value::str("base.group_user")))?)?))) {
+rt::ops::call_method(ctx, &l_values.get("values")?, "pop", rt::Args::new().pos(rt::Value::str("author_id")).pos(rt::Value::None))?;
+rt::ops::call_method(ctx, &l_values.get("values")?, "pop", rt::Args::new().pos(rt::Value::str("email_from")).pos(rt::Value::None))?;
+l_self = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().pos({ let mut d3 = rt::Dict::default(); let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "items", rt::Args::new())?)?; let mut l_k = rt::Value::Unbound;
+let mut l_v = rt::Value::Unbound;
+while let Some(v5) = it4.next()? { let mut u6 = rt::ops::unpack(&v5, 2)?;
+let i7 = u6.next().unwrap_or(rt::Value::None);
+l_k = i7;
+let i8 = u6.next().unwrap_or(rt::Value::None);
+l_v = i8;
+if { let c9 = rt::call::load(&l_k, "k")?; let c10 = rt::Value::list(vec![rt::Value::str("default_author_id"), rt::Value::str("default_email_from")]); !rt::ops::contains(ctx, &c10, &c9)? } { d3.insert(rt::call::load(&l_k, "k")?, rt::call::load(&l_v, "v")?)?; } } rt::Value::dict(d3) }))?;
+}
+if { let c11 = rt::Value::str("email_from"); let c12 = l_values.get("values")?; !rt::ops::contains(ctx, &c12, &c11)? } {
+{
+let v13 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.thread"))?, "_message_compute_author", rt::Args::new().pos(rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("author_id")))?).kw("email_from", rt::Value::None))?;
+let mut u14 = rt::ops::unpack(&v13.clone(), 2)?;
+let i15 = u14.next().unwrap_or(rt::Value::None);
+l__author_id = i15;
+let i16 = u14.next().unwrap_or(rt::Value::None);
+l_email_from = i16;
+}
+{
+let v17 = rt::call::load(&l_email_from, "email_from")?;
+rt::ops::setitem(ctx, &l_values.get("values")?, rt::Value::str("email_from"), v17.clone())?;
+}
+}
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("message_id")))?)?) {
+{
+let v18 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_message_id", rt::Args::new().pos(l_values.get("values")?))?;
+rt::ops::setitem(ctx, &l_values.get("values")?, rt::Value::str("message_id"), v18.clone())?;
+}
+}
+if { let c19 = rt::Value::str("reply_to"); let c20 = l_values.get("values")?; !rt::ops::contains(ctx, &c20, &c19)? } {
+{
+let v21 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_reply_to", rt::Args::new().pos(l_values.get("values")?))?;
+rt::ops::setitem(ctx, &l_values.get("values")?, rt::Value::str("reply_to"), v21.clone())?;
+}
+}
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("attachment_ids")).pos(rt::Value::Bool(true)))?)?) {
+rt::ops::delitem(&l_values.get("values")?, &rt::Value::str("attachment_ids"))?;
+}
+if { let c22 = rt::Value::str("body"); let c23 = l_values.get("values")?; rt::ops::contains(ctx, &c23, &c22)? } {
+l_Attachments.set(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.attachment"))?, "with_context", rt::Args::new().pos(self::odoo_tools_misc__clean_context(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?))?))?);
+l_data_to_url.set({ let mut d24 = rt::Dict::default(); rt::Value::dict(d24) });
+l_base64_to_boundary = {
+let l_Attachments = l_Attachments.clone();
+let l_data_to_url = l_data_to_url.clone();
+let l_values = l_values.clone();
+rt::func("base64_to_boundary", move |ctx, args| {
+let mut p = rt::Params::new("base64_to_boundary", args);
+let mut l_match = p.required("match")?;
+p.finish()?;
+let mut l_attachment = rt::Value::Unbound;
+let mut l_attachments = rt::Value::Unbound;
+let mut l_key = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+l_key = rt::ops::call_method(ctx, &rt::call::load(&l_match, "match")?, "group", rt::Args::new().pos(rt::Value::Int(2)))?;
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &l_data_to_url.get("data_to_url")?, "get", rt::Args::new().pos(rt::call::load(&l_key, "key")?))?)?) {
+l_name = if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_match, "match")?, "group", rt::Args::new().pos(rt::Value::Int(4)))?)? { rt::ops::call_method(ctx, &rt::call::load(&l_match, "match")?, "group", rt::Args::new().pos(rt::Value::Int(4)))? } else { rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("image%s"), &rt::builtins::call(ctx, "len", rt::Args::new().pos(l_data_to_url.get("data_to_url")?))?)? };
+{
+let flow26: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+l_attachment = rt::ops::call_method(ctx, &l_Attachments.get("Attachments")?, "create", rt::Args::new().pos({ let mut d25 = rt::Dict::default(); d25.insert(rt::Value::str("name"), rt::call::load(&l_name, "name")?)?; d25.insert(rt::Value::str("datas"), rt::ops::call_method(ctx, &rt::call::load(&l_match, "match")?, "group", rt::Args::new().pos(rt::Value::Int(2)))?)?; d25.insert(rt::Value::str("res_model"), rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("model")))?)?; d25.insert(rt::Value::str("res_id"), rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("res_id")))?)?; rt::Value::dict(d25) }))?;
+Ok(rt::Flow::Next)
+})()) };
+match flow26 {
+Ok(rt::Flow::Next) => {
+rt::ops::call_method(ctx, &rt::call::load(&l_attachment, "attachment")?, "generate_access_token", rt::Args::new())?;
+l_attachments = rt::ops::call_method(ctx, &l_values.get("values")?, "setdefault", rt::Args::new().pos(rt::Value::str("attachment_ids")).pos(rt::Value::list(vec![])))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_attachments, "attachments")?, "append", rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::Int(4), rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "id")?])))?;
+{
+let v27 = rt::Value::list(vec![rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("/web/image/%s?access_token=%s"), &rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "id")?, rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "access_token")?]))?, rt::call::load(&l_name, "name")?, rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "id")?]);
+rt::ops::setitem(ctx, &l_data_to_url.get("data_to_url")?, rt::call::load(&l_key, "key")?, v27.clone())?;
+}
+}
+Ok(rt::Flow::Return(v28)) => {
+return Ok(v28);
+}
+Ok(rt::Flow::Break | rt::Flow::Continue) => {}
+Err(e29) if matches!(&*e29.kind, "binascii.Error") => {
+rt::ops::call_method(ctx, &self::odoo_addons_mail_models_mail_message__const__logger(ctx)?, "warning", rt::Args::new().pos(rt::Value::str("Impossible to create an attachment out of badly formated base64 embedded image. Image has been removed.")))?;
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_match, "match")?, "group", rt::Args::new().pos(rt::Value::Int(3)))?);
+}
+Err(e29) => return Err(e29),
+}
+}
+}
+return Ok(rt::Value::str([rt::format::text(&rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &l_data_to_url.get("data_to_url")?, &rt::call::load(&l_key, "key")?)?, &rt::Value::Int(0))?)?, rt::format::text(&rt::ops::call_method(ctx, &rt::call::load(&l_match, "match")?, "group", rt::Args::new().pos(rt::Value::Int(3)))?)?, " alt=\"".to_string(), rt::format::text(&rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &l_data_to_url.get("data_to_url")?, &rt::call::load(&l_key, "key")?)?, &rt::Value::Int(1))?)?, "\" data-attachment-id=\"".to_string(), rt::format::text(&rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &l_data_to_url.get("data_to_url")?, &rt::call::load(&l_key, "key")?)?, &rt::Value::Int(2))?)?, "\"".to_string()].concat()));
+Ok(rt::Value::None)
+})
+};
+{
+let v31 = rt::ops::call_method(ctx, &self::odoo_addons_mail_models_mail_message__const__image_dataurl(ctx)?, "sub", rt::Args::new().pos(rt::call::load(&l_base64_to_boundary, "base64_to_boundary")?).pos({ let b30 = rt::ops::getitem(ctx, &l_values.get("values")?, &rt::Value::str("body"))?; if rt::ops::truth(&b30)? { b30 } else { rt::Value::str("") } }))?;
+rt::ops::setitem(ctx, &l_values.get("values")?, rt::Value::str("body"), v31.clone())?;
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_tracking_values_list, "tracking_values_list")?, "append", rt::Args::new().pos(rt::ops::call_method(ctx, &l_values.get("values")?, "pop", rt::Args::new().pos(rt::Value::str("tracking_value_ids")).pos(rt::Value::Bool(false)))?))?;
+}
+}
+l_messages = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?;
+l_attachments_tocheck = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.attachment"))?;
+l_doc_to_attachment_ids = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("set")))?;
+if rt::ops::truth(&'g32: { let mut it33 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_command = rt::Value::Unbound;
+let mut l_values = rt::Value::Unbound;
+while let Some(v34) = it33.next()? { l_values = v34;
+let mut it35 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("attachment_ids")).pos(rt::Value::tuple(vec![])))?)?; while let Some(v36) = it35.next()? { l_command = v36;
+if !rt::ops::truth(&{ let b37 = rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_command, "command")?).pos(rt::Value::Builtin("int")))?; if rt::ops::truth(&b37)? { b37 } else { rt::Value::Bool({ let c38 = rt::ops::getitem(ctx, &rt::call::load(&l_command, "command")?, &rt::Value::Int(0))?; let c39 = rt::Value::tuple(vec![rt::Value::Int(4), rt::Value::Int(6)]); rt::ops::contains(ctx, &c39, &c38)? }) } })? { break 'g32 rt::Value::Bool(false); } } } rt::Value::Bool(true) })? {
+{
+let mut it40 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?;
+while let Some(v41) = it40.next()? {
+l_values.set(v41);
+l_message_attachment_ids = rt::builtins::call(ctx, "set", rt::Args::new())?;
+{
+let mut it42 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("attachment_ids")).pos(rt::Value::tuple(vec![])))?)?;
+while let Some(v43) = it42.next()? {
+l_command = v43;
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_command, "command")?).pos(rt::Value::Builtin("int")))?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_message_attachment_ids, "message_attachment_ids")?, "add", rt::Args::new().pos(rt::call::load(&l_command, "command")?))?;
+} else if { let c44 = rt::ops::getitem(ctx, &rt::call::load(&l_command, "command")?, &rt::Value::Int(0))?; let c45 = rt::Value::Int(6); rt::ops::eq(&c44, &c45)? } {
+l_message_attachment_ids = rt::ops::inplace(rt::ops::Op::BitOr, &rt::call::load(&l_message_attachment_ids, "message_attachment_ids")?, &rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_command, "command")?, &rt::Value::Int(2))?))?)?;
+} else {
+rt::ops::call_method(ctx, &rt::call::load(&l_message_attachment_ids, "message_attachment_ids")?, "add", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_command, "command")?, &rt::Value::Int(1))?))?;
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_message_attachment_ids, "message_attachment_ids")?)? {
+l_key = rt::Value::tuple(vec![rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("model")))?, rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("res_id")))?]);
+{
+let o46 = rt::call::load(&l_doc_to_attachment_ids, "doc_to_attachment_ids")?;
+let k47 = rt::call::load(&l_key, "key")?;
+let v48 = rt::ops::inplace(rt::ops::Op::BitOr, &rt::ops::getitem(ctx, &o46, &k47)?, &rt::call::load(&l_message_attachment_ids, "message_attachment_ids")?)?;
+rt::ops::setitem(ctx, &o46, k47, v48)?;
+}
+}
+}
+}
+l_attachment_ids_all = { let mut x49: Vec<rt::Value> = Vec::new(); let mut it50 = rt::builtins::iterate(ctx, &rt::call::load(&l_doc_to_attachment_ids, "doc_to_attachment_ids")?)?; let mut l_attachment_id = rt::Value::Unbound;
+let mut l_doc_attachment_ids = rt::Value::Unbound;
+while let Some(v51) = it50.next()? { l_doc_attachment_ids = v51;
+let mut it52 = rt::builtins::iterate(ctx, &rt::call::load(&l_doc_attachment_ids, "doc_attachment_ids")?)?; while let Some(v53) = it52.next()? { l_attachment_id = v53;
+x49.push(rt::call::load(&l_attachment_id, "attachment_id")?); } } rt::Value::set(rt::Set::collect(x49)?) };
+l_AttachmentSudo = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.attachment"))?, "sudo", rt::Args::new())?, "with_prefetch", rt::Args::new().pos(rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::call::load(&l_attachment_ids_all, "attachment_ids_all")?))?))?;
+{
+let mut it54 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_doc_to_attachment_ids, "doc_to_attachment_ids")?, "items", rt::Args::new())?)?;
+while let Some(v55) = it54.next()? {
+let mut u56 = rt::ops::unpack(&v55, 2)?;
+let i57 = u56.next().unwrap_or(rt::Value::None);
+let mut u58 = rt::ops::unpack(&i57, 2)?;
+let i59 = u58.next().unwrap_or(rt::Value::None);
+l_model.set(i59);
+let i60 = u58.next().unwrap_or(rt::Value::None);
+l_res_id.set(i60);
+let i61 = u56.next().unwrap_or(rt::Value::None);
+l_doc_attachment_ids = i61;
+l_attachments_tocheck = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_attachments_tocheck, "attachments_tocheck")?, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_AttachmentSudo, "AttachmentSudo")?, "browse", rt::Args::new().pos(rt::call::load(&l_doc_attachment_ids, "doc_attachment_ids")?))?, "filtered", rt::Args::new().pos({
+let l_model = l_model.clone();
+let l_res_id = l_res_id.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_att = p.required("att")?;
+p.finish()?;
+Ok({ let b62 = rt::Value::Bool({ let c63 = rt::ops::attr(ctx, &rt::call::load(&l_att, "att")?, "res_model")?; let c64 = l_model.get("model")?; !rt::ops::eq(&c63, &c64)? }); if rt::ops::truth(&b62)? { b62 } else { rt::Value::Bool({ let c65 = rt::ops::attr(ctx, &rt::call::load(&l_att, "att")?, "res_id")?; let c66 = l_res_id.get("res_id")?; !rt::ops::eq(&c65, &c66)? }) } })
+})
+}))?, "sudo", rt::Args::new().pos(rt::Value::Bool(false)))?)?;
+}
+}
+} else {
+l_attachments_tocheck = rt::ops::attr(ctx, &rt::call::load(&l_messages, "messages")?, "attachment_ids")?;
+}
+if rt::ops::truth(&rt::call::load(&l_attachments_tocheck, "attachments_tocheck")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_attachments_tocheck, "attachments_tocheck")?, "check_access", rt::Args::new().pos(rt::Value::str("read")))?;
+}
+{
+let mut it67 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::call::load(&l_messages, "messages")?).pos(rt::call::load(&l_vals_list, "vals_list")?).pos(rt::call::load(&l_tracking_values_list, "tracking_values_list")?))?)?;
+while let Some(v68) = it67.next()? {
+let mut u69 = rt::ops::unpack(&v68, 3)?;
+let i70 = u69.next().unwrap_or(rt::Value::None);
+l_message = i70;
+let i71 = u69.next().unwrap_or(rt::Value::None);
+l_values.set(i71);
+let i72 = u69.next().unwrap_or(rt::Value::None);
+l_tracking_values_cmd = i72;
+if rt::ops::truth(&rt::call::load(&l_tracking_values_cmd, "tracking_values_cmd")?)? {
+l_vals_lst = { let mut x73: Vec<rt::Value> = Vec::new(); let mut it74 = rt::builtins::iterate(ctx, &rt::call::load(&l_tracking_values_cmd, "tracking_values_cmd")?)?; let mut l_cmd = rt::Value::Unbound;
+while let Some(v75) = it74.next()? { l_cmd = v75;
+if (({ let c76 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_cmd, "cmd")?))?; let c77 = rt::Value::Int(3); rt::ops::eq(&c76, &c77)? }) && ({ let c78 = rt::ops::getitem(ctx, &rt::call::load(&l_cmd, "cmd")?, &rt::Value::Int(0))?; let c79 = rt::Value::Int(0); rt::ops::eq(&c78, &c79)? })) { x73.push(rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_cmd, "cmd")?, &rt::Value::Int(2))?).kw("mail_message_id", rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "id")?))?); } } rt::Value::list(x73) };
+l_other_cmd = { let mut x80: Vec<rt::Value> = Vec::new(); let mut it81 = rt::builtins::iterate(ctx, &rt::call::load(&l_tracking_values_cmd, "tracking_values_cmd")?)?; let mut l_cmd = rt::Value::Unbound;
+while let Some(v82) = it81.next()? { l_cmd = v82;
+if (({ let c83 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_cmd, "cmd")?))?; let c84 = rt::Value::Int(3); !rt::ops::eq(&c83, &c84)? }) || ({ let c85 = rt::ops::getitem(ctx, &rt::call::load(&l_cmd, "cmd")?, &rt::Value::Int(0))?; let c86 = rt::Value::Int(0); !rt::ops::eq(&c85, &c86)? })) { x80.push(rt::call::load(&l_cmd, "cmd")?); } } rt::Value::list(x80) };
+if rt::ops::truth(&rt::call::load(&l_vals_lst, "vals_lst")?)? {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.tracking.value"))?, "sudo", rt::Args::new())?, "create", rt::Args::new().pos(rt::call::load(&l_vals_lst, "vals_lst")?))?;
+}
+if rt::ops::truth(&rt::call::load(&l_other_cmd, "other_cmd")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_message, "message")?, "write", rt::Args::new().pos({ let mut d87 = rt::Dict::default(); d87.insert(rt::Value::str("tracking_value_ids"), rt::call::load(&l_other_cmd, "other_cmd")?)?; rt::Value::dict(d87) }))?;
+}
+}
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_message, "message")?, "_is_thread_message_visible", rt::Args::new().kw("vals", l_values.get("values")?))?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_message, "message")?, "_invalidate_documents", rt::Args::new().pos(rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("model")))?).pos(rt::ops::call_method(ctx, &l_values.get("values")?, "get", rt::Args::new().pos(rt::Value::str("res_id")))?))?;
+}
+}
+}
+return Ok(rt::call::load(&l_messages, "messages")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, rt::call::create_multi(args)), "mail.message.create")
 }
 
 /// `mail.message.default_get`, addons/mail/models/mail_message.py:77-88
@@ -41599,21 +42338,21 @@ Ok(rt::Value::None)
 
 /// `mail.notification._name`, addons/mail/models/mail_notification.py:13-13
 pub fn mail_notification___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._name#49.380", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._name#52.380", |ctx| {
 Ok(rt::Value::str("mail.notification"))
 })?, args)
 }
 
 /// `mail.notification._rec_name`, addons/mail/models/mail_notification.py:15-15
 pub fn mail_notification___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._rec_name#49.445", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._rec_name#52.445", |ctx| {
 Ok(rt::Value::str("res_partner_id"))
 })?, args)
 }
 
 /// `mail.notification._table`, addons/mail/models/mail_notification.py:14-14
 pub fn mail_notification___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._table#49.412", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._table#52.412", |ctx| {
 Ok(rt::Value::str("mail_notification"))
 })?, args)
 }
@@ -41674,11 +42413,250 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.notification.write")
 }
 
+/// `mail.scheduled.message._check`, addons/mail/models/mail_scheduled_message.py:237-256
+pub fn mail_scheduled_message___check(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_check", args);
+let mut l_self = p.required("self")?;
+let mut l_values = p.optional("values")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_model = rt::Value::Unbound;
+let mut l_model_ids = rt::Value::Unbound;
+let mut l_operation = rt::Value::Unbound;
+let mut l_records = rt::Value::Unbound;
+let mut l_res_ids = rt::Value::Unbound;
+let mut l_scheduled_message = rt::Value::Unbound;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "is_superuser", rt::Args::new())?)? {
+return Ok(rt::Value::Bool(true));
+}
+l_model_ids = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("set")))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?)?;
+while let Some(v2) = it1.next()? {
+l_scheduled_message = v2;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_model_ids, "model_ids")?, &rt::ops::attr(ctx, &rt::call::load(&l_scheduled_message, "scheduled_message")?, "model")?)?, "add", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_scheduled_message, "scheduled_message")?, "res_id")?))?;
+}
+}
+if rt::ops::truth(&rt::call::load(&l_values, "values")?)? {
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_model_ids, "model_ids")?, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("model"))?)?, "add", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("res_id"))?))?;
+}
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_model_ids, "model_ids")?, "items", rt::Args::new())?)?;
+while let Some(v4) = it3.next()? {
+let mut u5 = rt::ops::unpack(&v4, 2)?;
+let i6 = u5.next().unwrap_or(rt::Value::None);
+l_model = i6;
+let i7 = u5.next().unwrap_or(rt::Value::None);
+l_res_ids = i7;
+l_records = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::call::load(&l_model, "model")?)?, "browse", rt::Args::new().pos(rt::call::load(&l_res_ids, "res_ids")?))?;
+l_operation = rt::builtins::call(ctx, "getattr", rt::Args::new().pos(rt::call::load(&l_records, "records")?).pos(rt::Value::str("_mail_post_access")).pos(rt::Value::str("write")))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_records, "records")?, "check_access", rt::Args::new().pos(rt::call::load(&l_operation, "operation")?))?;
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.scheduled.message._check")
+}
+
+/// `mail.scheduled.message._name`, addons/mail/models/mail_scheduled_message.py:31-31
+pub fn mail_scheduled_message___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("mail.scheduled.message._name#49.1368", |ctx| {
+Ok(rt::Value::str("mail.scheduled.message"))
+})?, args)
+}
+
+/// `mail.scheduled.message._search`, addons/mail/models/mail_scheduled_message.py:97-130
+pub fn mail_scheduled_message___search(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_search", args);
+let mut l_self = p.required("self")?;
+let mut l_domain = p.required("domain")?;
+let mut l_offset = p.optional("offset")?.unwrap_or(rt::Value::Int(0));
+let mut l_limit = p.optional("limit")?.unwrap_or(rt::Value::None);
+let mut l_order = p.optional("order")?.unwrap_or(rt::Value::None);
+let mut l_bypass_access = p.keyword_only("bypass_access").unwrap_or(rt::Value::Bool(false));
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+let mut l___ = rt::Value::Unbound;
+let mut l_allowed_ids = rt::Value::Unbound;
+let mut l_fnames_to_read = rt::Value::Unbound;
+let mut l_model = rt::Value::Unbound;
+let mut l_model_ids = rt::Value::Unbound;
+let mut l_operation = rt::Value::Unbound;
+let mut l_query = rt::Value::Unbound;
+let mut l_records = rt::Value::Unbound;
+let mut l_res_id = rt::Value::Unbound;
+let mut l_res_ids = rt::Value::Unbound;
+let mut l_rows = rt::Value::Unbound;
+let mut l_scheduled_messages = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "is_superuser", rt::Args::new())?)?) || (rt::ops::truth(&rt::call::load(&l_bypass_access, "bypass_access")?)?)) {
+return Ok(self::base___search(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_domain, "domain")?).pos(rt::call::load(&l_offset, "offset")?).pos(rt::call::load(&l_limit, "limit")?).pos(rt::call::load(&l_order, "order")?).kw("bypass_access", rt::Value::Bool(true)).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?);
+}
+l_query = self::base___search(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_domain, "domain")?).pos(rt::call::load(&l_offset, "offset")?).pos(rt::call::load(&l_limit, "limit")?).pos(rt::call::load(&l_order, "order")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?;
+l_fnames_to_read = rt::Value::list(vec![rt::Value::str("id"), rt::Value::str("model"), rt::Value::str("res_id")]);
+l_rows = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "execute_query", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_query, "query")?, "select", rt::Args::new().star(&{ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_fnames_to_read, "fnames_to_read")?)?; let mut l_fname = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_fname = v3;
+x1.push(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_field_to_sql", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_table")?).pos(rt::call::load(&l_fname, "fname")?))?); } rt::Value::list(x1) })?)?))?;
+l_model_ids = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("set")))?;
+{
+let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_rows, "rows")?)?;
+while let Some(v5) = it4.next()? {
+let mut u6 = rt::ops::unpack(&v5, 3)?;
+let i7 = u6.next().unwrap_or(rt::Value::None);
+l___ = i7;
+let i8 = u6.next().unwrap_or(rt::Value::None);
+l_model = i8;
+let i9 = u6.next().unwrap_or(rt::Value::None);
+l_res_id = i9;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_model_ids, "model_ids")?, &rt::call::load(&l_model, "model")?)?, "add", rt::Args::new().pos(rt::call::load(&l_res_id, "res_id")?))?;
+}
+}
+l_allowed_ids = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("set")))?;
+{
+let mut it10 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_model_ids, "model_ids")?, "items", rt::Args::new())?)?;
+while let Some(v11) = it10.next()? {
+let mut u12 = rt::ops::unpack(&v11, 2)?;
+let i13 = u12.next().unwrap_or(rt::Value::None);
+l_model = i13;
+let i14 = u12.next().unwrap_or(rt::Value::None);
+l_res_ids = i14;
+l_records = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::call::load(&l_model, "model")?)?, "browse", rt::Args::new().pos(rt::call::load(&l_res_ids, "res_ids")?))?;
+l_operation = rt::builtins::call(ctx, "getattr", rt::Args::new().pos(rt::call::load(&l_records, "records")?).pos(rt::Value::str("_mail_post_access")).pos(rt::Value::str("write")))?;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_records, "records")?, "has_access", rt::Args::new().pos(rt::call::load(&l_operation, "operation")?))?)? {
+{
+let v15 = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_records, "records")?, "_filtered_access", rt::Args::new().pos(rt::call::load(&l_operation, "operation")?))?, "_ids")?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_allowed_ids, "allowed_ids")?, rt::call::load(&l_model, "model")?, v15.clone())?;
+}
+}
+}
+}
+l_scheduled_messages = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "browse", rt::Args::new().pos({ let mut x16: Vec<rt::Value> = Vec::new(); let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_rows, "rows")?)?; let mut l_msg_id = rt::Value::Unbound;
+let mut l_res_id = rt::Value::Unbound;
+let mut l_res_model = rt::Value::Unbound;
+while let Some(v18) = it17.next()? { let mut u19 = rt::ops::unpack(&v18, 3)?;
+let i20 = u19.next().unwrap_or(rt::Value::None);
+l_msg_id = i20;
+let i21 = u19.next().unwrap_or(rt::Value::None);
+l_res_model = i21;
+let i22 = u19.next().unwrap_or(rt::Value::None);
+l_res_id = i22;
+if { let c23 = rt::call::load(&l_res_id, "res_id")?; let c24 = rt::ops::getitem(ctx, &rt::call::load(&l_allowed_ids, "allowed_ids")?, &rt::call::load(&l_res_model, "res_model")?)?; rt::ops::contains(ctx, &c24, &c23)? } { x16.push(rt::call::load(&l_msg_id, "msg_id")?); } } rt::Value::list(x16) }))?;
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_scheduled_messages, "scheduled_messages")?, "_as_query", rt::Args::new().pos(rt::call::load(&l_order, "order")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.scheduled.message._search")
+}
+
+/// `mail.scheduled.message.create`, addons/mail/models/mail_scheduled_message.py:73-95
+pub fn mail_scheduled_message__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let l_self = rt::Cell::new(l_self);
+let mut l_attachments = rt::Value::Unbound;
+let mut l_scheduled_message = rt::Value::Unbound;
+let mut l_scheduled_messages = rt::Value::Unbound;
+let mut l_vals = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?;
+while let Some(v2) = it1.next()? {
+l_vals = v2;
+rt::ops::call_method(ctx, &l_self.get("self")?, "_check", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
+}
+}
+l_scheduled_messages = rt::ops::call_super(ctx, &rt::call::of_model(rt::ops::call_method(ctx, &l_self.get("self")?, "with_context", rt::Args::new().pos(self::odoo_tools_misc__clean_context(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "context")?))?))?, &["mail.scheduled.message"])?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?;
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_scheduled_messages, "scheduled_messages")?)?;
+while let Some(v4) = it3.next()? {
+l_scheduled_message = v4;
+if rt::ops::truth(&{ let w5 = rt::ops::attr(ctx, &rt::call::load(&l_scheduled_message, "scheduled_message")?, "attachment_ids")?; l_attachments = w5.clone();
+w5 })? {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_attachments, "attachments")?, "filtered", rt::Args::new().pos({
+let l_self = l_self.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_a = p.required("a")?;
+p.finish()?;
+Ok({ let b6 = rt::Value::Bool({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "res_model")?; let c8 = rt::Value::str("mail.compose.message"); rt::ops::eq(&c7, &c8)? }); if !rt::ops::truth(&b6)? { b6 } else { rt::Value::Bool({ let c9 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "create_uid")?, "id")?; let c10 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "uid")?; rt::ops::eq(&c9, &c10)? }) } })
+})
+}))?, "write", rt::Args::new().pos({ let mut d11 = rt::Dict::default(); d11.insert(rt::Value::str("res_model"), rt::ops::attr(ctx, &rt::call::load(&l_scheduled_message, "scheduled_message")?, "_name")?)?; d11.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_scheduled_message, "scheduled_message")?, "id")?)?; rt::Value::dict(d11) }))?;
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_scheduled_messages, "scheduled_messages")?)? {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("mail.ir_cron_post_scheduled_message")))?, "_trigger_list", rt::Args::new().pos(rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_scheduled_messages, "scheduled_messages")?, "mapped", rt::Args::new().pos(rt::Value::str("scheduled_date")))?))?))?;
+}
+return Ok(rt::call::load(&l_scheduled_messages, "scheduled_messages")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, rt::call::create_multi(args)), "mail.scheduled.message.create")
+}
+
+/// `mail.scheduled.message.unlink`, addons/mail/models/mail_scheduled_message.py:132-134
+pub fn mail_scheduled_message__unlink(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("unlink", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check", rt::Args::new())?;
+return Ok(self::base__unlink(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.scheduled.message.unlink")
+}
+
+/// `mail.scheduled.message.write`, addons/mail/models/mail_scheduled_message.py:136-145
+pub fn mail_scheduled_message__write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("write", args);
+let mut l_self = p.required("self")?;
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+let mut l_new_scheduled_date = rt::Value::Unbound;
+let mut l_res = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("model")))?)?) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("res_id")))?)?)) {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.mail.models.mail_scheduled_message", rt::Args::new().pos(rt::Value::str("You are not allowed to change the target record of a scheduled message.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check", rt::Args::new())?;
+l_res = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
+if rt::ops::truth(&{ let w1 = rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("scheduled_date")))?; l_new_scheduled_date = w1.clone();
+w1 })? {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("mail.ir_cron_post_scheduled_message")))?, "_trigger", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "to_datetime", rt::Args::new().pos(rt::call::load(&l_new_scheduled_date, "new_scheduled_date")?))?))?;
+}
+return Ok(rt::call::load(&l_res, "res")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.scheduled.message.write")
+}
+
 /// `mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT`, addons/mail/models/mail_thread.py:135-135
 pub fn mail_thread___CUSTOMER_HEADERS_LIMIT_COUNT_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
 rt::ops::class_value(ctx.global("mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT#37.6125", |ctx| {
 Ok(rt::Value::Int(50))
 })?, args)
+}
+
+/// `mail.thread._create_attachments_for_post`, addons/mail/models/mail_thread.py:2533-2537
+pub fn mail_thread___create_attachments_for_post(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_create_attachments_for_post", args);
+let mut l_self = p.required("self")?;
+let mut l_values_list = p.required("values_list")?;
+let mut l_extra_list = p.required("extra_list")?;
+p.finish()?;
+return Ok(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.attachment"))?, "sudo", rt::Args::new())?, "create", rt::Args::new().pos(rt::call::load(&l_values_list, "values_list")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._create_attachments_for_post")
 }
 
 /// `mail.thread._creation_message`, addons/mail/models/mail_thread.py:494-500
@@ -41729,6 +42707,47 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "mail.thread._fallback_lang")
+}
+
+/// `mail.thread._generate_tracking_message`, addons/mail/models/mail_thread.py:4536-4561
+pub fn mail_thread___generate_tracking_message(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_generate_tracking_message", args);
+let mut l_self = p.required("self")?;
+let mut l_message = p.required("message")?;
+let mut l_return_line = p.optional("return_line")?.unwrap_or(rt::Value::str("\n"));
+p.finish()?;
+let mut l_new_value = rt::Value::Unbound;
+let mut l_old_value = rt::Value::Unbound;
+let mut l_tracking = rt::Value::Unbound;
+let mut l_tracking_message = rt::Value::Unbound;
+l_tracking_message = rt::Value::str("");
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "subtype_id")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "subtype_id")?, "description")?)?)) {
+l_tracking_message = rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_return_line, "return_line")?, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "subtype_id")?, "description")?)?, &rt::call::load(&l_return_line, "return_line")?)?;
+}
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_message, "message")?, "sudo", rt::Args::new())?, "tracking_value_ids")?, "_filter_free_field_access", rt::Args::new())?)?;
+while let Some(v2) = it1.next()? {
+l_tracking = v2;
+if { let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?, "ttype")?; let c4 = rt::Value::str("boolean"); rt::ops::eq(&c3, &c4)? } {
+l_old_value = rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "old_value_integer")?))?))?;
+l_new_value = rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "new_value_integer")?))?))?;
+} else {
+l_old_value = { let b5 = rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "old_value_char")?; if rt::ops::truth(&b5)? { b5 } else { rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "old_value_integer")?))? } };
+l_new_value = { let b6 = rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "new_value_char")?; if rt::ops::truth(&b6)? { b6 } else { rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "new_value_integer")?))? } };
+}
+l_tracking_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_tracking_message, "tracking_message")?, &rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?, "field_description")?, &rt::Value::str(": "))?, &rt::call::load(&l_old_value, "old_value")?)?)?;
+if { let c7 = rt::call::load(&l_old_value, "old_value")?; let c8 = rt::call::load(&l_new_value, "new_value")?; !rt::ops::eq(&c7, &c8)? } {
+l_tracking_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_tracking_message, "tracking_message")?, &rt::ops::binary(rt::ops::Op::Add, &rt::Value::str(" → "), &rt::call::load(&l_new_value, "new_value")?)?)?;
+}
+l_tracking_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_tracking_message, "tracking_message")?, &rt::call::load(&l_return_line, "return_line")?)?;
+}
+}
+return Ok(rt::call::load(&l_tracking_message, "tracking_message")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._generate_tracking_message")
 }
 
 /// `mail.thread._get_action_link_params`, addons/mail/models/mail_thread.py:4514-4534
@@ -41887,7 +42906,7 @@ Ok(rt::Flow::Return(v16)) => {
 return Ok(v16);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e17) if matches!(&*e17.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e17) if matches!(&*e17.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 l_e = rt::Value::Error(std::rc::Rc::new(e17.clone()));
 let flow18: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
 let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.mail.models.mail_thread", rt::Args::new().pos(rt::Value::str("Invalid template or view source Xml ID %(source_ref)s does not exist anymore")).kw("source_ref", rt::call::load(&l_source_ref, "source_ref")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -42168,7 +43187,7 @@ Ok(rt::Flow::Return(v6)) => {
 return Ok(v6);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e7) if matches!(&*e7.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.UniqueViolation") => {
+Err(e7) if matches!(&*e7.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.UniqueViolation") => {
 }
 Err(e7) => return Err(e7),
 }
@@ -42252,9 +43271,36 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.thread._message_compute_author")
 }
 
-/// `mail.thread._message_compute_parent_id`, addons/mail/models/mail_thread.py:3013-3036. Not lowered.
-pub fn mail_thread___message_compute_parent_id(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("mail.thread._message_compute_parent_id: name_not_resolved (datetime.datetime.min) at addons/mail/models/mail_thread.py:3032")
+/// `mail.thread._message_compute_parent_id`, addons/mail/models/mail_thread.py:3013-3036
+pub fn mail_thread___message_compute_parent_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_message_compute_parent_id", args);
+let mut l_self = p.required("self")?;
+let mut l_parent_id = p.required("parent_id")?;
+p.finish()?;
+let mut l_MailMessage_sudo = rt::Value::Unbound;
+let mut l_current_ancestor = rt::Value::Unbound;
+l_MailMessage_sudo = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.message"))?, "sudo", rt::Args::new())?;
+l_current_ancestor = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.message"))?, "sudo", rt::Args::new())?;
+if rt::ops::truth(&rt::call::load(&l_parent_id, "parent_id")?)? {
+l_current_ancestor = rt::ops::call_method(ctx, &rt::call::load(&l_MailMessage_sudo, "MailMessage_sudo")?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("="), rt::call::load(&l_parent_id, "parent_id")?]), rt::Value::tuple(vec![rt::Value::str("model"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?]), rt::Value::tuple(vec![rt::Value::str("res_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?])])))?;
+}
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_mail_flat_thread")?)?) && (!(rt::ops::truth(&rt::call::load(&l_current_ancestor, "current_ancestor")?)?))) {
+l_current_ancestor = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_MailMessage_sudo, "MailMessage_sudo")?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("res_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?]), rt::Value::tuple(vec![rt::Value::str("model"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?]), rt::Value::tuple(vec![rt::Value::str("message_type"), rt::Value::str("!="), rt::Value::str("user_notification")])])).kw("order", rt::Value::str("date desc, id desc")).kw("limit", rt::Value::Int(200)))?, "sorted", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_msg = p.required("msg")?;
+p.finish()?;
+Ok(rt::Value::tuple(vec![rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_msg, "msg")?, "message_type")?; let c2 = rt::Value::tuple(vec![rt::Value::str("comment"), rt::Value::str("email")]); rt::ops::contains(ctx, &c2, &c1)? }), { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_msg, "msg")?, "date")?; if rt::ops::truth(&b3)? { b3 } else { let b4 = rt::ops::attr(ctx, &rt::call::load(&l_msg, "msg")?, "create_date")?; if rt::ops::truth(&b4)? { b4 } else { rt::builtins::constant("datetime.datetime.min")? } } }, rt::ops::attr(ctx, &rt::call::load(&l_msg, "msg")?, "id")?]))
+})
+}).kw("reverse", rt::Value::Bool(true)))?;
+l_current_ancestor = rt::ops::slice(&rt::call::load(&l_current_ancestor, "current_ancestor")?, &rt::Value::None, &rt::Value::Int(1))?;
+}
+return Ok(rt::ops::attr(ctx, &rt::call::load(&l_current_ancestor, "current_ancestor")?, "id")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._message_compute_parent_id")
 }
 
 /// `mail.thread._message_compute_real_author`, addons/mail/models/mail_thread.py:2999-3011
@@ -42396,7 +43442,7 @@ l_email_from = i6;
 l_base_message_values = { let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("author_id"), rt::call::load(&l_author_id, "author_id")?)?; d7.insert(rt::Value::str("email_from"), rt::call::load(&l_email_from, "email_from")?)?; d7.insert(rt::Value::str("model"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?)?; d7.insert(rt::Value::str("record_alias_domain_id"), rt::Value::Bool(false))?; d7.insert(rt::Value::str("record_company_id"), rt::Value::Bool(false))?; d7.insert(rt::Value::str("attachment_ids"), rt::call::load(&l_attachment_ids, "attachment_ids")?)?; d7.insert(rt::Value::str("message_type"), rt::call::load(&l_message_type, "message_type")?)?; d7.insert(rt::Value::str("is_internal"), rt::Value::Bool(true))?; d7.insert(rt::Value::str("subject"), rt::call::load(&l_subject, "subject")?)?; d7.insert(rt::Value::str("subtype_id"), rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.model.data"))?, "_xmlid_to_res_id", rt::Args::new().pos(rt::Value::str("mail.mt_note")))?)?; d7.insert(rt::Value::str("tracking_value_ids"), rt::call::load(&l_tracking_value_ids, "tracking_value_ids")?)?; d7.insert(rt::Value::str("email_add_signature"), rt::Value::Bool(false))?; d7.insert(rt::Value::str("message_id"), ctx.host.function(ctx, "odoo.tools.generate_tracking_message_id", rt::Args::new().pos(rt::Value::str("message-notify")))?)?; d7.insert(rt::Value::str("partner_ids"), rt::call::load(&l_partner_ids, "partner_ids")?)?; d7.insert(rt::Value::str("reply_to"), rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.thread"))?, "_notify_get_reply_to", rt::Args::new().kw("default", rt::call::load(&l_email_from, "email_from")?).kw("author_id", rt::call::load(&l_author_id, "author_id")?))?, &rt::Value::Bool(false))?)?; rt::Value::dict(d7) };
 l_values_list = { let mut x8: Vec<rt::Value> = Vec::new(); let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_record = rt::Value::Unbound;
 while let Some(v10) = it9.next()? { l_record = v10;
-x8.push(rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::call::load(&l_base_message_values, "base_message_values")?).kw("res_id", rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?).kw("body", ctx.host.function(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_bodies, "bodies")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?).pos(rt::Value::str("")))?))?))?); } rt::Value::list(x8) };
+x8.push(rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::call::load(&l_base_message_values, "base_message_values")?).kw("res_id", rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?).kw("body", rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_bodies, "bodies")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?).pos(rt::Value::str("")))?))?))?); } rt::Value::list(x8) };
 return Ok(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "_message_create", rt::Args::new().pos(rt::call::load(&l_values_list, "values_list")?))?);
 Ok(rt::Value::None)
     };
@@ -42751,9 +43797,65 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.thread._notify_by_email_render_layout")
 }
 
-/// `mail.thread._notify_by_web_push_prepare_payload`, addons/mail/models/mail_thread.py:3980-4036. Not lowered.
-pub fn mail_thread___notify_by_web_push_prepare_payload(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("mail.thread._notify_by_web_push_prepare_payload: name_not_resolved (odoo.tools.html2plaintext) at addons/mail/models/mail_thread.py:4028")
+/// `mail.thread._notify_by_web_push_prepare_payload`, addons/mail/models/mail_thread.py:3980-4036
+pub fn mail_thread___notify_by_web_push_prepare_payload(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_notify_by_web_push_prepare_payload", args);
+let mut l_self = p.required("self")?;
+let mut l_message = p.required("message")?;
+let mut l_msg_vals = p.optional("msg_vals")?.unwrap_or(rt::Value::Bool(false));
+let mut l_force_record_name = p.optional("force_record_name")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let l_self = rt::Cell::new(l_self);
+let mut l_attachments = rt::Value::Unbound;
+let mut l_author_id = rt::Value::Unbound;
+let mut l_author_name = rt::Value::Unbound;
+let mut l_body = rt::Value::Unbound;
+let mut l_get_attachment_label = rt::Value::Unbound;
+let mut l_icon = rt::Value::Unbound;
+let mut l_model = rt::Value::Unbound;
+let mut l_res_id = rt::Value::Unbound;
+let mut l_title = rt::Value::Unbound;
+let mut l_total_attachments = rt::Value::Unbound;
+l_msg_vals = { let b1 = rt::call::load(&l_msg_vals, "msg_vals")?; if rt::ops::truth(&b1)? { b1 } else { { let mut d2 = rt::Dict::default(); rt::Value::dict(d2) } } };
+l_author_id = if { let c3 = rt::Value::str("author_id"); let c4 = rt::call::load(&l_msg_vals, "msg_vals")?; rt::ops::contains(ctx, &c4, &c3)? } { rt::ops::getitem(ctx, &rt::call::load(&l_msg_vals, "msg_vals")?, &rt::Value::str("author_id"))? } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "author_id")?, "id")? };
+l_model = if { let c5 = rt::Value::str("model"); let c6 = rt::call::load(&l_msg_vals, "msg_vals")?; rt::ops::contains(ctx, &c6, &c5)? } { rt::ops::getitem(ctx, &rt::call::load(&l_msg_vals, "msg_vals")?, &rt::Value::str("model"))? } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "model")? };
+l_title = { let b7 = rt::call::load(&l_force_record_name, "force_record_name")?; if rt::ops::truth(&b7)? { b7 } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "record_name")? } };
+l_res_id = if { let c8 = rt::Value::str("res_id"); let c9 = rt::call::load(&l_msg_vals, "msg_vals")?; rt::ops::contains(ctx, &c9, &c8)? } { rt::ops::getitem(ctx, &rt::call::load(&l_msg_vals, "msg_vals")?, &rt::Value::str("res_id"))? } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "res_id")? };
+l_body = if { let c10 = rt::Value::str("body"); let c11 = rt::call::load(&l_msg_vals, "msg_vals")?; rt::ops::contains(ctx, &c11, &c10)? } { rt::ops::getitem(ctx, &rt::call::load(&l_msg_vals, "msg_vals")?, &rt::Value::str("body"))? } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "body")? };
+if rt::ops::truth(&rt::call::load(&l_author_id, "author_id")?)? {
+l_author_name = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("res.partner"))?, "browse", rt::Args::new().pos(rt::call::load(&l_author_id, "author_id")?))?, "name")?;
+l_title = rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%s: %s"), &rt::Value::tuple(vec![rt::call::load(&l_author_name, "author_name")?, rt::call::load(&l_title, "title")?]))?;
+l_icon = rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("/web/image/res.partner/%d/avatar_128"), &rt::call::load(&l_author_id, "author_id")?)?;
+} else {
+l_icon = rt::Value::str("/web/static/img/odoo-icon-192x192.png");
+}
+if ((rt::ops::truth(&self::odoo_tools_mail__is_html_empty(ctx, rt::Args::new().pos(rt::call::load(&l_body, "body")?))?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "attachment_ids")?)?)) {
+l_total_attachments = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "attachment_ids")?))?;
+l_attachments = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "attachment_ids")?, "sudo", rt::Args::new())?;
+l_get_attachment_label = {
+let l_self = l_self.clone();
+rt::func("get_attachment_label", move |ctx, args| {
+let mut p = rt::Params::new("get_attachment_label", args);
+let mut l_attachment = p.required("attachment")?;
+p.finish()?;
+return Ok(if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "voice_ids")?)? { rt::translate::by(ctx, "odoo.addons.mail.models.mail_thread", &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, rt::Args::new().pos(rt::Value::str("Voice Message")))? } else { rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "name")? });
+Ok(rt::Value::None)
+})
+};
+if { let c12 = rt::call::load(&l_total_attachments, "total_attachments")?; let c13 = rt::Value::Int(1); rt::ops::eq(&c12, &c13)? } {
+l_body = rt::call::call(ctx, &rt::call::load(&l_get_attachment_label, "get_attachment_label")?, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_attachments, "attachments")?, &rt::Value::Int(0))?))?;
+} else if { let c14 = rt::call::load(&l_total_attachments, "total_attachments")?; let c15 = rt::Value::Int(2); rt::ops::eq(&c14, &c15)? } {
+l_body = rt::translate::by(ctx, "odoo.addons.mail.models.mail_thread", &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, rt::Args::new().pos(rt::Value::str("%(file1)s and %(file2)s")).kw("file1", rt::call::call(ctx, &rt::call::load(&l_get_attachment_label, "get_attachment_label")?, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_attachments, "attachments")?, &rt::Value::Int(0))?))?).kw("file2", rt::call::call(ctx, &rt::call::load(&l_get_attachment_label, "get_attachment_label")?, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_attachments, "attachments")?, &rt::Value::Int(1))?))?))?;
+} else {
+l_body = rt::translate::by(ctx, "odoo.addons.mail.models.mail_thread", &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, rt::Args::new().pos(rt::Value::str("%(file1)s and %(count)d other attachments")).kw("file1", rt::call::call(ctx, &rt::call::load(&l_get_attachment_label, "get_attachment_label")?, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_attachments, "attachments")?, &rt::Value::Int(0))?))?).kw("count", rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_total_attachments, "total_attachments")?, &rt::Value::Int(1))?))?;
+}
+}
+return Ok({ let mut d16 = rt::Dict::default(); d16.insert(rt::Value::str("title"), rt::call::load(&l_title, "title")?)?; d16.insert(rt::Value::str("options"), { let mut d17 = rt::Dict::default(); d17.insert(rt::Value::str("body"), rt::ops::binary(rt::ops::Op::Add, &ctx.host.function(ctx, "odoo.tools.mail.html2plaintext", rt::Args::new().pos(rt::call::load(&l_body, "body")?).kw("include_references", rt::Value::Bool(false)))?, &rt::ops::call_method(ctx, &l_self.get("self")?, "_generate_tracking_message", rt::Args::new().pos(rt::call::load(&l_message, "message")?))?)?)?; d17.insert(rt::Value::str("icon"), rt::call::load(&l_icon, "icon")?)?; d17.insert(rt::Value::str("data"), { let mut d18 = rt::Dict::default(); d18.insert(rt::Value::str("message_id"), rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "id")?)?; d18.insert(rt::Value::str("model"), if rt::ops::truth(&rt::call::load(&l_model, "model")?)? { rt::call::load(&l_model, "model")? } else { rt::Value::str("") })?; d18.insert(rt::Value::str("res_id"), if rt::ops::truth(&rt::call::load(&l_res_id, "res_id")?)? { rt::call::load(&l_res_id, "res_id")? } else { rt::Value::str("") })?; rt::Value::dict(d18) })?; rt::Value::dict(d17) })?; rt::Value::dict(d16) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._notify_by_web_push_prepare_payload")
 }
 
 /// `mail.thread._notify_get_action_link`, addons/mail/models/mail_thread.py:4370-4390. Not lowered.
@@ -42983,9 +44085,89 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.thread._notify_thread_by_inbox")
 }
 
-/// `mail.thread._notify_thread_by_sms`, addons/sms/models/mail_thread.py:146-233. Not lowered.
-pub fn mail_thread___notify_thread_by_sms(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("mail.thread._notify_thread_by_sms: name_not_resolved (odoo.tools.html2plaintext) at addons/sms/models/mail_thread.py:177")
+/// `mail.thread._notify_thread_by_sms`, addons/sms/models/mail_thread.py:146-233
+pub fn mail_thread___notify_thread_by_sms(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_notify_thread_by_sms", args);
+let mut l_self = p.required("self")?;
+let mut l_message = p.required("message")?;
+let mut l_recipients_data = p.required("recipients_data")?;
+let mut l_msg_vals = p.optional("msg_vals")?.unwrap_or(rt::Value::Bool(false));
+let mut l_sms_content = p.optional("sms_content")?.unwrap_or(rt::Value::None);
+let mut l_sms_numbers = p.optional("sms_numbers")?.unwrap_or(rt::Value::None);
+let mut l_sms_pid_to_number = p.optional("sms_pid_to_number")?.unwrap_or(rt::Value::None);
+let mut l_put_in_queue = p.optional("put_in_queue")?.unwrap_or(rt::Value::Bool(false));
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+let mut l_body = rt::Value::Unbound;
+let mut l_existing_partners_numbers = rt::Value::Unbound;
+let mut l_notif_create_values = rt::Value::Unbound;
+let mut l_number = rt::Value::Unbound;
+let mut l_partner = rt::Value::Unbound;
+let mut l_partner_ids = rt::Value::Unbound;
+let mut l_partners_data = rt::Value::Unbound;
+let mut l_sms_all = rt::Value::Unbound;
+let mut l_sms_base_vals = rt::Value::Unbound;
+let mut l_sms_create_vals = rt::Value::Unbound;
+let mut l_tocreate_numbers = rt::Value::Unbound;
+l_msg_vals = { let b1 = rt::call::load(&l_msg_vals, "msg_vals")?; if rt::ops::truth(&b1)? { b1 } else { { let mut d2 = rt::Dict::default(); rt::Value::dict(d2) } } };
+l_sms_pid_to_number = if { let c3 = rt::call::load(&l_sms_pid_to_number, "sms_pid_to_number")?; let c4 = rt::Value::None; !rt::ops::is(&c3, &c4) } { rt::call::load(&l_sms_pid_to_number, "sms_pid_to_number")? } else { { let mut d5 = rt::Dict::default(); rt::Value::dict(d5) } };
+l_sms_numbers = if { let c6 = rt::call::load(&l_sms_numbers, "sms_numbers")?; let c7 = rt::Value::None; !rt::ops::is(&c6, &c7) } { rt::call::load(&l_sms_numbers, "sms_numbers")? } else { rt::Value::list(vec![]) };
+l_sms_create_vals = rt::Value::list(vec![]);
+l_sms_all = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("sms.sms"))?, "sudo", rt::Args::new())?;
+l_body = { let b8 = rt::call::load(&l_sms_content, "sms_content")?; if rt::ops::truth(&b8)? { b8 } else { ctx.host.function(ctx, "odoo.tools.mail.html2plaintext", rt::Args::new().pos(if { let c9 = rt::Value::str("body"); let c10 = rt::call::load(&l_msg_vals, "msg_vals")?; rt::ops::contains(ctx, &c10, &c9)? } { rt::ops::getitem(ctx, &rt::call::load(&l_msg_vals, "msg_vals")?, &rt::Value::str("body"))? } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "body")? }))? } };
+l_sms_base_vals = { let mut d11 = rt::Dict::default(); d11.insert(rt::Value::str("body"), rt::call::load(&l_body, "body")?)?; d11.insert(rt::Value::str("mail_message_id"), rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "id")?)?; d11.insert(rt::Value::str("state"), rt::Value::str("outgoing"))?; rt::Value::dict(d11) };
+l_partners_data = { let mut x12: Vec<rt::Value> = Vec::new(); let mut it13 = rt::builtins::iterate(ctx, &rt::call::load(&l_recipients_data, "recipients_data")?)?; let mut l_r = rt::Value::Unbound;
+while let Some(v14) = it13.next()? { l_r = v14;
+if { let c15 = rt::ops::getitem(ctx, &rt::call::load(&l_r, "r")?, &rt::Value::str("notif"))?; let c16 = rt::Value::str("sms"); rt::ops::eq(&c15, &c16)? } { x12.push(rt::call::load(&l_r, "r")?); } } rt::Value::list(x12) };
+l_partner_ids = { let mut x17: Vec<rt::Value> = Vec::new(); let mut it18 = rt::builtins::iterate(ctx, &rt::call::load(&l_partners_data, "partners_data")?)?; let mut l_r = rt::Value::Unbound;
+while let Some(v19) = it18.next()? { l_r = v19;
+x17.push(rt::ops::getitem(ctx, &rt::call::load(&l_r, "r")?, &rt::Value::str("id"))?); } rt::Value::list(x17) };
+if rt::ops::truth(&rt::call::load(&l_partner_ids, "partner_ids")?)? {
+{
+let mut it20 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, "sudo", rt::Args::new())?, "browse", rt::Args::new().pos(rt::call::load(&l_partner_ids, "partner_ids")?))?)?;
+while let Some(v21) = it20.next()? {
+l_partner = v21;
+l_number = { let b22 = rt::ops::call_method(ctx, &rt::call::load(&l_sms_pid_to_number, "sms_pid_to_number")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "id")?))?; if rt::ops::truth(&b22)? { b22 } else { rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "phone")? } };
+rt::ops::call_method(ctx, &rt::call::load(&l_sms_create_vals, "sms_create_vals")?, "append", rt::Args::new().pos(rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::call::load(&l_sms_base_vals, "sms_base_vals")?).kw("partner_id", rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "id")?).kw("number", { let b23 = rt::ops::call_method(ctx, &rt::call::load(&l_partner, "partner")?, "_phone_format", rt::Args::new().kw("number", rt::call::load(&l_number, "number")?))?; if rt::ops::truth(&b23)? { b23 } else { rt::call::load(&l_number, "number")? } }))?))?;
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_sms_numbers, "sms_numbers")?)? {
+l_tocreate_numbers = { let mut x24: Vec<rt::Value> = Vec::new(); let mut it25 = rt::builtins::iterate(ctx, &rt::call::load(&l_sms_numbers, "sms_numbers")?)?; let mut l_sms_number = rt::Value::Unbound;
+while let Some(v26) = it25.next()? { l_sms_number = v26;
+x24.push({ let b27 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_phone_format", rt::Args::new().kw("number", rt::call::load(&l_sms_number, "sms_number")?))?; if rt::ops::truth(&b27)? { b27 } else { rt::call::load(&l_sms_number, "sms_number")? } }); } rt::Value::list(x24) };
+l_existing_partners_numbers = { let mut x28: Vec<rt::Value> = Vec::new(); let mut it29 = rt::builtins::iterate(ctx, &rt::call::load(&l_sms_create_vals, "sms_create_vals")?)?; let mut l_vals_dict = rt::Value::Unbound;
+while let Some(v30) = it29.next()? { l_vals_dict = v30;
+x28.push(rt::ops::getitem(ctx, &rt::call::load(&l_vals_dict, "vals_dict")?, &rt::Value::str("number"))?); } rt::Value::set(rt::Set::collect(x28)?) };
+l_sms_create_vals = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_sms_create_vals, "sms_create_vals")?, &{ let mut x31: Vec<rt::Value> = Vec::new(); let mut it32 = rt::builtins::iterate(ctx, &rt::call::load(&l_tocreate_numbers, "tocreate_numbers")?)?; let mut l_n = rt::Value::Unbound;
+while let Some(v33) = it32.next()? { l_n = v33;
+if { let c34 = rt::call::load(&l_n, "n")?; let c35 = rt::call::load(&l_existing_partners_numbers, "existing_partners_numbers")?; !rt::ops::contains(ctx, &c35, &c34)? } { x31.push(rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::call::load(&l_sms_base_vals, "sms_base_vals")?).kw("partner_id", rt::Value::Bool(false)).kw("number", rt::call::load(&l_n, "n")?).kw("state", if rt::ops::truth(&rt::call::load(&l_n, "n")?)? { rt::Value::str("outgoing") } else { rt::Value::str("error") }).kw("failure_type", if rt::ops::truth(&rt::call::load(&l_n, "n")?)? { rt::Value::str("") } else { rt::Value::str("sms_number_missing") }))?); } } rt::Value::list(x31) })?;
+}
+if rt::ops::truth(&rt::call::load(&l_sms_create_vals, "sms_create_vals")?)? {
+l_sms_all = rt::ops::inplace(rt::ops::Op::BitOr, &rt::call::load(&l_sms_all, "sms_all")?, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("sms.sms"))?, "sudo", rt::Args::new())?, "create", rt::Args::new().pos(rt::call::load(&l_sms_create_vals, "sms_create_vals")?))?)?;
+l_notif_create_values = { let mut x36: Vec<rt::Value> = Vec::new(); let mut it37 = rt::builtins::iterate(ctx, &rt::call::load(&l_sms_all, "sms_all")?)?; let mut l_sms = rt::Value::Unbound;
+while let Some(v38) = it37.next()? { l_sms = v38;
+x36.push({ let mut d39 = rt::Dict::default(); d39.insert(rt::Value::str("author_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "author_id")?, "id")?)?; d39.insert(rt::Value::str("mail_message_id"), rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "id")?)?; d39.insert(rt::Value::str("res_partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "partner_id")?, "id")?)?; d39.insert(rt::Value::str("sms_number"), rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "number")?)?; d39.insert(rt::Value::str("notification_type"), rt::Value::str("sms"))?; d39.insert(rt::Value::str("sms_id_int"), rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "id")?)?; d39.insert(rt::Value::str("sms_tracker_ids"), if { let c40 = rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "state")?; let c41 = rt::Value::str("outgoing"); rt::ops::eq(&c40, &c41)? } { rt::Value::list(vec![rt::builtins::call(ctx, "odoo.Command.create", rt::Args::new().pos({ let mut d42 = rt::Dict::default(); d42.insert(rt::Value::str("sms_uuid"), rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "uuid")?)?; rt::Value::dict(d42) }))?]) } else { rt::Value::Bool(false) })?; d39.insert(rt::Value::str("is_read"), rt::Value::Bool(true))?; d39.insert(rt::Value::str("notification_status"), if { let c43 = rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "state")?; let c44 = rt::Value::str("outgoing"); rt::ops::eq(&c43, &c44)? } { rt::Value::str("ready") } else { rt::Value::str("exception") })?; d39.insert(rt::Value::str("failure_type"), if { let c45 = rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "state")?; let c46 = rt::Value::str("outgoing"); rt::ops::eq(&c45, &c46)? } { rt::Value::str("") } else { rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "failure_type")? })?; rt::Value::dict(d39) }); } rt::Value::list(x36) };
+if rt::ops::truth(&rt::call::load(&l_notif_create_values, "notif_create_values")?)? {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.notification"))?, "sudo", rt::Args::new())?, "create", rt::Args::new().pos(rt::call::load(&l_notif_create_values, "notif_create_values")?))?;
+}
+}
+if ((rt::ops::truth(&rt::call::load(&l_sms_all, "sms_all")?)?) && (!(rt::ops::truth(&rt::call::load(&l_put_in_queue, "put_in_queue")?)?))) {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_sms_all, "sms_all")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_sms = p.required("sms")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c47 = rt::ops::attr(ctx, &rt::call::load(&l_sms, "sms")?, "state")?; let c48 = rt::Value::str("outgoing"); rt::ops::eq(&c47, &c48)? }))
+})
+}))?, "send", rt::Args::new().kw("raise_exception", rt::Value::Bool(false)))?;
+}
+return Ok(rt::Value::Bool(true));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._notify_thread_by_sms")
 }
 
 /// `mail.thread._notify_thread_by_web_push`, addons/mail/models/mail_thread.py:3901-3924
@@ -43081,7 +44263,7 @@ rt::func("<lambda>", move |ctx, args| {
 let mut p = rt::Params::new("<lambda>", args);
 let mut l_u = p.required("u")?;
 p.finish()?;
-Ok({ let b24 = rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "is_out_of_office")?; if !rt::ops::truth(&b24)? { b24 } else { rt::Value::Bool(!(rt::ops::truth(&ctx.host.function(ctx, "odoo.tools.is_html_empty", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "out_of_office_message")?))?)?)) } })
+Ok({ let b24 = rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "is_out_of_office")?; if !rt::ops::truth(&b24)? { b24 } else { rt::Value::Bool(!(rt::ops::truth(&self::odoo_tools_mail__is_html_empty(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "out_of_office_message")?))?)?)) } })
 })
 }))?;
 }
@@ -43108,7 +44290,7 @@ Ok(rt::Value::Bool({ let c30 = rt::ops::attr(ctx, &rt::call::load(&l_u, "u")?, "
 }))?)?;
 while let Some(v32) = it29.next()? {
 l_user = v32;
-l_body = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.qweb"))?, "_render", rt::Args::new().pos(rt::Value::str("mail.message_notification_out_of_office")).pos({ let mut d33 = rt::Dict::default(); d33.insert(rt::Value::str("out_of_office_message"), rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "out_of_office_message")?)?; d33.insert(rt::Value::str("replied_body"), if { let c34 = rt::Value::str("body"); let c35 = { let b36 = rt::call::load(&l_msg_vals, "msg_vals")?; if rt::ops::truth(&b36)? { b36 } else { { let mut d37 = rt::Dict::default(); rt::Value::dict(d37) } } }; rt::ops::contains(ctx, &c35, &c34)? } { rt::ops::getitem(ctx, &rt::call::load(&l_msg_vals, "msg_vals")?, &rt::Value::str("body"))? } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "body")? })?; d33.insert(rt::Value::str("signature"), rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "signature")?)?; d33.insert(rt::Value::str("is_html_empty"), ctx.global("odoo.tools.is_html_empty", |_| Ok(rt::func("odoo.tools.is_html_empty", |ctx, args| ctx.host.function(ctx, "odoo.tools.is_html_empty", args))))?)?; rt::Value::dict(d33) }).kw("minimal_qcontext", rt::Value::Bool(true)).kw("raise_if_not_found", rt::Value::Bool(false)))?;
+l_body = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.qweb"))?, "_render", rt::Args::new().pos(rt::Value::str("mail.message_notification_out_of_office")).pos({ let mut d33 = rt::Dict::default(); d33.insert(rt::Value::str("out_of_office_message"), rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "out_of_office_message")?)?; d33.insert(rt::Value::str("replied_body"), if { let c34 = rt::Value::str("body"); let c35 = { let b36 = rt::call::load(&l_msg_vals, "msg_vals")?; if rt::ops::truth(&b36)? { b36 } else { { let mut d37 = rt::Dict::default(); rt::Value::dict(d37) } } }; rt::ops::contains(ctx, &c35, &c34)? } { rt::ops::getitem(ctx, &rt::call::load(&l_msg_vals, "msg_vals")?, &rt::Value::str("body"))? } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "body")? })?; d33.insert(rt::Value::str("signature"), rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "signature")?)?; d33.insert(rt::Value::str("is_html_empty"), ctx.global("odoo.tools.is_html_empty", |_| Ok(rt::func("odoo.tools.is_html_empty", self::odoo_tools_mail__is_html_empty)))?)?; rt::Value::dict(d33) }).kw("minimal_qcontext", rt::Value::Bool(true)).kw("raise_if_not_found", rt::Value::Bool(false)))?;
 l_ooo_messages = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_ooo_messages, "ooo_messages")?, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "message_post", rt::Args::new().kw("author_id", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "partner_id")?, "id")?).kw("body", rt::call::load(&l_body, "body")?).kw("email_from", rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "email_formatted")?).kw("mail_headers", { let mut d38 = rt::Dict::default(); d38.insert(rt::Value::str("Auto-Submitted"), rt::Value::str("auto-replied"))?; d38.insert(rt::Value::str("X-Auto-Response-Suppress"), rt::Value::str("All"))?; rt::Value::dict(d38) }).kw("message_type", rt::Value::str("out_of_office")).kw("notify_author", rt::Value::Bool(true)).kw("notify_skip_followers", rt::Value::Bool(true)).kw("outgoing_email_to", rt::call::load(&l_email_to, "email_to")?).kw("partner_ids", rt::ops::attr(ctx, &rt::call::load(&l_recipient, "recipient")?, "ids")?).kw("subject", rt::translate::told(ctx, "odoo.addons.mail.models.mail_thread", rt::Args::new().pos(rt::Value::str("Auto: %(subject)s")).kw("subject", { let b39 = rt::call::load(&l_original_subject, "original_subject")?; if rt::ops::truth(&b39)? { b39 } else { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "display_name")? } }), [rt::Value::Unbound, l_kwargs.clone(), l_self.clone()])?).kw("subtype_id", rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("mail.mt_comment")))?, "id")?))?)?;
 }
 }
@@ -43193,9 +44375,284 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.thread._partner_find_from_emails_single")
 }
 
-/// `mail.thread._process_attachments_for_post`, addons/mail/models/mail_thread.py:2393-2531. Not lowered.
-pub fn mail_thread___process_attachments_for_post(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("mail.thread._process_attachments_for_post: name_not_resolved (lxml.html.fromstring) at addons/mail/models/mail_thread.py:2455")
+/// `mail.thread._process_attachments_for_post`, addons/mail/models/mail_thread.py:2393-2531
+pub fn mail_thread___process_attachments_for_post(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_process_attachments_for_post", args);
+let mut l_self = p.required("self")?;
+let mut l_attachments = p.required("attachments")?;
+let mut l_attachment_ids = p.required("attachment_ids")?;
+let mut l_message_values = p.required("message_values")?;
+p.finish()?;
+let l_self = rt::Cell::new(l_self);
+let mut l__info = rt::Value::Unbound;
+let mut l_att_id = rt::Value::Unbound;
+let mut l_attach_cid_mapping = rt::Value::Unbound;
+let mut l_attach_name_mapping = rt::Value::Unbound;
+let mut l_attachement_extra_list = rt::Value::Unbound;
+let mut l_attachement_values = rt::Value::Unbound;
+let mut l_attachement_values_list = rt::Value::Unbound;
+let mut l_attachment = rt::Value::Unbound;
+let mut l_body = rt::Value::Unbound;
+let mut l_body_cids = rt::Value::Unbound;
+let mut l_body_filenames = rt::Value::Unbound;
+let mut l_cid = rt::Value::Unbound;
+let mut l_content = rt::Value::Unbound;
+let mut l_encoding = rt::Value::Unbound;
+let mut l_filtered_attachment_ids = rt::Value::Unbound;
+let mut l_info = rt::Value::Unbound;
+let mut l_m2m_attachment_ids = rt::Value::Unbound;
+let mut l_model = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+let mut l_new_attachments = rt::Value::Unbound;
+let mut l_node = rt::Value::Unbound;
+let mut l_postprocessed = rt::Value::Unbound;
+let mut l_res_id = rt::Value::Unbound;
+let mut l_return_values = rt::Value::Unbound;
+let mut l_root = rt::Value::Unbound;
+let mut l_token = rt::Value::Unbound;
+if { let c1 = rt::Value::str("res_id"); let c2 = rt::call::load(&l_message_values, "message_values")?; rt::ops::contains(ctx, &c2, &c1)? } {
+{
+let v3 = rt::Value::tuple(vec![rt::ops::getitem(ctx, &rt::call::load(&l_message_values, "message_values")?, &rt::Value::str("model"))?, rt::ops::getitem(ctx, &rt::call::load(&l_message_values, "message_values")?, &rt::Value::str("res_id"))?]);
+let mut u4 = rt::ops::unpack(&v3.clone(), 2)?;
+let i5 = u4.next().unwrap_or(rt::Value::None);
+l_model = i5;
+let i6 = u4.next().unwrap_or(rt::Value::None);
+l_res_id = i6;
+}
+} else {
+rt::ops::call_method(ctx, &l_self.get("self")?, "ensure_one", rt::Args::new())?;
+{
+let v7 = rt::Value::tuple(vec![rt::ops::attr(ctx, &l_self.get("self")?, "_name")?, rt::ops::attr(ctx, &l_self.get("self")?, "id")?]);
+let mut u8 = rt::ops::unpack(&v7.clone(), 2)?;
+let i9 = u8.next().unwrap_or(rt::Value::None);
+l_model = i9;
+let i10 = u8.next().unwrap_or(rt::Value::None);
+l_res_id = i10;
+}
+}
+l_body = rt::Value::str("");
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_message_values, "message_values")?, "get", rt::Args::new().pos(rt::Value::str("body")))?)? {
+l_body = if !(rt::ops::truth(&self::odoo_tools_mail__is_html_empty(ctx, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_message_values, "message_values")?, &rt::Value::str("body"))?))?)?) { rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_message_values, "message_values")?, &rt::Value::str("body"))?))? } else { rt::Value::str("") };
+}
+l_m2m_attachment_ids = rt::Value::list(vec![]);
+if rt::ops::truth(&rt::call::load(&l_attachment_ids, "attachment_ids")?)? {
+l_filtered_attachment_ids = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("ir.attachment"))?, "sudo", rt::Args::new())?, "browse", rt::Args::new().pos(rt::call::load(&l_attachment_ids, "attachment_ids")?))?, "filtered", rt::Args::new().pos({
+let l_self = l_self.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_a = p.required("a")?;
+p.finish()?;
+Ok({ let b11 = rt::Value::Bool({ let c12 = rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "res_model")?; let c13 = rt::Value::tuple(vec![rt::Value::str("mail.compose.message"), rt::Value::str("mail.scheduled.message")]); rt::ops::contains(ctx, &c13, &c12)? }); if !rt::ops::truth(&b11)? { b11 } else { rt::Value::Bool({ let c14 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "create_uid")?, "id")?; let c15 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "uid")?; rt::ops::eq(&c14, &c15)? }) } })
+})
+}))?;
+if rt::ops::truth(&rt::call::load(&l_filtered_attachment_ids, "filtered_attachment_ids")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_filtered_attachment_ids, "filtered_attachment_ids")?, "write", rt::Args::new().pos({ let mut d16 = rt::Dict::default(); d16.insert(rt::Value::str("res_model"), rt::call::load(&l_model, "model")?)?; d16.insert(rt::Value::str("res_id"), rt::call::load(&l_res_id, "res_id")?)?; rt::Value::dict(d16) }))?;
+}
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "user")?, "_is_internal", rt::Args::new())?)?) {
+l_attachment_ids = rt::ops::attr(ctx, &rt::call::load(&l_filtered_attachment_ids, "filtered_attachment_ids")?, "ids")?;
+}
+l_m2m_attachment_ids = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_m2m_attachment_ids, "m2m_attachment_ids")?, &{ let mut x17: Vec<rt::Value> = Vec::new(); let mut it18 = rt::builtins::iterate(ctx, &rt::call::load(&l_attachment_ids, "attachment_ids")?)?; let mut l_att_id = rt::Value::Unbound;
+while let Some(v19) = it18.next()? { l_att_id = v19;
+x17.push(rt::Value::tuple(vec![rt::Value::Int(4), rt::call::load(&l_att_id, "att_id")?])); } rt::Value::list(x17) })?;
+}
+l_return_values = { let mut d20 = rt::Dict::default(); rt::Value::dict(d20) };
+if rt::ops::truth(&rt::call::load(&l_attachments, "attachments")?)? {
+{
+let v21 = rt::Value::tuple(vec![rt::builtins::call(ctx, "set", rt::Args::new())?, rt::builtins::call(ctx, "set", rt::Args::new())?]);
+let mut u22 = rt::ops::unpack(&v21.clone(), 2)?;
+let i23 = u22.next().unwrap_or(rt::Value::None);
+l_body_cids = i23;
+let i24 = u22.next().unwrap_or(rt::Value::None);
+l_body_filenames = i24;
+}
+if rt::ops::truth(&rt::call::load(&l_body, "body")?)? {
+l_root = ctx.host.function(ctx, "lxml.html.fromstring", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?;
+{
+let mut it25 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_root, "root")?, "iter", rt::Args::new().pos(rt::Value::str("img")))?)?;
+while let Some(v26) = it25.next()? {
+l_node = v26;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "get", rt::Args::new().pos(rt::Value::str("src")).pos(rt::Value::str("")))?, "startswith", rt::Args::new().pos(rt::Value::str("cid:")))?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_body_cids, "body_cids")?, "add", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "get", rt::Args::new().pos(rt::Value::str("src")))?, "split", rt::Args::new().pos(rt::Value::str("cid:")))?, &rt::Value::Int(1))?))?;
+} else if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "get", rt::Args::new().pos(rt::Value::str("data-filename")))?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_body_filenames, "body_filenames")?, "add", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "get", rt::Args::new().pos(rt::Value::str("data-filename")))?))?;
+}
+}
+}
+}
+l_attachement_values_list = rt::Value::list(vec![]);
+l_attachement_extra_list = rt::Value::list(vec![]);
+{
+let mut it27 = rt::builtins::iterate(ctx, &rt::call::load(&l_attachments, "attachments")?)?;
+while let Some(v28) = it27.next()? {
+l_attachment = v28;
+if { let c29 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_attachment, "attachment")?))?; let c30 = rt::Value::Int(2); rt::ops::eq(&c29, &c30)? } {
+{
+let v31 = rt::call::load(&l_attachment, "attachment")?;
+let mut u32 = rt::ops::unpack(&v31.clone(), 2)?;
+let i33 = u32.next().unwrap_or(rt::Value::None);
+l_name = i33;
+let i34 = u32.next().unwrap_or(rt::Value::None);
+l_content = i34;
+}
+l_cid = rt::Value::Bool(false);
+l_info = { let mut d35 = rt::Dict::default(); rt::Value::dict(d35) };
+} else if { let c36 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_attachment, "attachment")?))?; let c37 = rt::Value::Int(3); rt::ops::eq(&c36, &c37)? } {
+{
+let v38 = rt::call::load(&l_attachment, "attachment")?;
+let mut u39 = rt::ops::unpack(&v38.clone(), 3)?;
+let i40 = u39.next().unwrap_or(rt::Value::None);
+l_name = i40;
+let i41 = u39.next().unwrap_or(rt::Value::None);
+l_content = i41;
+let i42 = u39.next().unwrap_or(rt::Value::None);
+l_info = i42;
+}
+l_cid = { let b43 = rt::call::load(&l_info, "info")?; if !rt::ops::truth(&b43)? { b43 } else { rt::ops::call_method(ctx, &rt::call::load(&l_info, "info")?, "get", rt::Args::new().pos(rt::Value::str("cid")))? } };
+} else {
+continue;
+}
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::Value::Builtin("str")))?)? {
+l_encoding = { let b44 = rt::call::load(&l_info, "info")?; if !rt::ops::truth(&b44)? { b44 } else { rt::ops::call_method(ctx, &rt::call::load(&l_info, "info")?, "get", rt::Args::new().pos(rt::Value::str("encoding")))? } };
+{
+let flow46: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+l_content = rt::ops::call_method(ctx, &rt::call::load(&l_content, "content")?, "encode", rt::Args::new().pos({ let b45 = rt::call::load(&l_encoding, "encoding")?; if rt::ops::truth(&b45)? { b45 } else { rt::Value::str("utf-8") } }))?;
+Ok(rt::Flow::Next)
+})()) };
+match flow46 {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v47)) => {
+return Ok(v47);
+}
+Ok(rt::Flow::Break) => {
+break;
+}
+Ok(rt::Flow::Continue) => {
+continue;
+}
+Err(e48) if matches!(&*e48.kind, "UnicodeEncodeError") => {
+l_content = rt::ops::call_method(ctx, &rt::call::load(&l_content, "content")?, "encode", rt::Args::new().pos(rt::Value::str("utf-8")))?;
+}
+Err(e48) => return Err(e48),
+}
+}
+} else if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::Value::Builtin("typing.Never")))?)? {
+l_content = rt::ops::call_method(ctx, &rt::call::load(&l_content, "content")?, "as_bytes", rt::Args::new())?;
+} else if { let c49 = rt::call::load(&l_content, "content")?; let c50 = rt::Value::None; rt::ops::is(&c49, &c50) } {
+continue;
+}
+l_attachement_values = { let mut d51 = rt::Dict::default(); d51.insert(rt::Value::str("name"), rt::call::load(&l_name, "name")?)?; d51.insert(rt::Value::str("datas"), ctx.host.function(ctx, "base64.b64encode", rt::Args::new().pos(rt::call::load(&l_content, "content")?))?)?; d51.insert(rt::Value::str("type"), rt::Value::str("binary"))?; d51.insert(rt::Value::str("description"), rt::call::load(&l_name, "name")?)?; d51.insert(rt::Value::str("res_model"), rt::call::load(&l_model, "model")?)?; d51.insert(rt::Value::str("res_id"), rt::call::load(&l_res_id, "res_id")?)?; rt::Value::dict(d51) };
+l_token = rt::Value::Bool(false);
+if ((((rt::ops::truth(&rt::call::load(&l_cid, "cid")?)?) && ({ let c52 = rt::call::load(&l_cid, "cid")?; let c53 = rt::call::load(&l_body_cids, "body_cids")?; rt::ops::contains(ctx, &c53, &c52)? }))) || (((rt::ops::truth(&rt::call::load(&l_name, "name")?)?) && ({ let c54 = rt::call::load(&l_name, "name")?; let c55 = rt::call::load(&l_body_filenames, "body_filenames")?; rt::ops::contains(ctx, &c55, &c54)? })))) {
+l_token = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("ir.attachment"))?, "_generate_access_token", rt::Args::new())?;
+{
+let v56 = rt::call::load(&l_token, "token")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_attachement_values, "attachement_values")?, rt::Value::str("access_token"), v56.clone())?;
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_attachement_values_list, "attachement_values_list")?, "append", rt::Args::new().pos(rt::call::load(&l_attachement_values, "attachement_values")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_attachement_extra_list, "attachement_extra_list")?, "append", rt::Args::new().pos(rt::Value::tuple(vec![rt::call::load(&l_cid, "cid")?, rt::call::load(&l_name, "name")?, rt::call::load(&l_token, "token")?, rt::call::load(&l_info, "info")?])))?;
+}
+}
+l_new_attachments = rt::ops::call_method(ctx, &l_self.get("self")?, "_create_attachments_for_post", rt::Args::new().pos(rt::call::load(&l_attachement_values_list, "attachement_values_list")?).pos(rt::call::load(&l_attachement_extra_list, "attachement_extra_list")?))?;
+{
+let v59 = rt::Value::tuple(vec![{ let mut d57 = rt::Dict::default(); rt::Value::dict(d57) }, { let mut d58 = rt::Dict::default(); rt::Value::dict(d58) }]);
+let mut u60 = rt::ops::unpack(&v59.clone(), 2)?;
+let i61 = u60.next().unwrap_or(rt::Value::None);
+l_attach_cid_mapping = i61;
+let i62 = u60.next().unwrap_or(rt::Value::None);
+l_attach_name_mapping = i62;
+}
+{
+let mut it63 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::call::load(&l_new_attachments, "new_attachments")?).pos(rt::call::load(&l_attachement_extra_list, "attachement_extra_list")?))?)?;
+while let Some(v64) = it63.next()? {
+let mut u65 = rt::ops::unpack(&v64, 2)?;
+let i66 = u65.next().unwrap_or(rt::Value::None);
+l_attachment = i66;
+let i67 = u65.next().unwrap_or(rt::Value::None);
+let mut u68 = rt::ops::unpack(&i67, 4)?;
+let i69 = u68.next().unwrap_or(rt::Value::None);
+l_cid = i69;
+let i70 = u68.next().unwrap_or(rt::Value::None);
+l_name = i70;
+let i71 = u68.next().unwrap_or(rt::Value::None);
+l_token = i71;
+let i72 = u68.next().unwrap_or(rt::Value::None);
+l__info = i72;
+if rt::ops::truth(&rt::call::load(&l_cid, "cid")?)? {
+{
+let v73 = rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "id")?, rt::call::load(&l_token, "token")?]);
+rt::ops::setitem(ctx, &rt::call::load(&l_attach_cid_mapping, "attach_cid_mapping")?, rt::call::load(&l_cid, "cid")?, v73.clone())?;
+}
+}
+if rt::ops::truth(&rt::call::load(&l_name, "name")?)? {
+{
+let v74 = rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "id")?, rt::call::load(&l_token, "token")?]);
+rt::ops::setitem(ctx, &rt::call::load(&l_attach_name_mapping, "attach_name_mapping")?, rt::call::load(&l_name, "name")?, v74.clone())?;
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_m2m_attachment_ids, "m2m_attachment_ids")?, "append", rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::Int(4), rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "id")?])))?;
+}
+}
+if ((((rt::ops::truth(&rt::call::load(&l_body_cids, "body_cids")?)?) || (rt::ops::truth(&rt::call::load(&l_body_filenames, "body_filenames")?)?))) && (rt::ops::truth(&rt::call::load(&l_body, "body")?)?)) {
+l_postprocessed = rt::Value::Bool(false);
+{
+let mut it75 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_root, "root")?, "iter", rt::Args::new().pos(rt::Value::str("img")))?)?;
+while let Some(v76) = it75.next()? {
+l_node = v76;
+{
+let v77 = rt::Value::tuple(vec![rt::Value::Bool(false), rt::Value::Bool(false)]);
+let mut u78 = rt::ops::unpack(&v77.clone(), 2)?;
+let i79 = u78.next().unwrap_or(rt::Value::None);
+l_att_id = i79;
+let i80 = u78.next().unwrap_or(rt::Value::None);
+l_token = i80;
+}
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "get", rt::Args::new().pos(rt::Value::str("src")).pos(rt::Value::str("")))?, "startswith", rt::Args::new().pos(rt::Value::str("cid:")))?)? {
+l_cid = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "get", rt::Args::new().pos(rt::Value::str("src")))?, "split", rt::Args::new().pos(rt::Value::str("cid:")))?, &rt::Value::Int(1))?;
+{
+let v81 = rt::ops::call_method(ctx, &rt::call::load(&l_attach_cid_mapping, "attach_cid_mapping")?, "get", rt::Args::new().pos(rt::call::load(&l_cid, "cid")?).pos(rt::Value::tuple(vec![rt::Value::Bool(false), rt::Value::Bool(false)])))?;
+let mut u82 = rt::ops::unpack(&v81.clone(), 2)?;
+let i83 = u82.next().unwrap_or(rt::Value::None);
+l_att_id = i83;
+let i84 = u82.next().unwrap_or(rt::Value::None);
+l_token = i84;
+}
+}
+if ((((!(rt::ops::truth(&rt::call::load(&l_att_id, "att_id")?)?)) || (!(rt::ops::truth(&rt::call::load(&l_token, "token")?)?)))) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "get", rt::Args::new().pos(rt::Value::str("data-filename")))?)?)) {
+{
+let v85 = rt::ops::call_method(ctx, &rt::call::load(&l_attach_name_mapping, "attach_name_mapping")?, "get", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "get", rt::Args::new().pos(rt::Value::str("data-filename")))?).pos(rt::Value::tuple(vec![rt::Value::Bool(false), rt::Value::Bool(false)])))?;
+let mut u86 = rt::ops::unpack(&v85.clone(), 2)?;
+let i87 = u86.next().unwrap_or(rt::Value::None);
+l_att_id = i87;
+let i88 = u86.next().unwrap_or(rt::Value::None);
+l_token = i88;
+}
+}
+if ((rt::ops::truth(&rt::call::load(&l_att_id, "att_id")?)?) && (rt::ops::truth(&rt::call::load(&l_token, "token")?)?)) {
+rt::ops::call_method(ctx, &rt::call::load(&l_node, "node")?, "set", rt::Args::new().pos(rt::Value::str("src")).pos(rt::Value::str(["/web/image/".to_string(), rt::format::text(&rt::call::load(&l_att_id, "att_id")?)?, "?access_token=".to_string(), rt::format::text(&rt::call::load(&l_token, "token")?)?].concat())))?;
+l_postprocessed = rt::Value::Bool(true);
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_postprocessed, "postprocessed")?)? {
+{
+let v89 = rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(ctx.host.function(ctx, "lxml.html.tostring", rt::Args::new().pos(rt::call::load(&l_root, "root")?).kw("pretty_print", rt::Value::Bool(false)).kw("encoding", rt::Value::str("unicode")))?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_return_values, "return_values")?, rt::Value::str("body"), v89.clone())?;
+}
+}
+}
+}
+{
+let v90 = rt::call::load(&l_m2m_attachment_ids, "m2m_attachment_ids")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_return_values, "return_values")?, rt::Value::str("attachment_ids"), v90.clone())?;
+}
+return Ok(rt::call::load(&l_return_values, "return_values")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._process_attachments_for_post")
 }
 
 /// `mail.thread._raise_for_invalid_parameters`, addons/mail/models/mail_thread.py:3220-3237
@@ -43570,7 +45027,7 @@ if !(rt::ops::truth(&rt::call::load(&l_subtype, "subtype")?)?) {
 l_threads_no_subtype = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_threads_no_subtype, "threads_no_subtype")?, &rt::call::load(&l_thread, "thread")?)?;
 continue;
 }
-rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_thread, "thread")?, "sudo", rt::Args::new())?, "message_post", rt::Args::new().kw("subtype_id", rt::ops::attr(ctx, &rt::call::load(&l_subtype, "subtype")?, "id")?).kw("author_id", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "partner_id")?, "id")?).kw("body", rt::ops::binary(rt::ops::Op::Mod, &ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<div summary=\"o_mail_notification\"><p>%s</p></div>")))?, &rt::ops::call_method(ctx, &rt::call::load(&l_thread, "thread")?, "_creation_message", rt::Args::new())?)?))?;
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_thread, "thread")?, "sudo", rt::Args::new())?, "message_post", rt::Args::new().kw("subtype_id", rt::ops::attr(ctx, &rt::call::load(&l_subtype, "subtype")?, "id")?).kw("author_id", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "partner_id")?, "id")?).kw("body", rt::ops::binary(rt::ops::Op::Mod, &rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<div summary=\"o_mail_notification\"><p>%s</p></div>")))?, &rt::ops::call_method(ctx, &rt::call::load(&l_thread, "thread")?, "_creation_message", rt::Args::new())?)?))?;
 }
 }
 if rt::ops::truth(&rt::call::load(&l_threads_no_subtype, "threads_no_subtype")?)? {
@@ -43764,7 +45221,7 @@ l_subtype_id = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(c
 if !(rt::ops::truth(&rt::call::load(&l_subtype_id, "subtype_id")?)?) {
 l_subtype_id = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.model.data"))?, "_xmlid_to_res_id", rt::Args::new().pos(rt::Value::str("mail.mt_note")))?;
 }
-l_msg_values = { let mut d32 = rt::Dict::default(); d32.insert(rt::Value::str("author_id"), rt::call::load(&l_author_id, "author_id")?)?; d32.insert(rt::Value::str("email_from"), rt::call::load(&l_email_from, "email_from")?)?; d32.insert(rt::Value::str("model"), if rt::ops::truth(&rt::call::load(&l_self, "self")?)? { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")? } else { rt::call::load(&l_model, "model")? })?; d32.insert(rt::Value::str("res_id"), if rt::ops::truth(&rt::call::load(&l_self, "self")?)? { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")? } else { rt::call::load(&l_res_id, "res_id")? })?; d32.insert(rt::Value::str("body"), ctx.host.function(ctx, "markupsafe.escape", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?)?; d32.insert(rt::Value::str("is_internal"), rt::Value::Bool(true))?; d32.insert(rt::Value::str("message_type"), rt::Value::str("user_notification"))?; d32.insert(rt::Value::str("subject"), rt::call::load(&l_subject, "subject")?)?; d32.insert(rt::Value::str("subtype_id"), rt::call::load(&l_subtype_id, "subtype_id")?)?; d32.insert(rt::Value::str("message_id"), ctx.host.function(ctx, "odoo.tools.generate_tracking_message_id", rt::Args::new().pos(rt::Value::str("message-notify")))?)?; d32.insert(rt::Value::str("partner_ids"), rt::call::load(&l_partner_ids, "partner_ids")?)?; d32.insert(rt::Value::str("email_add_signature"), rt::Value::Bool(true))?; rt::Value::dict(d32) };
+l_msg_values = { let mut d32 = rt::Dict::default(); d32.insert(rt::Value::str("author_id"), rt::call::load(&l_author_id, "author_id")?)?; d32.insert(rt::Value::str("email_from"), rt::call::load(&l_email_from, "email_from")?)?; d32.insert(rt::Value::str("model"), if rt::ops::truth(&rt::call::load(&l_self, "self")?)? { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")? } else { rt::call::load(&l_model, "model")? })?; d32.insert(rt::Value::str("res_id"), if rt::ops::truth(&rt::call::load(&l_self, "self")?)? { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")? } else { rt::call::load(&l_res_id, "res_id")? })?; d32.insert(rt::Value::str("body"), rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?)?; d32.insert(rt::Value::str("is_internal"), rt::Value::Bool(true))?; d32.insert(rt::Value::str("message_type"), rt::Value::str("user_notification"))?; d32.insert(rt::Value::str("subject"), rt::call::load(&l_subject, "subject")?)?; d32.insert(rt::Value::str("subtype_id"), rt::call::load(&l_subtype_id, "subtype_id")?)?; d32.insert(rt::Value::str("message_id"), ctx.host.function(ctx, "odoo.tools.generate_tracking_message_id", rt::Args::new().pos(rt::Value::str("message-notify")))?)?; d32.insert(rt::Value::str("partner_ids"), rt::call::load(&l_partner_ids, "partner_ids")?)?; d32.insert(rt::Value::str("email_add_signature"), rt::Value::Bool(true))?; rt::Value::dict(d32) };
 rt::ops::call_method(ctx, &rt::call::load(&l_msg_values, "msg_values")?, "update", rt::Args::new().pos(rt::call::load(&l_msg_kwargs, "msg_kwargs")?))?;
 if rt::ops::truth(&rt::call::load(&l_self, "self")?)? {
 if { let c33 = rt::Value::str("record_alias_domain_id"); let c34 = rt::call::load(&l_msg_values, "msg_values")?; !rt::ops::contains(ctx, &c34, &c33)? } {
@@ -43922,9 +45379,9 @@ rt::ops::setitem(ctx, &rt::call::load(&l_msg_values, "msg_values")?, rt::Value::
 }
 if ((rt::ops::truth(&rt::call::load(&l_body_is_html, "body_is_html")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "_is_internal", rt::Args::new())?)?)) {
 rt::ops::call_method(ctx, &self::odoo_addons_mail_models_mail_thread__const__logger(ctx)?, "warning", rt::Args::new().pos(rt::Value::str("Posting HTML message using body_is_html=True, use a Markup object instead (user: %s)")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "id")?))?;
-l_body = ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?;
+l_body = rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?;
 }
-rt::ops::call_method(ctx, &rt::call::load(&l_msg_values, "msg_values")?, "update", rt::Args::new().pos({ let mut d44 = rt::Dict::default(); d44.insert(rt::Value::str("author_id"), rt::call::load(&l_author_id, "author_id")?)?; d44.insert(rt::Value::str("author_guest_id"), rt::call::load(&l_author_guest_id, "author_guest_id")?)?; d44.insert(rt::Value::str("email_from"), rt::call::load(&l_email_from, "email_from")?)?; d44.insert(rt::Value::str("model"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?)?; d44.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?)?; d44.insert(rt::Value::str("body"), ctx.host.function(ctx, "markupsafe.escape", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?)?; d44.insert(rt::Value::str("message_type"), rt::call::load(&l_message_type, "message_type")?)?; d44.insert(rt::Value::str("parent_id"), rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_message_compute_parent_id", rt::Args::new().pos(rt::call::load(&l_parent_id, "parent_id")?))?)?; d44.insert(rt::Value::str("subject"), { let b45 = rt::call::load(&l_subject, "subject")?; if rt::ops::truth(&b45)? { b45 } else { rt::Value::Bool(false) } })?; d44.insert(rt::Value::str("subtype_id"), rt::call::load(&l_subtype_id, "subtype_id")?)?; d44.insert(rt::Value::str("partner_ids"), rt::call::load(&l_partner_ids, "partner_ids")?)?; d44.insert(rt::Value::str("incoming_email_to"), rt::call::load(&l_incoming_email_to, "incoming_email_to")?)?; d44.insert(rt::Value::str("incoming_email_cc"), rt::call::load(&l_incoming_email_cc, "incoming_email_cc")?)?; d44.insert(rt::Value::str("outgoing_email_to"), rt::call::load(&l_outgoing_email_to, "outgoing_email_to")?)?; rt::Value::dict(d44) }))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_msg_values, "msg_values")?, "update", rt::Args::new().pos({ let mut d44 = rt::Dict::default(); d44.insert(rt::Value::str("author_id"), rt::call::load(&l_author_id, "author_id")?)?; d44.insert(rt::Value::str("author_guest_id"), rt::call::load(&l_author_guest_id, "author_guest_id")?)?; d44.insert(rt::Value::str("email_from"), rt::call::load(&l_email_from, "email_from")?)?; d44.insert(rt::Value::str("model"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?)?; d44.insert(rt::Value::str("res_id"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?)?; d44.insert(rt::Value::str("body"), rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?)?; d44.insert(rt::Value::str("message_type"), rt::call::load(&l_message_type, "message_type")?)?; d44.insert(rt::Value::str("parent_id"), rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_message_compute_parent_id", rt::Args::new().pos(rt::call::load(&l_parent_id, "parent_id")?))?)?; d44.insert(rt::Value::str("subject"), { let b45 = rt::call::load(&l_subject, "subject")?; if rt::ops::truth(&b45)? { b45 } else { rt::Value::Bool(false) } })?; d44.insert(rt::Value::str("subtype_id"), rt::call::load(&l_subtype_id, "subtype_id")?)?; d44.insert(rt::Value::str("partner_ids"), rt::call::load(&l_partner_ids, "partner_ids")?)?; d44.insert(rt::Value::str("incoming_email_to"), rt::call::load(&l_incoming_email_to, "incoming_email_to")?)?; d44.insert(rt::Value::str("incoming_email_cc"), rt::call::load(&l_incoming_email_cc, "incoming_email_cc")?)?; d44.insert(rt::Value::str("outgoing_email_to"), rt::call::load(&l_outgoing_email_to, "outgoing_email_to")?)?; rt::Value::dict(d44) }))?;
 if { let c46 = rt::Value::str("record_alias_domain_id"); let c47 = rt::call::load(&l_msg_values, "msg_values")?; !rt::ops::contains(ctx, &c47, &c46)? } {
 {
 let v48 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "_mail_get_alias_domains", rt::Args::new().kw("default_company", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?))?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?)?, "id")?;
@@ -43961,12 +45418,31 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.thread.message_post")
 }
 
-/// `mail.thread.message_post`, addons/sms/models/mail_thread.py:47-53. Not lowered.
+/// `mail.thread.message_post`, addons/sms/models/mail_thread.py:47-53
 pub fn mail_thread__message_post(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "sms")? {
         return self::mail_thread__message_post__0(ctx, args);
     }
-    rt::call::not_lowered("mail.thread.message_post: name_not_resolved (odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html) at addons/sms/models/mail_thread.py:52")
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("message_post", args);
+let mut l_self = p.required("self")?;
+let mut l_body = p.keyword_only("body").unwrap_or(rt::Value::str(""));
+let mut l_message_type = p.keyword_only("message_type").unwrap_or(rt::Value::str("notification"));
+let mut l_args = p.varargs();
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+if { let c1 = rt::call::load(&l_message_type, "message_type")?; let c2 = rt::Value::str("sms"); rt::ops::eq(&c1, &c2)? } {
+{
+let v3 = rt::call::load(&l_body, "body")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_kwargs, "kwargs")?, rt::Value::str("sms_content"), v3.clone())?;
+}
+l_body = ctx.host.function(ctx, "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?;
+}
+return Ok(self::mail_thread__message_post__0(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).star(&rt::call::load(&l_args, "args")?)?.kw("body", rt::call::load(&l_body, "body")?).kw("message_type", rt::call::load(&l_message_type, "message_type")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread.message_post")
 }
 
 /// `mail.thread.message_post_with_source`, addons/mail/models/mail_thread.py:2644-2727
@@ -44232,7 +45708,7 @@ rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "update", rt::A
 } else if { let c5 = rt::ops::getitem(ctx, &rt::call::load(&l_col_info, "col_info")?, &rt::Value::str("type"))?; let c6 = rt::Value::str("monetary"); rt::ops::eq(&c5, &c6)? } {
 rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "update", rt::Args::new().pos({ let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::ops::getitem(ctx, &rt::call::load(&l_col_info, "col_info")?, &rt::Value::str("currency_field"))?)?, "id")?)?; d7.insert(rt::Value::str("old_value_float"), rt::call::load(&l_initial_value, "initial_value")?)?; d7.insert(rt::Value::str("new_value_float"), rt::call::load(&l_new_value, "new_value")?)?; rt::Value::dict(d7) }))?;
 } else if { let c8 = rt::ops::getitem(ctx, &rt::call::load(&l_col_info, "col_info")?, &rt::Value::str("type"))?; let c9 = rt::Value::str("date"); rt::ops::eq(&c8, &c9)? } {
-rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "update", rt::Args::new().pos({ let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("old_value_datetime"), { let b11 = { let b12 = rt::call::load(&l_initial_value, "initial_value")?; if !rt::ops::truth(&b12)? { b12 } else { rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "to_string", rt::Args::new().pos(rt::builtins::call(ctx, "datetime.datetime.combine", rt::Args::new().pos(rt::builtins::call(ctx, "odoo.fields.Date.from_string", rt::Args::new().pos(rt::call::load(&l_initial_value, "initial_value")?))?).pos(rt::builtins::call(ctx, "datetime.datetime.min.time", rt::Args::new())?))?))? } }; if rt::ops::truth(&b11)? { b11 } else { rt::Value::Bool(false) } })?; d10.insert(rt::Value::str("new_value_datetime"), { let b13 = { let b14 = rt::call::load(&l_new_value, "new_value")?; if !rt::ops::truth(&b14)? { b14 } else { rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "to_string", rt::Args::new().pos(rt::builtins::call(ctx, "datetime.datetime.combine", rt::Args::new().pos(rt::builtins::call(ctx, "odoo.fields.Date.from_string", rt::Args::new().pos(rt::call::load(&l_new_value, "new_value")?))?).pos(rt::builtins::call(ctx, "datetime.datetime.min.time", rt::Args::new())?))?))? } }; if rt::ops::truth(&b13)? { b13 } else { rt::Value::Bool(false) } })?; rt::Value::dict(d10) }))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "update", rt::Args::new().pos({ let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("old_value_datetime"), { let b11 = { let b12 = rt::call::load(&l_initial_value, "initial_value")?; if !rt::ops::truth(&b12)? { b12 } else { rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "to_string", rt::Args::new().pos(rt::builtins::call(ctx, "datetime.datetime.combine", rt::Args::new().pos(rt::builtins::call(ctx, "odoo.fields.Date.from_string", rt::Args::new().pos(rt::call::load(&l_initial_value, "initial_value")?))?).pos(rt::ops::call_method(ctx, &rt::builtins::constant("datetime.datetime.min")?, "time", rt::Args::new())?))?))? } }; if rt::ops::truth(&b11)? { b11 } else { rt::Value::Bool(false) } })?; d10.insert(rt::Value::str("new_value_datetime"), { let b13 = { let b14 = rt::call::load(&l_new_value, "new_value")?; if !rt::ops::truth(&b14)? { b14 } else { rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "to_string", rt::Args::new().pos(rt::builtins::call(ctx, "datetime.datetime.combine", rt::Args::new().pos(rt::builtins::call(ctx, "odoo.fields.Date.from_string", rt::Args::new().pos(rt::call::load(&l_new_value, "new_value")?))?).pos(rt::ops::call_method(ctx, &rt::builtins::constant("datetime.datetime.min")?, "time", rt::Args::new())?))?))? } }; if rt::ops::truth(&b13)? { b13 } else { rt::Value::Bool(false) } })?; rt::Value::dict(d10) }))?;
 } else if { let c15 = rt::ops::getitem(ctx, &rt::call::load(&l_col_info, "col_info")?, &rt::Value::str("type"))?; let c16 = rt::Value::str("boolean"); rt::ops::eq(&c15, &c16)? } {
 rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "update", rt::Args::new().pos({ let mut d17 = rt::Dict::default(); d17.insert(rt::Value::str("old_value_integer"), rt::call::load(&l_initial_value, "initial_value")?)?; d17.insert(rt::Value::str("new_value_integer"), rt::call::load(&l_new_value, "new_value")?)?; rt::Value::dict(d17) }))?;
 } else if { let c18 = rt::ops::getitem(ctx, &rt::call::load(&l_col_info, "col_info")?, &rt::Value::str("type"))?; let c19 = rt::Value::str("selection"); rt::ops::eq(&c18, &c19)? } {
@@ -44317,6 +45793,69 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.tracking.value._create_tracking_values_property")
 }
 
+/// `mail.tracking.value._filter_free_field_access`, addons/mail/models/mail_tracking_value.py:54-65
+pub fn mail_tracking_value___filter_free_field_access(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_filter_free_field_access", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let l_self = rt::Cell::new(l_self);
+let mut l_has_free_access = rt::Value::Unbound;
+l_has_free_access = {
+let l_self = l_self.clone();
+rt::func("has_free_access", move |ctx, args| {
+let mut p = rt::Params::new("has_free_access", args);
+let mut l_tracking = p.required("tracking")?;
+p.finish()?;
+let mut l_model_field = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?)?) {
+return Ok(rt::Value::Bool(false));
+}
+l_model_field = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?, "model")?)?, "_fields")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?, "name")?))?;
+return Ok({ let b1 = rt::call::load(&l_model_field, "model_field")?; if !rt::ops::truth(&b1)? { b1 } else { rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_model_field, "model_field")?, "groups")?)?)) } });
+Ok(rt::Value::None)
+})
+};
+return Ok(rt::ops::call_method(ctx, &l_self.get("self")?, "filtered", rt::Args::new().pos(rt::call::load(&l_has_free_access, "has_free_access")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.tracking.value._filter_free_field_access")
+}
+
+/// `mail.tracking.value._filter_has_field_access`, addons/mail/models/mail_tracking_value.py:37-52
+pub fn mail_tracking_value___filter_has_field_access(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_filter_has_field_access", args);
+let mut l_self = p.required("self")?;
+let mut l_env = p.required("env")?;
+p.finish()?;
+let l_env = rt::Cell::new(l_env);
+let mut l_has_field_access = rt::Value::Unbound;
+l_has_field_access = {
+let l_env = l_env.clone();
+rt::func("has_field_access", move |ctx, args| {
+let mut p = rt::Params::new("has_field_access", args);
+let mut l_tracking = p.required("tracking")?;
+p.finish()?;
+let mut l_model = rt::Value::Unbound;
+let mut l_model_field = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?)?) {
+return Ok(rt::ops::call_method(ctx, &l_env.get("env")?, "is_system", rt::Args::new())?);
+}
+l_model = rt::ops::getitem(ctx, &l_env.get("env")?, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?, "model")?)?;
+l_model_field = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "_fields")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?, "name")?))?;
+return Ok(if rt::ops::truth(&rt::call::load(&l_model_field, "model_field")?)? { rt::ops::call_method(ctx, &rt::call::load(&l_model, "model")?, "_has_field_access", rt::Args::new().pos(rt::call::load(&l_model_field, "model_field")?).pos(rt::Value::str("read")))? } else { rt::Value::Bool(false) });
+Ok(rt::Value::None)
+})
+};
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos(rt::call::load(&l_has_field_access, "has_field_access")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.tracking.value._filter_has_field_access")
+}
+
 /// `mail.tracking.value._name`, addons/mail/models/mail_tracking_value.py:10-10
 pub fn mail_tracking_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
 rt::ops::class_value(ctx.global("mail.tracking.value._name#42.213", |ctx| {
@@ -44336,6 +45875,56 @@ pub fn mail_tracking_value___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::
 rt::ops::class_value(ctx.global("mail.tracking.value._rec_name#42.288", |ctx| {
 Ok(rt::Value::str("field_id"))
 })?, args)
+}
+
+/// `mail.tracking.value._tracking_value_format`, addons/mail/models/mail_tracking_value.py:197-214
+pub fn mail_tracking_value___tracking_value_format(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_tracking_value_format", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_formatted = rt::Value::Unbound;
+let mut l_model = rt::Value::Unbound;
+let mut l_model_map = rt::Value::Unbound;
+let mut l_tracking = rt::Value::Unbound;
+let mut l_trackings = rt::Value::Unbound;
+l_model_map = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+{
+let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v3) = it2.next()? {
+l_tracking = v3;
+l_model = { let b4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "field_id")?, "model")?; if rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tracking, "tracking")?, "mail_message_id")?, "model")? } };
+rt::ops::call_method(ctx, &rt::call::load(&l_model_map, "model_map")?, "setdefault", rt::Args::new().pos(rt::call::load(&l_model, "model")?).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "browse", rt::Args::new())?))?;
+{
+let o5 = rt::call::load(&l_model_map, "model_map")?;
+let k6 = rt::call::load(&l_model, "model")?;
+let v7 = rt::ops::inplace(rt::ops::Op::Add, &rt::ops::getitem(ctx, &o5, &k6)?, &rt::call::load(&l_tracking, "tracking")?)?;
+rt::ops::setitem(ctx, &o5, k6, v7)?;
+}
+}
+}
+l_formatted = rt::Value::list(vec![]);
+{
+let mut it8 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_model_map, "model_map")?, "items", rt::Args::new())?)?;
+while let Some(v9) = it8.next()? {
+let mut u10 = rt::ops::unpack(&v9, 2)?;
+let i11 = u10.next().unwrap_or(rt::Value::None);
+l_model = i11;
+let i12 = u10.next().unwrap_or(rt::Value::None);
+l_trackings = i12;
+l_formatted = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_formatted, "formatted")?, &rt::ops::call_method(ctx, &rt::call::load(&l_trackings, "trackings")?, "_tracking_value_format_model", rt::Args::new().pos(rt::call::load(&l_model, "model")?))?)?;
+}
+}
+return Ok(rt::call::load(&l_formatted, "formatted")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.tracking.value._tracking_value_format")
+}
+
+/// `mail.tracking.value._tracking_value_format_model`, addons/mail/models/mail_tracking_value.py:216-278. Not lowered.
+pub fn mail_tracking_value___tracking_value_format_model(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("mail.tracking.value._tracking_value_format_model: generator_not_declared_eager (mail.tracking.value._tracking_value_format_model.<genexpr>) at addons/mail/models/mail_tracking_value.py:245")
 }
 
 /// `payment.transaction._charge_with_token`, addons/payment/models/payment_transaction.py:561-574
@@ -44579,7 +46168,7 @@ l_received_message = rt::Value::None;
 }
 }
 if (({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state")?; let c8 = rt::Value::set(rt::Set::collect(vec![rt::Value::str("cancel"), rt::Value::str("error")])?); rt::ops::contains(ctx, &c8, &c7)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state_message")?)?)) {
-l_received_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_received_message, "received_message")?, &rt::ops::binary(rt::ops::Op::Add, &ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<br/>")))?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state_message")?)?)?;
+l_received_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_received_message, "received_message")?, &rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<br/>")))?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state_message")?)?)?;
 }
 return Ok(rt::call::load(&l_received_message, "received_message")?);
 Ok(rt::Value::None)
@@ -44719,14 +46308,14 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._name`, addons/payment/models/payment_transaction.py:25-25
 pub fn payment_transaction___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._name#104.708", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._name#107.708", |ctx| {
 Ok(rt::Value::str("payment.transaction"))
 })?, args)
 }
 
 /// `payment.transaction._order`, addons/payment/models/payment_transaction.py:27-27
 pub fn payment_transaction___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._order#104.783", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._order#107.783", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -44835,7 +46424,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._rec_name`, addons/payment/models/payment_transaction.py:28-28
 pub fn payment_transaction___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._rec_name#104.806", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._rec_name#107.806", |ctx| {
 Ok(rt::Value::str("reference"))
 })?, args)
 }
@@ -45093,35 +46682,35 @@ Ok(rt::Value::None)
 
 /// `product.category._name`, addons/product/models/product_category.py:9-9
 pub fn product_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._name#95.227", |ctx| {
+rt::ops::class_value(ctx.global("product.category._name#98.227", |ctx| {
 Ok(rt::Value::str("product.category"))
 })?, args)
 }
 
 /// `product.category._order`, addons/product/models/product_category.py:15-15
 pub fn product_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._order#95.415", |ctx| {
+rt::ops::class_value(ctx.global("product.category._order#98.415", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
 
 /// `product.category._parent_name`, addons/product/models/product_category.py:12-12
 pub fn product_category___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_name#95.327", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_name#98.327", |ctx| {
 Ok(rt::Value::str("parent_id"))
 })?, args)
 }
 
 /// `product.category._parent_store`, addons/product/models/product_category.py:13-13
 pub fn product_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_store#95.358", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_store#98.358", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `product.category._rec_name`, addons/product/models/product_category.py:14-14
 pub fn product_category___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._rec_name#95.383", |ctx| {
+rt::ops::class_value(ctx.global("product.category._rec_name#98.383", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -45163,7 +46752,7 @@ Ok(rt::Value::None)
 
 /// `product.product._check_company_domain`, addons/product/models/product_product.py:22-22
 pub fn product_product___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._check_company_domain#100.676", |ctx| {
+rt::ops::class_value(ctx.global("product.product._check_company_domain#103.676", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -45663,21 +47252,21 @@ Ok(rt::Value::None)
 
 /// `product.product._inherits`, addons/product/models/product_product.py:19-19
 pub fn product_product___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._inherits#100.528", |ctx| {
+rt::ops::class_value(ctx.global("product.product._inherits#103.528", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("product.template"), rt::Value::str("product_tmpl_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `product.product._name`, addons/product/models/product_product.py:17-17
 pub fn product_product___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._name#100.461", |ctx| {
+rt::ops::class_value(ctx.global("product.product._name#103.461", |ctx| {
 Ok(rt::Value::str("product.product"))
 })?, args)
 }
 
 /// `product.product._order`, addons/product/models/product_product.py:21-21
 pub fn product_product___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._order#100.638", |ctx| {
+rt::ops::class_value(ctx.global("product.product._order#103.638", |ctx| {
 Ok(rt::Value::str("default_code, name, id"))
 })?, args)
 }
@@ -46073,21 +47662,21 @@ Ok(rt::Value::None)
 
 /// `product.supplierinfo._name`, addons/product/models/product_supplierinfo.py:8-8
 pub fn product_supplierinfo___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._name#65.187", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._name#68.187", |ctx| {
 Ok(rt::Value::str("product.supplierinfo"))
 })?, args)
 }
 
 /// `product.supplierinfo._order`, addons/product/models/product_supplierinfo.py:10-10
 pub fn product_supplierinfo___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._order#65.262", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._order#68.262", |ctx| {
 Ok(rt::Value::str("sequence, min_qty DESC, price, id"))
 })?, args)
 }
 
 /// `product.supplierinfo._rec_name`, addons/product/models/product_supplierinfo.py:11-11
 pub fn product_supplierinfo___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._rec_name#65.311", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._rec_name#68.311", |ctx| {
 Ok(rt::Value::str("partner_id"))
 })?, args)
 }
@@ -46152,7 +47741,7 @@ Ok(rt::Value::None)
 
 /// `product.template._check_company_domain`, addons/product/models/product_template.py:24-24
 pub fn product_template___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._check_company_domain#96.701", |ctx| {
+rt::ops::class_value(ctx.global("product.template._check_company_domain#99.701", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -47144,14 +48733,14 @@ Ok(rt::Value::None)
 
 /// `product.template._name`, addons/product/models/product_template.py:19-19
 pub fn product_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._name#96.503", |ctx| {
+rt::ops::class_value(ctx.global("product.template._name#99.503", |ctx| {
 Ok(rt::Value::str("product.template"))
 })?, args)
 }
 
 /// `product.template._order`, addons/product/models/product_template.py:22-22
 pub fn product_template___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._order#96.632", |ctx| {
+rt::ops::class_value(ctx.global("product.template._order#99.632", |ctx| {
 Ok(rt::Value::str("is_favorite desc, name"))
 })?, args)
 }
@@ -47452,28 +49041,28 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._name`, addons/product/models/product_template_attribute_line.py:12-12
 pub fn product_template_attribute_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._name#101.450", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._name#104.450", |ctx| {
 Ok(rt::Value::str("product.template.attribute.line"))
 })?, args)
 }
 
 /// `product.template.attribute.line._order`, addons/product/models/product_template_attribute_line.py:16-16
 pub fn product_template_attribute_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._order#101.634", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._order#104.634", |ctx| {
 Ok(rt::Value::str("sequence, attribute_id, id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_name`, addons/product/models/product_template_attribute_line.py:13-13
 pub fn product_template_attribute_line___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#101.496", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#104.496", |ctx| {
 Ok(rt::Value::str("attribute_id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_names_search`, addons/product/models/product_template_attribute_line.py:14-14
 pub fn product_template_attribute_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#101.527", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#104.527", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("attribute_id"), rt::Value::str("value_ids")]))
 })?, args)
 }
@@ -47783,7 +49372,7 @@ pub fn product_template_attribute_value___is_from_single_value_line(_ctx: &rt::C
 
 /// `product.template.attribute.value._name`, addons/product/models/product_template_attribute_value.py:15-15
 pub fn product_template_attribute_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._name#102.460", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._name#105.460", |ctx| {
 Ok(rt::Value::str("product.template.attribute.value"))
 })?, args)
 }
@@ -47810,7 +49399,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._order`, addons/product/models/product_template_attribute_value.py:17-17
 pub fn product_template_attribute_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._order#102.561", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._order#105.561", |ctx| {
 Ok(rt::Value::str("attribute_line_id, product_attribute_value_id, id"))
 })?, args)
 }
@@ -47908,21 +49497,21 @@ Ok(rt::Value::None)
 
 /// `res.bank._name`, odoo/addons/base/models/res_bank.py:17-17
 pub fn res_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._name#53.332", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._name#56.332", |ctx| {
 Ok(rt::Value::str("res.bank"))
 })?, args)
 }
 
 /// `res.bank._order`, odoo/addons/base/models/res_bank.py:19-19
 pub fn res_bank___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._order#53.381", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._order#56.381", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.bank._rec_names_search`, odoo/addons/base/models/res_bank.py:20-20
 pub fn res_bank___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._rec_names_search#53.405", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._rec_names_search#56.405", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("bic")]))
 })?, args)
 }
@@ -48423,9 +50012,27 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.company._compute_domestic_fiscal_position_id")
 }
 
-/// `res.company._compute_empty_company_details`, odoo/addons/base/models/res_company.py:281-286. Not lowered.
-pub fn res_company___compute_empty_company_details(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("res.company._compute_empty_company_details: name_not_resolved (odoo.tools.html2plaintext) at odoo/addons/base/models/res_company.py:286")
+/// `res.company._compute_empty_company_details`, odoo/addons/base/models/res_company.py:281-286
+pub fn res_company___compute_empty_company_details(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_empty_company_details", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_record = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_record = v2;
+{
+let v4 = rt::Value::Bool(!(rt::ops::truth(&ctx.host.function(ctx, "odoo.tools.mail.html2plaintext", rt::Args::new().pos({ let b3 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_details")?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::str("") } }))?)?));
+rt::ops::setattr(ctx, &rt::call::load(&l_record, "record")?, "is_company_details_empty", v4.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.company._compute_empty_company_details")
 }
 
 /// `res.company._compute_force_restrictive_audit_trail`, addons/account/models/company.py:347-349
@@ -48493,7 +50100,7 @@ rt::func("<lambda>", move |ctx, args| {
 let mut p = rt::Params::new("<lambda>", args);
 let mut l_company = p.required("company")?;
 p.finish()?;
-Ok({ let b2 = ctx.host.function(ctx, "odoo.tools.mail.is_html_empty", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "invoice_terms_html")?))?; if !rt::ops::truth(&b2)? { b2 } else { rt::Value::Bool({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "terms_type")?; let c4 = rt::Value::str("html"); rt::ops::eq(&c3, &c4)? }) } })
+Ok({ let b2 = self::odoo_tools_mail__is_html_empty(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "invoice_terms_html")?))?; if !rt::ops::truth(&b2)? { b2 } else { rt::Value::Bool({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "terms_type")?; let c4 = rt::Value::str("html"); rt::ops::eq(&c3, &c4)? }) } })
 })
 }))?)?;
 while let Some(v5) = it1.next()? {
@@ -48930,7 +50537,7 @@ Ok(rt::Flow::Return(v2)) => {
 return Ok(v2);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e3) if matches!(&*e3.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e3) if matches!(&*e3.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 l_main_company = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "sudo", rt::Args::new())?, "search", rt::Args::new().pos(rt::Value::list(vec![])).kw("limit", rt::Value::Int(1)).kw("order", rt::Value::str("id")))?;
 }
 Err(e3) => return Err(e3),
@@ -49229,7 +50836,7 @@ pub fn res_company___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::res_company___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("res.company._name#74.2105", |ctx| {
+rt::ops::class_value(ctx.global("res.company._name#77.2105", |ctx| {
 Ok(rt::Value::str("res.company"))
 })?, args)
 }
@@ -49405,21 +51012,21 @@ Ok(rt::Value::None)
 
 /// `res.country._name`, odoo/addons/base/models/res_country.py:33-33
 pub fn res_country___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._name#97.648", |ctx| {
+rt::ops::class_value(ctx.global("res.country._name#100.648", |ctx| {
 Ok(rt::Value::str("res.country"))
 })?, args)
 }
 
 /// `res.country._order`, odoo/addons/base/models/res_country.py:35-35
 pub fn res_country___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._order#97.703", |ctx| {
+rt::ops::class_value(ctx.global("res.country._order#100.703", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.country._rec_names_search`, odoo/addons/base/models/res_country.py:36-36
 pub fn res_country___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._rec_names_search#97.727", |ctx| {
+rt::ops::class_value(ctx.global("res.country._rec_names_search#100.727", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -49496,7 +51103,7 @@ Ok(rt::Value::None)
 
 /// `res.country.group._name`, odoo/addons/base/models/res_country.py:182-182
 pub fn res_country_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._name#97.7672", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._name#100.7672", |ctx| {
 Ok(rt::Value::str("res.country.group"))
 })?, args)
 }
@@ -49585,21 +51192,21 @@ Ok(rt::Value::None)
 
 /// `res.country.state._name`, odoo/addons/base/models/res_country.py:209-209
 pub fn res_country_state___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._name#97.8539", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._name#100.8539", |ctx| {
 Ok(rt::Value::str("res.country.state"))
 })?, args)
 }
 
 /// `res.country.state._order`, odoo/addons/base/models/res_country.py:211-211
 pub fn res_country_state___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._order#97.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._order#100.8606", |ctx| {
 Ok(rt::Value::str("code, id"))
 })?, args)
 }
 
 /// `res.country.state._rec_names_search`, odoo/addons/base/models/res_country.py:212-212
 pub fn res_country_state___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._rec_names_search#97.8630", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._rec_names_search#100.8630", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -49851,21 +51458,21 @@ Ok(rt::Value::None)
 
 /// `res.currency._name`, odoo/addons/base/models/res_currency.py:21-21
 pub fn res_currency___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._name#58.570", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._name#61.570", |ctx| {
 Ok(rt::Value::str("res.currency"))
 })?, args)
 }
 
 /// `res.currency._order`, odoo/addons/base/models/res_currency.py:24-24
 pub fn res_currency___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._order#58.673", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._order#61.673", |ctx| {
 Ok(rt::Value::str("active desc, name"))
 })?, args)
 }
 
 /// `res.currency._rec_names_search`, odoo/addons/base/models/res_currency.py:23-23
 pub fn res_currency___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._rec_names_search#58.627", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._rec_names_search#61.627", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("full_name")]))
 })?, args)
 }
@@ -49938,7 +51545,7 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._check_company_domain`, odoo/addons/base/models/res_currency.py:351-351
 pub fn res_currency_rate___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._check_company_domain#58.16691", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._check_company_domain#61.16691", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -50130,21 +51737,21 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._name`, odoo/addons/base/models/res_currency.py:347-347
 pub fn res_currency_rate___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._name#58.16554", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._name#61.16554", |ctx| {
 Ok(rt::Value::str("res.currency.rate"))
 })?, args)
 }
 
 /// `res.currency.rate._order`, odoo/addons/base/models/res_currency.py:350-350
 pub fn res_currency_rate___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._order#58.16662", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._order#61.16662", |ctx| {
 Ok(rt::Value::str("name desc, id"))
 })?, args)
 }
 
 /// `res.currency.rate._rec_names_search`, odoo/addons/base/models/res_currency.py:349-349
 pub fn res_currency_rate___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._rec_names_search#58.16621", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._rec_names_search#61.16621", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("rate")]))
 })?, args)
 }
@@ -50909,14 +52516,14 @@ Ok(rt::Value::None)
 
 /// `res.lang._name`, odoo/addons/base/models/res_lang.py:58-58
 pub fn res_lang___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._name#55.1601", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._name#58.1601", |ctx| {
 Ok(rt::Value::str("res.lang"))
 })?, args)
 }
 
 /// `res.lang._order`, odoo/addons/base/models/res_lang.py:60-60
 pub fn res_lang___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._order#55.1655", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._order#58.1655", |ctx| {
 Ok(rt::Value::str("active desc,name"))
 })?, args)
 }
@@ -51228,7 +52835,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._check_company_domain`, odoo/addons/base/models/res_partner.py:192-192
 pub fn res_partner___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._check_company_domain#57.8862", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._check_company_domain#60.8862", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -51285,7 +52892,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._complete_name_displayed_types`, odoo/addons/base/models/res_partner.py:195-195
 pub fn res_partner___complete_name_displayed_types_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._complete_name_displayed_types#57.9018", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._complete_name_displayed_types#60.9018", |ctx| {
 Ok(rt::Value::tuple(vec![rt::Value::str("invoice"), rt::Value::str("delivery"), rt::Value::str("other")]))
 })?, args)
 }
@@ -52798,14 +54405,14 @@ Ok(rt::Value::None)
 
 /// `res.partner._name`, odoo/addons/base/models/res_partner.py:185-185
 pub fn res_partner___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._name#57.8433", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._name#60.8433", |ctx| {
 Ok(rt::Value::str("res.partner"))
 })?, args)
 }
 
 /// `res.partner._order`, odoo/addons/base/models/res_partner.py:188-188
 pub fn res_partner___order_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._order#57.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._order#60.8606", |ctx| {
 Ok(rt::Value::str("complete_name ASC, id DESC"))
 })?, args)
 }
@@ -52874,7 +54481,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._rec_names_search`, odoo/addons/base/models/res_partner.py:189-189
 pub fn res_partner___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._rec_names_search#57.8648", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._rec_names_search#60.8648", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("complete_name"), rt::Value::str("email"), rt::Value::str("ref"), rt::Value::str("vat"), rt::Value::str("company_registry")]))
 })?, args)
 }
@@ -53155,7 +54762,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._check_company_domain`, odoo/addons/base/models/res_bank.py:78-78
 pub fn res_partner_bank___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._check_company_domain#53.2423", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._check_company_domain#56.2423", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -53387,7 +54994,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._name`, odoo/addons/base/models/res_bank.py:74-74
 pub fn res_partner_bank___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._name#53.2300", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._name#56.2300", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
 }
@@ -53397,21 +55004,21 @@ pub fn res_partner_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::res_partner_bank___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("res.partner.bank._name#76.347", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._name#79.347", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
 }
 
 /// `res.partner.bank._order`, odoo/addons/base/models/res_bank.py:77-77
 pub fn res_partner_bank___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._order#53.2395", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._order#56.2395", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
 
 /// `res.partner.bank._rec_name`, odoo/addons/base/models/res_bank.py:75-75
 pub fn res_partner_bank___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._rec_name#53.2331", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._rec_name#56.2331", |ctx| {
 Ok(rt::Value::str("acc_number"))
 })?, args)
 }
@@ -53892,21 +55499,21 @@ Ok(rt::Value::None)
 
 /// `res.partner.category._name`, odoo/addons/base/models/res_partner.py:140-140
 pub fn res_partner_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._name#57.6563", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._name#60.6563", |ctx| {
 Ok(rt::Value::str("res.partner.category"))
 })?, args)
 }
 
 /// `res.partner.category._order`, odoo/addons/base/models/res_partner.py:142-142
 pub fn res_partner_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._order#57.6632", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._order#60.6632", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.partner.category._parent_store`, odoo/addons/base/models/res_partner.py:143-143
 pub fn res_partner_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._parent_store#57.6656", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._parent_store#60.6656", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -53936,14 +55543,14 @@ Ok(rt::Value::None)
 
 /// `res.partner.industry._name`, odoo/addons/base/models/res_partner.py:1277-1277
 pub fn res_partner_industry___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._name#57.63349", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._name#60.63349", |ctx| {
 Ok(rt::Value::str("res.partner.industry"))
 })?, args)
 }
 
 /// `res.partner.industry._order`, odoo/addons/base/models/res_partner.py:1279-1279
 pub fn res_partner_industry___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._order#57.63414", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._order#60.63414", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
@@ -54523,13 +56130,13 @@ rt::func("<lambda>", move |ctx, args| {
 let mut p = rt::Params::new("<lambda>", args);
 let mut l_user = p.required("user")?;
 p.finish()?;
-Ok({ let b2 = rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "name")?; if !rt::ops::truth(&b2)? { b2 } else { ctx.host.function(ctx, "odoo.tools.is_html_empty", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "signature")?))? } })
+Ok({ let b2 = rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "name")?; if !rt::ops::truth(&b2)? { b2 } else { self::odoo_tools_mail__is_html_empty(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "signature")?))? } })
 })
 }))?)?;
 while let Some(v3) = it1.next()? {
 l_user = v3;
 {
-let v4 = rt::ops::binary(rt::ops::Op::Mod, &ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<div>%s</div>")))?, &rt::ops::getitem(ctx, &rt::call::load(&l_user, "user")?, &rt::Value::str("name"))?)?;
+let v4 = rt::ops::binary(rt::ops::Op::Mod, &rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::Value::str("<div>%s</div>")))?, &rt::ops::getitem(ctx, &rt::call::load(&l_user, "user")?, &rt::Value::str("name"))?)?;
 rt::ops::setattr(ctx, &rt::call::load(&l_user, "user")?, "signature", v4.clone())?;
 }
 }
@@ -56152,28 +57759,28 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._name`, addons/account/models/sequence_mixin.py:24-24
 pub fn sequence_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._name#67.612", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._name#70.612", |ctx| {
 Ok(rt::Value::str("sequence.mixin"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_date_field`, addons/account/models/sequence_mixin.py:28-28
 pub fn sequence_mixin___sequence_date_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_date_field#67.711", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_date_field#70.711", |ctx| {
 Ok(rt::Value::str("date"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_field`, addons/account/models/sequence_mixin.py:27-27
 pub fn sequence_mixin___sequence_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_field#67.682", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_field#70.682", |ctx| {
 Ok(rt::Value::str("name"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_fixed_regex`, addons/account/models/sequence_mixin.py:45-45
 pub fn sequence_mixin___sequence_fixed_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_fixed_regex#67.1644", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_fixed_regex#70.1644", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_suffix = self::sequence_mixin__suffix_get(ctx, rt::Args::new())?;
 Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, "prefix")?)?, "(?P<seq>\\d{0,9})".to_string(), rt::format::text(&rt::call::load(&l_suffix, "suffix")?)?, "$".to_string()].concat()))
@@ -56182,7 +57789,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_index`, addons/account/models/sequence_mixin.py:29-29
 pub fn sequence_mixin___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_index#67.745", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_index#70.745", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -56234,7 +57841,7 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._sequence_monthly_regex`, addons/account/models/sequence_mixin.py:43-43
 pub fn sequence_mixin___sequence_monthly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_monthly_regex#67.1427", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_monthly_regex#70.1427", |ctx| {
 let l_month = self::sequence_mixin__month_get(ctx, rt::Args::new())?;
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix3 = self::sequence_mixin__prefix3_get(ctx, rt::Args::new())?;
@@ -56247,7 +57854,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_year_range_monthly_regex`, addons/account/models/sequence_mixin.py:41-41
 pub fn sequence_mixin___sequence_year_range_monthly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_monthly_regex#67.1194", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_monthly_regex#70.1194", |ctx| {
 let l_month = self::sequence_mixin__month_get(ctx, rt::Args::new())?;
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix2 = self::sequence_mixin__prefix2_get(ctx, rt::Args::new())?;
@@ -56261,7 +57868,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_year_range_regex`, addons/account/models/sequence_mixin.py:42-42
 pub fn sequence_mixin___sequence_year_range_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_regex#67.1327", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_regex#70.1327", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix2 = self::sequence_mixin__prefix2_get(ctx, rt::Args::new())?;
 let l_prefix3 = self::sequence_mixin__prefix3_get(ctx, rt::Args::new())?;
@@ -56275,7 +57882,7 @@ Ok(rt::Value::str(["^(?:".to_string(), rt::format::text(&rt::call::load(&l_prefi
 
 /// `sequence.mixin._sequence_yearly_regex`, addons/account/models/sequence_mixin.py:44-44
 pub fn sequence_mixin___sequence_yearly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_yearly_regex#67.1524", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_yearly_regex#70.1524", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_seq = self::sequence_mixin__seq_get(ctx, rt::Args::new())?;
 let l_suffix = self::sequence_mixin__suffix_get(ctx, rt::Args::new())?;
@@ -56379,42 +57986,42 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin.month`, addons/account/models/sequence_mixin.py:35-35
 pub fn sequence_mixin__month_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.month#67.901", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.month#70.901", |ctx| {
 Ok(rt::Value::str("(?P<month>(0[1-9]|1[0-2]))"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix2`, addons/account/models/sequence_mixin.py:32-32
 pub fn sequence_mixin__prefix2_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix2#67.807", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix2#70.807", |ctx| {
 Ok(rt::Value::str("(?P<prefix2>\\D)"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix3`, addons/account/models/sequence_mixin.py:33-33
 pub fn sequence_mixin__prefix3_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix3#67.840", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix3#70.840", |ctx| {
 Ok(rt::Value::str("(?P<prefix3>\\D+?)"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix`, addons/account/models/sequence_mixin.py:31-31
 pub fn sequence_mixin__prefix_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix#67.774", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix#70.774", |ctx| {
 Ok(rt::Value::str("(?P<prefix1>.*?)"))
 })?, args)
 }
 
 /// `sequence.mixin.seq`, addons/account/models/sequence_mixin.py:34-34
 pub fn sequence_mixin__seq_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.seq#67.875", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.seq#70.875", |ctx| {
 Ok(rt::Value::str("(?P<seq>\\d*)"))
 })?, args)
 }
 
 /// `sequence.mixin.suffix`, addons/account/models/sequence_mixin.py:39-39
 pub fn sequence_mixin__suffix_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.suffix#67.1160", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.suffix#70.1160", |ctx| {
 Ok(rt::Value::str("(?P<suffix>\\D*?)"))
 })?, args)
 }
@@ -56438,14 +58045,14 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin.year`, addons/account/models/sequence_mixin.py:37-37
 pub fn sequence_mixin__year_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.year#67.1008", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.year#70.1008", |ctx| {
 Ok(rt::Value::str("(?P<year>((?<=\\D)|(?<=^))((19|20|21)\\d{2}|(\\d{2}(?=\\D))))"))
 })?, args)
 }
 
 /// `sequence.mixin.year_end`, addons/account/models/sequence_mixin.py:38-38
 pub fn sequence_mixin__year_end_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.year_end#67.1080", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.year_end#70.1080", |ctx| {
 Ok(rt::Value::str("(?P<year_end>((?<=\\D)|(?<=^))((19|20|21)\\d{2}|(\\d{2}(?=\\D))))"))
 })?, args)
 }
@@ -56665,28 +58272,28 @@ Ok(rt::Value::None)
 
 /// `uom.uom._name`, addons/uom/models/uom_uom.py:18-18
 pub fn uom_uom___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._name#98.449", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._name#101.449", |ctx| {
 Ok(rt::Value::str("uom.uom"))
 })?, args)
 }
 
 /// `uom.uom._order`, addons/uom/models/uom_uom.py:22-22
 pub fn uom_uom___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._order#98.578", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._order#101.578", |ctx| {
 Ok(rt::Value::str("sequence, relative_uom_id, id"))
 })?, args)
 }
 
 /// `uom.uom._parent_name`, addons/uom/models/uom_uom.py:20-20
 pub fn uom_uom___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_name#98.516", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_name#101.516", |ctx| {
 Ok(rt::Value::str("relative_uom_id"))
 })?, args)
 }
 
 /// `uom.uom._parent_store`, addons/uom/models/uom_uom.py:21-21
 pub fn uom_uom___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_store#98.553", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_store#101.553", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -57743,7 +59350,7 @@ Ok(rt::Flow::Return(v6)) => {
 return Ok(v6);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e7) if matches!(&*e7.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e7) if matches!(&*e7.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 rt::ops::call_method(ctx, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__const__logger(ctx)? }, "exception", rt::Args::new().pos(rt::Value::str("Invalid operator for a binary field")))?;
 }
 Err(e7) => return Err(e7),
@@ -57964,7 +59571,7 @@ Ok(rt::Flow::Return(v4)) => {
 return Ok(v4);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e5) if matches!(&*e5.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e5) if matches!(&*e5.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 self::odoo_tools_date_utils__parse_date(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))?;
 return Ok(rt::call::load(&l_value, "value")?);
 }
@@ -58031,7 +59638,7 @@ Ok(rt::Flow::Return(v4)) => {
 return Ok(v4);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e5) if matches!(&*e5.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e5) if matches!(&*e5.kind, "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 {
 let v6 = { self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains___value_to_datetime(ctx, rt::Args::new().pos(self::odoo_tools_date_utils__parse_date(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_env, "env")?))?).pos(rt::call::load(&l_env, "env")?))? };
 let mut u7 = rt::ops::unpack(&v6.clone(), 2)?;
@@ -59022,7 +60629,7 @@ break;
 Ok(rt::Flow::Continue) => {
 continue;
 }
-Err(e36) if matches!(&*e36.kind, "KeyError" | "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e36) if matches!(&*e36.kind, "KeyError" | "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::Value::str(["Invalid term ".to_string(), rt::format::text(&rt::Value::str(rt::format::shown(&rt::call::load(&l_term, "term")?)?))?, " in expression date: ".to_string(), rt::format::text(&rt::Value::str(rt::format::shown(&rt::call::load(&l_value, "value")?)?))?].concat())));
 return Err(e);
 }
@@ -59755,6 +61362,28 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.tools.mail.formataddr")
 }
 
+/// `odoo.tools.mail.is_html_empty`, odoo/tools/mail.py:492-505
+pub fn odoo_tools_mail__is_html_empty(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("is_html_empty", args);
+let mut l_html_content = p.required("html_content")?;
+p.finish()?;
+let mut l_icon_re = rt::Value::Unbound;
+let mut l_tag_re = rt::Value::Unbound;
+let mut l_text_content = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::call::load(&l_html_content, "html_content")?)?) {
+return Ok(rt::Value::Bool(true));
+}
+l_icon_re = rt::Value::str("<\\s*(i|span)\\b(\\s+[A-Za-z_-][A-Za-z0-9-_]*(\\s*=\\s*[\\'\"][^\"\\']*[\\'\"])?)*\\s*\\bclass\\s*=\\s*[\"\\'][^\"\\']*\\b(fa|fab|fad|far|oi)\\b");
+l_tag_re = rt::Value::str("<\\s*\\/?(?:p|div|section|span|br|b|i|font)\\b(?:(\\s+[A-Za-z_-][A-Za-z0-9-_]*(\\s*=\\s*[\\'\"][^\"\\']*[\\'\"]))*)(?:\\s*>|\\s*\\/\\s*>)");
+l_text_content = ctx.host.function(ctx, "html.unescape", rt::Args::new().pos(rt::builtins::call(ctx, "re.sub", rt::Args::new().pos(rt::call::load(&l_tag_re, "tag_re")?).pos(rt::Value::str("")).pos(rt::call::load(&l_html_content, "html_content")?))?))?;
+return Ok({ let b1 = rt::Value::Bool(!(rt::ops::truth(&rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_text_content, "text_content")?, "strip", rt::Args::new())?))?)?)); if !rt::ops::truth(&b1)? { b1 } else { rt::Value::Bool(!(rt::ops::truth(&rt::builtins::call(ctx, "re.search", rt::Args::new().pos(rt::call::load(&l_icon_re, "icon_re")?).pos(rt::call::load(&l_html_content, "html_content")?))?)?)) } });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.mail.is_html_empty")
+}
+
 /// `odoo.tools.json.json_default`, odoo/tools/json.py:62-76. Not lowered.
 pub fn odoo_tools_json__json_default(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("odoo.tools.json.json_default: name_not_resolved (odoo.tools.func.lazy) at odoo/tools/json.py:68")
@@ -59780,7 +61409,7 @@ Ok(rt::Flow::Return(v2)) => {
 return Ok(v2);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e3) if matches!(&*e3.kind, "AssertionError" | "NotImplementedError" | "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e3) if matches!(&*e3.kind, "AssertionError" | "NotImplementedError" | "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 l_e = rt::Value::Error(std::rc::Rc::new(e3.clone()));
 let flow4: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
 return Ok(rt::Flow::Return(rt::Value::list(vec![rt::Value::str("refused"), rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::call::load(&l_e, "e")?))?])));
@@ -60240,6 +61869,23 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.addons.base.models.ir_sequence._update_nogap")
 }
 
+/// `odoo.addons.account.models.mail_message._subselect_domain`, addons/account/models/mail_message.py:7-9
+pub fn odoo_addons_account_models_mail_message___subselect_domain(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_subselect_domain", args);
+let mut l_model = p.required("model")?;
+let mut l_field_name = p.required("field_name")?;
+let mut l_domain = p.required("domain")?;
+p.finish()?;
+let mut l_query = rt::Value::Unbound;
+l_query = rt::ops::call_method(ctx, &rt::call::load(&l_model, "model")?, "_search", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::call::load(&l_field_name, "field_name")?).pos(rt::Value::str("!=")).pos(rt::Value::Bool(false)))?, &rt::call::load(&l_domain, "domain")?)?).kw("active_test", rt::Value::Bool(false)).kw("bypass_access", rt::Value::Bool(true)))?;
+return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("id")).pos(rt::Value::str("in")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_query, "query")?, "subselect", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_model, "model")?, "_field_to_sql", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_query, "query")?, "table")?).pos(rt::call::load(&l_field_name, "field_name")?).pos(rt::call::load(&l_query, "query")?))?))?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.addons.account.models.mail_message._subselect_domain")
+}
+
 /// `odoo.addons.base.models.res_bank.sanitize_account_number`, odoo/addons/base/models/res_bank.py:10-13
 pub fn odoo_addons_base_models_res_bank__sanitize_account_number(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -60661,6 +62307,66 @@ pub fn odoo_addons_mail_models_mail_thread__const_MAX_DIRECT_PUSH(ctx: &rt::Ctx)
 /// `odoo.addons.mail.models.mail_thread._logger`, addons/mail/models/mail_thread.py:55-55
 pub fn odoo_addons_mail_models_mail_thread__const__logger(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.addons.mail.models.mail_thread._logger", |ctx| Ok(rt::builtins::call(ctx, "logging.getLogger", rt::Args::new().pos(rt::Value::str("odoo.addons.mail.models.mail_thread")))?))
+}
+
+/// `odoo.addons.mail.models.mail_message._image_dataurl`, addons/mail/models/mail_message.py:20-20
+pub fn odoo_addons_mail_models_mail_message__const__image_dataurl(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.addons.mail.models.mail_message._image_dataurl", |ctx| Ok(rt::builtins::call(ctx, "re.compile", rt::Args::new().pos(rt::Value::str("(data:image/[a-z]+?);base64,([a-z0-9+/\\n]{3,}=*)\\n*([\\'\"])(?: data-filename=\"([^\"]*)\")?")).pos(rt::builtins::constant("re.I")?))?))
+}
+
+/// `odoo.addons.mail.models.mail_message._logger`, addons/mail/models/mail_message.py:19-19
+pub fn odoo_addons_mail_models_mail_message__const__logger(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.addons.mail.models.mail_message._logger", |ctx| Ok(rt::builtins::call(ctx, "logging.getLogger", rt::Args::new().pos(rt::Value::str("odoo.addons.mail.models.mail_message")))?))
+}
+
+/// `odoo.addons.account.models.mail_message.DOMAINS`, addons/account/models/mail_message.py:13-30
+pub fn odoo_addons_account_models_mail_message__const_DOMAINS(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.addons.account.models.mail_message.DOMAINS", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("res.company"), {
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_rec = p.required("rec")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+Ok(self::odoo_addons_account_models_mail_message___subselect_domain(ctx, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "env")?, &rt::Value::str("account.move.line"))?).pos(rt::Value::str("company_id")).pos(rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("company_id.restrictive_audit_trail")).pos(rt::call::load(&l_operator, "operator")?).pos(rt::call::load(&l_value, "value")?))?))?)
+})
+})?; d1.insert(rt::Value::str("account.move"), {
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_rec = p.required("rec")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("company_id.restrictive_audit_trail"), rt::call::load(&l_operator, "operator")?, rt::call::load(&l_value, "value")?])]))
+})
+})?; d1.insert(rt::Value::str("account.account"), {
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_rec = p.required("rec")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("used"), rt::call::load(&l_operator, "operator")?, rt::call::load(&l_value, "value")?]), rt::Value::tuple(vec![rt::Value::str("company_ids.restrictive_audit_trail"), rt::call::load(&l_operator, "operator")?, rt::call::load(&l_value, "value")?])]))
+})
+})?; d1.insert(rt::Value::str("account.tax"), {
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_rec = p.required("rec")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+Ok(self::odoo_addons_account_models_mail_message___subselect_domain(ctx, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "env")?, &rt::Value::str("account.move.line"))?).pos(rt::Value::str("tax_line_id")).pos(rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("company_id.restrictive_audit_trail")).pos(rt::call::load(&l_operator, "operator")?).pos(rt::call::load(&l_value, "value")?))?))?)
+})
+})?; d1.insert(rt::Value::str("res.partner"), {
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_rec = p.required("rec")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+Ok(self::odoo_addons_account_models_mail_message___subselect_domain(ctx, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "env")?, &rt::Value::str("account.move.line"))?).pos(rt::Value::str("partner_id")).pos(rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("company_id.restrictive_audit_trail")).pos(rt::call::load(&l_operator, "operator")?).pos(rt::call::load(&l_value, "value")?))?))?)
+})
+})?; rt::Value::dict(d1) }))
 }
 
 /// `odoo.addons.account.models.mail_message.bypass_token`, addons/account/models/mail_message.py:12-12
@@ -63652,7 +65358,7 @@ pub fn odoo_orm_domains_DomainCondition___raise(ctx: &rt::Ctx, args: rt::Args) -
 let mut p = rt::Params::new("_raise", args);
 let mut l_self = p.required("self")?;
 let mut l_message = p.required("message")?;
-let mut l_error = p.keyword_only("error").unwrap_or(rt::Value::ErrorClass(&["ValueError", "UnicodeEncodeError", "UnicodeError"]));
+let mut l_error = p.keyword_only("error").unwrap_or(rt::Value::ErrorClass(&["ValueError", "UnicodeEncodeError", "UnicodeError", "binascii.Error"]));
 let mut l_args = p.varargs();
 p.finish()?;
 l_message = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_message, "message")?, &rt::Value::str(" in condition (%r, %r, %r)"))?;
@@ -65048,7 +66754,7 @@ Ok(rt::Flow::Return(v51)) => {
 return Ok(v51);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e52) if matches!(&*e52.kind, "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError") => {
+Err(e52) if matches!(&*e52.kind, "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "binascii.Error") => {
 return Ok(rt::Value::Bool(false));
 }
 Err(e52) => return Err(e52),
@@ -65373,7 +67079,7 @@ pub fn odoo_orm_fields_binary_Binary__convert_to_cache(_ctx: &rt::Ctx, _args: rt
 
 /// `odoo.orm.fields_binary.Binary.convert_to_column`, odoo/orm/fields_binary.py:53-84. Not lowered.
 pub fn odoo_orm_fields_binary_Binary__convert_to_column(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.orm.fields_binary.Binary.convert_to_column: syntax_not_in_subset (bytes) at odoo/orm/fields_binary.py:65")
+    rt::call::not_lowered("odoo.orm.fields_binary.Binary.convert_to_column: name_not_resolved (base64.b64decode) at odoo/orm/fields_binary.py:72")
 }
 
 /// `odoo.orm.fields_binary.Binary.convert_to_record`, odoo/orm/fields_binary.py:110-113
@@ -67871,7 +69577,7 @@ let mut l_translation_state = rt::Value::Unbound;
 l_source_term = rt::call::call(ctx, &l_get_base.get("get_base")?, rt::Args::new().pos(rt::call::load(&l_term, "term")?))?;
 l_translation_state = if (({ let c14 = l_lang.get("lang")?; let c15 = l_base_lang.get("base_lang")?; rt::ops::eq(&c14, &c15)? }) || ({ let c16 = rt::call::load(&l_source_term, "source_term")?; let c17 = rt::call::load(&l_term, "term")?; !rt::ops::eq(&c16, &c17)? })) { rt::Value::str("translated") } else { rt::Value::str("to_translate") };
 l_translation_source_sha = rt::ops::call_method(ctx, &rt::builtins::call(ctx, "hashlib.sha256", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_source_term, "source_term")?, "encode", rt::Args::new())?))?, "hexdigest", rt::Args::new())?;
-return Ok(rt::Value::str(["<span ".to_string(), rt::format::text(&if rt::ops::truth(&l_delay_translation.get("delay_translation")?)? { rt::Value::str("class=\"o_delay_translation\" ") } else { rt::Value::str("") })?, "data-oe-model=\"".to_string(), rt::format::text(&ctx.host.function(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::attr(ctx, &l_record.get("record")?, "_name")?))?)?, "\" ".to_string(), "data-oe-id=\"".to_string(), rt::format::text(&ctx.host.function(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::attr(ctx, &l_record.get("record")?, "id")?))?)?, "\" ".to_string(), "data-oe-field=\"".to_string(), rt::format::text(&ctx.host.function(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "name")?))?)?, "\" ".to_string(), "data-oe-translation-state=\"".to_string(), rt::format::text(&rt::call::load(&l_translation_state, "translation_state")?)?, "\" ".to_string(), "data-oe-translation-source-sha=\"".to_string(), rt::format::text(&rt::call::load(&l_translation_source_sha, "translation_source_sha")?)?, "\"".to_string(), ">".to_string(), rt::format::text(&rt::call::load(&l_term, "term")?)?, "</span>".to_string()].concat()));
+return Ok(rt::Value::str(["<span ".to_string(), rt::format::text(&if rt::ops::truth(&l_delay_translation.get("delay_translation")?)? { rt::Value::str("class=\"o_delay_translation\" ") } else { rt::Value::str("") })?, "data-oe-model=\"".to_string(), rt::format::text(&rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::attr(ctx, &l_record.get("record")?, "_name")?))?)?, "\" ".to_string(), "data-oe-id=\"".to_string(), rt::format::text(&rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::attr(ctx, &l_record.get("record")?, "id")?))?)?, "\" ".to_string(), "data-oe-field=\"".to_string(), rt::format::text(&rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "name")?))?)?, "\" ".to_string(), "data-oe-translation-state=\"".to_string(), rt::format::text(&rt::call::load(&l_translation_state, "translation_state")?)?, "\" ".to_string(), "data-oe-translation-source-sha=\"".to_string(), rt::format::text(&rt::call::load(&l_translation_source_sha, "translation_source_sha")?)?, "\"".to_string(), ">".to_string(), rt::format::text(&rt::call::load(&l_term, "term")?)?, "</span>".to_string()].concat()));
 Ok(rt::Value::None)
 })
 };
@@ -68137,7 +69843,7 @@ l_r = rt::class::super_call(ctx, "odoo.orm.fields_textual.Html", &rt::call::load
 if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_r, "r")?).pos(rt::Value::Builtin("bytes")))?)? {
 l_r = rt::ops::call_method(ctx, &rt::call::load(&l_r, "r")?, "decode", rt::Args::new())?;
 }
-return Ok({ let b1 = rt::call::load(&l_r, "r")?; if !rt::ops::truth(&b1)? { b1 } else { ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::call::load(&l_r, "r")?))? } });
+return Ok({ let b1 = rt::call::load(&l_r, "r")?; if !rt::ops::truth(&b1)? { b1 } else { rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::call::load(&l_r, "r")?))? } });
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -68157,7 +69863,7 @@ l_r = rt::class::super_call(ctx, "odoo.orm.fields_textual.Html", &rt::call::load
 if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_r, "r")?).pos(rt::Value::Builtin("bytes")))?)? {
 l_r = rt::ops::call_method(ctx, &rt::call::load(&l_r, "r")?, "decode", rt::Args::new())?;
 }
-return Ok({ let b1 = rt::call::load(&l_r, "r")?; if !rt::ops::truth(&b1)? { b1 } else { ctx.host.function(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::call::load(&l_r, "r")?))? } });
+return Ok({ let b1 = rt::call::load(&l_r, "r")?; if !rt::ops::truth(&b1)? { b1 } else { rt::builtins::call(ctx, "markupsafe.Markup", rt::Args::new().pos(rt::call::load(&l_r, "r")?))? } });
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -68430,7 +70136,7 @@ break;
 Ok(rt::Flow::Continue) => {
 continue;
 }
-Err(e13) if matches!(&*e13.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.UniqueViolation") => {
+Err(e13) if matches!(&*e13.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.UniqueViolation") => {
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "base_field")?, "manual")?)?) {
 return Err(e13.clone());
 }
@@ -70950,6 +72656,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_constrains_cash_basis_transition_account_reconcile", f: account_account___constrains_cash_basis_transition_account_reconcile },
     rt::Method { model: "account.account", name: "_constrains_reconcile", f: account_account___constrains_reconcile },
     rt::Method { model: "account.account", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "account.account", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "account.account", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "account.account", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "account.account", name: "_depends@get", f: base___depends_get },
@@ -70958,6 +72665,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_fetch_query", f: base___fetch_query },
     rt::Method { model: "account.account", name: "_field_to_sql", f: account_account___field_to_sql },
     rt::Method { model: "account.account", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "account.account", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "account.account", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "account.account", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "account.account", name: "_get_closest_parent_account", f: account_account___get_closest_parent_account },
@@ -71104,6 +72812,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account.tag", name: "_check_company_domain", f: base___check_company_domain },
     rt::Method { model: "account.account.tag", name: "_check_field_access", f: base___check_field_access },
     rt::Method { model: "account.account.tag", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "account.account.tag", name: "_compute_display_name", f: account_account_tag___compute_display_name },
     rt::Method { model: "account.account.tag", name: "_convert_to_write", f: base___convert_to_write },
     rt::Method { model: "account.account.tag", name: "_depends@get", f: base___depends_get },
     rt::Method { model: "account.account.tag", name: "_fetch_query", f: base___fetch_query },
@@ -71178,6 +72887,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "_compute_debit_credit_balance", f: account_analytic_account___compute_debit_credit_balance },
     rt::Method { model: "account.analytic.account", name: "_compute_display_name", f: account_analytic_account___compute_display_name },
     rt::Method { model: "account.analytic.account", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "account.analytic.account", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "account.analytic.account", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "account.analytic.account", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "account.analytic.account", name: "_depends@get", f: base___depends_get },
@@ -71186,6 +72896,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "_fetch_query", f: base___fetch_query },
     rt::Method { model: "account.analytic.account", name: "_field_to_sql", f: base___field_to_sql },
     rt::Method { model: "account.analytic.account", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "account.analytic.account", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "account.analytic.account", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "account.analytic.account", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "account.analytic.account", name: "_get_customer_information", f: mail_thread___get_customer_information },
@@ -72270,6 +73981,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_compute_show_refresh_out_einvoices_status_button", f: account_journal___compute_show_refresh_out_einvoices_status_button },
     rt::Method { model: "account.journal", name: "_compute_suspense_account_id", f: account_journal___compute_suspense_account_id },
     rt::Method { model: "account.journal", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "account.journal", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "account.journal", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "account.journal", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "account.journal", name: "_default_inbound_payment_methods", f: account_journal___default_inbound_payment_methods },
@@ -72280,6 +73992,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_fetch_query", f: base___fetch_query },
     rt::Method { model: "account.journal", name: "_field_to_sql", f: base___field_to_sql },
     rt::Method { model: "account.journal", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "account.journal", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "account.journal", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "account.journal", name: "_get_available_payment_method_lines", f: account_journal___get_available_payment_method_lines },
     rt::Method { model: "account.journal", name: "_get_base_lang", f: base___get_base_lang },
@@ -72651,6 +74364,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_constrains_date_sequence", f: sequence_mixin___constrains_date_sequence },
     rt::Method { model: "account.move", name: "_convert_to_write", f: base___convert_to_write },
     rt::Method { model: "account.move", name: "_copy_recurring_entries", f: account_move___copy_recurring_entries },
+    rt::Method { model: "account.move", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "account.move", name: "_creation_message", f: account_move___creation_message },
     rt::Method { model: "account.move", name: "_creation_subtype", f: account_move___creation_subtype },
     rt::Method { model: "account.move", name: "_deduce_sequence_number_reset", f: sequence_mixin___deduce_sequence_number_reset },
@@ -72665,6 +74379,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_field_to_sql", f: account_move___field_to_sql },
     rt::Method { model: "account.move", name: "_field_will_change", f: account_move___field_will_change },
     rt::Method { model: "account.move", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "account.move", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "account.move", name: "_get_accounting_date", f: account_move___get_accounting_date },
     rt::Method { model: "account.move", name: "_get_accounting_date_source", f: account_move___get_accounting_date_source },
     rt::Method { model: "account.move", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
@@ -73312,6 +75027,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_compute_suitable_payment_token_ids", f: account_payment___compute_suitable_payment_token_ids },
     rt::Method { model: "account.payment", name: "_compute_use_electronic_payment_method", f: account_payment___compute_use_electronic_payment_method },
     rt::Method { model: "account.payment", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "account.payment", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "account.payment", name: "_create_payment_transaction", f: account_payment___create_payment_transaction },
     rt::Method { model: "account.payment", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "account.payment", name: "_creation_subtype", f: mail_thread___creation_subtype },
@@ -73324,6 +75040,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_filtered_access", f: base___filtered_access },
     rt::Method { model: "account.payment", name: "_generate_journal_entry", f: account_payment___generate_journal_entry },
     rt::Method { model: "account.payment", name: "_generate_move_vals", f: account_payment___generate_move_vals },
+    rt::Method { model: "account.payment", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "account.payment", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "account.payment", name: "_get_aml_default_display_name_list", f: account_payment___get_aml_default_display_name_list },
     rt::Method { model: "account.payment", name: "_get_base_lang", f: base___get_base_lang },
@@ -73924,6 +75641,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_constrains_cash_basis_transition_account", f: account_tax___constrains_cash_basis_transition_account },
     rt::Method { model: "account.tax", name: "_constrains_name", f: account_tax___constrains_name },
     rt::Method { model: "account.tax", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "account.tax", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "account.tax", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "account.tax", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "account.tax", name: "_depends@get", f: base___depends_get },
@@ -73948,6 +75666,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_filter_taxes_by_company", f: account_tax___filter_taxes_by_company },
     rt::Method { model: "account.tax", name: "_filtered_access", f: base___filtered_access },
     rt::Method { model: "account.tax", name: "_flatten_taxes_and_sort_them", f: account_tax___flatten_taxes_and_sort_them },
+    rt::Method { model: "account.tax", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "account.tax", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "account.tax", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "account.tax", name: "_get_base_line_field_value_from_record", f: account_tax___get_base_line_field_value_from_record },
@@ -75956,6 +77675,79 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "update", f: base__update },
     rt::Method { model: "mail.activity.mixin", name: "with_user", f: base__with_user },
     rt::Method { model: "mail.activity.mixin", name: "write", f: mail_activity_mixin__write },
+    rt::Method { model: "mail.alias", name: "_as_query", f: base___as_query },
+    rt::Method { model: "mail.alias", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "mail.alias", name: "_check_access", f: base___check_access },
+    rt::Method { model: "mail.alias", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "mail.alias", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "mail.alias", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "mail.alias", name: "_check_unique", f: mail_alias___check_unique },
+    rt::Method { model: "mail.alias", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "mail.alias", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "mail.alias", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "mail.alias", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "mail.alias", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "mail.alias", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "mail.alias", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "mail.alias", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "mail.alias", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "mail.alias", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "mail.alias", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "mail.alias", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "mail.alias", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "mail.alias", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "mail.alias", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "mail.alias", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "mail.alias", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "mail.alias", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "mail.alias", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "mail.alias", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "mail.alias", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "mail.alias", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "mail.alias", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "mail.alias", name: "_modified", f: base___modified },
+    rt::Method { model: "mail.alias", name: "_modified_triggers", f: base___modified_triggers },
+    rt::Method { model: "mail.alias", name: "_module@get", f: base___module_get },
+    rt::Method { model: "mail.alias", name: "_name@get", f: mail_alias___name_get },
+    rt::Method { model: "mail.alias", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "mail.alias", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "mail.alias", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "mail.alias", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "mail.alias", name: "_order@get", f: mail_alias___order_get },
+    rt::Method { model: "mail.alias", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "mail.alias", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "mail.alias", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "mail.alias", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "mail.alias", name: "_read_format", f: base___read_format },
+    rt::Method { model: "mail.alias", name: "_rec_name@get", f: mail_alias___rec_name_get },
+    rt::Method { model: "mail.alias", name: "_rec_names_search@get", f: mail_alias___rec_names_search_get },
+    rt::Method { model: "mail.alias", name: "_sanitize_alias_name", f: mail_alias___sanitize_alias_name },
+    rt::Method { model: "mail.alias", name: "_search", f: base___search },
+    rt::Method { model: "mail.alias", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "mail.alias", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "mail.alias", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "mail.alias", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "mail.alias", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "mail.alias", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "mail.alias", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "mail.alias", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "mail.alias", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "mail.alias", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.alias", name: "create", f: mail_alias__create },
+    rt::Method { model: "mail.alias", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "mail.alias", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "mail.alias", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "mail.alias", name: "has_access", f: base__has_access },
+    rt::Method { model: "mail.alias", name: "modified", f: base__modified },
+    rt::Method { model: "mail.alias", name: "read", f: base__read },
+    rt::Method { model: "mail.alias", name: "search", f: base__search },
+    rt::Method { model: "mail.alias", name: "search_count", f: base__search_count },
+    rt::Method { model: "mail.alias", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "mail.alias", name: "search_read", f: base__search_read },
+    rt::Method { model: "mail.alias", name: "unlink", f: base__unlink },
+    rt::Method { model: "mail.alias", name: "update", f: base__update },
+    rt::Method { model: "mail.alias", name: "with_user", f: base__with_user },
+    rt::Method { model: "mail.alias", name: "write", f: mail_alias__write },
     rt::Method { model: "mail.alias.domain", name: "_as_query", f: base___as_query },
     rt::Method { model: "mail.alias.domain", name: "_cache@get", f: base___cache_get },
     rt::Method { model: "mail.alias.domain", name: "_check_access", f: base___check_access },
@@ -76105,12 +77897,89 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.followers", name: "update", f: base__update },
     rt::Method { model: "mail.followers", name: "with_user", f: base__with_user },
     rt::Method { model: "mail.followers", name: "write", f: mail_followers__write },
+    rt::Method { model: "mail.guest", name: "_as_query", f: base___as_query },
+    rt::Method { model: "mail.guest", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "mail.guest", name: "_check_access", f: base___check_access },
+    rt::Method { model: "mail.guest", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "mail.guest", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "mail.guest", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "mail.guest", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "mail.guest", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "mail.guest", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "mail.guest", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "mail.guest", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "mail.guest", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "mail.guest", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "mail.guest", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "mail.guest", name: "_get_guest_from_context", f: mail_guest___get_guest_from_context },
+    rt::Method { model: "mail.guest", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "mail.guest", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "mail.guest", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "mail.guest", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "mail.guest", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "mail.guest", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "mail.guest", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "mail.guest", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "mail.guest", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "mail.guest", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "mail.guest", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "mail.guest", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "mail.guest", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "mail.guest", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "mail.guest", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "mail.guest", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "mail.guest", name: "_modified", f: base___modified },
+    rt::Method { model: "mail.guest", name: "_modified_triggers", f: base___modified_triggers },
+    rt::Method { model: "mail.guest", name: "_module@get", f: base___module_get },
+    rt::Method { model: "mail.guest", name: "_name@get", f: mail_guest___name_get },
+    rt::Method { model: "mail.guest", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "mail.guest", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "mail.guest", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "mail.guest", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "mail.guest", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "mail.guest", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "mail.guest", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "mail.guest", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "mail.guest", name: "_read_format", f: base___read_format },
+    rt::Method { model: "mail.guest", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "mail.guest", name: "_search", f: base___search },
+    rt::Method { model: "mail.guest", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "mail.guest", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "mail.guest", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "mail.guest", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "mail.guest", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "mail.guest", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "mail.guest", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "mail.guest", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "mail.guest", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "mail.guest", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.guest", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "mail.guest", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "mail.guest", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "mail.guest", name: "has_access", f: base__has_access },
+    rt::Method { model: "mail.guest", name: "modified", f: base__modified },
+    rt::Method { model: "mail.guest", name: "read", f: base__read },
+    rt::Method { model: "mail.guest", name: "search", f: base__search },
+    rt::Method { model: "mail.guest", name: "search_count", f: base__search_count },
+    rt::Method { model: "mail.guest", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "mail.guest", name: "search_read", f: base__search_read },
+    rt::Method { model: "mail.guest", name: "unlink", f: base__unlink },
+    rt::Method { model: "mail.guest", name: "update", f: base__update },
+    rt::Method { model: "mail.guest", name: "with_user", f: base__with_user },
     rt::Method { model: "mail.message", name: "_as_query", f: base___as_query },
     rt::Method { model: "mail.message", name: "_cache@get", f: base___cache_get },
     rt::Method { model: "mail.message", name: "_check_access", f: mail_message___check_access },
     rt::Method { model: "mail.message", name: "_check_company_domain", f: base___check_company_domain },
     rt::Method { model: "mail.message", name: "_check_field_access", f: base___check_field_access },
     rt::Method { model: "mail.message", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "mail.message", name: "_compute_account_audit_log_account_id", f: mail_message___compute_account_audit_log_account_id },
+    rt::Method { model: "mail.message", name: "_compute_account_audit_log_company_id", f: mail_message___compute_account_audit_log_company_id },
+    rt::Method { model: "mail.message", name: "_compute_account_audit_log_move_id", f: mail_message___compute_account_audit_log_move_id },
+    rt::Method { model: "mail.message", name: "_compute_account_audit_log_partner_id", f: mail_message___compute_account_audit_log_partner_id },
+    rt::Method { model: "mail.message", name: "_compute_account_audit_log_preview", f: mail_message___compute_account_audit_log_preview },
+    rt::Method { model: "mail.message", name: "_compute_account_audit_log_restricted", f: mail_message___compute_account_audit_log_restricted },
+    rt::Method { model: "mail.message", name: "_compute_account_audit_log_tax_id", f: mail_message___compute_account_audit_log_tax_id },
+    rt::Method { model: "mail.message", name: "_compute_audit_log_related_record_id", f: mail_message___compute_audit_log_related_record_id },
     rt::Method { model: "mail.message", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.message", name: "_convert_to_write", f: base___convert_to_write },
     rt::Method { model: "mail.message", name: "_depends@get", f: base___depends_get },
@@ -76164,6 +78033,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message", name: "_rec_name@get", f: mail_message___rec_name_get },
     rt::Method { model: "mail.message", name: "_rec_names_search@get", f: base___rec_names_search_get },
     rt::Method { model: "mail.message", name: "_search", f: mail_message___search },
+    rt::Method { model: "mail.message", name: "_search_account_audit_log_restricted", f: mail_message___search_account_audit_log_restricted },
     rt::Method { model: "mail.message", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "mail.message", name: "_table_query@get", f: base___table_query_get },
     rt::Method { model: "mail.message", name: "_table_sql@get", f: base___table_sql_get },
@@ -76338,6 +78208,77 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.notification", name: "update", f: base__update },
     rt::Method { model: "mail.notification", name: "with_user", f: base__with_user },
     rt::Method { model: "mail.notification", name: "write", f: mail_notification__write },
+    rt::Method { model: "mail.scheduled.message", name: "_as_query", f: base___as_query },
+    rt::Method { model: "mail.scheduled.message", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "mail.scheduled.message", name: "_check", f: mail_scheduled_message___check },
+    rt::Method { model: "mail.scheduled.message", name: "_check_access", f: base___check_access },
+    rt::Method { model: "mail.scheduled.message", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "mail.scheduled.message", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "mail.scheduled.message", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "mail.scheduled.message", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "mail.scheduled.message", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "mail.scheduled.message", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "mail.scheduled.message", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "mail.scheduled.message", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "mail.scheduled.message", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "mail.scheduled.message", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "mail.scheduled.message", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "mail.scheduled.message", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "mail.scheduled.message", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "mail.scheduled.message", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "mail.scheduled.message", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "mail.scheduled.message", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "mail.scheduled.message", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "mail.scheduled.message", name: "_modified", f: base___modified },
+    rt::Method { model: "mail.scheduled.message", name: "_modified_triggers", f: base___modified_triggers },
+    rt::Method { model: "mail.scheduled.message", name: "_module@get", f: base___module_get },
+    rt::Method { model: "mail.scheduled.message", name: "_name@get", f: mail_scheduled_message___name_get },
+    rt::Method { model: "mail.scheduled.message", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "mail.scheduled.message", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "mail.scheduled.message", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "mail.scheduled.message", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "mail.scheduled.message", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "mail.scheduled.message", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "mail.scheduled.message", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "mail.scheduled.message", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "mail.scheduled.message", name: "_read_format", f: base___read_format },
+    rt::Method { model: "mail.scheduled.message", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "mail.scheduled.message", name: "_search", f: mail_scheduled_message___search },
+    rt::Method { model: "mail.scheduled.message", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "mail.scheduled.message", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "mail.scheduled.message", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "mail.scheduled.message", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "mail.scheduled.message", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "mail.scheduled.message", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "mail.scheduled.message", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "mail.scheduled.message", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "mail.scheduled.message", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "mail.scheduled.message", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.scheduled.message", name: "create", f: mail_scheduled_message__create },
+    rt::Method { model: "mail.scheduled.message", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "mail.scheduled.message", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "mail.scheduled.message", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "mail.scheduled.message", name: "has_access", f: base__has_access },
+    rt::Method { model: "mail.scheduled.message", name: "modified", f: base__modified },
+    rt::Method { model: "mail.scheduled.message", name: "read", f: base__read },
+    rt::Method { model: "mail.scheduled.message", name: "search", f: base__search },
+    rt::Method { model: "mail.scheduled.message", name: "search_count", f: base__search_count },
+    rt::Method { model: "mail.scheduled.message", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "mail.scheduled.message", name: "search_read", f: base__search_read },
+    rt::Method { model: "mail.scheduled.message", name: "unlink", f: mail_scheduled_message__unlink },
+    rt::Method { model: "mail.scheduled.message", name: "update", f: base__update },
+    rt::Method { model: "mail.scheduled.message", name: "with_user", f: base__with_user },
+    rt::Method { model: "mail.scheduled.message", name: "write", f: mail_scheduled_message__write },
     rt::Method { model: "mail.thread", name: "_CUSTOMER_HEADERS_LIMIT_COUNT@get", f: mail_thread___CUSTOMER_HEADERS_LIMIT_COUNT_get },
     rt::Method { model: "mail.thread", name: "_as_query", f: base___as_query },
     rt::Method { model: "mail.thread", name: "_cache@get", f: base___cache_get },
@@ -76347,6 +78288,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.thread", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.thread", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "mail.thread", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "mail.thread", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "mail.thread", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "mail.thread", name: "_depends@get", f: base___depends_get },
@@ -76355,6 +78297,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "_fetch_query", f: base___fetch_query },
     rt::Method { model: "mail.thread", name: "_field_to_sql", f: base___field_to_sql },
     rt::Method { model: "mail.thread", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "mail.thread", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "mail.thread", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "mail.thread", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "mail.thread", name: "_get_customer_information", f: mail_thread___get_customer_information },
@@ -76483,6 +78426,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.thread.main.attachment", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.thread.main.attachment", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "mail.thread.main.attachment", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "mail.thread.main.attachment", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "mail.thread.main.attachment", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "mail.thread.main.attachment", name: "_depends@get", f: base___depends_get },
@@ -76491,6 +78435,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "_fetch_query", f: base___fetch_query },
     rt::Method { model: "mail.thread.main.attachment", name: "_field_to_sql", f: base___field_to_sql },
     rt::Method { model: "mail.thread.main.attachment", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "mail.thread.main.attachment", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "mail.thread.main.attachment", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "mail.thread.main.attachment", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "mail.thread.main.attachment", name: "_get_customer_information", f: mail_thread___get_customer_information },
@@ -76624,6 +78569,8 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "_depends@get", f: base___depends_get },
     rt::Method { model: "mail.tracking.value", name: "_fetch_query", f: base___fetch_query },
     rt::Method { model: "mail.tracking.value", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "mail.tracking.value", name: "_filter_free_field_access", f: mail_tracking_value___filter_free_field_access },
+    rt::Method { model: "mail.tracking.value", name: "_filter_has_field_access", f: mail_tracking_value___filter_has_field_access },
     rt::Method { model: "mail.tracking.value", name: "_filtered_access", f: base___filtered_access },
     rt::Method { model: "mail.tracking.value", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "mail.tracking.value", name: "_get_external_ids", f: base___get_external_ids },
@@ -76663,6 +78610,8 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "mail.tracking.value", name: "_table_query@get", f: base___table_query_get },
     rt::Method { model: "mail.tracking.value", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "mail.tracking.value", name: "_tracking_value_format", f: mail_tracking_value___tracking_value_format },
+    rt::Method { model: "mail.tracking.value", name: "_tracking_value_format_model", f: mail_tracking_value___tracking_value_format_model },
     rt::Method { model: "mail.tracking.value", name: "_transient@get", f: base___transient_get },
     rt::Method { model: "mail.tracking.value", name: "_translate@get", f: base___translate_get },
     rt::Method { model: "mail.tracking.value", name: "_traverse_related_sql", f: base___traverse_related_sql },
@@ -76848,6 +78797,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "_compute_display_name", f: product_category___compute_display_name },
     rt::Method { model: "product.category", name: "_compute_product_count", f: product_category___compute_product_count },
     rt::Method { model: "product.category", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "product.category", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "product.category", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "product.category", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "product.category", name: "_depends@get", f: base___depends_get },
@@ -76856,6 +78806,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "_fetch_query", f: base___fetch_query },
     rt::Method { model: "product.category", name: "_field_to_sql", f: base___field_to_sql },
     rt::Method { model: "product.category", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "product.category", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "product.category", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "product.category", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "product.category", name: "_get_customer_information", f: mail_thread___get_customer_information },
@@ -76995,6 +78946,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_compute_tax_string", f: product_product___compute_tax_string },
     rt::Method { model: "product.product", name: "_compute_write_date", f: product_product___compute_write_date },
     rt::Method { model: "product.product", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "product.product", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "product.product", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "product.product", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "product.product", name: "_depends@get", f: base___depends_get },
@@ -77004,6 +78956,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_field_to_sql", f: base___field_to_sql },
     rt::Method { model: "product.product", name: "_filter_to_unlink", f: product_product___filter_to_unlink },
     rt::Method { model: "product.product", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "product.product", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "product.product", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "product.product", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "product.product", name: "_get_customer_information", f: mail_thread___get_customer_information },
@@ -77236,6 +79189,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_compute_weight_uom_name", f: product_template___compute_weight_uom_name },
     rt::Method { model: "product.template", name: "_construct_tax_string", f: product_template___construct_tax_string },
     rt::Method { model: "product.template", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "product.template", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "product.template", name: "_create_first_product_variant", f: product_template___create_first_product_variant },
     rt::Method { model: "product.template", name: "_create_product_variant", f: product_template___create_product_variant },
     rt::Method { model: "product.template", name: "_create_variant_ids", f: product_template___create_variant_ids },
@@ -77251,6 +79205,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_force_default_purchase_tax", f: product_template___force_default_purchase_tax },
     rt::Method { model: "product.template", name: "_force_default_sale_tax", f: product_template___force_default_sale_tax },
     rt::Method { model: "product.template", name: "_force_default_tax", f: product_template___force_default_tax },
+    rt::Method { model: "product.template", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "product.template", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "product.template", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "product.template", name: "_get_category_account", f: product_template___get_category_account },
@@ -77649,6 +79604,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_compute_user_tax_lock_date", f: res_company___compute_user_tax_lock_date },
     rt::Method { model: "res.company", name: "_compute_uses_default_logo", f: res_company___compute_uses_default_logo },
     rt::Method { model: "res.company", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "res.company", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "res.company", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "res.company", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "res.company", name: "_depends@get", f: base___depends_get },
@@ -77659,6 +79615,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_field_to_sql", f: base___field_to_sql },
     rt::Method { model: "res.company", name: "_filtered_access", f: base___filtered_access },
     rt::Method { model: "res.company", name: "_format_lock_dates", f: res_company___format_lock_dates },
+    rt::Method { model: "res.company", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "res.company", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "res.company", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "res.company", name: "_get_company_address_field_names", f: res_company___get_company_address_field_names },
@@ -78489,6 +80446,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_compute_display_name", f: res_partner_bank___compute_display_name },
     rt::Method { model: "res.partner.bank", name: "_compute_sanitized_acc_number", f: res_partner_bank___compute_sanitized_acc_number },
     rt::Method { model: "res.partner.bank", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "res.partner.bank", name: "_create_attachments_for_post", f: mail_thread___create_attachments_for_post },
     rt::Method { model: "res.partner.bank", name: "_creation_message", f: mail_thread___creation_message },
     rt::Method { model: "res.partner.bank", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "res.partner.bank", name: "_depends@get", f: base___depends_get },
@@ -78497,6 +80455,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_fetch_query", f: base___fetch_query },
     rt::Method { model: "res.partner.bank", name: "_field_to_sql", f: base___field_to_sql },
     rt::Method { model: "res.partner.bank", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "res.partner.bank", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "res.partner.bank", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
     rt::Method { model: "res.partner.bank", name: "_get_available_qr_methods", f: res_partner_bank___get_available_qr_methods },
     rt::Method { model: "res.partner.bank", name: "_get_base_lang", f: base___get_base_lang },
@@ -79567,6 +81526,7 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.tools.mail.email_split_and_normalize", odoo_tools_mail__email_split_and_normalize),
     ("odoo.tools.mail.email_split_tuples", odoo_tools_mail__email_split_tuples),
     ("odoo.tools.mail.formataddr", odoo_tools_mail__formataddr),
+    ("odoo.tools.mail.is_html_empty", odoo_tools_mail__is_html_empty),
     ("odoo.tools.json.json_default", odoo_tools_json__json_default),
     ("class_cases.attempt", class_cases__attempt),
     ("class_cases.case_commands", class_cases__case_commands),
@@ -79587,6 +81547,7 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.addons.base.models.ir_sequence._predict_nextval", odoo_addons_base_models_ir_sequence___predict_nextval),
     ("odoo.addons.base.models.ir_sequence._select_nextval", odoo_addons_base_models_ir_sequence___select_nextval),
     ("odoo.addons.base.models.ir_sequence._update_nogap", odoo_addons_base_models_ir_sequence___update_nogap),
+    ("odoo.addons.account.models.mail_message._subselect_domain", odoo_addons_account_models_mail_message___subselect_domain),
     ("odoo.addons.base.models.res_bank.sanitize_account_number", odoo_addons_base_models_res_bank__sanitize_account_number),
     ("odoo.addons.base.models.res_lang.intersperse", odoo_addons_base_models_res_lang__intersperse),
     ("odoo.addons.base.models.res_lang.split", odoo_addons_base_models_res_lang__split),

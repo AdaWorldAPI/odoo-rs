@@ -230,7 +230,7 @@ impl Boxes {
         let store = Store::new(Setup {
             registry,
             // A paragraph stands for what a template renders.
-            clean: Some(|text| text.starts_with("<p>")),
+            clean: Some(|_, _, text| text.starts_with("<p>").then(|| text.to_owned())),
             answers: [
                 (
                     "_label",

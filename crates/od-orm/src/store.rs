@@ -192,10 +192,11 @@ pub type Answer = fn(&Store, &Ctx, &Records, Args) -> R;
 /// A term of a module in a language, by these three; `None` when nobody
 /// translated it.
 pub type Texts = fn(module: &str, language: &str, term: &str) -> Option<&'static str>;
-/// Whether a text with markup is one that Odoo's cleaning leaves as it is. A
-/// field of such texts takes it unchanged, also when a record is copied; any
-/// other text with markup is refused, since cleaning it is lxml's work.
-pub type Clean = fn(text: &str) -> bool;
+/// What Odoo's cleaning leaves of a text with markup that a field of a model
+/// is given, where that is known. A text that it leaves as it is comes back
+/// unchanged, also when a record is copied; any text that this knows nothing
+/// of is refused, since cleaning it is lxml's work.
+pub type Clean = fn(model: &str, field: &str, text: &str) -> Option<String>;
 /// Answers a function that is not compiled.
 pub type Function = fn(&Store, &Ctx, Args) -> R;
 
@@ -1810,10 +1811,19 @@ impl Store {
                     let given = Args::new().pos(record);
                     builtins::call(ctx, "odoo.fields.Date.context_today", given)?
                 }
-                Some(Err(_)) => {
+                Some(Err(by)) => {
                     let known = format!("default {model}.{}", field.name);
+                    // A function of a class that is compiled, as `Datetime.now`.
+                    let compiled = by.rsplit_once('.').and_then(|(class, member)| {
+                        let class = ruff_python_polyfill::class::named(ctx, class).ok()?;
+                        let named = Args::new().pos(class).pos(Value::str(member));
+                        builtins::call(ctx, "getattr", named).ok()
+                    });
                     match self.0.answers.get(known.as_str()) {
                         Some(answer) => answer(self, ctx, records, Args::new())?,
+                        None if let Some(function) = compiled => {
+                            ruff_python_polyfill::call::call(ctx, &function, Args::new())?
+                        }
                         None if !field.stored => continue,
                         None => return Err(Exc::not_lowered(known)),
                     }
@@ -2239,7 +2249,8 @@ impl Host for Store {
             (POOL, "field_inverses"),
             (POOL, "not_null_fields"),
         ];
-        if OWN.contains(&(model, name)) {
+        // `registry[model]`: the class of a model.
+        if OWN.contains(&(model, name)) || (model == POOL && self.0.registry.names_a_class(name)) {
             return Some(FieldType::Scalar);
         }
         self.0.registry.field(model, name).map(Field::field_type)
@@ -2259,6 +2270,9 @@ impl Host for Store {
         }
         if (&*record.model, name) == (CURSOR, "precommit") {
             return self.precommit(ctx);
+        }
+        if &*record.model == POOL && self.0.registry.names_a_class(name) {
+            return Ok(Value::Model(name.into()));
         }
         if &*record.model == POOL {
             return match name {
@@ -2327,6 +2341,17 @@ impl Host for Store {
         let others = Value::records(model, others, Rc::clone(&record.env));
         let values = Args::new().pos(Value::dict(values));
         ops::call_method(ctx, &others, "write", values).map(|_| ())
+    }
+
+    fn placeholder(&self, ctx: &Ctx, records: &Records) -> R<i64> {
+        // A record that is not stored and was given nothing.
+        let nothing = Value::dict(Dict::default());
+        self.unstored(ctx, &records.model, &nothing, &records.env, &mut Vec::new())
+    }
+
+    fn model_derives(&self, model: &str, of: &str) -> R<bool> {
+        let known = self.0.registry.derives(model, of);
+        known.ok_or_else(|| Exc::not_lowered(format!("whether {model} derives from {of}")))
     }
 
     fn field_names(&self, model: &str) -> Option<Rc<[Rc<str>]>> {
@@ -2431,6 +2456,9 @@ impl Host for Store {
         self.known(model, name)?;
         let named = |name| args.kw.iter().find(|(n, _)| &**n == name).map(|(_, v)| v);
         match (method, &*args.pos) {
+            // What it keeps of records is what the database says of them when
+            // it is asked, and a value that is here already stays.
+            ("_insert_cache", [Value::Records(_), _]) => Ok(Value::None),
             ("_convert", [Value::None | Value::Bool(false), ..]) => Ok(Value::None),
             // What the record has was made safe when it was given.
             ("_convert", [value, ..])
@@ -2444,11 +2472,17 @@ impl Host for Store {
             }
             // Only of an empty text is it known what is left of it, and of one
             // that is clean.
-            ("_convert", [Value::Str(text), ..]) if text.is_empty() => Ok(Value::str("")),
-            ("_convert", [value @ Value::Str(text), ..])
-                if self.0.clean.is_some_and(|clean| clean(text)) =>
+            ("_convert", [Value::Str(text) | Value::Markup(text), ..]) if text.is_empty() => {
+                Ok(Value::str(""))
+            }
+            ("_convert", [value @ (Value::Str(text) | Value::Markup(text)), ..])
+                if let Some(kept) = self.0.clean.and_then(|clean| clean(model, name, text)) =>
             {
-                Ok(value.clone())
+                // What was clean stays the value that it was.
+                Ok(match kept == **text {
+                    true => value.clone(),
+                    false => Value::Markup(kept.into()),
+                })
             }
             ("_description_string", [_]) if self.live().is_some() => {
                 let sql = "SELECT field_description ->> 'en_US' FROM ir_model_fields WHERE model = %s AND name = %s";
@@ -3103,12 +3137,16 @@ impl Store {
             }
             // `fields_get(names, attributes)`: of each field what its
             // `_description_` members say, which is `Field.get_description`.
-            ("fields_get", Some(names))
-                if self.live().is_some()
-                    && args.pos.get(1).or(by_name(&args, "attributes")).is_some() =>
-            {
+            // Without `attributes` Odoo gives all of a description. Here it is
+            // these four, and whoever reads another finds none.
+            ("fields_get", Some(names)) if self.live().is_some() => {
                 let wanted = args.pos.get(1).or(by_name(&args, "attributes"));
-                let wanted = iter(wanted.unwrap_or(&Value::None))?.collect()?;
+                let wanted = match wanted {
+                    Some(wanted) if !wanted.is_none() => iter(wanted)?.collect()?,
+                    _ => ["type", "string", "selection", "currency_field"]
+                        .map(Value::str)
+                        .to_vec(),
+                };
                 let env = Value::Env(Rc::clone(&records.env));
                 let mut all = Dict::default();
                 for name in iter(names)?.collect()? {
@@ -3143,21 +3181,6 @@ impl Store {
                             one.insert(attribute.clone(), value)?;
                         }
                     }
-                    all.insert(name, Value::dict(one))?;
-                }
-                Ok(Value::dict(all))
-            }
-            // Of a description only the label, when nobody says what of it.
-            ("fields_get", Some(names)) if self.live().is_some() => {
-                let mut all = Dict::default();
-                for name in iter(names)?.collect()? {
-                    let of = text(&name)?;
-                    let env = Value::Env(Rc::clone(&records.env));
-                    let label = Args::new().pos(env);
-                    let label =
-                        self.field_call(ctx, &records.model, &of, "_description_string", label)?;
-                    let mut one = Dict::default();
-                    one.insert(Value::str("string"), label)?;
                     all.insert(name, Value::dict(one))?;
                 }
                 Ok(Value::dict(all))

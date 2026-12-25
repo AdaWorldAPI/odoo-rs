@@ -63,8 +63,15 @@ ir.model.fields	_check_relation_field	relation,relation_field
 ir.model.fields	_check_relation_table	relation_table
 ir.rule	_check_domain	active,domain_force,model_id
 ir.rule	_check_model_name	model_id
+mail.alias	_check_alias_defaults	alias_defaults
+mail.alias	_check_alias_domain_clash	alias_domain_id,alias_name
+mail.alias	_check_alias_domain_id_mc	alias_domain_id,alias_force_thread_id,alias_model_id,alias_parent_model_id,alias_parent_thread_id
+mail.alias	_check_alias_is_ascii	alias_name
 mail.alias.domain	_check_bounce_catchall_uniqueness	bounce_alias,catchall_alias
 mail.alias.domain	_check_name	name
+mail.mail	_check_mail_server_id	mail_message_id,mail_server_id
+mail.scheduled.message	_check_model	model
+mail.scheduled.message	_check_scheduled_date	scheduled_date
 payment.provider	_check_manual_capture_supported_by_payment_methods	capture_manually
 payment.token	_check_partner_is_never_public	partner_id
 product.category	_check_category_recursion	parent_id
