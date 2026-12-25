@@ -1803,6 +1803,9 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._get_score`, addons/account/models/account_analytic_plan.py:59-76
 pub fn account_analytic_applicability___get_score(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::account_analytic_applicability___get_score__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_score", args);
 let mut l_self = p.required("self")?;
@@ -1891,6 +1894,9 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._create_domain`, addons/account/models/account_analytic_distribution_model.py:46-49
 pub fn account_analytic_distribution_model___create_domain(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::account_analytic_distribution_model___create_domain__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_create_domain", args);
 let mut l_self = p.required("self")?;
@@ -1939,6 +1945,9 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._get_applicable_models`, addons/account/models/account_analytic_distribution_model.py:34-44
 pub fn account_analytic_distribution_model___get_applicable_models(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::account_analytic_distribution_model___get_applicable_models__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_applicable_models", args);
 let mut l_self = p.required("self")?;
@@ -1982,6 +1991,9 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._get_default_search_domain_vals`, addons/account/models/account_analytic_distribution_model.py:28-32
 pub fn account_analytic_distribution_model___get_default_search_domain_vals(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::account_analytic_distribution_model___get_default_search_domain_vals__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_default_search_domain_vals", args);
 let mut l_self = p.required("self")?;
@@ -2169,6 +2181,9 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._compute_partner_id`, addons/account/models/account_analytic_line.py:72-75
 pub fn account_analytic_line___compute_partner_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::analytic_plan_fields_mixin___compute_partner_id(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_compute_partner_id", args);
 let mut l_self = p.required("self")?;
@@ -2192,6 +2207,9 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._field_to_sql`, addons/account/models/account_analytic_line.py:131-156
 pub fn account_analytic_line___field_to_sql(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::base___field_to_sql(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_field_to_sql", args);
 let mut l_self = p.required("self")?;
@@ -6021,6 +6039,9 @@ Ok(rt::Value::None)
 
 /// `account.journal._get_available_payment_method_lines`, addons/account_payment/models/account_journal.py:11-14
 pub fn account_journal___get_available_payment_method_lines(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::account_journal___get_available_payment_method_lines__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_available_payment_method_lines", args);
 let mut l_self = p.required("self")?;
@@ -9376,6 +9397,9 @@ Ok(rt::Value::None)
 
 /// `account.move._compute_show_delivery_date`, addons/l10n_de/models/account_move.py:7-13
 pub fn account_move___compute_show_delivery_date(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "l10n_de")? {
+        return self::account_move___compute_show_delivery_date__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_compute_show_delivery_date", args);
 let mut l_self = p.required("self")?;
@@ -9518,6 +9542,9 @@ Ok(rt::Value::None)
 
 /// `account.move._compute_show_taxable_supply_date`, addons/l10n_de/models/account_move.py:15-22
 pub fn account_move___compute_show_taxable_supply_date(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "l10n_de")? {
+        return self::account_move___compute_show_taxable_supply_date__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_compute_show_taxable_supply_date", args);
 let mut l_self = p.required("self")?;
@@ -10326,6 +10353,9 @@ Ok(rt::Value::None)
 
 /// `account.move._get_accounting_date_source`, addons/l10n_de/models/account_move.py:30-31
 pub fn account_move___get_accounting_date_source(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "l10n_de")? {
+        return self::account_move___get_accounting_date_source__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_accounting_date_source", args);
 let mut l_self = p.required("self")?;
@@ -11374,6 +11404,9 @@ Ok(rt::Value::None)
 
 /// `account.move._get_invoice_currency_rate_date`, addons/l10n_de/models/account_move.py:33-34
 pub fn account_move___get_invoice_currency_rate_date(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "l10n_de")? {
+        return self::account_move___get_invoice_currency_rate_date__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_invoice_currency_rate_date", args);
 let mut l_self = p.required("self")?;
@@ -13322,6 +13355,9 @@ Ok(rt::Value::None)
 
 /// `account.move._post`, addons/l10n_de/models/account_move.py:24-28
 pub fn account_move___post(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "l10n_de")? {
+        return self::account_move___post__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_post", args);
 let mut l_self = p.required("self")?;
@@ -25608,6 +25644,9 @@ Ok(rt::Value::None)
 
 /// `account.payment.action_post`, addons/account_payment/models/account_payment.py:124-151
 pub fn account_payment__action_post(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::account_payment__action_post__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("action_post", args);
 let mut l_self = p.required("self")?;
@@ -25969,6 +26008,9 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._get_payment_method_information`, addons/account_payment/models/account_payment_method.py:10-20
 pub fn account_payment_method___get_payment_method_information(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::account_payment_method___get_payment_method_information__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_payment_method_information", args);
 let mut l_self = p.required("self")?;
@@ -26100,6 +26142,9 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._compute_name`, addons/account_payment/models/account_payment_method_line.py:21-26
 pub fn account_payment_method_line___compute_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::account_payment_method_line___compute_name__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_compute_name", args);
 let mut l_self = p.required("self")?;
@@ -27712,6 +27757,9 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._create_payment_vals_from_wizard`, addons/account_payment/wizards/account_payment_register.py:73-77
 pub fn account_payment_register___create_payment_vals_from_wizard(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::account_payment_register___create_payment_vals_from_wizard__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_create_payment_vals_from_wizard", args);
 let mut l_self = p.required("self")?;
@@ -34660,6 +34708,18 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "analytic.mixin.write")
 }
 
+/// `analytic.plan.fields.mixin._compute_partner_id`, addons/analytic/models/analytic_line.py:40-42
+pub fn analytic_plan_fields_mixin___compute_partner_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_partner_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "analytic.plan.fields.mixin._compute_partner_id")
+}
+
 /// `analytic.plan.fields.mixin._get_analytic_accounts`, addons/analytic/models/analytic_line.py:61-66
 pub fn analytic_plan_fields_mixin___get_analytic_accounts(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -36352,6 +36412,9 @@ Ok(rt::Value::None)
 
 /// `decimal.precision.precision_get`, addons/account/models/decimal_precision.py:7-15
 pub fn decimal_precision__precision_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::decimal_precision__precision_get__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("precision_get", args);
 let mut l_self = p.required("self")?;
@@ -38596,8 +38659,25 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "payment.transaction._get_sent_message")
 }
 
+/// `payment.transaction._log_message_on_linked_documents`, addons/payment/models/payment_transaction.py:1180-1191
+pub fn payment_transaction___log_message_on_linked_documents__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_log_message_on_linked_documents", args);
+let mut l_self = p.required("self")?;
+let mut l_message = p.required("message")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.transaction._log_message_on_linked_documents")
+}
+
 /// `payment.transaction._log_message_on_linked_documents`, addons/account_payment/models/payment_transaction.py:228-251
 pub fn payment_transaction___log_message_on_linked_documents(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::payment_transaction___log_message_on_linked_documents__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_log_message_on_linked_documents", args);
 let mut l_self = p.required("self")?;
@@ -38718,6 +38798,9 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._post_process`, addons/account_payment/models/payment_transaction.py:98-144
 pub fn payment_transaction___post_process(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::payment_transaction___post_process__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_post_process", args);
 let mut l_self = p.required("self")?;
@@ -40845,6 +40928,9 @@ Ok(rt::Value::None)
 
 /// `product.template._get_product_accounts`, addons/l10n_de/models/datev.py:13-37
 pub fn product_template___get_product_accounts(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "l10n_de")? {
+        return self::product_template___get_product_accounts__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_product_accounts", args);
 let mut l_self = p.required("self")?;
@@ -42309,6 +42395,9 @@ Ok(rt::Value::None)
 
 /// `res.company._compute_force_restrictive_audit_trail`, addons/l10n_de/models/res_company.py:31-35
 pub fn res_company___compute_force_restrictive_audit_trail(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "l10n_de")? {
+        return self::res_company___compute_force_restrictive_audit_trail__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_compute_force_restrictive_audit_trail", args);
 let mut l_self = p.required("self")?;
@@ -42691,6 +42780,9 @@ Ok(rt::Value::None)
 
 /// `res.company._get_company_root_delegated_field_names`, addons/account/models/company.py:311-317
 pub fn res_company___get_company_root_delegated_field_names(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_company___get_company_root_delegated_field_names__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_get_company_root_delegated_field_names", args);
 let mut l_self = p.required("self")?;
@@ -43067,8 +43159,18 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.company._inverse_zip")
 }
 
+/// `res.company._name`, odoo/addons/base/models/res_company.py:32-32
+pub fn res_company___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("res.company._name#30.854", |ctx| {
+Ok(rt::Value::str("res.company"))
+})?, args)
+}
+
 /// `res.company._name`, addons/account/models/company.py:71-71
 pub fn res_company___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_company___name_get__0(ctx, args);
+    }
 rt::ops::class_value(ctx.global("res.company._name#55.2105", |ctx| {
 Ok(rt::Value::str("res.company"))
 })?, args)
@@ -45241,6 +45343,9 @@ Ok(rt::Value::None)
 
 /// `res.partner._compute_application_statistics_hook`, addons/account/models/partner.py:694-701
 pub fn res_partner___compute_application_statistics_hook(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner___compute_application_statistics_hook__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_compute_application_statistics_hook", args);
 let mut l_self = p.required("self")?;
@@ -46602,6 +46707,9 @@ Ok(rt::Value::str("complete_name ASC, id DESC"))
 
 /// `res.partner._order`, addons/account/models/partner.py:364-371
 pub fn res_partner___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner___order_get__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_order", args);
 let mut l_self = p.required("self")?;
@@ -47060,6 +47168,9 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._compute_display_name`, addons/account/models/res_partner_bank.py:386-397
 pub fn res_partner_bank___compute_display_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner_bank___compute_display_name__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_compute_display_name", args);
 let mut l_self = p.required("self")?;
@@ -47169,8 +47280,18 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.partner.bank._get_qr_code_generation_params")
 }
 
+/// `res.partner.bank._name`, odoo/addons/base/models/res_bank.py:74-74
+pub fn res_partner_bank___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("res.partner.bank._name#34.2300", |ctx| {
+Ok(rt::Value::str("res.partner.bank"))
+})?, args)
+}
+
 /// `res.partner.bank._name`, addons/account/models/res_partner_bank.py:14-14
 pub fn res_partner_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner_bank___name_get__0(ctx, args);
+    }
 rt::ops::class_value(ctx.global("res.partner.bank._name#57.347", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
@@ -47253,6 +47374,9 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._user_can_trust`, addons/account/models/res_partner_bank.py:273-283
 pub fn res_partner_bank___user_can_trust(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner_bank___user_can_trust__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_user_can_trust", args);
 let mut l_self = p.required("self")?;
@@ -47313,6 +47437,9 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank.create`, addons/account/models/res_partner_bank.py:288-307
 pub fn res_partner_bank__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner_bank__create__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("create", args);
 let mut l_self = p.required("self")?;
@@ -47463,6 +47590,9 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank.unlink`, addons/account/models/res_partner_bank.py:368-373
 pub fn res_partner_bank__unlink(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner_bank__unlink__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("unlink", args);
 let mut l_self = p.required("self")?;
@@ -47501,6 +47631,9 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank.write`, addons/account/models/res_partner_bank.py:309-366
 pub fn res_partner_bank__write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner_bank__write__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("write", args);
 let mut l_self = p.required("self")?;
@@ -47725,6 +47858,9 @@ Ok(rt::Value::None)
 
 /// `res.users.SELF_READABLE_FIELDS`, addons/mail/models/res_users.py:155-168
 pub fn res_users__SELF_READABLE_FIELDS_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "mail")? {
+        return self::res_users__SELF_READABLE_FIELDS_get__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("SELF_READABLE_FIELDS", args);
 let mut l_self = p.required("self")?;
@@ -47751,6 +47887,9 @@ Ok(rt::Value::None)
 
 /// `res.users.SELF_WRITEABLE_FIELDS`, addons/mail/models/res_users.py:170-177
 pub fn res_users__SELF_WRITEABLE_FIELDS_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "mail")? {
+        return self::res_users__SELF_WRITEABLE_FIELDS_get__0(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("SELF_WRITEABLE_FIELDS", args);
 let mut l_self = p.required("self")?;
@@ -48811,6 +48950,9 @@ Ok(rt::Value::None)
 
 /// `res.users.create`, addons/mail/models/res_users.py:179-195
 pub fn res_users__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "mail")? {
+        return self::res_users__create__1(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("create", args);
 let mut l_self = p.required("self")?;
@@ -49136,6 +49278,9 @@ Ok(rt::Value::None)
 
 /// `res.users.write`, addons/mail/models/res_users.py:197-256
 pub fn res_users__write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "mail")? {
+        return self::res_users__write__1(ctx, args);
+    }
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("write", args);
 let mut l_self = p.required("self")?;
@@ -65880,6 +66025,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.plan.fields.mixin", name: "_check_field_access", f: base___check_field_access },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "analytic.plan.fields.mixin", name: "_compute_partner_id", f: analytic_plan_fields_mixin___compute_partner_id },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_convert_to_write", f: base___convert_to_write },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_depends@get", f: base___depends_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_fetch_query", f: base___fetch_query },

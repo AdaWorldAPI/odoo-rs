@@ -13,6 +13,8 @@ harvest = "harvest/lower"
 [slice]
 # Who else redefines what is compiled here, by addon: harvest/lower/odoo.overrides.tsv.
 others = ["addons/*/models/*.py", "addons/*/wizard/*.py"]
+# An addon's method on top of another addon's runs where the database has the addon.
+parts = "odoo.addons."
 # What an invoice needs for its tax, discount, rounding and payment term lines and its totals.
 roots = [
     # What the registry names as the search of a field.

@@ -150,10 +150,8 @@ the database and its answer. `od-edit --record` writes such a file.
   record is checked when it is first read from the database, so what a
   superuser's part of the work has read is in memory for the user, as in Odoo.
   A text that Odoo translates when it is read is in the language of the user.
-- The methods of `l10n_be` and `l10n_de` run in every database. They change
-  nothing for a company of another country, but they read the move first: who
-  may not read it is told that, where Odoo without `l10n_de` says that the user
-  may not post.
+- What an addon puts on top of another addon's method runs where the database
+  has the addon installed (`[slice] parts` in `odoo.toml`).
 - What the database refuses, and not Odoo's code, is not compared.
 - A field, default or method that is not known is an error that names it, never a
   guess. So is a stored field that is due and whose method is not compiled.
