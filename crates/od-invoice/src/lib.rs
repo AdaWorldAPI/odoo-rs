@@ -15,6 +15,7 @@ pub mod behaviour;
 mod guard;
 mod host;
 mod i18n;
+mod locale;
 mod server;
 pub mod transcript;
 pub mod when;

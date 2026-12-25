@@ -883,7 +883,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.format_date", "markupsafe.Markup", "markupsafe.escape"]
+functions = ["odoo.addons.mail.tools.discuss.Store", "babel.dates.format_date", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.babel_locale_parse", "markupsafe.Markup", "markupsafe.escape"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_order", "_rec_name", "_active_name", "_check_access", "_read_group", "exists", "fetch", "with_prefetch", "_mail_track", "_message_log", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
@@ -963,7 +963,7 @@ _increase_rank = "in a transaction of its own, after this one"
 "account.move.line.invalidate_model" = "od-orm forgets the moves too"
 "account.move.line.invalidate_recordset" = "od-orm forgets the moves too"
 "account.tax._message_log_repartition_lines" = "nothing is said in the chatter here"
-"odoo.tools.misc.format_date" = "dates in the user's language"
+"odoo.tools.misc.babel_locale_parse" = "babel's locales are data here, by their code: harvest/locales.tsv"
 "account.tax.create" = "invoices change no master data"
 "account.tax.write" = "invoices change no master data"
 "res.company.create" = "invoices change no master data"

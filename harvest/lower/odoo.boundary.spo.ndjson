@@ -940,6 +940,7 @@
 {"s":"odoo:any.flush_recordset","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:product_template._construct_tax_string","p":"crosses_to","o":"odoo:any.format_amount","f":0.95,"c":0.9}
 {"s":"odoo:res_currency.format","p":"crosses_to","o":"odoo:any.format_amount","f":0.95,"c":0.9}
+{"s":"odoo:odoo_tools_misc.format_date","p":"crosses_to","o":"odoo:any.format_date","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"crosses_to","o":"odoo:any.format_list","f":0.95,"c":0.9}
 {"s":"odoo:res_company._format_lock_dates","p":"crosses_to","o":"odoo:any.format_list","f":0.95,"c":0.9}
 {"s":"odoo:account_chart_template._get_chart_template_mapping","p":"crosses_to","o":"odoo:any.get_records","f":0.95,"c":0.9}
@@ -1331,15 +1332,8 @@
 {"s":"odoo:any.new","p":"answered_by","o":"layer:base","f":0.95,"c":0.9}
 {"s":"odoo:any.new","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_date_utils.parse_date","p":"crosses_to","o":"odoo:any.normalize","f":0.95,"c":0.9}
-{"s":"odoo:account_move._compute_abnormal_warnings","p":"crosses_to","o":"odoo:odoo_tools_misc.format_date","f":0.95,"c":0.9}
-{"s":"odoo:account_move._compute_payment_term_details","p":"crosses_to","o":"odoo:odoo_tools_misc.format_date","f":0.95,"c":0.9}
-{"s":"odoo:account_move._get_lock_date_message","p":"crosses_to","o":"odoo:odoo_tools_misc.format_date","f":0.95,"c":0.9}
-{"s":"odoo:account_move._post","p":"crosses_to","o":"odoo:odoo_tools_misc.format_date","f":0.95,"c":0.9}
-{"s":"odoo:account_payment_term._get_amount_by_date","p":"crosses_to","o":"odoo:odoo_tools_misc.format_date","f":0.95,"c":0.9}
-{"s":"odoo:account_payment_term._get_last_discount_date_formatted","p":"crosses_to","o":"odoo:odoo_tools_misc.format_date","f":0.95,"c":0.9}
-{"s":"odoo:res_company._format_lock_dates","p":"crosses_to","o":"odoo:odoo_tools_misc.format_date","f":0.95,"c":0.9}
-{"s":"odoo:sequence_mixin._constrains_date_sequence","p":"crosses_to","o":"odoo:odoo_tools_misc.format_date","f":0.95,"c":0.9}
-{"s":"odoo:odoo_tools_misc.format_date","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
+{"s":"odoo:odoo_tools_misc.format_date","p":"crosses_to","o":"odoo:odoo_tools_misc.babel_locale_parse","f":0.95,"c":0.9}
+{"s":"odoo:odoo_tools_misc.babel_locale_parse","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:res_groups._search_full_name","p":"crosses_to","o":"odoo:any.partition","f":0.95,"c":0.9}
 {"s":"odoo:account_bank_statement_line.create","p":"crosses_to","o":"odoo:any.protecting","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"crosses_to","o":"odoo:any.protecting","f":0.95,"c":0.9}

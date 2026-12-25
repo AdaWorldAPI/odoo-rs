@@ -120,8 +120,9 @@ the database and its answer. `od-edit --record` writes such a file.
 ## Limits
 
 - Records of one company at a time. The user and the partners read any language
-  that the database has; a date or a list in a message in another than English
-  is an error.
+  that the database has. Dates and lists in a message are written as babel
+  writes them in that language, from `harvest/locales.tsv`; a time of day in a
+  format, or `%x`, is an error.
 - Payments through a payment provider are refused.
 - The models of bank transactions and statements have no classid yet, so their
   methods are called by name.

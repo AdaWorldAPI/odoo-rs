@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use od_orm::{Answer, Function, Store};
-use ruff_python_polyfill::{class, iter, ops, Args, Ctx, Date, Exc, Records, Value, R};
+use ruff_python_polyfill::{class, iter, ops, Args, Ctx, Exc, Records, Value, R};
 
 /// The note, by partner, of how often its rank rises.
 pub(crate) const RANKS: [&str; 2] = ["customer_rank", "supplier_rank"];
@@ -140,60 +140,70 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     .into()
 }
 
-/// A date as an English user reads it.
-fn shown(date: Date) -> String {
-    let date = date.to_string();
-    format!("{}/{}/{}", &date[5..7], &date[8..], &date[..4])
-}
-
-/// `format_date(env, date)`.
-fn format_date(_: &Store, _: &Ctx, args: Args) -> R {
-    in_english(&args, "a date")?;
-    Ok(match args.pos.get(1) {
-        Some(Value::Date(date)) => Value::str(shown(*date)),
-        Some(value) if !value.truthy() => Value::str(""),
-        other => return Err(Exc::not_lowered(format!("format_date() of {other:?}"))),
-    })
-}
-
-/// Whether a text that is formatted for an environment, or for `lang_code`, is
-/// an English one. How others are written is not here.
-fn in_english(args: &Args, what: &str) -> R<()> {
-    let named = args.kw.iter().find(|(name, _)| &**name == "lang_code");
-    let own = match args.pos.first() {
-        Some(Value::Env(env)) => env.context.get(&Value::str("lang")),
-        _ => None,
-    };
-    match named.map(|(_, language)| language).or(own) {
-        Some(Value::Str(language)) if !language.is_empty() && !language.starts_with("en_") => {
-            Err(Exc::not_lowered(format!("{what} in {language}")))
-        }
-        _ => Ok(()),
+/// `babel_locale_parse(lang_code)`: the locale is its code here, and
+/// `harvest/locales.tsv` has what babel knows of it.
+fn locale_of(_: &Store, _: &Ctx, args: Args) -> R {
+    match args.pos.first() {
+        Some(Value::Str(code)) if crate::locale::has(code) => Ok(Value::Str(Rc::clone(code))),
+        // Odoo then takes the locale of its server.
+        other => Err(Exc::not_lowered(format!("the locale of {other:?}"))),
     }
 }
 
-/// `format_list(env, items)`: `a, b, and c`.
-fn format_list(_: &Store, _: &Ctx, args: Args) -> R {
-    let Some(all) = args.pos.get(1) else {
-        return Err(Exc::type_error("format_list() takes items"));
+fn named<'a>(args: &'a Args, at: usize, name: &str) -> Option<&'a Value> {
+    let named = args.kw.iter().find(|(known, _)| &**known == name);
+    named.map(|(_, value)| value).or_else(|| args.pos.get(at))
+}
+
+/// `babel.dates.format_date(date, format=pattern, locale=locale)`.
+fn format_date(_: &Store, _: &Ctx, args: Args) -> R {
+    let given = (
+        args.pos.first(),
+        named(&args, 1, "format"),
+        named(&args, 2, "locale"),
+    );
+    match given {
+        (Some(Value::Date(date)), Some(Value::Str(pattern)), Some(Value::Str(locale))) => {
+            Ok(Value::str(crate::locale::date(*date, pattern, locale)?))
+        }
+        other => Err(Exc::not_lowered(format!(
+            "babel's format_date() of {other:?}"
+        ))),
+    }
+}
+
+/// `format_list(env, items, style, lang_code)`, as Odoo's: in the language of
+/// the environment, and in the standard style where the language has not the
+/// one that is asked for.
+fn format_list(_: &Store, ctx: &Ctx, args: Args) -> R {
+    let (Some(env), Some(all)) = (args.pos.first(), args.pos.get(1)) else {
+        return Err(Exc::type_error(
+            "format_list() takes an environment and items",
+        ));
     };
     let all: Vec<String> = iter(all)?
         .collect()?
         .iter()
         .map(ruff_python_polyfill::format::str)
         .collect();
-    Ok(Value::str(match &*all {
-        [] => String::new(),
-        [one] => one.clone(),
-        [one, two] => {
-            in_english(&args, "a list")?;
-            format!("{one} and {two}")
+    let language = match named(&args, 3, "lang_code").filter(|code| code.truthy()) {
+        Some(code) => code.clone(),
+        None => {
+            let lang = od_generated::odoo_tools_misc__get_lang(ctx, Args::new().pos(env.clone()))?;
+            ops::attr(ctx, &lang, "code")?
         }
-        [most @ .., last] => {
-            in_english(&args, "a list")?;
-            format!("{}, and {last}", most.join(", "))
-        }
-    }))
+    };
+    let Value::Str(language) = &language else {
+        return Err(Exc::type_error("a language has a code"));
+    };
+    if !crate::locale::has(language) {
+        return Err(Exc::not_lowered(format!("a list in {language}")));
+    }
+    let style = match named(&args, 2, "style") {
+        Some(Value::Str(style)) if crate::locale::has_lists(language, style) => &**style,
+        _ => "standard",
+    };
+    Ok(Value::str(crate::locale::list(&all, style, language)?))
 }
 
 /// `calc_check_digits(text)` of ISO 7064 Mod 97, 10: the digits that make the
@@ -215,7 +225,8 @@ fn check_digits(_: &Store, _: &Ctx, args: Args) -> R {
 /// The functions of Odoo that are not compiled, by name.
 pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
     [
-        ("odoo.tools.misc.format_date", format_date as Function),
+        ("babel.dates.format_date", format_date as Function),
+        ("odoo.tools.misc.babel_locale_parse", locale_of),
         ("odoo.tools.format_list", format_list),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
         ("markupsafe.Markup", |_, _, args| {

@@ -7082,7 +7082,7 @@ l_date_diff_deviation = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_da
 }
 l_wiggle_room_date = rt::ops::binary(rt::ops::Op::Mul, &rt::Value::Int(2), &rt::call::load(&l_date_diff_deviation, "date_diff_deviation")?)?;
 {
-let v32 = { let b28 = { let b29 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "ignore_abnormal_invoice_date")?)?)); if !rt::ops::truth(&b29)? { b29 } else { rt::Value::Bool({ let c30 = rt::ops::attr(ctx, &rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_invoice_date, "invoice_date")?, &rt::call::load(&l_last_invoice_date, "last_invoice_date")?)?, "days")?; let c31 = rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_date_diff_mean, "date_diff_mean")?, &rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?)?))?; rt::ops::lt(&c30, &c31)? }) } }; if !rt::ops::truth(&b28)? { b28 } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The billing frequency for %(partner_name)s appears unusual. Based on your historical data, the expected next invoice date is not before %(expected_date)s (every %(mean)s (± %(wiggle)s) days).\nPlease verify if this date is accurate.")).kw("partner_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "display_name")?).kw("expected_date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(ctx.host.function(ctx, "odoo.fields.Date.add", rt::Args::new().pos(rt::call::load(&l_last_invoice_date, "last_invoice_date")?).kw("days", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_date_diff_mean, "date_diff_mean")?, &rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?)?))?))?))?).kw("mean", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_date_diff_mean, "date_diff_mean")?))?).kw("wiggle", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } };
+let v32 = { let b28 = { let b29 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "ignore_abnormal_invoice_date")?)?)); if !rt::ops::truth(&b29)? { b29 } else { rt::Value::Bool({ let c30 = rt::ops::attr(ctx, &rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_invoice_date, "invoice_date")?, &rt::call::load(&l_last_invoice_date, "last_invoice_date")?)?, "days")?; let c31 = rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_date_diff_mean, "date_diff_mean")?, &rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?)?))?; rt::ops::lt(&c30, &c31)? }) } }; if !rt::ops::truth(&b28)? { b28 } else { rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The billing frequency for %(partner_name)s appears unusual. Based on your historical data, the expected next invoice date is not before %(expected_date)s (every %(mean)s (± %(wiggle)s) days).\nPlease verify if this date is accurate.")).kw("partner_name", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?, "display_name")?).kw("expected_date", self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(ctx.host.function(ctx, "odoo.fields.Date.add", rt::Args::new().pos(rt::call::load(&l_last_invoice_date, "last_invoice_date")?).kw("days", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_date_diff_mean, "date_diff_mean")?, &rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?)?))?))?))?).kw("mean", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_date_diff_mean, "date_diff_mean")?))?).kw("wiggle", rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_wiggle_room_date, "wiggle_room_date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])? } };
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "abnormal_date_warning", v32.clone())?;
 }
 l_wiggle_room_amount = rt::ops::binary(rt::ops::Op::Mul, &rt::Value::Int(2), &rt::call::load(&l_amount_deviation, "amount_deviation")?)?;
@@ -9032,7 +9032,7 @@ Ok(rt::Value::Bool({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "d
 }))?, "sorted", rt::Args::new().pos(rt::Value::str("date_maturity")))?)?;
 while let Some(v7) = it4.next()? {
 l_line = v7;
-rt::ops::call_method(ctx, &rt::call::load(&l_payment_term_details, "payment_term_details")?, "append", rt::Args::new().pos({ let mut d8 = rt::Dict::default(); d8.insert(rt::Value::str("date"), ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "date_maturity")?))?)?; d8.insert(rt::Value::str("amount"), rt::ops::binary(rt::ops::Op::Mul, &rt::call::load(&l_sign, "sign")?, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "amount_currency")?)?)?; rt::Value::dict(d8) }))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_payment_term_details, "payment_term_details")?, "append", rt::Args::new().pos({ let mut d8 = rt::Dict::default(); d8.insert(rt::Value::str("date"), self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "date_maturity")?))?)?; d8.insert(rt::Value::str("amount"), rt::ops::binary(rt::ops::Op::Mul, &rt::call::load(&l_sign, "sign")?, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "amount_currency")?)?)?; rt::Value::dict(d8) }))?;
 }
 }
 {
@@ -11684,7 +11684,7 @@ let mut l_tax_lock_date_message = rt::Value::Unbound;
 l_lock_dates = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_violated_lock_dates", rt::Args::new().pos(rt::call::load(&l_invoice_date, "invoice_date")?).pos(rt::call::load(&l_has_tax, "has_tax")?))?;
 if rt::ops::truth(&rt::call::load(&l_lock_dates, "lock_dates")?)? {
 l_invoice_date = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_accounting_date", rt::Args::new().pos(rt::call::load(&l_invoice_date, "invoice_date")?).pos(rt::call::load(&l_has_tax, "has_tax")?).kw("lock_dates", rt::call::load(&l_lock_dates, "lock_dates")?))?;
-l_tax_lock_date_message = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The date is being set prior to: %(lock_date_info)s. The Journal Entry will be accounted on %(invoice_date)s upon posting.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_lock_dates, "lock_dates")?))?).kw("invoice_date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_invoice_date, "invoice_date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+l_tax_lock_date_message = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("The date is being set prior to: %(lock_date_info)s. The Journal Entry will be accounted on %(invoice_date)s upon posting.")).kw("lock_date_info", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "_format_lock_dates", rt::Args::new().pos(rt::call::load(&l_lock_dates, "lock_dates")?))?).kw("invoice_date", self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_invoice_date, "invoice_date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
 return Ok(rt::call::load(&l_tax_lock_date_message, "tax_lock_date_message")?);
 }
 return Ok(rt::Value::Bool(false));
@@ -13047,7 +13047,7 @@ let v38 = rt::Value::str("at_date");
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "auto_post", v38.clone())?;
 }
 }
-l_msg = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This move will be posted at the accounting date: %(date)s")).kw("date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?;
+l_msg = rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This move will be posted at the accounting date: %(date)s")).kw("date", self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?;
 rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "message_post", rt::Args::new().kw("body", rt::call::load(&l_msg, "msg")?))?;
 }
 }
@@ -28893,7 +28893,7 @@ let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_terms_lines, "terms_
 while let Some(v3) = it2.next()? {
 l_term = v3;
 l_key = rt::builtins::call(ctx, "odoo.frozendict", rt::Args::new().pos({ let mut d4 = rt::Dict::default(); d4.insert(rt::Value::str("date"), rt::ops::getitem(ctx, &rt::call::load(&l_term, "term")?, &rt::Value::str("date"))?)?; rt::Value::dict(d4) }))?;
-l_results = rt::ops::call_method(ctx, &rt::call::load(&l_amount_by_date, "amount_by_date")?, "setdefault", rt::Args::new().pos(rt::call::load(&l_key, "key")?).pos({ let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("date"), ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_term, "term")?, &rt::Value::str("date"))?))?)?; d5.insert(rt::Value::str("amount"), rt::Value::Float(0.0f64))?; rt::Value::dict(d5) }))?;
+l_results = rt::ops::call_method(ctx, &rt::call::load(&l_amount_by_date, "amount_by_date")?, "setdefault", rt::Args::new().pos(rt::call::load(&l_key, "key")?).pos({ let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("date"), self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_term, "term")?, &rt::Value::str("date"))?))?)?; d5.insert(rt::Value::str("amount"), rt::Value::Float(0.0f64))?; rt::Value::dict(d5) }))?;
 {
 let o6 = rt::call::load(&l_results, "results")?;
 let k7 = rt::Value::str("amount");
@@ -28984,7 +28984,7 @@ rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::A
 if !(rt::ops::truth(&rt::call::load(&l_date_ref, "date_ref")?)?) {
 return Ok(rt::Value::None);
 }
-return Ok(ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_last_discount_date", rt::Args::new().pos(rt::call::load(&l_date_ref, "date_ref")?))?))?);
+return Ok(self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_last_discount_date", rt::Args::new().pos(rt::call::load(&l_date_ref, "date_ref")?))?))?);
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -42206,7 +42206,7 @@ let i5 = u4.next().unwrap_or(rt::Value::None);
 l_lock_date = i5;
 let i6 = u4.next().unwrap_or(rt::Value::None);
 l_field = i6;
-x1.push(rt::Value::str([rt::format::text(&rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "fields_get", rt::Args::new().pos(rt::Value::list(vec![rt::call::load(&l_field, "field")?])))?, &rt::call::load(&l_field, "field")?)?, &rt::Value::str("string"))?)?, " (".to_string(), rt::format::text(&ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_lock_date, "lock_date")?))?)?, ")".to_string()].concat())); } rt::Value::list(x1) }))?);
+x1.push(rt::Value::str([rt::format::text(&rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "fields_get", rt::Args::new().pos(rt::Value::list(vec![rt::call::load(&l_field, "field")?])))?, &rt::call::load(&l_field, "field")?)?, &rt::Value::str("string"))?)?, " (".to_string(), rt::format::text(&self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_lock_date, "lock_date")?))?)?, ")".to_string()].concat())); } rt::Value::list(x1) }))?);
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -48912,7 +48912,7 @@ continue;
 l_date = rt::builtins::call(ctx, "odoo.fields.Date.to_date", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_sequence_date_field")?)?))?;
 l_sequence = rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_sequence_field")?)?;
 if ((rt::ops::truth(&rt::call::load(&l_sequence, "sequence")?)?) && (rt::ops::truth(&rt::call::load(&l_date, "date")?)?) && ({ let c3 = rt::call::load(&l_date, "date")?; let c4 = rt::call::load(&l_constraint_date, "constraint_date")?; rt::ops::gt(&c3, &c4)? }) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "_sequence_matches_date", rt::Args::new())?)?))) {
-let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.sequence_mixin", rt::Args::new().pos(rt::Value::str("The %(date_field)s (%(date)s) you've entered isn't aligned with the existing sequence number (%(sequence)s). Clear the sequence number to proceed.\nTo maintain date-based sequences, select entries and use the resequence option from the actions menu, available in developer mode.")).kw("date_field", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_fields")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_sequence_date_field")?)?, "_description_string", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?).kw("date", ctx.host.function(ctx, "odoo.tools.misc.format_date", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_date, "date")?))?).kw("sequence", rt::call::load(&l_sequence, "sequence")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.sequence_mixin", rt::Args::new().pos(rt::Value::str("The %(date_field)s (%(date)s) you've entered isn't aligned with the existing sequence number (%(sequence)s). Clear the sequence number to proceed.\nTo maintain date-based sequences, select entries and use the resequence option from the actions menu, available in developer mode.")).kw("date_field", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_fields")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "_sequence_date_field")?)?, "_description_string", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?).kw("date", self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::call::load(&l_date, "date")?))?).kw("sequence", rt::call::load(&l_sequence, "sequence")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
 }
@@ -52393,6 +52393,48 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.tools.misc.formatLang")
 }
 
+/// `odoo.tools.misc.format_date`, odoo/tools/misc.py:1417-1457
+pub fn odoo_tools_misc__format_date(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("format_date", args);
+let mut l_env = p.required("env")?;
+let mut l_value = p.required("value")?;
+let mut l_lang_code = p.optional("lang_code")?.unwrap_or(rt::Value::None);
+let mut l_date_format = p.optional("date_format")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l_lang = rt::Value::Unbound;
+let mut l_locale = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::call::load(&l_value, "value")?)?) {
+return Ok(rt::Value::str(""));
+}
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::Value::Builtin("str")))?)? {
+if { let c1 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?; let c2 = self::odoo_tools_misc__const_DATE_LENGTH(ctx)?; rt::ops::lt(&c1, &c2)? } {
+return Ok(rt::Value::str(""));
+}
+if { let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?; let c4 = self::odoo_tools_misc__const_DATE_LENGTH(ctx)?; rt::ops::gt(&c3, &c4)? } {
+l_value = rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "from_string", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?;
+l_value = rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "context_timestamp", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_env, "env")?, &rt::Value::str("res.lang"))?).pos(rt::call::load(&l_value, "value")?))?;
+} else {
+l_value = rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "from_string", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?;
+}
+} else if ((rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::Value::Builtin("datetime.datetime")))?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_value, "value")?, "tzinfo")?)?))) {
+l_value = rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, "context_timestamp", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_env, "env")?, &rt::Value::str("res.lang"))?).pos(rt::call::load(&l_value, "value")?))?;
+}
+l_lang = self::odoo_tools_misc__get_lang(ctx, rt::Args::new().pos(rt::call::load(&l_env, "env")?).pos(rt::call::load(&l_lang_code, "lang_code")?))?;
+l_locale = ctx.host.function(ctx, "odoo.tools.misc.babel_locale_parse", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lang, "lang")?, "code")?))?;
+if !(rt::ops::truth(&rt::call::load(&l_date_format, "date_format")?)?) {
+l_date_format = self::odoo_tools_misc__posix_to_ldml(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lang, "lang")?, "date_format")?).kw("locale", rt::call::load(&l_locale, "locale")?))?;
+}
+if !(rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::Value::Builtin("datetime.date")))?)?) {
+return Err(rt::call::exception("AssertionError", &rt::Args::new().pos(rt::Value::str(""))));
+}
+return Ok(ctx.host.function(ctx, "babel.dates.format_date", rt::Args::new().pos(rt::call::load(&l_value, "value")?).kw("format", rt::call::load(&l_date_format, "date_format")?).kw("locale", rt::call::load(&l_locale, "locale")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.misc.format_date")
+}
+
 /// `odoo.tools.misc.format_datetime`, odoo/tools/misc.py:1480-1528. Not lowered.
 pub fn odoo_tools_misc__format_datetime(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("odoo.tools.misc.format_datetime: syntax_not_in_subset (an import in a function) at odoo/tools/misc.py:1500")
@@ -52505,6 +52547,73 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "odoo.tools.misc.partition")
+}
+
+/// `odoo.tools.misc.posix_to_ldml`, odoo/tools/misc.py:616-666
+pub fn odoo_tools_misc__posix_to_ldml(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("posix_to_ldml", args);
+let mut l_fmt = p.required("fmt")?;
+let mut l_locale = p.required("locale")?;
+p.finish()?;
+let mut l_buf = rt::Value::Unbound;
+let mut l_c = rt::Value::Unbound;
+let mut l_minus = rt::Value::Unbound;
+let mut l_pc = rt::Value::Unbound;
+let mut l_quoted = rt::Value::Unbound;
+l_buf = rt::Value::list(vec![]);
+l_pc = rt::Value::Bool(false);
+l_minus = rt::Value::Bool(false);
+l_quoted = rt::Value::list(vec![]);
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_fmt, "fmt")?)?;
+while let Some(v2) = it1.next()? {
+l_c = v2;
+if ((!(rt::ops::truth(&rt::call::load(&l_pc, "pc")?)?)) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_c, "c")?, "isalpha", rt::Args::new())?)?)) {
+rt::ops::call_method(ctx, &rt::call::load(&l_quoted, "quoted")?, "append", rt::Args::new().pos(if { let c3 = rt::call::load(&l_c, "c")?; let c4 = rt::Value::str("'"); !rt::ops::eq(&c3, &c4)? } { rt::call::load(&l_c, "c")? } else { rt::Value::str("''") }))?;
+continue;
+}
+if rt::ops::truth(&rt::call::load(&l_quoted, "quoted")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::Value::str("'")))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos(rt::call::load(&l_quoted, "quoted")?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::Value::str("'")))?;
+l_quoted = rt::Value::list(vec![]);
+}
+if rt::ops::truth(&rt::call::load(&l_pc, "pc")?)? {
+if { let c5 = rt::call::load(&l_c, "c")?; let c6 = rt::Value::str("%"); rt::ops::eq(&c5, &c6)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::Value::str("%")))?;
+} else if { let c7 = rt::call::load(&l_c, "c")?; let c8 = rt::Value::str("x"); rt::ops::eq(&c7, &c8)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_locale, "locale")?, "date_formats")?, &rt::Value::str("short"))?, "pattern")?))?;
+} else if { let c9 = rt::call::load(&l_c, "c")?; let c10 = rt::Value::str("X"); rt::ops::eq(&c9, &c10)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_locale, "locale")?, "time_formats")?, &rt::Value::str("medium"))?, "pattern")?))?;
+} else if { let c11 = rt::call::load(&l_c, "c")?; let c12 = rt::Value::str("-"); rt::ops::eq(&c11, &c12)? } {
+l_minus = rt::Value::Bool(true);
+continue;
+} else {
+if rt::ops::truth(&rt::call::load(&l_minus, "minus")?)? {
+l_c = rt::ops::binary(rt::ops::Op::Add, &rt::Value::str("-"), &rt::call::load(&l_c, "c")?)?;
+l_minus = rt::Value::Bool(false);
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::ops::getitem(ctx, &self::odoo_tools_misc__const_POSIX_TO_LDML(ctx)?, &rt::call::load(&l_c, "c")?)?))?;
+}
+l_pc = rt::Value::Bool(false);
+} else if { let c13 = rt::call::load(&l_c, "c")?; let c14 = rt::Value::str("%"); rt::ops::eq(&c13, &c14)? } {
+l_pc = rt::Value::Bool(true);
+} else {
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::call::load(&l_c, "c")?))?;
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_quoted, "quoted")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::Value::str("'")))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos(rt::call::load(&l_quoted, "quoted")?))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_buf, "buf")?, "append", rt::Args::new().pos(rt::Value::str("'")))?;
+}
+return Ok(rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos(rt::call::load(&l_buf, "buf")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.misc.posix_to_ldml")
 }
 
 /// `odoo.tools.misc.split_every`, odoo/tools/misc.py:684-697. Not lowered.
@@ -53352,6 +53461,11 @@ pub fn odoo_tools_date_utils__const__SHORT_DATE_UNIT(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.tools.date_utils._SHORT_DATE_UNIT", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("d"), rt::Value::str("days"))?; d1.insert(rt::Value::str("m"), rt::Value::str("months"))?; d1.insert(rt::Value::str("y"), rt::Value::str("years"))?; d1.insert(rt::Value::str("w"), rt::Value::str("weeks"))?; d1.insert(rt::Value::str("H"), rt::Value::str("hours"))?; d1.insert(rt::Value::str("M"), rt::Value::str("minutes"))?; d1.insert(rt::Value::str("S"), rt::Value::str("seconds"))?; rt::Value::dict(d1) }))
 }
 
+/// `odoo.tools.misc.DATE_LENGTH`, odoo/tools/misc.py:541-541
+pub fn odoo_tools_misc__const_DATE_LENGTH(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.tools.misc.DATE_LENGTH", |ctx| Ok(rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::builtins::call(ctx, "datetime.date.today", rt::Args::new())?, "strftime", rt::Args::new().pos(self::odoo_tools_misc__const_DEFAULT_SERVER_DATE_FORMAT(ctx)?))?))?))
+}
+
 /// `odoo.tools.misc.DEFAULT_SERVER_DATETIME_FORMAT`, odoo/tools/misc.py:537-539
 pub fn odoo_tools_misc__const_DEFAULT_SERVER_DATETIME_FORMAT(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.tools.misc.DEFAULT_SERVER_DATETIME_FORMAT", |ctx| Ok(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%s %s"), &rt::Value::tuple(vec![self::odoo_tools_misc__const_DEFAULT_SERVER_DATE_FORMAT(ctx)?, self::odoo_tools_misc__const_DEFAULT_SERVER_TIME_FORMAT(ctx)?]))?))
@@ -53370,6 +53484,11 @@ pub fn odoo_tools_misc__const_DEFAULT_SERVER_TIME_FORMAT(ctx: &rt::Ctx) -> rt::R
 /// `odoo.tools.misc.NON_BREAKING_SPACE`, odoo/tools/misc.py:125-125
 pub fn odoo_tools_misc__const_NON_BREAKING_SPACE(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.tools.misc.NON_BREAKING_SPACE", |ctx| Ok(rt::Value::str("\u{a0}")))
+}
+
+/// `odoo.tools.misc.POSIX_TO_LDML`, odoo/tools/misc.py:588-613
+pub fn odoo_tools_misc__const_POSIX_TO_LDML(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.tools.misc.POSIX_TO_LDML", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("a"), rt::Value::str("E"))?; d1.insert(rt::Value::str("A"), rt::Value::str("EEEE"))?; d1.insert(rt::Value::str("b"), rt::Value::str("MMM"))?; d1.insert(rt::Value::str("B"), rt::Value::str("MMMM"))?; d1.insert(rt::Value::str("d"), rt::Value::str("dd"))?; d1.insert(rt::Value::str("-d"), rt::Value::str("d"))?; d1.insert(rt::Value::str("H"), rt::Value::str("HH"))?; d1.insert(rt::Value::str("I"), rt::Value::str("hh"))?; d1.insert(rt::Value::str("j"), rt::Value::str("DDD"))?; d1.insert(rt::Value::str("m"), rt::Value::str("MM"))?; d1.insert(rt::Value::str("-m"), rt::Value::str("M"))?; d1.insert(rt::Value::str("M"), rt::Value::str("mm"))?; d1.insert(rt::Value::str("p"), rt::Value::str("a"))?; d1.insert(rt::Value::str("S"), rt::Value::str("ss"))?; d1.insert(rt::Value::str("U"), rt::Value::str("w"))?; d1.insert(rt::Value::str("w"), rt::Value::str("e"))?; d1.insert(rt::Value::str("W"), rt::Value::str("w"))?; d1.insert(rt::Value::str("y"), rt::Value::str("yy"))?; d1.insert(rt::Value::str("Y"), rt::Value::str("yyyy"))?; rt::Value::dict(d1) }))
 }
 
 /// `odoo.tools.misc.SENTINEL`, odoo/tools/misc.py:136-136. Not lowered.
@@ -67621,11 +67740,13 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.tools.date_utils.parse_iso_date", odoo_tools_date_utils__parse_iso_date),
     ("odoo.tools.misc.clean_context", odoo_tools_misc__clean_context),
     ("odoo.tools.misc.formatLang", odoo_tools_misc__formatLang),
+    ("odoo.tools.misc.format_date", odoo_tools_misc__format_date),
     ("odoo.tools.misc.format_datetime", odoo_tools_misc__format_datetime),
     ("odoo.tools.misc.get_lang", odoo_tools_misc__get_lang),
     ("odoo.tools.misc.groupby", odoo_tools_misc__groupby),
     ("odoo.tools.misc.named_to_positional_printf", odoo_tools_misc__named_to_positional_printf),
     ("odoo.tools.misc.partition", odoo_tools_misc__partition),
+    ("odoo.tools.misc.posix_to_ldml", odoo_tools_misc__posix_to_ldml),
     ("odoo.tools.misc.split_every", odoo_tools_misc__split_every),
     ("odoo.tools.misc.str2bool", odoo_tools_misc__str2bool),
     ("odoo.tools.misc.unique", odoo_tools_misc__unique),
