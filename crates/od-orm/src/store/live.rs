@@ -55,7 +55,7 @@ pub(super) struct Live {
     pub(super) fetched: RefCell<(Vec<String>, VecDeque<Vec<Cell>>)>,
     /// What depends on a change in a way that only a search can follow, and the
     /// record that changed.
-    later: RefCell<BTreeSet<(Dependent, i64)>>,
+    later: RefCell<BTreeMap<(Dependent, i64), HashSet<Place>>>,
     /// How many records are being made that the database does not have yet.
     unfinished: std::cell::Cell<usize>,
     /// An error where nobody could be told.
@@ -693,8 +693,16 @@ impl Store {
     /// they can be told that it changed.
     pub(super) fn load_dependents(&self, live: &Live, dependent: &Dependent, id: i64) {
         if self.is_searched(dependent) {
-            let later = (dependent.clone(), id);
-            live.later.borrow_mut().insert(later);
+            // What a method computes or a write gives when the change is
+            // made is not computed again because of it, as in Odoo, which
+            // looks for what depends on a change when it is made.
+            let mut held = self.0.protected.borrow().clone();
+            held.extend(self.0.computing.borrow().iter().cloned());
+            let mut later = live.later.borrow_mut();
+            later
+                .entry((dependent.clone(), id))
+                .or_default()
+                .extend(held);
             return;
         }
         if let Err(e) = self.load_path(None, live, dependent, id) {
@@ -779,14 +787,17 @@ impl Store {
     /// Whether a search is due that may find this field to be computed again.
     pub(super) fn may_be_due(&self, live: &Live, model: &str, name: &str) -> bool {
         let later = live.later.borrow();
-        let mut later = later.iter().map(|(dependent, _)| dependent);
+        let mut later = later.keys().map(|(dependent, _)| dependent);
         later.any(|d| d.model == model && d.field == name)
     }
 
     /// Search for what depends on the changes so far. A search writes out what
     /// it reads, so there must be no record that is only half made.
-    pub(super) fn settle_later(&self, ctx: &Ctx, live: &Live) -> R<()> {
-        let searched = self.search_later(ctx, live);
+    ///
+    /// While a method computes the search waits, unless it is `now` or never:
+    /// what is about to be deleted leads to nothing afterwards.
+    pub(super) fn settle_later(&self, ctx: &Ctx, live: &Live, now: bool) -> R<()> {
+        let searched = self.search_later(ctx, live, now);
         self.turns_by(&self.0.deferred.borrow());
         if !live.has_later() {
             self.0.deferred.borrow_mut().clear();
@@ -794,14 +805,14 @@ impl Store {
         searched
     }
 
-    fn search_later(&self, ctx: &Ctx, live: &Live) -> R<()> {
+    fn search_later(&self, ctx: &Ctx, live: &Live, now: bool) -> R<()> {
         let mut done = BTreeSet::new();
         // A search reads fields that a method may be computing right now, and
         // would find nothing through one of those. Odoo searches when the
         // change is made, which is before any of them runs.
-        while live.unfinished.get() == 0 && self.0.computing.borrow().is_empty() {
+        while live.unfinished.get() == 0 && (now || self.0.computing.borrow().is_empty()) {
             let next = live.later.borrow_mut().pop_first();
-            let Some((dependent, id)) = next else {
+            let Some(((dependent, id), held)) = next else {
                 break;
             };
             if !done.insert((dependent.clone(), id)) {
@@ -821,13 +832,13 @@ impl Store {
                 Ok(false) => continue,
                 // It stays due, for a savepoint may take the error back.
                 Err(e) => {
-                    live.later.borrow_mut().insert((dependent, id));
+                    live.later.borrow_mut().insert((dependent, id), held);
                     return Err(e);
                 }
             }
             if let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) {
                 let mut seen = HashSet::new();
-                for place in self.mark(&dependent, field, id, &mut seen) {
+                for place in self.mark(&dependent, field, id, &mut seen, &held) {
                     self.spread(&mut seen, place);
                 }
             }

@@ -545,6 +545,102 @@ fn nothing_is_searched_for_while_a_method_computes() {
     assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
 }
 
+/// What a method computes is not computed again because the method itself
+/// changes what it depends on: Odoo does not mark what is being computed.
+#[test]
+fn a_method_that_changes_what_it_depends_on_runs_once() {
+    thread_local! {
+        static RUNS: Flag<u8> = const { Flag::new(0) };
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "doc",
+            name: "_found",
+            f: LEADING[0].f,
+        },
+        Method {
+            model: "doc",
+            name: "_total",
+            f: |ctx, args| {
+                RUNS.set(RUNS.get() + 1);
+                assert!(RUNS.get() < 5, "it is computed again and again");
+                let tag = Value::records("tag", vec![1], common::root());
+                let given = Args::new().pos(dict("code", Value::str("new")));
+                ops::call_method(ctx, &tag, "write", given)?;
+                ops::setattr(ctx, &args.pos[0], "total", Value::str("again"))?;
+                Ok(Value::None)
+            },
+        },
+        Method {
+            model: "doc",
+            name: "search",
+            f: |_, _| Ok(docs(&[2])),
+        },
+    ];
+    let (_, store, ctx) = open_with(METHODS);
+    let tag = Value::records("tag", vec![1], common::root());
+    let given = Args::new().pos(dict("code", Value::str("new")));
+    ops::call_method(&ctx, &tag, "write", given).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert_eq!(RUNS.get(), 1);
+}
+
+/// What depends on a record that a method deletes is searched for before the
+/// record is gone, also while the method computes.
+#[test]
+fn what_depends_on_a_record_is_found_before_a_method_deletes_it() {
+    thread_local! {
+        static SEARCHED: Flag<bool> = const { Flag::new(false) };
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "doc",
+            name: "_found",
+            f: LEADING[0].f,
+        },
+        Method {
+            model: "doc",
+            name: "_total",
+            f: LEADING[1].f,
+        },
+        Method {
+            model: "doc",
+            name: "search",
+            f: |_, _| {
+                SEARCHED.set(true);
+                Ok(docs(&[2]))
+            },
+        },
+        Method {
+            model: "line",
+            name: "_area",
+            f: |ctx, args| {
+                ops::setattr(ctx, &args.pos[0], "area", Value::str("x"))?;
+                Ok(Value::None)
+            },
+        },
+        Method {
+            model: "line",
+            name: "_rank",
+            f: |ctx, args| {
+                let tag = Value::records("tag", vec![1], common::root());
+                ops::call_method(ctx, &tag, "unlink", Args::new())?;
+                ops::setattr(ctx, &args.pos[0], "rank", Value::str("0"))?;
+                Ok(Value::None)
+            },
+        },
+    ];
+    let (asked, store, ctx) = open_with(METHODS);
+    let line = Value::records("line", vec![1], common::root());
+    let given = Args::new().pos(dict("active", Value::Bool(false)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert!(SEARCHED.get());
+    let changes = asked.since("");
+    let again = |sql: &&String| sql.starts_with("UPDATE") && sql.contains(r#"{"total":"again"}"#);
+    assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
+}
+
 #[test]
 fn an_external_id_is_looked_up() {
     let (_, store, _) = open();
