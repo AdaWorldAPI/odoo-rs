@@ -1050,6 +1050,13 @@ impl Store {
                   WHERE t.id = {id}{changed}"
             ))?;
         }
+        // The row has who wrote it and when: what was read of them is no
+        // longer so.
+        if !new && by.is_some() {
+            for name in ["write_uid", "write_date"] {
+                self.forget(model, id, name);
+            }
+        }
         for ((relation, one, other), name, value) in relations {
             let new: BTreeSet<i64> = match value {
                 Some(Value::Records(r)) => r.ids.iter().copied().collect(),

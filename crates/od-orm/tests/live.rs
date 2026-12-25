@@ -35,7 +35,8 @@ line\trank\tchar\t\t\t\t\t_rank\t1\t\t\t\t\t\t\t\tactive
 line\tarea\tchar\t\t\t\t\t_area\t1\t\t\t\t\t\t\t\tactive,kind
 tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 tag\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
-doc\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
+doc\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+doc\twrite_uid\tinteger\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
 const MODELS: &str =
     "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\t";
 
@@ -934,6 +935,7 @@ fn who_is_no_superuser_is_asked_whether_they_may() {
         let given = || Args::new().pos(dict("code", Value::str("x")));
         ops::call_method(&ctx, &tag(&[1]), "write", given()).unwrap();
         ops::call_method(&ctx, &tag(&[]), "write", given()).unwrap();
+        ops::setattr(&ctx, &tag(&[1]), "code", Value::str("y")).unwrap();
         let made = ops::call_method(&ctx, &tag(&[]), "create", given()).unwrap();
         let Value::Records(made) = made else {
             panic!("{made:?}");
@@ -949,6 +951,7 @@ fn who_is_no_superuser_is_asked_whether_they_may() {
         asked(),
         [
             "tag [1] read".to_owned(),
+            "tag [1] write".to_owned(),
             "tag [1] write".to_owned(),
             "tag [] create".to_owned(),
             format!("tag [{made}] create"),
@@ -974,6 +977,7 @@ fn who_wrote_a_record_is_written_with_it() {
     let doc = Value::records("doc", vec![1], user);
     // The row has this code already.
     let same = Args::new().pos(dict("code", Value::str("old")));
+    ops::getitem(&ctx, &doc, &Value::str("write_uid")).unwrap();
     ops::call_method(&ctx, &doc, "write", same).unwrap();
     store.flush_all(&ctx, &store.env()).unwrap();
     let changes = |asked: &Asked| {
@@ -988,4 +992,8 @@ fn who_wrote_a_record_is_written_with_it() {
     // Nothing is written again of what nobody wrote since.
     store.flush_all(&ctx, &store.env()).unwrap();
     assert_eq!(changes(&asked).len(), 1);
+    // Who wrote it is read again from the row, which has changed.
+    let asks = asked.statements.borrow().len();
+    ops::getitem(&ctx, &doc, &Value::str("write_uid")).unwrap();
+    assert!(asked.statements.borrow().len() > asks);
 }

@@ -2245,10 +2245,17 @@ impl Host for Store {
             if !writes || *id <= 0 || self.is_held(model, *id, name) {
                 // Without a method of its own it is the `write` of the ORM.
                 if !self.is_held(model, *id, name) {
-                    self.wrote(&Records {
+                    let one = Records {
                         ids: vec![*id].into(),
                         ..record.clone()
-                    });
+                    };
+                    // As `write` would: who may not write it does not.
+                    if *id > 0 && !record.env.su {
+                        let write = Args::new().pos(Value::str("write"));
+                        let one = Value::Records(Rc::new(one.clone()));
+                        ops::call_method(ctx, &one, "check_access", write)?;
+                    }
+                    self.wrote(&one);
                 }
                 self.assign(ctx, model, *id, name, &value, &record.env)?;
             } else {
