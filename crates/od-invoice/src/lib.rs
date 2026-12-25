@@ -16,6 +16,7 @@ mod guard;
 mod host;
 mod i18n;
 mod locale;
+mod mail;
 pub mod note;
 mod server;
 pub mod transcript;
@@ -452,8 +453,6 @@ struct Session {
 impl Session {
     fn new(context: Context, company: i32, database: &Rc<dyn Database>) -> Done<Self> {
         let mut quiet = Dict::default();
-        // Changes are not tracked in the chatter.
-        quiet.insert(Value::str("tracking_disable"), Value::Bool(true))?;
         let companies = Value::list(vec![Value::Int(company.into())]);
         quiet.insert(Value::str("allowed_company_ids"), companies)?;
         let mut registry = registry().map_err(ActionError::Unsupported)?;
@@ -521,7 +520,7 @@ impl Session {
                 ops::setattr(&self.ctx, &partner, rank, risen)?;
             }
         }
-        self.store.flush_all(&self.ctx, &env)
+        self.store.commit(&self.ctx, &env)
     }
 
     fn act(&self, action: &Action) -> R<Vec<i32>> {

@@ -221,13 +221,20 @@ struct Inner {
     notes: RefCell<BTreeMap<(&'static str, i64), Value>>,
     /// `env.cr.cache`, a dictionary that lives as long as the transaction.
     cache: OnceCell<Value>,
+    /// `cr.precommit`: what is to be done before the changes are kept.
+    precommit: OnceCell<Value>,
     /// The addons that the database has installed.
     installed: OnceCell<BTreeSet<String>>,
     /// `registry.field_computed`: a computed field, and those computed with it.
     field_computed: OnceCell<Value>,
     field_triggers: OnceCell<Value>,
+    /// `registry._field_trigger_trees`: what Odoo's registry has worked out
+    /// of `_field_triggers` so far.
+    trigger_trees: OnceCell<Value>,
     field_inverses: OnceCell<Value>,
     not_null_fields: OnceCell<Value>,
+    /// By model, the names of its fields.
+    field_names: RefCell<BTreeMap<String, Rc<[Rc<str>]>>>,
     triggers: Option<&'static Triggers>,
     /// What is due by field, and which of them was the first to be so.
     due: RefCell<BTreeMap<Id, (usize, BTreeSet<i64>)>>,
@@ -1909,6 +1916,33 @@ impl Store {
         self.flush_on(ctx, model, None, Some(names), env)
     }
 
+    /// `cr.precommit`, an `odoo.tools.misc.Callbacks`.
+    fn precommit(&self, ctx: &Ctx) -> R {
+        if let Some(known) = self.0.precommit.get() {
+            return Ok(known.clone());
+        }
+        let class = ruff_python_polyfill::class::named(ctx, "odoo.tools.misc.Callbacks")?;
+        let new = ruff_python_polyfill::call::call(ctx, &class, Args::new())?;
+        Ok(self.0.precommit.get_or_init(|| new).clone())
+    }
+
+    /// `cr.flush()`: all is written, and what was to be done before the
+    /// changes are kept is done, which may leave more of either.
+    pub fn commit(&self, ctx: &Ctx, env: &Rc<Env>) -> R<()> {
+        for _ in 0..10 {
+            self.flush_all(ctx, env)?;
+            let Some(waiting) = self.0.precommit.get() else {
+                break;
+            };
+            let left = builtins::call(ctx, "len", Args::new().pos(waiting.clone()))?;
+            if matches!(left, Value::Int(0)) {
+                break;
+            }
+            ops::call_method(ctx, waiting, "run", Args::new())?;
+        }
+        Ok(())
+    }
+
     /// `env.flush_all()`. What is computed is so in that environment.
     pub fn flush_all(&self, ctx: &Ctx, env: &Rc<Env>) -> R<()> {
         self.flush(ctx, None, env)?;
@@ -2192,8 +2226,10 @@ const POOL: &str = "odoo.orm.Registry";
 
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
-        const OWN: [(&str, &str); 6] = [
+        const OWN: [(&str, &str); 8] = [
+            (POOL, "_field_trigger_trees"),
             (CURSOR, "cache"),
+            (CURSOR, "precommit"),
             (POOL, "_init_modules"),
             (POOL, "field_computed"),
             (POOL, "_field_triggers"),
@@ -2218,9 +2254,16 @@ impl Host for Store {
             let new = || Value::dict(Dict::default());
             return Ok(self.0.cache.get_or_init(new).clone());
         }
+        if (&*record.model, name) == (CURSOR, "precommit") {
+            return self.precommit(ctx);
+        }
         if &*record.model == POOL {
             return match name {
                 "field_computed" => self.field_computed(),
+                "_field_trigger_trees" => {
+                    let new = || Value::dict(Dict::default());
+                    Ok(self.0.trigger_trees.get_or_init(new).clone())
+                }
                 "not_null_fields" => self.not_null_fields(ctx),
                 "_field_triggers" => self.field_triggers(),
                 // The modules that are loaded: those that are installed.
@@ -2281,6 +2324,21 @@ impl Host for Store {
         let others = Value::records(model, others, Rc::clone(&record.env));
         let values = Args::new().pos(Value::dict(values));
         ops::call_method(ctx, &others, "write", values).map(|_| ())
+    }
+
+    fn field_names(&self, model: &str) -> Option<Rc<[Rc<str>]>> {
+        if let Some(known) = self.0.field_names.borrow().get(model) {
+            return Some(Rc::clone(known));
+        }
+        let known = self.0.registry.fields(model).map(|(name, _)| name);
+        let names: Vec<Rc<str>> = known.filter(|n| *n != "id").map(Rc::from).collect();
+        if names.is_empty() {
+            return None;
+        }
+        let names: Rc<[Rc<str>]> = std::iter::once(Rc::from("id")).chain(names).collect();
+        let mut all = self.0.field_names.borrow_mut();
+        all.insert(model.to_owned(), Rc::clone(&names));
+        Some(names)
     }
 
     fn field_class(&self, model: &str, name: &str) -> Option<&str> {
@@ -2523,6 +2581,7 @@ impl Host for Store {
                 Ok(Value::records("res.company", ids, env))
             }
             "uid" => Ok(Value::Int(env.user.unwrap_or(self.0.user))),
+            "is_superuser" => Ok(func(name, move |_, _| Ok(Value::Bool(env.su)))),
             // By its name, for `now`.
             "tz" if self.live().is_some() => {
                 let given = env.context.get(&Value::str("tz")).cloned();
@@ -2606,6 +2665,16 @@ impl Host for Store {
                     },
                 ))
             })),
+            // `env.protected(field)`: the records whose value of it is held.
+            "protected" => Ok(func(name, move |_, args| {
+                let [Value::Field(field)] = &*args.pos else {
+                    return Err(Exc::type_error("protected() takes a field"));
+                };
+                let held = store.0.protected.borrow();
+                let of = |(model, _, name): &&Place| **model == *field.0 && **name == *field.1;
+                let ids = held.iter().filter(of).map(|(_, id, _)| *id).collect();
+                Ok(Value::records(&field.0, ids, Rc::clone(&env)))
+            })),
             "is_protected" => Ok(func(name, move |_, args| {
                 let (field, r) = place(&args)?;
                 let held = store.0.protected.borrow();
@@ -2656,6 +2725,15 @@ impl Host for Store {
         }
         if &*records.model == CURSOR {
             return self.cursor(ctx, name, &args);
+        }
+        // What Odoo's registry works out of what it is told here.
+        if (&*records.model, name) == (POOL, "get_field_trigger_tree") {
+            let class = ruff_python_polyfill::class::named(ctx, "odoo.orm.registry.Registry")?;
+            let method = ops::attr(ctx, &class, "get_field_trigger_tree")?;
+            let mut given = Args::new().pos(single(POOL, 1, &records.env));
+            given.pos.extend(args.pos);
+            given.kw = args.kw;
+            return ruff_python_polyfill::call::call(ctx, &method, given);
         }
         if let Some(answer) = self.answer(&records.model, name) {
             return answer(self, ctx, records, args);
@@ -3020,7 +3098,53 @@ impl Store {
                     .collect();
                 Ok(Value::records(&records.model, ids, Rc::clone(&records.env)))
             }
-            // Of a description only the label.
+            // `fields_get(names, attributes)`: of each field what its
+            // `_description_` members say, which is `Field.get_description`.
+            ("fields_get", Some(names))
+                if self.live().is_some()
+                    && args.pos.get(1).or(by_name(&args, "attributes")).is_some() =>
+            {
+                let wanted = args.pos.get(1).or(by_name(&args, "attributes"));
+                let wanted = iter(wanted.unwrap_or(&Value::None))?.collect()?;
+                let env = Value::Env(Rc::clone(&records.env));
+                let mut all = Dict::default();
+                for name in iter(names)?.collect()? {
+                    let of: Rc<str> = text(&name)?.into();
+                    self.known(&records.model, &of)?;
+                    let field = Value::Field(Rc::new((Rc::clone(&records.model), Rc::clone(&of))));
+                    let mut one = Dict::default();
+                    for attribute in &wanted {
+                        let member = format!("_description_{}", text(attribute)?);
+                        // The label is the database's, and so are those of
+                        // what can be selected.
+                        let selects = self.known(&records.model, &of)?.kind == "selection";
+                        if member == "_description_string"
+                            || (member == "_description_selection" && selects)
+                        {
+                            let env = Args::new().pos(env.clone());
+                            let label = self.field_call(ctx, &records.model, &of, &member, env)?;
+                            one.insert(attribute.clone(), label)?;
+                            continue;
+                        }
+                        let given = Args::new().pos(field.clone());
+                        let given = given.pos(Value::str(member)).pos(Value::None);
+                        let mut value = builtins::call(ctx, "getattr", given)?;
+                        // One that a field has not, and one that is None,
+                        // are both left out.
+                        let callable = Args::new().pos(value.clone());
+                        if builtins::call(ctx, "callable", callable)?.truthy() {
+                            let env = Args::new().pos(env.clone());
+                            value = ruff_python_polyfill::call::call(ctx, &value, env)?;
+                        }
+                        if !matches!(value, Value::None) {
+                            one.insert(attribute.clone(), value)?;
+                        }
+                    }
+                    all.insert(name, Value::dict(one))?;
+                }
+                Ok(Value::dict(all))
+            }
+            // Of a description only the label, when nobody says what of it.
             ("fields_get", Some(names)) if self.live().is_some() => {
                 let mut all = Dict::default();
                 for name in iter(names)?.collect()? {

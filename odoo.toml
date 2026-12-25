@@ -17,6 +17,7 @@ others = ["addons/*/models/*.py", "addons/*/wizard/*.py"]
 parts = "odoo.addons."
 # What an invoice needs for its tax, discount, rounding and payment term lines and its totals.
 roots = [
+    "odoo.orm.fields.Field._description_type", "odoo.orm.fields_numeric.Monetary._description_currency_field", "res.company._compute_catchall", "res.company._compute_bounce", "odoo.tools.misc.Callbacks", "odoo.tools.misc.Callbacks.add", "odoo.tools.misc.Callbacks.run", "odoo.tools.misc.Callbacks.clear", "odoo.orm.registry.Registry.get_field_trigger_tree", "mail.thread.create", "mail.thread.write", "mail.thread._track_finalize", "mail.thread._message_log", "mail.thread._message_log_batch", "mail.thread.message_post", "account.move._creation_message", "base._mail_track",
     # What the registry names as the search of a field.
     "account.account._search_account_root", "account.account._search_code", "account.account._search_display_name", "account.account._search_include_initial_balance", "account.account._search_internal_group", "account.account._search_placeholder_code", "account.account._search_used", "account.analytic.line._search_analytic_profitability", "account.analytic.line._search_fiscal_date", "account.analytic.plan._search_root_id", "account.group._search_display_name", "account.move._search_journal_group_id", "account.move._search_move_sent_values", "account.move._search_next_payment_date", "account.move._search_reconciled_payment_ids", "account.move._search_secured", "account.move.line._search_account_id", "account.move.line._search_journal_group_id", "account.move.line._search_payment_date", "account.tax._search_price_include", "product.product._search_all_product_tag_ids", "product.product._search_display_name", "product.product._search_is_in_selected_section_of_order", "res.company._search_display_name", "res.currency.rate._search_display_name", "res.groups._search_all_implied_by_ids", "res.groups._search_all_implied_ids", "res.groups._search_all_user_ids", "res.groups._search_full_name", "res.partner.bank._search_acc_number", "res.partner.category._search_display_name", "res.users._search_all_group_ids", "res.users._search_display_name", "res.users._search_res_users_settings_id",
     # What fields of products, units and countries are computed by.
@@ -670,7 +671,7 @@ roots = [
 # The classes that are no models.
 classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
-    "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
+    "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.misc.Callbacks", "odoo.orm.registry.Registry", "odoo.orm.registry.TriggerTree", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
     "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference",
@@ -699,6 +700,8 @@ modules = [
     { name = "odoo.tools.float_utils", path = "odoo/tools/float_utils.py" },
     { name = "odoo.tools.date_utils", path = "odoo/tools/date_utils.py" },
     { name = "odoo.tools.misc", path = "odoo/tools/misc.py" },
+    { name = "odoo.orm.registry", path = "odoo/orm/registry.py" },
+    { name = "odoo.tools.mail", path = "odoo/tools/mail.py" },
     { name = "odoo.tools.json", path = "odoo/tools/json.py" },
     { name = "odoo.tools.translate", path = "odoo/tools/translate.py" },
     { name = "odoo.addons.base.models.decimal_precision", path = "odoo/addons/base/models/decimal_precision.py" },
@@ -713,6 +716,23 @@ modules = [
     { name = "odoo.addons.base.models.res_groups", path = "odoo/addons/base/models/res_groups.py" },
     { name = "odoo.addons.base.models.res_users", path = "odoo/addons/base/models/res_users.py" },
     { name = "odoo.addons.mail.models.res_users", path = "addons/mail/models/res_users.py" },
+    { name = "odoo.addons.mail.models.models", path = "addons/mail/models/models.py" },
+    { name = "odoo.addons.mail.models.mail_thread", path = "addons/mail/models/mail_thread.py" },
+    { name = "odoo.addons.mail.models.mail_thread_main_attachment", path = "addons/mail/models/mail_thread_main_attachment.py" },
+    { name = "odoo.addons.mail.models.mail_activity_mixin", path = "addons/mail/models/mail_activity_mixin.py" },
+    { name = "odoo.addons.portal.models.portal_mixin", path = "addons/portal/models/portal_mixin.py" },
+    { name = "odoo.addons.mail.models.mail_message", path = "addons/mail/models/mail_message.py" },
+    { name = "odoo.addons.mail.models.mail_tracking_value", path = "addons/mail/models/mail_tracking_value.py" },
+    { name = "odoo.addons.mail.models.mail_followers", path = "addons/mail/models/mail_followers.py" },
+    { name = "odoo.addons.mail.models.mail_message_subtype", path = "addons/mail/models/mail_message_subtype.py" },
+    { name = "odoo.addons.mail.models.res_partner", path = "addons/mail/models/res_partner.py" },
+    { name = "odoo.addons.mail.models.res_company", path = "addons/mail/models/res_company.py" },
+    { name = "odoo.addons.mail.models.mail_alias_domain", path = "addons/mail/models/mail_alias_domain.py" },
+    { name = "odoo.addons.mail.models.mail_activity", path = "addons/mail/models/mail_activity.py" },
+    { name = "odoo.addons.mail.models.mail_notification", path = "addons/mail/models/mail_notification.py" },
+    { name = "odoo.addons.account.models.mail_message", path = "addons/account/models/mail_message.py" },
+    { name = "odoo.addons.sms.models.mail_thread", path = "addons/sms/models/mail_thread.py" },
+    { name = "odoo.addons.sms.models.mail_followers", path = "addons/sms/models/mail_followers.py" },
     { name = "odoo.addons.base.models.res_bank", path = "odoo/addons/base/models/res_bank.py" },
     # For the language that a session falls back to.
     { name = "odoo.http", path = "odoo/http.py" },
@@ -831,6 +851,12 @@ model = "base"
 "odoo.tools.float_repr" = "odoo.tools.float_utils.float_repr"
 "odoo.tools.float_is_zero" = "odoo.tools.float_utils.float_is_zero"
 "odoo.tools.float_compare" = "odoo.tools.float_utils.float_compare"
+"odoo.tools.formataddr" = "odoo.tools.mail.formataddr"
+"odoo.tools.email_normalize_all" = "odoo.tools.mail.email_normalize_all"
+"odoo.tools.email_normalize" = "odoo.tools.mail.email_normalize"
+"odoo.tools.mail.getaddresses" = "email.utils.getaddresses"
+"odoo.tools.is_list_of" = "odoo.tools.misc.is_list_of"
+"odoo.tools.mail.generate_tracking_message_id" = "odoo.tools.generate_tracking_message_id"
 
 [decorators]
 "odoo.tools.classproperty" = "class_property"
@@ -845,6 +871,9 @@ model = "base"
 [generators.eager]
 "ir.rule._get_failing.<genexpr>" = "evaluates the domains of rules, which Domain.OR takes all of"
 "res.groups._check_user_disjoint_groups.<genexpr>" = "Domain.OR only collects them"
+"odoo.orm.registry.Registry.get_field_trigger_tree.transitive_triggers" = "reads what depends on what, which nothing changes, and the loop over it only makes the tree"
+"mail.thread._message_auto_subscribe.<genexpr>" = "reads the names of fields and the values given; the loop over it adds to another dictionary"
+"base._mail_get_partners.<genexpr>" = "reads only, and unique() and browse() take all of it"
 "odoo.orm.domains.Domain.__iter__" = "a domain does not change"
 "odoo.orm.domains.DomainBool.__iter__" = "a domain does not change"
 "odoo.orm.domains.DomainCondition.__iter__" = "a domain does not change"
@@ -900,10 +929,10 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["odoo.addons.mail.tools.discuss.Store", "babel.dates.format_date", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.babel_locale_parse", "markupsafe.Markup", "markupsafe.escape"]
+functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "base64.b64encode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.babel_locale_parse", "markupsafe.Markup", "markupsafe.escape"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
-base = ["_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "_mail_track", "_message_log", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
+base = ["_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
 calls = [
     # not here yet
     # who may do what
@@ -913,7 +942,7 @@ calls = [
     # hashing, and a table that groups rows
     "encode", "hexdigest",
     # what else has no place here
-    "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "_get_most_frequent_account_for_partner", "date", "message_post",
+    "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "_get_most_frequent_account_for_partner", "date",
     "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
     # master data
     "account.account.create", "account.account.write", "account.account.copy_data", "account.journal.copy_data", "account.tax.copy_data", "account.payment.term.copy_data", "res.partner.copy_data", "account.group.create", "account.group.write", "account.group.unlink",
@@ -930,7 +959,6 @@ calls = [
     # grouping by matching number, and writing one, in SQL
     "execute_values",
     # what is said of a move in its chatter
-    "_get_html_link", "_message_log_batch",
     # who and where
     "_build_no_journal_error_msg",
     # analytic lines and the columns of their plans
@@ -940,6 +968,7 @@ calls = [
 # Those of them that the slice defines, and why the host answers instead: what is
 # written by hand here is left to compile.
 [boundary.instead]
+"odoo.tools.mail.is_html_empty" = "it reads HTML entities, which nothing here does; no invoice under test asks"
 "ir.model.create" = "the schema does not change here"
 "ir.model.write" = "the schema does not change here"
 "ir.model.unlink" = "the schema does not change here"

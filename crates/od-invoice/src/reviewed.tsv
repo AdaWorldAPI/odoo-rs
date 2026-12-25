@@ -43,3 +43,22 @@ resource	res.users	write	asks for tz, and only the groups of a user are written 
 snailmail	res.partner	_get_address_format	only on a letter
 snailmail	res.partner	_get_country_name	only on a letter
 snailmail_account	res.partner	invoice_sending_method	more choices of a selection
+mail	ir.model	unlink	no model is removed here
+mail	ir.model.fields	unlink	no field is removed here
+sms	mail.message	message_type	one more kind of message, which none here is of
+snailmail	mail.message	message_type	one more kind of message, which none here is of
+account_peppol	res.company	create	no company is made here
+partner_autocomplete	res.company	create	no company is made here
+payment	res.company	create	no company is made here
+product	res.company	create	no company is made here
+resource	res.company	create	no company is made here
+web	res.company	create	no company is made here
+account_peppol	res.company	write	no company is changed here
+product	res.company	write	no company is changed here
+web	res.company	write	no company is changed here
+base_vat	res.partner	write	no partner is changed here
+snailmail	res.partner	write	no partner is changed here
+sms	mail.notification	failure_type	more reasons why a message did not arrive, and none is sent here
+snailmail	mail.notification	failure_type	more reasons why a message did not arrive, and none is sent here
+sms	mail.notification	notification_type	one more way to notify, which nothing here takes
+snailmail	mail.notification	notification_type	one more way to notify, which nothing here takes

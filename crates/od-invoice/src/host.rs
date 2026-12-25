@@ -123,11 +123,6 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
             ctx.forget();
             Ok(Value::None)
         }),
-        // What is said of a move is not written here.
-        ("_message_log", none),
-        ("_message_log_batch", none),
-        ("message_post", none),
-        ("_get_html_link", no_link),
     ]
     .into()
 }
@@ -221,6 +216,9 @@ pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
         ("odoo.tools.misc.babel_locale_parse", locale_of),
         ("odoo.tools.format_list", format_list),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
+        ("email.utils.getaddresses", crate::mail::addresses),
+        ("idna.encode", crate::mail::idna),
+        ("odoo.tools.generate_tracking_message_id", crate::mail::message_id),
         ("markupsafe.Markup", |_, _, args| {
             args.pos
                 .into_iter()
