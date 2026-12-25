@@ -595,7 +595,7 @@ impl Store {
         let field = self.known(model, name)?;
         if let Some(live) = self.live() {
             if field.stored && self.may_be_due(live, model, name) {
-                self.settle_later(ctx, live)?;
+                self.settle_later(ctx, live, false)?;
             }
             // Odoo fetches a record through the rules of who reads it, so one
             // that is not in memory yet is checked before it is. What has no
@@ -1230,7 +1230,7 @@ impl Store {
                         self.load_dependents(live, dependent, id);
                     }
                 }
-                queue.extend(self.mark(dependent, field, id, seen));
+                queue.extend(self.mark(dependent, field, id, seen, &HashSet::new()));
             }
         }
     }
@@ -1243,6 +1243,7 @@ impl Store {
         field: &Field,
         id: i64,
         seen: &mut HashSet<Place>,
+        held: &HashSet<Place>,
     ) -> Vec<Place> {
         // Without a path the record itself depends on its field.
         let others = if dependent.path.is_empty() {
@@ -1260,6 +1261,8 @@ impl Store {
             }
             if !self.0.protected.borrow().contains(&place)
                 && !self.0.computing.borrow().contains(&running)
+                && !held.contains(&place)
+                && !held.contains(&running)
             {
                 self.add_to_compute(&place.0, other, &place.2);
             }
@@ -1869,7 +1872,7 @@ impl Store {
         // what it changes may be searched for only once it is done.
         loop {
             if let Some(live) = self.live() {
-                self.settle_later(ctx, live)?;
+                self.settle_later(ctx, live, false)?;
             }
             let mut due = self.due(ctx, only);
             due.retain(|(_, id, name)| {
@@ -2954,7 +2957,7 @@ impl Store {
                             self.all_changed(&records.model, *id, &names);
                         }
                         // What is searched for is found only while they are there.
-                        self.settle_later(ctx, live)
+                        self.settle_later(ctx, live, true)
                     })?;
                     let gone = records.ids.iter();
                     gone.for_each(|id| self.unlink(&records.model, *id));
@@ -3162,7 +3165,7 @@ impl Store {
                     .for_each(|id| self.changed(model, *id, name));
             }
             if let Some(live) = self.live() {
-                self.settle_later(ctx, live)?;
+                self.settle_later(ctx, live, false)?;
             }
             self.validate_all(ctx, records, &first)?;
             for (_, name) in &inverses {
@@ -3336,7 +3339,7 @@ impl Store {
         }
         drop(making);
         if let Some(live) = self.live() {
-            self.settle_later(ctx, live)?;
+            self.settle_later(ctx, live, false)?;
         }
         self.protecting_each(model, &made, &|| {
             for (name, of) in &commands {
