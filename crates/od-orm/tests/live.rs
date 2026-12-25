@@ -48,6 +48,8 @@ struct Asked {
     broken: Flag<bool>,
     /// What the company has of its own.
     account: RefCell<String>,
+    /// Whether Odoo's filestore is at hand.
+    files: Flag<bool>,
 }
 
 impl Asked {
@@ -66,6 +68,11 @@ fn ids(sql: &str) -> Vec<i64> {
 }
 
 impl Database for Asked {
+    fn file(&self, name: &str) -> Result<Option<String>, Failure> {
+        self.statements.borrow_mut().push(format!("FILE {name}"));
+        Ok(self.files.get().then(|| "Zmk=".to_owned()))
+    }
+
     fn query(&self, sql: &str) -> Result<Rows, Failure> {
         self.statements.borrow_mut().push(sql.to_owned());
         if sql.starts_with("ROLLBACK TO") {
@@ -124,11 +131,10 @@ impl Database for Asked {
             // The tag 2 has an image in the filestore, the document 1 one here.
             let file = sql.contains("'tag'") && sql.contains("res_id = 2");
             let here = sql.contains("'doc'") && sql.contains("res_id = 1");
-            let row = |cell| vec![vec![cell]];
             if file {
-                row(Cell::Null)
+                vec![vec![Cell::Null, text("ab/abcdef")]]
             } else if here {
-                row(text("aGk="))
+                vec![vec![text("aGk="), Cell::Null]]
             } else {
                 Vec::new()
             }
@@ -821,18 +827,29 @@ fn a_record_without_an_attachment_has_none() {
     };
     let none = of("tag", 1).unwrap();
     assert!(matches!(none, Value::Bool(false)), "{none:?}");
-    let asked = asked.since("SELECT translate");
+    let since = asked.since("SELECT translate");
     assert_eq!(
-        asked,
-        ["SELECT translate(encode(db_datas, 'base64'), E'\\n', '') FROM ir_attachment WHERE res_model = 'tag' AND res_field = 'image' AND res_id = 1 LIMIT 1"]
+        since,
+        ["SELECT translate(encode(db_datas, 'base64'), E'\\n', ''), store_fname FROM ir_attachment WHERE res_model = 'tag' AND res_field = 'image' AND res_id = 1 LIMIT 1"]
     );
     let here = of("doc", 1).unwrap();
     assert!(
         matches!(&here, Value::Bytes(b) if **b == *b"aGk="),
         "{here:?}"
     );
+    // Without a filestore what it has is refused, and with one it is read.
     let refused = of("tag", 2).unwrap_err();
     assert_eq!(&*refused.kind, "NotLoweredError", "{refused}");
+    asked.files.set(true);
+    let file = of("tag", 2).unwrap();
+    assert!(
+        matches!(&file, Value::Bytes(b) if **b == *b"Zmk="),
+        "{file:?}"
+    );
+    assert_eq!(
+        asked.since("FILE").first().map(String::as_str),
+        Some("FILE ab/abcdef")
+    );
 }
 
 /// Going back from a document to what depends on it loads its lines, and is no

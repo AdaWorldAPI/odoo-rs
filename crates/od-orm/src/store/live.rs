@@ -93,6 +93,14 @@ impl Live {
         Ok(self.database.query(sql)?)
     }
 
+    /// A file of Odoo's filestore, as [`Database::file`] gives it.
+    pub(super) fn file(&self, name: &str) -> R<Option<String>> {
+        if let Some(failed) = self.failed.borrow().clone() {
+            return Err(failed);
+        }
+        Ok(self.database.file(name)?)
+    }
+
     /// What ends or takes back a part of the transaction, which an error does
     /// not stand against.
     pub(super) fn control(&self, sql: &str) -> R<()> {
@@ -402,8 +410,9 @@ impl Store {
     }
 
     /// Load a binary field that Odoo keeps as an attachment: `False` when the
-    /// record has none, and its contents in base64, as Odoo gives them, when the
-    /// database has them. Those in Odoo's filestore are not read here.
+    /// record has none, and its contents in base64, as Odoo gives them, from
+    /// the database or from Odoo's filestore. Without a filestore, what it has
+    /// is not read.
     pub(super) fn load_attached(
         &self,
         live: &Live,
@@ -417,19 +426,28 @@ impl Store {
             return Ok(());
         }
         let found = live.run(&format!(
-            "SELECT translate(encode(db_datas, 'base64'), E'\\n', '') FROM ir_attachment WHERE res_model = {} AND res_field = {} AND res_id = {id} LIMIT 1",
+            "SELECT translate(encode(db_datas, 'base64'), E'\\n', ''), store_fname FROM ir_attachment WHERE res_model = {} AND res_field = {} AND res_id = {id} LIMIT 1",
             quoted(model)?,
             quoted(&field.name)?
         ))?;
-        let value = match found.rows.first().map(|row| &**row) {
-            None => Value::Bool(false),
-            Some([Cell::Text(contents)]) => Value::Bytes(contents.as_bytes().into()),
-            Some(_) => {
-                return Err(Exc::not_lowered(format!(
-                    "the contents of {model}({id}).{}, which the filestore has",
-                    field.name
-                )));
-            }
+        let contents = match found.rows.first().map(|row| &**row) {
+            None => None,
+            Some([Cell::Text(contents), _]) => Some(contents.clone()),
+            Some([_, Cell::Text(file)]) => match live.file(file)? {
+                Some(contents) => Some(contents),
+                None => {
+                    return Err(Exc::not_lowered(format!(
+                        "the contents of {model}({id}).{}, which a filestore has that is not given",
+                        field.name
+                    )));
+                }
+            },
+            // An attachment without contents.
+            Some(_) => None,
+        };
+        let value = match contents {
+            Some(contents) if !contents.is_empty() => Value::Bytes(contents.as_bytes().into()),
+            _ => Value::Bool(false),
         };
         let mut kept = live.kept.borrow_mut();
         let kept = kept.entry(model.to_owned()).or_default().entry(id);

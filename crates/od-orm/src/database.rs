@@ -44,6 +44,13 @@ impl fmt::Display for Failure {
 pub trait Database {
     /// Run one statement, which has no parameters left.
     fn query(&self, sql: &str) -> Result<Rows, Failure>;
+
+    /// The contents of a file of Odoo's filestore by the name that an
+    /// attachment has for it, in base64 as Odoo gives them. `None` where no
+    /// filestore is known.
+    fn file(&self, _name: &str) -> Result<Option<String>, Failure> {
+        Ok(None)
+    }
 }
 
 impl From<Failure> for Exc {

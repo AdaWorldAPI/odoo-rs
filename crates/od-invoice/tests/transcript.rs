@@ -31,6 +31,7 @@ fn again(step: &Json) -> (String, usize) {
         user: i32::try_from(step["user"].as_i64().unwrap()).unwrap(),
         today: Date::parse(step["today"].as_str().unwrap()).unwrap(),
         python_minor: u8::try_from(step["python"].as_u64().unwrap()).unwrap(),
+        filestore: None,
     };
     let replay = Rc::new(Replay::new(step["asked"].as_array().unwrap()).unwrap());
     let database: Rc<dyn Database> = Rc::<Replay>::clone(&replay);

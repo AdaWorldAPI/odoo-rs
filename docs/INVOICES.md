@@ -62,7 +62,7 @@ again. In PostgreSQL the row is deleted, because Odoo does that.
 ## The command
 
 ```sh
-od-edit "<connection string>" <user id> <Python 3 minor> <actions>
+od-edit [--filestore <directory>] "<connection string>" <user id> <Python 3 minor> <actions>
 ```
 
 `actions` has a JSON array on each line, as `Action::parse` reads it:
@@ -129,10 +129,10 @@ the database and its answer. `od-edit --record` writes such a file.
 - Writing a note with text on an invoice, also the company's default terms, is
   refused: Odoo cleans the HTML with lxml.
 - A stored text that has translations is read and never changed.
-- A binary field that Odoo keeps as an attachment is `False` for a record that
-  has none, and its contents when the database has them. What Odoo's filestore
-  has is not read: an active language with a flag of its own there stops every
-  message with an amount.
+- A binary field that Odoo keeps as an attachment is read from the database or,
+  with `--filestore <directory>`, from Odoo's filestore. Without it, what the
+  filestore has is an error: an active language with a flag of its own there
+  stops every session.
 - Nothing is written to the chatter. The rank of a partner is raised in the same
   transaction, which Odoo does after it.
 - Who may do what is the caller's to check.
