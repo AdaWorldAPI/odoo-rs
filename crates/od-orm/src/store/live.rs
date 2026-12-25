@@ -796,7 +796,10 @@ impl Store {
 
     fn search_later(&self, ctx: &Ctx, live: &Live) -> R<()> {
         let mut done = BTreeSet::new();
-        while live.unfinished.get() == 0 {
+        // A search reads fields that a method may be computing right now, and
+        // would find nothing through one of those. Odoo searches when the
+        // change is made, which is before any of them runs.
+        while live.unfinished.get() == 0 && self.0.computing.borrow().is_empty() {
             let next = live.later.borrow_mut().pop_first();
             let Some((dependent, id)) = next else {
                 break;

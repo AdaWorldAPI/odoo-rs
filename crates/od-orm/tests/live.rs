@@ -480,6 +480,71 @@ fn a_refused_search_is_asked_again() {
     );
 }
 
+/// A search for what depends on a change waits while a method computes: it
+/// reads fields that the method may be computing, and would find nothing
+/// through one of those. Odoo searches when the change is made.
+#[test]
+fn nothing_is_searched_for_while_a_method_computes() {
+    thread_local! {
+        static COMPUTES: Flag<bool> = const { Flag::new(false) };
+        static SEARCHED: Flag<bool> = const { Flag::new(false) };
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "doc",
+            name: "_found",
+            f: LEADING[0].f,
+        },
+        Method {
+            model: "doc",
+            name: "_total",
+            f: LEADING[1].f,
+        },
+        Method {
+            model: "doc",
+            name: "search",
+            f: |_, _| {
+                assert!(!COMPUTES.get(), "a search while a method computes");
+                SEARCHED.set(true);
+                Ok(docs(&[2]))
+            },
+        },
+        Method {
+            model: "line",
+            name: "_area",
+            f: |ctx, args| {
+                ops::setattr(ctx, &args.pos[0], "area", Value::str("x"))?;
+                Ok(Value::None)
+            },
+        },
+        // It changes the tag, and writes out the lines before it is done.
+        Method {
+            model: "line",
+            name: "_rank",
+            f: |ctx, args| {
+                COMPUTES.set(true);
+                let tag = Value::records("tag", vec![1], common::root());
+                let given = Args::new().pos(dict("code", Value::str("new")));
+                ops::call_method(ctx, &tag, "write", given)?;
+                ops::call_method(ctx, &args.pos[0], "flush_model", Args::new())?;
+                COMPUTES.set(false);
+                ops::setattr(ctx, &args.pos[0], "rank", Value::str("0"))?;
+                Ok(Value::None)
+            },
+        },
+    ];
+    let (asked, store, ctx) = open_with(METHODS);
+    let line = Value::records("line", vec![1], common::root());
+    let given = Args::new().pos(dict("active", Value::Bool(false)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    // It was searched for afterwards, and what it found was computed again.
+    assert!(SEARCHED.get());
+    let changes = asked.since("");
+    let again = |sql: &&String| sql.starts_with("UPDATE") && sql.contains(r#"{"total":"again"}"#);
+    assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
+}
+
 #[test]
 fn an_external_id_is_looked_up() {
     let (_, store, _) = open();

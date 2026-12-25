@@ -123,7 +123,7 @@ with nothing in memory, as a request does.
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are
 written, 59 invoices have one at the end, one of them the copy that a reversal
-made, and every note is the same in both databases.
+made, and the 39,473 rows of that seed do not differ.
 
 `cargo test -p od-invoice` needs neither Odoo nor a database:
 `tests/transcript.rs` replays recorded actions with every question that they ask

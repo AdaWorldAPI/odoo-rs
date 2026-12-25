@@ -1865,11 +1865,12 @@ impl Store {
         names: Option<&[Rc<str>]>,
         env: &Rc<Env>,
     ) -> R<()> {
-        if let Some(live) = self.live() {
-            self.settle_later(ctx, live)?;
-        }
-        // What one method assigns can make due what another computed before.
+        // What one method assigns can make due what another computed before, and
+        // what it changes may be searched for only once it is done.
         loop {
+            if let Some(live) = self.live() {
+                self.settle_later(ctx, live)?;
+            }
             let mut due = self.due(ctx, only);
             due.retain(|(_, id, name)| {
                 ids.is_none_or(|ids| ids.contains(id))
