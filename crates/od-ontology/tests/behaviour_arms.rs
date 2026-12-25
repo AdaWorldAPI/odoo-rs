@@ -74,7 +74,7 @@ fn a_method_leaving_the_lift_keeps_its_arm() {
     );
 }
 
-/// The first 361 lines, as committed on 2026-12-15, are frozen: an append
+/// The first 361 arms, as committed on 2026-12-15, are frozen: an append
 /// keeps them byte-identical, so this digest holds for every later ledger.
 ///
 /// FAILS IF any of those lines is edited, removed, renumbered or reordered.
@@ -82,9 +82,17 @@ fn a_method_leaving_the_lift_keeps_its_arm() {
 fn the_frozen_prefix_never_changes() {
     use sha2::{Digest, Sha256};
     let frozen = behaviour_arms::render(&behaviour_arms::entries()[..361]);
+    // The comment above them may change; the digest is of the one there was.
+    let lines = frozen.split_inclusive('\n').filter(|l| !l.starts_with('#'));
+    let frozen: String = std::iter::once(COMMENT_THEN).chain(lines).collect();
     let digest = format!("{:x}", Sha256::digest(frozen.as_bytes()));
     assert_eq!(digest, FROZEN_PREFIX_SHA256);
 }
 
+const COMMENT_THEN: &str = "\
+# od-ontology behaviour arm ledger, append-only. One line per behaviour:
+# identity<TAB>arm. Never edit, remove or reorder a line; new lines are
+# appended by `OD_ARMS_WRITE=1 cargo test -p od-ontology --test behaviour_arms`.
+";
 const FROZEN_PREFIX_SHA256: &str =
     "303cfa8fe5580ae3003446b58f34505af2e674502b8fb33b5cf9a88312dc4cc4";

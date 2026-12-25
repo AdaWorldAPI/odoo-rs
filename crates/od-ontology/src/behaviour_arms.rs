@@ -132,7 +132,9 @@ pub fn render(entries: &[(String, u16)]) -> String {
     let mut s = String::from(
         "# od-ontology behaviour arm ledger, append-only. One line per behaviour:\n\
          # identity<TAB>arm. Never edit, remove or reorder a line; new lines are\n\
-         # appended by `OD_ARMS_WRITE=1 cargo test -p od-ontology --test behaviour_arms`.\n",
+         # appended by `OD_ARMS_WRITE=1 cargo test -p od-ontology --test behaviour_arms`\n\
+         # for the lift of account.move, and with `-p od-invoice --test behaviour` for\n\
+         # the compiled methods of every model with a classid.\n",
     );
     for (id, arm) in entries {
         writeln!(s, "{id}\t{arm:#06X}").expect("writing to a String");

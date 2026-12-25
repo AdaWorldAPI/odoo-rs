@@ -661,3 +661,54 @@ fn a_wizard_keeps_what_it_computed_of_other_records() {
     boxes.write("wizard", 1, "factor", Value::Float(3.0));
     assert_eq!(product(), 27.0);
 }
+
+/// The commands for a list, as `One2many.write_real` does them.
+#[test]
+fn lines_are_linked_and_taken_away() {
+    let boxes = Boxes::new();
+    for (id, item) in [(1, 1), (2, 1), (3, 2)] {
+        boxes
+            .store
+            .load("part", id, "item_id", Boxes::of("item", item));
+    }
+    let command = |parts: Vec<Value>| Value::list(vec![Value::tuple(parts)]);
+    let int = Value::Int;
+    let lines_after = |model: &str, id, list: &str, command: Value| {
+        let of = Boxes::of(model, id);
+        let values = Args::new().pos(dict([(list, command)]));
+        ops::call_method(&boxes.ctx, &of, "write", values).unwrap();
+        ruff_python_polyfill::format::repr(&get(&boxes.ctx, &of, list).unwrap())
+    };
+    let set = command(vec![int(6), int(0), Value::list(vec![int(3), int(2)])]);
+    assert_eq!(lines_after("item", 1, "parts", set), "part(2, 3)");
+    let first = get(&boxes.ctx, &Boxes::of("part", 1), "item_id").unwrap();
+    assert!(!first.truthy(), "{first:?}");
+    let link = command(vec![int(4), int(1), int(0)]);
+    assert_eq!(lines_after("item", 2, "parts", link), "part(1,)");
+    let unlink = command(vec![int(3), int(1), int(0)]);
+    assert_eq!(lines_after("item", 2, "parts", unlink), "part()");
+    // An item is nothing without its box.
+    let unlink = command(vec![int(3), int(2), int(0)]);
+    assert_eq!(lines_after("box", 1, "lines", unlink), "item(1,)");
+    assert_eq!(
+        lines_after("box", 1, "lines", command(vec![int(5)])),
+        "item()"
+    );
+}
+
+#[test]
+fn a_many2one_takes_one_record_of_its_model() {
+    let boxes = Boxes::new();
+    let item = Boxes::of("item", 1);
+    for (value, what) in [
+        (
+            Value::records("box", vec![1, 2], Rc::new(Env::default())),
+            "box(1, 2)",
+        ),
+        (Boxes::of("part", 1), "part(1,)"),
+    ] {
+        let set = ops::setitem(&boxes.ctx, &item, Value::str("box_id"), value);
+        let what = format!("Wrong value for item.box_id: {what}");
+        refused(set.map(|()| Value::None), &what);
+    }
+}

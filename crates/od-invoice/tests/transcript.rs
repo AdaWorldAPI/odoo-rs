@@ -49,6 +49,7 @@ fn every_action_asks_and_answers_as_it_did() {
         .map(|step| step["action"][0].as_str().unwrap_or("values"))
         .collect();
     let wanted = [
+        "bank",
         "cancel",
         "pay",
         "payment",

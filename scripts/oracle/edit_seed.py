@@ -4,6 +4,7 @@
 # EDIT_SEED and EDIT_CASES are the seed and how many. With EDIT_DUE, most taxes
 # are due on payment; with EDIT_POSITIONS, there are fiscal positions that give
 # other taxes and accounts; with EDIT_LANGUAGES, partners read others than English.
+# With EDIT_BANK, bank transactions and statements are entered too.
 # EDIT_BRANCHES gives the company a branch and says who acts: `branch` or `mother`.
 import json
 import os
@@ -79,6 +80,12 @@ if os.environ.get("EDIT_POSITIONS"):
         env["product.product"].create({"name": f"Taxed {t.name}", "taxes_id": [Command.set(t.ids)], "supplier_taxes_id": [Command.set(t.ids)], "property_account_income_id": income.id, "property_account_expense_id": expense.id, "list_price": 12.34, "standard_price": 5.6})
         for t in replaced
     ]
+if os.environ.get("EDIT_BANK"):
+    # What a bank says waits on an account until it is matched. The till has none.
+    for at, journal in enumerate(env["account.journal"].search([("company_id", "=", company.id), ("type", "=", "bank")], order="id")):
+        journal.suspense_account_id = account(f"49910{at}", "asset_current", reconcile=at % 2 == 1)
+    dollars = env["account.journal"].create({"name": "Dollars", "code": "OUSD", "type": "bank", "company_id": company.id, "currency_id": usd.id})
+    dollars.suspense_account_id = account("499109", "asset_current")
 if os.environ.get("EDIT_LANGUAGES"):
     for code in ("fr_FR", "nl_NL"):
         env["res.lang"]._activate_lang(code)

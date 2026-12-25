@@ -9,7 +9,9 @@ use std::rc::Rc;
 
 use od_orm::database::{literal, Cell, Database, Failure, Rows};
 use od_orm::{Registry, Setup, Store, Triggers};
-use ruff_python_polyfill::{call, context, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R};
+use ruff_python_polyfill::{
+    call, class, context, ops, Args, Ctx, Dict, Env, Exc, Host, Method, Value, R,
+};
 use serde_json::json;
 
 const FIELDS: &str = "\
@@ -142,9 +144,13 @@ impl Database for Asked {
 /// The table, with an empty cell where a row says nothing, and the class of each
 /// field.
 fn fields() -> String {
-    let columns: Vec<&str> = FIELDS.lines().next().unwrap().split('\t').collect();
+    with_classes(FIELDS)
+}
+
+fn with_classes(fields: &str) -> String {
+    let columns: Vec<&str> = fields.lines().next().unwrap().split('\t').collect();
     let class = columns.iter().position(|c| *c == "class").unwrap();
-    let mut lines = FIELDS.lines().map(|line| {
+    let mut lines = fields.lines().map(|line| {
         let mut cells: Vec<&str> = line.split('\t').collect();
         cells.resize(columns.len(), "");
         if cells[class].is_empty() {
@@ -635,4 +641,152 @@ fn what_is_due_is_computed_in_its_turn() {
     assert_eq!(RAN.take(), [""; 0]);
     store.flush_all(&ctx, &store.env()).unwrap();
     assert_eq!(RAN.take(), ["rank", "area"]);
+}
+
+/// The conditions on inherited fields become one on the record that has them,
+/// which Odoo only turns into SQL when all that is in it is optimized too.
+#[test]
+fn conditions_on_inherited_fields_are_optimized_as_one() {
+    let columns = "\t".repeat(18);
+    let inherited = |name, rest| {
+        let own = r#"{"inherited":true}"#;
+        format!("\nline\t{name}\t{rest}\t\t\tdoc_id.{name}{columns}{own}")
+    };
+    let more = inherited("code", "char\t") + &inherited("sized", "many2one\ttag");
+    let store = Store::new(Setup {
+        registry: Registry::parse(&with_classes(&(FIELDS.to_owned() + &more)), MODELS, "", "")
+            .unwrap(),
+        company: 1,
+        database: Some(Rc::new(Asked::default())),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), od_generated::METHODS, 12).with_classes(od_generated::CLASSES);
+    let leaf = |name: &str, value| Value::tuple(vec![Value::str(name), Value::str("="), value]);
+    let domain = Value::list(vec![
+        leaf("kind", Value::str("shown")),
+        leaf("sized", Value::Int(9)),
+        leaf("code", Value::str("a")),
+    ]);
+    let class = class::named(&ctx, "odoo.orm.domains.Domain").unwrap();
+    let domain = call::call(&ctx, &class, Args::new().pos(domain)).unwrap();
+    let lines = Value::records("line", Vec::new(), store.env());
+    let args = Args::new().pos(lines);
+    let domain = ops::call_method(&ctx, &domain, "optimize_full", args).unwrap();
+
+    fn seen(ctx: &Ctx, domain: &Value, out: &mut Vec<String>) {
+        let level = ops::attr(ctx, domain, "_opt_level").unwrap();
+        let what = ops::attr(ctx, domain, "field_expr").unwrap_or(Value::str("&"));
+        out.push(format!("{what:?} {level:?}"));
+        if let Ok(Value::Tuple(children)) = ops::attr(ctx, domain, "children") {
+            children.iter().for_each(|child| seen(ctx, child, out));
+        }
+        match ops::attr(ctx, domain, "value") {
+            Ok(value) if ops::attr(ctx, &value, "_opt_level").is_ok() => seen(ctx, &value, out),
+            _ => {}
+        }
+    }
+    let mut all = Vec::new();
+    seen(&ctx, &domain, &mut all);
+    let full = |name: &str| format!("{name} <OptimizationLevel.FULL: 3>");
+    let wanted = ["'&'", "'doc_id'", "'&'", "'code'", "'sized'", "'kind'"];
+    assert_eq!(all, wanted.map(full));
+}
+
+/// A record that adds to another, as `_inherits` says.
+#[test]
+fn what_a_record_adds_to_is_made_and_written_with_it() {
+    let tabs = |n: usize| "\t".repeat(n);
+    let doc_id = format!("line\tdoc_id\tmany2one\tdoc{}1{}", tabs(5), tabs(14));
+    assert!(FIELDS.contains(&doc_id));
+    let code = format!("\nline\tcode\tchar{}doc_id.code{}", tabs(4), tabs(18));
+    let fields = FIELDS.replace(&doc_id, &(doc_id.clone() + "\t\t{\"delegate\":true}"));
+    let computed = |line: &&str| line.contains("\t_title\t") || line.contains("\t_total\t");
+    let fields: Vec<&str> = fields.lines().filter(|line| !computed(line)).collect();
+    let fields = fields.join("\n") + &code + "{\"inherited\":true}";
+    let asked = Rc::new(Asked::default());
+    let store = Store::new(Setup {
+        registry: Registry::parse(&with_classes(&fields), MODELS, "", "").unwrap(),
+        company: 1,
+        database: Some(Rc::clone(&asked) as Rc<dyn Database>),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), &[], 12).with_classes(od_generated::CLASSES);
+    let values = dict("code", Value::str("x"));
+    for name in ["kind", "rank", "area"] {
+        ops::setitem(&ctx, &values, Value::str(name), Value::str("given")).unwrap();
+    }
+    let all = Value::records("line", Vec::new(), store.env());
+    let made = ops::call_method(&ctx, &all, "create", Args::new().pos(values)).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let inserts = asked.since("INSERT INTO doc");
+    assert!(inserts[0].contains(r#""code":"x""#), "{inserts:?}");
+    let line = inserts
+        .iter()
+        .find(|sql| sql.starts_with("INSERT INTO line"));
+    let line = line.expect("no line");
+    assert!(
+        line.contains(r#""doc_id":3"#) && !line.contains("code"),
+        "{line}"
+    );
+    let values = dict("code", Value::str("y"));
+    ops::call_method(&ctx, &made, "write", Args::new().pos(values)).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let changes = asked.since("UPDATE doc");
+    assert!(changes[0].contains(r#"{"code":"y"}"#), "{changes:?}");
+}
+
+/// `env.remove_to_compute` leaves a field as the database has it.
+#[test]
+fn what_is_not_to_be_computed_any_more_is_as_it_was() {
+    let (_, store, ctx) = open();
+    let line = Value::records("line", vec![1], store.env());
+    ops::setitem(&ctx, &line, Value::str("active"), Value::Bool(false)).unwrap();
+    let remove = store.env_attr(&store.env(), "remove_to_compute").unwrap();
+    for name in ["area", "rank"] {
+        let field = Value::Field(Rc::new(("line".into(), name.into())));
+        call::call(&ctx, &remove, Args::new().pos(field).pos(line.clone())).unwrap();
+    }
+    // Nothing is compiled that could compute them.
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let area = ops::getitem(&ctx, &line, &Value::str("area")).unwrap();
+    assert!(area.py_eq(&Value::str("x")), "{area:?}");
+}
+
+/// Going back from a document to what depends on it loads its lines, and is no
+/// read of a list with a domain: that one is put in order when it is read.
+#[test]
+fn a_list_with_a_domain_is_ordered_when_it_is_read() {
+    thread_local! {
+        static RAN: Flag<usize> = const { Flag::new(0) };
+    }
+    const METHODS: &[Method] = &[Method {
+        model: "line",
+        name: "_rank",
+        f: |ctx, args| {
+            let Value::Records(lines) = &args.pos[0] else {
+                panic!("no records")
+            };
+            for id in lines.ids.iter() {
+                RAN.set(RAN.get() + 1);
+                let line = Value::records("line", vec![*id], Rc::clone(&lines.env));
+                ops::setattr(ctx, &line, "rank", Value::str(id.to_string()))?;
+            }
+            Ok(Value::None)
+        },
+    }];
+    let rank = "\t_rank\t1\t\t\t\t\t\t\t\tactive";
+    assert!(FIELDS.contains(rank));
+    let fields = FIELDS.replace(rank, &format!("{rank},doc_id.code"));
+    let store = Store::new(Setup {
+        registry: Registry::parse(&with_classes(&fields), MODELS, "", "").unwrap(),
+        company: 1,
+        database: Some(Rc::new(Asked::default())),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), METHODS, 12).with_classes(od_generated::CLASSES);
+    write(&ctx, &[1], "code", Value::str("new")).unwrap();
+    assert_eq!(RAN.get(), 0);
+    let lines = ops::getitem(&ctx, &docs(&[1]), &Value::str("lines")).unwrap();
+    assert_eq!(ruff_python_polyfill::format::repr(&lines), "line(1, 2)");
+    assert_eq!(RAN.get(), 2);
 }

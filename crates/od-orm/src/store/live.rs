@@ -19,7 +19,7 @@ use crate::registry::{Dependent, Field};
 /// Kinds of fields that no compiled rule reads. One that does is an error.
 const NOT_READ: &[&str] = &["properties", "properties_definition", "binary"];
 /// What the database is told of every row besides.
-const LOG: &[&str] = &["create_uid", "create_date", "write_uid", "write_date"];
+pub(super) const LOG: &[&str] = &["create_uid", "create_date", "write_uid", "write_date"];
 
 /// Whose defaults a field that each company has its own of falls back to.
 const SUPERUSER: i64 = 1;
@@ -42,6 +42,8 @@ pub(super) struct Live {
     /// Of which owners all lines are loaded: their model, the field that leads
     /// to the owner, and the owner.
     whole: RefCell<HashSet<Place>>,
+    /// The lists that were read, by the record that has them.
+    seen: RefCell<HashSet<Place>>,
     /// Records that may differ from their row.
     touched: RefCell<BTreeSet<(String, i64)>>,
     /// The defaults that somebody set, by company and user.
@@ -74,6 +76,7 @@ impl Live {
             columns: OnceCell::new(),
             kept: RefCell::default(),
             whole: RefCell::default(),
+            seen: RefCell::default(),
             touched: RefCell::default(),
             defaults: RefCell::default(),
             fetched: RefCell::default(),
@@ -103,6 +106,12 @@ impl Live {
         self.whole.borrow().contains(&place)
     }
 
+    /// Say that a list is read, and answer whether it was before.
+    pub(super) fn see(&self, model: &str, id: i64, list: &str) -> bool {
+        let place = (model.to_owned(), id, list.to_owned());
+        !self.seen.borrow_mut().insert(place)
+    }
+
     /// Whether there is a search to do for what is due.
     pub(super) fn has_later(&self) -> bool {
         !self.later.borrow().is_empty()
@@ -113,6 +122,7 @@ impl Live {
         self.failed.borrow_mut().take();
         self.kept.borrow_mut().clear();
         self.whole.borrow_mut().clear();
+        self.seen.borrow_mut().clear();
         self.touched.borrow_mut().clear();
         self.later.borrow_mut().clear();
     }
@@ -888,6 +898,7 @@ impl Store {
         // Nothing led to it before.
         let lists = self.0.registry.fields(model).map(|(_, field)| field);
         for list in lists.filter(|field| field.kind == "one2many") {
+            live.see(model, id, &list.name);
             let place = (list.comodel.clone(), id, list.inverse_name.clone());
             live.whole.borrow_mut().insert(place);
         }
@@ -1103,6 +1114,11 @@ impl Store {
                 }
             }
         }
+        live.seen.borrow_mut().retain(|(of, id, list)| {
+            of != model
+                || ids.is_some_and(|ids| !ids.contains(id))
+                || names.is_some_and(|names| !names.iter().any(|n| **n == *list))
+        });
         live.whole.borrow_mut().retain(|(lines, owner, by)| {
             let mut lists = self.0.registry.backwards(lines, by);
             !lists.any(|(of, list)| {
@@ -1145,6 +1161,7 @@ impl Store {
         }
         live.kept.borrow_mut().clear();
         live.whole.borrow_mut().clear();
+        live.seen.borrow_mut().clear();
         // A deletion may have taken others with it.
         for (model, ids) in waiting {
             if live.columns(&model)?.is_none() {

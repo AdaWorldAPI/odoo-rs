@@ -2,9 +2,9 @@
 
 `crates/od-invoice` does in an Odoo database what a user does with invoices and
 entries: create, change, post, reset, cancel, reverse, reconcile and undo a
-reconciliation, pay them with the wizard, and make, change, confirm, cancel and
-delete payments. The database is Odoo's own, and afterwards it holds what Odoo
-would have written.
+reconciliation, pay them with the wizard, make, change, confirm, cancel and
+delete payments, and enter what the bank says: its transactions and statements.
+The database is Odoo's own, and afterwards it holds what Odoo would have written.
 
 None of Odoo's accounting rules are written here. `od-generated` has them,
 compiled from Odoo's source ([GENERATED-TAX-ENGINE.md](GENERATED-TAX-ENGINE.md)),
@@ -67,8 +67,9 @@ od-edit "<connection string>" <user id> <Python 3 minor> <actions>
 
 `actions` has a JSON array on each line, as `Action::parse` reads it:
 `["post", [7, 8]]`, `["reset", [7]]`, or `[7, {"ref": "x"}, [["update", 12, {"discount": 5}]]]`
-for a change, or `["pay", [7], {"amount": 50}]`. Each is a transaction of its own, `REPEATABLE READ`, as in Odoo. The
-answer is `done` with the ids, `refused` with Odoo's message, or `unsupported`
+for a change, or `["pay", [7], {"amount": 50}]`, or
+`["bank", "transaction", {"company": 1}, {"journal_id": 6, "amount": 100}]`. Each
+is a transaction of its own, `REPEATABLE READ`, as in Odoo. The answer is `done` with the ids, `refused` with Odoo's message, or `unsupported`
 with what is not here. After the last two nothing is written.
 
 ## What was compared (2026-12-24)
@@ -77,14 +78,19 @@ with what is not here. After the last two nothing is written.
 same actions in two copies of a database and compares what was refused, word for
 word, and every row of every table with every id, less Odoo's chatter and the
 times of writing. Numbers have the same value; their trailing zeros can differ.
+Of entries that share a number, as drafts can, as many are marked as the end of a
+gap in both, not always the same one: Odoo asks for the neighbours of an entry
+`ORDER BY sequence_number LIMIT 2`, and which of them that gives is up to
+PostgreSQL.
 
 | Seeds | Actions | Done | Refused, same message | Rows compared | Differences |
 |---|---|---|---|---|---|
-| 28 | 21,807 | 16,651 | 5,156 | 1,126,820 | 0 |
+| 32 | 24,249 | 18,487 | 5,762 | 1,282,429 | 0 |
 
 The longest has 3,090 actions, and each comparison is of 378 tables. 1,137 of the
 actions are on payments: 487 times the wizard and 650 times a payment itself.
-Five seeds are of a branch or of a company with branches.
+Five seeds are of a branch or of a company with branches, and four have 307
+actions on bank transactions and statements.
 
 The actions are random: invoices, refunds and receipts of both sides and journal
 entries in five currencies, with 26 taxes, nine payment terms, cash rounding, both
@@ -93,11 +99,13 @@ and prices change, invoices are posted together, reset, cancelled and changed
 after that, reversed with the wizard, and reconciled, several times and across
 currencies. The wizard pays one invoice or several, in part, too much, in another
 currency or with a write-off, and payments are made without an invoice, changed,
-confirmed, reset, cancelled and deleted. In some seeds most taxes are due on
+confirmed, reset, cancelled and deleted. Bank transactions are entered, also in
+another currency than the account's, changed, matched with open items, taken back
+and deleted, and put into statements, some of which do not add up. In some seeds most taxes are due on
 payment, or fiscal positions replace taxes and accounts, or partners read French,
 Dutch or no language at all, or a branch works beside its mother company, with
 her accounts and some journals of its own (`EDIT_DUE`, `EDIT_POSITIONS`,
-`EDIT_LANGUAGES` and `EDIT_BRANCHES` in `edit_seed.py`). Periods are closed. Many
+`EDIT_LANGUAGES`, `EDIT_BRANCHES` and `EDIT_BANK` in `edit_seed.py`). Periods are closed. Many
 actions are wrong on purpose, and some columns are NULL as an import leaves them.
 
 `cargo test -p od-invoice` needs neither Odoo nor a database:
@@ -110,8 +118,9 @@ the database and its answer. `od-edit --record` writes such a file.
 
 - A user who reads English, and records of one company at a time. Partners can read
   other languages; a date or a list in a message in one is an error.
-- Bank statements and payments through a payment provider have not been compared.
-  The last are refused.
+- Payments through a payment provider are refused.
+- The models of bank transactions and statements have no classid yet, so their
+  methods are called by name.
 - Writing a note with text on an invoice, also the company's default terms, is
   refused: Odoo cleans the HTML with lxml.
 - A stored text that has translations is read and never changed.

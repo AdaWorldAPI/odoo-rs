@@ -69,7 +69,27 @@ impl Field {
     pub(crate) fn is_translated(&self) -> bool {
         let others = self.own.get("?").and_then(|others| others.as_array());
         let by_terms = others.is_some_and(|others| others.iter().any(|o| o == "translate"));
-        by_terms || self.own.get("translate").is_some_and(|by| by == true)
+        by_terms || self.says("translate")
+    }
+
+    fn says(&self, name: &str) -> bool {
+        self.own.get(name).is_some_and(|by| by == true)
+    }
+
+    /// Whether the field is one of the record that this one adds to, which its
+    /// model names in `_inherits`.
+    pub(crate) fn is_inherited(&self) -> bool {
+        self.says("inherited")
+    }
+
+    /// Whether the many2one leads to that record.
+    pub(crate) fn is_delegate(&self) -> bool {
+        self.says("delegate")
+    }
+
+    /// Whether a value that is written goes on to the field it is related to.
+    pub(crate) fn writes_on(&self) -> bool {
+        !self.related.is_empty() && !self.readonly
     }
 
     pub fn is_relation(&self) -> bool {
@@ -335,6 +355,24 @@ impl Registry {
             .into_iter()
             .flatten()
             .map(|(n, f)| (n.as_str(), f))
+    }
+
+    /// The many2ones to the records that one of `model` adds to.
+    pub(crate) fn delegates(&self, model: &str) -> Vec<&Field> {
+        let fields = self.fields(model).map(|(_, field)| field);
+        fields.filter(|field| field.is_delegate()).collect()
+    }
+
+    /// The fields that `model` has by the many2one `delegate`.
+    pub(crate) fn inherited<'a>(
+        &'a self,
+        model: &str,
+        delegate: &'a str,
+    ) -> impl Iterator<Item = &'a Field> {
+        let fields = self.fields(model).map(|(_, field)| field);
+        fields.filter(move |field| {
+            field.is_inherited() && field.related.first().is_some_and(|by| by == delegate)
+        })
     }
 
     pub fn order(&self, model: &str) -> Option<&[(String, bool)]> {

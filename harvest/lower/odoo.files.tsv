@@ -5,6 +5,8 @@ addons/account/models/account_account_tag.py	e48ae9b48593c91d
 addons/account/models/account_analytic_distribution_model.py	87836080ed2c3bb5
 addons/account/models/account_analytic_line.py	7e4f4be3365679c6
 addons/account/models/account_analytic_plan.py	4f95f20844dd9b13
+addons/account/models/account_bank_statement.py	22144e799cb0ead5
+addons/account/models/account_bank_statement_line.py	a99f52e6e6c29c8a
 addons/account/models/account_cash_rounding.py	b6cd91bd6a037f34
 addons/account/models/account_full_reconcile.py	fbc134e9b45cc46d
 addons/account/models/account_journal.py	38942f7d8938b141
