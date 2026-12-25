@@ -784,6 +784,31 @@ fn what_is_known_to_be_empty_is_not_read_again() {
     assert!(!area.truthy(), "{area:?}");
 }
 
+/// What is known of the user is added to the context of the session, and what
+/// the session was given stays.
+#[test]
+fn a_session_learns_of_its_user() {
+    let asked = Rc::new(Asked::default());
+    let mut given = Dict::default();
+    given.insert(Value::str("tz"), Value::str("UTC")).unwrap();
+    let store = Store::new(Setup {
+        registry: Registry::parse(&fields(), MODELS, "", "").unwrap(),
+        company: 1,
+        context: given,
+        database: Some(Rc::clone(&asked) as Rc<dyn Database>),
+        ..Setup::default()
+    });
+    let mut of_user = Dict::default();
+    for (name, value) in [("lang", "fr_FR"), ("tz", "Europe/Paris")] {
+        of_user.insert(Value::str(name), Value::str(value)).unwrap();
+    }
+    store.know_user(&of_user).unwrap();
+    let context = store.env().context.clone();
+    let has =
+        |name: &str| ruff_python_polyfill::format::str(context.get(&Value::str(name)).unwrap());
+    assert_eq!((has("lang"), has("tz")), ("fr_FR".into(), "UTC".into()));
+}
+
 /// A binary field without a column is an attachment: who has none has `False`,
 /// what the database has of one is its value, and what the filestore has is not
 /// here.

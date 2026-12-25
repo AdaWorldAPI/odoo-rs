@@ -369,14 +369,14 @@ impl Store {
         let linked = ids_of(live.run(&format!(
             "SELECT {other} FROM {relation} WHERE {one} = {id}"
         ))?)?;
-        let mut context = (*self.0.env.context).clone();
+        let mut context = (*self.env().context).clone();
         context.insert(Value::str("active_test"), Value::Bool(false))?;
         if let Some(own) = field.own.get("context") {
             ops::update(&mut context, &plain(own)?)?;
         }
         let env = Rc::new(Env {
             context: Rc::new(context),
-            ..(*self.0.env).clone()
+            ..(*self.env()).clone()
         });
         let linked = Value::list(linked.into_iter().map(Value::Int).collect());
         let mut domain = vec![Value::tuple(vec![
@@ -392,7 +392,7 @@ impl Store {
         let Value::Records(found) = ops::call_method(ctx, &all, "search", domain)? else {
             return Err(Exc::type_error("search() finds records"));
         };
-        let shown = Value::records(&field.comodel, found.ids.to_vec(), Rc::clone(&self.0.env));
+        let shown = Value::records(&field.comodel, found.ids.to_vec(), self.env());
         let mut kept = live.kept.borrow_mut();
         let kept = kept.entry(model.to_owned()).or_default().entry(id);
         kept.or_default()
@@ -690,7 +690,7 @@ impl Store {
                 if let (Some(ctx), true) = (ctx, Self::is_found_by_search(field)) {
                     let stored: Vec<i64> = ids.into_iter().filter(|id| *id > 0).collect();
                     for id in self.leading_by_search(ctx, model, part, &stored)? {
-                        self.read(ctx, model, id, part, &self.0.env)?;
+                        self.read(ctx, model, id, part, &self.env())?;
                         from.insert(id);
                     }
                     ids = from;
@@ -814,12 +814,12 @@ impl Store {
         if owners.is_empty() {
             return Ok(Vec::new());
         }
-        let mut context = (*self.0.env.context).clone();
+        let mut context = (*self.env().context).clone();
         context.insert(Value::str("active_test"), Value::Bool(false))?;
         let env = Env {
             su: true,
             context: Rc::new(context),
-            ..(*self.0.env).clone()
+            ..(*self.env()).clone()
         };
         let owners = Value::list(owners.iter().map(|id| Value::Int(*id)).collect());
         let leaf = Value::tuple(vec![Value::str(name), Value::str("in"), owners]);
@@ -877,7 +877,7 @@ impl Store {
         };
         let args = Args::new()
             .pos(value.clone())
-            .pos(single(model, id, &self.0.env))
+            .pos(single(model, id, &self.env()))
             .kw("validate", Value::Bool(false));
         Ok(match ops::call_method(ctx, &this, method, args)? {
             Value::None => Json::Null,
