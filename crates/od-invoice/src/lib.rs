@@ -495,17 +495,22 @@ impl Session {
 
     /// Everything is computed and written, and the ranks of partners rise.
     fn end(&self) -> R<()> {
-        self.store.flush_all(&self.ctx, &self.store.env())?;
+        // Odoo adds to a rank as a superuser, and the partner is then written by
+        // the user like any other record.
+        let env = self.store.env();
+        let sudo = Rc::new(Env {
+            su: true,
+            ..(*env).clone()
+        });
         for rank in host::RANKS {
             for (partner, more) in self.store.notes_of(rank) {
-                let sql = format!(
-                    "UPDATE res_partner SET {rank} = COALESCE({rank}, 0) + %s WHERE id = %s"
-                );
-                let given = Value::list(vec![more, Value::Int(partner)]);
-                self.store.ask(&sql, &given)?;
+                let partner = Value::records("res.partner", vec![partner], Rc::clone(&sudo));
+                let known = ops::attr(&self.ctx, &partner, rank)?;
+                let risen = ops::binary(ops::Op::Add, &known, &more)?;
+                ops::setattr(&self.ctx, &partner, rank, risen)?;
             }
         }
-        Ok(())
+        self.store.flush_all(&self.ctx, &env)
     }
 
     fn act(&self, action: &Action) -> R<Vec<i32>> {

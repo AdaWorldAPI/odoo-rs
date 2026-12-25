@@ -46,6 +46,9 @@ pub(super) struct Live {
     seen: RefCell<HashSet<Place>>,
     /// Records that may differ from their row.
     touched: RefCell<BTreeSet<(String, i64)>>,
+    /// Records that `write` was called on, and the user who called it: Odoo
+    /// writes who wrote them and when, also when nothing else changes.
+    written: RefCell<BTreeMap<(String, i64), i64>>,
     /// The defaults that somebody set, by company and user.
     defaults: RefCell<BTreeMap<(i64, i64), Rc<Defaults>>>,
     /// What the last statement of `env.cr` returned.
@@ -78,6 +81,7 @@ impl Live {
             whole: RefCell::default(),
             seen: RefCell::default(),
             touched: RefCell::default(),
+            written: RefCell::default(),
             defaults: RefCell::default(),
             fetched: RefCell::default(),
             later: RefCell::default(),
@@ -132,6 +136,7 @@ impl Live {
         self.whole.borrow_mut().clear();
         self.seen.borrow_mut().clear();
         self.touched.borrow_mut().clear();
+        self.written.borrow_mut().clear();
         self.later.borrow_mut().clear();
     }
 
@@ -139,6 +144,16 @@ impl Live {
     pub(super) fn making(&self) -> Making<'_> {
         self.unfinished.set(self.unfinished.get() + 1);
         Making(&self.unfinished)
+    }
+
+    /// `write` was called on a record by a user.
+    pub(super) fn wrote(&self, model: &str, id: i64, user: i64) {
+        if id > 0 {
+            self.touch(model, id);
+            self.written
+                .borrow_mut()
+                .insert((model.to_owned(), id), user);
+        }
     }
 
     pub(super) fn touch(&self, model: &str, id: i64) {
@@ -997,6 +1012,8 @@ impl Store {
             };
             row.insert(name.clone(), value);
         }
+        // Whoever called `write` on it wrote it, and the session what it computed.
+        let by = live.written.borrow_mut().remove(&(model.to_owned(), id));
         let user = self.0.user;
         if new {
             row.insert("id".into(), id.into());
@@ -1006,14 +1023,31 @@ impl Store {
             live.run(&format!(
                 "INSERT INTO {table} SELECT (jsonb_populate_record(NULL::{table}, {row}::jsonb || jsonb_build_object('create_date', now() AT TIME ZONE 'UTC', 'write_date', now() AT TIME ZONE 'UTC'))).*"
             ))?;
+        } else if let (true, Some(user)) = (row.is_empty(), by) {
+            if live
+                .columns(model)?
+                .is_some_and(|c| c.contains_key("write_uid"))
+            {
+                live.run(&format!(
+                    "UPDATE {table} SET write_uid = {user}, write_date = now() AT TIME ZONE 'UTC' WHERE id = {id}"
+                ))?;
+            }
         } else if !row.is_empty() {
             let names: Vec<String> = row.keys().map(|name| format!("\"{name}\"")).collect();
             let names = names.join(", ");
             let row = quoted(&Json::Object(row).to_string())?;
+            // What nobody wrote is written when it is not what the row has.
+            let changed = match by {
+                Some(_) => String::new(),
+                None => format!(
+                    " AND to_jsonb(t) IS DISTINCT FROM to_jsonb(jsonb_populate_record(t, {row}::jsonb))"
+                ),
+            };
+            let user = by.unwrap_or(user);
             live.run(&format!(
                 "UPDATE {table} t SET ({names}, write_uid, write_date) =
                    (SELECT {names}, {user}::int, now() AT TIME ZONE 'UTC' FROM jsonb_populate_record(t, {row}::jsonb))
-                  WHERE t.id = {id} AND to_jsonb(t) IS DISTINCT FROM to_jsonb(jsonb_populate_record(t, {row}::jsonb))"
+                  WHERE t.id = {id}{changed}"
             ))?;
         }
         for ((relation, one, other), name, value) in relations {

@@ -5,18 +5,13 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use od_orm::{Answer, Function, Store};
-use ruff_python_polyfill::{class, iter, ops, Args, Ctx, Exc, Records, Value, R};
+use ruff_python_polyfill::{iter, ops, Args, Ctx, Exc, Records, Value, R};
 
 /// The note, by partner, of how often its rank rises.
 pub(crate) const RANKS: [&str; 2] = ["customer_rank", "supplier_rank"];
 
 fn none(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
     Ok(Value::None)
-}
-
-/// The domain that every record meets.
-fn every(_: &Store, ctx: &Ctx, _: &Records, _: Args) -> R {
-    ops::attr(ctx, &class::named(ctx, "odoo.orm.domains.Domain")?, "TRUE")
 }
 
 /// A link that only the chatter shows.
@@ -119,10 +114,7 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
 /// The answers, by method.
 pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     [
-        // Rights are the caller's to check.
-        ("_check_access", none as Answer),
-        ("_compute_domain", every),
-        ("_read_group", grouped),
+        ("_read_group", grouped as Answer),
         ("_increase_rank", raise_rank),
         ("_detach_attachments", no_files),
         ("_synchronize_from_moves", of_nothing),

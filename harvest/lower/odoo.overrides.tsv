@@ -773,6 +773,7 @@ ir.model	_compute_is_mail_thread_sms	depends	sms	addons/sms/models/ir_model.py:1
 ir.model	_delete_linked_campaigns	ondelete	marketing_card	addons/marketing_card/models/ir_model.py:7
 ir.model.fields	_check_if_used_in_website_form	ondelete	website	addons/website/models/website_form.py:152
 ir.model.fields	ttype	field	base_sparse_field	addons/base_sparse_field/models/models.py:19
+ir.rule	_eval_context	method	website	addons/website/models/ir_rule.py:9
 ir.sequence	_unlink_sequence	ondelete	point_of_sale	addons/point_of_sale/models/ir_sequence.py:8
 payment.transaction	_compute_reference	method	payment_aps	addons/payment_aps/models/payment_transaction.py:19
 payment.transaction	_compute_reference	method	payment_asiapay	addons/payment_asiapay/models/payment_transaction.py:19

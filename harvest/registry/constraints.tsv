@@ -49,6 +49,11 @@ account.tax	_constrains_name	company_id,country_id,name,tax_scope,type_tax_use
 account.tax	_validate_repartition_lines	invoice_repartition_line_ids,refund_repartition_line_ids,repartition_line_ids
 account.tax	validate_tax_group_id	tax_group_id
 ir.attachment	_check_circular_attachment	res_id,res_model
+ir.model	_check_fold_name	fold_name
+ir.model	_check_model_name	model
+ir.model	_check_order	field_id,order
+ir.rule	_check_domain	active,domain_force,model_id
+ir.rule	_check_model_name	model_id
 payment.provider	_check_manual_capture_supported_by_payment_methods	capture_manually
 payment.token	_check_partner_is_never_public	partner_id
 product.category	_check_category_recursion	parent_id

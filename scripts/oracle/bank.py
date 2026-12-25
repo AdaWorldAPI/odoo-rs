@@ -19,6 +19,8 @@ def day():
 def foreign(journal, amount):
     """An amount in another currency than the journal's, or in the same by mistake."""
     currency = rng.choice(currencies)
+    # The journal may be of a company that the user does not act in.
+    journal = journal.sudo()
     if rng.random() < 0.9 and currency == (journal.currency_id or journal.company_id.currency_id):
         return {}
     return {"foreign_currency_id": currency.id, **({"amount_currency": round(amount * rng.choice([0.5, 1.1, 130.0]), 2)} if rng.random() < 0.6 else {})}

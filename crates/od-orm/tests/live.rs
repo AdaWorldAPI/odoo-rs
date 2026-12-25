@@ -105,6 +105,7 @@ impl Database for Asked {
                 column("doc", "sized", "int4"),
                 column("doc", "title", "jsonb"),
                 column("doc", "total", "varchar"),
+                column("doc", "write_uid", "int4"),
                 column("line", "active", "bool"),
                 column("line", "doc_id", "int4"),
                 column("line", "id", "int4"),
@@ -207,7 +208,7 @@ fn open_in_order(
 }
 
 fn docs(ids: &[i64]) -> Value {
-    Value::records("doc", ids.to_vec(), Rc::new(Env::default()))
+    Value::records("doc", ids.to_vec(), common::root())
 }
 
 fn dict(name: &str, value: Value) -> Value {
@@ -396,7 +397,7 @@ const LEADING: &[Method] = &[
         model: "doc",
         name: "_found",
         f: |ctx, args| {
-            let tags = Value::records("tag", vec![1], Rc::new(Env::default()));
+            let tags = Value::records("tag", vec![1], common::root());
             ops::setattr(ctx, &args.pos[0], "found_ids", tags)?;
             Ok(Value::None)
         },
@@ -426,7 +427,7 @@ const LEADING: &[Method] = &[
 /// The documents whose total was written after `ask`.
 fn totalled(ask: &dyn Fn(&Ctx, &Value)) -> Vec<String> {
     let (asked, store, ctx) = open_with(LEADING);
-    let tag = Value::records("tag", vec![1], Rc::new(Env::default()));
+    let tag = Value::records("tag", vec![1], common::root());
     ask(&ctx, &tag);
     store.flush_all(&ctx, &store.env()).unwrap();
     let mut changes = asked.since("");
@@ -521,7 +522,7 @@ fn a_relation_shows_what_its_domain_says() {
                 let known = ops::getitem(ctx, &context, &Value::str(key))?;
                 assert_eq!(shown(&known), value, "{key}");
             }
-            Ok(Value::records("tag", vec![2], Rc::new(Env::default())))
+            Ok(Value::records("tag", vec![2], common::root()))
         },
     }];
     let (asked, store, ctx) = open_with(METHODS);
@@ -629,7 +630,7 @@ fn what_is_due_is_computed_in_its_turn() {
             f: |ctx, args| ran(ctx, &args, "rank"),
         },
     ];
-    let line = Value::records("line", vec![1], Rc::new(Env::default()));
+    let line = Value::records("line", vec![1], common::root());
     let ran_after = |trees: &str, names: &[&str]| {
         let trees = Triggers::parse(&format!("field\ttree\n{trees}")).unwrap();
         let (_, store, ctx) = open_in_order(METHODS, Some(Box::leak(Box::new(trees))));
@@ -655,7 +656,7 @@ fn what_is_due_is_computed_in_its_turn() {
         other => panic!("{other:?}"),
     };
     assert_eq!(lines(), [2, 1]);
-    let line = Value::records("line", vec![1], Rc::new(Env::default()));
+    let line = Value::records("line", vec![1], common::root());
     ops::setitem(&ctx, &line, Value::str("active"), Value::Bool(false)).unwrap();
     assert_eq!(lines(), [2, 1]);
     assert_eq!(RAN.take(), [""; 0]);
@@ -889,4 +890,102 @@ fn a_list_with_a_domain_is_ordered_when_it_is_read() {
     let lines = ops::getitem(&ctx, &docs(&[1]), &Value::str("lines")).unwrap();
     assert_eq!(ruff_python_polyfill::format::repr(&lines), "line(1, 2)");
     assert_eq!(RAN.get(), 2);
+}
+
+/// Who is no superuser is asked whether they may, where Odoo asks: before a
+/// record is written, made or deleted, and before one is read that is not in
+/// memory yet. A superuser is not asked.
+#[test]
+fn who_is_no_superuser_is_asked_whether_they_may() {
+    thread_local! {
+        static ASKED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    }
+    const METHODS: &[Method] = &[
+        ASKS,
+        // Nothing depends on a tag here.
+        Method {
+            model: "doc",
+            name: "search",
+            f: |_, _| Ok(Value::records("doc", Vec::new(), common::root())),
+        },
+    ];
+    const ASKS: Method = Method {
+        model: "",
+        name: "check_access",
+        f: |_, args| {
+            let (Value::Records(of), Value::Str(operation)) = (&args.pos[0], &args.pos[1]) else {
+                panic!("{:?}", args.pos);
+            };
+            let asked = format!("{} {:?} {operation}", of.model, of.ids);
+            ASKED.with(|all| all.borrow_mut().push(asked));
+            match &**operation {
+                "unlink" => Err(Exc::new("odoo.exceptions.AccessError", "not this one")),
+                _ => Ok(Value::None),
+            }
+        },
+    };
+    let (_, _store, ctx) = open_with(METHODS);
+    let asked = || ASKED.with(|all| std::mem::take(&mut *all.borrow_mut()));
+    let act = |env: Rc<Env>| {
+        let tag = |ids: &[i64]| Value::records("tag", ids.to_vec(), Rc::clone(&env));
+        let read = |id, name| ops::getitem(&ctx, &tag(&[id]), &Value::str(name)).unwrap();
+        read(1, "code");
+        read(1, "code");
+        let given = || Args::new().pos(dict("code", Value::str("x")));
+        ops::call_method(&ctx, &tag(&[1]), "write", given()).unwrap();
+        ops::call_method(&ctx, &tag(&[]), "write", given()).unwrap();
+        let made = ops::call_method(&ctx, &tag(&[]), "create", given()).unwrap();
+        let Value::Records(made) = made else {
+            panic!("{made:?}");
+        };
+        (
+            made.ids[0],
+            ops::call_method(&ctx, &tag(&[2]), "unlink", Args::new()),
+        )
+    };
+    let (made, deleted) = act(Rc::new(Env::default()));
+    assert_eq!(&*deleted.unwrap_err().kind, "odoo.exceptions.AccessError");
+    assert_eq!(
+        asked(),
+        [
+            "tag [1] read".to_owned(),
+            "tag [1] write".to_owned(),
+            "tag [] create".to_owned(),
+            format!("tag [{made}] create"),
+            "tag [2] unlink".to_owned(),
+        ]
+    );
+    // What one user read is in memory for the next, as in Odoo.
+    let (_, deleted) = act(common::root());
+    deleted.unwrap();
+    assert_eq!(asked(), [""; 0]);
+}
+
+/// Who called `write` on a record is written with it, also when the values are
+/// those that it had.
+#[test]
+fn who_wrote_a_record_is_written_with_it() {
+    let (asked, store, ctx) = open();
+    let user = Rc::new(Env {
+        su: true,
+        user: Some(7),
+        ..Env::default()
+    });
+    let doc = Value::records("doc", vec![1], user);
+    // The row has this code already.
+    let same = Args::new().pos(dict("code", Value::str("old")));
+    ops::call_method(&ctx, &doc, "write", same).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let changes = |asked: &Asked| {
+        let all = asked.statements.borrow();
+        let changes = all.iter().filter(|sql| sql.starts_with("UPDATE"));
+        changes.cloned().collect::<Vec<_>>()
+    };
+    assert_eq!(
+        changes(&asked),
+        ["UPDATE doc SET write_uid = 7, write_date = now() AT TIME ZONE 'UTC' WHERE id = 1"]
+    );
+    // Nothing is written again of what nobody wrote since.
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert_eq!(changes(&asked).len(), 1);
 }

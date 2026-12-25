@@ -351,6 +351,8 @@ impl Store {
             company: setup.company,
             user: if setup.user == 0 { 1 } else { setup.user },
             env: RefCell::new(Rc::new(Env {
+                // The first user is the superuser, as for Odoo.
+                su: setup.user <= 1,
                 context: Rc::new(setup.context),
                 ..Env::default()
             })),
@@ -585,6 +587,18 @@ impl Store {
             if field.stored && self.may_be_due(live, model, name) {
                 self.settle_later(ctx, live)?;
             }
+            // Odoo fetches a record through the rules of who reads it, so one
+            // that is not in memory yet is checked before it is. What has no
+            // column is not fetched: its method reads what it needs as it may.
+            let known = |store: &Self| {
+                let rows = store.0.rows.borrow();
+                rows.get(model).is_some_and(|rows| rows.contains_key(&id))
+            };
+            if !env.su && id > 0 && field.stored && !known(self) {
+                let record = Value::records(model, vec![id], Rc::clone(env));
+                let read = Args::new().pos(Value::str("read"));
+                ops::call_method(ctx, &record, "check_access", read)?;
+            }
             if !self.is_there(model, id)? {
                 let what = format!(
                     "Record does not exist or has been deleted.\n(Record: {model}({id},), User: {})",
@@ -645,8 +659,16 @@ impl Store {
             _ => {}
         }
         if let Some((last, relations)) = field.related.split_last() {
-            let mut at = single(model, id, env);
+            // A related field is read as a superuser unless it says otherwise,
+            // and what it has is of who asked.
+            let mut at = single(model, id, &Self::computing_as(field, env));
             let keep = |value: Value| {
+                let value = match value {
+                    Value::Records(r) if r.env.su != env.su => {
+                        Value::records(&r.model, r.ids.to_vec(), Rc::clone(env))
+                    }
+                    value => value,
+                };
                 if self.live().is_some() && field.stored && id > 0 {
                     self.put(model, id, name, value.clone());
                 }
@@ -785,6 +807,19 @@ impl Store {
         }
     }
 
+    /// The environment that a field is computed in: Odoo computes one with
+    /// `compute_sudo` as a superuser, which a stored or a related field is
+    /// unless it says otherwise.
+    fn computing_as(field: &Field, env: &Rc<Env>) -> Rc<Env> {
+        if env.su || field.own.get("compute_sudo") != Some(&true.into()) {
+            return Rc::clone(env);
+        }
+        Rc::new(Env {
+            su: true,
+            ..(**env).clone()
+        })
+    }
+
     fn compute(&self, ctx: &Ctx, model: &str, id: i64, name: &str, env: &Rc<Env>) -> R {
         let field = self.known(model, name)?;
         if !self.can_compute(ctx, model, &field.compute) {
@@ -809,7 +844,10 @@ impl Store {
             ids.map(|id| (model.to_owned(), *id, field.compute.clone()))
         };
         self.0.computing.borrow_mut().extend(places());
-        let done = self.run_on(ctx, model, batch.clone(), &field.compute, env);
+        let done = {
+            let env = Self::computing_as(field, env);
+            self.run_on(ctx, model, batch.clone(), &field.compute, &env)
+        };
         for place in places() {
             self.0.computing.borrow_mut().remove(&place);
         }
@@ -1481,9 +1519,24 @@ impl Store {
         held
     }
 
+    /// `write` is called on records: who wrote them is written with them.
+    fn wrote(&self, records: &Records) {
+        if let Some(live) = self.live() {
+            let user = records.env.user.unwrap_or(self.0.user);
+            for id in records.ids.iter() {
+                live.wrote(&records.model, *id, user);
+            }
+        }
+    }
+
     /// `record.write(values)`: the values, then the inverse of each field that
     /// has one.
     pub fn write(&self, ctx: &Ctx, model: &str, id: i64, values: &Value, env: &Rc<Env>) -> R<()> {
+        self.wrote(&Records {
+            model: model.into(),
+            ids: vec![id].into(),
+            env: Rc::clone(env),
+        });
         let names = self.set(ctx, model, id, values, env)?;
         let names: Vec<&str> = names.iter().map(|n| &**n).collect();
         self.validate(ctx, model, id, &names, env)
@@ -2190,6 +2243,13 @@ impl Host for Store {
         let mut others = Vec::new();
         for id in record.ids.iter() {
             if !writes || *id <= 0 || self.is_held(model, *id, name) {
+                // Without a method of its own it is the `write` of the ORM.
+                if !self.is_held(model, *id, name) {
+                    self.wrote(&Records {
+                        ids: vec![*id].into(),
+                        ..record.clone()
+                    });
+                }
                 self.assign(ctx, model, *id, name, &value, &record.env)?;
             } else {
                 others.push(*id);
@@ -2342,6 +2402,19 @@ impl Host for Store {
         }
     }
 
+    fn has_model(&self, model: &str) -> R<bool> {
+        Ok(self.0.registry.models().any(|known| known == model))
+    }
+
+    /// The options of a server that runs no tests and is not being developed.
+    fn option(&self, name: &str) -> R {
+        match name {
+            "test_enable" => Ok(Value::Bool(false)),
+            "dev_mode" => Ok(Value::list(Vec::new())),
+            _ => Err(Exc::not_lowered(format!("the option {name} of the server"))),
+        }
+    }
+
     fn translation(&self, module: &str, language: &str, term: &str) -> R<Option<Rc<str>>> {
         let Some(texts) = self.0.texts else {
             return Err(Exc::not_lowered(format!("texts in {language}")));
@@ -2379,7 +2452,14 @@ impl Host for Store {
                 env.company.unwrap_or(self.0.company),
                 &env,
             )),
-            "user" => Ok(single("res.users", env.user.unwrap_or(self.0.user), &env)),
+            // The user is read as a superuser reads it.
+            "user" => {
+                let sudo = Rc::new(Env {
+                    su: true,
+                    ..(*env).clone()
+                });
+                Ok(single("res.users", env.user.unwrap_or(self.0.user), &sudo))
+            }
             // Those that the context allows, with the one that `with_company` puts
             // first. Without any it would be those of the user.
             "companies" => {
@@ -2768,18 +2848,49 @@ impl Store {
     /// from an answer or a compiled method that wraps one.
     pub fn orm(&self, ctx: &Ctx, records: &Records, name: &str, args: Args) -> R {
         let given = args.pos.first();
+        // Odoo's own check of who may do it, where Odoo makes it.
+        let may = |records: &Records, operation: &str| {
+            // Odoo's method asks nothing for a superuser.
+            if records.env.su {
+                return Ok(());
+            }
+            let records = Value::Records(Rc::new(records.clone()));
+            let operation = Args::new().pos(Value::str(operation));
+            ops::call_method(ctx, &records, "check_access", operation).map(drop)
+        };
+        let none = || Records {
+            ids: Rc::from([]),
+            ..records.clone()
+        };
+        let made = |made: Value| {
+            if let Value::Records(made) = &made {
+                may(made, "create")?;
+            }
+            Ok(made)
+        };
         match (name, given) {
+            ("create", Some(Value::List(all))) if all.borrow().is_empty() => {
+                Ok(Value::Records(Rc::new(none())))
+            }
             ("create", Some(Value::List(all))) => {
                 let all = all.borrow().clone();
-                self.create_all(ctx, records, &all)
+                may(&none(), "create")?;
+                made(self.create_all(ctx, records, &all)?)
             }
-            ("create", Some(values)) => self.create_all(ctx, records, std::slice::from_ref(values)),
+            ("create", Some(values)) => {
+                may(&none(), "create")?;
+                made(self.create_all(ctx, records, std::slice::from_ref(values))?)
+            }
+            ("write", Some(_)) if records.ids.is_empty() => Ok(Value::Bool(true)),
             ("write", Some(values)) => {
+                may(records, "write")?;
+                self.wrote(records);
                 self.write_all(ctx, records, values)?;
                 Ok(Value::Bool(true))
             }
             ("unlink", None) if records.ids.is_empty() => Ok(Value::Bool(true)),
             ("unlink", None) => {
+                may(records, "unlink")?;
                 for check in self.0.registry.deletions(&records.model) {
                     let ids = records.ids.to_vec();
                     self.run_on(ctx, &records.model, ids, check, &records.env)?;

@@ -1229,6 +1229,43 @@ ir.config_parameter	create_uid	many2one	res.users					1											1	set null	1		
 ir.config_parameter	create_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.config_parameter	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 ir.config_parameter	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.model	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.model	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+ir.model	model	char						1					"x_"						1				fields_textual.Char	{"required":true}
+ir.model	order	char						1					"id"						1				fields_textual.Char	{"required":true}
+ir.model	info	text						1											1				fields_textual.Text	
+ir.model	field_id	one2many	ir.model.fields	model_id				1					?odoo.addons.base.models.ir_model.IrModel._default_field_id						1				fields_relational.One2many	{"prefetch":false,"required":true}
+ir.model	inherited_model_ids	many2many	ir.model				_inherited_models														1		fields_relational.Many2many	{"prefetch":false}
+ir.model	state	selection						1					"manual"								1		fields_selection.Selection	{"_selection":{"manual":"Custom Object","base":"Base Object"},"selection":[["manual","Custom Object"],["base","Base Object"]]}
+ir.model	access_ids	one2many	ir.model.access	model_id				1															fields_relational.One2many	{"prefetch":false}
+ir.model	rule_ids	one2many	ir.rule	model_id				1															fields_relational.One2many	{"prefetch":false}
+ir.model	abstract	boolean						1											1				fields_misc.Boolean	
+ir.model	transient	boolean						1											1				fields_misc.Boolean	
+ir.model	modules	char					_in_modules														1		fields_textual.Char	{"prefetch":false}
+ir.model	view_ids	one2many	ir.ui.view				_view_ids														1		fields_relational.One2many	{"prefetch":false}
+ir.model	count	integer					_compute_count														1		fields_numeric.Integer	{"prefetch":false}
+ir.model	fold_name	char						1											1				fields_textual.Char	
+ir.model	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.model	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.model	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.model	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.model	is_mail_thread	boolean						1					false						1				fields_misc.Boolean	
+ir.model	is_mail_activity	boolean						1					false						1				fields_misc.Boolean	
+ir.model	is_mail_blacklist	boolean						1					false						1				fields_misc.Boolean	
+ir.model	is_mail_thread_sms	boolean					_compute_is_mail_thread_sms						false			is_mail_thread					1	_search_is_mail_thread_sms	fields_misc.Boolean	{"prefetch":false}
+ir.model.access	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.model.access	name	char						1											1				fields_textual.Char	{"index":true,"required":true}
+ir.model.access	active	boolean						1					true						1				fields_misc.Boolean	
+ir.model.access	model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	{"index":true,"required":true}
+ir.model.access	group_id	many2one	res.groups					1											1	restrict			fields_relational.Many2one	{"index":true}
+ir.model.access	perm_read	boolean						1											1				fields_misc.Boolean	
+ir.model.access	perm_write	boolean						1											1				fields_misc.Boolean	
+ir.model.access	perm_create	boolean						1											1				fields_misc.Boolean	
+ir.model.access	perm_unlink	boolean						1											1				fields_misc.Boolean	
+ir.model.access	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.model.access	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.model.access	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.model.access	write_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.model.data	display_name	char					_compute_display_name									res_id,model,complete_name,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 ir.model.data	name	char						1											1				fields_textual.Char	{"required":true}
 ir.model.data	complete_name	char					_compute_complete_name									module,name					1		fields_textual.Char	{"prefetch":false}
@@ -1241,6 +1278,21 @@ ir.model.data	create_uid	many2one	res.users					1											1	set null	1		fields
 ir.model.data	create_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.model.data	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 ir.model.data	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.rule	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.rule	name	char						1											1				fields_textual.Char	
+ir.rule	active	boolean						1					true						1				fields_misc.Boolean	
+ir.rule	model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	{"index":true,"required":true}
+ir.rule	groups	many2many	res.groups					1									rule_group_rel:rule_group_id:group_id		1				fields_relational.Many2many	{"prefetch":false}
+ir.rule	domain_force	text						1											1				fields_textual.Text	
+ir.rule	perm_read	boolean						1					true						1				fields_misc.Boolean	
+ir.rule	perm_write	boolean						1					true						1				fields_misc.Boolean	
+ir.rule	perm_create	boolean						1					true						1				fields_misc.Boolean	
+ir.rule	perm_unlink	boolean						1					true						1				fields_misc.Boolean	
+ir.rule	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.rule	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.rule	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.rule	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.rule	global	boolean					_compute_global	1								groups					1		fields_misc.Boolean	{"compute_sudo":true}
 ir.sequence	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 ir.sequence	name	char						1											1				fields_textual.Char	{"required":true}
 ir.sequence	code	char						1											1				fields_textual.Char	

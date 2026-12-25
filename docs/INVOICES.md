@@ -111,6 +111,15 @@ numbers in it (`EDIT_DUE`, `EDIT_POSITIONS`, `EDIT_LANGUAGES`, `EDIT_BRANCHES`,
 `EDIT_BANK`, `EDIT_QUICK` and `EDIT_READS` in `edit_seed.py`). Periods are closed. Many
 actions are wrong on purpose, and some columns are NULL as an import leaves them.
 
+In those seeds the superuser acts, whom Odoo checks nothing for. Five more are of
+a user with the groups of `EDIT_USER`: an accountant, one who only invoices, one
+of a branch, one who reads French, and one who may also enter bank transactions.
+Of their 2,993 actions 2,185 are done and 808 refused with the same message, 170
+of them because of who the user is: an access right of a model, a record rule
+with its company, or a bank account that the user may not trust. 195,643 rows
+are compared, with who wrote each row, and none differs. Each action starts
+with nothing in memory, as a request does.
+
 `cargo test -p od-invoice` needs neither Odoo nor a database:
 `tests/transcript.rs` replays recorded actions with every question that they ask
 the database and its answer. `od-edit --record` writes such a file.
@@ -133,9 +142,18 @@ the database and its answer. `od-edit --record` writes such a file.
   with `--filestore <directory>`, from Odoo's filestore. Without it, what the
   filestore has is an error: an active language with a flag of its own there
   stops every session.
-- Nothing is written to the chatter. The rank of a partner is raised in the same
-  transaction, which Odoo does after it.
-- Who may do what is the caller's to check.
+- Nothing is written to the chatter, nor who follows a record. The rank of a
+  partner is raised in the same transaction, which Odoo does after it.
+- A user who is not the superuser is checked as Odoo checks one: the access
+  rights of the model, the record rules, the companies of the session, and what
+  a method asks itself. Odoo's own methods say who may and with which words. A
+  record is checked when it is first read from the database, so what a
+  superuser's part of the work has read is in memory for the user, as in Odoo.
+  A text that Odoo translates when it is read is in the language of the user.
+- The methods of `l10n_be` and `l10n_de` run in every database. They change
+  nothing for a company of another country, but they read the move first: who
+  may not read it is told that, where Odoo without `l10n_de` says that the user
+  may not post.
 - What the database refuses, and not Odoo's code, is not compared.
 - A field, default or method that is not known is an error that names it, never a
   guess. So is a stored field that is due and whose method is not compiled.

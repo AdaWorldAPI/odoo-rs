@@ -7,6 +7,8 @@
 # With EDIT_BANK, bank transactions and statements are entered too.
 # With EDIT_QUICK, the company checks the total that a user expects of an invoice.
 # EDIT_READS is the language of the user who acts, with EDIT_LANGUAGES.
+# EDIT_USER is the groups of a user who acts in the place of the superuser, by
+# their XML ids with commas between. The user is of every company here.
 # EDIT_BRANCHES gives the company a branch and says who acts: `branch` or `mother`.
 import json
 import os
@@ -207,5 +209,11 @@ another(fiscal_position_id=position.id)
 known = {
     "company": acting, "partner": partner, "product": product, "cash": cash, "terms": terms, "analytic": analytic, "income": income, "expense": expense,
 }
-print("SEEDED", json.dumps({"leave": [posted.id], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products], "positions": [p.id for p in positions]}))
+user = None
+if os.environ.get("EDIT_USER"):
+    groups = [env.ref(xml_id).id for xml_id in ["base.group_user", *os.environ["EDIT_USER"].split(",")]]
+    companies = (acting | acting.search([("id", "child_of", acting.root_id.ids)]) | acting.root_id).ids
+    user = env["res.users"].create({"name": "Acts", "login": "acts", "lang": env.user.lang, "tz": env.user.tz, "company_id": acting.id, "company_ids": [(6, 0, companies)], "group_ids": [(6, 0, groups)]}).id
+    env.cr.commit()
+print("SEEDED", json.dumps({"user": user, "leave": [posted.id], "known": {n: [r._name, r.ids] for n, r in known.items()}, "pool": [t.id for t in pool], "currencies": [c.id for c in currencies], "partners": [p.id for p in partners], "products": [p.id for p in products], "positions": [p.id for p in positions]}))
 env.cr.commit()
