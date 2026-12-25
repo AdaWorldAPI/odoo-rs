@@ -1,0 +1,8 @@
+{%- for block in blocks -%}
+{%- match block -%}
+{%- when Block::Heading with (level, text) -%}
+<h{{ level }}>{{ text|text|safe }}</h{{ level }}>
+{%- when Block::Paragraph with (runs) -%}
+<p>{%- for run in runs -%}{{ run|text|safe }}{%- endfor -%}</p>
+{%- endmatch -%}
+{%- endfor -%}

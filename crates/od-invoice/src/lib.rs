@@ -16,6 +16,7 @@ mod guard;
 mod host;
 mod i18n;
 mod locale;
+pub mod note;
 mod server;
 pub mod transcript;
 pub mod when;
@@ -442,14 +443,6 @@ fn command(what: i64, line: i64, values: Option<Value>) -> Value {
     Value::tuple(parts.into_iter().chain(values).collect())
 }
 
-fn dict(given: &Given) -> R<Dict> {
-    let mut out = Dict::default();
-    for (name, value) in given {
-        out.insert(Value::str(name.as_str()), decode_json(value))?;
-    }
-    Ok(out)
-}
-
 /// Records of the database, for one piece of work.
 struct Session {
     store: Store,
@@ -493,6 +486,24 @@ impl Session {
         Ok(Self { store, ctx })
     }
 
+    /// The values of an action as Odoo's methods take them. A document is the
+    /// HTML that Odoo keeps of it, which the store then takes as it is.
+    fn dict(&self, given: &Given) -> R<Dict> {
+        let mut out = Dict::default();
+        for (name, value) in given {
+            let value = if note::is_document(value) {
+                let html = note::html(value)
+                    .map_err(|why| Exc::not_lowered(format!("{why}, for {name}")))?;
+                self.store.clean(&html);
+                Value::str(html.as_str())
+            } else {
+                decode_json(value)
+            };
+            out.insert(Value::str(name.as_str()), value)?;
+        }
+        Ok(out)
+    }
+
     /// Everything is computed and written, and the ranks of partners rise.
     fn end(&self) -> R<()> {
         // Odoo adds to a rank as a superuser, and the partner is then written by
@@ -523,9 +534,9 @@ impl Session {
         };
         match action {
             Action::Create { values, lines, .. } => {
-                let mut all = dict(values)?;
+                let mut all = self.dict(values)?;
                 if !lines.is_empty() {
-                    let line = |line| Ok(command(0, 0, Some(Value::dict(dict(line)?))));
+                    let line = |line| Ok(command(0, 0, Some(Value::dict(self.dict(line)?))));
                     let lines = lines.iter().map(line).collect::<R<Vec<_>>>()?;
                     all.insert(Value::str("invoice_line_ids"), Value::list(lines))?;
                 }
@@ -535,15 +546,15 @@ impl Session {
             Action::Write { values, lines, .. } => {
                 let line = |line: &Line| {
                     Ok(match line {
-                        Line::Create(given) => command(0, 0, Some(Value::dict(dict(given)?))),
+                        Line::Create(given) => command(0, 0, Some(Value::dict(self.dict(given)?))),
                         Line::Update(line, given) => {
-                            command(1, (*line).into(), Some(Value::dict(dict(given)?)))
+                            command(1, (*line).into(), Some(Value::dict(self.dict(given)?)))
                         }
                         Line::Delete(line) => command(2, (*line).into(), None),
                     })
                 };
                 let commands = lines.iter().map(line).collect::<R<Vec<_>>>()?;
-                let mut all = dict(values)?;
+                let mut all = self.dict(values)?;
                 if !commands.is_empty() {
                     all.insert(Value::str("invoice_line_ids"), Value::list(commands))?;
                 }
@@ -562,11 +573,11 @@ impl Session {
                 Ok(ids.to_vec())
             }
             Action::CreatePayment { values, .. } => {
-                let all = Args::new().pos(Value::list(vec![Value::dict(dict(values)?)]));
+                let all = Args::new().pos(Value::list(vec![Value::dict(self.dict(values)?)]));
                 self.ids(&act(all)?)
             }
             Action::WritePayment { values, .. } => {
-                let all = Args::new().pos(Value::dict(dict(values)?));
+                let all = Args::new().pos(Value::dict(self.dict(values)?));
                 act(all)?;
                 Ok(ids.to_vec())
             }
@@ -581,11 +592,11 @@ impl Session {
                 Ok(ids.to_vec())
             }
             Action::CreateBank { values, .. } => {
-                let all = Args::new().pos(Value::list(vec![Value::dict(dict(values)?)]));
+                let all = Args::new().pos(Value::list(vec![Value::dict(self.dict(values)?)]));
                 self.ids(&self.call(&records, "create", all)?)
             }
             Action::WriteBank { values, .. } => {
-                let all = Args::new().pos(Value::dict(dict(values)?));
+                let all = Args::new().pos(Value::dict(self.dict(values)?));
                 self.call(&records, "write", all)?;
                 Ok(ids.to_vec())
             }
@@ -612,7 +623,7 @@ impl Session {
             context: Rc::new(own),
             ..(*env).clone()
         });
-        let given = Args::new().pos(Value::dict(dict(values)?));
+        let given = Args::new().pos(Value::dict(self.dict(values)?));
         self.call(&Value::records(model, Vec::new(), env), "create", given)
     }
 

@@ -120,6 +120,10 @@ with its company, or a bank account that the user may not trust. 195,643 rows
 are compared, with who wrote each row, and none differs. Each action starts
 with nothing in memory, as a request does.
 
+One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
+each document as an editor would send it, `od-edit` the document. 28 notes are
+written to 21 invoices, and the 39,357 rows of that seed do not differ.
+
 `cargo test -p od-invoice` needs neither Odoo nor a database:
 `tests/transcript.rs` replays recorded actions with every question that they ask
 the database and its answer. `od-edit --record` writes such a file.
@@ -135,8 +139,13 @@ the database and its answer. `od-edit --record` writes such a file.
 - Payments through a payment provider are refused.
 - The models of bank transactions and statements have no classid yet, so their
   methods are called by name.
-- Writing a note with text on an invoice, also the company's default terms, is
-  refused: Odoo cleans the HTML with lxml.
+- A note on an invoice is given as a document, not as HTML: a `doc-compose.v1`
+  of `ogar-doc-ir` with sections, paragraphs and runs of text. `od-invoice`
+  renders it with a template (`templates/note.html`) to the HTML that Odoo's
+  cleaning leaves as it is; `tests/fixtures/notes.ndjson` has Odoo's answers for
+  400 documents. A text with a line break or another control character in it,
+  and an object within a note, are errors that say so. HTML given as a text is
+  refused, and so are the company's default terms: Odoo cleans those with lxml.
 - A stored text that has translations is read and never changed.
 - A binary field that Odoo keeps as an attachment is read from the database or,
   with `--filestore <directory>`, from Odoo's filestore. Without it, what the

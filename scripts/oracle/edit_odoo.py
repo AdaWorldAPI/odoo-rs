@@ -30,6 +30,7 @@ partners = [env["res.partner"].browse(i) for i in seeded["partners"]]
 products = [env["product.product"].browse(i) for i in seeded["products"]]
 positions = [env["account.fiscal.position"].browse(i) for i in seeded.get("positions", [])]
 exec(open(os.path.join(os.environ["ORACLE"], "invoice_moves.py")).read())
+exec(open(os.path.join(os.environ["ORACLE"], "note_html.py")).read())
 
 
 def plain(v):
@@ -126,7 +127,13 @@ def go_on(move):
             if os.environ.get("EDIT_QUICK") and rng.random() < 0.6:
                 # The total that the user expects, which posting compares.
                 values = {"quick_edit_total_amount": rng.choice([0.0, move.amount_total, round(move.amount_total + 1, 2), 1234567.891, 99.5])}
-            attempt(lambda: move.write(dict(values)), "made", [move.id, values, []])
+            written = dict(values)
+            if os.environ.get("EDIT_NOTES") and rng.random() < 0.7:
+                # A note, as the document that od-edit takes and as the HTML that
+                # a user's editor sends to Odoo for it.
+                document = note_document(rng, note_text)
+                values, written = {"narration": document}, {"narration": note_html(document)}
+            attempt(lambda: move.write(written), "made", [move.id, values, []])
             if "quick_edit_total_amount" in values and move.state == "draft" and rng.random() < 0.7:
                 post(move)
         elif what == "post":
@@ -143,6 +150,11 @@ def go_on(move):
             attempt(own.button_draft, "reset", ["reset", move.ids])
         else:
             attempt(own.button_cancel, "cancelled", ["cancel", move.ids])
+
+
+def note_text(rng):
+    parts = ["Net 30 days", "Zahlbar innerhalb von 14 Tagen", " ", " ", "&", "<", ">", '"', "é", "€", "\xa0", "--", "https://example.com/?a=1&b=2", "<b>bold</b>", "&amp;", "a@example.com", "見積書"]
+    return "".join(rng.choice(parts) for _ in range(rng.choice([0, 1, 1, 2, 3, 5])))
 
 
 def account(kind, active=True):

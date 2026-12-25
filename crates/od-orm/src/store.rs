@@ -218,6 +218,8 @@ struct Inner {
     cache: OnceCell<Value>,
     /// The addons that the database has installed.
     installed: OnceCell<BTreeSet<String>>,
+    /// Texts with markup that Odoo's cleaning leaves as they are.
+    clean: RefCell<BTreeSet<Rc<str>>>,
     /// `registry.field_computed`: a computed field, and those computed with it.
     field_computed: OnceCell<Value>,
     field_triggers: OnceCell<Value>,
@@ -473,6 +475,13 @@ impl Store {
     /// Whether what a field of a record has is NULL. `None`: it has nothing.
     pub fn is_null(&self, model: &str, id: i64, field: &str) -> Option<bool> {
         self.slot(model, id, field).map(|slot| !slot.present)
+    }
+
+    /// A text with markup that Odoo's cleaning would leave as it is, as what is
+    /// rendered from a document is: a field of such texts takes it unchanged.
+    /// Any other text with markup is refused, since cleaning it is lxml's work.
+    pub fn clean(&self, text: &str) {
+        self.0.clean.borrow_mut().insert(text.into());
     }
 
     /// Forget the records `new()` made of a model.
@@ -2372,8 +2381,14 @@ impl Host for Store {
             {
                 Ok(value.clone())
             }
-            // Only of an empty text is it known what is left of it.
+            // Only of an empty text is it known what is left of it, and of one
+            // that was given as clean.
             ("_convert", [Value::Str(text), ..]) if text.is_empty() => Ok(Value::str("")),
+            ("_convert", [value @ Value::Str(text), ..])
+                if self.0.clean.borrow().contains(&**text) =>
+            {
+                Ok(value.clone())
+            }
             ("_description_string", [_]) if self.live().is_some() => {
                 let sql = "SELECT field_description ->> 'en_US' FROM ir_model_fields WHERE model = %s AND name = %s";
                 let label =
