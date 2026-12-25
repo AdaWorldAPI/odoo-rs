@@ -118,6 +118,8 @@ if os.environ.get("EDIT_BRANCHES"):
         if rng.random() < 0.5:
             env["account.journal"].with_company(branch).create({"name": code, "code": code, "type": kind, "company_id": branch.id, **booked.get(kind, {})})
     branch.write(settings())
+    if os.environ.get("EDIT_QUICK"):
+        branch.quick_edit_mode = company.quick_edit_mode
     # As a chart of accounts is loaded for a branch.
     for name, of in [("property_account_receivable_id", receivable), ("property_account_payable_id", payable)]:
         env["ir.default"].set("res.partner", name, of.id, company_id=branch.id)

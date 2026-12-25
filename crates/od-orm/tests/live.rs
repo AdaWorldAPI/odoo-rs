@@ -34,7 +34,8 @@ line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\trank\tchar\t\t\t\t\t_rank\t1\t\t\t\t\t\t\t\tactive
 line\tarea\tchar\t\t\t\t\t_area\t1\t\t\t\t\t\t\t\tactive,kind
 tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
-tag\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
+tag\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+doc\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
 const MODELS: &str =
     "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\t";
 
@@ -119,10 +120,18 @@ impl Database for Asked {
             vec![vec![text("doc"), Cell::Int(7)]]
         } else if sql.starts_with("SELECT tag_id FROM doc_kind") {
             vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
-        } else if sql.starts_with("SELECT id FROM ir_attachment") {
-            // The tag 2 has an image.
-            let has = sql.contains("res_id = 2");
-            has.then(|| vec![Cell::Int(9)]).into_iter().collect()
+        } else if sql.contains("FROM ir_attachment") {
+            // The tag 2 has an image in the filestore, the document 1 one here.
+            let file = sql.contains("'tag'") && sql.contains("res_id = 2");
+            let here = sql.contains("'doc'") && sql.contains("res_id = 1");
+            let row = |cell| vec![vec![cell]];
+            if file {
+                row(Cell::Null)
+            } else if here {
+                row(text("aGk="))
+            } else {
+                Vec::new()
+            }
         } else if sql.starts_with("SELECT id FROM") {
             there().map(|id| vec![Cell::Int(id)]).collect()
         } else if sql.starts_with("SELECT DISTINCT ON") {
@@ -776,25 +785,28 @@ fn what_is_known_to_be_empty_is_not_read_again() {
 }
 
 /// A binary field without a column is an attachment: who has none has `False`,
-/// and the contents of one are not here.
+/// what the database has of one is its value, and what the filestore has is not
+/// here.
 #[test]
 fn a_record_without_an_attachment_has_none() {
     let (asked, store, ctx) = open();
-    let image = |id| {
-        ops::getitem(
-            &ctx,
-            &Value::records("tag", vec![id], store.env()),
-            &Value::str("image"),
-        )
+    let of = |model: &str, id| {
+        let record = Value::records(model, vec![id], store.env());
+        ops::getitem(&ctx, &record, &Value::str("image"))
     };
-    let none = image(1).unwrap();
+    let none = of("tag", 1).unwrap();
     assert!(matches!(none, Value::Bool(false)), "{none:?}");
-    let asked = asked.since("SELECT id FROM ir_attachment");
+    let asked = asked.since("SELECT translate");
     assert_eq!(
         asked,
-        ["SELECT id FROM ir_attachment WHERE res_model = 'tag' AND res_field = 'image' AND res_id = 1 LIMIT 1"]
+        ["SELECT translate(encode(db_datas, 'base64'), E'\\n', '') FROM ir_attachment WHERE res_model = 'tag' AND res_field = 'image' AND res_id = 1 LIMIT 1"]
     );
-    let refused = image(2).unwrap_err();
+    let here = of("doc", 1).unwrap();
+    assert!(
+        matches!(&here, Value::Bytes(b) if **b == *b"aGk="),
+        "{here:?}"
+    );
+    let refused = of("tag", 2).unwrap_err();
     assert_eq!(&*refused.kind, "NotLoweredError", "{refused}");
 }
 

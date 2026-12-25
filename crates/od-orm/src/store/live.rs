@@ -402,8 +402,8 @@ impl Store {
     }
 
     /// Load a binary field that Odoo keeps as an attachment: `False` when the
-    /// record has none. The contents of one are in Odoo's filestore, which is
-    /// not read here.
+    /// record has none, and its contents in base64, as Odoo gives them, when the
+    /// database has them. Those in Odoo's filestore are not read here.
     pub(super) fn load_attached(
         &self,
         live: &Live,
@@ -417,22 +417,25 @@ impl Store {
             return Ok(());
         }
         let found = live.run(&format!(
-            "SELECT id FROM ir_attachment WHERE res_model = {} AND res_field = {} AND res_id = {id} LIMIT 1",
+            "SELECT translate(encode(db_datas, 'base64'), E'\\n', '') FROM ir_attachment WHERE res_model = {} AND res_field = {} AND res_id = {id} LIMIT 1",
             quoted(model)?,
             quoted(&field.name)?
         ))?;
-        if !found.rows.is_empty() {
-            return Err(Exc::not_lowered(format!(
-                "the contents of {model}({id}).{}, which the filestore has",
-                field.name
-            )));
-        }
-        let none = Value::Bool(false);
+        let value = match found.rows.first().map(|row| &**row) {
+            None => Value::Bool(false),
+            Some([Cell::Text(contents)]) => Value::Bytes(contents.as_bytes().into()),
+            Some(_) => {
+                return Err(Exc::not_lowered(format!(
+                    "the contents of {model}({id}).{}, which the filestore has",
+                    field.name
+                )));
+            }
+        };
         let mut kept = live.kept.borrow_mut();
         let kept = kept.entry(model.to_owned()).or_default().entry(id);
         kept.or_default()
-            .insert(field.name.clone(), Some(none.clone()));
-        self.take(model, id, &field.name, Some(none));
+            .insert(field.name.clone(), Some(value.clone()));
+        self.take(model, id, &field.name, Some(value));
         Ok(())
     }
 

@@ -127,7 +127,9 @@ the database and its answer. `od-edit --record` writes such a file.
   refused: Odoo cleans the HTML with lxml.
 - A stored text that has translations is read and never changed.
 - A binary field that Odoo keeps as an attachment is `False` for a record that
-  has none. The contents of one are in Odoo's filestore and are not read.
+  has none, and its contents when the database has them. What Odoo's filestore
+  has is not read: an active language with a flag of its own there stops every
+  message with an amount.
 - Nothing is written to the chatter. The rank of a partner is raised in the same
   transaction, which Odoo does after it.
 - Who may do what is the caller's to check.
