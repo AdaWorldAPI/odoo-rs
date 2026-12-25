@@ -5,6 +5,7 @@
 # are due on payment; with EDIT_POSITIONS, there are fiscal positions that give
 # other taxes and accounts; with EDIT_LANGUAGES, partners read others than English.
 # With EDIT_BANK, bank transactions and statements are entered too.
+# With EDIT_QUICK, the company checks the total that a user expects of an invoice.
 # EDIT_BRANCHES gives the company a branch and says who acts: `branch` or `mother`.
 import json
 import os
@@ -86,6 +87,8 @@ if os.environ.get("EDIT_BANK"):
         journal.suspense_account_id = account(f"49910{at}", "asset_current", reconcile=at % 2 == 1)
     dollars = env["account.journal"].create({"name": "Dollars", "code": "OUSD", "type": "bank", "company_id": company.id, "currency_id": usd.id})
     dollars.suspense_account_id = account("499109", "asset_current")
+if os.environ.get("EDIT_QUICK"):
+    company.quick_edit_mode = rng.choice(["out_invoices", "in_invoices", "out_and_in_invoices", "out_and_in_invoices"])
 if os.environ.get("EDIT_LANGUAGES"):
     for code in ("fr_FR", "nl_NL"):
         env["res.lang"]._activate_lang(code)
@@ -115,6 +118,8 @@ if os.environ.get("EDIT_BRANCHES"):
         if rng.random() < 0.5:
             env["account.journal"].with_company(branch).create({"name": code, "code": code, "type": kind, "company_id": branch.id, **booked.get(kind, {})})
     branch.write(settings())
+    if os.environ.get("EDIT_QUICK"):
+        branch.quick_edit_mode = company.quick_edit_mode
     # As a chart of accounts is loaded for a branch.
     for name, of in [("property_account_receivable_id", receivable), ("property_account_payable_id", payable)]:
         env["ir.default"].set("res.partner", name, of.id, company_id=branch.id)

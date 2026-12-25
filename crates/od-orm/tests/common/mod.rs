@@ -10,6 +10,7 @@ pub fn class_of(kind: &str) -> &'static str {
         "monetary" => "fields_numeric.Monetary",
         "char" => "fields_textual.Char",
         "date" => "fields_temporal.Date",
+        "binary" => "fields_binary.Binary",
         "many2one" => "fields_relational.Many2one",
         "one2many" => "fields_relational.One2many",
         "many2many" => "fields_relational.Many2many",

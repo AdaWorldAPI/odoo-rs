@@ -1076,6 +1076,8 @@ res.groups	unlink	method	auth_timeout	addons/auth_timeout/models/res_groups.py:1
 res.groups	write	method	auth_timeout	addons/auth_timeout/models/res_groups.py:180
 res.groups	write	method	im_livechat	addons/im_livechat/models/res_groups.py:13
 res.groups	write	method	website_slides	addons/website_slides/models/res_groups.py:10
+res.lang	write	method	survey	addons/survey/models/res_lang.py:10
+res.lang	write	method	website	addons/website/models/res_lang.py:12
 res.partner	_address_fields	method	base_address_extended	addons/base_address_extended/models/res_partner.py:20
 res.partner	_address_fields	method	l10n_eg_edi_eta	addons/l10n_eg_edi_eta/models/res_partner.py:17
 res.partner	_address_fields	method	l10n_sa_edi	addons/l10n_sa_edi/models/res_partner.py:33

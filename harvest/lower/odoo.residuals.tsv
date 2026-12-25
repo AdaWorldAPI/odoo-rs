@@ -7,7 +7,6 @@ BODY_NOT_STRUCTURED	odoo::account.account::_search_internal_group
 BODY_NOT_STRUCTURED	odoo::account.account::default_get
 BODY_NOT_STRUCTURED	odoo::account.move.line::_search_payment_date
 BODY_NOT_STRUCTURED	odoo::account.move::_compute_access_url
-BODY_NOT_STRUCTURED	odoo::account.move::_get_available_action_reports
 BODY_NOT_STRUCTURED	odoo::account.move::_get_invoice_next_payment_values
 BODY_NOT_STRUCTURED	odoo::account.move::_get_move_display_name
 BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
@@ -19,7 +18,6 @@ BODY_NOT_STRUCTURED	odoo::base::modified
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_config_parameter::_default_parameters
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_model::_lt
 BODY_NOT_STRUCTURED	odoo::odoo.addons.payment.models.payment_transaction::_logger
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__init__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__init_subclass__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__set_name__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::convert_to_column_insert
@@ -45,7 +43,6 @@ BODY_NOT_STRUCTURED	odoo::odoo.orm.identifiers.NewId::__str__
 BODY_NOT_STRUCTURED	odoo::odoo.tools.date_utils::_localize_wall_time
 BODY_NOT_STRUCTURED	odoo::odoo.tools.json::json_default
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::SENTINEL
-BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::formatLang
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::format_datetime
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::split_every
 BODY_NOT_STRUCTURED	odoo::payment.transaction::_compute_reference
@@ -158,7 +155,6 @@ CALLEE_NOT_NAMED	odoo::account.move.line::write
 CALLEE_NOT_NAMED	odoo::account.move.reversal::_modify_default_reverse_values
 CALLEE_NOT_NAMED	odoo::account.move.reversal::default_get
 CALLEE_NOT_NAMED	odoo::account.move.reversal::reverse_moves
-CALLEE_NOT_NAMED	odoo::account.move::_build_credit_warning_message
 CALLEE_NOT_NAMED	odoo::account.move::_calculate_hashes
 CALLEE_NOT_NAMED	odoo::account.move::_check_draftable
 CALLEE_NOT_NAMED	odoo::account.move::_compute_abnormal_warnings
@@ -169,7 +165,6 @@ CALLEE_NOT_NAMED	odoo::account.move::_compute_is_sale_installed
 CALLEE_NOT_NAMED	odoo::account.move::_compute_narration
 CALLEE_NOT_NAMED	odoo::account.move::_compute_payment_state
 CALLEE_NOT_NAMED	odoo::account.move::_compute_payment_term_details
-CALLEE_NOT_NAMED	odoo::account.move::_compute_payments_widget_reconciled_info
 CALLEE_NOT_NAMED	odoo::account.move::_compute_reconciled_payment_ids
 CALLEE_NOT_NAMED	odoo::account.move::_compute_tax_country_id
 CALLEE_NOT_NAMED	odoo::account.move::_compute_taxes_legal_notes
@@ -226,7 +221,6 @@ CALLEE_NOT_NAMED	odoo::account.payment.register::_create_payments
 CALLEE_NOT_NAMED	odoo::account.payment.register::_fetch_duplicate_reference
 CALLEE_NOT_NAMED	odoo::account.payment.register::_init_payments
 CALLEE_NOT_NAMED	odoo::account.payment.register::default_get
-CALLEE_NOT_NAMED	odoo::account.payment.term::_compute_example_preview
 CALLEE_NOT_NAMED	odoo::account.payment.term::_get_amount_by_date
 CALLEE_NOT_NAMED	odoo::account.payment.term::_get_last_discount_date_formatted
 CALLEE_NOT_NAMED	odoo::account.payment::_compute_refunds_count
@@ -286,6 +280,7 @@ CALLEE_NOT_NAMED	odoo::ir.config_parameter::write
 CALLEE_NOT_NAMED	odoo::ir.default::_evaluate_condition_with_fallback
 CALLEE_NOT_NAMED	odoo::ir.default::_get_model_defaults
 CALLEE_NOT_NAMED	odoo::ir.default::create
+CALLEE_NOT_NAMED	odoo::ir.default::discard_values
 CALLEE_NOT_NAMED	odoo::ir.default::set
 CALLEE_NOT_NAMED	odoo::ir.default::unlink
 CALLEE_NOT_NAMED	odoo::ir.default::write
@@ -356,7 +351,6 @@ CALLEE_NOT_NAMED	odoo::odoo.orm.fields_textual.Html::convert_to_record
 CALLEE_NOT_NAMED	odoo::odoo.tools.date_utils::_localize_wall_time
 CALLEE_NOT_NAMED	odoo::odoo.tools.date_utils::parse_date
 CALLEE_NOT_NAMED	odoo::odoo.tools.misc.OrderedSet::copy
-CALLEE_NOT_NAMED	odoo::odoo.tools.misc::get_lang
 CALLEE_NOT_NAMED	odoo::odoo.tools.query.Query::__len__
 CALLEE_NOT_NAMED	odoo::odoo.tools.query.Query::get_result_ids
 CALLEE_NOT_NAMED	odoo::odoo.tools.query.Query::order
@@ -419,6 +413,11 @@ CALLEE_NOT_NAMED	odoo::res.groups::copy_data
 CALLEE_NOT_NAMED	odoo::res.groups::create
 CALLEE_NOT_NAMED	odoo::res.groups::unlink
 CALLEE_NOT_NAMED	odoo::res.groups::write
+CALLEE_NOT_NAMED	odoo::res.lang::action_unarchive
+CALLEE_NOT_NAMED	odoo::res.lang::copy_data
+CALLEE_NOT_NAMED	odoo::res.lang::create
+CALLEE_NOT_NAMED	odoo::res.lang::unlink
+CALLEE_NOT_NAMED	odoo::res.lang::write
 CALLEE_NOT_NAMED	odoo::res.partner.bank::_check_allow_out_payment
 CALLEE_NOT_NAMED	odoo::res.partner.bank::_get_qr_code_base64
 CALLEE_NOT_NAMED	odoo::res.partner.bank::create
@@ -426,7 +425,6 @@ CALLEE_NOT_NAMED	odoo::res.partner.bank::default_get
 CALLEE_NOT_NAMED	odoo::res.partner.bank::unlink
 CALLEE_NOT_NAMED	odoo::res.partner.bank::write
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_account_move_count
-CALLEE_NOT_NAMED	odoo::res.partner::_compute_active_lang_count
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_bank_count
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_days_sales_outstanding
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_display_name

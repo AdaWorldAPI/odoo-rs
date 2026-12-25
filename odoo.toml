@@ -657,6 +657,8 @@ roots = [
     "class_cases.case_domain_values",
     "class_cases.case_ordered_set",
     "class_cases.case_query",
+    # What Odoo keeps of a language, for the format of a number.
+    "res.lang._compute_field_flag_image_url",
     "class_cases.case_sql",
     "class_cases.case_stack_map",
 ]
@@ -664,8 +666,8 @@ roots = [
 # The classes that are no models.
 classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
-    "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
-    "odoo.tools.set_expression",
+    "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
+    "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict",
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference",
     "odoo.orm.fields_temporal.BaseDate", "odoo.orm.fields_temporal.Datetime",
@@ -707,6 +709,7 @@ modules = [
     { name = "odoo.addons.base.models.res_users", path = "odoo/addons/base/models/res_users.py" },
     { name = "odoo.addons.mail.models.res_users", path = "addons/mail/models/res_users.py" },
     { name = "odoo.addons.base.models.res_bank", path = "odoo/addons/base/models/res_bank.py" },
+    { name = "odoo.addons.base.models.res_lang", path = "odoo/addons/base/models/res_lang.py" },
     { name = "odoo.addons.base.models.res_partner", path = "odoo/addons/base/models/res_partner.py" },
     { name = "odoo.addons.base.models.res_currency", path = "odoo/addons/base/models/res_currency.py" },
     { name = "odoo.addons.analytic.models.analytic_mixin", path = "addons/analytic/models/analytic_mixin.py" },
@@ -785,6 +788,8 @@ model = "base"
 "odoo.tools.OrderedSet" = "odoo.tools.misc.OrderedSet"
 "odoo.tools.json_default" = "odoo.tools.json.json_default"
 "odoo.fields.parse_field_expr" = "odoo.orm.utils.parse_field_expr"
+"odoo.tools.formatLang" = "odoo.tools.misc.formatLang"
+"odoo.tools.get_lang" = "odoo.tools.misc.get_lang"
 "odoo.tools.partition" = "odoo.tools.misc.partition"
 "odoo.tools.str2bool" = "odoo.tools.misc.str2bool"
 "odoo.fields.Datetime" = "odoo.orm.fields_temporal.Datetime"
@@ -874,7 +879,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.formatLang", "odoo.tools.get_lang", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.format_date", "markupsafe.Markup", "markupsafe.escape"]
+functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.email_normalize", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "odoo.tools.mail.is_html_empty", "odoo.tools.is_html_empty", "odoo.tools.misc.format_date", "markupsafe.Markup", "markupsafe.escape"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_order", "_rec_name", "_active_name", "_check_access", "_read_group", "exists", "fetch", "with_prefetch", "_mail_track", "_message_log", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]

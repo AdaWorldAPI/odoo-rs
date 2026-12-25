@@ -104,8 +104,10 @@ another currency than the account's, changed, matched with open items, taken bac
 and deleted, and put into statements, some of which do not add up. In some seeds most taxes are due on
 payment, or fiscal positions replace taxes and accounts, or partners read French,
 Dutch or no language at all, or a branch works beside its mother company, with
-her accounts and some journals of its own (`EDIT_DUE`, `EDIT_POSITIONS`,
-`EDIT_LANGUAGES`, `EDIT_BRANCHES` and `EDIT_BANK` in `edit_seed.py`). Periods are closed. Many
+her accounts and some journals of its own, or the company checks the total that
+a user expects of an invoice, whose refusal names both amounts as Odoo writes
+them (`EDIT_DUE`, `EDIT_POSITIONS`, `EDIT_LANGUAGES`, `EDIT_BRANCHES`, `EDIT_BANK`
+and `EDIT_QUICK` in `edit_seed.py`). Periods are closed. Many
 actions are wrong on purpose, and some columns are NULL as an import leaves them.
 
 `cargo test -p od-invoice` needs neither Odoo nor a database:
@@ -124,6 +126,10 @@ the database and its answer. `od-edit --record` writes such a file.
 - Writing a note with text on an invoice, also the company's default terms, is
   refused: Odoo cleans the HTML with lxml.
 - A stored text that has translations is read and never changed.
+- A binary field that Odoo keeps as an attachment is `False` for a record that
+  has none, and its contents when the database has them. What Odoo's filestore
+  has is not read: an active language with a flag of its own there stops every
+  message with an amount.
 - Nothing is written to the chatter. The rank of a partner is raised in the same
   transaction, which Odoo does after it.
 - Who may do what is the caller's to check.
