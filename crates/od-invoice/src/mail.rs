@@ -14,7 +14,12 @@ const SPECIAL: &str = "()<>@,;:\\\".[]";
 fn address(text: &str) -> Option<(String, String)> {
     let plain = |address: &str| {
         let odd = |c: char| c.is_whitespace() || (SPECIAL.contains(c) && !"@.".contains(c));
-        (!address.is_empty() && !address.contains(odd)).then(|| address.to_owned())
+        // With something on both sides of one `@`: what has no domain is read
+        // by rules that are not here.
+        let whole = address.split_once('@').is_none_or(|(local, domain)| {
+            !local.is_empty() && !domain.is_empty() && !domain.contains('@')
+        });
+        (!address.is_empty() && whole && !address.contains(odd)).then(|| address.to_owned())
     };
     let text = text.trim();
     let Some((name, rest)) = text.split_once('<') else {
@@ -23,14 +28,19 @@ fn address(text: &str) -> Option<(String, String)> {
     let address = plain(rest.strip_suffix('>')?)?;
     let name = name.trim();
     let name = match name.strip_prefix('"') {
+        // What is quoted stays as it is, blanks and all.
         Some(quoted) => {
             let quoted = quoted.strip_suffix('"')?;
-            (!quoted.contains(['"', '\\'])).then_some(quoted)?
+            (!quoted.contains(['"', '\\']))
+                .then_some(quoted)?
+                .to_owned()
         }
-        None => (!name.contains(|c| SPECIAL.contains(c))).then_some(name)?,
+        // Words of a name that is not quoted are a blank apart.
+        None => {
+            let name = (!name.contains(|c| SPECIAL.contains(c))).then_some(name)?;
+            name.split_whitespace().collect::<Vec<_>>().join(" ")
+        }
     };
-    // Words of a name are a blank apart.
-    let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
     Some((name, address))
 }
 
@@ -155,9 +165,12 @@ mod tests {
         assert_eq!(read(" <a@b.c> ").as_deref(), Some("|a@b.c"));
         assert_eq!(
             read("\"Odoo  Bot\" <a@b.c>").as_deref(),
-            Some("Odoo Bot|a@b.c")
+            Some("Odoo  Bot|a@b.c")
         );
-        assert_eq!(read("Odoo Bot <a@b.c>").as_deref(), Some("Odoo Bot|a@b.c"));
+        assert_eq!(read("Odoo  Bot <a@b.c>").as_deref(), Some("Odoo Bot|a@b.c"));
+        assert_eq!(read("a@"), None);
+        assert_eq!(read("Name <a@>"), None);
+        assert_eq!(read("@b.c"), None);
         assert_eq!(
             unescaped("a &amp;&lt; &#39;b&nbsp;& c &").as_deref(),
             Some("a &< 'b\u{a0}& c &")
