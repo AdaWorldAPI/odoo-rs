@@ -33,6 +33,7 @@ const FIELDS: &[&str] = &[
     "model=item field=owner type=char related=box_id.owner",
     "model=part field=item_id type=many2one comodel=item store=1 ondelete=set_null",
     "model=part field=name type=char store=1",
+    "model=part field=weight type=float compute=_weight store=1 depends=item_id.box_id.count",
     "model=box field=part type=char related=lines.parts.name",
     "model=box field=label type=char store=1 inverse=_label",
     r#"model=box field=hidden type=float compute=_hidden own={"compute_sudo":true}"#,
@@ -77,6 +78,8 @@ fn table() -> String {
 }
 
 thread_local!(static RUN: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) });
+// The parts that were weighed, in that order.
+thread_local!(static WEIGHED: RefCell<Vec<i64>> = const { RefCell::new(Vec::new()) });
 
 fn compute(ctx: &Ctx, args: &Args, field: &'static str, from: fn(&Ctx, &Value) -> R) -> R {
     RUN.with_borrow_mut(|run| run.push(field));
@@ -199,6 +202,21 @@ static METHODS: &[Method] = &[
         model: "note",
         name: "_title",
         f: |ctx, args| compute(ctx, &args, "title", |_, _| Ok(Value::Float(1.0))),
+    },
+    Method {
+        model: "part",
+        name: "_weight",
+        f: |ctx, args| {
+            let Value::Records(parts) = &args.pos[0] else {
+                panic!("no records");
+            };
+            for id in parts.ids.iter() {
+                WEIGHED.with_borrow_mut(|weighed| weighed.push(*id));
+                let one = Value::records("part", vec![*id], Rc::clone(&parts.env));
+                ops::setitem(ctx, &one, Value::str("weight"), Value::Float(1.0))?;
+            }
+            Ok(Value::None)
+        },
     },
     Method {
         model: "wizard",
@@ -795,4 +813,23 @@ fn a_text_with_markup_is_taken_when_it_is_clean() {
         .py_eq(&Value::str("<p>Net 30</p>")));
     refused(convert("<div>Net 30</div>"), "_convert");
     refused(convert("Net 30"), "_convert");
+}
+
+/// What a change leads back to is come to relation by relation, as Odoo comes
+/// to it: the parts of the first item of a box before those of the second,
+/// whatever their own ids are.
+#[test]
+fn what_depends_on_a_record_is_due_in_the_order_the_relations_give() {
+    let boxes = Boxes::new();
+    // The part 1 is of the second item, the part 2 of the first.
+    for (part, item) in [(1, 2), (2, 1)] {
+        boxes
+            .store
+            .load("part", part, "item_id", Boxes::of("item", item));
+        boxes.store.load("part", part, "weight", Value::Float(0.0));
+    }
+    WEIGHED.with_borrow_mut(Vec::clear);
+    boxes.write("box", 1, "count", Value::Int(3));
+    get(&boxes.ctx, &Boxes::of("part", 1), "weight").unwrap();
+    assert_eq!(WEIGHED.with_borrow(Clone::clone), [2, 1]);
 }
