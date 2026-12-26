@@ -171,22 +171,42 @@ impl GraphReadings {
     /// are all on one graph keeps that graph's basis, and one that names
     /// anything else (a relation path, a method) is left to be refused on it.
     pub fn declare(&mut self, behaviour: u32, names: &[String]) -> bool {
+        self.declare_with(behaviour, names, |_| None)
+    }
+
+    /// [`declare`](Self::declare), with `related` answering for a name that
+    /// is not a field of the model's graphs: the field a declared relation
+    /// path lands on, or `None`. A reading is declared when every name is
+    /// placed and the names leave one graph: by spanning two, or by going
+    /// through a relation. Own fields come first in `(graph, code)` order,
+    /// then relation paths in path order.
+    pub fn declare_with(
+        &mut self,
+        behaviour: u32,
+        names: &[String],
+        related: impl Fn(&str) -> Option<FieldRef>,
+    ) -> bool {
         let mut placed: Vec<(usize, u8)> = Vec::with_capacity(names.len());
+        let mut paths: BTreeMap<String, FieldRef> = BTreeMap::new();
         for n in names {
-            match self.place_of(n) {
-                Some(at) => placed.push(at),
-                None => return false,
+            if let Some(at) = self.place_of(n) {
+                placed.push(at);
+            } else if let Some(field) = related(n) {
+                paths.insert(n.clone(), field);
+            } else {
+                return false;
             }
         }
         placed.sort_unstable();
         placed.dedup();
         let spans = placed.first().map(|a| a.0) != placed.last().map(|a| a.0);
-        if !spans {
+        if !spans && paths.is_empty() {
             return false;
         }
         let reading = placed
             .into_iter()
             .map(|(g, c)| self.pages[g].fields[usize::from(c)].clone())
+            .chain(paths.into_values())
             .collect();
         self.readings.insert(behaviour, reading);
         true
@@ -200,6 +220,72 @@ impl GraphReadings {
 
     fn page_of(&self, class: ClassId) -> Option<&CodebookPage> {
         self.pages.iter().find(|p| p.class == class)
+    }
+}
+
+/// The relations a harvest declares, each with its comodel: the `target`
+/// triples of field decorators (`fields.One2many('account.move.line', ...)`).
+/// A relation path is looked up here; it is never inferred from the shape of
+/// a name.
+#[derive(Debug, Clone, Default)]
+pub struct DeclaredRelations {
+    comodels: BTreeMap<(String, String), String>,
+}
+
+impl DeclaredRelations {
+    /// The relations in `triples`: every `<model>.<field> target <comodel>`.
+    #[must_use]
+    pub fn from_triples<'a>(triples: impl IntoIterator<Item = &'a crate::Triple>) -> Self {
+        let mut comodels = BTreeMap::new();
+        for t in triples {
+            if t.p != "target" {
+                continue;
+            }
+            let Some((model, field)) = t.s.rsplit_once('.') else {
+                continue;
+            };
+            let comodel = format!("odoo:{}", t.o.replace('.', "_"));
+            comodels.insert((model.to_owned(), field.to_owned()), comodel);
+        }
+        DeclaredRelations { comodels }
+    }
+
+    /// The comodel of relation `field` on `model` (both as the corpus spells
+    /// them, `odoo:account_move`), if the harvest declares one.
+    #[must_use]
+    pub fn comodel(&self, model: &str, field: &str) -> Option<&str> {
+        self.comodels
+            .get(&(model.to_owned(), field.to_owned()))
+            .map(String::as_str)
+    }
+
+    /// The field `path` lands on, starting at `model`: every segment but the
+    /// last must be a declared relation, and the last must be positioned by
+    /// the codebook as a field of the model it lands on and not as one of
+    /// its methods. `None` for a path with one segment, an undeclared hop, a
+    /// method, or a landing model the codebook has no field page for.
+    ///
+    /// The landing model's fields are taken from its codebook page: models
+    /// other than `account.move` have no field census yet, so "positioned as
+    /// a field" is what the harvest observed, not an admission.
+    #[must_use]
+    pub fn field_at(&self, cb: &Codebook, model: &str, path: &str) -> Option<FieldRef> {
+        let mut segments: Vec<&str> = path.split('.').collect();
+        let last = segments.pop()?;
+        if segments.is_empty() {
+            return None;
+        }
+        let mut at = model;
+        for hop in segments {
+            at = self.comodel(at, hop)?;
+        }
+        let name = format!("{at}.{last}");
+        let table = at.strip_prefix("odoo:")?;
+        let (group, _) = cb.code_of(&name)?;
+        if group.split('#').next() != Some(&format!("{table}.field")) {
+            return None;
+        }
+        Some(FieldRef::new(name, path))
     }
 }
 

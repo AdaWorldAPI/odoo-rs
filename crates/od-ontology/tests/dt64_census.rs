@@ -29,7 +29,9 @@ use lance_graph_dt64::{BindStore, SchemaRev};
 use od_ontology::behaviour_arms;
 use od_ontology::behaviour_ledger::PINNED_SOURCE;
 use od_ontology::codebook::Codebook;
-use od_ontology::codebook_page::{CodebookPage, GraphReadings, ACCOUNT_MOVE_GRAPHS};
+use od_ontology::codebook_page::{
+    CodebookPage, DeclaredRelations, GraphReadings, ACCOUNT_MOVE_GRAPHS,
+};
 use od_ontology::compile_source;
 use od_ontology::pinned_ore;
 use ogar_action_handler::dt64::{
@@ -570,6 +572,127 @@ fn account_move_census_with_readings_across_the_two_graphs() {
 
 /// `(readings declared, registered on the first graph alone, with readings)`.
 const WITH_READINGS: (usize, usize, usize) = (70, 194, 264);
+
+/// The relations the harvests declare: the pinned ore for `account.move`
+/// and the slice corpus for the models its relations reach.
+fn declared_relations() -> DeclaredRelations {
+    let slice =
+        od_ontology::parse_ndjson(include_str!("../../../data/slice_2.spo.ndjson")).unwrap();
+    let ore = pinned_ore::committed().unwrap();
+    let ore: Vec<od_ontology::Triple> =
+        od_ontology::parse_ndjson(&pinned_ore::to_ndjson(&ore)).unwrap();
+    DeclaredRelations::from_triples(slice.iter().chain(&ore))
+}
+
+/// The readings also hold declared relation paths: a path whose hops are
+/// relations the harvest declares with their comodel, landing on a field the
+/// codebook positions on that comodel. A path through an undeclared hop, to a
+/// method, or to a model without a field page is not placed, and the def
+/// stays refused on it.
+///
+/// 91 readings (21 through a relation), 285 defs on the first graph; with the
+/// 51 on the second graph, 336 of 360 have a DO address. The 47 names still
+/// unplaced are harvest gaps, not binding gaps: relations to models the
+/// corpus has no field page for (`account.payment.term`, `account.journal`,
+/// `account.fiscal.position`), `id` on a comodel, methods called on a
+/// relation, and own fields from mixins the codebook has not positioned
+/// (`sequence_number`, `access_token`).
+#[test]
+fn account_move_census_with_readings_through_declared_relations() {
+    let (defs, plain, _) = crosswalk_census();
+    let pages: Vec<CodebookPage> = ACCOUNT_MOVE_GRAPHS
+        .iter()
+        .map(|&(page, class)| {
+            CodebookPage::new(
+                &codebook(),
+                &CENSUS.fields,
+                "odoo:account_move",
+                class,
+                page,
+            )
+        })
+        .collect();
+    let arms = behaviour_arms::arms();
+    let relations = declared_relations();
+    let cb = codebook();
+    let mut view = GraphReadings::new(pages);
+    let (mut declared, mut through) = (0, 0);
+    let mut unplaced: BTreeMap<String, usize> = BTreeMap::new();
+    for d in &defs {
+        let arm = arms.arm_of(&d.identity).expect("every def has an arm");
+        let behaviour = (u32::from(ACCOUNT_MOVE) << 16) | u32::from(arm);
+        let names = names_of(d);
+        let related = |n: &str| relations.field_at(&cb, "odoo:account_move", n);
+        if view.declare_with(behaviour, &names, related) {
+            declared += 1;
+            if names.iter().any(|n| related(n).is_some()) {
+                through += 1;
+            }
+        }
+        for n in &names {
+            if view.place_of(n).is_none() && related(n).is_none() {
+                *unplaced.entry(n.clone()).or_default() += 1;
+            }
+        }
+    }
+    let mut store = BindStore::new();
+    let outcome = register_defs_with_arms(
+        &mut store,
+        &view,
+        &OdooPortClasses,
+        &arms,
+        "odoo account_move, with relation readings",
+        &defs,
+        SchemaRev(1),
+    )
+    .expect("the table is accepted");
+    let ok = |o: &TableOutcome| o.rows.iter().filter(|r| r.result.is_ok()).count();
+    // A relation field in a reading is named by its comodel, never by
+    // `account_move`, and its label is the path the def reads.
+    for row in &outcome.rows {
+        if let Ok(reg) = &row.result {
+            for f in view.reading(reg.behaviour).unwrap_or(&[]) {
+                assert_eq!(
+                    f.label.contains('.'),
+                    !f.predicate_iri.starts_with("odoo:account_move."),
+                    "{}: {} as {}",
+                    row.predicate,
+                    f.label,
+                    f.predicate_iri
+                );
+            }
+        }
+    }
+    for (a, b) in plain.rows.iter().zip(&outcome.rows) {
+        assert!(a.result.is_err() || b.result.is_ok(), "{}", a.predicate);
+    }
+    let mut top: Vec<_> = unplaced.iter().collect();
+    top.sort_by_key(|x| std::cmp::Reverse(*x.1));
+    eprintln!(
+        "readings {declared} ({through} through a relation); registered {}; unplaced names {}: {:?}",
+        ok(&outcome),
+        unplaced.len(),
+        &top[..top.len().min(12)]
+    );
+    assert_eq!(
+        (declared, through, ok(&outcome), unplaced.len()),
+        WITH_RELATIONS
+    );
+    // Not everything is let through: a path to a method is never placed.
+    assert!(relations
+        .field_at(&cb, "odoo:account_move", "line_ids._get_installments_data")
+        .is_none());
+    assert!(relations
+        .field_at(&cb, "odoo:account_move", "line_ids.balance")
+        .is_some());
+    assert!(relations
+        .field_at(&cb, "odoo:account_move", "no_such_relation.balance")
+        .is_none());
+}
+
+/// `(readings declared, of them through a relation, registered on the first
+/// graph, distinct names still unplaced)`.
+const WITH_RELATIONS: (usize, usize, usize, usize) = (91, 21, 285, 47);
 
 /// The defs on neither graph, by `(refusal on the first, refusal on the
 /// second)`.
