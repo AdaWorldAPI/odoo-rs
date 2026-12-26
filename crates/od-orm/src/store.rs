@@ -1405,10 +1405,13 @@ impl Store {
         for dependent in self.ways(model, name).iter() {
             self.tell(dependent, ids, model, &mut HashSet::new(), held);
         }
-        // And whatever that left out.
-        for id in ids {
-            let place = (model.to_owned(), *id, name.to_owned());
-            self.spread(&mut HashSet::new(), place, held);
+        // And whatever that left out: what depends on the field itself, for
+        // all the records at once, and then what depends on that.
+        let mut seen = HashSet::new();
+        for dependent in self.0.registry.dependents(model, name) {
+            for place in self.tell(dependent, ids, model, &mut seen, held) {
+                self.spread(&mut seen, place, held);
+            }
         }
     }
 

@@ -46,6 +46,9 @@ const FIELDS: &[&str] = &[
     "model=wizard field=box type=many2one comodel=box store=1",
     "model=wizard field=factor type=float store=1",
     "model=wizard field=product type=float compute=_product store=1 depends=factor,box.total",
+    "model=box field=shelf type=integer store=1",
+    "model=part field=kept_in type=many2one comodel=box store=1",
+    "model=part field=seen type=float compute=_seen store=1 depends=kept_in.shelf",
 ];
 
 /// The table as the registry is exported.
@@ -234,6 +237,21 @@ static METHODS: &[Method] = &[
         model: "note",
         name: "_title",
         f: |ctx, args| compute(ctx, &args, "title", |_, _| Ok(Value::Float(1.0))),
+    },
+    Method {
+        model: "part",
+        name: "_seen",
+        f: |ctx, args| {
+            let Value::Records(parts) = &args.pos[0] else {
+                panic!("no records");
+            };
+            for id in parts.ids.iter() {
+                WEIGHED.with_borrow_mut(|weighed| weighed.push(*id));
+                let one = Value::records("part", vec![*id], Rc::clone(&parts.env));
+                ops::setitem(ctx, &one, Value::str("seen"), Value::Float(1.0))?;
+            }
+            Ok(Value::None)
+        },
     },
     Method {
         model: "part",
@@ -472,6 +490,29 @@ fn a_transaction_ends_with_what_the_columns_give_back() {
         .map(|(k, v)| format!("{:?} {:?}", k.0, v))
         .collect();
     assert_eq!(split, [r"'2' 2.0", r"'9' 0.0", r"'10' 1.0"]);
+}
+
+/// Odoo tells what depends on a change once for all the records of a `write`,
+/// and where no field reads a relation back it searches for those that it
+/// leads from, by id: the parts kept in two boxes are due in the order of
+/// their ids, not box by box.
+#[test]
+fn what_depends_on_several_records_is_searched_for_once() {
+    let boxes = Boxes::new();
+    for (part, of) in [(3, 2), (5, 1), (7, 2)] {
+        boxes
+            .store
+            .load("part", part, "kept_in", Boxes::of("box", of));
+        boxes.store.load("part", part, "seen", Value::Float(0.0));
+    }
+    boxes.store.load("box", 1, "shelf", Value::Int(0));
+    boxes.store.load("box", 2, "shelf", Value::Int(0));
+    WEIGHED.with_borrow_mut(Vec::clear);
+    let both = Value::records("box", vec![1, 2], common::root());
+    let values = Args::new().pos(dict([("shelf", Value::Int(4))]));
+    ops::call_method(&boxes.ctx, &both, "write", values).unwrap();
+    get(&boxes.ctx, &Boxes::of("part", 7), "seen").unwrap();
+    assert_eq!(WEIGHED.with_borrow(Clone::clone), [7, 3, 5]);
 }
 
 /// Odoo's cache keeps the value it has when it is given one that is equal, so
