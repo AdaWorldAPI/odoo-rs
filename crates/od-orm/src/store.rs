@@ -254,6 +254,8 @@ pub type Function = fn(&Store, &Ctx, Args) -> R;
 
 /// Where a field is in the order of what a change makes due.
 type Places = HashMap<Id, usize>;
+/// What a change of a field of a model makes due.
+type Ways = HashMap<(String, String), Rc<Vec<Dependent>>>;
 
 #[derive(Default)]
 struct Inner {
@@ -305,7 +307,7 @@ struct Inner {
     /// the fields.
     places: RefCell<HashMap<Vec<String>, Rc<Places>>>,
     /// What a change of a field makes due, by the model and the field.
-    ways: RefCell<HashMap<(String, String), Rc<Vec<Dependent>>>>,
+    ways: RefCell<Ways>,
     /// The records of one `create` or `write`, and which of their fields
     /// changed: what depends on these is told once, for all the records.
     joint: RefCell<Option<Joint>>,
@@ -3705,7 +3707,7 @@ impl Store {
                 let env = Value::Env(Rc::clone(&records.env));
                 let mut all = Dict::default();
                 for name in iter(names)?.collect()? {
-                    let of: Rc<str> = text(&name)?.into();
+                    let of: Rc<str> = text(&name)?;
                     self.known(&records.model, &of)?;
                     let field = Value::Field(Rc::new((Rc::clone(&records.model), Rc::clone(&of))));
                     let mut one = Dict::default();
