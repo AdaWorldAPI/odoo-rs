@@ -884,9 +884,12 @@ impl Store {
             let loaded = rows.filter(|(_, row)| row.slot(name).is_some_and(from_database));
             loaded.map(|(other, _)| *other).collect()
         };
-        for other in &others {
-            live.see(model, *other, name);
-        }
+        // Those that Odoo fetches with this one: what was read before stays
+        // as it was read then.
+        let others: Vec<i64> = others
+            .into_iter()
+            .filter(|other| *other == id || !live.see(model, *other, name))
+            .collect();
         let order = self.0.registry.order(&field.comodel).unwrap_or_default();
         let computed = |by: &str| {
             let by = self.0.registry.field(&field.comodel, by);
