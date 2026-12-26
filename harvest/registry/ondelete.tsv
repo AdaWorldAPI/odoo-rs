@@ -19,6 +19,9 @@ account.tax	unlink_except_tax_used
 ir.attachment	_except_audit_trail
 ir.config_parameter	unlink_default_parameters
 ir.model	_unlink_if_manual
+mail.message	_except_audit_log
+mail.template	_unlink_except_master_mail_template
+mail.tracking.value	_except_audit_log
 payment.provider	_unlink_except_master_data
 product.attribute	_unlink_except_used_on_product
 product.attribute.value	_unlink_except_used_on_product

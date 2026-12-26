@@ -1,0 +1,57 @@
+# What Odoo keeps of a message of the chatter: tests/fixtures/said.ndjson.
+#
+# The messages are of the shapes that Odoo's own methods make: an escaped text,
+# links as `_get_html_link` writes them, and the frame of a message that a
+# record is created with. Each line is the text and what cleaning leaves of it.
+#
+# usage: SAID_OUT=<file> odoo-bin shell -d <database> < said.py
+import json
+import os
+import random
+
+from markupsafe import Markup, escape
+
+random.seed(int(os.environ.get("SAID_SEED", "7")))
+field = env["mail.message"]._fields["body"]
+none = env["mail.message"].browse()
+WORDS = ["Invoice", "created", "It's", "a & b", "<b>", '"x"', "1 < 2", "caf\u00e9", "\u00a0", "  ", "\n", "\t", "#801", "50 %", "x>y", "&amp;", "'", "\u20ac 5", ""]
+MODELS = ["account.move", "account.move.line", "res.partner", "account.payment"]
+
+
+def text():
+    return "".join(random.choice(WORDS) + random.choice(["", " "]) for _ in range(random.randint(0, 4)))
+
+
+def link():
+    model, number = random.choice(MODELS), random.randint(1, 99999)
+    return Markup("<a href=# data-oe-model='%s' data-oe-id='%s'>%s</a>") % (model, number, text())
+
+
+def message():
+    kind = random.randint(0, 9)
+    if kind == 0:
+        return Markup('<div summary="o_mail_notification"><p>%s</p></div>') % text()
+    if kind < 4:
+        return escape(text())
+    parts = [random.choice([link, text])() for _ in range(random.randint(1, 4))]
+    return Markup("%s" * len(parts)) % tuple(parts)
+
+
+with open(os.environ["SAID_OUT"], "w", encoding="utf-8") as out:
+    seen = set()
+    while len(seen) < int(os.environ.get("SAID_COUNT", "600")):
+        given = str(message())
+        if given in seen:
+            continue
+        seen.add(given)
+        kept = str(field.convert_to_column(Markup(given), none) or "")
+        out.write(json.dumps([given, kept], ensure_ascii=False) + "\n")
+print("SAID", len(seen))
+
+# What `html2plaintext` makes of the same messages: tests/fixtures/said_plain.ndjson.
+if os.environ.get("SAID_PLAIN_OUT"):
+    from odoo.tools import html2plaintext
+
+    with open(os.environ["SAID_PLAIN_OUT"], "w", encoding="utf-8") as out:
+        for given in sorted(seen):
+            out.write(json.dumps([given, html2plaintext(Markup(given))], ensure_ascii=False) + "\n")

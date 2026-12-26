@@ -29,10 +29,13 @@ const FIELDS: &[&str] = &[
     "model=item field=box_id type=many2one comodel=box store=1 copy=1 ondelete=cascade",
     "model=item field=qty type=float store=1 copy=1",
     "model=item field=rank type=integer store=1",
+    "model=item field=before type=float compute=_before store=1 precompute=1",
+    "model=item field=among type=float compute=_among store=1 precompute=1",
     "model=item field=parts type=one2many comodel=part inverse_name=item_id",
     "model=item field=owner type=char related=box_id.owner",
     "model=part field=item_id type=many2one comodel=item store=1 ondelete=set_null",
     "model=part field=name type=char store=1",
+    "model=part field=weight type=float compute=_weight store=1 depends=item_id.box_id.count",
     "model=box field=part type=char related=lines.parts.name",
     "model=box field=label type=char store=1 inverse=_label",
     r#"model=box field=hidden type=float compute=_hidden own={"compute_sudo":true}"#,
@@ -43,6 +46,9 @@ const FIELDS: &[&str] = &[
     "model=wizard field=box type=many2one comodel=box store=1",
     "model=wizard field=factor type=float store=1",
     "model=wizard field=product type=float compute=_product store=1 depends=factor,box.total",
+    "model=box field=shelf type=integer store=1",
+    "model=part field=kept_in type=many2one comodel=box store=1",
+    "model=part field=seen type=float compute=_seen store=1 depends=kept_in.shelf",
 ];
 
 /// The table as the registry is exported.
@@ -77,6 +83,8 @@ fn table() -> String {
 }
 
 thread_local!(static RUN: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) });
+// The parts that were weighed, in that order.
+thread_local!(static WEIGHED: RefCell<Vec<i64>> = const { RefCell::new(Vec::new()) });
 
 fn compute(ctx: &Ctx, args: &Args, field: &'static str, from: fn(&Ctx, &Value) -> R) -> R {
     RUN.with_borrow_mut(|run| run.push(field));
@@ -167,6 +175,36 @@ static METHODS: &[Method] = &[
     },
     Method {
         model: "item",
+        name: "_among",
+        // How many records the method is given at once.
+        f: |ctx, args| {
+            let Value::Records(items) = &args.pos[0] else {
+                panic!("no records");
+            };
+            for id in items.ids.iter() {
+                let one = Value::records("item", vec![*id], Rc::clone(&items.env));
+                let among = Value::Float(items.ids.len() as f64);
+                ops::setitem(ctx, &one, Value::str("among"), among)?;
+            }
+            Ok(Value::None)
+        },
+    },
+    Method {
+        model: "item",
+        name: "_before",
+        // How many lines the box has when this one is computed.
+        f: |ctx, args| {
+            compute(ctx, &args, "before", |ctx, one| {
+                let lines = get(ctx, &get(ctx, one, "box_id")?, "lines")?;
+                let Value::Records(lines) = &lines else {
+                    panic!("no records");
+                };
+                Ok(Value::Float(lines.ids.len() as f64))
+            })
+        },
+    },
+    Method {
+        model: "item",
         name: "_owner_of_its_box",
         f: |ctx, args| {
             let owner = get(ctx, &get(ctx, &args.pos[0], "box_id")?, "owner")?;
@@ -201,6 +239,36 @@ static METHODS: &[Method] = &[
         f: |ctx, args| compute(ctx, &args, "title", |_, _| Ok(Value::Float(1.0))),
     },
     Method {
+        model: "part",
+        name: "_seen",
+        f: |ctx, args| {
+            let Value::Records(parts) = &args.pos[0] else {
+                panic!("no records");
+            };
+            for id in parts.ids.iter() {
+                WEIGHED.with_borrow_mut(|weighed| weighed.push(*id));
+                let one = Value::records("part", vec![*id], Rc::clone(&parts.env));
+                ops::setitem(ctx, &one, Value::str("seen"), Value::Float(1.0))?;
+            }
+            Ok(Value::None)
+        },
+    },
+    Method {
+        model: "part",
+        name: "_weight",
+        f: |ctx, args| {
+            let Value::Records(parts) = &args.pos[0] else {
+                panic!("no records");
+            };
+            for id in parts.ids.iter() {
+                WEIGHED.with_borrow_mut(|weighed| weighed.push(*id));
+                let one = Value::records("part", vec![*id], Rc::clone(&parts.env));
+                ops::setitem(ctx, &one, Value::str("weight"), Value::Float(1.0))?;
+            }
+            Ok(Value::None)
+        },
+    },
+    Method {
         model: "wizard",
         name: "_product",
         f: |ctx, args| {
@@ -230,7 +298,7 @@ impl Boxes {
         let store = Store::new(Setup {
             registry,
             // A paragraph stands for what a template renders.
-            clean: Some(|text| text.starts_with("<p>")),
+            clean: Some(|_, _, text| text.starts_with("<p>").then(|| text.to_owned())),
             answers: [
                 (
                     "_label",
@@ -422,6 +490,63 @@ fn a_transaction_ends_with_what_the_columns_give_back() {
         .map(|(k, v)| format!("{:?} {:?}", k.0, v))
         .collect();
     assert_eq!(split, [r"'2' 2.0", r"'9' 0.0", r"'10' 1.0"]);
+}
+
+/// Odoo tells what depends on a change once for all the records of a `write`,
+/// and where no field reads a relation back it searches for those that it
+/// leads from, by id: the parts kept in two boxes are due in the order of
+/// their ids, not box by box.
+#[test]
+fn what_depends_on_several_records_is_searched_for_once() {
+    let boxes = Boxes::new();
+    for (part, of) in [(3, 2), (5, 1), (7, 2)] {
+        boxes
+            .store
+            .load("part", part, "kept_in", Boxes::of("box", of));
+        boxes.store.load("part", part, "seen", Value::Float(0.0));
+    }
+    boxes.store.load("box", 1, "shelf", Value::Int(0));
+    boxes.store.load("box", 2, "shelf", Value::Int(0));
+    WEIGHED.with_borrow_mut(Vec::clear);
+    let both = Value::records("box", vec![1, 2], common::root());
+    let values = Args::new().pos(dict([("shelf", Value::Int(4))]));
+    ops::call_method(&boxes.ctx, &both, "write", values).unwrap();
+    get(&boxes.ctx, &Boxes::of("part", 7), "seen").unwrap();
+    assert_eq!(WEIGHED.with_borrow(Clone::clone), [7, 3, 5]);
+}
+
+/// Odoo's cache keeps the value it has when it is given one that is equal, so
+/// an object that is written again with its keys in another order stays as it
+/// was, and one with another value replaces it.
+#[test]
+fn an_equal_object_does_not_replace_the_one_that_is_there() {
+    let boxes = Boxes::new();
+    let keys = || {
+        let Value::Dict(split) = boxes.read("split").unwrap() else {
+            panic!("no dict")
+        };
+        let split = split.borrow();
+        let keys = split.map.keys().map(|k| format!("{:?}", k.0));
+        keys.collect::<Vec<_>>().join(" ")
+    };
+    let of = |first: &str, second: &str, last: f64| {
+        dict([(first, Value::Float(1.0)), (second, Value::Float(last))])
+    };
+    boxes.write("box", 1, "split", of("b", "a", 2.0));
+    assert_eq!(keys(), "'b' 'a'");
+    boxes.write("box", 1, "split", of("a", "b", 2.0).clone());
+    assert_eq!(keys(), "'a' 'b'", "another value: a is 1 now");
+    boxes.write(
+        "box",
+        1,
+        "split",
+        dict([("b", Value::Float(2.0)), ("a", Value::Float(1.0))]),
+    );
+    assert_eq!(
+        keys(),
+        "'a' 'b'",
+        "the same value with its keys the other way round"
+    );
 }
 
 #[test]
@@ -626,6 +751,33 @@ fn what_a_new_record_has_unassigned_depends_on_when_it_is_computed() {
     assert_eq!(read("late"), Some(true));
 }
 
+/// Odoo computes what new records are stored with before it stores the first
+/// of them, so none of them sees another among the lines of its box.
+#[test]
+fn what_new_records_are_stored_with_is_computed_before_any_is_there() {
+    let boxes = Boxes::new();
+    let lines = get(&boxes.ctx, &Boxes::of("box", 1), "lines").unwrap();
+    let Value::Records(lines) = &lines else {
+        panic!("no records");
+    };
+    let had = lines.ids.len() as f64;
+    let item = Value::records("item", Vec::new(), common::root());
+    let of_box = || dict([("box_id", Value::Int(1))]);
+    let values = Args::new().pos(Value::list(vec![of_box(), of_box()]));
+    let made = ops::call_method(&boxes.ctx, &item, "create", values).unwrap();
+    let Value::Records(made) = &made else {
+        panic!("no records");
+    };
+    assert_eq!(made.ids.len(), 2);
+    for id in made.ids.iter() {
+        let before = get(&boxes.ctx, &Boxes::of("item", *id), "before").unwrap();
+        assert_eq!(number(&before), had, "item {id}");
+        // And a method computes it on all of them at once.
+        let among = get(&boxes.ctx, &Boxes::of("item", *id), "among").unwrap();
+        assert_eq!(number(&among), 2.0, "item {id}");
+    }
+}
+
 #[test]
 fn a_copy_takes_over_what_is_copied() {
     let boxes = Boxes::new();
@@ -795,4 +947,24 @@ fn a_text_with_markup_is_taken_when_it_is_clean() {
         .py_eq(&Value::str("<p>Net 30</p>")));
     refused(convert("<div>Net 30</div>"), "_convert");
     refused(convert("Net 30"), "_convert");
+}
+
+/// What a change leads back to is come to relation by relation, as Odoo comes
+/// to it: the parts of the first item of a box before those of the second,
+/// whatever their own ids are. The one that is read is computed first, and the
+/// others with it in the order they came to be due.
+#[test]
+fn what_depends_on_a_record_is_due_in_the_order_the_relations_give() {
+    let boxes = Boxes::new();
+    // The parts 1 and 3 are of the second item, the part 2 of the first.
+    for (part, item) in [(1, 2), (2, 1), (3, 2)] {
+        boxes
+            .store
+            .load("part", part, "item_id", Boxes::of("item", item));
+        boxes.store.load("part", part, "weight", Value::Float(0.0));
+    }
+    WEIGHED.with_borrow_mut(Vec::clear);
+    boxes.write("box", 1, "count", Value::Int(3));
+    get(&boxes.ctx, &Boxes::of("part", 3), "weight").unwrap();
+    assert_eq!(WEIGHED.with_borrow(Clone::clone), [3, 2, 1]);
 }

@@ -25,7 +25,7 @@ struct Note {
     blocks: Vec<Block>,
 }
 
-mod filters {
+pub(crate) mod filters {
     /// The text of a run as HTML has it: libxml2 writes these three as
     /// references and a no-break space as Odoo then names it, and nothing else.
     pub fn text(run: &str) -> askama::Result<String> {

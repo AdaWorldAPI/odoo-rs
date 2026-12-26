@@ -6,7 +6,6 @@
 //! and after an error it is of no more use, as in Odoo.
 
 use std::cell::{OnceCell, RefCell};
-use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::rc::Rc;
 
@@ -56,7 +55,9 @@ pub(super) struct Live {
     pub(super) fetched: RefCell<(Vec<String>, VecDeque<Vec<Cell>>)>,
     /// What depends on a change in a way that only a search can follow, and the
     /// record that changed.
-    later: RefCell<BTreeMap<(Dependent, i64), Held>>,
+    later: RefCell<Vec<((Dependent, i64), Held)>>,
+    /// How much was due when each of these searches first came to wait.
+    asked: RefCell<Vec<((Dependent, i64), u64)>>,
     /// How many records are being made that the database does not have yet.
     unfinished: std::cell::Cell<usize>,
     /// An error where nobody could be told.
@@ -86,6 +87,7 @@ impl Live {
             defaults: RefCell::default(),
             fetched: RefCell::default(),
             later: RefCell::default(),
+            asked: RefCell::default(),
             unfinished: std::cell::Cell::default(),
             failed: RefCell::default(),
         }
@@ -139,6 +141,7 @@ impl Live {
         self.touched.borrow_mut().clear();
         self.written.borrow_mut().clear();
         self.later.borrow_mut().clear();
+        self.asked.borrow_mut().clear();
     }
 
     /// While the answer lives, there are records that are only half made.
@@ -270,7 +273,7 @@ fn encode_json(value: &Value) -> R<Json> {
         }
         Value::Int(i) => json!(i),
         Value::Float(x) => json!(x),
-        Value::Str(s) => json!(&**s),
+        Value::Str(s) | Value::Markup(s) => json!(&**s),
         Value::Bool(b) => json!(b),
         Value::None => Json::Null,
         other => {
@@ -709,11 +712,18 @@ impl Store {
             let held = earlier.after(held);
             // Of several changes that wait for one search, each marks what it
             // does not hold: only what all of them hold stays as it is.
-            match live.later.borrow_mut().entry((dependent.clone(), id)) {
-                Entry::Vacant(first) => {
-                    first.insert(held);
+            // They are searched for in the order in which they came to wait.
+            let mut later = live.later.borrow_mut();
+            let waiting = later
+                .iter_mut()
+                .find(|((known, of), _)| known == dependent && *of == id);
+            match waiting {
+                Some((_, earlier)) => earlier.and(held),
+                None => {
+                    later.push(((dependent.clone(), id), held));
+                    let now = ((dependent.clone(), id), self.0.stamps.get());
+                    live.asked.borrow_mut().push(now);
                 }
-                Entry::Occupied(mut earlier) => earlier.get_mut().and(held),
             }
             return;
         }
@@ -799,7 +809,7 @@ impl Store {
     /// Whether a search is due that may find this field to be computed again.
     pub(super) fn may_be_due(&self, live: &Live, model: &str, name: &str) -> bool {
         let later = live.later.borrow();
-        let mut later = later.keys().map(|(dependent, _)| dependent);
+        let mut later = later.iter().map(|((dependent, _), _)| dependent);
         later.any(|d| d.model == model && d.field == name)
     }
 
@@ -823,13 +833,26 @@ impl Store {
         // would find nothing through one of those. Odoo searches when the
         // change is made, which is before any of them runs.
         while live.unfinished.get() == 0 && (now || self.0.computing.borrow().is_empty()) {
-            let next = live.later.borrow_mut().pop_first();
+            let next = {
+                let mut later = live.later.borrow_mut();
+                (!later.is_empty()).then(|| later.remove(0))
+            };
             let Some(((dependent, id), held)) = next else {
                 break;
             };
             if !done.insert((dependent.clone(), id)) {
                 continue;
             }
+            // Odoo made the search when the change was made: what came to be
+            // due since is not computed by it.
+            let asked = {
+                let mut asked = live.asked.borrow_mut();
+                let at = asked
+                    .iter()
+                    .position(|((d, of), _)| *d == dependent && *of == id);
+                at.map(|at| asked.remove(at).1)
+            };
+            let before = self.0.frontier.replace(asked);
             // Nothing leads to one that is gone. What did was found before.
             let found = self
                 .is_there(self.end_of(&dependent), id)
@@ -839,18 +862,19 @@ impl Store {
                         .map(|()| true),
                     false => Ok(false),
                 });
+            self.0.frontier.set(before);
             match found {
                 Ok(true) => {}
                 Ok(false) => continue,
                 // It stays due, for a savepoint may take the error back.
                 Err(e) => {
-                    live.later.borrow_mut().insert((dependent, id), held);
+                    live.later.borrow_mut().insert(0, ((dependent, id), held));
                     return Err(e);
                 }
             }
             if let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) {
                 let mut seen = HashSet::new();
-                for place in self.mark(&dependent, field, id, &mut seen, &held) {
+                for place in self.mark(&dependent, field, &[id], &mut seen, &held) {
                     self.spread(&mut seen, place, &held);
                 }
             }
@@ -943,8 +967,9 @@ impl Store {
             Value::Int(i) => json!(i),
             Value::Float(x) => json!(x),
             Value::Bool(b) => json!(b),
-            Value::Str(s) => json!(&*s),
+            Value::Str(s) | Value::Markup(s) => json!(&*s),
             Value::Date(d) => json!(d.to_string()),
+            Value::DateTime(at) => json!(at.to_string()),
             other => {
                 return Err(Exc::not_lowered(format!(
                     "a '{}' in a column of {}",
@@ -1000,6 +1025,19 @@ impl Store {
             live.whole.borrow_mut().insert(place);
         }
         Ok(())
+    }
+
+    /// What the database is known to have of a field is now this: the other
+    /// side of a many2many writes the rows, and this side has nothing to add.
+    pub(super) fn in_step(&self, model: &str, id: i64, name: &str, value: &Value) {
+        let Some(live) = self.live() else {
+            return;
+        };
+        let mut kept = live.kept.borrow_mut();
+        let kept = kept.get_mut(model).and_then(|kept| kept.get_mut(&id));
+        if let Some(known) = kept.and_then(|kept| kept.get_mut(name)) {
+            *known = Some(value.clone());
+        }
     }
 
     /// Insert or update one row and its many2many rows.
@@ -1116,7 +1154,7 @@ impl Store {
             if !added.is_empty() {
                 let added = list(&added);
                 live.run(&format!(
-                    "INSERT INTO {relation} ({one}, {other}) SELECT {id}, unnest({added})"
+                    "INSERT INTO {relation} ({one}, {other}) SELECT {id}, unnest({added}) ON CONFLICT DO NOTHING"
                 ))?;
             }
         }

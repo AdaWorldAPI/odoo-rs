@@ -380,6 +380,22 @@ impl Registry {
     }
 
     /// An attribute of a model, empty for `None`.
+    /// Whether the class of `model` is or derives from that of `of`, `None`
+    /// for a model that the registry has not.
+    pub(crate) fn derives(&self, model: &str, of: &str) -> Option<bool> {
+        let from = self.attribute(model, "_derives")?;
+        Some(model == of || from.split(' ').any(|name| name == of))
+    }
+
+    /// Whether some model has this name, or derives from one that has.
+    pub(crate) fn names_a_class(&self, name: &str) -> bool {
+        let derived = |from: &BTreeMap<String, String>| {
+            let from = from.get("_derives");
+            from.is_some_and(|from| from.split(' ').any(|other| other == name))
+        };
+        self.attributes.contains_key(name) || self.attributes.values().any(derived)
+    }
+
     pub(crate) fn attribute(&self, model: &str, name: &str) -> Option<&str> {
         self.attributes.get(model)?.get(name).map(String::as_str)
     }
@@ -431,6 +447,24 @@ impl Registry {
         self.dependents
             .get(&(model.to_owned(), field.to_owned()))
             .map_or(&[], Vec::as_slice)
+    }
+
+    /// The many2many fields of the other model that read the table of `field`
+    /// of `model` from its other side.
+    pub(crate) fn mirrors<'a>(&'a self, model: &'a str, field: &Field) -> Vec<&'a str> {
+        let Some((table, one, other)) = &field.relation else {
+            return Vec::new();
+        };
+        let fields = self.models.get(&field.comodel).into_iter().flatten();
+        fields
+            .filter(|(_, f)| f.kind == "many2many" && f.stored && f.comodel == model)
+            .filter(|(_, f)| {
+                f.relation
+                    .as_ref()
+                    .is_some_and(|(t, a, b)| t == table && a == other && b == one)
+            })
+            .map(|(name, _)| name.as_str())
+            .collect()
     }
 
     /// The one2many fields of any model that `field` of `model` leads back to.

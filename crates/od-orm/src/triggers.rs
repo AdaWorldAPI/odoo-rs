@@ -54,6 +54,30 @@ fn flatten<'a>(trees: &[&'a Tree], out: &mut Vec<&'a Id>) {
     }
 }
 
+/// A field that a change makes due, and the relations that lead back from
+/// what changed to the records it is due on, the nearest first.
+pub(crate) type Branch = (Id, Vec<Id>);
+
+/// As [`flatten`], with the way to each field, and each field as often as
+/// `_modified_triggers` comes to it.
+fn branches<'a>(trees: &[&'a Tree], way: &mut Vec<&'a Id>, out: &mut Vec<Branch>) {
+    for due in trees.iter().flat_map(|tree| &tree.root) {
+        out.push((due.clone(), way.iter().map(|by| (*by).clone()).collect()));
+    }
+    let mut below: Vec<(&Id, Vec<&Tree>)> = Vec::new();
+    for (by, tree) in trees.iter().flat_map(|tree| &tree.below) {
+        match below.iter_mut().find(|(known, _)| *known == by) {
+            Some((_, same)) => same.push(tree),
+            None => below.push((by, vec![tree])),
+        }
+    }
+    for (by, trees) in below {
+        way.push(by);
+        branches(&trees, way, out);
+        way.pop();
+    }
+}
+
 /// The trees of all fields that something depends on.
 #[derive(Debug, Default)]
 pub struct Triggers(BTreeMap<Id, Tree>);
@@ -71,6 +95,16 @@ impl Triggers {
             read().ok_or_else(|| format!("no trigger tree: {line}"))
         });
         trees.collect::<Result<_, _>>().map(Self)
+    }
+
+    /// What a change of these fields of one model makes due, in the order in
+    /// which Odoo comes to it when they change together.
+    pub(crate) fn branches(&self, model: &str, names: &[&str]) -> Vec<Branch> {
+        let field = |name: &&str| self.0.get(&(model.to_owned(), (*name).to_owned()));
+        let trees: Vec<&Tree> = names.iter().filter_map(field).collect();
+        let mut out = Vec::new();
+        branches(&trees, &mut Vec::new(), &mut out);
+        out
     }
 
     /// What a change of a field makes due, on any record.
@@ -128,5 +162,15 @@ mod tests {
         // Those of a relation come before all.
         assert_eq!(after(&["b"], &["a", "b"]), "wxvuyz");
         assert!(Triggers::parse("field\ttree\nm.a\t[]").is_err());
+        // With the way to each, and what two ways lead to is there twice.
+        let ways: Vec<String> = triggers
+            .branches("m", &["a", "b"])
+            .into_iter()
+            .map(|((_, due), way)| {
+                let way: Vec<&str> = way.iter().map(|(_, by)| &**by).collect();
+                format!("{due}<{}", way.join("<"))
+            })
+            .collect();
+        assert_eq!(ways, ["x<", "w<", "x<", "y<of", "u<of", "z<of", "v<of"]);
     }
 }

@@ -5,9 +5,16 @@
 set -euo pipefail
 : "${ODOO_SRC:?}" "${ODOO_PY:?}" "${PGHOST:?}" "${PGPORT:?}" "${PGUSER:?}"
 export PGHOST PGPORT PGUSER PYTHONDONTWRITEBYTECODE=1
+# Odoo goes through sets of texts in places that show in what it writes, the
+# tracked fields of a record among them, and Python orders those by a hash
+# that it draws anew for each process. With the hash fixed a run can be
+# repeated, and it is the order that the Rust side reproduces.
+export PYTHONHASHSEED=0
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 work="$(mktemp -d)"
+# No bytecode from an earlier run: every module is compiled in this process.
+export PYTHONPYCACHEPREFIX="$work/pyc"
 run="odposting_$$"
 odoo() { # database, further arguments
   local db="$1"; shift

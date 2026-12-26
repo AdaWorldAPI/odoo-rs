@@ -72,12 +72,13 @@ for a change, or `["pay", [7], {"amount": 50}]`, or
 is a transaction of its own, `REPEATABLE READ`, as in Odoo. The answer is `done` with the ids, `refused` with Odoo's message, or `unsupported`
 with what is not here. After the last two nothing is written.
 
-## What was compared (2026-12-24)
+## What was compared (2026-12-26)
 
 `scripts/oracle/edit_parity.sh [invoices] [seed]` lets Odoo and `od-edit` do the
 same actions in two copies of a database and compares what was refused, word for
-word, and every row of every table with every id, less Odoo's chatter and the
-times of writing. Numbers have the same value; their trailing zeros can differ.
+word, and every row of every table with every id, the chatter among them, less
+the times of writing and, of a message, its id among mail servers and the time
+it was said at. Numbers have the same value; their trailing zeros can differ.
 Of entries that share a number, as drafts can, as many are marked as the end of a
 gap in both, not always the same one: Odoo asks for the neighbours of an entry
 `ORDER BY sequence_number LIMIT 2`, and which of them that gives is up to
@@ -85,12 +86,14 @@ PostgreSQL.
 
 | Seeds | Actions | Done | Refused, same message | Rows compared | Differences |
 |---|---|---|---|---|---|
-| 32 | 24,249 | 18,487 | 5,762 | 1,282,429 | 0 |
+| 45 | 32,323 | 24,614 | 7,709 | 1,862,200 | 0 |
 
-The longest has 3,090 actions, and each comparison is of 378 tables. 1,137 of the
-actions are on payments: 487 times the wizard and 650 times a payment itself.
-Five seeds are of a branch or of a company with branches, and four have 307
-actions on bank transactions and statements.
+The longest has 3,100 actions, and each comparison is of 382 tables. 1,982 of the
+actions are on payments, with the wizard or on a payment itself, and 850 on bank
+transactions and statements. Five seeds are of a branch or of a company with
+branches. Odoo wrote 25,859 messages to the chatter in these runs, with what
+was tracked and who follows, and `od-edit` wrote the same ones in the same
+order. Odoo's side was recorded with `PYTHONHASHSEED=0`; see the limits.
 
 The actions are random: invoices, refunds and receipts of both sides and journal
 entries in five currencies, with 26 taxes, nine payment terms, cash rounding, both
@@ -111,19 +114,19 @@ numbers in it (`EDIT_DUE`, `EDIT_POSITIONS`, `EDIT_LANGUAGES`, `EDIT_BRANCHES`,
 `EDIT_BANK`, `EDIT_QUICK` and `EDIT_READS` in `edit_seed.py`). Periods are closed. Many
 actions are wrong on purpose, and some columns are NULL as an import leaves them.
 
-In those seeds the superuser acts, whom Odoo checks nothing for. Five more are of
-a user with the groups of `EDIT_USER`: an accountant, one who only invoices, one
+In most seeds the superuser acts, whom Odoo checks nothing for. Five of them are
+of a user with the groups of `EDIT_USER`: an accountant, one who only invoices, one
 of a branch, one who reads French, and one who may also enter bank transactions.
 Of their 2,993 actions 2,185 are done and 808 refused with the same message, 170
 of them because of who the user is: an access right of a model, a record rule
-with its company, or a bank account that the user may not trust. 195,643 rows
+with its company, or a bank account that the user may not trust. 202,186 rows
 are compared, with who wrote each row, and none differs. Each action starts
 with nothing in memory, as a request does.
 
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are
 written, 59 invoices have one at the end, one of them the copy that a reversal
-made, and the 39,473 rows of that seed do not differ.
+made, and the 40,991 rows of that seed do not differ.
 
 `cargo test -p od-invoice` needs neither Odoo nor a database:
 `tests/transcript.rs` replays recorded actions with every question that they ask
@@ -154,8 +157,18 @@ the database and its answer. `od-edit --record` writes such a file.
   with `--filestore <directory>`, from Odoo's filestore. Without it, what the
   filestore has is an error: an active language with a flag of its own there
   stops every session.
-- Nothing is written to the chatter, nor who follows a record. The rank of a
-  partner is raised in the same transaction, which Odoo does after it.
+- The chatter is written as Odoo writes it: the messages of `mail.thread` with
+  what was tracked, in Odoo's order, and who follows a record. Of a message
+  only its id among mail servers and the time it was said at are not compared.
+  No mail is sent. The rank of a partner is raised in the same transaction,
+  which Odoo does after it.
+- Odoo goes through sets of texts in places that show in what it writes, the
+  tracked fields of a record among them, and Python orders such a set by a
+  hash that it draws anew for each process. The oracle runs Odoo with
+  `PYTHONHASHSEED=0` (`scripts/oracle/lib.sh`), and that is the order `od-edit`
+  has; another seed gives the same messages in another order. A set that is
+  written in the source with nothing but constants in it is ordered by how
+  Python compiled the module, and is taken in the order it is written in.
 - A user who is not the superuser is checked as Odoo checks one: the access
   rights of the model, the record rules, the companies of the session, and what
   a method asks itself. Odoo's own methods say who may and with which words. A

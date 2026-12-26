@@ -23,6 +23,7 @@ doc\ttag_ids\tmany2many\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_tag:doc_id:tag_id\t
 doc\taccount\tchar\t\t\t\t\t\t1\t\t\t\t1\t\t\t\t\t\t\t\t\t\t
 doc\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\"declared\"\t\t\t\t\t\t\t\t\t
 doc\tlines\tone2many\tline\tdoc_id\t[[\"kind\", \"=\", \"shown\"]]\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+doc\tline_ids\tmany2many\tline\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_line:doc_id:line_id\t\t\t\t\t
 doc\tfound_ids\tmany2many\ttag\t\t\t\t_found\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t_search_found
 doc\ttotal\tchar\t\t\t\t\t_total\t1\t\t\t\t\t\t\t\tfound_ids.code
 doc\ttitle\tchar\t\t\t\t\t_title\t1\t\t\t\t\t\t\t\tkind\t\t\t\t\t\t\tfields_textual.Char\t{\"translate\":true}
@@ -34,6 +35,7 @@ line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\trank\tchar\t\t\t\t\t_rank\t1\t\t\t\t\t\t\t\tactive
 line\tarea\tchar\t\t\t\t\t_area\t1\t\t\t\t\t\t\t\tactive,kind
 tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+tag\tdoc_ids\tmany2many\tdoc\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_tag:tag_id:doc_id\t\t\t\t\t
 tag\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\twrite_uid\tinteger\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
@@ -95,7 +97,7 @@ impl Database for Asked {
         };
         let is_there = |id: &i64| (1..=2).contains(id) && !deleted(id);
         let there = || ids(sql).into_iter().filter(is_there);
-        let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2] });
+        let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2], "doc_ids": [1, 2], "line_ids": [1, 2] });
         let rows = if sql.starts_with("SELECT table_name") {
             vec![
                 column("doc", "account", "jsonb"),
@@ -265,6 +267,41 @@ fn written_ids_replace_the_others_and_commands_do_not() {
     let link = Value::tuple(ids(&[4, 3]));
     assert_eq!(tags(Value::list(vec![link])), "tag(1, 2, 3)");
     assert_eq!(tags(Value::list(Vec::new())), "tag(1, 2)");
+}
+
+/// A many2many that two models read from either side is one table: what one
+/// side is given the other says too, and the rows are written once.
+#[test]
+fn the_other_side_of_a_many2many_says_what_this_side_was_given() {
+    let (asked, store, ctx) = open();
+    let tag = Value::records("tag", vec![1], store.env());
+    let shown = |of: &Value, name: &str| {
+        ruff_python_polyfill::format::repr(&ops::getitem(&ctx, of, &Value::str(name)).unwrap())
+    };
+    assert_eq!(shown(&tag, "doc_ids"), "doc(1, 2)");
+    // The document 1 loses the tag 1 and gets the tag 3, which is not loaded.
+    let ids = Value::list(vec![Value::Int(2), Value::Int(3)]);
+    write(&ctx, &[1], "tag_ids", ids).unwrap();
+    assert_eq!(shown(&tag, "doc_ids"), "doc(2,)");
+    assert_eq!(shown(&docs(&[1]), "tag_ids"), "tag(2, 3)");
+    // The rows are written by the side that was given them, and once.
+    let changes = || {
+        store.flush_all(&ctx, &store.env()).unwrap();
+        let all = asked.statements.borrow();
+        let of = |start: &str| {
+            let rows = all.iter().filter(|sql| sql.contains(" doc_tag "));
+            rows.filter(|sql| sql.starts_with(start)).count()
+        };
+        (of("INSERT"), of("DELETE"))
+    };
+    assert_eq!(changes(), (1, 1));
+    // And back from the other side.
+    let both = Value::list(vec![Value::Int(2), Value::Int(1)]);
+    ops::setitem(&ctx, &tag, Value::str("doc_ids"), both).unwrap();
+    assert_eq!(shown(&docs(&[1]), "tag_ids"), "tag(2, 3, 1)");
+    assert_eq!(changes(), (2, 1));
+    let all = asked.statements.borrow();
+    assert!(all.iter().any(|sql| sql.contains("ON CONFLICT DO NOTHING")));
 }
 
 #[test]
@@ -545,6 +582,51 @@ fn nothing_is_searched_for_while_a_method_computes() {
     let changes = asked.since("");
     let again = |sql: &&String| sql.starts_with("UPDATE") && sql.contains(r#"{"total":"again"}"#);
     assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
+}
+
+/// Odoo reads the records of a many2many in the order of their model, so what
+/// that order reads is computed before the database is asked: once, when the
+/// field is first read.
+#[test]
+fn what_orders_a_many2many_is_computed_before_it_is_read() {
+    thread_local! {
+        static RANKED: Flag<u8> = const { Flag::new(0) };
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "line",
+            name: "_area",
+            f: |ctx, args| {
+                ops::setattr(ctx, &args.pos[0], "area", Value::str("x"))?;
+                Ok(Value::None)
+            },
+        },
+        Method {
+            model: "line",
+            name: "_rank",
+            f: |ctx, args| {
+                RANKED.set(RANKED.get() + 1);
+                ops::setattr(ctx, &args.pos[0], "rank", Value::str("0"))?;
+                Ok(Value::None)
+            },
+        },
+    ];
+    let (_, _, ctx) = open_with(METHODS);
+    let line = Value::records("line", vec![1], common::root());
+    let given = Args::new().pos(dict("active", Value::Bool(false)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    // The lines are ordered by their rank, which is due now. The tags are
+    // ordered by their id, which nothing computes.
+    ops::getitem(&ctx, &docs(&[1, 2]), &Value::str("tag_ids")).unwrap();
+    assert_eq!(RANKED.get(), 0);
+    ops::getitem(&ctx, &docs(&[1]), &Value::str("line_ids")).unwrap();
+    assert_eq!(RANKED.get(), 1);
+    // The document 2 was loaded with it, so Odoo has its lines too.
+    let given = Args::new().pos(dict("active", Value::Bool(true)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    ops::getitem(&ctx, &docs(&[2]), &Value::str("line_ids")).unwrap();
+    ops::getitem(&ctx, &docs(&[1]), &Value::str("line_ids")).unwrap();
+    assert_eq!(RANKED.get(), 1);
 }
 
 /// What a method computes is not computed again because the method itself

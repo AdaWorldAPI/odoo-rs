@@ -10,15 +10,6 @@ use ruff_python_polyfill::{iter, ops, Args, Ctx, Exc, Records, Value, R};
 /// The note, by partner, of how often its rank rises.
 pub(crate) const RANKS: [&str; 2] = ["customer_rank", "supplier_rank"];
 
-fn none(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
-    Ok(Value::None)
-}
-
-/// A link that only the chatter shows.
-fn no_link(_: &Store, _: &Ctx, _: &Records, _: Args) -> R {
-    Ok(Value::str(""))
-}
-
 /// What is only done to records that no rule here changes.
 fn of_nothing(_: &Store, _: &Ctx, records: &Records, _: Args) -> R {
     if records.ids.is_empty() {
@@ -84,8 +75,16 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     ) else {
         return Err(Exc::not_lowered("this _read_group()"));
     };
-    if !what.py_eq(&Value::list(vec![Value::str("id:recordset")])) {
-        return Err(Exc::not_lowered(format!("_read_group() of {what:?}")));
+    // What is asked of each group: its records, or all that a field has in
+    // them, where a record that a field leads to is its number.
+    let mut asked = Vec::new();
+    for one in iter(what)?.collect()? {
+        let known = match &one {
+            Value::Str(spec) if &**spec == "id:recordset" => Some(None),
+            Value::Str(spec) => spec.strip_suffix(":array_agg").map(|field| Some(field.to_owned())),
+            _ => None,
+        };
+        asked.push(known.ok_or_else(|| Exc::not_lowered(format!("_read_group() of {what:?}")))?);
     }
     let model = Value::Records(Rc::new(records.clone()));
     let order = Args::new()
@@ -104,11 +103,27 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
             None => groups.push((key, one.ids.to_vec())),
         }
     }
-    let row = |(mut key, ids): (Vec<Value>, Vec<i64>)| {
-        key.push(Value::records(&records.model, ids, Rc::clone(&records.env)));
-        Value::tuple(key)
-    };
-    Ok(Value::list(groups.into_iter().map(row).collect()))
+    let mut rows = Vec::new();
+    for (mut key, ids) in groups {
+        for field in &asked {
+            let Some(field) = field else {
+                key.push(Value::records(&records.model, ids.clone(), Rc::clone(&records.env)));
+                continue;
+            };
+            let mut all = Vec::new();
+            for id in &ids {
+                let one = Value::records(&records.model, vec![*id], Rc::clone(&records.env));
+                all.push(match ops::getitem(ctx, &one, &Value::str(&**field))? {
+                    Value::Records(to) => to.ids.first().map_or(Value::None, |id| Value::Int(*id)),
+                    Value::Bool(false) => Value::None,
+                    value => value,
+                });
+            }
+            key.push(Value::list(all));
+        }
+        rows.push(Value::tuple(key));
+    }
+    Ok(Value::list(rows))
 }
 
 /// The answers, by method.
@@ -123,11 +138,6 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
             ctx.forget();
             Ok(Value::None)
         }),
-        // What is said of a move is not written here.
-        ("_message_log", none),
-        ("_message_log_batch", none),
-        ("message_post", none),
-        ("_get_html_link", no_link),
     ]
     .into()
 }
@@ -221,12 +231,11 @@ pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
         ("odoo.tools.misc.babel_locale_parse", locale_of),
         ("odoo.tools.format_list", format_list),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
-        ("markupsafe.Markup", |_, _, args| {
-            args.pos
-                .into_iter()
-                .next()
-                .ok_or_else(|| Exc::type_error("a text"))
-        }),
+        ("email.utils.getaddresses", crate::mail::addresses),
+        ("html.unescape", crate::mail::unescape),
+        ("odoo.tools.mail.html2plaintext", crate::mail::plain_text),
+        ("idna.encode", crate::mail::idna),
+        ("odoo.tools.generate_tracking_message_id", crate::mail::message_id),
     ]
     .into()
 }
