@@ -9,7 +9,7 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::rc::Rc;
 
-use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Value, R};
+use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Records, Value, R};
 use serde_json::{json, Map, Value as Json};
 
 use super::{plain, single, Held, Place, Row, Slot, State, Store};
@@ -868,6 +868,12 @@ impl Store {
                 Ok(false) => continue,
                 // It stays due, for a savepoint may take the error back.
                 Err(e) => {
+                    // With when it first came to wait, so that what became
+                    // due after that still waits when it is searched again.
+                    if let Some(stamp) = asked {
+                        let again = ((dependent.clone(), id), stamp);
+                        live.asked.borrow_mut().insert(0, again);
+                    }
                     live.later.borrow_mut().insert(0, ((dependent, id), held));
                     return Err(e);
                 }
@@ -1027,16 +1033,25 @@ impl Store {
         Ok(())
     }
 
-    /// What the database is known to have of a field is now this: the other
-    /// side of a many2many writes the rows, and this side has nothing to add.
-    pub(super) fn in_step(&self, model: &str, id: i64, name: &str, value: &Value) {
+    /// What the database is known to have of a many2many gains or loses one
+    /// record: the other side writes that row, and this side has nothing to
+    /// add to it. Whatever else this side still has to write stays so.
+    pub(super) fn in_step(&self, model: &str, id: i64, name: &str, other: i64, linked: bool) {
         let Some(live) = self.live() else {
             return;
         };
         let mut kept = live.kept.borrow_mut();
         let kept = kept.get_mut(model).and_then(|kept| kept.get_mut(&id));
-        if let Some(known) = kept.and_then(|kept| kept.get_mut(name)) {
-            *known = Some(value.clone());
+        if let Some(Some(Value::Records(known))) = kept.and_then(|kept| kept.get_mut(name)) {
+            let mut ids: Vec<i64> = known.ids.iter().copied().filter(|i| *i != other).collect();
+            if linked {
+                ids.push(other);
+            }
+            *known = Rc::new(Records {
+                model: Rc::clone(&known.model),
+                ids: ids.into(),
+                env: Rc::clone(&known.env),
+            });
         }
     }
 

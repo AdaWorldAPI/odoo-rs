@@ -884,8 +884,8 @@ impl Store {
             let loaded = rows.filter(|(_, row)| row.slot(name).is_some_and(from_database));
             loaded.map(|(other, _)| *other).collect()
         };
-        for other in others {
-            live.see(model, other, name);
+        for other in &others {
+            live.see(model, *other, name);
         }
         let order = self.0.registry.order(&field.comodel).unwrap_or_default();
         let computed = |by: &str| {
@@ -900,7 +900,26 @@ impl Store {
         if names.is_empty() {
             return Ok(());
         }
-        self.flush_fields(ctx, &field.comodel, &names, env)
+        self.flush_fields(ctx, &field.comodel, &names, env)?;
+        // They were loaded in the order the database had before that, and
+        // Odoo reads them after it.
+        for owner in others {
+            if let Some(Value::Records(linked)) = self.slot(model, owner, name).map(|s| s.value) {
+                // As the database orders them, which asks nobody whether
+                // they may be read.
+                let mut all = (*linked).clone();
+                all.env = Rc::new(Env {
+                    su: true,
+                    ..(*linked.env).clone()
+                });
+                let now = self.ordered(ctx, &field.comodel, &all, false)?;
+                if now[..] != linked.ids[..] {
+                    let value = Value::records(&field.comodel, now, Rc::clone(&linked.env));
+                    self.put(model, owner, name, value);
+                }
+            }
+        }
+        Ok(())
     }
 
     /// What a record that is not stored adds to: another such, with the values
@@ -2002,7 +2021,7 @@ impl Store {
                         ids.push(id);
                     }
                     let value = Value::records(model, ids, Rc::clone(&r.env));
-                    self.in_step(&field.comodel, other, mirror, &value);
+                    self.in_step(&field.comodel, other, mirror, id, has.contains(&other));
                     self.put(&field.comodel, other, mirror, value);
                 }
                 // What depends on the other side is due, whether that side is
