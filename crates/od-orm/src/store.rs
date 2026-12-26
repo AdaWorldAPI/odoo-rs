@@ -193,6 +193,17 @@ type Rows = BTreeMap<String, BTreeMap<i64, Row>>;
 /// A field of a record.
 type Place = (String, i64, String);
 
+/// What [`Store::told_together`] collects.
+#[derive(Debug, Default)]
+struct Joint {
+    model: String,
+    ids: Vec<i64>,
+    /// The fields that changed, each with its model and the records it
+    /// changed on, in the order in which they first changed. A list on the
+    /// other side of a many2one of theirs is among them.
+    changed: Vec<((String, String), Vec<i64>)>,
+}
+
 /// What was held as it is when each of several changes was made: the fields
 /// that were protected and the methods that were computing then, one set for
 /// each change. With no change there is nothing held.
@@ -295,6 +306,9 @@ struct Inner {
     places: RefCell<HashMap<Vec<String>, Rc<Places>>>,
     /// What a change of a field makes due, by the model and the field.
     ways: RefCell<HashMap<(String, String), Rc<Vec<Dependent>>>>,
+    /// The records of one `create` or `write`, and which of their fields
+    /// changed: what depends on these is told once, for all the records.
+    joint: RefCell<Option<Joint>>,
     /// The records that are not stored and stand for those of one `create`,
     /// while what they are stored with is computed: a method computes it on
     /// all of them at once.
@@ -1359,15 +1373,86 @@ impl Store {
 
     /// Mark what depends on a field of a record. It has no turn yet.
     fn mark_after(&self, model: &str, id: i64, name: &str) {
+        self.mark_for(model, id, model, id, name);
+    }
+
+    /// The same for a field that changed because one of the record `by` did.
+    fn mark_for(&self, of: &str, by: i64, model: &str, id: i64, name: &str) {
+        if let Some(joint) = &mut *self.0.joint.borrow_mut() {
+            if joint.model == of && joint.ids.contains(&by) {
+                let known =
+                    |((m, n), _): &&mut ((String, String), Vec<i64>)| m == model && n == name;
+                match joint.changed.iter_mut().find(known) {
+                    Some((_, ids)) if ids.contains(&id) => {}
+                    Some((_, ids)) => ids.push(id),
+                    None => {
+                        let field = (model.to_owned(), name.to_owned());
+                        joint.changed.push((field, vec![id]));
+                    }
+                }
+                return;
+            }
+        }
+        self.mark_all_after(model, &[id], name, &Held::default());
+    }
+
+    /// The same for records that changed together.
+    fn mark_all_after(&self, model: &str, ids: &[i64], name: &str, held: &Held) {
         // In the order in which Odoo goes through what depends on the field:
         // way by way, and on every record that a way leads to.
-        let held = Held::default();
         for dependent in self.ways(model, name).iter() {
-            self.tell(dependent, &[id], model, &mut HashSet::new(), &held);
+            self.tell(dependent, ids, model, &mut HashSet::new(), held);
         }
         // And whatever that left out.
-        let place = (model.to_owned(), id, name.to_owned());
-        self.spread(&mut HashSet::new(), place, &held);
+        for id in ids {
+            let place = (model.to_owned(), *id, name.to_owned());
+            self.spread(&mut HashSet::new(), place, held);
+        }
+    }
+
+    /// Do something to several records of a model, and tell what depends on
+    /// the fields that it changes of them once it is done, for all of them at
+    /// once: Odoo calls `modified` on the records that a `create` made or a
+    /// `write` was given, not on each. `joins` is given a record to say that
+    /// it is one of them. When they were made here, their fields are held as
+    /// they are meanwhile, as `create` protects what it was given.
+    fn told_together<T>(
+        &self,
+        model: &str,
+        made: bool,
+        work: impl FnOnce(&dyn Fn(i64)) -> R<T>,
+    ) -> R<T> {
+        let joint = Joint {
+            model: model.to_owned(),
+            ..Joint::default()
+        };
+        let before = self.0.joint.replace(Some(joint));
+        let joins = |id: i64| {
+            if let Some(joint) = &mut *self.0.joint.borrow_mut() {
+                joint.ids.push(id);
+            }
+        };
+        let done = work(&joins);
+        let joint = self.0.joint.replace(before).unwrap_or_default();
+        let held = match made {
+            true => {
+                let own = joint.changed.iter().filter(|((of, _), _)| of == model);
+                let places = own.flat_map(|((_, name), ids)| {
+                    ids.iter().map(|id| (model.to_owned(), *id, name.clone()))
+                });
+                Held(vec![places.collect()])
+            }
+            false => Held::default(),
+        };
+        for ((of, name), ids) in &joint.changed {
+            self.mark_all_after(of, ids, name, &held);
+        }
+        let own = joint.changed.iter().filter(|((of, _), _)| of == model);
+        let names: Vec<&str> = own.map(|((_, name), _)| &**name).collect();
+        if !names.is_empty() {
+            self.give_turns(model, &names);
+        }
+        done
     }
 
     /// Whether the model that a relation leads to has a one2many, without a
@@ -1910,7 +1995,7 @@ impl Store {
                 }
                 // What depends on the other side is due, whether that side is
                 // in memory or not.
-                self.mark_after(&field.comodel, other, mirror);
+                self.mark_for(model, id, &field.comodel, other, mirror);
             }
         }
         // What a method computes was marked with its dependents when that on
@@ -1925,7 +2010,7 @@ impl Store {
             for (owner, lines) in self.0.registry.backwards(model, name) {
                 owners
                     .iter()
-                    .for_each(|id| self.mark_after(owner, *id, lines));
+                    .for_each(|other| self.mark_for(model, id, owner, *other, lines));
             }
         }
         Ok(())
@@ -2088,7 +2173,7 @@ impl Store {
                 if let Some(Value::Records(r)) = slot.map(|s| s.value) {
                     for (owner, lines) in self.0.registry.backwards(model, name) {
                         let ids = r.ids.iter();
-                        ids.for_each(|id| self.mark_after(owner, *id, lines));
+                        ids.for_each(|other| self.mark_for(model, id, owner, *other, lines));
                     }
                 }
             }
@@ -3770,9 +3855,15 @@ impl Store {
             }
         }
         self.protecting(model, &records.ids, &names, || {
-            for id in records.ids.iter() {
-                self.assign_all(ctx, model, *id, &plain, env)?;
-            }
+            self.told_together(model, false, |joins| {
+                if records.ids.len() > 1 {
+                    records.ids.iter().for_each(|id| joins(*id));
+                }
+                for id in records.ids.iter() {
+                    self.assign_all(ctx, model, *id, &plain, env)?;
+                }
+                Ok(())
+            })?;
             for (name, commands) in &lists {
                 let of = [(records.ids.to_vec().into(), commands.clone())];
                 self.command(ctx, model, name, &of, false, env)?;
@@ -3916,41 +4007,48 @@ impl Store {
             by if by.is_empty() => of_each,
             by => self.make_parents(ctx, records, &by, of_each)?,
         };
-        for (values, all) in &prepared {
-            let (plain, lists) = self.split(model, all)?;
-            let id = match self.live() {
-                Some(live) => {
-                    let id = self.next_of(live, model)?;
-                    self.begin_as(model, id);
-                    id
+        let several = prepared.len() > 1;
+        self.told_together(model, true, |joins| {
+            for (values, all) in &prepared {
+                let (plain, lists) = self.split(model, all)?;
+                let id = match self.live() {
+                    Some(live) => {
+                        let id = self.next_of(live, model)?;
+                        self.begin_as(model, id);
+                        id
+                    }
+                    None => self.begin(model),
+                };
+                if several {
+                    joins(id);
                 }
-                None => self.begin(model),
-            };
-            if self.live().is_some() {
-                let given = iter(&plain)?.collect()?;
-                let given = given.iter().map(text).collect::<R<Vec<_>>>()?;
-                self.giving(model, id, Some(given.into()));
-            }
-            let names = self.assign_all(ctx, model, id, &plain, env);
-            self.giving(model, id, None);
-            let mut names = names?;
-            names.retain(|name| {
-                let key = Value::Str(Rc::clone(name));
-                values.with_dict(|d| d.get(&key).is_some())
-            });
-            if let Some(live) = self.live() {
-                self.insert(ctx, live, model, id)?;
-            }
-            self.begin_turns(model, id);
-            for (name, list) in lists {
-                names.push(Rc::clone(&name));
-                match commands.iter_mut().find(|(known, _)| *known == name) {
-                    Some((_, of)) => of.push((vec![id].into(), list)),
-                    None => commands.push((name, vec![(vec![id].into(), list)])),
+                if self.live().is_some() {
+                    let given = iter(&plain)?.collect()?;
+                    let given = given.iter().map(text).collect::<R<Vec<_>>>()?;
+                    self.giving(model, id, Some(given.into()));
                 }
+                let names = self.assign_all(ctx, model, id, &plain, env);
+                self.giving(model, id, None);
+                let mut names = names?;
+                names.retain(|name| {
+                    let key = Value::Str(Rc::clone(name));
+                    values.with_dict(|d| d.get(&key).is_some())
+                });
+                if let Some(live) = self.live() {
+                    self.insert(ctx, live, model, id)?;
+                }
+                self.begin_turns(model, id);
+                for (name, list) in lists {
+                    names.push(Rc::clone(&name));
+                    match commands.iter_mut().find(|(known, _)| *known == name) {
+                        Some((_, of)) => of.push((vec![id].into(), list)),
+                        None => commands.push((name, vec![(vec![id].into(), list)])),
+                    }
+                }
+                made.push((id, names));
             }
-            made.push((id, names));
-        }
+            Ok(())
+        })?;
         drop(making);
         if let Some(live) = self.live() {
             self.settle_later(ctx, live, false)?;
