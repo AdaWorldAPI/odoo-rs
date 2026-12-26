@@ -385,7 +385,9 @@ impl ConsumerClasses for SecondGraphClasses {
 /// graph: the arm belongs to the behaviour, the left half to the graph). A def
 /// that also names a page-1 field is refused here as it is refused there for
 /// its page-2 field: it reads two classes, which no single binding holds
-/// (EXO-634).
+/// (EXO-634). Of the 115 on neither graph, 83 are refused by each graph for a
+/// field of the other, 28 are refused for a relation path by at least one, and
+/// 4 for a name that is neither a positioned field nor a path.
 #[test]
 fn account_move_census_on_the_second_graph() {
     let (page, ext) = ACCOUNT_MOVE_GRAPHS[1];
@@ -436,6 +438,34 @@ fn account_move_census_on_the_second_graph() {
         (on_first.len(), both.len(), added.len(), neither),
         SECOND_GRAPH
     );
+    // Why the rest is on neither: by the refusal each graph gives. "Another
+    // page" on both means the def names fields of both graphs.
+    let (_, first_outcome, _) = crosswalk_census();
+    let methods: Vec<String> = first.iter().map(|d| d.predicate.clone()).collect();
+    // A field of the class the refusing view does not hold is on the other
+    // graph, whichever of the two views refused it.
+    let kind = |r: &ConvertRefusal| match r {
+        ConvertRefusal::UnknownField { name, .. } if name.contains('.') => "relation path",
+        ConvertRefusal::UnknownField { name, .. }
+            if !methods.contains(name)
+                && CODEBOOK
+                    .code_of(&format!("odoo:account_move.{name}"))
+                    .is_some() =>
+        {
+            "other graph"
+        }
+        _ => "another name",
+    };
+    let mut why: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+    for (a, b) in first_outcome.rows.iter().zip(&outcome.rows) {
+        assert_eq!(a.predicate, b.predicate);
+        if let (Err(x), Err(y)) = (&a.result, &b.result) {
+            *why.entry((kind(x), kind(y))).or_default() += 1;
+        }
+    }
+    eprintln!("  on neither, (first graph, second graph): {why:?}");
+    let expected: BTreeMap<(&str, &str), usize> = NEITHER.iter().copied().collect();
+    assert_eq!(why, expected);
     // Every def both graphs take reads no field at all.
     for d in &first {
         if both.contains(&&d.predicate) {
@@ -443,6 +473,17 @@ fn account_move_census_on_the_second_graph() {
         }
     }
 }
+
+/// The defs on neither graph, by `(refusal on the first, refusal on the
+/// second)`.
+const NEITHER: &[((&str, &str), usize)] = &[
+    (("another name", "another name"), 1),
+    (("other graph", "another name"), 3),
+    (("other graph", "other graph"), 83),
+    (("other graph", "relation path"), 15),
+    (("relation path", "other graph"), 3),
+    (("relation path", "relation path"), 10),
+];
 
 /// `(on the first graph, on both, added by the second, on neither)`.
 const SECOND_GRAPH: (usize, usize, usize, usize) = (194, 145, 51, 115);
