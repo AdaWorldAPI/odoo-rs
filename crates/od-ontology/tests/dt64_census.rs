@@ -29,7 +29,7 @@ use lance_graph_dt64::{BindStore, SchemaRev};
 use od_ontology::behaviour_arms;
 use od_ontology::behaviour_ledger::PINNED_SOURCE;
 use od_ontology::codebook::Codebook;
-use od_ontology::codebook_page::CodebookPage;
+use od_ontology::codebook_page::{CodebookPage, ACCOUNT_MOVE_GRAPHS};
 use od_ontology::compile_source;
 use od_ontology::pinned_ore;
 use ogar_action_handler::dt64::{
@@ -50,7 +50,8 @@ impl ConsumerClasses for OdooPortClasses {
 
 /// `account_move`'s field basis: codebook page 1 (`account_move.field`), so a
 /// DT64 position is the field's codebook code, the same number the kiosk and
-/// RBAC use. Page-2 fields are not in it (EXO-619).
+/// RBAC use. Page-2 fields are not in it: they are the second graph
+/// (`account_move_census_on_the_second_graph`).
 fn page_1() -> CodebookPage {
     CodebookPage::new(
         &codebook(),
@@ -367,6 +368,84 @@ fn account_move_census_with_crosswalk_reads() {
         post.result
     );
 }
+
+/// `account_move` read as its second graph: the consumer class is
+/// `commercial_document_ext` and the basis is codebook page 2.
+struct SecondGraphClasses;
+
+impl ConsumerClasses for SecondGraphClasses {
+    fn class_of(&self, concept: &str) -> Option<u16> {
+        (concept == "account_move").then_some(ACCOUNT_MOVE_GRAPHS[1].1)
+    }
+}
+
+/// The crosswalk census on the second graph. A def whose triggers and field
+/// reads all sit on page 2 registers at `commercial_document_ext :: F###`,
+/// with the arm the ledger gives its identity (the same arm as on the first
+/// graph: the arm belongs to the behaviour, the left half to the graph). A def
+/// that also names a page-1 field is refused here as it is refused there for
+/// its page-2 field: it reads two classes, which no single binding holds
+/// (EXO-634).
+#[test]
+fn account_move_census_on_the_second_graph() {
+    let (page, ext) = ACCOUNT_MOVE_GRAPHS[1];
+    let (first, _, _) = crosswalk_census();
+    let on_first: std::collections::BTreeSet<String> = {
+        let (_, outcome, _) = crosswalk_census();
+        outcome
+            .rows
+            .iter()
+            .filter(|r| r.result.is_ok())
+            .map(|r| r.predicate.clone())
+            .collect()
+    };
+    let view = CodebookPage::new(&codebook(), &CENSUS.fields, "odoo:account_move", ext, page);
+    let mut store = BindStore::new();
+    let outcome = register_defs_with_arms(
+        &mut store,
+        &view,
+        &SecondGraphClasses,
+        &behaviour_arms::arms(),
+        "odoo account_move, second graph",
+        &first,
+        SchemaRev(1),
+    )
+    .expect("the table is accepted");
+    let registered: Vec<_> = outcome
+        .rows
+        .iter()
+        .filter_map(|r| r.result.as_ref().ok())
+        .collect();
+    assert!(registered.iter().all(|r| r.on == ext && r.arm >= 0xF800));
+    let on_second: std::collections::BTreeSet<String> =
+        registered.iter().map(|r| r.capability.clone()).collect();
+    // A def with no field read and no trigger registers on any graph; those
+    // are counted once, on the first. What the second graph adds is the defs
+    // the first refused.
+    let both: Vec<&String> = on_second.intersection(&on_first).collect();
+    let added: Vec<&String> = on_second.difference(&on_first).collect();
+    let neither = first.len() - on_first.len() - added.len();
+    eprintln!(
+        "second graph: registered {} (also on the first {}, added {}), on neither {neither}",
+        on_second.len(),
+        both.len(),
+        added.len()
+    );
+    eprintln!("  added: {added:?}");
+    assert_eq!(
+        (on_first.len(), both.len(), added.len(), neither),
+        SECOND_GRAPH
+    );
+    // Every def both graphs take reads no field at all.
+    for d in &first {
+        if both.contains(&&d.predicate) {
+            assert!(d.reads.is_empty(), "{}: {:?}", d.predicate, d.reads);
+        }
+    }
+}
+
+/// `(on the first graph, on both, added by the second, on neither)`.
+const SECOND_GRAPH: (usize, usize, usize, usize) = (194, 145, 51, 115);
 
 /// The class proposer's emitter groups read through the behaviour furnace.
 /// A proposal is a group of `account_move` fields that one witness ties
