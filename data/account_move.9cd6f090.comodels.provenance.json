@@ -1,0 +1,35 @@
+{
+  "addons": [
+    "account",
+    "analytic",
+    "auth_signup",
+    "base",
+    "base_setup",
+    "bus",
+    "digest",
+    "html_editor",
+    "http_routing",
+    "mail",
+    "onboarding",
+    "portal",
+    "product",
+    "resource",
+    "uom",
+    "web",
+    "web_tour"
+  ],
+  "files_read": 301,
+  "harvester": "ruff_python_spo::extract_from_source + ruff_spo_triplet::expand",
+  "models": 121,
+  "predicates": [
+    "has_field",
+    "has_function",
+    "target",
+    "relation_kind"
+  ],
+  "ruff_rev": "c4e8f1606a2587a465d8fd9bf8f58278c3119bbf",
+  "source": "odoo",
+  "source_commit": "9cd6f090a8a21d9531c70ceec7f5c51271e24168",
+  "source_license": "LGPL-3.0",
+  "triples": 6089
+}

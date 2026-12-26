@@ -212,6 +212,49 @@ impl GraphReadings {
         true
     }
 
+    /// Declares the reading of `behaviour` for a behaviour registered on one
+    /// left side whatever graphs its fields sit on.
+    ///
+    /// With `home = Some(g)` the behaviour sits on graph `g`: it keeps that
+    /// graph's basis when every name is a field of it, and gets a reading
+    /// when any name is a field of another graph or a relation path. With
+    /// `home = None` the behaviour sits on a seat, a left side with no fields
+    /// of its own, and always gets a reading (an empty one if it names
+    /// nothing). Returns whether a reading was declared; `false` also when a
+    /// name is not placed, and the behaviour is then left to be refused on it.
+    pub fn declare_for(
+        &mut self,
+        behaviour: u32,
+        names: &[String],
+        home: Option<usize>,
+        related: impl Fn(&str) -> Option<FieldRef>,
+    ) -> bool {
+        let mut placed: Vec<(usize, u8)> = Vec::with_capacity(names.len());
+        let mut paths: BTreeMap<String, FieldRef> = BTreeMap::new();
+        for n in names {
+            if let Some(at) = self.place_of(n) {
+                placed.push(at);
+            } else if let Some(field) = related(n) {
+                paths.insert(n.clone(), field);
+            } else {
+                return false;
+            }
+        }
+        placed.sort_unstable();
+        placed.dedup();
+        let at_home = home.is_some_and(|g| paths.is_empty() && placed.iter().all(|a| a.0 == g));
+        if at_home {
+            return false;
+        }
+        let reading = placed
+            .into_iter()
+            .map(|(g, c)| self.pages[g].fields[usize::from(c)].clone())
+            .chain(paths.into_values())
+            .collect();
+        self.readings.insert(behaviour, reading);
+        true
+    }
+
     /// The declared reading of `behaviour`, if any.
     #[must_use]
     pub fn reading(&self, behaviour: u32) -> Option<&[FieldRef]> {
@@ -230,6 +273,14 @@ impl GraphReadings {
 #[derive(Debug, Clone, Default)]
 pub struct DeclaredRelations {
     comodels: BTreeMap<(String, String), String>,
+    /// `<model>.<field>` names a harvest declares as fields (`has_field`).
+    fields: std::collections::BTreeSet<String>,
+    /// `<model>.<method>` names a harvest declares as methods (`has_function`).
+    methods: std::collections::BTreeSet<String>,
+    /// The models a model inherits from, most specific first.
+    bases: BTreeMap<String, Vec<String>>,
+    /// Methods every model has from the ORM (`BaseModel` and its subclasses).
+    framework_methods: std::collections::BTreeSet<String>,
 }
 
 impl DeclaredRelations {
@@ -237,7 +288,18 @@ impl DeclaredRelations {
     #[must_use]
     pub fn from_triples<'a>(triples: impl IntoIterator<Item = &'a crate::Triple>) -> Self {
         let mut comodels = BTreeMap::new();
+        let mut fields = std::collections::BTreeSet::new();
+        let mut methods = std::collections::BTreeSet::new();
         for t in triples {
+            match t.p.as_str() {
+                "has_field" => {
+                    fields.insert(t.o.clone());
+                }
+                "has_function" => {
+                    methods.insert(t.o.clone());
+                }
+                _ => {}
+            }
             if t.p != "target" {
                 continue;
             }
@@ -247,16 +309,44 @@ impl DeclaredRelations {
             let comodel = format!("odoo:{}", t.o.replace('.', "_"));
             comodels.insert((model.to_owned(), field.to_owned()), comodel);
         }
-        DeclaredRelations { comodels }
+        DeclaredRelations {
+            comodels,
+            fields,
+            methods,
+            bases: BTreeMap::new(),
+            framework_methods: std::collections::BTreeSet::new(),
+        }
+    }
+
+    /// Declares the models `model` inherits from (as the corpus spells them),
+    /// so a relation it has from a mixin is found on the mixin.
+    #[must_use]
+    pub fn with_bases(mut self, model: &str, bases: Vec<String>) -> Self {
+        self.bases.insert(model.to_owned(), bases);
+        self
+    }
+
+    /// Declares the methods every model has from the ORM, so a call of one
+    /// through a relation (`line_ids._get_records_action`) is known as a call.
+    #[must_use]
+    pub fn with_framework_methods(mut self, members: impl IntoIterator<Item = String>) -> Self {
+        self.framework_methods.extend(members);
+        self
     }
 
     /// The comodel of relation `field` on `model` (both as the corpus spells
-    /// them, `odoo:account_move`), if the harvest declares one.
+    /// them, `odoo:account_move`), if the harvest declares one on the model or
+    /// on a model it inherits from.
     #[must_use]
     pub fn comodel(&self, model: &str, field: &str) -> Option<&str> {
-        self.comodels
-            .get(&(model.to_owned(), field.to_owned()))
-            .map(String::as_str)
+        let own = self.comodels.get(&(model.to_owned(), field.to_owned()));
+        own.or_else(|| {
+            self.bases
+                .get(model)?
+                .iter()
+                .find_map(|base| self.comodels.get(&(base.clone(), field.to_owned())))
+        })
+        .map(String::as_str)
     }
 
     /// The field `path` lands on, starting at `model`: every segment but the
@@ -289,6 +379,11 @@ impl DeclaredRelations {
             at = self.comodel(at, hop)?;
         }
         let name = format!("{at}.{last}");
+        // A field the ORM adds to every model (`id`, `create_date`, ...) is a
+        // field of the comodel whether or not the harvest saw it read.
+        if crate::field_census::framework_fields().contains(last) {
+            return Some(FieldRef::new(name, path));
+        }
         if at == crate::field_census::MODEL
             && facts
                 .get(last)
@@ -296,12 +391,59 @@ impl DeclaredRelations {
         {
             return None;
         }
+        // A declaration in the comodel's own harvest is the stronger
+        // evidence; a codebook position is what a reader of it observed.
+        if self.methods.contains(&name) {
+            return None;
+        }
+        if self.fields.contains(&name) {
+            return Some(FieldRef::new(name, path));
+        }
         let table = at.strip_prefix("odoo:")?;
         let (group, _) = cb.code_of(&name)?;
         if group.split('#').next() != Some(&format!("{table}.field")) {
             return None;
         }
         Some(FieldRef::new(name, path))
+    }
+
+    /// Whether `path` ends in a method of the model it lands on: every
+    /// segment but the last is a declared relation, and the codebook
+    /// positions the last as a function of that model. Such a name is a call
+    /// through a relation, not a field read.
+    #[must_use]
+    pub fn method_at(&self, cb: &Codebook, model: &str, path: &str) -> bool {
+        let mut segments: Vec<&str> = path.split('.').collect();
+        let Some(last) = segments.pop() else {
+            return false;
+        };
+        if segments.is_empty() {
+            return false;
+        }
+        let mut at = model;
+        for hop in segments {
+            match self.comodel(at, hop) {
+                Some(next) => at = next,
+                None => return false,
+            }
+        }
+        if self.methods.contains(&format!("{at}.{last}")) {
+            return true;
+        }
+        // An ORM member is a method unless it is one of the fields the ORM
+        // gives every model (`id`, `create_date`, ...) or the comodel declares
+        // a field of that name: the list of ORM members names both kinds.
+        if self.framework_methods.contains(last)
+            && !crate::field_census::framework_fields().contains(last)
+            && !self.fields.contains(&format!("{at}.{last}"))
+        {
+            return true;
+        }
+        let Some(table) = at.strip_prefix("odoo:") else {
+            return false;
+        };
+        cb.code_of(&format!("{at}.{last}"))
+            .is_some_and(|(group, _)| group.split('#').next() == Some(&format!("{table}.fn")))
     }
 }
 
