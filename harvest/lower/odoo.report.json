@@ -873,8 +873,8 @@
     "account.move.refresh_invoice_currency_rate",
     "account.move.set_moves_checked"
   ],
-  "lowered": 2735,
-  "not_lowered": 109,
+  "lowered": 2753,
+  "not_lowered": 101,
   "units": {
     "odoo::_unknown::_description@get": "odoo/addons/base/models/ir_model.py:212-212",
     "odoo::_unknown::_name@get": "odoo/addons/base/models/ir_model.py:211-211",
@@ -1202,6 +1202,7 @@
     "odoo::account.move.line::_get_installments_data": "addons/account/models/account_move_line.py:3348-3409",
     "odoo::account.move.line::_get_integrity_hash_fields": "addons/account/models/account_move_line.py:3415-3422",
     "odoo::account.move.line::_get_lock_date_protected_fields": "addons/account/models/account_move_line.py:3506-3516",
+    "odoo::account.move.line::_get_product_catalog_lines_data": "addons/account/models/account_move_line.py:3787-3825",
     "odoo::account.move.line::_get_reconciliation_aml_field_value": "addons/account/models/account_move_line.py:2171-2176",
     "odoo::account.move.line::_inverse_account_id": "addons/account/models/account_move_line.py:1481-1487",
     "odoo::account.move.line::_inverse_amount_currency": "addons/account/models/account_move_line.py:1434-1444",
@@ -1998,6 +1999,7 @@
     "odoo::base::action_archive": "odoo/orm/models.py:5816-5825",
     "odoo::base::action_unarchive": "odoo/orm/models.py:5827-5836",
     "odoo::base::check_access": "odoo/orm/models.py:4105-4121",
+    "odoo::base::check_field_access_rights": "odoo/orm/models.py:3437-3472",
     "odoo::base::filtered_domain": "odoo/orm/models.py:6270-6279",
     "odoo::base::get_base_url": "odoo/orm/models.py:3991-4001",
     "odoo::base::get_property_definition": "odoo/orm/models.py:3048-3074",
@@ -3195,6 +3197,14 @@
     "odoo::portal.mixin::_name@get": "addons/portal/models/portal_mixin.py:10-10",
     "odoo::portal.mixin::_portal_ensure_token": "addons/portal/models/portal_mixin.py:34-39",
     "odoo::portal.mixin::get_portal_url": "addons/portal/models/portal_mixin.py:121-140",
+    "odoo::product.catalog.mixin::_default_order_line_values": "addons/product/models/product_catalog_mixin.py:33-37",
+    "odoo::product.catalog.mixin::_description@get": "addons/product/models/product_catalog_mixin.py:14-14",
+    "odoo::product.catalog.mixin::_get_action_add_from_catalog_extra_context": "addons/product/models/product_catalog_mixin.py:129-134",
+    "odoo::product.catalog.mixin::_get_product_catalog_domain": "addons/product/models/product_catalog_mixin.py:39-48",
+    "odoo::product.catalog.mixin::_get_product_catalog_order_data": "addons/product/models/product_catalog_mixin.py:59-88",
+    "odoo::product.catalog.mixin::_is_readonly": "addons/product/models/product_catalog_mixin.py:136-141",
+    "odoo::product.catalog.mixin::_name@get": "addons/product/models/product_catalog_mixin.py:13-13",
+    "odoo::product.catalog.mixin::action_add_from_catalog": "addons/product/models/product_catalog_mixin.py:16-31",
     "odoo::product.category::_compute_complete_name": "addons/product/models/product_category.py:29-35",
     "odoo::product.category::_compute_display_name": "addons/product/models/product_category.py:56-61",
     "odoo::product.category::_compute_product_count": "addons/product/models/product_category.py:37-44",
@@ -4175,15 +4185,10 @@
     {
       "reason": "super_leaves_the_slice",
       "remedy": "add the module that defines the parent",
-      "count": 12,
+      "count": 7,
       "items": [
         "account.move._attachment_fields_to_clear stops at addons/account/models/account_move.py:7214: super()._attachment_fields_to_clear",
-        "account.move._default_order_line_values stops at addons/account/models/account_move.py:2934: super()._default_order_line_values",
         "account.move._extend_with_attachments stops at addons/account/models/account_move.py:4904: super()._extend_with_attachments",
-        "account.move._get_action_add_from_catalog_extra_context stops at addons/account/models/account_move.py:2915: super()._get_action_add_from_catalog_extra_context",
-        "account.move._get_product_catalog_domain stops at addons/account/models/account_move.py:2925: super()._get_product_catalog_domain",
-        "account.move._get_product_catalog_order_data stops at addons/account/models/account_move.py:2939: super()._get_product_catalog_order_data",
-        "account.move.action_add_from_catalog stops at addons/account/models/account_move.py:2910: super().action_add_from_catalog",
         "res.partner._compute_avatar_1024 stops at odoo/addons/base/models/res_partner.py:341: super()._compute_avatar_1024",
         "res.partner._compute_avatar_128 stops at odoo/addons/base/models/res_partner.py:353: super()._compute_avatar_128",
         "res.partner._compute_avatar_1920 stops at odoo/addons/base/models/res_partner.py:337: super()._compute_avatar_1920",
@@ -4194,11 +4199,8 @@
     {
       "reason": "decorator_not_known",
       "remedy": "extend ruff_python_lower",
-      "count": 5,
+      "count": 2,
       "items": [
-        "account.move._compute_made_sequence_gap stops at addons/account/models/account_move.py:985: odoo.api.deprecated",
-        "account.move._set_next_made_sequence_gap stops at addons/account/models/account_move.py:5848: odoo.api.deprecated",
-        "account.move.check_field_access_rights stops at addons/account/models/account_move.py:3812: odoo.api.deprecated",
         "base.is_transient stops at odoo/orm/models.py:5756: classmethod",
         "res.users.apikeys.remove stops at odoo/addons/base/models/res_users.py:1556: odoo.addons.base.models.res_users.check_identity"
       ]

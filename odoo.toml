@@ -803,6 +803,10 @@ modules = [
     { name = "odoo.addons.account.models.partner", path = "addons/account/models/partner.py" },
     { name = "odoo.addons.account.models.res_partner_bank", path = "addons/account/models/res_partner_bank.py" },
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
+    { name = "odoo.addons.product.models.product_catalog_mixin", path = "addons/product/models/product_catalog_mixin.py" },
+    # `account.document.import.mixin` is not here: a message with files reaches
+    # it, od-invoice has no files, and with it the EDI decoders of other addons
+    # would be rules that the guard asks a review for.
     { name = "odoo.addons.account.models.account_move", path = "addons/account/models/account_move.py" },
     { name = "odoo.addons.account.models.account_move_line", path = "addons/account/models/account_move_line.py" },
     { name = "odoo.addons.account.models.chart_template", path = "addons/account/models/chart_template.py" },
@@ -911,6 +915,8 @@ model = "base"
 "odoo.tools.ormcache" = "kept"
 # It keeps results or not, which changes none of them.
 "odoo.tools.conditional" = "transparent"
+# It warns whoever calls the method, which changes nothing that the method does.
+"odoo.api.deprecated" = "transparent"
 # It adds comparisons to a class that refuses all of them.
 "functools.total_ordering" = "transparent"
 

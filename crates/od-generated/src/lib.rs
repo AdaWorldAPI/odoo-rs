@@ -83,6 +83,7 @@
 //! - `addons/account/models/partner.py`
 //! - `addons/account/models/res_partner_bank.py`
 //! - `addons/account/models/account_journal.py`
+//! - `addons/product/models/product_catalog_mixin.py`
 //! - `addons/account/models/account_move.py`
 //! - `addons/account/models/account_move_line.py`
 //! - `addons/account/models/chart_template.py`
@@ -1464,7 +1465,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._description`, addons/account/models/account_account_tag.py:9-9
 pub fn account_account_tag___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._description#96.222", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._description#97.222", |ctx| {
 Ok(rt::Value::str("Account Tag"))
 })?, args)
 }
@@ -1500,7 +1501,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._name`, addons/account/models/account_account_tag.py:8-8
 pub fn account_account_tag___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._name#96.188", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._name#97.188", |ctx| {
 Ok(rt::Value::str("account.account.tag"))
 })?, args)
 }
@@ -3351,7 +3352,7 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._description`, addons/account/models/account_bank_statement.py:12-12
 pub fn account_bank_statement___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._description#87.305", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._description#88.305", |ctx| {
 Ok(rt::Value::str("Bank Statement"))
 })?, args)
 }
@@ -3395,14 +3396,14 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._name`, addons/account/models/account_bank_statement.py:11-11
 pub fn account_bank_statement___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._name#87.268", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._name#88.268", |ctx| {
 Ok(rt::Value::str("account.bank.statement"))
 })?, args)
 }
 
 /// `account.bank.statement._order`, addons/account/models/account_bank_statement.py:13-13
 pub fn account_bank_statement___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._order#87.341", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._order#88.341", |ctx| {
 Ok(rt::Value::str("first_line_index desc"))
 })?, args)
 }
@@ -3892,28 +3893,28 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement.line._description`, addons/account/models/account_bank_statement_line.py:14-14
 pub fn account_bank_statement_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._description#88.372", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._description#89.372", |ctx| {
 Ok(rt::Value::str("Bank Statement Line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._inherits`, addons/account/models/account_bank_statement_line.py:13-13
 pub fn account_bank_statement_line___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#88.328", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#89.328", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("account.move"), rt::Value::str("move_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `account.bank.statement.line._name`, addons/account/models/account_bank_statement_line.py:12-12
 pub fn account_bank_statement_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._name#88.286", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._name#89.286", |ctx| {
 Ok(rt::Value::str("account.bank.statement.line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._order`, addons/account/models/account_bank_statement_line.py:15-15
 pub fn account_bank_statement_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._order#88.413", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._order#89.413", |ctx| {
 Ok(rt::Value::str("internal_index desc"))
 })?, args)
 }
@@ -4477,7 +4478,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._description`, addons/account/models/chart_template.py:93-93
 pub fn account_chart_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._description#84.2991", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._description#85.2991", |ctx| {
 Ok(rt::Value::str("Account Chart Template"))
 })?, args)
 }
@@ -4525,7 +4526,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._name`, addons/account/models/chart_template.py:92-92
 pub fn account_chart_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._name#84.2954", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._name#85.2954", |ctx| {
 Ok(rt::Value::str("account.chart.template"))
 })?, args)
 }
@@ -5093,14 +5094,14 @@ Ok(rt::Value::str("position_id"))
 
 /// `account.full.reconcile._description`, addons/account/models/account_full_reconcile.py:7-7
 pub fn account_full_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._description#107.155", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._description#108.155", |ctx| {
 Ok(rt::Value::str("Full Reconcile"))
 })?, args)
 }
 
 /// `account.full.reconcile._name`, addons/account/models/account_full_reconcile.py:6-6
 pub fn account_full_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._name#107.118", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._name#108.118", |ctx| {
 Ok(rt::Value::str("account.full.reconcile"))
 })?, args)
 }
@@ -6524,7 +6525,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._description`, addons/account/models/account_lock_exception.py:13-13
 pub fn account_lock_exception___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._description#95.362", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._description#96.362", |ctx| {
 Ok(rt::Value::str("Account Lock Exception"))
 })?, args)
 }
@@ -6550,7 +6551,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._name`, addons/account/models/account_lock_exception.py:12-12
 pub fn account_lock_exception___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._name#95.325", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._name#96.325", |ctx| {
 Ok(rt::Value::str("account.lock_exception"))
 })?, args)
 }
@@ -8858,9 +8859,16 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move._compute_linked_attachment_id")
 }
 
-/// `account.move._compute_made_sequence_gap`, addons/account/models/account_move.py:985-987. Not lowered.
-pub fn account_move___compute_made_sequence_gap(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move._compute_made_sequence_gap: decorator_not_known (odoo.api.deprecated) at addons/account/models/account_move.py:985")
+/// `account.move._compute_made_sequence_gap`, addons/account/models/account_move.py:985-987
+pub fn account_move___compute_made_sequence_gap(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_made_sequence_gap", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._compute_made_sequence_gap")
 }
 
 /// `account.move._compute_name`, addons/account/models/account_move.py:951-968
@@ -10544,14 +10552,27 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move._cron_account_move_send")
 }
 
-/// `account.move._default_order_line_values`, addons/account/models/account_move.py:2933-2936. Not lowered.
-pub fn account_move___default_order_line_values(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move._default_order_line_values: super_leaves_the_slice (super()._default_order_line_values) at addons/account/models/account_move.py:2934")
+/// `account.move._default_order_line_values`, addons/account/models/account_move.py:2933-2936
+pub fn account_move___default_order_line_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_default_order_line_values", args);
+let mut l_self = p.required("self")?;
+let mut l_child_field = p.optional("child_field")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l_default_data = rt::Value::Unbound;
+let mut l_new_default_data = rt::Value::Unbound;
+l_default_data = self::product_catalog_mixin___default_order_line_values(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_child_field, "child_field")?))?;
+l_new_default_data = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move.line"))?, "_get_product_catalog_lines_data", rt::Args::new())?;
+return Ok({ let mut d1 = rt::Dict::default(); rt::ops::update(&mut d1, &rt::call::load(&l_default_data, "default_data")?)?; rt::ops::update(&mut d1, &rt::call::load(&l_new_default_data, "new_default_data")?)?; rt::Value::dict(d1) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._default_order_line_values")
 }
 
 /// `account.move._description`, addons/account/models/account_move.py:76-76
 pub fn account_move___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._description#82.2118", |ctx| {
+rt::ops::class_value(ctx.global("account.move._description#83.2118", |ctx| {
 Ok(rt::Value::str("Journal Entry"))
 })?, args)
 }
@@ -11113,9 +11134,37 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move._get_accounting_date_source")
 }
 
-/// `account.move._get_action_add_from_catalog_extra_context`, addons/account/models/account_move.py:2914-2922. Not lowered.
-pub fn account_move___get_action_add_from_catalog_extra_context(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move._get_action_add_from_catalog_extra_context: super_leaves_the_slice (super()._get_action_add_from_catalog_extra_context) at addons/account/models/account_move.py:2915")
+/// `account.move._get_action_add_from_catalog_extra_context`, addons/account/models/account_move.py:2914-2922
+pub fn account_move___get_action_add_from_catalog_extra_context(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_action_add_from_catalog_extra_context", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+l_res = self::product_catalog_mixin___get_action_add_from_catalog_extra_context(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?;
+if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "is_purchase_document", rt::Args::new())?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?)?)) {
+{
+let v1 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "name")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_res, "res")?, rt::Value::str("search_default_seller_ids"), v1.clone())?;
+}
+}
+{
+let v2 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_res, "res")?, rt::Value::str("product_catalog_currency_id"), v2.clone())?;
+}
+{
+let v3 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "line_ids")?, "_fields")?, &rt::Value::str("price_unit"))?, "get_digits", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_res, "res")?, rt::Value::str("product_catalog_digits"), v3.clone())?;
+}
+{
+let v4 = rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_res, "res")?, rt::Value::str("show_sections"), v4.clone())?;
+}
+return Ok(rt::call::load(&l_res, "res")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._get_action_add_from_catalog_extra_context")
 }
 
 /// `account.move._get_action_with_base_document_layout_configurator`, addons/account/models/account_move.py:6654-6665
@@ -13048,14 +13097,55 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move._get_product_base_line_currency_rate")
 }
 
-/// `account.move._get_product_catalog_domain`, addons/account/models/account_move.py:2924-2931. Not lowered.
-pub fn account_move___get_product_catalog_domain(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move._get_product_catalog_domain: super_leaves_the_slice (super()._get_product_catalog_domain) at addons/account/models/account_move.py:2925")
+/// `account.move._get_product_catalog_domain`, addons/account/models/account_move.py:2924-2931
+pub fn account_move___get_product_catalog_domain(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_product_catalog_domain", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_domain = rt::Value::Unbound;
+l_domain = self::product_catalog_mixin___get_product_catalog_domain(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "is_sale_document", rt::Args::new())?)? {
+return Ok(rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::load(&l_domain, "domain")?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("sale_ok")).pos(rt::Value::str("=")).pos(rt::Value::Bool(true)))?)?);
+} else if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "is_purchase_document", rt::Args::new())?)? {
+return Ok(rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::load(&l_domain, "domain")?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("purchase_ok")).pos(rt::Value::str("=")).pos(rt::Value::Bool(true)))?)?);
+} else {
+return Ok(rt::call::load(&l_domain, "domain")?);
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._get_product_catalog_domain")
 }
 
-/// `account.move._get_product_catalog_order_data`, addons/account/models/account_move.py:2938-2942. Not lowered.
-pub fn account_move___get_product_catalog_order_data(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move._get_product_catalog_order_data: super_leaves_the_slice (super()._get_product_catalog_order_data) at addons/account/models/account_move.py:2939")
+/// `account.move._get_product_catalog_order_data`, addons/account/models/account_move.py:2938-2942
+pub fn account_move___get_product_catalog_order_data(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_product_catalog_order_data", args);
+let mut l_self = p.required("self")?;
+let mut l_products = p.required("products")?;
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+let mut l_product = rt::Value::Unbound;
+let mut l_product_catalog = rt::Value::Unbound;
+l_product_catalog = self::product_catalog_mixin___get_product_catalog_order_data(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_products, "products")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_products, "products")?)?;
+while let Some(v2) = it1.next()? {
+l_product = v2;
+{
+let o3 = rt::call::load(&l_product_catalog, "product_catalog")?;
+let k4 = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, "id")?;
+let v5 = rt::ops::inplace(rt::ops::Op::BitOr, &rt::ops::getitem(ctx, &o3, &k4)?, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_product_price_and_data", rt::Args::new().pos(rt::call::load(&l_product, "product")?))?)?;
+rt::ops::setitem(ctx, &o3, k4, v5)?;
+}
+}
+}
+return Ok(rt::call::load(&l_product_catalog, "product_catalog")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._get_product_catalog_order_data")
 }
 
 /// `account.move._get_product_catalog_record_lines`, addons/account/models/account_move.py:2972-2987
@@ -14425,7 +14515,7 @@ Ok(rt::Value::None)
 
 /// `account.move._mail_post_access`, addons/account/models/account_move.py:78-78
 pub fn account_move___mail_post_access_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._mail_post_access#82.2217", |ctx| {
+rt::ops::class_value(ctx.global("account.move._mail_post_access#83.2217", |ctx| {
 Ok(rt::Value::str("read"))
 })?, args)
 }
@@ -14647,7 +14737,7 @@ Ok(rt::Value::None)
 
 /// `account.move._name`, addons/account/models/account_move.py:74-74
 pub fn account_move___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._name#82.1929", |ctx| {
+rt::ops::class_value(ctx.global("account.move._name#83.1929", |ctx| {
 Ok(rt::Value::str("account.move"))
 })?, args)
 }
@@ -15007,7 +15097,7 @@ Ok(rt::Value::None)
 
 /// `account.move._order`, addons/account/models/account_move.py:77-77
 pub fn account_move___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._order#82.2153", |ctx| {
+rt::ops::class_value(ctx.global("account.move._order#83.2153", |ctx| {
 Ok(rt::Value::str("date desc, name desc, invoice_date desc, id desc"))
 })?, args)
 }
@@ -16097,7 +16187,7 @@ Ok(rt::Value::None)
 
 /// `account.move._rec_names_search`, addons/account/models/account_move.py:81-81
 pub fn account_move___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._rec_names_search#82.2314", |ctx| {
+rt::ops::class_value(ctx.global("account.move._rec_names_search#83.2314", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("partner_id.name"), rt::Value::str("ref")]))
 })?, args)
 }
@@ -16773,7 +16863,7 @@ Ok(rt::Value::None)
 
 /// `account.move._sequence_index`, addons/account/models/account_move.py:80-80
 pub fn account_move___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._sequence_index#82.2279", |ctx| {
+rt::ops::class_value(ctx.global("account.move._sequence_index#83.2279", |ctx| {
 Ok(rt::Value::str("journal_id"))
 })?, args)
 }
@@ -16830,9 +16920,18 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move._sequence_yearly_regex")
 }
 
-/// `account.move._set_next_made_sequence_gap`, addons/account/models/account_move.py:5848-5850. Not lowered.
-pub fn account_move___set_next_made_sequence_gap(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move._set_next_made_sequence_gap: decorator_not_known (odoo.api.deprecated) at addons/account/models/account_move.py:5848")
+/// `account.move._set_next_made_sequence_gap`, addons/account/models/account_move.py:5848-5850
+pub fn account_move___set_next_made_sequence_gap(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_set_next_made_sequence_gap", args);
+let mut l_self = p.required("self")?;
+let mut l_made_gap = p.required("made_gap")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_update_sequence_made_gap", rt::Args::new().kw("invalidate_current", rt::call::load(&l_made_gap, "made_gap")?))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._set_next_made_sequence_gap")
 }
 
 /// `account.move._set_reversed_entry`, addons/account/models/account_move.py:7439-7447
@@ -18837,9 +18936,23 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move.action_activate_currency")
 }
 
-/// `account.move.action_add_from_catalog`, addons/account/models/account_move.py:2909-2912. Not lowered.
-pub fn account_move__action_add_from_catalog(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move.action_add_from_catalog: super_leaves_the_slice (super().action_add_from_catalog) at addons/account/models/account_move.py:2910")
+/// `account.move.action_add_from_catalog`, addons/account/models/account_move.py:2909-2912
+pub fn account_move__action_add_from_catalog(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("action_add_from_catalog", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+l_res = self::product_catalog_mixin__action_add_from_catalog(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?;
+{
+let v1 = rt::Value::list(vec![rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("account.product_view_search_catalog")))?, "id")?, rt::Value::str("search")]);
+rt::ops::setitem(ctx, &rt::call::load(&l_res, "res")?, rt::Value::str("search_view_id"), v1.clone())?;
+}
+return Ok(rt::call::load(&l_res, "res")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move.action_add_from_catalog")
 }
 
 /// `account.move.action_delete_duplicates`, addons/account/models/account_move.py:6461-6463
@@ -19441,9 +19554,28 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move.button_set_checked")
 }
 
-/// `account.move.check_field_access_rights`, addons/account/models/account_move.py:3811-3818. Not lowered.
-pub fn account_move__check_field_access_rights(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("account.move.check_field_access_rights: decorator_not_known (odoo.api.deprecated) at addons/account/models/account_move.py:3812")
+/// `account.move.check_field_access_rights`, addons/account/models/account_move.py:3811-3818
+pub fn account_move__check_field_access_rights(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("check_field_access_rights", args);
+let mut l_self = p.required("self")?;
+let mut l_operation = p.required("operation")?;
+let mut l_field_names = p.required("field_names")?;
+p.finish()?;
+let mut l_result = rt::Value::Unbound;
+let mut l_weirdos = rt::Value::Unbound;
+l_result = self::base__check_field_access_rights(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_operation, "operation")?).pos(rt::call::load(&l_field_names, "field_names")?))?;
+if !(rt::ops::truth(&rt::call::load(&l_field_names, "field_names")?)?) {
+l_weirdos = rt::Value::list(vec![rt::Value::str("needed_terms"), rt::Value::str("quick_encoding_vals"), rt::Value::str("payment_term_details")]);
+l_result = { let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_result, "result")?)?; let mut l_fname = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_fname = v3;
+if { let c4 = rt::call::load(&l_fname, "fname")?; let c5 = rt::call::load(&l_weirdos, "weirdos")?; !rt::ops::contains(ctx, &c5, &c4)? } { x1.push(rt::call::load(&l_fname, "fname")?); } } rt::Value::list(x1) };
+}
+return Ok(rt::call::load(&l_result, "result")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move.check_field_access_rights")
 }
 
 /// `account.move.check_move_sequence_chain`, addons/account/models/account_move.py:4041-4042
@@ -22926,7 +23058,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._description`, addons/account/models/account_move_line.py:23-23
 pub fn account_move_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._description#83.682", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._description#84.682", |ctx| {
 Ok(rt::Value::str("Journal Item"))
 })?, args)
 }
@@ -23278,6 +23410,31 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move.line._get_lock_date_protected_fields")
 }
 
+/// `account.move.line._get_product_catalog_lines_data`, addons/account/models/account_move_line.py:3787-3825
+pub fn account_move_line___get_product_catalog_lines_data(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_product_catalog_lines_data", args);
+let mut l_self = p.required("self")?;
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+if rt::ops::truth(&rt::call::load(&l_self, "self")?)? {
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "product_id")?, "ensure_one", rt::Args::new())?;
+return Ok({ let mut d1 = rt::Dict::default(); rt::ops::update(&mut d1, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::Value::Int(0))?, "move_id")?, "_get_product_price_and_data", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::Value::Int(0))?, "product_id")?))?)?; d1.insert(rt::Value::str("quantity"), rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "mapped", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_line = p.required("line")?;
+p.finish()?;
+Ok(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "product_uom_id")?, "_compute_quantity", rt::Args::new().kw("qty", rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "quantity")?).kw("to_unit", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "product_id")?, "uom_id")?))?)
+})
+}))?))?)?; d1.insert(rt::Value::str("readOnly"), { let b2 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "_is_readonly", rt::Args::new())?; if rt::ops::truth(&b2)? { b2 } else { rt::Value::Bool({ let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?; let c4 = rt::Value::Int(1); rt::ops::gt(&c3, &c4)? }) } })?; d1.insert(rt::Value::str("uomDisplayName"), { let b5 = { let b6 = rt::Value::Bool({ let c7 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?; let c8 = rt::Value::Int(1); rt::ops::eq(&c7, &c8)? }); if !rt::ops::truth(&b6)? { b6 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "product_uom_id")?, "display_name")? } }; if rt::ops::truth(&b5)? { b5 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "product_id")?, "uom_id")?, "display_name")? } })?; rt::Value::dict(d1) });
+}
+return Ok({ let mut d9 = rt::Dict::default(); d9.insert(rt::Value::str("quantity"), rt::Value::Int(0))?; rt::Value::dict(d9) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move.line._get_product_catalog_lines_data")
+}
+
 /// `account.move.line._get_reconciliation_aml_field_value`, addons/account/models/account_move_line.py:2171-2176
 pub fn account_move_line___get_reconciliation_aml_field_value(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -23552,7 +23709,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._name`, addons/account/models/account_move_line.py:21-21
 pub fn account_move_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._name#83.616", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._name#84.616", |ctx| {
 Ok(rt::Value::str("account.move.line"))
 })?, args)
 }
@@ -23720,7 +23877,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._order`, addons/account/models/account_move_line.py:24-24
 pub fn account_move_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._order#83.716", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._order#84.716", |ctx| {
 Ok(rt::Value::str("date desc, move_name desc, id"))
 })?, args)
 }
@@ -24536,7 +24693,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._rec_names_search`, addons/account/models/account_move_line.py:26-26
 pub fn account_move_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._rec_names_search#83.792", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._rec_names_search#84.792", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("move_id"), rt::Value::str("product_id")]))
 })?, args)
 }
@@ -26448,7 +26605,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._description`, addons/account/wizard/account_move_reversal.py:12-12
 pub fn account_move_reversal___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._description#90.328", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._description#91.328", |ctx| {
 Ok(rt::Value::str("Account Move Reversal"))
 })?, args)
 }
@@ -26476,7 +26633,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._name`, addons/account/wizard/account_move_reversal.py:11-11
 pub fn account_move_reversal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._name#90.292", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._name#91.292", |ctx| {
 Ok(rt::Value::str("account.move.reversal"))
 })?, args)
 }
@@ -27099,7 +27256,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._description`, addons/account/models/account_partial_reconcile.py:12-12
 pub fn account_partial_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._description#116.332", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._description#117.332", |ctx| {
 Ok(rt::Value::str("Partial Reconcile"))
 })?, args)
 }
@@ -27272,7 +27429,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._name`, addons/account/models/account_partial_reconcile.py:11-11
 pub fn account_partial_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._name#116.292", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._name#117.292", |ctx| {
 Ok(rt::Value::str("account.partial.reconcile"))
 })?, args)
 }
@@ -28733,7 +28890,7 @@ Ok(rt::Value::None)
 
 /// `account.payment._description`, addons/account/models/account_payment.py:10-10
 pub fn account_payment___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._description#86.307", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._description#87.307", |ctx| {
 Ok(rt::Value::str("Payments"))
 })?, args)
 }
@@ -29019,14 +29176,14 @@ Ok(rt::Value::None)
 
 /// `account.payment._name`, addons/account/models/account_payment.py:8-8
 pub fn account_payment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._name#86.207", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._name#87.207", |ctx| {
 Ok(rt::Value::str("account.payment"))
 })?, args)
 }
 
 /// `account.payment._order`, addons/account/models/account_payment.py:11-11
 pub fn account_payment___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._order#86.337", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._order#87.337", |ctx| {
 Ok(rt::Value::str("date desc, name desc"))
 })?, args)
 }
@@ -29803,7 +29960,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._description`, addons/account/models/account_payment_method.py:9-9
 pub fn account_payment_method___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._description#85.229", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._description#86.229", |ctx| {
 Ok(rt::Value::str("Payment Methods"))
 })?, args)
 }
@@ -29895,7 +30052,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._name`, addons/account/models/account_payment_method.py:8-8
 pub fn account_payment_method___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._name#85.192", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._name#86.192", |ctx| {
 Ok(rt::Value::str("account.payment.method"))
 })?, args)
 }
@@ -29934,7 +30091,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._check_company_domain`, addons/account/models/account_payment_method.py:99-99
 pub fn account_payment_method_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#85.4274", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#86.4274", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -30087,7 +30244,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._description`, addons/account/models/account_payment_method.py:97-97
 pub fn account_payment_method_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._description#85.4209", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._description#86.4209", |ctx| {
 Ok(rt::Value::str("Payment Methods"))
 })?, args)
 }
@@ -30107,14 +30264,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._name`, addons/account/models/account_payment_method.py:96-96
 pub fn account_payment_method_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._name#85.4167", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._name#86.4167", |ctx| {
 Ok(rt::Value::str("account.payment.method.line"))
 })?, args)
 }
 
 /// `account.payment.method.line._order`, addons/account/models/account_payment_method.py:98-98
 pub fn account_payment_method_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._order#85.4246", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._order#86.4246", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -31758,7 +31915,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._description`, addons/account/wizard/account_payment_register.py:14-14
 pub fn account_payment_register___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._description#89.355", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._description#90.355", |ctx| {
 Ok(rt::Value::str("Pay"))
 })?, args)
 }
@@ -32246,7 +32403,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._name`, addons/account/wizard/account_payment_register.py:13-13
 pub fn account_payment_register___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._name#89.316", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._name#90.316", |ctx| {
 Ok(rt::Value::str("account.payment.register"))
 })?, args)
 }
@@ -41073,6 +41230,47 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "base.check_access")
+}
+
+/// `base.check_field_access_rights`, odoo/orm/models.py:3437-3472
+pub fn base__check_field_access_rights(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("check_field_access_rights", args);
+let mut l_self = p.required("self")?;
+let mut l_operation = p.required("operation")?;
+let mut l_field_names = p.required("field_names")?;
+p.finish()?;
+let mut l_field = rt::Value::Unbound;
+let mut l_field_name = rt::Value::Unbound;
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "su")?)? {
+return Ok({ let b1 = rt::call::load(&l_field_names, "field_names")?; if rt::ops::truth(&b1)? { b1 } else { rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?))? } });
+}
+if !(rt::ops::truth(&rt::call::load(&l_field_names, "field_names")?)?) {
+return Ok({ let mut x2: Vec<rt::Value> = Vec::new(); let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, "items", rt::Args::new())?)?; let mut l_field = rt::Value::Unbound;
+let mut l_field_name = rt::Value::Unbound;
+while let Some(v4) = it3.next()? { let mut u5 = rt::ops::unpack(&v4, 2)?;
+let i6 = u5.next().unwrap_or(rt::Value::None);
+l_field_name = i6;
+let i7 = u5.next().unwrap_or(rt::Value::None);
+l_field = i7;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_has_field_access", rt::Args::new().pos(rt::call::load(&l_field, "field")?).pos(rt::call::load(&l_operation, "operation")?))?)? { x2.push(rt::call::load(&l_field_name, "field_name")?); } } rt::Value::list(x2) });
+}
+{
+let mut it8 = rt::builtins::iterate(ctx, &rt::call::load(&l_field_names, "field_names")?)?;
+while let Some(v9) = it8.next()? {
+l_field_name = v9;
+l_field = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, "get", rt::Args::new().pos(rt::call::load(&l_field_name, "field_name")?))?;
+if { let c10 = rt::call::load(&l_field, "field")?; let c11 = rt::Value::None; rt::ops::is(&c10, &c11) } {
+continue;
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_field_access", rt::Args::new().pos(rt::call::load(&l_field, "field")?).pos(rt::call::load(&l_operation, "operation")?))?;
+}
+}
+return Ok(rt::call::load(&l_field_names, "field_names")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "base.check_field_access_rights")
 }
 
 /// `base.filtered_domain`, odoo/orm/models.py:6270-6279
@@ -51384,7 +51582,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._description`, addons/payment/models/payment_transaction.py:26-26
 pub fn payment_transaction___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._description#108.742", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._description#109.742", |ctx| {
 Ok(rt::Value::str("Payment Transaction"))
 })?, args)
 }
@@ -51588,14 +51786,14 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._name`, addons/payment/models/payment_transaction.py:25-25
 pub fn payment_transaction___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._name#108.708", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._name#109.708", |ctx| {
 Ok(rt::Value::str("payment.transaction"))
 })?, args)
 }
 
 /// `payment.transaction._order`, addons/payment/models/payment_transaction.py:27-27
 pub fn payment_transaction___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._order#108.783", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._order#109.783", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -51704,7 +51902,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._rec_name`, addons/payment/models/payment_transaction.py:28-28
 pub fn payment_transaction___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._rec_name#108.806", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._rec_name#109.806", |ctx| {
 Ok(rt::Value::str("reference"))
 })?, args)
 }
@@ -51893,6 +52091,112 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "portal.mixin.get_portal_url")
 }
 
+/// `product.catalog.mixin._default_order_line_values`, addons/product/models/product_catalog_mixin.py:33-37
+pub fn product_catalog_mixin___default_order_line_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_default_order_line_values", args);
+let mut l_self = p.required("self")?;
+let mut l_child_field = p.optional("child_field")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+return Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("quantity"), rt::Value::Int(0))?; d1.insert(rt::Value::str("readOnly"), if rt::ops::truth(&rt::call::load(&l_self, "self")?)? { rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_is_readonly", rt::Args::new())? } else { rt::Value::Bool(false) })?; rt::Value::dict(d1) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.catalog.mixin._default_order_line_values")
+}
+
+/// `product.catalog.mixin._description`, addons/product/models/product_catalog_mixin.py:14-14
+pub fn product_catalog_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("product.catalog.mixin._description#82.539", |ctx| {
+Ok(rt::Value::str("Product Catalog Mixin"))
+})?, args)
+}
+
+/// `product.catalog.mixin._get_action_add_from_catalog_extra_context`, addons/product/models/product_catalog_mixin.py:129-134
+pub fn product_catalog_mixin___get_action_add_from_catalog_extra_context(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_action_add_from_catalog_extra_context", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("display_uom"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "has_group", rt::Args::new().pos(rt::Value::str("uom.group_uom")))?)?; d1.insert(rt::Value::str("product_catalog_order_id"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?)?; d1.insert(rt::Value::str("product_catalog_order_model"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?)?; rt::Value::dict(d1) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.catalog.mixin._get_action_add_from_catalog_extra_context")
+}
+
+/// `product.catalog.mixin._get_product_catalog_domain`, addons/product/models/product_catalog_mixin.py:39-48
+pub fn product_catalog_mixin___get_product_catalog_domain(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_product_catalog_domain", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::ops::binary(rt::ops::Op::BitAnd, &rt::ops::binary(rt::ops::Op::BitOr, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("company_id")).pos(rt::Value::str("=")).pos(rt::Value::Bool(false)))?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("company_id")).pos(rt::Value::str("parent_of")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "id")?))?)?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("type")).pos(rt::Value::str("!=")).pos(rt::Value::str("combo")))?)?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.catalog.mixin._get_product_catalog_domain")
+}
+
+/// `product.catalog.mixin._get_product_catalog_order_data`, addons/product/models/product_catalog_mixin.py:59-88
+pub fn product_catalog_mixin___get_product_catalog_order_data(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_product_catalog_order_data", args);
+let mut l_self = p.required("self")?;
+let mut l_products = p.required("products")?;
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+return Ok({ let mut d1 = rt::Dict::default(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_products, "products")?)?; let mut l_product = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_product = v3;
+d1.insert(rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, "id")?, { let mut d4 = rt::Dict::default(); d4.insert(rt::Value::str("productType"), rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, "type")?)?; d4.insert(rt::Value::str("uomDisplayName"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, "uom_id")?, "display_name")?)?; d4.insert(rt::Value::str("code"), if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, "code")?)? { rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, "code")? } else { rt::Value::str("") })?; rt::Value::dict(d4) })?; } rt::Value::dict(d1) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.catalog.mixin._get_product_catalog_order_data")
+}
+
+/// `product.catalog.mixin._is_readonly`, addons/product/models/product_catalog_mixin.py:136-141
+pub fn product_catalog_mixin___is_readonly(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_is_readonly", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::Value::Bool(false));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.catalog.mixin._is_readonly")
+}
+
+/// `product.catalog.mixin._name`, addons/product/models/product_catalog_mixin.py:13-13
+pub fn product_catalog_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("product.catalog.mixin._name#82.503", |ctx| {
+Ok(rt::Value::str("product.catalog.mixin"))
+})?, args)
+}
+
+/// `product.catalog.mixin.action_add_from_catalog`, addons/product/models/product_catalog_mixin.py:16-31
+pub fn product_catalog_mixin__action_add_from_catalog(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("action_add_from_catalog", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_additional_context = rt::Value::Unbound;
+let mut l_context = rt::Value::Unbound;
+let mut l_kanban_view_id = rt::Value::Unbound;
+let mut l_search_view_id = rt::Value::Unbound;
+l_kanban_view_id = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("product.product_view_kanban_catalog")))?, "id")?;
+l_search_view_id = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("product.product_view_search_catalog")))?, "id")?;
+l_additional_context = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_action_add_from_catalog_extra_context", rt::Args::new())?;
+l_context = { let mut d1 = rt::Dict::default(); rt::ops::update(&mut d1, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?)?; rt::ops::update(&mut d1, &rt::call::load(&l_additional_context, "additional_context")?)?; rt::Value::dict(d1) };
+rt::ops::call_method(ctx, &rt::call::load(&l_context, "context")?, "pop", rt::Args::new().pos(rt::Value::str("form_view_ref")).pos(rt::Value::None))?;
+return Ok({ let mut d2 = rt::Dict::default(); d2.insert(rt::Value::str("type"), rt::Value::str("ir.actions.act_window"))?; d2.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.product.models.product_catalog_mixin", rt::Args::new().pos(rt::Value::str("Products")), [l_context.clone(), rt::Value::Unbound, l_self.clone()])?)?; d2.insert(rt::Value::str("res_model"), rt::Value::str("product.product"))?; d2.insert(rt::Value::str("views"), rt::Value::list(vec![rt::Value::tuple(vec![rt::call::load(&l_kanban_view_id, "kanban_view_id")?, rt::Value::str("kanban")]), rt::Value::tuple(vec![rt::Value::Bool(false), rt::Value::str("form")])]))?; d2.insert(rt::Value::str("search_view_id"), rt::Value::list(vec![rt::call::load(&l_search_view_id, "search_view_id")?, rt::Value::str("search")]))?; d2.insert(rt::Value::str("domain"), rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_product_catalog_domain", rt::Args::new())?)?; d2.insert(rt::Value::str("context"), rt::call::load(&l_context, "context")?)?; rt::Value::dict(d2) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.catalog.mixin.action_add_from_catalog")
+}
+
 /// `product.category._compute_complete_name`, addons/product/models/product_category.py:29-35
 pub fn product_category___compute_complete_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -51995,42 +52299,42 @@ Ok(rt::Value::None)
 
 /// `product.category._description`, addons/product/models/product_category.py:11-11
 pub fn product_category___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._description#99.289", |ctx| {
+rt::ops::class_value(ctx.global("product.category._description#100.289", |ctx| {
 Ok(rt::Value::str("Product Category"))
 })?, args)
 }
 
 /// `product.category._name`, addons/product/models/product_category.py:9-9
 pub fn product_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._name#99.227", |ctx| {
+rt::ops::class_value(ctx.global("product.category._name#100.227", |ctx| {
 Ok(rt::Value::str("product.category"))
 })?, args)
 }
 
 /// `product.category._order`, addons/product/models/product_category.py:15-15
 pub fn product_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._order#99.415", |ctx| {
+rt::ops::class_value(ctx.global("product.category._order#100.415", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
 
 /// `product.category._parent_name`, addons/product/models/product_category.py:12-12
 pub fn product_category___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_name#99.327", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_name#100.327", |ctx| {
 Ok(rt::Value::str("parent_id"))
 })?, args)
 }
 
 /// `product.category._parent_store`, addons/product/models/product_category.py:13-13
 pub fn product_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_store#99.358", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_store#100.358", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `product.category._rec_name`, addons/product/models/product_category.py:14-14
 pub fn product_category___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._rec_name#99.383", |ctx| {
+rt::ops::class_value(ctx.global("product.category._rec_name#100.383", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -52072,7 +52376,7 @@ Ok(rt::Value::None)
 
 /// `product.product._check_company_domain`, addons/product/models/product_product.py:22-22
 pub fn product_product___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._check_company_domain#104.676", |ctx| {
+rt::ops::class_value(ctx.global("product.product._check_company_domain#105.676", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -52465,7 +52769,7 @@ Ok(rt::Value::None)
 
 /// `product.product._description`, addons/product/models/product_product.py:18-18
 pub fn product_product___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._description#104.491", |ctx| {
+rt::ops::class_value(ctx.global("product.product._description#105.491", |ctx| {
 Ok(rt::Value::str("Product Variant"))
 })?, args)
 }
@@ -52638,21 +52942,21 @@ Ok(rt::Value::None)
 
 /// `product.product._inherits`, addons/product/models/product_product.py:19-19
 pub fn product_product___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._inherits#104.528", |ctx| {
+rt::ops::class_value(ctx.global("product.product._inherits#105.528", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("product.template"), rt::Value::str("product_tmpl_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `product.product._name`, addons/product/models/product_product.py:17-17
 pub fn product_product___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._name#104.461", |ctx| {
+rt::ops::class_value(ctx.global("product.product._name#105.461", |ctx| {
 Ok(rt::Value::str("product.product"))
 })?, args)
 }
 
 /// `product.product._order`, addons/product/models/product_product.py:21-21
 pub fn product_product___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._order#104.638", |ctx| {
+rt::ops::class_value(ctx.global("product.product._order#105.638", |ctx| {
 Ok(rt::Value::str("default_code, name, id"))
 })?, args)
 }
@@ -53214,7 +53518,7 @@ Ok(rt::Value::None)
 
 /// `product.template._check_company_domain`, addons/product/models/product_template.py:24-24
 pub fn product_template___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._check_company_domain#100.701", |ctx| {
+rt::ops::class_value(ctx.global("product.template._check_company_domain#101.701", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -53772,7 +54076,7 @@ pub fn product_template___create_variant_ids(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `product.template._description`, addons/product/models/product_template.py:21-21
 pub fn product_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._description#100.603", |ctx| {
+rt::ops::class_value(ctx.global("product.template._description#101.603", |ctx| {
 Ok(rt::Value::str("Product"))
 })?, args)
 }
@@ -54213,14 +54517,14 @@ Ok(rt::Value::None)
 
 /// `product.template._name`, addons/product/models/product_template.py:19-19
 pub fn product_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._name#100.503", |ctx| {
+rt::ops::class_value(ctx.global("product.template._name#101.503", |ctx| {
 Ok(rt::Value::str("product.template"))
 })?, args)
 }
 
 /// `product.template._order`, addons/product/models/product_template.py:22-22
 pub fn product_template___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._order#100.632", |ctx| {
+rt::ops::class_value(ctx.global("product.template._order#101.632", |ctx| {
 Ok(rt::Value::str("is_favorite desc, name"))
 })?, args)
 }
@@ -54507,7 +54811,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._description`, addons/product/models/product_template_attribute_line.py:15-15
 pub fn product_template_attribute_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._description#105.581", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._description#106.581", |ctx| {
 Ok(rt::Value::str("Product Template Attribute Line"))
 })?, args)
 }
@@ -54528,28 +54832,28 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._name`, addons/product/models/product_template_attribute_line.py:12-12
 pub fn product_template_attribute_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._name#105.450", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._name#106.450", |ctx| {
 Ok(rt::Value::str("product.template.attribute.line"))
 })?, args)
 }
 
 /// `product.template.attribute.line._order`, addons/product/models/product_template_attribute_line.py:16-16
 pub fn product_template_attribute_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._order#105.634", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._order#106.634", |ctx| {
 Ok(rt::Value::str("sequence, attribute_id, id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_name`, addons/product/models/product_template_attribute_line.py:13-13
 pub fn product_template_attribute_line___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#105.496", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#106.496", |ctx| {
 Ok(rt::Value::str("attribute_id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_names_search`, addons/product/models/product_template_attribute_line.py:14-14
 pub fn product_template_attribute_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#105.527", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#106.527", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("attribute_id"), rt::Value::str("value_ids")]))
 })?, args)
 }
@@ -54796,7 +55100,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._description`, addons/product/models/product_template_attribute_value.py:16-16
 pub fn product_template_attribute_value___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._description#106.507", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._description#107.507", |ctx| {
 Ok(rt::Value::str("Product Template Attribute Value"))
 })?, args)
 }
@@ -54866,7 +55170,7 @@ pub fn product_template_attribute_value___is_from_single_value_line(_ctx: &rt::C
 
 /// `product.template.attribute.value._name`, addons/product/models/product_template_attribute_value.py:15-15
 pub fn product_template_attribute_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._name#106.460", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._name#107.460", |ctx| {
 Ok(rt::Value::str("product.template.attribute.value"))
 })?, args)
 }
@@ -54893,7 +55197,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._order`, addons/product/models/product_template_attribute_value.py:17-17
 pub fn product_template_attribute_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._order#106.561", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._order#107.561", |ctx| {
 Ok(rt::Value::str("attribute_line_id, product_attribute_value_id, id"))
 })?, args)
 }
@@ -56520,28 +56824,28 @@ Ok(rt::Value::None)
 
 /// `res.country._description`, odoo/addons/base/models/res_country.py:34-34
 pub fn res_country___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._description#101.674", |ctx| {
+rt::ops::class_value(ctx.global("res.country._description#102.674", |ctx| {
 Ok(rt::Value::str("Country"))
 })?, args)
 }
 
 /// `res.country._name`, odoo/addons/base/models/res_country.py:33-33
 pub fn res_country___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._name#101.648", |ctx| {
+rt::ops::class_value(ctx.global("res.country._name#102.648", |ctx| {
 Ok(rt::Value::str("res.country"))
 })?, args)
 }
 
 /// `res.country._order`, odoo/addons/base/models/res_country.py:35-35
 pub fn res_country___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._order#101.703", |ctx| {
+rt::ops::class_value(ctx.global("res.country._order#102.703", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.country._rec_names_search`, odoo/addons/base/models/res_country.py:36-36
 pub fn res_country___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._rec_names_search#101.727", |ctx| {
+rt::ops::class_value(ctx.global("res.country._rec_names_search#102.727", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -56618,14 +56922,14 @@ Ok(rt::Value::None)
 
 /// `res.country.group._description`, odoo/addons/base/models/res_country.py:183-183
 pub fn res_country_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._description#101.7704", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._description#102.7704", |ctx| {
 Ok(rt::Value::str("Country Group"))
 })?, args)
 }
 
 /// `res.country.group._name`, odoo/addons/base/models/res_country.py:182-182
 pub fn res_country_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._name#101.7672", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._name#102.7672", |ctx| {
 Ok(rt::Value::str("res.country.group"))
 })?, args)
 }
@@ -56714,28 +57018,28 @@ Ok(rt::Value::None)
 
 /// `res.country.state._description`, odoo/addons/base/models/res_country.py:210-210
 pub fn res_country_state___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._description#101.8571", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._description#102.8571", |ctx| {
 Ok(rt::Value::str("Country state"))
 })?, args)
 }
 
 /// `res.country.state._name`, odoo/addons/base/models/res_country.py:209-209
 pub fn res_country_state___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._name#101.8539", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._name#102.8539", |ctx| {
 Ok(rt::Value::str("res.country.state"))
 })?, args)
 }
 
 /// `res.country.state._order`, odoo/addons/base/models/res_country.py:211-211
 pub fn res_country_state___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._order#101.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._order#102.8606", |ctx| {
 Ok(rt::Value::str("code, id"))
 })?, args)
 }
 
 /// `res.country.state._rec_names_search`, odoo/addons/base/models/res_country.py:212-212
 pub fn res_country_state___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._rec_names_search#101.8630", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._rec_names_search#102.8630", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -63959,7 +64263,7 @@ Ok(rt::Value::None)
 
 /// `uom.uom._description`, addons/uom/models/uom_uom.py:19-19
 pub fn uom_uom___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._description#102.471", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._description#103.471", |ctx| {
 Ok(rt::Value::str("Product Unit of Measure"))
 })?, args)
 }
@@ -63983,28 +64287,28 @@ Ok(rt::Value::None)
 
 /// `uom.uom._name`, addons/uom/models/uom_uom.py:18-18
 pub fn uom_uom___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._name#102.449", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._name#103.449", |ctx| {
 Ok(rt::Value::str("uom.uom"))
 })?, args)
 }
 
 /// `uom.uom._order`, addons/uom/models/uom_uom.py:22-22
 pub fn uom_uom___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._order#102.578", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._order#103.578", |ctx| {
 Ok(rt::Value::str("sequence, relative_uom_id, id"))
 })?, args)
 }
 
 /// `uom.uom._parent_name`, addons/uom/models/uom_uom.py:20-20
 pub fn uom_uom___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_name#102.516", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_name#103.516", |ctx| {
 Ok(rt::Value::str("relative_uom_id"))
 })?, args)
 }
 
 /// `uom.uom._parent_store`, addons/uom/models/uom_uom.py:21-21
 pub fn uom_uom___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_store#102.553", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_store#103.553", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -79941,6 +80245,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "", name: "action_archive", f: base__action_archive },
     rt::Method { model: "", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "", name: "check_access", f: base__check_access },
+    rt::Method { model: "", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "", name: "get_property_definition", f: base__get_property_definition },
@@ -80028,6 +80333,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "_unknown", name: "action_archive", f: base__action_archive },
     rt::Method { model: "_unknown", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "_unknown", name: "check_access", f: base__check_access },
+    rt::Method { model: "_unknown", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "_unknown", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "_unknown", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "_unknown", name: "get_property_definition", f: base__get_property_definition },
@@ -80234,6 +80540,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.account", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.account", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.account", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.account", name: "default_get", f: account_account__default_get },
     rt::Method { model: "account.account", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.account", name: "get_base_url", f: base__get_base_url },
@@ -80330,6 +80637,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account.tag", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.account.tag", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.account.tag", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.account.tag", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.account.tag", name: "create", f: account_account_tag__create },
     rt::Method { model: "account.account.tag", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.account.tag", name: "get_base_url", f: base__get_base_url },
@@ -80495,6 +80803,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.analytic.account", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.analytic.account", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.analytic.account", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.analytic.account", name: "copy_data", f: account_analytic_account__copy_data },
     rt::Method { model: "account.analytic.account", name: "create", f: mail_thread__create },
     rt::Method { model: "account.analytic.account", name: "filtered_domain", f: base__filtered_domain },
@@ -80594,6 +80903,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.applicability", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.analytic.applicability", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.analytic.applicability", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.analytic.applicability", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.analytic.applicability", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.analytic.applicability", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.analytic.applicability", name: "get_property_definition", f: base__get_property_definition },
@@ -80695,6 +81005,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.distribution.model", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.analytic.distribution.model", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.analytic.distribution.model", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.analytic.distribution.model", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.analytic.distribution.model", name: "create", f: analytic_mixin__create },
     rt::Method { model: "account.analytic.distribution.model", name: "filtered_domain", f: analytic_mixin__filtered_domain },
     rt::Method { model: "account.analytic.distribution.model", name: "get_base_url", f: base__get_base_url },
@@ -80799,6 +81110,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.line", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.analytic.line", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.analytic.line", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.analytic.line", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.analytic.line", name: "create", f: account_analytic_line__create },
     rt::Method { model: "account.analytic.line", name: "default_get", f: analytic_plan_fields_mixin__default_get },
     rt::Method { model: "account.analytic.line", name: "fields_get", f: analytic_plan_fields_mixin__fields_get },
@@ -80905,6 +81217,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.analytic.plan", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.analytic.plan", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.analytic.plan", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.analytic.plan", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.analytic.plan", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.analytic.plan", name: "get_property_definition", f: base__get_property_definition },
@@ -81009,6 +81322,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.bank.statement", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.bank.statement", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.bank.statement", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.bank.statement", name: "create", f: account_bank_statement__create },
     rt::Method { model: "account.bank.statement", name: "default_get", f: account_bank_statement__default_get },
     rt::Method { model: "account.bank.statement", name: "filtered_domain", f: base__filtered_domain },
@@ -81113,6 +81427,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement.line", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.bank.statement.line", name: "action_undo_reconciliation", f: account_bank_statement_line__action_undo_reconciliation },
     rt::Method { model: "account.bank.statement.line", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.bank.statement.line", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.bank.statement.line", name: "create", f: account_bank_statement_line__create },
     rt::Method { model: "account.bank.statement.line", name: "default_get", f: account_bank_statement_line__default_get },
     rt::Method { model: "account.bank.statement.line", name: "filtered_domain", f: base__filtered_domain },
@@ -81205,6 +81520,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.cash.rounding", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.cash.rounding", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.cash.rounding", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.cash.rounding", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.cash.rounding", name: "compute_difference", f: account_cash_rounding__compute_difference },
     rt::Method { model: "account.cash.rounding", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.cash.rounding", name: "get_base_url", f: base__get_base_url },
@@ -81299,6 +81615,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.chart.template", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.chart.template", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.chart.template", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.chart.template", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.chart.template", name: "company_xmlid", f: account_chart_template__company_xmlid },
     rt::Method { model: "account.chart.template", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.chart.template", name: "get_base_url", f: base__get_base_url },
@@ -81401,6 +81718,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.fiscal.position", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.fiscal.position", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.fiscal.position", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.fiscal.position", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.fiscal.position", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.fiscal.position", name: "get_property_definition", f: base__get_property_definition },
@@ -81492,6 +81810,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position.account", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.fiscal.position.account", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.fiscal.position.account", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.fiscal.position.account", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.fiscal.position.account", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.fiscal.position.account", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.fiscal.position.account", name: "get_property_definition", f: base__get_property_definition },
@@ -81580,6 +81899,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.full.reconcile", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.full.reconcile", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.full.reconcile", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.full.reconcile", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.full.reconcile", name: "create", f: account_full_reconcile__create },
     rt::Method { model: "account.full.reconcile", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.full.reconcile", name: "get_base_url", f: base__get_base_url },
@@ -81675,6 +81995,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.group", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.group", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.group", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.group", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.group", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.group", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.group", name: "get_property_definition", f: base__get_property_definition },
@@ -81865,6 +82186,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.journal", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.journal", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.journal", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.journal", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.journal", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.journal", name: "get_portal_url", f: portal_mixin__get_portal_url },
@@ -81959,6 +82281,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal.group", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.journal.group", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.journal.group", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.journal.group", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.journal.group", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.journal.group", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.journal.group", name: "get_property_definition", f: base__get_property_definition },
@@ -82055,6 +82378,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.lock_exception", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.lock_exception", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.lock_exception", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.lock_exception", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.lock_exception", name: "copy", f: account_lock_exception__copy },
     rt::Method { model: "account.lock_exception", name: "create", f: account_lock_exception__create },
     rt::Method { model: "account.lock_exception", name: "filtered_domain", f: base__filtered_domain },
@@ -82701,6 +83025,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_get_installments_data", f: account_move_line___get_installments_data },
     rt::Method { model: "account.move.line", name: "_get_integrity_hash_fields", f: account_move_line___get_integrity_hash_fields },
     rt::Method { model: "account.move.line", name: "_get_lock_date_protected_fields", f: account_move_line___get_lock_date_protected_fields },
+    rt::Method { model: "account.move.line", name: "_get_product_catalog_lines_data", f: account_move_line___get_product_catalog_lines_data },
     rt::Method { model: "account.move.line", name: "_get_reconciliation_aml_field_value", f: account_move_line___get_reconciliation_aml_field_value },
     rt::Method { model: "account.move.line", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
     rt::Method { model: "account.move.line", name: "_has_cycle", f: base___has_cycle },
@@ -82897,6 +83222,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.reversal", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.move.reversal", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.move.reversal", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.move.reversal", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.move.reversal", name: "default_get", f: account_move_reversal__default_get },
     rt::Method { model: "account.move.reversal", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.move.reversal", name: "get_base_url", f: base__get_base_url },
@@ -83002,6 +83328,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.partial.reconcile", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.partial.reconcile", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.partial.reconcile", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.partial.reconcile", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.partial.reconcile", name: "create", f: account_partial_reconcile__create },
     rt::Method { model: "account.partial.reconcile", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.partial.reconcile", name: "get_base_url", f: base__get_base_url },
@@ -83218,6 +83545,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.payment", name: "action_validate", f: account_payment__action_validate },
     rt::Method { model: "account.payment", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.payment", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.payment", name: "copy_data", f: account_payment__copy_data },
     rt::Method { model: "account.payment", name: "create", f: account_payment__create },
     rt::Method { model: "account.payment", name: "filtered_domain", f: base__filtered_domain },
@@ -83320,6 +83648,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.payment.method", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.payment.method", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.payment.method", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.payment.method", name: "create", f: account_payment_method__create },
     rt::Method { model: "account.payment.method", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.payment.method", name: "get_base_url", f: base__get_base_url },
@@ -83414,6 +83743,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method.line", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.payment.method.line", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.payment.method.line", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.payment.method.line", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.payment.method.line", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.payment.method.line", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.payment.method.line", name: "get_property_definition", f: base__get_property_definition },
@@ -83551,6 +83881,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.register", name: "action_create_payments", f: account_payment_register__action_create_payments },
     rt::Method { model: "account.payment.register", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.payment.register", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.payment.register", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.payment.register", name: "default_get", f: account_payment_register__default_get },
     rt::Method { model: "account.payment.register", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.payment.register", name: "get_base_url", f: base__get_base_url },
@@ -83653,6 +83984,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.payment.term", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.payment.term", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.payment.term", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.payment.term", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.payment.term", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.payment.term", name: "get_property_definition", f: base__get_property_definition },
@@ -83748,6 +84080,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term.line", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.payment.term.line", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.payment.term.line", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.payment.term.line", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.payment.term.line", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.payment.term.line", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.payment.term.line", name: "get_property_definition", f: base__get_property_definition },
@@ -83976,6 +84309,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.tax", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.tax", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.tax", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.tax", name: "compute_all", f: account_tax__compute_all },
     rt::Method { model: "account.tax", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.tax", name: "flatten_taxes_hierarchy", f: account_tax__flatten_taxes_hierarchy },
@@ -84077,6 +84411,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.group", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.tax.group", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.tax.group", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.tax.group", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.tax.group", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.tax.group", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.tax.group", name: "get_property_definition", f: base__get_property_definition },
@@ -84170,6 +84505,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.repartition.line", name: "action_archive", f: base__action_archive },
     rt::Method { model: "account.tax.repartition.line", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "account.tax.repartition.line", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.tax.repartition.line", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "account.tax.repartition.line", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "account.tax.repartition.line", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "account.tax.repartition.line", name: "get_property_definition", f: base__get_property_definition },
@@ -84265,6 +84601,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.mixin", name: "action_archive", f: base__action_archive },
     rt::Method { model: "analytic.mixin", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "analytic.mixin", name: "check_access", f: base__check_access },
+    rt::Method { model: "analytic.mixin", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "analytic.mixin", name: "create", f: analytic_mixin__create },
     rt::Method { model: "analytic.mixin", name: "filtered_domain", f: analytic_mixin__filtered_domain },
     rt::Method { model: "analytic.mixin", name: "get_base_url", f: base__get_base_url },
@@ -84360,6 +84697,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.plan.fields.mixin", name: "action_archive", f: base__action_archive },
     rt::Method { model: "analytic.plan.fields.mixin", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "analytic.plan.fields.mixin", name: "check_access", f: base__check_access },
+    rt::Method { model: "analytic.plan.fields.mixin", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "analytic.plan.fields.mixin", name: "default_get", f: analytic_plan_fields_mixin__default_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "fields_get", f: analytic_plan_fields_mixin__fields_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "filtered_domain", f: base__filtered_domain },
@@ -84450,6 +84788,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "base", name: "action_archive", f: base__action_archive },
     rt::Method { model: "base", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "base", name: "check_access", f: base__check_access },
+    rt::Method { model: "base", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "base", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "base", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "base", name: "get_property_definition", f: base__get_property_definition },
@@ -84538,6 +84877,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.own", name: "action_archive", f: base__action_archive },
     rt::Method { model: "change.password.own", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "change.password.own", name: "check_access", f: base__check_access },
+    rt::Method { model: "change.password.own", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "change.password.own", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "change.password.own", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "change.password.own", name: "get_property_definition", f: base__get_property_definition },
@@ -84626,6 +84966,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.user", name: "action_archive", f: base__action_archive },
     rt::Method { model: "change.password.user", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "change.password.user", name: "check_access", f: base__check_access },
+    rt::Method { model: "change.password.user", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "change.password.user", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "change.password.user", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "change.password.user", name: "get_property_definition", f: base__get_property_definition },
@@ -84714,6 +85055,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.wizard", name: "action_archive", f: base__action_archive },
     rt::Method { model: "change.password.wizard", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "change.password.wizard", name: "check_access", f: base__check_access },
+    rt::Method { model: "change.password.wizard", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "change.password.wizard", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "change.password.wizard", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "change.password.wizard", name: "get_property_definition", f: base__get_property_definition },
@@ -84802,6 +85144,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "decimal.precision", name: "action_archive", f: base__action_archive },
     rt::Method { model: "decimal.precision", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "decimal.precision", name: "check_access", f: base__check_access },
+    rt::Method { model: "decimal.precision", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "decimal.precision", name: "create", f: decimal_precision__create },
     rt::Method { model: "decimal.precision", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "decimal.precision", name: "get_base_url", f: base__get_base_url },
@@ -84893,6 +85236,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.address.mixin", name: "action_archive", f: base__action_archive },
     rt::Method { model: "format.address.mixin", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "format.address.mixin", name: "check_access", f: base__check_access },
+    rt::Method { model: "format.address.mixin", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "format.address.mixin", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "format.address.mixin", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "format.address.mixin", name: "get_property_definition", f: base__get_property_definition },
@@ -84981,6 +85325,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.vat.label.mixin", name: "action_archive", f: base__action_archive },
     rt::Method { model: "format.vat.label.mixin", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "format.vat.label.mixin", name: "check_access", f: base__check_access },
+    rt::Method { model: "format.vat.label.mixin", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "format.vat.label.mixin", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "format.vat.label.mixin", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "format.vat.label.mixin", name: "get_property_definition", f: base__get_property_definition },
@@ -85072,6 +85417,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.config_parameter", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.config_parameter", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.config_parameter", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.config_parameter", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.config_parameter", name: "create", f: ir_config_parameter__create },
     rt::Method { model: "ir.config_parameter", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.config_parameter", name: "get_base_url", f: base__get_base_url },
@@ -85167,6 +85513,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.default", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.default", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.default", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.default", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.default", name: "create", f: ir_default__create },
     rt::Method { model: "ir.default", name: "discard_values", f: ir_default__discard_values },
     rt::Method { model: "ir.default", name: "filtered_domain", f: base__filtered_domain },
@@ -85262,6 +85609,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.model", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.model", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.model", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.model", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.model", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "ir.model", name: "get_property_definition", f: base__get_property_definition },
@@ -85354,6 +85702,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.access", name: "call_cache_clearing_methods", f: ir_model_access__call_cache_clearing_methods },
     rt::Method { model: "ir.model.access", name: "check", f: ir_model_access__check },
     rt::Method { model: "ir.model.access", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.model.access", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.model.access", name: "create", f: ir_model_access__create },
     rt::Method { model: "ir.model.access", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.model.access", name: "get_base_url", f: base__get_base_url },
@@ -85445,6 +85794,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.constraint", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.model.constraint", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.model.constraint", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.model.constraint", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.model.constraint", name: "copy_data", f: ir_model_constraint__copy_data },
     rt::Method { model: "ir.model.constraint", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.model.constraint", name: "get_base_url", f: base__get_base_url },
@@ -85537,6 +85887,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.data", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.model.data", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.model.data", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.model.data", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.model.data", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.model.data", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "ir.model.data", name: "get_property_definition", f: base__get_property_definition },
@@ -85627,6 +85978,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.model.fields", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.model.fields", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.model.fields", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.model.fields", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.model.fields", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "ir.model.fields", name: "get_property_definition", f: base__get_property_definition },
@@ -85715,6 +86067,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields.selection", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.model.fields.selection", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.model.fields.selection", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.model.fields.selection", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.model.fields.selection", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.model.fields.selection", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "ir.model.fields.selection", name: "get_property_definition", f: base__get_property_definition },
@@ -85802,6 +86155,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.inherit", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.model.inherit", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.model.inherit", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.model.inherit", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.model.inherit", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.model.inherit", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "ir.model.inherit", name: "get_property_definition", f: base__get_property_definition },
@@ -85891,6 +86245,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.relation", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.model.relation", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.model.relation", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.model.relation", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.model.relation", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.model.relation", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "ir.model.relation", name: "get_property_definition", f: base__get_property_definition },
@@ -85986,6 +86341,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.rule", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.rule", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.rule", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.rule", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.rule", name: "create", f: ir_rule__create },
     rt::Method { model: "ir.rule", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.rule", name: "get_base_url", f: base__get_base_url },
@@ -86083,6 +86439,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.sequence", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.sequence", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.sequence", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.sequence", name: "create", f: ir_sequence__create },
     rt::Method { model: "ir.sequence", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "ir.sequence", name: "get_base_url", f: base__get_base_url },
@@ -86181,6 +86538,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence.date_range", name: "action_archive", f: base__action_archive },
     rt::Method { model: "ir.sequence.date_range", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "ir.sequence.date_range", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.sequence.date_range", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "ir.sequence.date_range", name: "create", f: ir_sequence_date_range__create },
     rt::Method { model: "ir.sequence.date_range", name: "default_get", f: ir_sequence_date_range__default_get },
     rt::Method { model: "ir.sequence.date_range", name: "filtered_domain", f: base__filtered_domain },
@@ -86277,6 +86635,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity", name: "action_notify", f: mail_activity__action_notify },
     rt::Method { model: "mail.activity", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.activity", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.activity", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.activity", name: "create", f: mail_activity__create },
     rt::Method { model: "mail.activity", name: "default_get", f: mail_activity__default_get },
     rt::Method { model: "mail.activity", name: "filtered_domain", f: base__filtered_domain },
@@ -86368,6 +86727,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.activity.mixin", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.activity.mixin", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.activity.mixin", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.activity.mixin", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "mail.activity.mixin", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "mail.activity.mixin", name: "get_property_definition", f: base__get_property_definition },
@@ -86465,6 +86825,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.alias", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.alias", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.alias", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.alias", name: "create", f: mail_alias__create },
     rt::Method { model: "mail.alias", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "mail.alias", name: "get_base_url", f: base__get_base_url },
@@ -86559,6 +86920,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias.domain", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.alias.domain", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.alias.domain", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.alias.domain", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.alias.domain", name: "create", f: mail_alias_domain__create },
     rt::Method { model: "mail.alias.domain", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "mail.alias.domain", name: "get_base_url", f: base__get_base_url },
@@ -86654,6 +87016,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.followers", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.followers", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.followers", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.followers", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.followers", name: "create", f: mail_followers__create },
     rt::Method { model: "mail.followers", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "mail.followers", name: "get_base_url", f: base__get_base_url },
@@ -86745,6 +87108,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.guest", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.guest", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.guest", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.guest", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.guest", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "mail.guest", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "mail.guest", name: "get_property_definition", f: base__get_property_definition },
@@ -86855,6 +87219,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.message", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.message", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.message", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.message", name: "copy_data", f: mail_message__copy_data },
     rt::Method { model: "mail.message", name: "create", f: mail_message__create },
     rt::Method { model: "mail.message", name: "default_get", f: mail_message__default_get },
@@ -86951,6 +87316,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message.subtype", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.message.subtype", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.message.subtype", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.message.subtype", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.message.subtype", name: "create", f: mail_message_subtype__create },
     rt::Method { model: "mail.message.subtype", name: "default_subtypes", f: mail_message_subtype__default_subtypes },
     rt::Method { model: "mail.message.subtype", name: "filtered_domain", f: base__filtered_domain },
@@ -87044,6 +87410,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.notification", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.notification", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.notification", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.notification", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.notification", name: "create", f: mail_notification__create },
     rt::Method { model: "mail.notification", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "mail.notification", name: "get_base_url", f: base__get_base_url },
@@ -87135,6 +87502,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.scheduled.message", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.scheduled.message", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.scheduled.message", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.scheduled.message", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.scheduled.message", name: "create", f: mail_scheduled_message__create },
     rt::Method { model: "mail.scheduled.message", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "mail.scheduled.message", name: "get_base_url", f: base__get_base_url },
@@ -87297,6 +87665,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.thread", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.thread", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.thread", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.thread", name: "copy_data", f: mail_thread__copy_data },
     rt::Method { model: "mail.thread", name: "create", f: mail_thread__create },
     rt::Method { model: "mail.thread", name: "filtered_domain", f: base__filtered_domain },
@@ -87467,6 +87836,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.thread.main.attachment", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.thread.main.attachment", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.thread.main.attachment", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.thread.main.attachment", name: "copy_data", f: mail_thread__copy_data },
     rt::Method { model: "mail.thread.main.attachment", name: "create", f: mail_thread__create },
     rt::Method { model: "mail.thread.main.attachment", name: "filtered_domain", f: base__filtered_domain },
@@ -87572,6 +87942,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "action_archive", f: base__action_archive },
     rt::Method { model: "mail.tracking.value", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "mail.tracking.value", name: "check_access", f: base__check_access },
+    rt::Method { model: "mail.tracking.value", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "mail.tracking.value", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "mail.tracking.value", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "mail.tracking.value", name: "get_property_definition", f: base__get_property_definition },
@@ -87676,6 +88047,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "payment.transaction", name: "action_archive", f: base__action_archive },
     rt::Method { model: "payment.transaction", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "payment.transaction", name: "check_access", f: base__check_access },
+    rt::Method { model: "payment.transaction", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "payment.transaction", name: "create", f: payment_transaction__create },
     rt::Method { model: "payment.transaction", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "payment.transaction", name: "get_base_url", f: base__get_base_url },
@@ -87767,6 +88139,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "action_archive", f: base__action_archive },
     rt::Method { model: "portal.mixin", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "portal.mixin", name: "check_access", f: base__check_access },
+    rt::Method { model: "portal.mixin", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "portal.mixin", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "portal.mixin", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "portal.mixin", name: "get_portal_url", f: portal_mixin__get_portal_url },
@@ -87784,6 +88157,101 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "unlink", f: base__unlink },
     rt::Method { model: "portal.mixin", name: "update", f: base__update },
     rt::Method { model: "portal.mixin", name: "with_user", f: base__with_user },
+    rt::Method { model: "product.catalog.mixin", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "product.catalog.mixin", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "product.catalog.mixin", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "product.catalog.mixin", name: "_as_query", f: base___as_query },
+    rt::Method { model: "product.catalog.mixin", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "product.catalog.mixin", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "product.catalog.mixin", name: "_check_access", f: base___check_access },
+    rt::Method { model: "product.catalog.mixin", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "product.catalog.mixin", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "product.catalog.mixin", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "product.catalog.mixin", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "product.catalog.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.catalog.mixin", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "product.catalog.mixin", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "product.catalog.mixin", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "product.catalog.mixin", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "product.catalog.mixin", name: "_default_order_line_values", f: product_catalog_mixin___default_order_line_values },
+    rt::Method { model: "product.catalog.mixin", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "product.catalog.mixin", name: "_description@get", f: product_catalog_mixin___description_get },
+    rt::Method { model: "product.catalog.mixin", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "product.catalog.mixin", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "product.catalog.mixin", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "product.catalog.mixin", name: "_get_action_add_from_catalog_extra_context", f: product_catalog_mixin___get_action_add_from_catalog_extra_context },
+    rt::Method { model: "product.catalog.mixin", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "product.catalog.mixin", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "product.catalog.mixin", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "product.catalog.mixin", name: "_get_product_catalog_domain", f: product_catalog_mixin___get_product_catalog_domain },
+    rt::Method { model: "product.catalog.mixin", name: "_get_product_catalog_order_data", f: product_catalog_mixin___get_product_catalog_order_data },
+    rt::Method { model: "product.catalog.mixin", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "product.catalog.mixin", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "product.catalog.mixin", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "product.catalog.mixin", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "product.catalog.mixin", name: "_init_column", f: base___init_column },
+    rt::Method { model: "product.catalog.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
+    rt::Method { model: "product.catalog.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "product.catalog.mixin", name: "_is_readonly", f: product_catalog_mixin___is_readonly },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "product.catalog.mixin", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "product.catalog.mixin", name: "_modified", f: base___modified },
+    rt::Method { model: "product.catalog.mixin", name: "_modified_triggers", f: base___modified_triggers },
+    rt::Method { model: "product.catalog.mixin", name: "_module@get", f: base___module_get },
+    rt::Method { model: "product.catalog.mixin", name: "_name@get", f: product_catalog_mixin___name_get },
+    rt::Method { model: "product.catalog.mixin", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "product.catalog.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "product.catalog.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "product.catalog.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "product.catalog.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "product.catalog.mixin", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "product.catalog.mixin", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "product.catalog.mixin", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "product.catalog.mixin", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "product.catalog.mixin", name: "_read_format", f: base___read_format },
+    rt::Method { model: "product.catalog.mixin", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "product.catalog.mixin", name: "_search", f: base___search },
+    rt::Method { model: "product.catalog.mixin", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "product.catalog.mixin", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "product.catalog.mixin", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "product.catalog.mixin", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "product.catalog.mixin", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "product.catalog.mixin", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "product.catalog.mixin", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "product.catalog.mixin", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "product.catalog.mixin", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "product.catalog.mixin", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "product.catalog.mixin", name: "action_add_from_catalog", f: product_catalog_mixin__action_add_from_catalog },
+    rt::Method { model: "product.catalog.mixin", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "product.catalog.mixin", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "product.catalog.mixin", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.catalog.mixin", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "product.catalog.mixin", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "product.catalog.mixin", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "product.catalog.mixin", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "product.catalog.mixin", name: "has_access", f: base__has_access },
+    rt::Method { model: "product.catalog.mixin", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "product.catalog.mixin", name: "modified", f: base__modified },
+    rt::Method { model: "product.catalog.mixin", name: "onchange", f: base__onchange },
+    rt::Method { model: "product.catalog.mixin", name: "read", f: base__read },
+    rt::Method { model: "product.catalog.mixin", name: "search", f: base__search },
+    rt::Method { model: "product.catalog.mixin", name: "search_count", f: base__search_count },
+    rt::Method { model: "product.catalog.mixin", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "product.catalog.mixin", name: "search_read", f: base__search_read },
+    rt::Method { model: "product.catalog.mixin", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "product.catalog.mixin", name: "unlink", f: base__unlink },
+    rt::Method { model: "product.catalog.mixin", name: "update", f: base__update },
+    rt::Method { model: "product.catalog.mixin", name: "with_user", f: base__with_user },
     rt::Method { model: "product.category", name: "_CUSTOMER_HEADERS_LIMIT_COUNT@get", f: mail_thread___CUSTOMER_HEADERS_LIMIT_COUNT_get },
     rt::Method { model: "product.category", name: "_add_sql_constraints", f: base___add_sql_constraints },
     rt::Method { model: "product.category", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
@@ -87932,6 +88400,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "action_archive", f: base__action_archive },
     rt::Method { model: "product.category", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "product.category", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.category", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "product.category", name: "copy_data", f: product_category__copy_data },
     rt::Method { model: "product.category", name: "create", f: mail_thread__create },
     rt::Method { model: "product.category", name: "filtered_domain", f: base__filtered_domain },
@@ -88120,6 +88589,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_web_push_truncate_payload", f: mail_thread___web_push_truncate_payload },
     rt::Method { model: "product.product", name: "action_unarchive", f: product_product__action_unarchive },
     rt::Method { model: "product.product", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.product", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "product.product", name: "copy", f: product_product__copy },
     rt::Method { model: "product.product", name: "copy_data", f: mail_thread__copy_data },
     rt::Method { model: "product.product", name: "create", f: product_product__create },
@@ -88224,6 +88694,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.supplierinfo", name: "action_archive", f: base__action_archive },
     rt::Method { model: "product.supplierinfo", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "product.supplierinfo", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.supplierinfo", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "product.supplierinfo", name: "create", f: product_supplierinfo__create },
     rt::Method { model: "product.supplierinfo", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "product.supplierinfo", name: "get_base_url", f: base__get_base_url },
@@ -88428,6 +88899,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "action_archive", f: base__action_archive },
     rt::Method { model: "product.template", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "product.template", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.template", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "product.template", name: "copy", f: product_template__copy },
     rt::Method { model: "product.template", name: "copy_data", f: product_template__copy_data },
     rt::Method { model: "product.template", name: "create", f: product_template__create },
@@ -88534,6 +89006,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.line", name: "action_archive", f: base__action_archive },
     rt::Method { model: "product.template.attribute.line", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "product.template.attribute.line", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.template.attribute.line", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "product.template.attribute.line", name: "create", f: product_template_attribute_line__create },
     rt::Method { model: "product.template.attribute.line", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "product.template.attribute.line", name: "get_base_url", f: base__get_base_url },
@@ -88632,6 +89105,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.value", name: "action_archive", f: base__action_archive },
     rt::Method { model: "product.template.attribute.value", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "product.template.attribute.value", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.template.attribute.value", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "product.template.attribute.value", name: "create", f: product_template_attribute_value__create },
     rt::Method { model: "product.template.attribute.value", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "product.template.attribute.value", name: "get_base_url", f: base__get_base_url },
@@ -88721,6 +89195,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.bank", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.bank", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.bank", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.bank", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.bank", name: "create", f: res_bank__create },
     rt::Method { model: "res.bank", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.bank", name: "get_base_url", f: base__get_base_url },
@@ -88934,6 +89409,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.company", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.company", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.company", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.company", name: "compute_account_tax_fiscal_country", f: res_company__compute_account_tax_fiscal_country },
     rt::Method { model: "res.company", name: "compute_fiscalyear_dates", f: res_company__compute_fiscalyear_dates },
     rt::Method { model: "res.company", name: "copy", f: res_company__copy },
@@ -89034,6 +89510,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.country", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.country", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.country", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.country", name: "create", f: res_country__create },
     rt::Method { model: "res.country", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.country", name: "get_base_url", f: base__get_base_url },
@@ -89125,6 +89602,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.group", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.country.group", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.country.group", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.country.group", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.country.group", name: "create", f: res_country_group__create },
     rt::Method { model: "res.country.group", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.country.group", name: "get_base_url", f: base__get_base_url },
@@ -89215,6 +89693,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.state", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.country.state", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.country.state", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.country.state", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.country.state", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.country.state", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "res.country.state", name: "get_property_definition", f: base__get_property_definition },
@@ -89313,6 +89792,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.currency", name: "amount_to_text", f: res_currency__amount_to_text },
     rt::Method { model: "res.currency", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.currency", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.currency", name: "compare_amounts", f: res_currency__compare_amounts },
     rt::Method { model: "res.currency", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.currency", name: "format", f: res_currency__format },
@@ -89413,6 +89893,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency.rate", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.currency.rate", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.currency.rate", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.currency.rate", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.currency.rate", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.currency.rate", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "res.currency.rate", name: "get_property_definition", f: base__get_property_definition },
@@ -89521,6 +90002,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.groups", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.groups", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.groups", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.groups", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.groups", name: "copy_data", f: res_groups__copy_data },
     rt::Method { model: "res.groups", name: "create", f: res_groups__create },
     rt::Method { model: "res.groups", name: "filtered_domain", f: base__filtered_domain },
@@ -89618,6 +90100,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.lang", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.lang", name: "action_unarchive", f: res_lang__action_unarchive },
     rt::Method { model: "res.lang", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.lang", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.lang", name: "copy_data", f: res_lang__copy_data },
     rt::Method { model: "res.lang", name: "create", f: res_lang__create },
     rt::Method { model: "res.lang", name: "filtered_domain", f: base__filtered_domain },
@@ -89779,6 +90262,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.partner", name: "address_get", f: res_partner__address_get },
     rt::Method { model: "res.partner", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.partner", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.partner", name: "default_get", f: res_partner__default_get },
     rt::Method { model: "res.partner", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.partner", name: "get_base_url", f: base__get_base_url },
@@ -89957,6 +90441,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.partner.bank", name: "build_qr_code_base64", f: res_partner_bank__build_qr_code_base64 },
     rt::Method { model: "res.partner.bank", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.partner.bank", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.partner.bank", name: "copy_data", f: mail_thread__copy_data },
     rt::Method { model: "res.partner.bank", name: "create", f: res_partner_bank__create },
     rt::Method { model: "res.partner.bank", name: "default_get", f: res_partner_bank__default_get },
@@ -90059,6 +90544,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.category", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.partner.category", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.partner.category", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.partner.category", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.partner.category", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.partner.category", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "res.partner.category", name: "get_property_definition", f: base__get_property_definition },
@@ -90148,6 +90634,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.industry", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.partner.industry", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.partner.industry", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.partner.industry", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.partner.industry", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.partner.industry", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "res.partner.industry", name: "get_property_definition", f: base__get_property_definition },
@@ -90273,6 +90760,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users", name: "_validate_properties_definition", f: base___validate_properties_definition },
     rt::Method { model: "res.users", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.users", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.users", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.users", name: "context_get", f: res_users__context_get },
     rt::Method { model: "res.users", name: "copy_data", f: res_users__copy_data },
     rt::Method { model: "res.users", name: "create", f: res_users__create },
@@ -90370,6 +90858,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.users.apikeys", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.users.apikeys", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.users.apikeys", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.users.apikeys", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.users.apikeys", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "res.users.apikeys", name: "get_property_definition", f: base__get_property_definition },
@@ -90459,6 +90948,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.description", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.users.apikeys.description", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.users.apikeys.description", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.users.apikeys.description", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.users.apikeys.description", name: "create", f: res_users_apikeys_description__create },
     rt::Method { model: "res.users.apikeys.description", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.users.apikeys.description", name: "get_base_url", f: base__get_base_url },
@@ -90548,6 +91038,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.show", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.users.apikeys.show", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.users.apikeys.show", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.users.apikeys.show", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.users.apikeys.show", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.users.apikeys.show", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "res.users.apikeys.show", name: "get_property_definition", f: base__get_property_definition },
@@ -90636,6 +91127,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.identitycheck", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.users.identitycheck", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.users.identitycheck", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.users.identitycheck", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.users.identitycheck", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.users.identitycheck", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "res.users.identitycheck", name: "get_property_definition", f: base__get_property_definition },
@@ -90725,6 +91217,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.log", name: "action_archive", f: base__action_archive },
     rt::Method { model: "res.users.log", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.users.log", name: "check_access", f: base__check_access },
+    rt::Method { model: "res.users.log", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "res.users.log", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "res.users.log", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "res.users.log", name: "get_property_definition", f: base__get_property_definition },
@@ -90840,6 +91333,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "sequence.mixin", name: "action_archive", f: base__action_archive },
     rt::Method { model: "sequence.mixin", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "sequence.mixin", name: "check_access", f: base__check_access },
+    rt::Method { model: "sequence.mixin", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "sequence.mixin", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "sequence.mixin", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "sequence.mixin", name: "get_property_definition", f: base__get_property_definition },
@@ -90936,6 +91430,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "snailmail.letter", name: "action_archive", f: base__action_archive },
     rt::Method { model: "snailmail.letter", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "snailmail.letter", name: "check_access", f: base__check_access },
+    rt::Method { model: "snailmail.letter", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "snailmail.letter", name: "create", f: snailmail_letter__create },
     rt::Method { model: "snailmail.letter", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "snailmail.letter", name: "get_base_url", f: base__get_base_url },
@@ -91034,6 +91529,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "uom.uom", name: "action_archive", f: base__action_archive },
     rt::Method { model: "uom.uom", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "uom.uom", name: "check_access", f: base__check_access },
+    rt::Method { model: "uom.uom", name: "check_field_access_rights", f: base__check_field_access_rights },
     rt::Method { model: "uom.uom", name: "filtered_domain", f: base__filtered_domain },
     rt::Method { model: "uom.uom", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "uom.uom", name: "get_property_definition", f: base__get_property_definition },

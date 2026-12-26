@@ -9,16 +9,8 @@ BODY_NOT_STRUCTURED	odoo::account.move.line::_search_payment_date
 BODY_NOT_STRUCTURED	odoo::account.move.line::open_reconcile_view
 BODY_NOT_STRUCTURED	odoo::account.move::_attachment_fields_to_clear
 BODY_NOT_STRUCTURED	odoo::account.move::_can_commit
-BODY_NOT_STRUCTURED	odoo::account.move::_compute_made_sequence_gap
-BODY_NOT_STRUCTURED	odoo::account.move::_default_order_line_values
 BODY_NOT_STRUCTURED	odoo::account.move::_extend_with_attachments
-BODY_NOT_STRUCTURED	odoo::account.move::_get_action_add_from_catalog_extra_context
 BODY_NOT_STRUCTURED	odoo::account.move::_get_invoice_next_payment_values
-BODY_NOT_STRUCTURED	odoo::account.move::_get_product_catalog_domain
-BODY_NOT_STRUCTURED	odoo::account.move::_get_product_catalog_order_data
-BODY_NOT_STRUCTURED	odoo::account.move::_set_next_made_sequence_gap
-BODY_NOT_STRUCTURED	odoo::account.move::action_add_from_catalog
-BODY_NOT_STRUCTURED	odoo::account.move::check_field_access_rights
 BODY_NOT_STRUCTURED	odoo::account.move::message_new
 BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
 BODY_NOT_STRUCTURED	odoo::base::_alias_get_error

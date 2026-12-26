@@ -1389,3 +1389,5 @@ product_template::action_def::_track_filter_for_display	0xFD66
 product_template::action_def::message_new	0xFD67
 uom_uom::action_def::_compute_quantity	0xFD68
 uom_uom::action_def::_get_unece_code	0xFD69
+account_move_line::action_def::_get_product_catalog_lines_data	0xFD6A
+base::action_def::check_field_access_rights	0xFD6B

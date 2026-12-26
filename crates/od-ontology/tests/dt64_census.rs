@@ -203,7 +203,8 @@ fn account_move_census_through_the_dt64_converter() {
     // Re-pinned when the basis became codebook page 1 (`CodebookPage`): the
     // ore-order basis registered 83, but its positions were not the codes the
     // kiosk and RBAC use. On page 1, 42 depends paths and 26 reads name a
-    // field the codebook placed on page 2 (EXO-619).
+    // field the codebook placed on page 2, which is a graph of its own since
+    // (`commercial_document_ext`, EXO-619; the census over both is below).
     //
     // OGAR #443 (EXO-635): @api.onchange and @api.constrains are field
     // triggers, no longer UnportedGuard. Without the crosswalk none of the 20
@@ -309,7 +310,8 @@ fn account_move_census_with_crosswalk_reads() {
     //
     // Re-pinned on codebook page 1 (was 300 on the ore-order basis with the
     // automatic and closure fields appended): 137 defs touch a field on page
-    // 2, the largest block, and wait on EXO-619. One read names a field the
+    // 2, the largest block, which this basis alone does not have (EXO-619: page
+    // 2 is a graph of its own). One read names a field the
     // ore declares but the codebook has not positioned.
     //
     // OGAR #443 (EXO-635): the 20 onchange/constrains defs bind as field
@@ -1120,7 +1122,7 @@ fn class_proposals_map_onto_behaviour_arms() {
     }
     // Re-pinned on codebook page 1. On the ore-order basis 10 of these were
     // metal; on the basis the kiosk and RBAC share, 9 of their methods touch
-    // a page-2 field and wait on EXO-619.
+    // a page-2 field, which is of another graph (EXO-619).
     let page2_dep = "slag UnknownField DependsPath: a field on another page";
     let page2_read = "slag UnknownField Reads: a field on another page";
     let path_dep = "slag UnknownField DependsPath: a relation path";

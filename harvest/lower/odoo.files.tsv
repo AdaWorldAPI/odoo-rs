@@ -64,6 +64,7 @@ addons/mail/models/res_partner.py	a5eb1625c7b0970c
 addons/mail/models/res_users.py	90b5a8f52e12bd52
 addons/payment/models/payment_transaction.py	3e97a088fe559b42
 addons/portal/models/portal_mixin.py	82c02fa93c583dea
+addons/product/models/product_catalog_mixin.py	bf662cd63f1689ef
 addons/product/models/product_category.py	8e45da18ccbc6dc9
 addons/product/models/product_product.py	b63dd8e4fc31f724
 addons/product/models/product_supplierinfo.py	3603a4391970e3ad

@@ -488,6 +488,7 @@ odoo.addons.payment.models.payment_transaction	"The %(tx_label)s %(ref)s of %(fo
 odoo.addons.payment.models.payment_transaction	"The %(tx_label)s %(ref)s of %(formatted_amount)s is pending."
 odoo.addons.payment.models.payment_transaction	"The refund %(ref)s of %(formatted_amount)s has been initiated."
 odoo.addons.payment.models.payment_transaction	"The transaction %(ref)s of %(formatted_amount)s has been initiated."
+odoo.addons.product.models.product_catalog_mixin	"Products"
 odoo.addons.product.models.product_category	"%s (copy)"
 odoo.addons.product.models.product_template	"%s (copy)"
 odoo.addons.product.models.product_template_attribute_line	"On the product %(product)s you cannot transform the attribute %(attribute_src)s into the attribute %(attribute_dest)s."
