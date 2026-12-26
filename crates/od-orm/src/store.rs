@@ -1209,6 +1209,43 @@ impl Store {
         at
     }
 
+    /// Whether a path leads from a record to `id`, by what [`Self::walk`]
+    /// would find, without building what it finds.
+    fn reaches(&self, model: &str, from: i64, path: &[String], id: i64) -> bool {
+        let Some((part, rest)) = path.split_first() else {
+            return from == id;
+        };
+        let Some(field) = self.0.registry.field(model, part) else {
+            return false;
+        };
+        let next = {
+            let rows = self.0.rows.borrow();
+            let slot = rows
+                .get(model)
+                .and_then(|rows| rows.get(&from))
+                .and_then(|row| row.slot(part));
+            match slot {
+                Some(Slot {
+                    value: Value::Records(r),
+                    ..
+                }) => {
+                    if rest.is_empty() {
+                        return r.ids.contains(&id);
+                    }
+                    Some(r.ids.to_vec())
+                }
+                _ => None,
+            }
+        };
+        match next {
+            Some(ids) => ids
+                .into_iter()
+                .any(|next| self.reaches(&field.comodel, next, rest, id)),
+            // A relation that is not stored as such: the long way.
+            None => self.walk(model, from, path).1.contains(&id),
+        }
+    }
+
     fn is_not_given(&self, model: &str, id: i64, name: &str) -> bool {
         let rows = self.0.rows.borrow();
         let row = rows.get(model).and_then(|rows| rows.get(&id));
@@ -1486,8 +1523,7 @@ impl Store {
         for other in others {
             let place = (dependent.model.clone(), other, dependent.field.clone());
             let running = (place.0.clone(), other, field.compute.clone());
-            if seen.contains(&place) || !self.walk(&place.0, other, &dependent.path).1.contains(&id)
-            {
+            if seen.contains(&place) || !self.reaches(&place.0, other, &dependent.path, id) {
                 continue;
             }
             if !self.0.protected.borrow().contains(&place)
@@ -1534,7 +1570,7 @@ impl Store {
                 } else {
                     let leads = |other: &i64| {
                         let part = std::slice::from_ref(part);
-                        self.walk(model, *other, part).1.contains(led)
+                        self.reaches(model, *other, part, *led)
                     };
                     // Through a many2many Odoo reads the other side, in the
                     // order that side has its records in.
