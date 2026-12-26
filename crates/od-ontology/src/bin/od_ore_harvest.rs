@@ -119,24 +119,40 @@ fn harvest_ore(src: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Every `.py` under `dir`, sorted, as paths relative to `src`.
-fn python_under(src: &Path, dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
-    let Ok(entries) = std::fs::read_dir(src.join(dir)) else {
-        return Ok(());
-    };
-    let mut entries: Vec<PathBuf> = entries.filter_map(|e| e.ok().map(|e| e.path())).collect();
-    entries.sort();
-    for path in entries {
-        let rel = path
-            .strip_prefix(src)
-            .map_err(|e| e.to_string())?
-            .to_path_buf();
-        if path.is_dir() {
-            python_under(src, &rel, out)?;
-        } else if path.extension().is_some_and(|x| x == "py") {
-            out.push(rel);
+/// The output of `git -C src <args>`, or what git said when it failed.
+fn git(src: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
+    let out = Command::new("git")
+        .args(["-c", "safe.directory=*", "-C"])
+        .arg(src)
+        .args(args)
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(format!(
+            "git {}: {}",
+            args.join(" "),
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    Ok(out.stdout)
+}
+
+/// Every `.py` under `dir` in the pinned commit, sorted. A directory the
+/// commit does not have gives none: an addon lives under one of two roots.
+fn python_under(src: &Path, dir: &str, out: &mut Vec<String>) -> Result<(), String> {
+    let listed = git(
+        src,
+        &["ls-tree", "-r", "-z", "--name-only", ODOO_REV, "--", dir],
+    )?;
+    let mut found = Vec::new();
+    for path in listed.split(|b| *b == 0).filter(|p| !p.is_empty()) {
+        let path = String::from_utf8(path.to_vec()).map_err(|e| e.to_string())?;
+        if path.ends_with(".py") {
+            found.push(path);
         }
     }
+    found.sort();
+    out.extend(found);
     Ok(())
 }
 
@@ -158,15 +174,16 @@ fn harvest_comodels(src: &Path) -> Result<(), String> {
     let mut files = Vec::new();
     for addon in &closure.addons {
         for root in ["addons", "odoo/addons"] {
-            python_under(src, &Path::new(root).join(addon).join("models"), &mut files)?;
+            python_under(src, &format!("{root}/{addon}/models"), &mut files)?;
         }
     }
     let keep = ["has_field", "has_function", "target", "relation_kind"];
     let mut all = Vec::new();
     for rel in &files {
-        let Ok(source) = std::fs::read_to_string(src.join(rel)) else {
-            continue;
-        };
+        // The file as the pinned commit has it, whatever the working tree
+        // holds: the provenance names the commit.
+        let source = git(src, &["show", &format!("{ODOO_REV}:{rel}")])?;
+        let source = String::from_utf8(source).map_err(|e| format!("{rel}: {e}"))?;
         all.extend(
             pinned_ore::harvest(&source)
                 .into_iter()
