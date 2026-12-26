@@ -13131,7 +13131,7 @@ rt::func("<lambda>", move |ctx, args| {
 let mut p = rt::Params::new("<lambda>", args);
 let mut l_att = p.required("att")?;
 p.finish()?;
-Ok(rt::Value::Bool(!((({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_att, "att")?, "mimetype")?; let c2 = rt::Value::str("text/plain"); rt::ops::eq(&c1, &c2)? }) && (rt::ops::truth(&rt::ops::call_method(ctx, &ctx.host.function(ctx, "odoo.tools.mimetypes.guess_mimetype", rt::Args::new().pos({ let b3 = rt::ops::attr(ctx, &rt::call::load(&l_att, "att")?, "raw")?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::Bytes(std::rc::Rc::<[u8]>::from(&[][..])) } }))?, "endswith", rt::Args::new().pos(rt::Value::str("/xml")))?)?)))))
+Ok(rt::Value::Bool(!((({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_att, "att")?, "mimetype")?; let c2 = rt::Value::str("text/plain"); rt::ops::eq(&c1, &c2)? }) && (rt::ops::truth(&rt::ops::call_method(ctx, &ctx.host.function(ctx, "odoo.tools.mimetypes.guess_mimetype", rt::Args::new().pos({ let b3 = rt::ops::attr(ctx, &rt::call::load(&l_att, "att")?, "raw")?; if rt::ops::truth(&b3)? { b3 } else { ctx.global("odoo.addons.account.models.account_move#342295", |_| Ok(rt::Value::Bytes(std::rc::Rc::<[u8]>::from(&[][..]))))? } }))?, "endswith", rt::Args::new().pos(rt::Value::str("/xml")))?)?)))))
 })
 }))?;
 }
