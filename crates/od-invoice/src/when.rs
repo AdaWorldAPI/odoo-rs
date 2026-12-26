@@ -1,10 +1,16 @@
 //! When a field is computed: `ON :: DO`, called by a change.
 //!
 //! Each method that computes fields is registered in a DT64 `BindStore` at its
-//! address (see [`behaviour`]). Its ON is the mask of the
-//! fields of the record that it depends on, as `@api.depends` names them; a
+//! address (see [`behaviour`]). ON is the population it works on: the records of
+//! the class on the left of the address, which can be narrowed further. It is
+//! never what sets the method off. That is WHEN: a change of the fields
+//! of the record that the method depends on, as `@api.depends` names them; a
 //! relation stands for all that is read through it. The basis of a model are
 //! its fields as they are declared, a position for each.
+//!
+//! A `MethodBinding` has a guard over values for its WHEN and no word for a
+//! change, so the masks of the changes are kept here, by address, and its field
+//! `on` stays empty.
 //!
 //! So what a change makes due on the same record is found in masks. What it
 //! makes due on other records is reached through a relation, and that is not
@@ -65,6 +71,8 @@ pub enum Unplaced {
 pub struct When {
     store: BindStore,
     bases: Bases,
+    /// By address, WHEN it is called: after a change of one of these fields.
+    after: BTreeMap<u32, WideFieldMask>,
     /// By model and method, the fields that it computes.
     computes: BTreeMap<(String, String), WideFieldMask>,
     /// By model: related fields, and those that they follow.
@@ -78,6 +86,7 @@ impl When {
         let mut when = Self {
             store: BindStore::new(),
             bases: Bases::default(),
+            after: BTreeMap::new(),
             computes: BTreeMap::new(),
             follow: BTreeMap::new(),
             unplaced: Vec::new(),
@@ -115,12 +124,12 @@ impl When {
                 continue;
             }
             let read = field.depends.iter().filter_map(|path| path.first());
-            let on = mask(&mut read.map(String::as_str))?;
+            let after = mask(&mut read.map(String::as_str))?;
             let own = mask(&mut std::iter::once(&*field.name))?;
             if !field.related.is_empty() {
                 let of = (model.to_owned(), field.name.clone());
                 self.unplaced.push(Unplaced::Related(of.0.clone(), of.1));
-                self.follow.entry(of.0).or_default().push((on, own));
+                self.follow.entry(of.0).or_default().push((after, own));
                 continue;
             }
             let none = || {
@@ -130,7 +139,7 @@ impl When {
                 )
             };
             let known = methods.entry(&field.compute).or_insert_with(none);
-            known.0.union_with(&on);
+            known.0.union_with(&after);
             known.1.union_with(&own);
         }
         let schema = ClassSchema {
@@ -138,7 +147,7 @@ impl When {
             field_count: fields.len(),
             extent: Extent::DR256_SQ_X64,
         };
-        for (name, (on, computes)) in methods {
+        for (name, (after, computes)) in methods {
             let of = (model.to_owned(), name.to_owned());
             let Some(address) = behaviour::address(model, name) else {
                 self.unplaced.push(Unplaced::NotCompiled(of.0, of.1));
@@ -151,8 +160,8 @@ impl When {
                 id: MethodId(address & 0xFFFF),
                 sig_rev: SigRev(1),
                 name: name.to_owned(),
-                reads: on.clone(),
-                on,
+                reads: after.clone(),
+                on: WideFieldMask::from_positions(&[]),
                 when: None,
                 // What it writes, it writes itself: it has no word for that.
                 effects: Vec::new(),
@@ -164,6 +173,7 @@ impl When {
                 .store
                 .register(&self.bases, address, schema, vec![method]);
             registered.map_err(|e| format!("{model}.{name}: {e:?}"))?;
+            self.after.insert(address, after);
             self.computes.insert(of, computes);
         }
         Ok(())
@@ -177,15 +187,12 @@ impl When {
             if of != model {
                 continue;
             }
-            let there = self.store.resolve(&self.bases, address, REV);
-            let there = there.map_err(|e| format!("{address:#010X}: {e:?}"))?;
-            if there
-                .methods
-                .iter()
-                .any(|m| !m.on.intersect(changed).is_empty())
-            {
-                called.push(address);
+            if self.after[&address].intersect(changed).is_empty() {
+                continue;
             }
+            let there = self.store.resolve(&self.bases, address, REV);
+            there.map_err(|e| format!("{address:#010X}: {e:?}"))?;
+            called.push(address);
         }
         Ok(called)
     }
@@ -202,8 +209,8 @@ impl When {
                 let of = (model.to_owned(), method.name.to_owned());
                 next.union_with(&self.computes[&of]);
             }
-            for (on, own) in self.follow.get(model).into_iter().flatten() {
-                if !on.intersect(&by).is_empty() {
+            for (after, own) in self.follow.get(model).into_iter().flatten() {
+                if !after.intersect(&by).is_empty() {
                     next.union_with(own);
                 }
             }
@@ -224,6 +231,16 @@ impl When {
     #[must_use]
     pub fn unplaced(&self) -> &[Unplaced] {
         &self.unplaced
+    }
+
+    /// What is registered at `address`.
+    pub fn binding(&self, address: u32) -> Result<&MethodBinding, String> {
+        let there = self.store.resolve(&self.bases, address, REV);
+        let there = there.map_err(|e| format!("{address:#010X}: {e:?}"))?;
+        there
+            .methods
+            .first()
+            .ok_or_else(|| format!("{address:#010X} is empty"))
     }
 
     /// The addresses under which something is registered.

@@ -271,6 +271,32 @@ pub fn observe(
     done.map_err(ActionError::from)
 }
 
+/// What the method `name` of the moves `ids` gives without arguments, as
+/// Python's `repr` shows it. What it changed is written, for the caller to look
+/// at and to roll back: who may call what is not asked here.
+pub fn ask(tx: &mut Transaction<'_>, context: Context, ids: &[i32], name: &str) -> Done<String> {
+    let known = |m: &&ruff_python_polyfill::Method| m.model == MOVE && m.name == name;
+    let method = od_generated::METHODS.iter().find(known);
+    let method = method.ok_or_else(|| ActionError::Unsupported(format!("no method {name}")))?;
+    let post = Action::Post(ids.to_vec());
+    let program = |database: Rc<dyn Database>| {
+        let company = company_of(&*database, context.user, &post)?;
+        let installed = guard::installed(&*database)?;
+        guard::addons(&installed)?;
+        guard::check(&*database, &installed, company, MOVE, ids)?;
+        let session = Session::new(context, company, &database)?;
+        let given = session.call(&session.records(MOVE, ids), method.name, Args::new())?;
+        // Before anything is written, as whoever asked would see it.
+        let shown = ruff_python_polyfill::format::repr(&given);
+        session.end()?;
+        Ok(shown)
+    };
+    let program = |database| program(database).map_err(|e: ActionError| Raised::from(e));
+    let done = server::serve(tx, context.filestore, program, |_, _| {});
+    let done = done.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
+    done.map_err(ActionError::from)
+}
+
 /// Do an action on a database that is asked here. Compiled methods call each
 /// other deeply: this needs the stack of [`with_stack`].
 pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<Vec<i32>> {

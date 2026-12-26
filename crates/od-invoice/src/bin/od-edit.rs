@@ -14,24 +14,33 @@
 //! `--today <date>` says which day it is, for comparing with what Odoo did then.
 //! `--filestore <directory>` is where Odoo keeps the files of this database.
 //! `--record <file>` writes down every statement with its answer.
+//! `--ask` takes a method of a move and ids per line instead, `["name", [1]]`.
+//! It calls it without arguments, says what it gave and what the moves and
+//! their items are then, and takes everything back. That is for comparing with
+//! Odoo (`scripts/oracle/method_parity.sh`), on a database nobody else uses.
 
 use std::io::Write;
 use std::process::ExitCode;
 
 use od_invoice::transcript::asked;
-use od_invoice::{observe, Action, Context};
+use od_invoice::{ask, observe, Action, ActionError, Context};
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
 use serde_json::{json, Value as Json};
 
-const USAGE: &str = "usage: od-edit [--take-back-ids] [--today <date>] [--filestore <directory>] [--record <file>] \
+const USAGE: &str = "usage: od-edit [--ask] [--take-back-ids] [--today <date>] [--filestore <directory>] [--record <file>] \
                      <connection string> <user id> <Python 3 minor> <actions>";
 
 fn run(mut args: &[String]) -> Result<bool, String> {
     let (mut take_back, mut on, mut record_to) = (false, None, None);
     let mut filestore = None;
+    let mut asks = false;
     loop {
         args = match args {
+            [flag, rest @ ..] if flag == "--ask" => {
+                asks = true;
+                rest
+            }
             [flag, rest @ ..] if flag == "--take-back-ids" => {
                 take_back = true;
                 rest
@@ -62,12 +71,6 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         .parse()
         .map_err(|_| "the Python version is a number")?;
     let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-    let parse = |line: &str| {
-        let json: Json = serde_json::from_str(line).map_err(|e| format!("{e}: {line}"))?;
-        let action = Action::parse(&json).ok_or_else(|| format!("no action: {line}"))?;
-        Ok((json, action))
-    };
-    let actions: Vec<(Json, Action)> = text.lines().map(parse).collect::<Result<_, String>>()?;
     let mut record = None;
     if let Some(to) = record_to {
         // It would be emptied.
@@ -94,6 +97,15 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         python_minor,
         filestore,
     };
+    if asks {
+        return answer(&mut client, context, &text);
+    }
+    let parse = |line: &str| {
+        let json: Json = serde_json::from_str(line).map_err(|e| format!("{e}: {line}"))?;
+        let action = Action::parse(&json).ok_or_else(|| format!("no action: {line}"))?;
+        Ok((json, action))
+    };
+    let actions: Vec<(Json, Action)> = text.lines().map(parse).collect::<Result<_, String>>()?;
     let mut all = true;
     for (given, action) in &actions {
         let ids = if take_back {
@@ -141,6 +153,47 @@ fn run(mut args: &[String]) -> Result<bool, String> {
                 all = false;
             }
         }
+    }
+    Ok(all)
+}
+
+/// What the moves up to `last` and their items are, without the times of day.
+const STATE: &str = "SELECT md5(COALESCE(string_agg(row, '|' ORDER BY of, id), '')) FROM (
+    SELECT 'move' AS of, id, (to_jsonb(m) - '{create_date,write_date}'::text[])::text AS row FROM account_move m WHERE id <= $1
+    UNION ALL
+    SELECT 'line', id, (to_jsonb(l) - '{create_date,write_date}'::text[])::text FROM account_move_line l WHERE move_id <= $1) rows";
+
+/// Call each method of `--ask` in a transaction that is taken back.
+fn answer(client: &mut Client, context: Context, text: &str) -> Result<bool, String> {
+    let last = "SELECT COALESCE(max(id), 0) FROM account_move";
+    let last: i32 = client
+        .query_one(last, &[])
+        .map_err(|e| e.to_string())?
+        .get(0);
+    let mut all = true;
+    for line in text.lines() {
+        let (name, ids): (String, Vec<i32>) =
+            serde_json::from_str(line).map_err(|e| format!("{e}: {line}"))?;
+        let sequences = taken(client)?;
+        let mut tx = client
+            .build_transaction()
+            .isolation_level(postgres::IsolationLevel::RepeatableRead)
+            .start()
+            .map_err(|e| e.to_string())?;
+        let said = match ask(&mut tx, context, &ids, &name) {
+            Ok(gave) => {
+                let state = tx.query_one(STATE, &[&last]).map_err(|e| e.to_string())?;
+                json!(["gave", gave, state.get::<_, String>(0)])
+            }
+            Err(ActionError::Refused(e)) => json!(["raised", e.kind.to_string(), e.message]),
+            Err(ActionError::Unsupported(why)) => {
+                all = false;
+                json!(["unsupported", why])
+            }
+        };
+        tx.rollback().map_err(|e| e.to_string())?;
+        give_back(client, &sequences)?;
+        println!("{}", json!([name, ids, said]));
     }
     Ok(all)
 }

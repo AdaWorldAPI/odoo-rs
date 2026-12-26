@@ -90,7 +90,7 @@ fn at(on: u16, arm: u16) -> u32 {
 }
 
 /// The class that `address` is on is the one of `model`.
-pub(crate) fn is_on(address: u32, model: &str) -> bool {
+pub fn is_on(address: u32, model: &str) -> bool {
     on(model).is_some_and(|on| u32::from(on) == address >> 16)
 }
 

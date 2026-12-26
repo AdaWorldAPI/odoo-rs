@@ -99,3 +99,15 @@ fn what_has_no_address_is_named() {
     );
     assert_eq!(counts, (262, 118, 121));
 }
+
+/// ON is the class that the address names. What sets a method off is not in it.
+#[test]
+fn on_is_where_and_never_what_sets_it_off() {
+    let when = When::new(&registry().expect("it reads")).expect("it is registered");
+    for address in when.addresses() {
+        let method = behaviour::method(address).expect("a method stands there");
+        assert!(behaviour::is_on(address, method.model), "{address:#010X}");
+        let binding = when.binding(address).expect("it is registered");
+        assert!(binding.on.is_empty(), "{}", method.name);
+    }
+}
