@@ -1650,22 +1650,22 @@ impl Store {
             .filter(|other| had.contains(other) != has.contains(other));
         for other in changed.collect::<BTreeSet<i64>>() {
             for mirror in self.0.registry.mirrors(model, field) {
-                let Some(now) = self.slot(&field.comodel, other, mirror) else {
-                    continue;
-                };
-                let Value::Records(r) = &now.value else {
-                    continue;
-                };
-                if now.stale() {
-                    continue;
+                let now = self.slot(&field.comodel, other, mirror);
+                if let Some(Slot {
+                    value: Value::Records(r),
+                    ..
+                }) = now.filter(|now| !now.stale())
+                {
+                    let mut ids: Vec<i64> = r.ids.iter().copied().filter(|i| *i != id).collect();
+                    if has.contains(&other) {
+                        ids.push(id);
+                    }
+                    let value = Value::records(model, ids, Rc::clone(&r.env));
+                    self.in_step(&field.comodel, other, mirror, &value);
+                    self.put(&field.comodel, other, mirror, value);
                 }
-                let mut ids: Vec<i64> = r.ids.iter().copied().filter(|i| *i != id).collect();
-                if has.contains(&other) {
-                    ids.push(id);
-                }
-                let value = Value::records(model, ids, Rc::clone(&r.env));
-                self.in_step(&field.comodel, other, mirror, &value);
-                self.put(&field.comodel, other, mirror, value);
+                // What depends on the other side is due, whether that side is
+                // in memory or not.
                 self.mark_after(&field.comodel, other, mirror);
             }
         }
