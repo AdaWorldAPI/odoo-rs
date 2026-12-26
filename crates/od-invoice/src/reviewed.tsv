@@ -34,10 +34,6 @@ l10n_be	res.partner	_compute_company_registry	what follows a change of a partner
 l10n_de	res.partner	_get_company_registry_labels	a label
 mail	ir.config_parameter	create	no parameter is written here
 mail	ir.config_parameter	write	no parameter is written here
-mail	res.partner	email	tracked in the chatter
-mail	res.partner	name	tracked in the chatter
-mail	res.partner	phone	tracked in the chatter
-mail	res.partner	vat	tracked in the chatter
 microsoft_outlook	res.users	outgoing_mail_server_type	how mail is sent
 resource	res.users	write	asks for tz, and only the groups of a user are written here
 snailmail	res.partner	_get_address_format	only on a letter
