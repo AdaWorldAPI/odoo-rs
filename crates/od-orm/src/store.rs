@@ -892,9 +892,11 @@ impl Store {
             .collect();
         let mut batch = vec![id];
         if ctx.method(model, &field.compute).is_some() && !field.by_context {
-            batch.extend(self.computed_together(model, id, name, field));
-            // In the order they came to be due, as Odoo computes them.
-            batch.sort_by_key(|other| (self.due_at(model, name, *other), *other));
+            // The one that is read comes first, and then the others in the
+            // order they came to be due, as Odoo computes them.
+            let mut others = self.computed_together(model, id, name, field);
+            others.sort_by_key(|other| (self.due_at(model, name, *other), *other));
+            batch.extend(others);
         }
         let places = || {
             let ids = batch.iter();
