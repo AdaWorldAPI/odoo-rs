@@ -196,6 +196,50 @@ pub(crate) fn triples(ndjson: &str) -> Vec<(String, String, String)> {
         .collect()
 }
 
+/// The fields Odoo's ORM adds to every model (`data/odoo_framework_fields.conf`).
+#[must_use]
+pub fn framework_fields() -> BTreeSet<String> {
+    FRAMEWORK
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The addons that declare field `name` on the model: the model's own addon
+/// for a field of the pinned file (`declared_here`, the census's
+/// [`Witnesses::declared`]), and the addon of every closure file that
+/// declares it. Empty for a name no file declares (a framework field).
+#[must_use]
+pub fn declaring_addons(
+    closure: &crate::closure::Closure,
+    declared_here: &BTreeSet<String>,
+    name: &str,
+) -> BTreeSet<String> {
+    let mut addons = BTreeSet::new();
+    if declared_here.contains(name) {
+        addons.insert(
+            closure
+                .model_file
+                .split('/')
+                .nth(1)
+                .unwrap_or_default()
+                .to_owned(),
+        );
+    }
+    for file in &closure.files {
+        if file
+            .models
+            .iter()
+            .any(|d| d.fields.iter().any(|f| f == name))
+        {
+            addons.insert(file.addon.clone());
+        }
+    }
+    addons
+}
+
 /// Builds the census from the committed pinned ore, `slice_2`, the framework
 /// list and the codebook.
 ///
@@ -237,12 +281,7 @@ pub fn census() -> Census {
         .filter(|(_, p, o)| p == "rdf:type" && o == "ogit:Function")
         .filter_map(|(s, _, _)| member(s).map(str::to_owned))
         .collect();
-    let framework: BTreeSet<String> = FRAMEWORK
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(str::to_owned)
-        .collect();
+    let framework = framework_fields();
 
     let closure = crate::closure::committed().expect("committed closure parses");
     let closure_fields: BTreeSet<String> =
