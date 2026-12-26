@@ -12,8 +12,8 @@
 //! relation path, a method or an ORM name the harvest observed, G1c) keeps
 //! its index with a placeholder no field name can equal, so nothing binds to
 //! it and no later code moves. A field on another page is not in this view at
-//! all; a read of it is refused by DT64 as an unknown field, which is the
-//! page-2 gap (EXO-619), never a silent rebinding.
+//! all; a read of it is refused by DT64 as an unknown field, never silently
+//! rebound. It is in the view of its own graph ([`ACCOUNT_MOVE_GRAPHS`]).
 
 use std::collections::BTreeMap;
 
@@ -22,6 +22,22 @@ use lance_graph_contract::ontology::{DisplayTemplate, FieldRef};
 
 use crate::codebook::Codebook;
 use crate::field_census::{FieldFacts, Standing};
+
+/// The graphs `account.move`'s fields live in: each codebook page with the
+/// classid (left half) it is read, granted and bound under. A classid is one
+/// graph and a mask addresses 256 positions of it, so the model's second page
+/// is OGAR's `commercial_document_ext`, a graph of its own, not a second page
+/// under `commercial_document`.
+pub const ACCOUNT_MOVE_GRAPHS: &[(&str, ClassId)] = &[
+    (
+        "account_move.field",
+        ogar_vocab::class_ids::COMMERCIAL_DOCUMENT,
+    ),
+    (
+        "account_move.field#2",
+        ogar_vocab::class_ids::COMMERCIAL_DOCUMENT_EXT,
+    ),
+];
 
 /// Fields placed on a page: `(code, name)`, in the order they were given.
 pub type Placed = Vec<(u8, String)>;
@@ -102,11 +118,7 @@ impl CodebookPage {
     /// `visible` must be a mask over this page: its bit `c` is read as the
     /// field at code `c` here.
     #[must_use]
-    pub fn split_visible(
-        &self,
-        placed: Placed,
-        visible: &WideFieldMask,
-    ) -> (Placed, Placed) {
+    pub fn split_visible(&self, placed: Placed, visible: &WideFieldMask) -> (Placed, Placed) {
         placed.into_iter().partition(|(c, _)| visible.has(*c))
     }
 

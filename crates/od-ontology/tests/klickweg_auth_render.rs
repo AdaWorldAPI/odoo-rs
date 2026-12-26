@@ -18,9 +18,10 @@
 //! Positions are the append-only codebook codes (`data/codebook.tsv`), never a
 //! sorted universe, so a field keeps its position when the model gains fields.
 //! `account.move` has more than 256 fields: its codebook continues in
-//! `account_move.field#2`, and one `WideFieldMask` (u8 positions) can address
-//! only one page. Page-2 fields of the form are therefore named slag here: they
-//! need their own branch class view and classid before they can be authorized.
+//! `account_move.field#2`, and one `WideFieldMask` (u8 positions) addresses
+//! one page. A classid is one graph, so the second page is a graph of its own,
+//! OGAR's `commercial_document_ext`, granted and rendered independently of
+//! `commercial_document` (`ACCOUNT_MOVE_GRAPHS`).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -31,7 +32,7 @@ use lance_graph_contract::ogar_codebook::{render_classid, AppPrefix};
 use lance_graph_contract::property::PrefetchDepth;
 use lance_graph_contract::rbac::{ActorId, ClassGrant, ClassId, OpMask, Operation, RoleId};
 use od_ontology::codebook::Codebook;
-use od_ontology::codebook_page::CodebookPage;
+use od_ontology::codebook_page::{CodebookPage, ACCOUNT_MOVE_GRAPHS};
 use od_ontology::field_census::census;
 use od_ontology::{codebook_wide_mask, extract_view_fields, mint_codebook_mask};
 use ogar_auth::federation::{establish, LoginError, TrustedIssuers};
@@ -267,7 +268,7 @@ fn read_back(html: &str) -> BTreeMap<u8, String> {
 // ── tests ───────────────────────────────────────────────────────────────────
 
 #[test]
-fn the_form_lands_on_two_codebook_pages_and_page_two_is_named_slag() {
+fn the_form_lands_on_two_codebook_pages() {
     let cb = Codebook::from_tsv(CODEBOOK).unwrap();
     let (page1, page2, missing) = form_fields(&cb);
     // G1b closed the gap: the ten form fields the SPO harvest never saw
@@ -350,6 +351,130 @@ fn rendered_positions_are_codebook_codes_not_view_order() {
     let in_form_order: Vec<u8> = page1.iter().map(|&(c, _)| c).collect();
     let naive: Vec<u8> = (0..u8::try_from(page1.len()).unwrap()).collect();
     assert_ne!(in_form_order, naive);
+}
+
+/// A role granted on both graphs of `account.move`: `first` on
+/// `commercial_document`, `second` on `commercial_document_ext`.
+struct TwoGraphs {
+    masks: Vec<(u16, WideFieldMask)>,
+    grants: Vec<ClassGrant>,
+}
+
+impl GrantSource for TwoGraphs {
+    fn roles_of(&self, actor: ActorId<'_>) -> &[RoleId] {
+        if actor == "user-1" {
+            &[VIEWER]
+        } else {
+            &[]
+        }
+    }
+    fn grants_of(&self, role: RoleId) -> &[ClassGrant] {
+        if role == VIEWER {
+            &self.grants
+        } else {
+            &[]
+        }
+    }
+    fn field_mask_of(&self, role: RoleId, concept: u16) -> Option<WideFieldMask> {
+        if role != VIEWER {
+            return None;
+        }
+        self.masks
+            .iter()
+            .find_map(|(c, m)| (*c == concept).then(|| m.clone()))
+    }
+}
+
+/// What `who` may see of the graph with left half `concept`.
+fn visible_in(rbac: &OgarRbac<TwoGraphs>, who: &AuthenticatedUser, concept: u16) -> WideFieldMask {
+    let read = Operation::Read {
+        depth: PrefetchDepth::Detail,
+    };
+    rbac.authorize_user(who, render_classid(AppPrefix::Odoo.prefix(), concept), read)
+        .visible_fields()
+}
+
+#[test]
+fn the_second_graph_is_granted_and_rendered_on_its_own() {
+    let cb = Codebook::from_tsv(CODEBOOK).unwrap();
+    let facts = census().fields;
+    let views = extract_view_fields(FORM_XML);
+    let form = views.iter().find(|v| v.model == "account.move").unwrap();
+    let (page_2, ext) = ACCOUNT_MOVE_GRAPHS[1];
+    assert_eq!(ACCOUNT_MOVE_GRAPHS[0], (PAGE_1, CONCEPT));
+    assert_ne!(ext, CONCEPT);
+    let second = CodebookPage::new(&cb, &facts, "odoo:account_move", ext, page_2);
+    let placed = second.place(&form.fields);
+    assert_eq!(placed.len(), PAGE2_FIELDS);
+
+    // Grant position 5 of the first graph and every form field of the second
+    // but `partner_id`.
+    let withheld = "partner_id";
+    let granted: Vec<String> = placed
+        .iter()
+        .filter(|(_, f)| f != withheld)
+        .map(|(_, f)| f.clone())
+        .collect();
+    let grant = mint_codebook_mask(&cb, &facts, "odoo:account_move", page_2, &granted);
+    assert!(grant.refused.is_empty(), "{:?}", grant.refused);
+    // A mask minted over the second page is refused as a mask of the first.
+    assert!(codebook_wide_mask(&grant, PAGE_1).is_err());
+    let rbac = OgarRbac::new(TwoGraphs {
+        masks: vec![
+            (CONCEPT, WideFieldMask::from_positions(&[5])),
+            (ext, codebook_wide_mask(&grant, page_2).unwrap()),
+        ],
+        grants: vec![
+            ClassGrant::new(CONCEPT, OpMask::READ),
+            ClassGrant::new(ext, OpMask::READ),
+        ],
+    });
+    let viewer = login("viewer-sub");
+
+    // The two graphs answer independently: the first shows position 5 only,
+    // the second shows its own grant, and neither is the other's mask.
+    let first = visible_in(&rbac, &viewer, CONCEPT);
+    let visible = visible_in(&rbac, &viewer, ext);
+    assert!(first.has(5));
+    assert_ne!(first, visible);
+    let (shown, hidden) = second.split_visible(placed, &visible);
+    assert_eq!(hidden.len(), 1);
+    assert_eq!(hidden[0].1, withheld);
+    assert_eq!(shown.len(), PAGE2_FIELDS - 1);
+    // A second-graph position that the first graph's grant does not hold is
+    // shown, so the second mask was not read through the first.
+    assert!(shown.iter().any(|(c, _)| !first.has(*c)));
+
+    // Rendered under the second graph's classid, at second-page codes.
+    let fields: Vec<FieldView> = shown
+        .iter()
+        .map(|(c, f)| FieldView {
+            position: *c,
+            label: f.clone(),
+            predicate: second.predicate(f),
+            value: String::new(),
+        })
+        .collect();
+    let html = render_field_view(
+        ext,
+        "commercial_document_ext",
+        "",
+        "account.move",
+        &fields,
+        &[],
+    )
+    .unwrap();
+    assert!(html.contains(&format!("data-class-id=\"0x{ext:04X}\"")));
+    let back = read_back(&html);
+    assert_eq!(back.len(), shown.len());
+    for (pos, label) in &back {
+        assert_eq!(
+            cb.code_of(&format!("odoo:account_move.{label}")),
+            Some((page_2, *pos))
+        );
+    }
+    // Without the role, the second graph shows nothing either.
+    assert!(visible_in(&rbac, &login("nobody-sub"), ext).is_empty());
 }
 
 const PAGE1_FIELDS: usize = 44;
