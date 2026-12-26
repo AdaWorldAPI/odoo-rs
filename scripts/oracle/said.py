@@ -39,7 +39,7 @@ def message():
 
 with open(os.environ["SAID_OUT"], "w", encoding="utf-8") as out:
     seen = set()
-    while len(seen) < int(os.environ.get("SAID_COUNT", "600")):
+    while len(seen) < int(os.environ.get("SAID_COUNT", "900")):
         given = str(message())
         if given in seen:
             continue

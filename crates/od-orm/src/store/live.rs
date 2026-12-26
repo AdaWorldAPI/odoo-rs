@@ -127,6 +127,12 @@ impl Live {
         !self.seen.borrow_mut().insert(place)
     }
 
+    /// Take back that a list was read: what [`Self::see`] noted of it.
+    pub(super) fn unsee(&self, model: &str, id: i64, list: &str) {
+        let place = (model.to_owned(), id, list.to_owned());
+        self.seen.borrow_mut().remove(&place);
+    }
+
     /// Whether there is a search to do for what is due.
     pub(super) fn has_later(&self) -> bool {
         !self.later.borrow().is_empty()

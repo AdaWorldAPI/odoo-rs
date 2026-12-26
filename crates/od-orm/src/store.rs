@@ -903,26 +903,37 @@ impl Store {
         if names.is_empty() {
             return Ok(());
         }
-        self.flush_fields(ctx, &field.comodel, &names, env)?;
-        // They were loaded in the order the database had before that, and
-        // Odoo reads them after it.
-        for owner in others {
-            if let Some(Value::Records(linked)) = self.slot(model, owner, name).map(|s| s.value) {
-                // As the database orders them, which asks nobody whether
-                // they may be read.
-                let mut all = (*linked).clone();
-                all.env = Rc::new(Env {
-                    su: true,
-                    ..(*linked.env).clone()
-                });
-                let now = self.ordered(ctx, &field.comodel, &all, false)?;
-                if now[..] != linked.ids[..] {
-                    let value = Value::records(&field.comodel, now, Rc::clone(&linked.env));
-                    self.put(model, owner, name, value);
+        let ordered = (|| {
+            self.flush_fields(ctx, &field.comodel, &names, env)?;
+            // They were loaded in the order the database had before that, and
+            // Odoo reads them after it.
+            for owner in &others {
+                if let Some(Value::Records(linked)) =
+                    self.slot(model, *owner, name).map(|s| s.value)
+                {
+                    // As the database orders them, which asks nobody whether
+                    // they may be read.
+                    let mut all = (*linked).clone();
+                    all.env = Rc::new(Env {
+                        su: true,
+                        ..(*linked.env).clone()
+                    });
+                    let now = self.ordered(ctx, &field.comodel, &all, false)?;
+                    if now[..] != linked.ids[..] {
+                        let value = Value::records(&field.comodel, now, Rc::clone(&linked.env));
+                        self.put(model, *owner, name, value);
+                    }
                 }
             }
+            Ok(())
+        })();
+        // What failed was not read: a later read orders them again.
+        if ordered.is_err() {
+            for owner in &others {
+                live.unsee(model, *owner, name);
+            }
         }
-        Ok(())
+        ordered
     }
 
     /// What a record that is not stored adds to: another such, with the values
