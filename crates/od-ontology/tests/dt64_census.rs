@@ -210,9 +210,9 @@ fn account_move_census_through_the_dt64_converter() {
         ("UnknownField DependsPath: a field on another page", 42),
         ("UnknownField DependsPath: a relation path", 11),
         ("UnknownField OnchangePath: a field on another page", 7),
-        ("UnknownField Reads: a field on another page", 30),
+        ("UnknownField Reads: a field on another page", 31),
         ("UnknownField Reads: a method of the class", 54),
-        ("UnknownField Reads: another name", 154),
+        ("UnknownField Reads: another name", 153),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))
@@ -317,9 +317,8 @@ fn account_move_census_with_crosswalk_reads() {
         ("UnknownField DependsPath: a field on another page", 42),
         ("UnknownField DependsPath: a relation path", 11),
         ("UnknownField OnchangePath: a field on another page", 7),
-        ("UnknownField Reads: a field on another page", 101),
+        ("UnknownField Reads: a field on another page", 102),
         ("UnknownField Reads: a relation path", 2),
-        ("UnknownField Reads: another name", 1),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))
@@ -387,9 +386,8 @@ impl ConsumerClasses for SecondGraphClasses {
 /// graph: the arm belongs to the behaviour, the left half to the graph). A def
 /// that also names a page-1 field is refused here as it is refused there for
 /// its page-2 field: it reads two classes, which no single binding holds
-/// (EXO-634). Of the 115 on neither graph, 83 are refused by each graph for a
-/// field of the other, 28 are refused for a relation path by at least one, and
-/// 4 for a name that is neither a positioned field nor a path.
+/// (EXO-634). Of the 113 on neither graph, 84 are refused by each graph for a
+/// field of the other and 29 for a relation path by at least one.
 #[test]
 fn account_move_census_on_the_second_graph() {
     let (page, ext) = ACCOUNT_MOVE_GRAPHS[1];
@@ -497,12 +495,9 @@ fn names_of(d: &ActionDef) -> Vec<String> {
 /// defs the two graphs each refused for a field of the other register on the
 /// first graph. What stays refused names a relation path or an unplaced name.
 ///
-/// 70 readings are declared and 264 defs register on the first graph (194
-/// without readings). With the 51 that register on the second graph
-/// (`account_move_census_on_the_second_graph`), 315 of 360 have a DO address.
-/// The 82 still refused here for "a field on another page" are those 51 plus
-/// 31 that also name a relation path or an unplaced name, so no reading is
-/// declared for them.
+/// 73 readings are declared and 267 defs register on the first graph (194
+/// without readings). With the 53 that register on the second graph
+/// (`account_move_census_on_the_second_graph`), 320 of 360 have a DO address.
 #[test]
 fn account_move_census_with_readings_across_the_two_graphs() {
     let (defs, plain, _) = crosswalk_census();
@@ -571,7 +566,7 @@ fn account_move_census_with_readings_across_the_two_graphs() {
 }
 
 /// `(readings declared, registered on the first graph alone, with readings)`.
-const WITH_READINGS: (usize, usize, usize) = (70, 194, 264);
+const WITH_READINGS: (usize, usize, usize) = (73, 194, 267);
 
 /// The relations the harvests declare: the pinned ore for `account.move`
 /// and the slice corpus for the models its relations reach.
@@ -590,13 +585,12 @@ fn declared_relations() -> DeclaredRelations {
 /// method, or to a model without a field page is not placed, and the def
 /// stays refused on it.
 ///
-/// 91 readings (21 through a relation), 285 defs on the first graph; with the
-/// 51 on the second graph, 336 of 360 have a DO address. The 47 names still
+/// 94 readings (21 through a relation), 288 defs on the first graph; with the
+/// 53 on the second graph, 341 of 360 have a DO address. The 41 names still
 /// unplaced are harvest gaps, not binding gaps: relations to models the
 /// corpus has no field page for (`account.payment.term`, `account.journal`,
-/// `account.fiscal.position`), `id` on a comodel, methods called on a
-/// relation, and own fields from mixins the codebook has not positioned
-/// (`sequence_number`, `access_token`).
+/// `account.fiscal.position`), `id` on a comodel, and methods called on a
+/// relation.
 #[test]
 fn account_move_census_with_readings_through_declared_relations() {
     let (defs, plain, _) = crosswalk_census();
@@ -692,21 +686,19 @@ fn account_move_census_with_readings_through_declared_relations() {
 
 /// `(readings declared, of them through a relation, registered on the first
 /// graph, distinct names still unplaced)`.
-const WITH_RELATIONS: (usize, usize, usize, usize) = (91, 21, 285, 47);
+const WITH_RELATIONS: (usize, usize, usize, usize) = (94, 21, 288, 41);
 
 /// The defs on neither graph, by `(refusal on the first, refusal on the
 /// second)`.
 const NEITHER: &[((&str, &str), usize)] = &[
-    (("another name", "another name"), 1),
-    (("other graph", "another name"), 3),
-    (("other graph", "other graph"), 83),
-    (("other graph", "relation path"), 15),
+    (("other graph", "other graph"), 84),
+    (("other graph", "relation path"), 16),
     (("relation path", "other graph"), 3),
     (("relation path", "relation path"), 10),
 ];
 
 /// `(on the first graph, on both, added by the second, on neither)`.
-const SECOND_GRAPH: (usize, usize, usize, usize) = (194, 145, 51, 115);
+const SECOND_GRAPH: (usize, usize, usize, usize) = (194, 145, 53, 113);
 
 /// The class proposer's emitter groups read through the behaviour furnace.
 /// A proposal is a group of `account_move` fields that one witness ties

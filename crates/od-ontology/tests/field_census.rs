@@ -15,16 +15,20 @@ fn the_census_is_pinned() {
     let count = |f: &dyn Fn(&od_ontology::field_census::FieldFacts) -> bool| {
         c.fields.values().filter(|x| f(x)).count()
     };
-    assert_eq!(c.fields.len(), 420);
+    // Re-pinned when the closure became an origin: 27 fields the model has
+    // from mixins and extensions joined (447 names), and two positioned names
+    // that waited for evidence (`sequence_number`, `sequence_prefix`, from
+    // `sequence.mixin`) are admitted.
+    assert_eq!(c.fields.len(), 447);
     // G1b: every candidate holds a position; admitted fields all do.
-    assert_eq!(count(&|f| f.position.is_some()), 420);
-    assert_eq!(count(&|f| f.admitted()), 268);
-    assert_eq!(count(&|f| f.resolution() == Resolution::Unresolved), 152);
+    assert_eq!(count(&|f| f.position.is_some()), 447);
+    assert_eq!(count(&|f| f.admitted()), 297);
+    assert_eq!(count(&|f| f.resolution() == Resolution::Unresolved), 150);
     assert_eq!(count(&|f| f.resolution() == Resolution::Ambiguous), 0);
     // Admitted names with and without a position; positioned names refused.
-    assert_eq!(count(&|f| f.admitted() && f.position.is_some()), 268);
+    assert_eq!(count(&|f| f.admitted() && f.position.is_some()), 297);
     assert_eq!(count(&|f| f.admitted() && f.position.is_none()), 0);
-    assert_eq!(count(&|f| !f.admitted() && f.position.is_some()), 152);
+    assert_eq!(count(&|f| !f.admitted() && f.position.is_some()), 150);
     // Why positioned names are refused.
     let against = |k: Contradiction| count(&|f| f.against.contains(&k));
     assert_eq!(
@@ -44,7 +48,7 @@ fn the_census_is_pinned() {
             standing(Standing::OtherRepresentation),
             standing(Standing::AwaitingEvidence)
         ),
-        (268, 96, 56)
+        (297, 96, 54)
     );
     let w = &c.witnesses;
     assert_eq!(
@@ -237,12 +241,12 @@ fn every_refused_position_entered_through_an_observation_or_a_role() {
         (("method", "reads_field"), 11),
         (("orm", "reads_field"), 9),
         (("awaiting", "reads_field"), 12),
-        (("awaiting", "depends_on"), 37),
+        (("awaiting", "depends_on"), 35),
         (("awaiting", "relation role"), 7),
     ]
     .into_iter()
     .map(|((k, e), n)| ((k.to_owned(), e.to_owned()), n))
     .collect();
     assert_eq!(by, want);
-    assert_eq!(by.values().sum::<usize>(), 152);
+    assert_eq!(by.values().sum::<usize>(), 150);
 }
