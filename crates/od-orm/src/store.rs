@@ -293,6 +293,8 @@ struct Inner {
     /// The order of what is due after changes that there were, by the model and
     /// the fields.
     places: RefCell<HashMap<Vec<String>, Rc<Places>>>,
+    /// What a change of a field makes due, by the model and the field.
+    ways: RefCell<HashMap<(String, String), Rc<Vec<Dependent>>>>,
     /// The same of what is still searched for, after all changes before that.
     deferred: RefCell<Places>,
     /// Of the session, which learns of its user once the store is there.
@@ -1282,8 +1284,47 @@ impl Store {
 
     /// Mark what depends on a field of a record. It has no turn yet.
     fn mark_after(&self, model: &str, id: i64, name: &str) {
+        // In the order in which Odoo goes through what depends on the field:
+        // way by way, and on every record that a way leads to.
+        let held = Held::default();
+        for dependent in self.ways(model, name).iter() {
+            self.tell(dependent, id, model, &mut HashSet::new(), &held);
+        }
+        // And whatever that left out.
         let place = (model.to_owned(), id, name.to_owned());
-        self.spread(&mut HashSet::new(), place, &Held::default());
+        self.spread(&mut HashSet::new(), place, &held);
+    }
+
+    /// The stored fields that a change of a field makes due, each with the
+    /// relations that lead from it back to what changed, in Odoo's order.
+    fn ways(&self, model: &str, name: &str) -> Rc<Vec<Dependent>> {
+        let Some(triggers) = self.0.triggers else {
+            return Rc::default();
+        };
+        let key = (model.to_owned(), name.to_owned());
+        if let Some(known) = self.0.ways.borrow().get(&key) {
+            return Rc::clone(known);
+        }
+        let mut ways = Vec::new();
+        for ((due_model, due), way) in triggers.branches(model, &[name]) {
+            let computed = self
+                .0
+                .registry
+                .field(&due_model, &due)
+                .is_some_and(|field| {
+                    field.stored && !(field.compute.is_empty() && field.related.is_empty())
+                });
+            if computed {
+                ways.push(Dependent {
+                    model: due_model,
+                    field: due,
+                    path: way.iter().rev().map(|(_, by)| by.clone()).collect(),
+                });
+            }
+        }
+        let ways = Rc::new(ways);
+        self.0.ways.borrow_mut().insert(key, Rc::clone(&ways));
+        ways
     }
 
     /// The order in which Odoo marks what is due after a change of these fields.
