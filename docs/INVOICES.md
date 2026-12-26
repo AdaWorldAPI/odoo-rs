@@ -154,8 +154,18 @@ the database and its answer. `od-edit --record` writes such a file.
   with `--filestore <directory>`, from Odoo's filestore. Without it, what the
   filestore has is an error: an active language with a flag of its own there
   stops every session.
-- Nothing is written to the chatter, nor who follows a record. The rank of a
-  partner is raised in the same transaction, which Odoo does after it.
+- The chatter is written as Odoo writes it: the messages of `mail.thread` with
+  what was tracked, in Odoo's order, and who follows a record. Of a message
+  only its id among mail servers and the time it was said at are not compared.
+  No mail is sent. The rank of a partner is raised in the same transaction,
+  which Odoo does after it.
+- Odoo goes through sets of texts in places that show in what it writes, the
+  tracked fields of a record among them, and Python orders such a set by a
+  hash that it draws anew for each process. The oracle runs Odoo with
+  `PYTHONHASHSEED=0` (`scripts/oracle/lib.sh`), and that is the order `od-edit`
+  has; another seed gives the same messages in another order. A set that is
+  written in the source with nothing but constants in it is ordered by how
+  Python compiled the module, and is taken in the order it is written in.
 - A user who is not the superuser is checked as Odoo checks one: the access
   rights of the model, the record rules, the companies of the session, and what
   a method asks itself. Odoo's own methods say who may and with which words. A
