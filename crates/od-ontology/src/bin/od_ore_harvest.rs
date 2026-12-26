@@ -47,7 +47,9 @@ fn ruff_rev() -> Result<String, String> {
     Err("Cargo.lock has no git source for ruff_python_spo".into())
 }
 
-fn harvest_ore(src: &Path) -> Result<(), String> {
+/// Refuses a checkout that is not at the pinned Odoo revision: every file
+/// this tool writes records [`ODOO_REV`] as its source.
+fn check_revision(src: &Path) -> Result<(), String> {
     let out = Command::new("git")
         .args(["-c", "safe.directory=*", "-C"])
         .arg(src)
@@ -58,6 +60,11 @@ fn harvest_ore(src: &Path) -> Result<(), String> {
     if head != ODOO_REV {
         return Err(format!("ODOO_SRC is at {head:?}, expected {ODOO_REV}"));
     }
+    Ok(())
+}
+
+fn harvest_ore(src: &Path) -> Result<(), String> {
+    check_revision(src)?;
     let source = std::fs::read(src.join(SOURCE_FILE)).map_err(|e| format!("{SOURCE_FILE}: {e}"))?;
     let digest = format!("{:x}", Sha256::digest(&source));
     if digest != SOURCE_SHA256 {
@@ -142,6 +149,7 @@ fn python_under(src: &Path, dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), St
 /// four relation hops of `account.move`. A relation path of a method
 /// (`invoice_payment_term_id.early_discount`) is checked against this file.
 fn harvest_comodels(src: &Path) -> Result<(), String> {
+    check_revision(src)?;
     let closure: od_ontology::closure::Closure = serde_json::from_str(
         &std::fs::read_to_string(data_dir().join("account_move.9cd6f090.closure.json"))
             .map_err(|e| e.to_string())?,
