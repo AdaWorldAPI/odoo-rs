@@ -1358,7 +1358,16 @@ impl Store {
         let others = if dependent.path.is_empty() {
             vec![id]
         } else {
-            self.all_ids(&dependent.model)
+            // In the order in which the relations lead back to them, as Odoo
+            // comes to them; then any that only the forward walk finds.
+            let mut others = self.all_ids(&dependent.model);
+            let back = self.led_from(dependent, id);
+            others.sort_by_key(|other| {
+                back.iter()
+                    .position(|led| led == other)
+                    .unwrap_or(usize::MAX)
+            });
+            others
         };
         let mut marked = Vec::new();
         for other in others {
@@ -1378,6 +1387,53 @@ impl Store {
             marked.push(place);
         }
         marked
+    }
+
+    /// The records that the path of a dependent field leads from to `id`, in
+    /// the order in which going back relation by relation comes to them: by
+    /// id at each step, and each record where it is first come to.
+    fn led_from(&self, dependent: &Dependent, id: i64) -> Vec<i64> {
+        // The model that each part of the path is a field of.
+        let mut models = vec![dependent.model.clone()];
+        for part in &dependent.path {
+            let owner = &models[models.len() - 1];
+            let Some(field) = self.0.registry.field(owner, part) else {
+                return Vec::new();
+            };
+            models.push(field.comodel.clone());
+        }
+        let mut at = vec![id];
+        for (part, model) in dependent.path.iter().zip(&models).rev() {
+            let Some(field) = self.0.registry.field(model, part) else {
+                return Vec::new();
+            };
+            let mut before = Vec::new();
+            for led in &at {
+                let from = if field.kind == "one2many" && field.related.is_empty() {
+                    // The one that the line belongs to.
+                    match self.slot(&field.comodel, *led, &field.inverse_name) {
+                        Some(Slot {
+                            value: Value::Records(r),
+                            ..
+                        }) => r.ids.to_vec(),
+                        _ => Vec::new(),
+                    }
+                } else {
+                    let leads = |other: &i64| {
+                        let part = std::slice::from_ref(part);
+                        self.walk(model, *other, part).1.contains(led)
+                    };
+                    self.all_ids(model).into_iter().filter(leads).collect()
+                };
+                for other in from {
+                    if !before.contains(&other) {
+                        before.push(other);
+                    }
+                }
+            }
+            at = before;
+        }
+        at
     }
 
     /// `env.add_to_compute(field, record)`: compute it again, and nothing that
