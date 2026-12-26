@@ -1,8 +1,8 @@
 # What Odoo keeps of a message of the chatter: tests/fixtures/said.ndjson.
 #
 # The messages are of the shapes that Odoo's own methods make: an escaped text,
-# links as `_get_html_link` writes them, and the frame of a message that a
-# record is created with. Each line is the text and what cleaning leaves of it.
+# links as `_get_html_link` writes them, a line break, and the frame of a
+# message that a record is created with. Each line is the text and what cleaning leaves of it.
 #
 # usage: SAID_OUT=<file> odoo-bin shell -d <database> < said.py
 import json
@@ -33,13 +33,13 @@ def message():
         return Markup('<div summary="o_mail_notification"><p>%s</p></div>') % text()
     if kind < 4:
         return escape(text())
-    parts = [random.choice([link, text])() for _ in range(random.randint(1, 4))]
+    parts = [random.choice([link, text, text, link, lambda: Markup("<br/>")])() for _ in range(random.randint(1, 4))]
     return Markup("%s" * len(parts)) % tuple(parts)
 
 
 with open(os.environ["SAID_OUT"], "w", encoding="utf-8") as out:
     seen = set()
-    while len(seen) < int(os.environ.get("SAID_COUNT", "600")):
+    while len(seen) < int(os.environ.get("SAID_COUNT", "900")):
         given = str(message())
         if given in seen:
             continue

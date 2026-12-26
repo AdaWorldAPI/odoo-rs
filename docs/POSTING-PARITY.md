@@ -20,15 +20,16 @@ scripts/oracle/posting_parity.sh                # or: posting_parity.sh l10n_de
 scripts/oracle/posting_race.sh
 ```
 
-Not compared: `write_date` and `create_date`, and Odoo's chatter
-(`mail_message`, `mail_tracking_value`), which is not written.
+Not compared: `write_date` and `create_date`, and of a message of the chatter
+its id among mail servers and the time it was said at. The chatter itself is
+written and compared ([INVOICES.md](INVOICES.md)).
 
-## What was compared (2026-12-24)
+## What was compared (2026-12-26)
 
 | Database | Posted | Refused, same message | Rows compared | Tables | Differences |
 |---|---|---|---|---|---|
-| `account` | 207 | 15 | 46,107 | 363 | 0 |
-| `l10n_de` | 228 | 15 | 53,658 | 375 | 0 |
+| `account` | 207 | 15 | 47,457 | 370 | 0 |
+| `l10n_de` | 228 | 15 | 55,169 | 382 | 0 |
 
 The drafts cover: journal entries, invoices, refunds, bills and receipts;
 calendar, March-end and mid-month fiscal years; secured journals with Unicode,

@@ -9,6 +9,7 @@
 {%- when Part::Text with (text) -%}{{ text|text|safe }}
 {%- when Part::Link with { slot, title } -%}
 <a href="#" data-oe-model="{{ slot.target.class }}" data-oe-id="{{ slot.target.id }}">{{ title|text|safe }}</a>
+{%- when Part::Break -%}<br>
 {%- endmatch -%}
 {%- endfor -%}
 {%- match frame -%}

@@ -39,7 +39,8 @@ fn a_message_is_kept_as_odoo_keeps_it() {
     }
     assert!(wrong.is_empty(), "{} differ, as\n{}", wrong.len(), wrong[..wrong.len().min(8)].join("\n"));
     // The answers are of every kind.
-    assert_eq!(KEPT.lines().count(), 600);
-    let kinds = [bare, spans, paragraphs, frames, empty];
+    assert_eq!(KEPT.lines().count(), 900);
+    let breaks = KEPT.lines().filter(|l| l.contains("<br>")).count();
+    let kinds = [bare, spans, paragraphs, frames, empty, breaks];
     assert!(kinds.iter().all(|kind| *kind >= 5), "{kinds:?}");
 }

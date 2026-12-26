@@ -3,8 +3,8 @@
 //! Odoo's methods make such a text of markup that escapes what it takes in,
 //! and Odoo cleans it with lxml when it is written, which is not here. What
 //! the compiled methods make is of few shapes: a text, links to records as
-//! `_get_html_link` writes them, and the one frame around a message that a
-//! record is created with. Those are read here into a composed document of
+//! `_get_html_link` writes them, a line break, and the one frame around a
+//! message that a record is created with. Those are read here into a composed document of
 //! `ogar-doc-ir` and rendered by `said.html` as Odoo's cleaning leaves them.
 //! `tests/fixtures/said.ndjson` holds Odoo's own answers.
 
@@ -33,6 +33,8 @@ enum Part {
         slot: Box<ObjectSlot>,
         title: String,
     },
+    /// `<br/>`, which Odoo keeps as `<br>`.
+    Break,
 }
 
 #[derive(Template)]
@@ -124,6 +126,11 @@ fn parts(mut text: &str) -> Option<Vec<Part>> {
             text = &text[end..];
             continue;
         }
+        if let Some(rest) = text.strip_prefix("<br/>") {
+            parts.push(Part::Break);
+            text = rest;
+            continue;
+        }
         let (object, rest) = link(text)?;
         parts.push(object);
         text = rest;
@@ -144,7 +151,11 @@ pub fn cleaned(text: &str) -> Option<String> {
             // no-break space is not one of.
             let blanks = |c: char| matches!(c, ' ' | '\t' | '\n');
             let parts = parts(text.trim_start_matches(blanks))?;
-            let blank = |part: &Part| matches!(part, Part::Text(text) if text.chars().all(blanks));
+            // What follows a lone link counts as nothing when Python strips
+            // it away, and that takes a no-break space too.
+            let stripped = |c: char| blanks(c) || c == '\u{a0}';
+            let blank =
+                |part: &Part| matches!(part, Part::Text(text) if text.chars().all(stripped));
             let frame = match &*parts {
                 [] => return Some(String::new()),
                 [Part::Text(_), ..] => Frame::Paragraph,

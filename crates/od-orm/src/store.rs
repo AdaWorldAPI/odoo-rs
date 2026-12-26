@@ -884,9 +884,12 @@ impl Store {
             let loaded = rows.filter(|(_, row)| row.slot(name).is_some_and(from_database));
             loaded.map(|(other, _)| *other).collect()
         };
-        for other in &others {
-            live.see(model, *other, name);
-        }
+        // Those that Odoo fetches with this one: what was read before stays
+        // as it was read then.
+        let others: Vec<i64> = others
+            .into_iter()
+            .filter(|other| *other == id || !live.see(model, *other, name))
+            .collect();
         let order = self.0.registry.order(&field.comodel).unwrap_or_default();
         let computed = |by: &str| {
             let by = self.0.registry.field(&field.comodel, by);
@@ -900,26 +903,37 @@ impl Store {
         if names.is_empty() {
             return Ok(());
         }
-        self.flush_fields(ctx, &field.comodel, &names, env)?;
-        // They were loaded in the order the database had before that, and
-        // Odoo reads them after it.
-        for owner in others {
-            if let Some(Value::Records(linked)) = self.slot(model, owner, name).map(|s| s.value) {
-                // As the database orders them, which asks nobody whether
-                // they may be read.
-                let mut all = (*linked).clone();
-                all.env = Rc::new(Env {
-                    su: true,
-                    ..(*linked.env).clone()
-                });
-                let now = self.ordered(ctx, &field.comodel, &all, false)?;
-                if now[..] != linked.ids[..] {
-                    let value = Value::records(&field.comodel, now, Rc::clone(&linked.env));
-                    self.put(model, owner, name, value);
+        let ordered = (|| {
+            self.flush_fields(ctx, &field.comodel, &names, env)?;
+            // They were loaded in the order the database had before that, and
+            // Odoo reads them after it.
+            for owner in &others {
+                if let Some(Value::Records(linked)) =
+                    self.slot(model, *owner, name).map(|s| s.value)
+                {
+                    // As the database orders them, which asks nobody whether
+                    // they may be read.
+                    let mut all = (*linked).clone();
+                    all.env = Rc::new(Env {
+                        su: true,
+                        ..(*linked.env).clone()
+                    });
+                    let now = self.ordered(ctx, &field.comodel, &all, false)?;
+                    if now[..] != linked.ids[..] {
+                        let value = Value::records(&field.comodel, now, Rc::clone(&linked.env));
+                        self.put(model, *owner, name, value);
+                    }
                 }
             }
+            Ok(())
+        })();
+        // What failed was not read: a later read orders them again.
+        if ordered.is_err() {
+            for owner in &others {
+                live.unsee(model, *owner, name);
+            }
         }
-        Ok(())
+        ordered
     }
 
     /// What a record that is not stored adds to: another such, with the values
