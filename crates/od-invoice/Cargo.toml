@@ -17,6 +17,12 @@ ogar-vocab = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 # A note is a composed document, rendered to the HTML that Odoo keeps of it.
 ogar-doc-ir = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 askama = "0.12"
+# Not used here. Cargo unifies features across the graph, so once any crate in
+# a build pulls `askama_axum` (od-server does, through OGAR's renderer),
+# askama's `#[derive(Template)]` names `::askama_axum` in every crate that
+# derives a template. Without this line `said.rs` and `note.rs` do not compile
+# in a build that also holds od-server.
+askama_axum = "0.4"
 chrono = { version = "0.4", default-features = false }
 postgres = { version = "0.19", features = ["with-chrono-0_4", "with-serde_json-1"] }
 ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }

@@ -65,6 +65,10 @@ pub enum Origin {
     DeclaredInAddon,
     /// Added by Odoo's ORM to every model.
     Framework,
+    /// Declared in a file of the model's closure: a mixin or base the model
+    /// inherits from (`sequence.mixin`'s `sequence_number`, `portal.mixin`'s
+    /// `access_token`), or an extension in another file.
+    DeclaredInClosure,
 }
 
 /// What speaks against a name being a field of the model.
@@ -240,8 +244,13 @@ pub fn census() -> Census {
         .map(str::to_owned)
         .collect();
 
+    let closure = crate::closure::committed().expect("committed closure parses");
+    let closure_fields: BTreeSet<String> =
+        closure.fields().into_iter().map(str::to_owned).collect();
+
     // Every name any source puts on the model as a possible field.
     let mut names: BTreeSet<String> = BTreeSet::new();
+    names.extend(closure_fields.iter().cloned());
     names.extend(w.declared.iter().cloned());
     names.extend(addon_fields.iter().cloned());
     names.extend(framework.iter().cloned());
@@ -262,6 +271,9 @@ pub fn census() -> Census {
         }
         if framework.contains(&name) {
             origin.insert(Origin::Framework);
+        }
+        if closure_fields.contains(&name) {
+            origin.insert(Origin::DeclaredInClosure);
         }
         let mut against = BTreeSet::new();
         if w.methods.contains(&name) || slice_methods.contains(&name) {
