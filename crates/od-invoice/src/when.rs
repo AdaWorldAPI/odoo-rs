@@ -1,8 +1,9 @@
 //! When a field is computed: `ON :: DO`, called by a change.
 //!
 //! Each method that computes fields is registered in a DT64 `BindStore` at its
-//! address (see [`behaviour`]). ON is where it is done, the class on the left of
-//! the address, and never what sets it off. That is WHEN: a change of the fields
+//! address (see [`behaviour`]). ON is the population it works on: the records of
+//! the class on the left of the address, which can be narrowed further. It is
+//! never what sets the method off. That is WHEN: a change of the fields
 //! of the record that the method depends on, as `@api.depends` names them; a
 //! relation stands for all that is read through it. The basis of a model are
 //! its fields as they are declared, a position for each.

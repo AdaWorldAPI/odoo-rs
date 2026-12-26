@@ -712,10 +712,8 @@ impl Store {
             // What a method computes or a write gives when the change is
             // made is not computed again because of it, as in Odoo, which
             // looks for what depends on a change when it is made.
-            let mut held = self.0.protected.borrow().clone();
-            held.extend(self.0.computing.borrow().iter().cloned());
             // And what was held when the change that led here was made.
-            let held = earlier.after(held);
+            let held = earlier.after(&self.held_now());
             // Of several changes that wait for one search, each marks what it
             // does not hold: only what all of them hold stays as it is.
             // They are searched for in the order in which they came to wait.

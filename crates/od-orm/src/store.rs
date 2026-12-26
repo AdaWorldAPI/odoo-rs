@@ -208,34 +208,67 @@ struct Joint {
 /// that were protected and the methods that were computing then, one set for
 /// each change. With no change there is nothing held.
 #[derive(Debug, Clone, Default)]
-pub(crate) struct Held(Vec<HashSet<Place>>);
+pub(crate) struct Held(Vec<Rc<HashSet<Place>>>);
+
+/// Fields or methods of records that are held right now, which counts how
+/// often it was changed: what a change holds is asked for much more often.
+#[derive(Default)]
+struct Holding {
+    places: RefCell<HashSet<Place>>,
+    changes: Cell<u64>,
+}
+
+impl Holding {
+    fn borrow(&self) -> std::cell::Ref<'_, HashSet<Place>> {
+        self.places.borrow()
+    }
+
+    fn borrow_mut(&self) -> std::cell::RefMut<'_, HashSet<Place>> {
+        self.changes.set(self.changes.get() + 1);
+        self.places.borrow_mut()
+    }
+}
 
 impl Held {
     /// What one change held, on top of what `self` holds already at every
     /// step that led to the change.
-    fn after(&self, now: HashSet<Place>) -> Self {
+    fn after(&self, now: &Rc<HashSet<Place>>) -> Self {
         if self.0.is_empty() {
-            return Self(vec![now]);
+            return Self(vec![Rc::clone(now)]);
         }
-        let with = |earlier: &HashSet<Place>| earlier.union(&now).cloned().collect();
-        Self(self.0.iter().map(with).collect())
+        let with = |earlier: &Rc<HashSet<Place>>| match () {
+            () if now.is_subset(earlier) => Rc::clone(earlier),
+            () if earlier.is_subset(now) => Rc::clone(now),
+            () => Rc::new(earlier.union(now).cloned().collect()),
+        };
+        let mut all = Self::default();
+        all.and(Self(self.0.iter().map(with).collect()));
+        all
     }
 
     /// Another change waits for the same search: it marks what it does not
     /// hold itself.
     fn and(&mut self, other: Self) {
-        // One that is there already says nothing more.
+        // What a set holds, one with more in it holds too, so that one says
+        // nothing more. Without this there is a set for every way in which
+        // changes led to each other, of which there is no end in practice.
         for set in other.0 {
-            if !self.0.contains(&set) {
-                self.0.push(set);
+            if self
+                .0
+                .iter()
+                .any(|known| Rc::ptr_eq(known, &set) || known.is_subset(&set))
+            {
+                continue;
             }
+            self.0.retain(|known| !set.is_subset(known));
+            self.0.push(set);
         }
     }
 
     /// Whether every change held a field, as the field or as the method that
     /// computes it.
     fn holds(&self, field: &Place, method: &Place) -> bool {
-        let held = |set: &HashSet<Place>| set.contains(field) || set.contains(method);
+        let held = |set: &Rc<HashSet<Place>>| set.contains(field) || set.contains(method);
         !self.0.is_empty() && self.0.iter().all(held)
     }
 }
@@ -263,9 +296,11 @@ struct Inner {
     rows: RefCell<Rows>,
     next_id: Cell<i64>,
     /// `(model, id, compute method)` running now.
-    computing: RefCell<HashSet<Place>>,
+    computing: Holding,
     /// Fields whose value the running write gives, which no change recomputes.
-    protected: RefCell<HashSet<Place>>,
+    protected: Holding,
+    /// Both of these as they were after so many changes of each.
+    held_now: RefCell<Option<((u64, u64), Rc<HashSet<Place>>)>>,
     answers: BTreeMap<&'static str, Answer>,
     functions: BTreeMap<&'static str, Function>,
     texts: Option<Texts>,
@@ -1370,6 +1405,23 @@ impl Store {
         self.give_turns(model, names);
     }
 
+    /// What a change that is made now holds as it is: the fields that are
+    /// protected and the methods that are computing.
+    pub(crate) fn held_now(&self) -> Rc<HashSet<Place>> {
+        let (protected, computing) = (&self.0.protected, &self.0.computing);
+        let at = (protected.changes.get(), computing.changes.get());
+        if let Some((of, held)) = &*self.0.held_now.borrow() {
+            if *of == at {
+                return Rc::clone(held);
+            }
+        }
+        let mut held = protected.borrow().clone();
+        held.extend(computing.borrow().iter().cloned());
+        let held = Rc::new(held);
+        self.0.held_now.replace(Some((at, Rc::clone(&held))));
+        held
+    }
+
     /// The same for several records that change together, as when they are
     /// deleted. Odoo goes through what depends on their fields once for all
     /// of them: what is due by one way is marked on every record before what
@@ -1478,7 +1530,7 @@ impl Store {
                 let places = own.flat_map(|((_, name), ids)| {
                     ids.iter().map(|id| (model.to_owned(), *id, name.clone()))
                 });
-                Held(vec![places.collect()])
+                Held(vec![Rc::new(places.collect())])
             }
             false => Held::default(),
         };
@@ -2558,7 +2610,7 @@ impl Store {
                     let missing = row.slot(name).map_or(row.created, Slot::stale);
                     // What is held or being computed now is due after that:
                     // to read it here would not change it.
-                    let held = |set: &RefCell<HashSet<Place>>, what: &str| {
+                    let held = |set: &Holding, what: &str| {
                         set.borrow()
                             .contains(&(model.clone(), *id, what.to_owned()))
                     };
@@ -4469,13 +4521,14 @@ impl Store {
 mod held {
     use super::{Held, Place};
     use std::collections::HashSet;
+    use std::rc::Rc;
 
     fn place(name: &str) -> Place {
         ("doc".to_owned(), 2, name.to_owned())
     }
 
-    fn set(names: &[&str]) -> HashSet<Place> {
-        names.iter().map(|name| place(name)).collect()
+    fn set(names: &[&str]) -> Rc<HashSet<Place>> {
+        Rc::new(names.iter().map(|name| place(name)).collect())
     }
 
     /// A field stays as it is when every change held it, whether as the field
@@ -4484,15 +4537,15 @@ mod held {
     fn every_change_has_to_hold_a_field_under_either_name() {
         let (field, method) = (place("total"), place("_total"));
         assert!(!Held::default().holds(&field, &method));
-        let mut held = Held::default().after(set(&["total"]));
+        let mut held = Held::default().after(&set(&["total"]));
         assert!(held.holds(&field, &method));
-        held.and(Held::default().after(set(&["_total"])));
+        held.and(Held::default().after(&set(&["_total"])));
         assert!(held.holds(&field, &method));
-        held.and(Held::default().after(set(&["other"])));
+        held.and(Held::default().after(&set(&["other"])));
         assert!(!held.holds(&field, &method));
         // The same again adds nothing.
         let sets = held.0.len();
-        held.and(Held::default().after(set(&["other"])));
+        held.and(Held::default().after(&set(&["other"])));
         assert_eq!(held.0.len(), sets);
     }
 
@@ -4500,8 +4553,31 @@ mod held {
     #[test]
     fn what_an_earlier_step_held_is_held_after_it() {
         let (field, method) = (place("grand"), place("_grand"));
-        let first = Held::default().after(set(&["grand"]));
-        assert!(first.after(set(&[])).holds(&field, &method));
-        assert!(!Held::default().after(set(&[])).holds(&field, &method));
+        let first = Held::default().after(&set(&["grand"]));
+        assert!(first.after(&set(&[])).holds(&field, &method));
+        assert!(!Held::default().after(&set(&[])).holds(&field, &method));
+    }
+
+    /// A set with more in it than one that is there says nothing more, and one
+    /// with less takes its place, whichever comes first.
+    #[test]
+    fn only_the_smallest_sets_are_kept() {
+        let of = |names: &[&str]| Held::default().after(&set(names));
+        let (few, more, other) = (&["a"][..], &["a", "b"][..], &["b", "c"][..]);
+        for order in [[few, more, other], [more, other, few], [other, more, few]] {
+            let mut held = Held::default();
+            for names in order {
+                held.and(of(names));
+            }
+            assert_eq!(held.0.len(), 2, "{order:?}");
+            assert!(held.0.contains(&set(few)) && held.0.contains(&set(other)));
+            // What no order may change: "a" and "b" are held by both, "a" is not.
+            assert!(held.holds(&place("a"), &place("b")));
+            assert!(!held.holds(&place("a"), &place("a")));
+        }
+        // The same when a step on the way adds what is held.
+        let mut both = of(few);
+        both.and(of(other));
+        assert_eq!(both.after(&set(&["a", "b", "c"])).0.len(), 1);
     }
 }

@@ -123,6 +123,24 @@ with its company, or a bank account that the user may not trust. 202,186 rows
 are compared, with who wrote each row, and none differs. Each action starts
 with nothing in memory, as a request does.
 
+`scripts/oracle/method_parity.sh <database>` compares the methods of a move that
+no action reaches (`[slice] named` in `odoo.toml`) one by one: each that can be
+called without arguments, on a move of every type and state, in both, and taken
+back. Compared are what it gives, or the error, and the rows of all moves and
+their items. On one database with 17 such moves, for 93 methods:
+
+| Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
+|---|---|---|---|---|
+| 1,581 | 1,031 | 452 | 98 | 0 |
+
+57 methods are the same on every move. The 452 calls are of 31 methods, most of
+which open a view, print, send or run as a cron job: they stop at an action, a
+report or a model that is not compiled. The 98 are of six methods that an addon
+installed there, and not compiled, defines again. A method called this way does
+not get that addon's part and nothing says so: the check of redefinitions
+(`harvest/lower/odoo.overrides.tsv`) covers only what the actions reach. Methods
+that need arguments are not compared.
+
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are
 written, 59 invoices have one at the end, one of them the copy that a reversal

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Parity of the methods of a move that no action of od-edit reaches: Odoo and
+# `od-edit --ask` call each without arguments on a move of every type and
+# state, in two clones of one database. Compared are what it gives or raises
+# and, with what it wrote, the rows of the moves and their items. Every call is
+# taken back. Exits 1 on a difference.
+#
+# usage: scripts/oracle/method_parity.sh <database with moves>     (see lib.sh)
+source "$(dirname "$0")/lib.sh"
+clone "$1" "${run}_odoo"
+clone "$1" "${run}_rust"
+psql -d "${run}_odoo" -XAtc \
+  "select min(id) from account_move group by move_type, state order by 1" >"$work/moves"
+"$ODOO_PY" "$here/method_cases.py" "$root/odoo.toml" \
+  "$ODOO_SRC/addons/account/models/account_move.py" "$work/moves" >"$work/cases.ndjson"
+export ASK="$work/cases.ndjson"
+odoo_shell "${run}_odoo" "$here/method_odoo.py" >"$work/odoo.log" 2>&1
+sed -n 's/^.*DEFINED {/{/p' "$work/odoo.log" >"$work/defined.json"
+sed -n 's/^.*ASKED \[/[/p' "$work/odoo.log" >"$work/odoo.ndjson"
+[ -s "$work/odoo.ndjson" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }
+# A debug build takes minutes for what deletes a move with many items.
+(cd "$root" && cargo build -q --release -p od-invoice)
+editor="${CARGO_TARGET_DIR:-$root/target}/release/od-edit"
+minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
+"$editor" --ask "$(connection "${run}_rust")" 1 "$minor" "$ASK" >"$work/rust.ndjson" ||
+  [ $? -eq 1 ]
+"$ODOO_PY" "$here/method_outcomes.py" "$root/odoo.toml" "$work/defined.json" \
+  "$work/odoo.ndjson" "$work/rust.ndjson"
