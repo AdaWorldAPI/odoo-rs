@@ -29,7 +29,10 @@ enum Frame {
 /// written, which is what its link shows.
 enum Part {
     Text(String),
-    Link { slot: ObjectSlot, title: String },
+    Link {
+        slot: Box<ObjectSlot>,
+        title: String,
+    },
 }
 
 #[derive(Template)]
@@ -66,7 +69,8 @@ fn unescaped(written: &str) -> Option<String> {
         }
         // What is escaped has none of these, and lxml reads a control
         // character or a return in its own way.
-        if matches!(c, '<' | '>' | '\'' | '"' | '\r') || (c.is_control() && c != '\n' && c != '\t') {
+        if matches!(c, '<' | '>' | '\'' | '"' | '\r') || (c.is_control() && c != '\n' && c != '\t')
+        {
             return None;
         }
         out.push(c);
@@ -100,7 +104,13 @@ fn link(text: &str) -> Option<(Part, &str)> {
         fallback: None,
     };
     let title = unescaped(title)?;
-    Some((Part::Link { slot, title }, rest))
+    Some((
+        Part::Link {
+            slot: Box::new(slot),
+            title,
+        },
+        rest,
+    ))
 }
 
 /// The texts and links of a message, in their order.
@@ -124,7 +134,9 @@ fn parts(mut text: &str) -> Option<Vec<Part>> {
 /// What Odoo keeps of a message that is of the shapes above, and `None` for
 /// any other text.
 pub fn cleaned(text: &str) -> Option<String> {
-    let framed = text.strip_prefix(OPEN).and_then(|rest| rest.strip_suffix(CLOSE));
+    let framed = text
+        .strip_prefix(OPEN)
+        .and_then(|rest| rest.strip_suffix(CLOSE));
     let (frame, parts) = match framed {
         Some(inner) => (Frame::Notification, vec![Part::Text(unescaped(inner)?)]),
         None => {
@@ -151,7 +163,9 @@ pub fn cleaned(text: &str) -> Option<String> {
 /// it joins blanks and lines and numbers links by rules that are lxml's and
 /// its own, so `None` is all that is known here.
 pub fn plain(text: &str) -> Option<String> {
-    let framed = text.strip_prefix(OPEN).and_then(|rest| rest.strip_suffix(CLOSE));
+    let framed = text
+        .strip_prefix(OPEN)
+        .and_then(|rest| rest.strip_suffix(CLOSE));
     let said = unescaped(framed.unwrap_or(text))?;
     let odd = |c: char| c.is_whitespace() && c != ' ';
     let apart = said.starts_with(' ') || said.ends_with(' ') || said.contains("  ");

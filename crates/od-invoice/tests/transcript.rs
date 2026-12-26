@@ -44,6 +44,9 @@ fn again(step: &Json) -> (String, usize) {
 
 #[test]
 fn every_action_asks_and_answers_as_it_did() {
+    // The id of a message has the name of the machine in it, and the fixture
+    // was recorded on one that has none.
+    std::env::remove_var("HOSTNAME");
     let steps = fixture();
     let kinds: std::collections::BTreeSet<&str> = steps
         .iter()

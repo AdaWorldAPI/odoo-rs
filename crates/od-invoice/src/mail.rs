@@ -1,8 +1,6 @@
 //! What Odoo's mail tools ask of Python's libraries: `email.utils` and `idna`,
 //! and what makes a message's identifier.
 
-use std::time::{SystemTime, UNIX_EPOCH};
-
 use od_orm::Store;
 use ruff_python_polyfill::{iter, Args, Ctx, Exc, Value, R};
 
@@ -123,21 +121,26 @@ pub(crate) fn idna(_: &Store, _: &Ctx, _: Args) -> R {
 }
 
 /// `generate_tracking_message_id(res_id)`: a text that no other message has,
-/// of a random number, the time and the name of the machine, as Odoo's is.
-pub(crate) fn message_id(_: &Store, _: &Ctx, args: Args) -> R {
+/// of a random number, the time and the name of the machine, as Odoo's is. The
+/// database gives the number and the time, so that a run that is recorded has
+/// them in what it asked.
+pub(crate) fn message_id(store: &Store, _: &Ctx, args: Args) -> R {
     let [of] = &*args.pos else {
-        return Err(Exc::type_error("generate_tracking_message_id() takes one argument"));
+        return Err(Exc::type_error(
+            "generate_tracking_message_id() takes one argument",
+        ));
     };
     let of = ruff_python_polyfill::format::str(of);
-    let now = SystemTime::now().duration_since(UNIX_EPOCH);
-    let now = now.map_err(|_| Exc::new("OSError", "the clock is before 1970"))?;
-    // Nobody reads the number, it only has to differ: the time, turned over.
-    let turned = (now.as_nanos() as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 14;
-    let random = format!("{:015}", turned % 1_000_000_000_000_000);
+    let sql = "SELECT lpad(floor(random() * 1e15)::bigint::text, 15, '0'), \
+               to_char(extract(epoch FROM clock_timestamp()), 'FM9999999999.000000000000000')";
+    let rows = store.ask(sql, &Value::list(Vec::new()))?;
+    let (random, seconds) = match rows.first().map(Vec::as_slice) {
+        Some([Value::Str(random), Value::Str(seconds)]) => (random.clone(), seconds.clone()),
+        _ => return Err(Exc::not_lowered("a random number and the time")),
+    };
     let host = std::env::var("HOSTNAME").unwrap_or_else(|_| "localhost".to_owned());
-    let seconds = now.as_secs_f64();
     Ok(Value::str(format!(
-        "<{random}.{seconds:.15}-openerp-{of}@{host}>"
+        "<{random}.{seconds}-openerp-{of}@{host}>"
     )))
 }
 
@@ -150,13 +153,25 @@ mod tests {
         let read = |text| address(text).map(|(n, a)| format!("{n}|{a}"));
         assert_eq!(read("a@b.c").as_deref(), Some("|a@b.c"));
         assert_eq!(read(" <a@b.c> ").as_deref(), Some("|a@b.c"));
-        assert_eq!(read("\"Odoo  Bot\" <a@b.c>").as_deref(), Some("Odoo Bot|a@b.c"));
+        assert_eq!(
+            read("\"Odoo  Bot\" <a@b.c>").as_deref(),
+            Some("Odoo Bot|a@b.c")
+        );
         assert_eq!(read("Odoo Bot <a@b.c>").as_deref(), Some("Odoo Bot|a@b.c"));
-        assert_eq!(unescaped("a &amp;&lt; &#39;b&nbsp;& c &").as_deref(), Some("a &< 'b\u{a0}& c &"));
+        assert_eq!(
+            unescaped("a &amp;&lt; &#39;b&nbsp;& c &").as_deref(),
+            Some("a &< 'b\u{a0}& c &")
+        );
         assert_eq!(unescaped("&eacute;"), None);
         assert_eq!(unescaped("&amp"), None);
         assert_eq!(unescaped("&#233;"), None);
-        for other in ["a b@c.d", "\"a\\\"b\" <a@b.c>", "a (b) <a@b.c>", "<a@b.c", "x: a@b.c;"] {
+        for other in [
+            "a b@c.d",
+            "\"a\\\"b\" <a@b.c>",
+            "a (b) <a@b.c>",
+            "<a@b.c",
+            "x: a@b.c;",
+        ] {
             assert_eq!(read(other), None, "{other}");
         }
     }
