@@ -8,10 +8,7 @@ BODY_NOT_STRUCTURED	odoo::account.account::default_get
 BODY_NOT_STRUCTURED	odoo::account.move.line::_search_payment_date
 BODY_NOT_STRUCTURED	odoo::account.move.line::open_reconcile_view
 BODY_NOT_STRUCTURED	odoo::account.move::_attachment_fields_to_clear
-BODY_NOT_STRUCTURED	odoo::account.move::_can_commit
 BODY_NOT_STRUCTURED	odoo::account.move::_extend_with_attachments
-BODY_NOT_STRUCTURED	odoo::account.move::_get_invoice_next_payment_values
-BODY_NOT_STRUCTURED	odoo::account.move::message_new
 BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
 BODY_NOT_STRUCTURED	odoo::base::_alias_get_error
 BODY_NOT_STRUCTURED	odoo::base::_cache@get
@@ -47,11 +44,9 @@ BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_cach
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_read_multi
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_record
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.PropertiesDefinition::_validate_properties_definition
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties::check_property_field_value_name
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_relational.Many2one::convert_to_record
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_relational._RelationalMulti::convert_to_cache
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_relational._RelationalMulti::convert_to_record
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.BaseDate::_expression_property_getter
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.BaseDate::add
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.BaseDate::property_to_sql
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.Datetime::expression_getter

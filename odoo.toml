@@ -742,6 +742,8 @@ modules = [
     { name = "odoo.tools.date_utils", path = "odoo/tools/date_utils.py" },
     { name = "odoo.tools.misc", path = "odoo/tools/misc.py" },
     { name = "odoo.orm.registry", path = "odoo/orm/registry.py" },
+    # For `current_test`, which says whether Odoo runs its tests.
+    { name = "odoo.modules.module", path = "odoo/modules/module.py" },
     { name = "odoo.tools.mail", path = "odoo/tools/mail.py" },
     { name = "odoo.tools.json", path = "odoo/tools/json.py" },
     { name = "odoo.tools.translate", path = "odoo/tools/translate.py" },

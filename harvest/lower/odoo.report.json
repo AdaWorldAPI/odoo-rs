@@ -873,8 +873,8 @@
     "account.move.refresh_invoice_currency_rate",
     "account.move.set_moves_checked"
   ],
-  "lowered": 2753,
-  "not_lowered": 101,
+  "lowered": 2760,
+  "not_lowered": 96,
   "units": {
     "odoo::_unknown::_description@get": "odoo/addons/base/models/ir_model.py:212-212",
     "odoo::_unknown::_name@get": "odoo/addons/base/models/ir_model.py:211-211",
@@ -2499,6 +2499,7 @@
     "odoo::odoo.addons.payment.models.payment_transaction::payment.transaction::_post_process": "addons/payment/models/payment_transaction.py:1112-1122",
     "odoo::odoo.addons.product.models.product_template::_logger": "addons/product/models/product_template.py:14-14",
     "odoo::odoo.http::DEFAULT_LANG": "odoo/http.py:231-231",
+    "odoo::odoo.modules.module::current_test": "odoo/modules/module.py:111-111",
     "odoo::odoo.orm.commands.Command::CLEAR": "odoo/orm/commands.py:40-40",
     "odoo::odoo.orm.commands.Command::CREATE": "odoo/orm/commands.py:35-35",
     "odoo::odoo.orm.commands.Command::DELETE": "odoo/orm/commands.py:37-37",
@@ -3005,6 +3006,7 @@
     "odoo::odoo.orm.utils::SUPERUSER_ID": "odoo/orm/utils.py:19-19",
     "odoo::odoo.orm.utils::check_object_name": "odoo/orm/utils.py:76-94",
     "odoo::odoo.orm.utils::parse_field_expr": "odoo/orm/utils.py:105-113",
+    "odoo::odoo.orm.utils::regex_alphanumeric": "odoo/orm/utils.py:10-10",
     "odoo::odoo.orm.utils::regex_object_name": "odoo/orm/utils.py:11-11",
     "odoo::odoo.tools.date_utils::TRUNCATE_TODAY": "odoo/tools/date_utils.py:22-22",
     "odoo::odoo.tools.date_utils::TRUNCATE_UNIT": "odoo/tools/date_utils.py:23-31",
@@ -3930,21 +3932,18 @@
     {
       "reason": "syntax_not_in_subset",
       "remedy": "extend ruff_python_lower",
-      "count": 2,
+      "count": 1,
       "items": [
-        "account.move._get_invoice_next_payment_values stops at addons/account/models/account_move.py:6681: a parameter default that is not a literal",
         "odoo.tools.misc.format_datetime stops at odoo/tools/misc.py:1500: an import in a function"
       ]
     },
     {
       "reason": "name_not_resolved",
       "remedy": "add a slice module, an alias or a polyfill primitive",
-      "count": 72,
+      "count": 68,
       "items": [
         "account.account._get_closest_parent_account stops at addons/account/models/account_account.py:645: bisect.bisect_left",
         "account.account.default_get stops at addons/account/models/account_account.py:726: contextlib.suppress",
-        "account.move._can_commit stops at addons/account/models/account_move.py:7508: odoo.modules.module.current_test",
-        "account.move.message_new stops at addons/account/models/account_move.py:7185: odoo.tools.mail.email_re.findall",
         "account.move.line.open_reconcile_view stops at addons/account/models/account_move_line.py:3761: odoo.addons.web.controllers.utils.clean_action",
         "account.tax._constrains_name stops at addons/account/models/account_tax.py:236: odoo.tools.split_every",
         "base._alias_get_error stops at addons/mail/models/models.py:796: odoo.addons.mail.tools.alias_error.AliasError",
@@ -3977,7 +3976,6 @@
         "res.users._compute_tz_offset stops at odoo/addons/base/models/res_users.py:473: pytz.timezone",
         "res.users._notify_security_setting_update stops at addons/mail/models/res_users.py:314: contextlib.suppress",
         "odoo.tools.sql._convert_column stops at odoo/tools/sql.py:416: psycopg2.NotSupportedError",
-        "odoo.orm.fields_properties.check_property_field_value_name stops at odoo/orm/fields_properties.py:28: odoo.orm.utils.regex_alphanumeric.match",
         "odoo.tools.date_utils._localize_wall_time stops at odoo/tools/date_utils.py:120: pytz.AmbiguousTimeError",
         "odoo.tools.json.json_default stops at odoo/tools/json.py:68: odoo.tools.func.lazy",
         "odoo.orm.fields._global_seq stops at odoo/orm/fields.py:89: itertools.count",
@@ -3999,7 +3997,6 @@
         "odoo.orm.fields_properties.PropertiesDefinition._validate_properties_definition stops at odoo/orm/fields_properties.py:1040: odoo.tools.html_sanitize",
         "odoo.orm.fields_relational.Many2one.convert_to_record stops at odoo/orm/fields_relational.py:357: odoo.orm.fields_relational.PrefetchMany2one",
         "odoo.orm.fields_relational._RelationalMulti.convert_to_record stops at odoo/orm/fields_relational.py:647: odoo.orm.fields_relational.PrefetchX2many",
-        "odoo.orm.fields_temporal.BaseDate._expression_property_getter stops at odoo/orm/fields_temporal.py:77: odoo.orm.utils.READ_GROUP_NUMBER_GRANULARITY.keys",
         "odoo.orm.fields_temporal.BaseDate.add stops at odoo/orm/fields_temporal.py:32: staticmethod",
         "odoo.orm.fields_temporal.BaseDate.property_to_sql stops at odoo/orm/fields_temporal.py:84: pytz.all_timezones_set",
         "odoo.orm.fields_temporal.Datetime.expression_getter stops at odoo/orm/fields_temporal.py:277: pytz.all_timezones_set",

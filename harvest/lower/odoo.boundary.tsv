@@ -140,6 +140,7 @@ is_admin	ORM	2	odoo/orm/environments.py:182	undeclared
 is_protected	ORM	5	odoo/orm/environments.py:392	-
 is_superuser	ORM	4	odoo/orm/environments.py:178	undeclared
 is_system	ORM	3	odoo/orm/environments.py:187	undeclared
+isocalendar	NOT_FOUND	1	-	undeclared
 iter	NOT_FOUND	1	-	undeclared
 localize	NOT_FOUND	4	-	undeclared
 new	BASE+ORM	12	odoo/addons/base/models/res_users.py:1384,odoo/orm/models.py:6458	-
@@ -167,6 +168,7 @@ search	ORM	5	odoo/orm/models.py:1374	undeclared
 send	NOT_FOUND	2	-	undeclared
 sms_content_to_rendered_html	NOT_FOUND	1	-	-
 splitlines	NOT_FOUND	1	-	undeclared
+timetuple	NOT_FOUND	1	-	undeclared
 tostring	NOT_FOUND	1	-	-
 unaccent	NOT_FOUND	1	-	undeclared
 unescape	NOT_FOUND	1	-	-
