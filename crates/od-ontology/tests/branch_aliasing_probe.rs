@@ -17,11 +17,11 @@
 //!   concept.
 //!
 //! So any classid that carries the concept 0x0202, whatever its right half,
-//! gets the same grant and the same mask. This probe pins that. The second
-//! classid below is a probe value only, NOT an allocation: no branch classid
-//! is minted until OGAR names its mechanism. When ogar-rbac keys masks by the
-//! full classid, `page_two_position_n_aliases_page_one_position_n` fails and
-//! must be flipped to assert independence.
+//! gets the same grant and the same mask. This probe pins that, with a probe
+//! value for the right half. It is why the second page is not a branch under
+//! 0x0202: a classid is one graph, and the page is OGAR's
+//! `commercial_document_ext`, a left half of its own, which RBAC does tell
+//! apart (`klickweg_auth_render::the_second_graph_is_granted_and_rendered_on_its_own`).
 
 use lance_graph_contract::class_view::WideFieldMask;
 use lance_graph_contract::ogar_codebook::{render_classid, AppPrefix};

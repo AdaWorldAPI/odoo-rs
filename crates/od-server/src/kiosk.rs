@@ -19,7 +19,7 @@ use lance_graph_contract::property::PrefetchDepth;
 use lance_graph_contract::rbac::{ActorId, ClassGrant, OpMask, Operation, RoleId};
 use od_ontology::behaviour_ledger::{ledger, Gap, Mapping, Row};
 use od_ontology::codebook::Codebook;
-use od_ontology::codebook_page::CodebookPage;
+use od_ontology::codebook_page::{CodebookPage, ACCOUNT_MOVE_GRAPHS};
 use od_ontology::extract_view_fields;
 use od_ontology::field_census::{census, FieldFacts, Standing, MODEL};
 use od_ontology::method_census::{self, MethodFacts};
@@ -32,15 +32,13 @@ const FORM_XML: &str = include_str!("../../../data/account_move_form_view.xml");
 const CODEBOOK: &str = include_str!("../../../data/codebook.tsv");
 const POLICY: &str = include_str!("../../../data/kiosk_policy.conf");
 
-/// The codebook group a single field mask addresses (one 256-code page).
-const PAGE_1: &str = "account_move.field";
-
 /// The kiosk role, as `kiosk_policy.conf` names it.
 const KIOSK: RoleId = "kiosk";
 
 /// `kiosk_policy.conf`, parsed.
 pub struct Policy {
-    concept: u16,
+    /// The graphs (classid left halves) the role may READ.
+    concepts: Vec<u16>,
     hide_contains: Vec<String>,
 }
 
@@ -53,7 +51,7 @@ impl Policy {
     /// file is a build-time defect, caught by the tests.
     #[must_use]
     pub fn parse(conf: &str) -> Self {
-        let (mut role, mut concept, mut hide) = (None, None, Vec::new());
+        let (mut role, mut concepts, mut hide) = (None, Vec::new(), Vec::new());
         for line in conf.lines().map(str::trim) {
             if line.is_empty() || line.starts_with('#') {
                 continue;
@@ -63,7 +61,7 @@ impl Policy {
                 "role" => role = Some(v.to_owned()),
                 "concept" => {
                     let hex = v.strip_prefix("0x").expect("concept is 0x-hex");
-                    concept = Some(u16::from_str_radix(hex, 16).expect("concept is a u16"));
+                    concepts.push(u16::from_str_radix(hex, 16).expect("concept is a u16"));
                 }
                 "hide_contains" => hide.extend(v.split(',').map(|t| t.trim().to_owned())),
                 other => panic!("unknown policy key {other:?}"),
@@ -74,8 +72,9 @@ impl Policy {
             Some(KIOSK),
             "the policy grants the kiosk role"
         );
+        assert!(!concepts.is_empty(), "policy names a concept");
         Self {
-            concept: concept.expect("policy names a concept"),
+            concepts,
             hide_contains: hide,
         }
     }
@@ -87,10 +86,9 @@ impl Policy {
     }
 }
 
-/// The grant source the kiosk policy yields over one page of the form.
+/// The grant source the kiosk policy yields: one mask per granted graph.
 struct Grants {
-    concept: u16,
-    mask: WideFieldMask,
+    masks: Vec<(u16, WideFieldMask)>,
     grants: Vec<ClassGrant>,
 }
 
@@ -110,7 +108,12 @@ impl GrantSource for Grants {
         }
     }
     fn field_mask_of(&self, role: RoleId, concept: u16) -> Option<WideFieldMask> {
-        (role == KIOSK && concept == self.concept).then(|| self.mask.clone())
+        if role != KIOSK {
+            return None;
+        }
+        self.masks
+            .iter()
+            .find_map(|(c, m)| (*c == concept).then(|| m.clone()))
     }
 }
 
@@ -134,12 +137,12 @@ fn kiosk_user() -> AuthenticatedUser {
 /// exactly one entry, so nothing disappears silently.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Ledger {
-    /// Admitted, on page 1, granted: rendered.
+    /// Admitted, in a graph, granted: rendered.
     Visible,
-    /// Admitted, on page 1, the policy withholds it.
+    /// Admitted, in a graph, the policy withholds it (the field, or READ on
+    /// its graph).
     Denied,
-    /// Admitted and positioned, but on a codebook page no registered branch
-    /// class view binds yet (EXO-619).
+    /// Admitted and positioned, but on a codebook page no graph binds.
     Unbound,
     /// Has a position, but the field census does not admit it as a field.
     NotAdmitted(Standing),
@@ -147,56 +150,73 @@ pub enum Ledger {
     Unpositioned,
 }
 
+/// One graph of the form: a codebook page under its own classid.
+pub struct GraphScreen {
+    /// The classid's left half the page is granted and rendered under.
+    pub concept: u16,
+    /// The codebook page.
+    pub page: &'static str,
+    /// Fields rendered, as `(position, name)`.
+    pub shown: Vec<(u8, String)>,
+    /// Fields the policy hides.
+    pub hidden: Vec<String>,
+    /// The rendered fieldview markup of this graph.
+    pub html: String,
+}
+
 /// What the account.move form screen consists of for the kiosk user.
 pub struct Screen {
     /// One entry per form field, in form order.
     pub ledger: Vec<(String, Ledger)>,
-    /// The rendered fieldview markup.
-    pub html: String,
-    /// Page-1 fields rendered, as `(position, name)`.
-    pub shown: Vec<(u8, String)>,
-    /// Page-1 fields the policy hides.
-    pub hidden: Vec<String>,
-    /// Form fields on codebook page 2: they need a branch class view first.
-    pub page2: Vec<String>,
+    /// The form's graphs, in [`ACCOUNT_MOVE_GRAPHS`] order.
+    pub graphs: Vec<GraphScreen>,
+    /// Form fields on a codebook page no graph binds.
+    pub unbound: Vec<String>,
     /// Form fields the harvest never saw, so they have no code.
     pub unharvested: Vec<String>,
 }
 
-/// The form fields, split by codebook page and admission.
+/// The form fields, split by graph and admission.
 struct Split {
-    page1: Vec<(u8, String)>,
-    page2: Vec<String>,
+    /// Per graph of [`ACCOUNT_MOVE_GRAPHS`]: the admitted fields on its page.
+    placed: Vec<Vec<(u8, String)>>,
+    unbound: Vec<String>,
     unharvested: Vec<String>,
     not_admitted: Vec<(String, Standing)>,
 }
 
 /// Splits form fields by position and admission, through the one codebook
-/// minter (`mint_codebook_mask`). The page-1 basis is page 1 ∩ admitted: a
+/// minter (`mint_codebook_mask`). A graph's basis is its page ∩ admitted: a
 /// position the census does not admit is never placed in a grant, whatever the
 /// policy says.
 fn split(
     fields: &[String],
     cb: &Codebook,
     facts: &BTreeMap<String, FieldFacts>,
-    page: &CodebookPage,
+    views: &[CodebookPage],
 ) -> Split {
-    let m = mint_codebook_mask(cb, facts, MODEL, PAGE_1, fields);
     let mut s = Split {
-        page1: Vec::new(),
-        page2: Vec::new(),
+        placed: views.iter().map(|v| v.place(fields)).collect(),
+        unbound: Vec::new(),
         unharvested: Vec::new(),
         not_admitted: Vec::new(),
     };
+    let first = views.first().expect("the form has a graph");
+    let m = mint_codebook_mask(cb, facts, MODEL, first.page(), fields);
     for (f, why) in &m.refused {
         match why {
             Refusal::NoPosition => s.unharvested.push(f.clone()),
-            Refusal::OtherPage(_) => s.page2.push(f.clone()),
+            Refusal::OtherPage(p) => {
+                if !views.iter().any(|v| v.page() == p) {
+                    s.unbound.push(f.clone());
+                }
+            }
             Refusal::NotAdmitted(st) => s.not_admitted.push((f.clone(), *st)),
         }
     }
-    s.page1 = page.place(fields);
-    debug_assert!(s.page1.iter().all(|&(c, _)| m.words.is_set(usize::from(c))));
+    debug_assert!(s.placed[0]
+        .iter()
+        .all(|&(c, _)| m.words.is_set(usize::from(c))));
     s
 }
 
@@ -217,44 +237,89 @@ pub fn account_move_form() -> Screen {
         .expect("the account.move form view");
 
     let facts = census().fields;
-    let page = CodebookPage::new(&cb, &facts, MODEL, policy.concept, PAGE_1);
+    let pages: Vec<CodebookPage> = ACCOUNT_MOVE_GRAPHS
+        .iter()
+        .map(|&(page, concept)| CodebookPage::new(&cb, &facts, MODEL, concept, page))
+        .collect();
     let Split {
-        page1,
-        page2,
+        placed,
+        unbound,
         unharvested,
         not_admitted,
-    } = split(&form.fields, &cb, &facts, &page);
+    } = split(&form.fields, &cb, &facts, &pages);
 
-    let granted: Vec<String> = page1
-        .iter()
-        .filter(|(_, f)| !policy.hides(f))
-        .map(|(_, f)| f.clone())
-        .collect();
-    let grant = mint_codebook_mask(&cb, &facts, MODEL, PAGE_1, &granted);
-    let rbac = OgarRbac::new(Grants {
-        concept: policy.concept,
-        mask: codebook_wide_mask(&grant, PAGE_1).expect("the grant is minted over page 1"),
-        grants: vec![ClassGrant::new(policy.concept, OpMask::READ)],
-    });
-    let class = render_classid(AppPrefix::Odoo.prefix(), policy.concept);
-    let read = Operation::Read {
-        depth: PrefetchDepth::Detail,
+    // One mask per graph the policy grants, each minted over that graph's own
+    // page; a graph the policy does not name gets no grant at all.
+    let mut source = Grants {
+        masks: Vec::new(),
+        grants: Vec::new(),
     };
-    let visible = rbac
-        .authorize_user(&kiosk_user(), class, read)
-        .visible_fields();
+    for (&(page, concept), on_page) in ACCOUNT_MOVE_GRAPHS.iter().zip(&placed) {
+        if !policy.concepts.contains(&concept) {
+            continue;
+        }
+        let granted: Vec<String> = on_page
+            .iter()
+            .filter(|(_, f)| !policy.hides(f))
+            .map(|(_, f)| f.clone())
+            .collect();
+        let grant = mint_codebook_mask(&cb, &facts, MODEL, page, &granted);
+        let mask = codebook_wide_mask(&grant, page).expect("the grant is minted over its page");
+        source.masks.push((concept, mask));
+        source.grants.push(ClassGrant::new(concept, OpMask::READ));
+    }
+    let rbac = OgarRbac::new(source);
+    let mut graphs = Vec::new();
+    for ((&(page, concept), view), on_page) in ACCOUNT_MOVE_GRAPHS.iter().zip(&pages).zip(placed) {
+        let class = render_classid(AppPrefix::Odoo.prefix(), concept);
+        let read = Operation::Read {
+            depth: PrefetchDepth::Detail,
+        };
+        let visible = rbac
+            .authorize_user(&kiosk_user(), class, read)
+            .visible_fields();
+        let (shown, hidden) = view.split_visible(on_page, &visible);
+        let fields: Vec<FieldView> = shown
+            .iter()
+            .map(|(c, f)| FieldView {
+                position: *c,
+                label: f.clone(),
+                predicate: view.predicate(f),
+                value: String::new(),
+            })
+            .collect();
+        let concept_name = od_ontology::class_ids::ALL
+            .iter()
+            .find_map(|&(n, c)| (c == concept).then_some(n))
+            .expect("the graph is a codebook concept");
+        let html = render_field_view(
+            concept,
+            concept_name,
+            "",
+            &format!("account.move (kiosk), {page}"),
+            &fields,
+            &[],
+        )
+        .expect("fieldview renders");
+        graphs.push(GraphScreen {
+            concept,
+            page,
+            shown,
+            hidden: hidden.into_iter().map(|(_, f)| f).collect(),
+            html,
+        });
+    }
 
-    let (shown, hidden) = page.split_visible(page1, &visible);
     let ledger = form
         .fields
         .iter()
         .map(|f| {
             let at = |v: &[String]| v.iter().any(|x| x == f);
-            let l = if shown.iter().any(|(_, x)| x == f) {
+            let l = if graphs.iter().any(|g| g.shown.iter().any(|(_, x)| x == f)) {
                 Ledger::Visible
-            } else if hidden.iter().any(|(_, x)| x == f) {
+            } else if graphs.iter().any(|g| at(&g.hidden)) {
                 Ledger::Denied
-            } else if at(&page2) {
+            } else if at(&unbound) {
                 Ledger::Unbound
             } else if let Some((_, s)) = not_admitted.iter().find(|(x, _)| x == f) {
                 Ledger::NotAdmitted(*s)
@@ -265,31 +330,11 @@ pub fn account_move_form() -> Screen {
             (f.clone(), l)
         })
         .collect();
-    let fields: Vec<FieldView> = shown
-        .iter()
-        .map(|(c, f)| FieldView {
-            position: *c,
-            label: f.clone(),
-            predicate: page.predicate(f),
-            value: String::new(),
-        })
-        .collect();
-    let html = render_field_view(
-        policy.concept,
-        "commercial_document",
-        "",
-        "account.move (kiosk)",
-        &fields,
-        &[],
-    )
-    .expect("fieldview renders");
 
     Screen {
         ledger,
-        html,
-        shown,
-        hidden: hidden.into_iter().map(|(_, f)| f).collect(),
-        page2,
+        graphs,
+        unbound,
         unharvested,
     }
 }
@@ -416,20 +461,30 @@ pub fn page() -> String {
         n(|l| matches!(l, Ledger::NotAdmitted(_))),
         n(|l| *l == Ledger::Unpositioned),
     );
+    let graphs: String = s
+        .graphs
+        .iter()
+        .map(|g| {
+            format!(
+                "<h2>Graph 0x{:04X} ({})</h2>\
+                 <p>{} fields shown at codebook positions; {} hidden by <code>kiosk_policy.conf</code>.</p>{}",
+                g.concept,
+                escape(g.page),
+                g.shown.len(),
+                g.hidden.len(),
+                g.html,
+            )
+        })
+        .collect();
     format!(
         "<!doctype html><meta charset=utf-8><title>od-server kiosk: account.move</title>\
-         <h1>account.move form, kiosk user</h1>{ledger}\
-         <p>{} fields shown at codebook positions; {} hidden by <code>kiosk_policy.conf</code>.</p>\
-         {}\
+         <h1>account.move form, kiosk user</h1>{ledger}{graphs}\
          <h2>Not rendered</h2>\
-         <p>Codebook page 2 ({}, needs a branch class view): {}</p>\
+         <p>No graph binds ({}): {}</p>\
          <p>Unharvested ({}, no code): {}</p>\
          <h2>Field behaviour</h2><p>{}</p>",
-        s.shown.len(),
-        s.hidden.len(),
-        s.html,
-        s.page2.len(),
-        list(&s.page2),
+        s.unbound.len(),
+        list(&s.unbound),
         s.unharvested.len(),
         list(&s.unharvested),
         s.ledger
@@ -464,12 +519,14 @@ mod tests {
                 n(|l| matches!(l, Ledger::NotAdmitted(_))),
                 n(|l| *l == Ledger::Unpositioned),
             ),
-            (43, 1, 42, 0, 0)
+            (84, 2, 0, 0, 0)
         );
         // The ledger agrees with the lists the page renders from.
-        assert_eq!(n(|l| *l == Ledger::Visible), s.shown.len());
-        assert_eq!(n(|l| *l == Ledger::Denied), s.hidden.len());
-        assert_eq!(n(|l| *l == Ledger::Unbound), s.page2.len());
+        let shown: usize = s.graphs.iter().map(|g| g.shown.len()).sum();
+        let hidden: usize = s.graphs.iter().map(|g| g.hidden.len()).sum();
+        assert_eq!(n(|l| *l == Ledger::Visible), shown);
+        assert_eq!(n(|l| *l == Ledger::Denied), hidden);
+        assert_eq!(n(|l| *l == Ledger::Unbound), s.unbound.len());
     }
 
     #[test]
@@ -485,26 +542,24 @@ mod tests {
         let bad_codes: Vec<u8> = bad
             .iter()
             .filter_map(|b| match cb.code_of(&format!("odoo:account_move.{b}")) {
-                Some((PAGE_1, c)) => Some(c),
+                Some((p, c)) if p == ACCOUNT_MOVE_GRAPHS[0].0 => Some(c),
                 _ => None,
             })
             .collect();
         assert!(!bad_codes.is_empty(), "some refused name sits on page 1");
 
-        let page = CodebookPage::new(&cb, &facts, MODEL, 0x0202, PAGE_1);
-        let s = split(&fields, &cb, &facts, &page);
+        let (page, concept) = ACCOUNT_MOVE_GRAPHS[0];
+        let pages = [CodebookPage::new(&cb, &facts, MODEL, concept, page)];
+        let s = split(&fields, &cb, &facts, &pages);
+        let page1 = &s.placed[0];
         // A policy that grants everything on the basis still cannot reach them.
-        let granted: Vec<u8> = s.page1.iter().map(|&(c, _)| c).collect();
+        let granted: Vec<u8> = page1.iter().map(|&(c, _)| c).collect();
         let mask = WideFieldMask::from_positions(&granted);
         for c in &bad_codes {
             assert!(!mask.has(*c), "a grant reached refused position {c}");
         }
-        assert_eq!(
-            s.page1.len(),
-            1,
-            "only the admitted control is on the basis"
-        );
-        assert!(s.page1.iter().any(|(_, f)| f == "journal_id"));
+        assert_eq!(page1.len(), 1, "only the admitted control is on the basis");
+        assert!(page1.iter().any(|(_, f)| f == "journal_id"));
         assert_eq!(s.not_admitted.len(), bad.len());
         assert!(s
             .not_admitted

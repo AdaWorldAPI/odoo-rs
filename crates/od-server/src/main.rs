@@ -465,28 +465,41 @@ class AccountMove(models.Model):
         let body = resp.into_body().collect().await.unwrap().to_bytes();
         let body = String::from_utf8(body.to_vec()).unwrap();
         let s = crate::kiosk::account_move_form();
-        // 44 page-1 fields: the policy hides the amounts, shows the rest.
-        assert_eq!(s.shown.len() + s.hidden.len(), 44);
-        assert!(!s.hidden.is_empty() && s.hidden.iter().all(|f| f.contains("amount")));
-        assert!(s.shown.iter().all(|(_, f)| !f.contains("amount")));
-        assert_eq!((s.page2.len(), s.unharvested.len()), (42, 0));
-        // Every shown field is in the markup at its own codebook position.
-        for (pos, name) in &s.shown {
-            let at = format!(
-                "data-field-pos=\"{pos}\">\n      <dt class=\"fieldview-label\">{name}</dt>"
-            );
-            assert!(body.contains(&at), "{name} not served at {pos}");
+        // Two graphs: the policy hides the amounts and shows the rest of each.
+        let sizes: Vec<(u16, usize, usize)> = s
+            .graphs
+            .iter()
+            .map(|g| (g.concept, g.shown.len(), g.hidden.len()))
+            .collect();
+        assert_eq!(sizes, GRAPH_SIZES);
+        assert_eq!((s.unbound.len(), s.unharvested.len()), (0, 0));
+        for g in &s.graphs {
+            assert!(g.hidden.iter().all(|f| f.contains("amount")));
+            assert!(g.shown.iter().all(|(_, f)| !f.contains("amount")));
+            // Every shown field is in its own graph's markup at its own
+            // codebook position, and no hidden field is served.
+            let section = format!("data-class-id=\"0x{:04X}\"", g.concept);
+            assert_eq!(g.html.matches(&section).count(), 1, "{section}");
+            assert!(body.contains(&g.html));
+            for (pos, name) in &g.shown {
+                let at = format!(
+                    "data-field-pos=\"{pos}\">\n      <dt class=\"fieldview-label\">{name}</dt>"
+                );
+                assert!(g.html.contains(&at), "{name} not served at {pos}");
+            }
+            for name in &g.hidden {
+                assert!(!body.contains(&format!(">{name}</dt>")), "{name} served");
+            }
         }
-        // No hidden field is served, and the named gaps are on the page.
-        for name in &s.hidden {
-            assert!(!body.contains(&format!(">{name}</dt>")), "{name} served");
-        }
-        assert!(body.contains("Codebook page 2 (42,"));
+        assert!(body.contains("No graph binds (0)"));
         assert!(body.contains("Unharvested (0,"));
-        assert!(body.contains(
-            "Ledger: 86 form fields = 43 visible + 1 denied + 42 unbound + 0 not admitted + 0 unpositioned."
-        ));
+        assert!(body.contains(GRAPH_LEDGER));
     }
+
+    /// Per graph: `(classid left half, shown, hidden)`. Pinned on the
+    /// committed form view, codebook and policy.
+    const GRAPH_SIZES: &[(u16, usize, usize)] = &[(0x0202, 43, 1), (0x020E, 41, 1)];
+    const GRAPH_LEDGER: &str = "Ledger: 86 form fields = 84 visible + 2 denied + 0 unbound + 0 not admitted + 0 unpositioned.";
 
     async fn get_page(uri: &str) -> (StatusCode, String) {
         let resp = app()
@@ -511,10 +524,11 @@ class AccountMove(models.Model):
         // A reader of the field, from the per-method census.
         assert!(body.contains("<code>_get_alerts</code>"));
 
-        // A page-2 field: positioned, but no branch binds it yet.
+        // A field of the second graph is served like any other.
         let (status, body) = get_page("/kiosk/account.move/field/partner_id").await;
         assert_eq!(status, StatusCode::OK);
-        assert!(body.contains("Kiosk ledger: Unbound."));
+        assert!(body.contains("Codebook position: account_move.field#2 "));
+        assert!(body.contains("Kiosk ledger: Visible."));
     }
 
     /// Only served form fields have a page: an unknown name and a field the
@@ -522,7 +536,7 @@ class AccountMove(models.Model):
     #[tokio::test]
     async fn a_withheld_or_unknown_field_has_no_page() {
         let s = crate::kiosk::account_move_form();
-        let denied = &s.hidden[0];
+        let denied = &s.graphs[0].hidden[0];
         for uri in [
             "/kiosk/account.move/field/no_such_field".to_owned(),
             format!("/kiosk/account.move/field/{denied}"),
@@ -533,7 +547,7 @@ class AccountMove(models.Model):
         let (_, body) = get_page("/kiosk/account.move").await;
         assert_eq!(
             body.matches("<a href=\"/kiosk/account.move/field/").count(),
-            85
+            84
         );
         assert!(!body.contains(&format!("/field/{denied}\"")));
     }
