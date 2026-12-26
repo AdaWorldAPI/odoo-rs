@@ -474,6 +474,40 @@ fn a_transaction_ends_with_what_the_columns_give_back() {
     assert_eq!(split, [r"'2' 2.0", r"'9' 0.0", r"'10' 1.0"]);
 }
 
+/// Odoo's cache keeps the value it has when it is given one that is equal, so
+/// an object that is written again with its keys in another order stays as it
+/// was, and one with another value replaces it.
+#[test]
+fn an_equal_object_does_not_replace_the_one_that_is_there() {
+    let boxes = Boxes::new();
+    let keys = || {
+        let Value::Dict(split) = boxes.read("split").unwrap() else {
+            panic!("no dict")
+        };
+        let split = split.borrow();
+        let keys = split.map.keys().map(|k| format!("{:?}", k.0));
+        keys.collect::<Vec<_>>().join(" ")
+    };
+    let of = |first: &str, second: &str, last: f64| {
+        dict([(first, Value::Float(1.0)), (second, Value::Float(last))])
+    };
+    boxes.write("box", 1, "split", of("b", "a", 2.0));
+    assert_eq!(keys(), "'b' 'a'");
+    boxes.write("box", 1, "split", of("a", "b", 2.0).clone());
+    assert_eq!(keys(), "'a' 'b'", "another value: a is 1 now");
+    boxes.write(
+        "box",
+        1,
+        "split",
+        dict([("b", Value::Float(2.0)), ("a", Value::Float(1.0))]),
+    );
+    assert_eq!(
+        keys(),
+        "'a' 'b'",
+        "the same value with its keys the other way round"
+    );
+}
+
 #[test]
 fn a_flush_leaves_what_is_held() {
     let boxes = Boxes::new();

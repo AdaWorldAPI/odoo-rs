@@ -1960,13 +1960,20 @@ impl Store {
             .flat_map(|s| moved(&s.value))
             .chain(moved(&value))
             .collect();
-        let slot = Slot::of(Some(field), value);
+        let mut slot = Slot::of(Some(field), value);
         // NULL is no zero: one that replaces the other is a change.
         let same = before.as_ref().is_some_and(|s| {
             s.present == slot.present
                 && s.value.py_eq(&slot.value)
                 && s.value.type_name() == slot.value.type_name()
         });
+        // Odoo's cache keeps the value it has when it is given an equal one:
+        // an object stays with its keys in the order they were in.
+        if let (true, "json", Some(known)) = (same, field.kind.as_str(), &before) {
+            if !known.stale() {
+                slot.value = known.value.clone();
+            }
+        }
         let linked = |slot: Option<&Slot>| match slot.map(|s| &s.value) {
             Some(Value::Records(r)) if field.kind == "many2many" => r.ids.to_vec(),
             _ => Vec::new(),
