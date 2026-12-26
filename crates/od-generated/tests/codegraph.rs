@@ -54,17 +54,22 @@ fn the_store_reaches_exactly_what_was_compiled() {
         .cloned()
         .collect();
     let is_class = |name: &str| od_generated::CLASSES.iter().any(|class| class.name == name);
-    let roots: Vec<String> = report["roots"]
-        .as_array()
-        .unwrap()
-        .iter()
-        // A class is no function.
-        .filter(|r| !is_class(r.as_str().unwrap()))
-        .map(|r| {
-            let (owner, name) = r.as_str().unwrap().rsplit_once('.').unwrap();
-            format!("odoo::{owner}::{name}")
-        })
-        .collect();
+    let symbols = |list: &str| -> Vec<String> {
+        report[list]
+            .as_array()
+            .unwrap()
+            .iter()
+            // A class is no function.
+            .filter(|r| !is_class(r.as_str().unwrap()))
+            .map(|r| {
+                let (owner, name) = r.as_str().unwrap().rsplit_once('.').unwrap();
+                format!("odoo::{owner}::{name}")
+            })
+            .collect()
+    };
+    let roots = symbols("roots");
+    // Compiled for their name only: the methods that nothing below a root calls.
+    let named = symbols("named");
     let mut graph = Codegraph::open(&harvest()).unwrap();
     // The store has calls. What is read (`@get`), and a class with what Python
     // calls by itself or registers at an import, is reached in another way, so
@@ -79,11 +84,27 @@ fn the_store_reaches_exactly_what_was_compiled() {
         .chain(units.iter().filter(of_a_class))
         .cloned()
         .collect();
-    let mut all = reached(&mut graph, &starts);
     // A call of a class goes to the class itself, which is no function.
-    all.retain(|unit| !is_class(unit.trim_start_matches("odoo::")));
+    let functions = |mut reached: BTreeSet<String>| {
+        reached.retain(|unit| !is_class(unit.trim_start_matches("odoo::")));
+        reached
+    };
+    let run = functions(reached(&mut graph, &starts));
+    let with_named: Vec<String> = starts.iter().chain(&named).cloned().collect();
+    let all = functions(reached(&mut graph, &with_named));
     let differ: Vec<&String> = all.symmetric_difference(&units).collect();
     assert!(differ.is_empty(), "{differ:?}");
+    // No root reaches a named one, which is why the overrides of what only
+    // they reach are not in `odoo.overrides.tsv`, and they reach more than
+    // themselves.
+    let called: Vec<&String> = named.iter().filter(|n| run.contains(*n)).collect();
+    assert!(called.is_empty(), "{called:?}");
+    let only_named = all.difference(&run).count();
+    assert!(
+        run.is_subset(&all) && named.len() < only_named,
+        "{only_named}"
+    );
+    assert_eq!((named.len(), only_named), (124, 158));
     // Not every function is a root, and no single root reaches them all.
     let one = reached(&mut graph, &roots[..1]);
     assert!(

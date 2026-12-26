@@ -667,6 +667,46 @@ roots = [
     "class_cases.case_sql",
     "class_cases.case_stack_map",
 ]
+# Every other method of account.move (reports, portal, cron, EDI, sending, QR
+# codes, ...), so that each method registered in DT64 has a compiled body.
+# Nothing that od-invoice runs calls them, so who redefines them is not in
+# harvest/lower/odoo.overrides.tsv. Those that stop are in
+# harvest/lower/odoo.residuals.tsv with their reason. `_detach_attachments` is
+# not here: the host answers it ([boundary.instead]).
+named = [
+    "account.move._action_invoice_ready_to_be_sent", "account.move._attachment_fields_to_clear", "account.move._auto_init", "account.move._autopost_bill",
+    "account.move._autopost_draft_entries", "account.move._can_be_unlinked", "account.move._can_commit", "account.move._can_force_cancel",
+    "account.move._check_total_amount", "account.move._compute_linked_attachment_id", "account.move._compute_made_sequence_gap", "account.move._cron_account_move_send",
+    "account.move._default_order_line_values", "account.move._disable_discount_precision", "account.move._find_and_set_purchase_orders",
+    "account.move._generate_and_send", "account.move._generate_portal_payment_qr", "account.move._generate_qr_code", "account.move._get_action_add_from_catalog_extra_context",
+    "account.move._get_action_with_base_document_layout_configurator", "account.move._get_edi_creation", "account.move._get_fields_to_detach", "account.move._get_integrity_hash_fields_and_subfields",
+    "account.move._get_invoice_legal_documents", "account.move._get_invoice_legal_documents_all", "account.move._get_invoice_mail_template_dynamic_report_filename", "account.move._get_invoice_pdf_proforma",
+    "account.move._get_invoice_portal_extra_values", "account.move._get_invoice_proforma_pdf_report_filename", "account.move._get_invoice_report_filename", "account.move._get_lines_onchange_currency",
+    "account.move._get_mail_template", "account.move._get_mail_thread_data_attachments", "account.move._get_move_lines_to_report", "account.move._get_move_zip_export_docs",
+    "account.move._get_moves_requiring_confirmation", "account.move._get_name_invoice_report", "account.move._get_parent_field_on_child_model", "account.move._get_portal_payment_link",
+    "account.move._get_product_catalog_domain", "account.move._get_product_catalog_order_data", "account.move._get_product_catalog_record_lines", "account.move._get_product_price_and_data",
+    "account.move._get_reconciled_amls", "account.move._get_reconciled_invoices", "account.move._get_reconciled_invoices_partials", "account.move._get_reconciled_payments",
+    "account.move._get_reconciled_statement_lines", "account.move._get_report_base_filename", "account.move._is_action_report_available", "account.move._is_downpayment",
+    "account.move._is_line_valid_for_section_line_count", "account.move._is_protected_by_audit_trail", "account.move._is_readonly", "account.move._is_ready_to_be_sent",
+    "account.move._link_bill_origin_to_purchase_orders", "account.move._mailing_get_default_domain", "account.move._move_dict_to_preview_vals", "account.move._notify_by_email_prepare_rendering_context",
+    "account.move._notify_get_recipients_groups", "account.move._onchange_date", "account.move._onchange_fpos_id_show_update_fpos", "account.move._onchange_invoice_cash_rounding_id",
+    "account.move._onchange_invoice_vendor_bill", "account.move._onchange_journal_id", "account.move._onchange_name_warning", "account.move._onchange_partner_id",
+    "account.move._onchange_quick_edit_line_ids", "account.move._onchange_quick_edit_total_amount", "account.move._post_process_link_to_purchase_order", "account.move._prepare_edi_vals_to_export",
+    "account.move._prepare_invoice_aggregated_taxes", "account.move._prepare_tax_lines_for_taxes_computation", "account.move._quick_edit_mode_suggest_invoice_date", "account.move._reason_cannot_decode_has_invoice_lines",
+    "account.move._refunds_origin_required", "account.move._routing_check_route", "account.move._send_only_when_ready", "account.move._set_next_made_sequence_gap",
+    "account.move._set_reversed_entry", "account.move._should_detach_attachments", "account.move._unlink_or_reverse", "account.move._update_order_line_info",
+    "account.move.action_activate_currency", "account.move.action_add_from_catalog", "account.move.action_delete_duplicates", "account.move.action_duplicate",
+    "account.move.action_force_register_payment", "account.move.action_invoice_download_pdf", "account.move.action_invoice_sent", "account.move.action_move_download_all",
+    "account.move.action_open_business_doc", "account.move.action_open_journal_items", "account.move.action_print_pdf", "account.move.action_register_payment",
+    "account.move.action_reverse", "account.move.action_send_and_print", "account.move.action_switch_move_type", "account.move.action_toggle_block_payment",
+    "account.move.action_update_fpos_values", "account.move.action_validate_moves_with_confirmation", "account.move.button_hash", "account.move.button_request_cancel",
+    "account.move.button_set_checked", "account.move.check_field_access_rights", "account.move.check_selected_moves", "account.move.get_currency_rate",
+    "account.move.get_extra_print_items", "account.move.get_import_templates", "account.move.get_invoice_localisation_fields_required_to_invoice", "account.move.get_invoice_types",
+    "account.move.is_receipt", "account.move.js_assign_outstanding_line", "account.move.js_remove_outstanding_partial", "account.move.message_new",
+    "account.move.onchange", "account.move.open_adjusting_entries", "account.move.open_adjusting_entry_origin_moves", "account.move.open_created_caba_entries",
+    "account.move.open_payments", "account.move.open_reconcile_view", "account.move.preview_invoice", "account.move.refresh_invoice_currency_rate",
+    "account.move.set_moves_checked",
+]
 # In load order: a later file's method overrides an earlier one's.
 # The classes that are no models.
 classes = [
