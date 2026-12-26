@@ -581,7 +581,34 @@ fn declared_relations() -> DeclaredRelations {
     let ore = pinned_ore::committed().unwrap();
     let ore: Vec<od_ontology::Triple> =
         od_ontology::parse_ndjson(&pinned_ore::to_ndjson(&ore)).unwrap();
-    DeclaredRelations::from_triples(slice.iter().chain(&ore))
+    // What the comodels' own files declare: their fields, methods and the
+    // comodels of their relations (`od-ore-harvest`, same ruff front end).
+    let comodels = od_ontology::parse_ndjson(include_str!(
+        "../../../data/account_move.9cd6f090.comodels.ndjson"
+    ))
+    .unwrap();
+    let closure = od_ontology::closure::committed().unwrap();
+    let bases = closure
+        .files
+        .iter()
+        .flat_map(|f| f.models.iter())
+        .filter(|d| d.model != "account_move")
+        .map(|d| format!("odoo:{}", d.model))
+        .collect();
+    DeclaredRelations::from_triples(slice.iter().chain(&ore).chain(&comodels))
+        .with_bases("odoo:account_move", bases)
+        // Every model has the ORM's methods and the ones addons add to the
+        // `base` model (`_get_records_action`, from web).
+        .with_framework_methods(
+            closure.framework.members.iter().cloned().chain(
+                closure
+                    .files
+                    .iter()
+                    .flat_map(|f| f.models.iter())
+                    .filter(|d| d.model == "base")
+                    .flat_map(|d| d.methods.iter().cloned()),
+            ),
+        )
 }
 
 /// The readings also hold declared relation paths: a path whose hops are
@@ -590,12 +617,12 @@ fn declared_relations() -> DeclaredRelations {
 /// method, or to a model without a field page is not placed, and the def
 /// stays refused on it.
 ///
-/// 95 readings (22 through a relation), 289 defs on the first graph; with the
-/// 53 on the second graph, 342 of 360 have a DO address. The 40 names still
-/// unplaced are harvest gaps, not binding gaps: relations to models the
-/// corpus has no field page for (`account.payment.term`, `account.journal`,
-/// `account.fiscal.position`) and methods called on a relation. A framework
-/// field on a comodel (`line_ids.id`) is placed.
+/// 106 readings (33 through a relation), 300 defs on the first graph. The 6
+/// names still unplaced here are methods called on a relation, which are
+/// calls, not field reads; the registration test sets them aside
+/// (`account_move_registers_on_the_generic_slot_and_the_odoo_seat`). A
+/// framework field on a comodel (`line_ids.id`) and a field the comodel's
+/// own harvest declares are placed.
 #[test]
 fn account_move_census_with_readings_through_declared_relations() {
     let (defs, plain, _) = crosswalk_census();
@@ -719,7 +746,7 @@ fn account_move_census_with_readings_through_declared_relations() {
 
 /// `(readings declared, of them through a relation, registered on the first
 /// graph, distinct names still unplaced)`.
-const WITH_RELATIONS: (usize, usize, usize, usize) = (95, 22, 289, 40);
+const WITH_RELATIONS: (usize, usize, usize, usize) = (106, 33, 300, 6);
 
 /// Where a behaviour belongs, by what it depends on.
 ///
@@ -846,13 +873,11 @@ fn account_move_behaviour_splits_into_generic_and_odoo_only() {
 
 /// `((side, kind), defs)`.
 const SPLIT: &[((&str, &str), usize)] = &[
-    (("generic", "action"), 246),
-    (("generic", "determination"), 69),
+    (("generic", "action"), 259),
+    (("generic", "determination"), 73),
     (("generic", "onchange"), 16),
     (("generic", "validation"), 4),
-    (("not placed", "action"), 14),
-    (("not placed", "determination"), 4),
-    (("odoo only", "action"), 7),
+    (("odoo only", "action"), 8),
 ];
 
 /// Whether each def is Odoo-only, by the rule of
@@ -907,6 +932,11 @@ impl ConsumerClasses for OdooSeat {
 /// Odoo-only defs register at `odoo_polyfill :: F###`, the Odoo seat. The
 /// seat has no fields, so each of them declares its reading of the generic
 /// graphs. A def keeps the arm the ledger gives its identity on either side.
+///
+/// All 360 register: 352 generic and 8 Odoo-only, none refused. This is
+/// registration: every name a def binds is placed. It does not say the
+/// binding can be executed (how a relation field's lanes are lent is open,
+/// EXO-634), nor that a generic def is stated in shared vocabulary.
 #[test]
 fn account_move_registers_on_the_generic_slot_and_the_odoo_seat() {
     let (defs, plain, _) = crosswalk_census();
@@ -930,6 +960,20 @@ fn account_move_registers_on_the_generic_slot_and_the_odoo_seat() {
     let related = |n: &str| relations.field_at(&cb, &CENSUS.fields, "odoo:account_move", n);
     let mut view = GraphReadings::new(pages);
     let (mut generic, mut odoo) = (Vec::new(), Vec::new());
+    // A read that is a method of the model a relation leads to is a call, not
+    // a field read: set aside, as the crosswalk sets aside the model's own.
+    let mut calls_aside = 0;
+    let defs: Vec<ActionDef> = defs
+        .into_iter()
+        .map(|mut d| {
+            let before = d.reads.len();
+            d.reads
+                .retain(|n| !relations.method_at(&cb, "odoo:account_move", n));
+            calls_aside += before - d.reads.len();
+            d
+        })
+        .collect();
+    eprintln!("calls through a relation set aside: {calls_aside}");
     for (d, &only) in defs.iter().zip(&only) {
         let arm = u32::from(arms.arm_of(&d.identity).expect("every def has an arm"));
         if only {
@@ -975,12 +1019,16 @@ fn account_move_registers_on_the_generic_slot_and_the_odoo_seat() {
         // The seat lends no basis: what the def binds is its own reading.
         assert!(view.reading(r.behaviour).is_some(), "{}", r.capability);
     }
-    let refused: Vec<&str> = on_generic
+    let refused: Vec<String> = on_generic
         .rows
         .iter()
         .chain(&on_seat.rows)
-        .filter(|r| r.result.is_err())
-        .map(|r| r.predicate.as_str())
+        .filter_map(|r| {
+            r.result
+                .as_ref()
+                .err()
+                .map(|e| format!("{}: {e:?}", r.predicate))
+        })
         .collect();
     eprintln!(
         "generic {} of {}, seat {} of {}, refused {}: {refused:?}",
@@ -1009,7 +1057,7 @@ fn account_move_registers_on_the_generic_slot_and_the_odoo_seat() {
 }
 
 /// `(generic defs, of them registered, Odoo-only defs, of them registered)`.
-const ONE_SIDE: (usize, usize, usize, usize) = (352, 335, 8, 7);
+const ONE_SIDE: (usize, usize, usize, usize) = (352, 352, 8, 8);
 
 /// The defs on neither graph, by `(refusal on the first, refusal on the
 /// second)`.

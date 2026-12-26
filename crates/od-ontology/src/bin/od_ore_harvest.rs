@@ -112,9 +112,128 @@ fn harvest_ore(src: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Every `.py` under `dir`, sorted, as paths relative to `src`.
+fn python_under(src: &Path, dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
+    let Ok(entries) = std::fs::read_dir(src.join(dir)) else {
+        return Ok(());
+    };
+    let mut entries: Vec<PathBuf> = entries.filter_map(|e| e.ok().map(|e| e.path())).collect();
+    entries.sort();
+    for path in entries {
+        let rel = path
+            .strip_prefix(src)
+            .map_err(|e| e.to_string())?
+            .to_path_buf();
+        if path.is_dir() {
+            python_under(src, &rel, out)?;
+        } else if path.extension().is_some_and(|x| x == "py") {
+            out.push(rel);
+        }
+    }
+    Ok(())
+}
+
+/// The models `account.move`'s relations reach, with what the harvest says of
+/// each: its fields, its methods and the comodels of its own relations.
+///
+/// Reads the `models/` directory of every addon in the committed closure with
+/// the same ruff front end as the ore, keeps the `has_field`, `has_function`,
+/// `target` and `relation_kind` triples, and writes those of the models within
+/// four relation hops of `account.move`. A relation path of a method
+/// (`invoice_payment_term_id.early_discount`) is checked against this file.
+fn harvest_comodels(src: &Path) -> Result<(), String> {
+    let closure: od_ontology::closure::Closure = serde_json::from_str(
+        &std::fs::read_to_string(data_dir().join("account_move.9cd6f090.closure.json"))
+            .map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
+    let mut files = Vec::new();
+    for addon in &closure.addons {
+        for root in ["addons", "odoo/addons"] {
+            python_under(src, &Path::new(root).join(addon).join("models"), &mut files)?;
+        }
+    }
+    let keep = ["has_field", "has_function", "target", "relation_kind"];
+    let mut all = Vec::new();
+    for rel in &files {
+        let Ok(source) = std::fs::read_to_string(src.join(rel)) else {
+            continue;
+        };
+        all.extend(
+            pinned_ore::harvest(&source)
+                .into_iter()
+                .filter(|t| keep.contains(&t.p.as_str())),
+        );
+    }
+    // Models within four hops of account.move over `target` edges.
+    let model_of = |subject: &str| {
+        let rest = subject.strip_prefix("odoo:").unwrap_or(subject);
+        format!("odoo:{}", rest.split('.').next().unwrap_or(rest))
+    };
+    // Start from the model and the models it inherits from: a relation the
+    // model has from a mixin (`message_main_attachment_id`, from mail.thread)
+    // is declared on the mixin.
+    let mut reach = std::collections::BTreeSet::from(["odoo:account_move".to_string()]);
+    reach.extend(
+        closure
+            .files
+            .iter()
+            .flat_map(|f| f.models.iter())
+            .map(|d| format!("odoo:{}", d.model)),
+    );
+    for _ in 0..4 {
+        let next: Vec<String> = all
+            .iter()
+            .filter(|t| t.p == "target" && reach.contains(&model_of(&t.s)))
+            .map(|t| format!("odoo:{}", t.o.replace('.', "_")))
+            .collect();
+        reach.extend(next);
+    }
+    let mut kept: Vec<_> = all
+        .into_iter()
+        .filter(|t| reach.contains(&model_of(&t.s)) && model_of(&t.s) != "odoo:account_move")
+        .collect();
+    kept.sort_by(|a, b| (&a.s, &a.p, &a.o).cmp(&(&b.s, &b.p, &b.o)));
+    kept.dedup_by(|a, b| a.s == b.s && a.p == b.p && a.o == b.o);
+    std::fs::write(
+        data_dir().join("account_move.9cd6f090.comodels.ndjson"),
+        pinned_ore::to_ndjson(&kept),
+    )
+    .map_err(|e| e.to_string())?;
+    let provenance = serde_json::json!({
+        "source": "odoo",
+        "source_commit": ODOO_REV,
+        "source_license": "LGPL-3.0",
+        "addons": closure.addons,
+        "files_read": files.len(),
+        "harvester": "ruff_python_spo::extract_from_source + ruff_spo_triplet::expand",
+        "ruff_rev": ruff_rev()?,
+        "predicates": keep,
+        "models": reach.len() - 1,
+        "triples": kept.len(),
+    });
+    std::fs::write(
+        data_dir().join("account_move.9cd6f090.comodels.provenance.json"),
+        serde_json::to_string_pretty(&provenance).map_err(|e| e.to_string())? + "\n",
+    )
+    .map_err(|e| e.to_string())?;
+    println!(
+        "comodels: {} triples of {} models from {} files",
+        kept.len(),
+        reach.len() - 1,
+        files.len()
+    );
+    Ok(())
+}
+
 fn run() -> Result<(), String> {
+    if std::env::var_os("OD_COMODELS_ONLY").is_some() {
+        let src = std::env::var("ODOO_SRC").map_err(|_| "OD_COMODELS_ONLY needs ODOO_SRC")?;
+        return harvest_comodels(Path::new(&src));
+    }
     if let Ok(src) = std::env::var("ODOO_SRC") {
         harvest_ore(Path::new(&src))?;
+        harvest_comodels(Path::new(&src))?;
     } else {
         println!("ODOO_SRC not set: the committed ore is kept");
     }

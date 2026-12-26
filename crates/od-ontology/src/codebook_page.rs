@@ -273,6 +273,14 @@ impl GraphReadings {
 #[derive(Debug, Clone, Default)]
 pub struct DeclaredRelations {
     comodels: BTreeMap<(String, String), String>,
+    /// `<model>.<field>` names a harvest declares as fields (`has_field`).
+    fields: std::collections::BTreeSet<String>,
+    /// `<model>.<method>` names a harvest declares as methods (`has_function`).
+    methods: std::collections::BTreeSet<String>,
+    /// The models a model inherits from, most specific first.
+    bases: BTreeMap<String, Vec<String>>,
+    /// Methods every model has from the ORM (`BaseModel` and its subclasses).
+    framework_methods: std::collections::BTreeSet<String>,
 }
 
 impl DeclaredRelations {
@@ -280,7 +288,18 @@ impl DeclaredRelations {
     #[must_use]
     pub fn from_triples<'a>(triples: impl IntoIterator<Item = &'a crate::Triple>) -> Self {
         let mut comodels = BTreeMap::new();
+        let mut fields = std::collections::BTreeSet::new();
+        let mut methods = std::collections::BTreeSet::new();
         for t in triples {
+            match t.p.as_str() {
+                "has_field" => {
+                    fields.insert(t.o.clone());
+                }
+                "has_function" => {
+                    methods.insert(t.o.clone());
+                }
+                _ => {}
+            }
             if t.p != "target" {
                 continue;
             }
@@ -290,16 +309,44 @@ impl DeclaredRelations {
             let comodel = format!("odoo:{}", t.o.replace('.', "_"));
             comodels.insert((model.to_owned(), field.to_owned()), comodel);
         }
-        DeclaredRelations { comodels }
+        DeclaredRelations {
+            comodels,
+            fields,
+            methods,
+            bases: BTreeMap::new(),
+            framework_methods: std::collections::BTreeSet::new(),
+        }
+    }
+
+    /// Declares the models `model` inherits from (as the corpus spells them),
+    /// so a relation it has from a mixin is found on the mixin.
+    #[must_use]
+    pub fn with_bases(mut self, model: &str, bases: Vec<String>) -> Self {
+        self.bases.insert(model.to_owned(), bases);
+        self
+    }
+
+    /// Declares the methods every model has from the ORM, so a call of one
+    /// through a relation (`line_ids._get_records_action`) is known as a call.
+    #[must_use]
+    pub fn with_framework_methods(mut self, members: impl IntoIterator<Item = String>) -> Self {
+        self.framework_methods.extend(members);
+        self
     }
 
     /// The comodel of relation `field` on `model` (both as the corpus spells
-    /// them, `odoo:account_move`), if the harvest declares one.
+    /// them, `odoo:account_move`), if the harvest declares one on the model or
+    /// on a model it inherits from.
     #[must_use]
     pub fn comodel(&self, model: &str, field: &str) -> Option<&str> {
-        self.comodels
-            .get(&(model.to_owned(), field.to_owned()))
-            .map(String::as_str)
+        let own = self.comodels.get(&(model.to_owned(), field.to_owned()));
+        own.or_else(|| {
+            self.bases
+                .get(model)?
+                .iter()
+                .find_map(|base| self.comodels.get(&(base.clone(), field.to_owned())))
+        })
+        .map(String::as_str)
     }
 
     /// The field `path` lands on, starting at `model`: every segment but the
@@ -344,6 +391,14 @@ impl DeclaredRelations {
         {
             return None;
         }
+        // A declaration in the comodel's own harvest is the stronger
+        // evidence; a codebook position is what a reader of it observed.
+        if self.methods.contains(&name) {
+            return None;
+        }
+        if self.fields.contains(&name) {
+            return Some(FieldRef::new(name, path));
+        }
         let table = at.strip_prefix("odoo:")?;
         let (group, _) = cb.code_of(&name)?;
         if group.split('#').next() != Some(&format!("{table}.field")) {
@@ -371,6 +426,13 @@ impl DeclaredRelations {
                 Some(next) => at = next,
                 None => return false,
             }
+        }
+        if self.methods.contains(&format!("{at}.{last}")) {
+            return true;
+        }
+        // An ORM method, unless the comodel declares a field of that name.
+        if self.framework_methods.contains(last) && !self.fields.contains(&format!("{at}.{last}")) {
+            return true;
         }
         let Some(table) = at.strip_prefix("odoo:") else {
             return false;
