@@ -874,7 +874,7 @@ impl Store {
             }
             if let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) {
                 let mut seen = HashSet::new();
-                for place in self.mark(&dependent, field, id, &mut seen, &held) {
+                for place in self.mark(&dependent, field, &[id], &mut seen, &held) {
                     self.spread(&mut seen, place, &held);
                 }
             }

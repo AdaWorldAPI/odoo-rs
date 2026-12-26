@@ -295,6 +295,9 @@ struct Inner {
     places: RefCell<HashMap<Vec<String>, Rc<Places>>>,
     /// What a change of a field makes due, by the model and the field.
     ways: RefCell<HashMap<(String, String), Rc<Vec<Dependent>>>>,
+    /// Whether the model that a relation leads to has a one2many that reads
+    /// it back, by the model and the field of the relation.
+    read_back: RefCell<HashMap<(String, String), bool>>,
     /// The same of what is still searched for, after all changes before that.
     deferred: RefCell<Places>,
     /// Of the session, which learns of its user once the store is there.
@@ -1305,9 +1308,7 @@ impl Store {
                 if !field.stored || (field.compute.is_empty() && field.related.is_empty()) {
                     continue;
                 }
-                for id in ids {
-                    self.tell(&dependent, *id, model, &mut HashSet::new(), &held);
-                }
+                self.tell(&dependent, ids, model, &mut HashSet::new(), &held);
             }
         }
         // And whatever that left out, record by record.
@@ -1325,11 +1326,30 @@ impl Store {
         // way by way, and on every record that a way leads to.
         let held = Held::default();
         for dependent in self.ways(model, name).iter() {
-            self.tell(dependent, id, model, &mut HashSet::new(), &held);
+            self.tell(dependent, &[id], model, &mut HashSet::new(), &held);
         }
         // And whatever that left out.
         let place = (model.to_owned(), id, name.to_owned());
         self.spread(&mut HashSet::new(), place, &held);
+    }
+
+    /// Whether the model that a relation leads to has a one2many, without a
+    /// domain, that reads the relation back.
+    fn is_read_back(&self, model: &str, part: &str, field: &Field) -> bool {
+        let key = (model.to_owned(), part.to_owned());
+        if let Some(known) = self.0.read_back.borrow().get(&key) {
+            return *known;
+        }
+        let read_back = self
+            .0
+            .registry
+            .backwards(model, part)
+            .any(|(owner, lines)| {
+                let lines = self.0.registry.field(owner, lines);
+                owner == field.comodel && lines.is_some_and(|lines| lines.domain.is_none())
+            });
+        self.0.read_back.borrow_mut().insert(key, read_back);
+        read_back
     }
 
     /// The stored fields that a change of a field makes due, each with the
@@ -1468,17 +1488,17 @@ impl Store {
         let mut queue = vec![from];
         while let Some((model, id, name)) = queue.pop() {
             for dependent in self.0.registry.dependents(&model, &name) {
-                queue.extend(self.tell(dependent, id, &model, seen, held));
+                queue.extend(self.tell(dependent, &[id], &model, seen, held));
             }
         }
     }
 
-    /// Tell one field that depends on a record of `model` that it changed, and
-    /// answer where that was.
+    /// Tell one field that depends on records of `model` that they changed,
+    /// and answer where that was.
     fn tell(
         &self,
         dependent: &Dependent,
-        id: i64,
+        ids: &[i64],
         model: &str,
         seen: &mut HashSet<Place>,
         held: &Held,
@@ -1487,31 +1507,33 @@ impl Store {
             return Vec::new();
         };
         if let (Some(live), true, false) = (self.live(), field.stored, dependent.path.is_empty()) {
-            if id > 0 && !self.is_new(model, id) {
-                self.load_dependents(live, dependent, id, held);
+            for id in ids {
+                if *id > 0 && !self.is_new(model, *id) {
+                    self.load_dependents(live, dependent, *id, held);
+                }
             }
         }
-        self.mark(dependent, field, id, seen, held)
+        self.mark(dependent, field, ids, seen, held)
     }
 
-    /// Mark a field to be computed again on the records that lead to this one,
+    /// Mark a field to be computed again on the records that lead to these,
     /// and answer where that was.
     fn mark(
         &self,
         dependent: &Dependent,
         field: &Field,
-        id: i64,
+        ids: &[i64],
         seen: &mut HashSet<Place>,
         held: &Held,
     ) -> Vec<Place> {
         // Without a path the record itself depends on its field.
         let others = if dependent.path.is_empty() {
-            vec![id]
+            ids.to_vec()
         } else {
             // In the order in which the relations lead back to them, as Odoo
             // comes to them; then any that only the forward walk finds.
             let mut others = self.all_ids(&dependent.model);
-            let back = self.led_from(dependent, id);
+            let back = self.led_from(dependent, ids);
             others.sort_by_key(|other| {
                 back.iter()
                     .position(|led| led == other)
@@ -1523,7 +1545,8 @@ impl Store {
         for other in others {
             let place = (dependent.model.clone(), other, dependent.field.clone());
             let running = (place.0.clone(), other, field.compute.clone());
-            if seen.contains(&place) || !self.reaches(&place.0, other, &dependent.path, id) {
+            let leads = |id: &i64| self.reaches(&place.0, other, &dependent.path, *id);
+            if seen.contains(&place) || !ids.iter().any(leads) {
                 continue;
             }
             if !self.0.protected.borrow().contains(&place)
@@ -1538,10 +1561,12 @@ impl Store {
         marked
     }
 
-    /// The records that the path of a dependent field leads from to `id`, in
-    /// the order in which going back relation by relation comes to them: by
-    /// id at each step, and each record where it is first come to.
-    fn led_from(&self, dependent: &Dependent, id: i64) -> Vec<i64> {
+    /// The records that the path of a dependent field leads from to `ids`, in
+    /// the order in which going back relation by relation comes to them, each
+    /// record where it is first come to. A relation that the other model has
+    /// no field for is searched for all the records at once, and that is by
+    /// id.
+    fn led_from(&self, dependent: &Dependent, ids: &[i64]) -> Vec<i64> {
         // The model that each part of the path is a field of.
         let mut models = vec![dependent.model.clone()];
         for part in &dependent.path {
@@ -1551,14 +1576,27 @@ impl Store {
             };
             models.push(field.comodel.clone());
         }
-        let mut at = vec![id];
+        let mut at = ids.to_vec();
         for (part, model) in dependent.path.iter().zip(&models).rev() {
             let Some(field) = self.0.registry.field(model, part) else {
                 return Vec::new();
             };
+            let is_lines = field.kind == "one2many" && field.related.is_empty();
+            // A one2many of the other model that reads the relation back,
+            // which Odoo reads in place of searching.
+            let read_back = self.is_read_back(model, part, field);
+            let is_searched = !is_lines && !read_back;
+            if is_searched && self.0.registry.mirrors(model, field).is_empty() {
+                // Odoo's one search for all of them, `order='id'`.
+                let part = std::slice::from_ref(part);
+                let leads =
+                    |other: &i64| at.iter().any(|led| self.reaches(model, *other, part, *led));
+                at = self.all_ids(model).into_iter().filter(leads).collect();
+                continue;
+            }
             let mut before = Vec::new();
             for led in &at {
-                let from = if field.kind == "one2many" && field.related.is_empty() {
+                let from = if is_lines {
                     // The one that the line belongs to.
                     match self.slot(&field.comodel, *led, &field.inverse_name) {
                         Some(Slot {
