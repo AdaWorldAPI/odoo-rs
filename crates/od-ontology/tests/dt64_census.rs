@@ -70,6 +70,11 @@ fn codebook() -> Codebook {
 
 const PAGE_1: &str = "account_move.field";
 
+/// [`defs`], under the name the split test uses for the unreduced defs.
+fn super_defs() -> Vec<ActionDef> {
+    defs()
+}
+
 /// The `ActionDef`s of `account_move` from the committed pinned source.
 fn defs() -> Vec<ActionDef> {
     let class = compile_source(PINNED_SOURCE)
@@ -585,12 +590,12 @@ fn declared_relations() -> DeclaredRelations {
 /// method, or to a model without a field page is not placed, and the def
 /// stays refused on it.
 ///
-/// 94 readings (21 through a relation), 288 defs on the first graph; with the
-/// 53 on the second graph, 341 of 360 have a DO address. The 41 names still
+/// 95 readings (22 through a relation), 289 defs on the first graph; with the
+/// 53 on the second graph, 342 of 360 have a DO address. The 40 names still
 /// unplaced are harvest gaps, not binding gaps: relations to models the
 /// corpus has no field page for (`account.payment.term`, `account.journal`,
-/// `account.fiscal.position`), `id` on a comodel, and methods called on a
-/// relation.
+/// `account.fiscal.position`) and methods called on a relation. A framework
+/// field on a comodel (`line_ids.id`) is placed.
 #[test]
 fn account_move_census_with_readings_through_declared_relations() {
     let (defs, plain, _) = crosswalk_census();
@@ -686,7 +691,138 @@ fn account_move_census_with_readings_through_declared_relations() {
 
 /// `(readings declared, of them through a relation, registered on the first
 /// graph, distinct names still unplaced)`.
-const WITH_RELATIONS: (usize, usize, usize, usize) = (94, 21, 288, 41);
+const WITH_RELATIONS: (usize, usize, usize, usize) = (95, 22, 289, 40);
+
+/// Where a behaviour belongs, by what it depends on.
+///
+/// The left side of a behaviour is `domain:slot`. A generic slot (an ERP
+/// concept such as `commercial_document`) holds behaviour every ERP consumer
+/// can share; the Odoo seat (`odoo_polyfill`) holds behaviour that only exists
+/// in Odoo's context. The split is read from data: a def is Odoo-only when a
+/// field it names is declared only by addons outside accounting (the chatter,
+/// activity and portal mixins: `message_*`, `activity_*`, `access_*`), and
+/// generic otherwise. Its kind is its trigger, which is also how a RAP
+/// behaviour definition would state it: a `Depends` is a determination, a
+/// `Constrains` a validation, an `Onchange` a determination on modify in the
+/// form, and an untriggered def an action.
+///
+/// Generic in address is not yet generic in vocabulary: these defs still
+/// carry Odoo's method and field names and Odoo's arms.
+#[test]
+fn account_move_behaviour_splits_into_generic_and_odoo_only() {
+    let (defs, _, _) = crosswalk_census();
+    let raw = super_defs();
+    let closure = od_ontology::closure::committed().unwrap();
+    let relations = declared_relations();
+    let cb = codebook();
+    let declared = &CENSUS.witnesses.declared;
+    // Accounting and the master data it stands on. Everything else in the
+    // closure (mail, portal, web, bus, html_editor, ...) is Odoo's platform.
+    let erp_addons = ["account", "analytic", "product", "base"];
+    // Methods the model has from platform mixins, by name.
+    let platform_methods: std::collections::BTreeSet<&str> = closure
+        .files
+        .iter()
+        .filter(|f| !erp_addons.contains(&f.addon.as_str()))
+        .flat_map(|f| f.models.iter())
+        .flat_map(|d| d.methods.iter().map(String::as_str))
+        // An ORM method a mixin overrides (`create`, `write`) is still the
+        // ORM's: calling it says nothing about the platform.
+        .filter(|m| !closure.is_framework_member(m))
+        .collect();
+    let mut odoo_calls: BTreeMap<String, usize> = BTreeMap::new();
+    let mut split: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+    let mut odoo_fields: BTreeMap<String, usize> = BTreeMap::new();
+    let (mut calls_aside, mut unplaced) = (0, 0);
+    for (d, before) in defs.iter().zip(&raw) {
+        assert_eq!(d.identity, before.identity);
+        let kind = match &d.kausal {
+            Some(KausalSpec::Depends { .. }) => "determination",
+            Some(KausalSpec::Constrains { .. }) => "validation",
+            Some(KausalSpec::Onchange { .. }) => "onchange",
+            Some(KausalSpec::StateGuard { .. }) => "guarded action",
+            _ => "action",
+        };
+        let mut odoo_only = false;
+        let mut placed = true;
+        // A read the crosswalk set aside as a method, when that method comes
+        // from a platform mixin (`message_post`, `_message_log`, ...).
+        for n in &before.reads {
+            if !d.reads.contains(n) && platform_methods.contains(n.as_str()) {
+                odoo_only = true;
+                *odoo_calls.entry(n.clone()).or_default() += 1;
+            }
+        }
+        for n in names_of(d) {
+            if relations.method_at(&cb, "odoo:account_move", &n) {
+                // A call through a relation, not a field read.
+                calls_aside += 1;
+                continue;
+            }
+            if n.contains('.') {
+                if relations.field_at(&cb, "odoo:account_move", &n).is_none() {
+                    placed = false;
+                }
+                continue;
+            }
+            if CENSUS
+                .fields
+                .get(&n)
+                .is_none_or(|f| f.standing() != od_ontology::field_census::Standing::Admitted)
+            {
+                placed = false;
+                continue;
+            }
+            let addons = od_ontology::field_census::declaring_addons(&closure, declared, &n);
+            if !addons.is_empty() && !addons.iter().any(|a| erp_addons.contains(&a.as_str())) {
+                odoo_only = true;
+                *odoo_fields.entry(n).or_default() += 1;
+            }
+        }
+        let side = if !placed {
+            unplaced += 1;
+            "not placed"
+        } else if odoo_only {
+            "odoo only"
+        } else {
+            "generic"
+        };
+        *split.entry((side, kind)).or_default() += 1;
+    }
+    eprintln!("split {split:?}");
+    eprintln!("calls through a relation set aside {calls_aside}; not placed {unplaced}");
+    eprintln!("odoo-only fields {odoo_fields:?}");
+    eprintln!("odoo-only calls {odoo_calls:?}");
+    let expected: BTreeMap<(&str, &str), usize> = SPLIT.iter().copied().collect();
+    assert_eq!(split, expected);
+    assert_eq!(split.values().sum::<usize>(), defs.len());
+    // The rule discriminates both ways: some defs are Odoo-only, most are not.
+    let odoo: usize = split
+        .iter()
+        .filter(|((side, _), _)| *side == "odoo only")
+        .map(|(_, n)| n)
+        .sum();
+    let generic: usize = split
+        .iter()
+        .filter(|((side, _), _)| *side == "generic")
+        .map(|(_, n)| n)
+        .sum();
+    assert!(
+        odoo > 0 && generic > odoo,
+        "{odoo} odoo-only, {generic} generic"
+    );
+}
+
+/// `((side, kind), defs)`.
+const SPLIT: &[((&str, &str), usize)] = &[
+    (("generic", "action"), 246),
+    (("generic", "determination"), 69),
+    (("generic", "onchange"), 16),
+    (("generic", "validation"), 4),
+    (("not placed", "action"), 14),
+    (("not placed", "determination"), 4),
+    (("odoo only", "action"), 7),
+];
 
 /// The defs on neither graph, by `(refusal on the first, refusal on the
 /// second)`.

@@ -280,12 +280,44 @@ impl DeclaredRelations {
             at = self.comodel(at, hop)?;
         }
         let name = format!("{at}.{last}");
+        // A field the ORM adds to every model (`id`, `create_date`, ...) is a
+        // field of the comodel whether or not the harvest saw it read.
+        if crate::field_census::framework_fields().contains(last) {
+            return Some(FieldRef::new(name, path));
+        }
         let table = at.strip_prefix("odoo:")?;
         let (group, _) = cb.code_of(&name)?;
         if group.split('#').next() != Some(&format!("{table}.field")) {
             return None;
         }
         Some(FieldRef::new(name, path))
+    }
+
+    /// Whether `path` ends in a method of the model it lands on: every
+    /// segment but the last is a declared relation, and the codebook
+    /// positions the last as a function of that model. Such a name is a call
+    /// through a relation, not a field read.
+    #[must_use]
+    pub fn method_at(&self, cb: &Codebook, model: &str, path: &str) -> bool {
+        let mut segments: Vec<&str> = path.split('.').collect();
+        let Some(last) = segments.pop() else {
+            return false;
+        };
+        if segments.is_empty() {
+            return false;
+        }
+        let mut at = model;
+        for hop in segments {
+            match self.comodel(at, hop) {
+                Some(next) => at = next,
+                None => return false,
+            }
+        }
+        let Some(table) = at.strip_prefix("odoo:") else {
+            return false;
+        };
+        cb.code_of(&format!("{at}.{last}"))
+            .is_some_and(|(group, _)| group.split('#').next() == Some(&format!("{table}.fn")))
     }
 }
 
