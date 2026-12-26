@@ -23,6 +23,7 @@ doc\ttag_ids\tmany2many\ttag\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_tag:doc_id:tag_id\t
 doc\taccount\tchar\t\t\t\t\t\t1\t\t\t\t1\t\t\t\t\t\t\t\t\t\t
 doc\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\"declared\"\t\t\t\t\t\t\t\t\t
 doc\tlines\tone2many\tline\tdoc_id\t[[\"kind\", \"=\", \"shown\"]]\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+doc\tline_ids\tmany2many\tline\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_line:doc_id:line_id\t\t\t\t\t
 doc\tfound_ids\tmany2many\ttag\t\t\t\t_found\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t_search_found
 doc\ttotal\tchar\t\t\t\t\t_total\t1\t\t\t\t\t\t\t\tfound_ids.code
 doc\ttitle\tchar\t\t\t\t\t_title\t1\t\t\t\t\t\t\t\tkind\t\t\t\t\t\t\tfields_textual.Char\t{\"translate\":true}
@@ -96,7 +97,7 @@ impl Database for Asked {
         };
         let is_there = |id: &i64| (1..=2).contains(id) && !deleted(id);
         let there = || ids(sql).into_iter().filter(is_there);
-        let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2], "doc_ids": [1, 2] });
+        let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2], "doc_ids": [1, 2], "line_ids": [1, 2] });
         let rows = if sql.starts_with("SELECT table_name") {
             vec![
                 column("doc", "account", "jsonb"),
@@ -581,6 +582,51 @@ fn nothing_is_searched_for_while_a_method_computes() {
     let changes = asked.since("");
     let again = |sql: &&String| sql.starts_with("UPDATE") && sql.contains(r#"{"total":"again"}"#);
     assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
+}
+
+/// Odoo reads the records of a many2many in the order of their model, so what
+/// that order reads is computed before the database is asked: once, when the
+/// field is first read.
+#[test]
+fn what_orders_a_many2many_is_computed_before_it_is_read() {
+    thread_local! {
+        static RANKED: Flag<u8> = const { Flag::new(0) };
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "line",
+            name: "_area",
+            f: |ctx, args| {
+                ops::setattr(ctx, &args.pos[0], "area", Value::str("x"))?;
+                Ok(Value::None)
+            },
+        },
+        Method {
+            model: "line",
+            name: "_rank",
+            f: |ctx, args| {
+                RANKED.set(RANKED.get() + 1);
+                ops::setattr(ctx, &args.pos[0], "rank", Value::str("0"))?;
+                Ok(Value::None)
+            },
+        },
+    ];
+    let (_, _, ctx) = open_with(METHODS);
+    let line = Value::records("line", vec![1], common::root());
+    let given = Args::new().pos(dict("active", Value::Bool(false)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    // The lines are ordered by their rank, which is due now. The tags are
+    // ordered by their id, which nothing computes.
+    ops::getitem(&ctx, &docs(&[1, 2]), &Value::str("tag_ids")).unwrap();
+    assert_eq!(RANKED.get(), 0);
+    ops::getitem(&ctx, &docs(&[1]), &Value::str("line_ids")).unwrap();
+    assert_eq!(RANKED.get(), 1);
+    // The document 2 was loaded with it, so Odoo has its lines too.
+    let given = Args::new().pos(dict("active", Value::Bool(true)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    ops::getitem(&ctx, &docs(&[2]), &Value::str("line_ids")).unwrap();
+    ops::getitem(&ctx, &docs(&[1]), &Value::str("line_ids")).unwrap();
+    assert_eq!(RANKED.get(), 1);
 }
 
 /// What a method computes is not computed again because the method itself
