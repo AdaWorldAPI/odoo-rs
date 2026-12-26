@@ -694,6 +694,7 @@ impl Store {
                 "reading sizes for the contents of binary fields",
             ));
         }
+        self.order_of_linked(ctx, model, id, field, env)?;
         let slot = self.slot(model, id, name);
         let place = |what: &str| (model.to_owned(), id, what.to_owned());
         let running =
@@ -809,6 +810,58 @@ impl Store {
         } else {
             format!("{model}({id}).{name} is not loaded")
         }))
+    }
+
+    /// Odoo asks the database for the records of a many2many in the order of
+    /// their model, and what that order reads is computed before: the first
+    /// time one that came from the database is read, and then for all records
+    /// that were loaded with it.
+    fn order_of_linked(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        id: i64,
+        field: &Field,
+        env: &Rc<Env>,
+    ) -> R<()> {
+        let Some(live) = self.live() else {
+            return Ok(());
+        };
+        if field.kind != "many2many" || !field.stored || field.relation.is_none() || id <= 0 {
+            return Ok(());
+        }
+        let name = field.name.as_str();
+        let from_database = |slot: &Slot| slot.loaded && !slot.stale();
+        if !self
+            .slot(model, id, name)
+            .is_some_and(|s| from_database(&s))
+            || live.see(model, id, name)
+        {
+            return Ok(());
+        }
+        let others: Vec<i64> = {
+            let rows = self.0.rows.borrow();
+            let rows = rows.get(model).into_iter().flat_map(|rows| rows.range(1..));
+            let loaded = rows.filter(|(_, row)| row.slot(name).is_some_and(from_database));
+            loaded.map(|(other, _)| *other).collect()
+        };
+        for other in others {
+            live.see(model, other, name);
+        }
+        let order = self.0.registry.order(&field.comodel).unwrap_or_default();
+        let computed = |by: &str| {
+            let by = self.0.registry.field(&field.comodel, by);
+            by.is_some_and(|f| f.stored && !(f.compute.is_empty() && f.related.is_empty()))
+        };
+        let names: Vec<Rc<str>> = order
+            .iter()
+            .filter(|(by, _)| computed(by))
+            .map(|(by, _)| Rc::from(by.as_str()))
+            .collect();
+        if names.is_empty() {
+            return Ok(());
+        }
+        self.flush_fields(ctx, &field.comodel, &names, env)
     }
 
     /// What a record that is not stored adds to: another such, with the values
