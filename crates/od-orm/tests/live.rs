@@ -283,18 +283,24 @@ fn the_other_side_of_a_many2many_says_what_this_side_was_given() {
     write(&ctx, &[1], "tag_ids", ids).unwrap();
     assert_eq!(shown(&tag, "doc_ids"), "doc(2,)");
     assert_eq!(shown(&docs(&[1]), "tag_ids"), "tag(2, 3)");
+    // The rows are written by the side that was given them, and once.
+    let changes = || {
+        store.flush_all(&ctx, &store.env()).unwrap();
+        let all = asked.statements.borrow();
+        let of = |start: &str| {
+            let rows = all.iter().filter(|sql| sql.contains(" doc_tag "));
+            rows.filter(|sql| sql.starts_with(start)).count()
+        };
+        (of("INSERT"), of("DELETE"))
+    };
+    assert_eq!(changes(), (1, 1));
     // And back from the other side.
     let both = Value::list(vec![Value::Int(2), Value::Int(1)]);
     ops::setitem(&ctx, &tag, Value::str("doc_ids"), both).unwrap();
     assert_eq!(shown(&docs(&[1]), "tag_ids"), "tag(2, 3, 1)");
-    store.flush_all(&ctx, &store.env()).unwrap();
+    assert_eq!(changes(), (2, 1));
     let all = asked.statements.borrow();
-    let rows: Vec<&String> = all.iter().filter(|sql| sql.contains(" doc_tag ")).collect();
-    let changes = |start: &str| rows.iter().filter(|sql| sql.starts_with(start)).count();
-    assert_eq!((changes("INSERT"), changes("DELETE")), (1, 0), "{rows:?}");
-    assert!(rows
-        .iter()
-        .any(|sql| sql.contains("ON CONFLICT DO NOTHING")));
+    assert!(all.iter().any(|sql| sql.contains("ON CONFLICT DO NOTHING")));
 }
 
 #[test]
