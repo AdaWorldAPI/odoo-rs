@@ -616,7 +616,7 @@ fn account_move_census_with_readings_through_declared_relations() {
         let arm = arms.arm_of(&d.identity).expect("every def has an arm");
         let behaviour = (u32::from(ACCOUNT_MOVE) << 16) | u32::from(arm);
         let names = names_of(d);
-        let related = |n: &str| relations.field_at(&cb, "odoo:account_move", n);
+        let related = |n: &str| relations.field_at(&cb, &CENSUS.fields, "odoo:account_move", n);
         if view.declare_with(behaviour, &names, related) {
             declared += 1;
             if names.iter().any(|n| related(n).is_some()) {
@@ -674,14 +674,42 @@ fn account_move_census_with_readings_through_declared_relations() {
     );
     // Not everything is let through: a path to a method is never placed.
     assert!(relations
-        .field_at(&cb, "odoo:account_move", "line_ids._get_installments_data")
+        .field_at(
+            &cb,
+            &CENSUS.fields,
+            "odoo:account_move",
+            "line_ids._get_installments_data"
+        )
         .is_none());
     assert!(relations
-        .field_at(&cb, "odoo:account_move", "line_ids.balance")
+        .field_at(&cb, &CENSUS.fields, "odoo:account_move", "line_ids.balance")
         .is_some());
     assert!(relations
-        .field_at(&cb, "odoo:account_move", "no_such_relation.balance")
+        .field_at(
+            &cb,
+            &CENSUS.fields,
+            "odoo:account_move",
+            "no_such_relation.balance"
+        )
         .is_none());
+    // A path that comes back to `account.move` and lands on one of its
+    // methods is not a field, though the codebook positions the name on a
+    // field page.
+    let back = "line_ids.move_id._get_accounting_date";
+    assert!(cb
+        .code_of("odoo:account_move._get_accounting_date")
+        .is_some_and(|(g, _)| g.starts_with("account_move.field")));
+    assert!(relations
+        .field_at(&cb, &CENSUS.fields, "odoo:account_move", back)
+        .is_none());
+    assert!(relations
+        .field_at(
+            &cb,
+            &CENSUS.fields,
+            "odoo:account_move",
+            "line_ids.move_id.name"
+        )
+        .is_some());
 }
 
 /// `(readings declared, of them through a relation, registered on the first

@@ -265,11 +265,20 @@ impl DeclaredRelations {
     /// its methods. `None` for a path with one segment, an undeclared hop, a
     /// method, or a landing model the codebook has no field page for.
     ///
-    /// The landing model's fields are taken from its codebook page: models
-    /// other than `account.move` have no field census yet, so "positioned as
-    /// a field" is what the harvest observed, not an admission.
+    /// A path that lands on the census model (`account.move`, for example
+    /// `line_ids.move_id.<name>`) must be a field the census `facts` admit: a
+    /// codebook position there can be a method or an ORM name the harvest
+    /// observed. Other landing models have no field census yet, so for them
+    /// "positioned as a field" is what the harvest observed, not an
+    /// admission.
     #[must_use]
-    pub fn field_at(&self, cb: &Codebook, model: &str, path: &str) -> Option<FieldRef> {
+    pub fn field_at(
+        &self,
+        cb: &Codebook,
+        facts: &BTreeMap<String, FieldFacts>,
+        model: &str,
+        path: &str,
+    ) -> Option<FieldRef> {
         let mut segments: Vec<&str> = path.split('.').collect();
         let last = segments.pop()?;
         if segments.is_empty() {
@@ -280,6 +289,13 @@ impl DeclaredRelations {
             at = self.comodel(at, hop)?;
         }
         let name = format!("{at}.{last}");
+        if at == crate::field_census::MODEL
+            && facts
+                .get(last)
+                .is_none_or(|f| f.standing() != Standing::Admitted)
+        {
+            return None;
+        }
         let table = at.strip_prefix("odoo:")?;
         let (group, _) = cb.code_of(&name)?;
         if group.split('#').next() != Some(&format!("{table}.field")) {
