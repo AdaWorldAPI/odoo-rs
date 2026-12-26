@@ -817,12 +817,13 @@ fn a_text_with_markup_is_taken_when_it_is_clean() {
 
 /// What a change leads back to is come to relation by relation, as Odoo comes
 /// to it: the parts of the first item of a box before those of the second,
-/// whatever their own ids are.
+/// whatever their own ids are. The one that is read is computed first, and the
+/// others with it in the order they came to be due.
 #[test]
 fn what_depends_on_a_record_is_due_in_the_order_the_relations_give() {
     let boxes = Boxes::new();
-    // The part 1 is of the second item, the part 2 of the first.
-    for (part, item) in [(1, 2), (2, 1)] {
+    // The parts 1 and 3 are of the second item, the part 2 of the first.
+    for (part, item) in [(1, 2), (2, 1), (3, 2)] {
         boxes
             .store
             .load("part", part, "item_id", Boxes::of("item", item));
@@ -830,6 +831,6 @@ fn what_depends_on_a_record_is_due_in_the_order_the_relations_give() {
     }
     WEIGHED.with_borrow_mut(Vec::clear);
     boxes.write("box", 1, "count", Value::Int(3));
-    get(&boxes.ctx, &Boxes::of("part", 1), "weight").unwrap();
-    assert_eq!(WEIGHED.with_borrow(Clone::clone), [2, 1]);
+    get(&boxes.ctx, &Boxes::of("part", 3), "weight").unwrap();
+    assert_eq!(WEIGHED.with_borrow(Clone::clone), [3, 2, 1]);
 }
