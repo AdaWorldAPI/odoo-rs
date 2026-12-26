@@ -295,6 +295,10 @@ struct Inner {
     places: RefCell<HashMap<Vec<String>, Rc<Places>>>,
     /// What a change of a field makes due, by the model and the field.
     ways: RefCell<HashMap<(String, String), Rc<Vec<Dependent>>>>,
+    /// The records that are not stored and stand for those of one `create`,
+    /// while what they are stored with is computed: a method computes it on
+    /// all of them at once.
+    together: RefCell<Option<(String, Vec<i64>)>>,
     /// Whether the model that a relation leads to has a one2many that reads
     /// it back, by the model and the field of the relation.
     read_back: RefCell<HashMap<(String, String), bool>>,
@@ -969,6 +973,15 @@ impl Store {
             let mut others = self.computed_together(model, id, name, field);
             others.sort_by_key(|other| (self.due_at(model, name, *other), *other));
             batch.extend(others);
+            // Those of one `create`, before any of them is stored.
+            if let Some((of, new)) = &*self.0.together.borrow() {
+                if of == model && new.contains(&id) {
+                    let waits = |other: &&i64| {
+                        **other != id && self.slot(model, **other, name).is_none_or(|s| s.stale())
+                    };
+                    batch.extend(new.iter().filter(waits));
+                }
+            }
         }
         let places = || {
             let ids = batch.iter();
@@ -1013,31 +1026,19 @@ impl Store {
     }
 
     /// What records of these values are stored with, `precompute=True` in Odoo.
-    /// It is read from a record that is not stored, before there is one that is
-    /// and before anything checks it.
-    fn precomputed(&self, ctx: &Ctx, model: &str, values: &Value, env: &Rc<Env>) -> R<Value> {
-        let mut all = Dict::default();
-        ops::update(&mut all, values)?;
-        let fields = self.0.registry.fields(model);
-        let mut early: Vec<(usize, &str)> = fields
-            .filter(|(name, f)| f.precompute && all.get(&Value::str(*name)).is_none())
-            .filter(|(_, f)| !f.related.is_empty() || self.can_compute(ctx, model, &f.compute))
-            .map(|(name, f)| (f.place, name))
-            .collect();
-        early.sort_unstable();
-        if early.is_empty() {
-            return Ok(Value::dict(all));
-        }
+    /// It is read from records that are not stored, one for each of the
+    /// values and all there together, before there is one that is stored and
+    /// before anything checks it.
+    fn precomputed(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        of_each: &[Value],
+        env: &Rc<Env>,
+    ) -> R<Vec<Value>> {
         let mut made = Vec::new();
-        let read = self
-            .unstored(ctx, model, values, env, &mut made)
-            .and_then(|id| {
-                let read = |name| Ok((Value::str(name), self.read(ctx, model, id, name, env)?));
-                early
-                    .iter()
-                    .map(|(_, name)| read(*name))
-                    .collect::<R<Vec<_>>>()
-            });
+        let read = self.read_early(ctx, model, of_each, env, &mut made);
+        self.0.together.take();
         // Nobody else has seen these records, nor what they add to.
         while let Some((model, id)) = made.pop() {
             for by in self.0.registry.delegates(&model) {
@@ -1050,10 +1051,46 @@ impl Store {
                 rows.remove(&id);
             }
         }
-        for (name, value) in read? {
-            all.insert(name, value)?;
+        read
+    }
+
+    /// The values of each with what [`Self::precomputed`] reads.
+    fn read_early(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        of_each: &[Value],
+        env: &Rc<Env>,
+        made: &mut Vec<(Rc<str>, i64)>,
+    ) -> R<Vec<Value>> {
+        let mut waiting = Vec::new();
+        for values in of_each {
+            let mut all = Dict::default();
+            ops::update(&mut all, values)?;
+            let fields = self.0.registry.fields(model);
+            let mut early: Vec<(usize, &str)> = fields
+                .filter(|(name, f)| f.precompute && all.get(&Value::str(*name)).is_none())
+                .filter(|(_, f)| !f.related.is_empty() || self.can_compute(ctx, model, &f.compute))
+                .map(|(name, f)| (f.place, name))
+                .collect();
+            early.sort_unstable();
+            let id = match early.is_empty() {
+                true => None,
+                false => Some(self.unstored(ctx, model, values, env, made)?),
+            };
+            waiting.push((all, early, id));
         }
-        Ok(Value::dict(all))
+        let new = waiting.iter().filter_map(|(_, _, id)| *id).collect();
+        self.0.together.replace(Some((model.to_owned(), new)));
+        let mut done = Vec::new();
+        for (mut all, early, id) in waiting {
+            for (_, name) in early.iter().filter(|_| id.is_some()) {
+                let id = id.unwrap_or_default();
+                all.insert(Value::str(*name), self.read(ctx, model, id, name, env)?)?;
+            }
+            done.push(Value::dict(all));
+        }
+        Ok(done)
     }
 
     /// `model.new(values)`: a record that is not stored, and its lines. All of
@@ -3867,15 +3904,13 @@ impl Store {
         let mut made = Vec::new();
         let mut commands: Vec<(Rc<str>, Lists)> = Vec::new();
         let making = self.live().map(Live::making);
-        let prepare = |values: &Value| {
-            let values = self.with_defaults(ctx, model, values, env)?;
-            let all = self.precomputed(ctx, model, &values, env)?;
-            Ok((values, all))
-        };
+        let with_defaults = |values: &Value| self.with_defaults(ctx, model, values, env);
         // What each is stored with is computed before any of them is there, as
         // in `_add_precomputed_values`: none sees another among the lines of
         // the record they belong to.
-        let of_each = all.iter().map(prepare).collect::<R<Vec<_>>>()?;
+        let given = all.iter().map(with_defaults).collect::<R<Vec<_>>>()?;
+        let early = self.precomputed(ctx, model, &given, env)?;
+        let of_each: Vec<(Value, Value)> = given.into_iter().zip(early).collect();
         // All of what they add to is made at once.
         let prepared = match self.0.registry.delegates(model) {
             by if by.is_empty() => of_each,

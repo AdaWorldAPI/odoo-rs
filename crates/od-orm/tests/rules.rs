@@ -30,6 +30,7 @@ const FIELDS: &[&str] = &[
     "model=item field=qty type=float store=1 copy=1",
     "model=item field=rank type=integer store=1",
     "model=item field=before type=float compute=_before store=1 precompute=1",
+    "model=item field=among type=float compute=_among store=1 precompute=1",
     "model=item field=parts type=one2many comodel=part inverse_name=item_id",
     "model=item field=owner type=char related=box_id.owner",
     "model=part field=item_id type=many2one comodel=item store=1 ondelete=set_null",
@@ -167,6 +168,22 @@ static METHODS: &[Method] = &[
             compute(ctx, &args, "twice", |ctx, one| {
                 Ok(Value::Float(2.0 * number(&get(ctx, one, "total")?)))
             })
+        },
+    },
+    Method {
+        model: "item",
+        name: "_among",
+        // How many records the method is given at once.
+        f: |ctx, args| {
+            let Value::Records(items) = &args.pos[0] else {
+                panic!("no records");
+            };
+            for id in items.ids.iter() {
+                let one = Value::records("item", vec![*id], Rc::clone(&items.env));
+                let among = Value::Float(items.ids.len() as f64);
+                ops::setitem(ctx, &one, Value::str("among"), among)?;
+            }
+            Ok(Value::None)
         },
     },
     Method {
@@ -680,6 +697,9 @@ fn what_new_records_are_stored_with_is_computed_before_any_is_there() {
     for id in made.ids.iter() {
         let before = get(&boxes.ctx, &Boxes::of("item", *id), "before").unwrap();
         assert_eq!(number(&before), had, "item {id}");
+        // And a method computes it on all of them at once.
+        let among = get(&boxes.ctx, &Boxes::of("item", *id), "among").unwrap();
+        assert_eq!(number(&among), 2.0, "item {id}");
     }
 }
 
