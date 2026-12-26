@@ -34,6 +34,7 @@ line\tkind\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 line\trank\tchar\t\t\t\t\t_rank\t1\t\t\t\t\t\t\t\tactive
 line\tarea\tchar\t\t\t\t\t_area\t1\t\t\t\t\t\t\t\tactive,kind
 tag\tcode\tchar\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
+tag\tdoc_ids\tmany2many\tdoc\t\t\t\t\t1\t\t\t\t\t\t\t\t\tdoc_tag:tag_id:doc_id\t\t\t\t\t
 tag\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\twrite_uid\tinteger\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
@@ -95,7 +96,7 @@ impl Database for Asked {
         };
         let is_there = |id: &i64| (1..=2).contains(id) && !deleted(id);
         let there = || ids(sql).into_iter().filter(is_there);
-        let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2] });
+        let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2], "doc_ids": [1, 2] });
         let rows = if sql.starts_with("SELECT table_name") {
             vec![
                 column("doc", "account", "jsonb"),
@@ -265,6 +266,35 @@ fn written_ids_replace_the_others_and_commands_do_not() {
     let link = Value::tuple(ids(&[4, 3]));
     assert_eq!(tags(Value::list(vec![link])), "tag(1, 2, 3)");
     assert_eq!(tags(Value::list(Vec::new())), "tag(1, 2)");
+}
+
+/// A many2many that two models read from either side is one table: what one
+/// side is given the other says too, and the rows are written once.
+#[test]
+fn the_other_side_of_a_many2many_says_what_this_side_was_given() {
+    let (asked, store, ctx) = open();
+    let tag = Value::records("tag", vec![1], store.env());
+    let shown = |of: &Value, name: &str| {
+        ruff_python_polyfill::format::repr(&ops::getitem(&ctx, of, &Value::str(name)).unwrap())
+    };
+    assert_eq!(shown(&tag, "doc_ids"), "doc(1, 2)");
+    // The document 1 loses the tag 1 and gets the tag 3, which is not loaded.
+    let ids = Value::list(vec![Value::Int(2), Value::Int(3)]);
+    write(&ctx, &[1], "tag_ids", ids).unwrap();
+    assert_eq!(shown(&tag, "doc_ids"), "doc(2,)");
+    assert_eq!(shown(&docs(&[1]), "tag_ids"), "tag(2, 3)");
+    // And back from the other side.
+    let both = Value::list(vec![Value::Int(2), Value::Int(1)]);
+    ops::setitem(&ctx, &tag, Value::str("doc_ids"), both).unwrap();
+    assert_eq!(shown(&docs(&[1]), "tag_ids"), "tag(2, 3, 1)");
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let all = asked.statements.borrow();
+    let rows: Vec<&String> = all.iter().filter(|sql| sql.contains(" doc_tag ")).collect();
+    let changes = |start: &str| rows.iter().filter(|sql| sql.starts_with(start)).count();
+    assert_eq!((changes("INSERT"), changes("DELETE")), (1, 0), "{rows:?}");
+    assert!(rows
+        .iter()
+        .any(|sql| sql.contains("ON CONFLICT DO NOTHING")));
 }
 
 #[test]

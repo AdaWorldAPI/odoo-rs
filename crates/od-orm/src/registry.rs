@@ -449,6 +449,24 @@ impl Registry {
             .map_or(&[], Vec::as_slice)
     }
 
+    /// The many2many fields of the other model that read the table of `field`
+    /// of `model` from its other side.
+    pub(crate) fn mirrors<'a>(&'a self, model: &'a str, field: &Field) -> Vec<&'a str> {
+        let Some((table, one, other)) = &field.relation else {
+            return Vec::new();
+        };
+        let fields = self.models.get(&field.comodel).into_iter().flatten();
+        fields
+            .filter(|(_, f)| f.kind == "many2many" && f.stored && f.comodel == model)
+            .filter(|(_, f)| {
+                f.relation
+                    .as_ref()
+                    .is_some_and(|(t, a, b)| t == table && a == other && b == one)
+            })
+            .map(|(name, _)| name.as_str())
+            .collect()
+    }
+
     /// The one2many fields of any model that `field` of `model` leads back to.
     pub(crate) fn backwards<'a>(
         &'a self,

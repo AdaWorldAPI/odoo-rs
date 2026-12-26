@@ -44,6 +44,7 @@
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._from_files_data","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread._process_attachments_for_post","p":"crosses_to","o":"odoo:any._generate_access_token","f":0.95,"c":0.9}
 {"s":"odoo:base._modified","p":"crosses_to","o":"odoo:any._get_all_cache_ids","f":0.95,"c":0.9}
+{"s":"odoo:base.modified","p":"crosses_to","o":"odoo:any._get_all_cache_ids","f":0.95,"c":0.9}
 {"s":"odoo:any._get_all_cache_ids","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:account_move_line._compute_account_id","p":"crosses_to","o":"odoo:any._get_most_frequent_account_for_partner","f":0.95,"c":0.9}
 {"s":"odoo:account_account._get_most_frequent_account_for_partner","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
@@ -291,6 +292,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:account_analytic_plan.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:account_analytic_plan.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:account_analytic_plan.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:account_analytic_plan.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:account_analytic_plan.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:account_analytic_plan.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:account_analytic_plan.unlink","f":0.95,"c":0.9}
@@ -457,6 +459,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:account_group.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:account_group.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:account_group.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:account_group.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:account_group.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:account_group.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:account_group.unlink","f":0.95,"c":0.9}
@@ -559,6 +562,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:account_journal.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:account_journal.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:account_journal.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:account_journal.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:account_journal.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:account_journal.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:account_journal.unlink","f":0.95,"c":0.9}
@@ -702,6 +706,7 @@
 {"s":"odoo:account_move_line._sync_invoice","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:account_payment._compute_state","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:account_payment.unlink","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
+{"s":"odoo:base.modified","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity_mixin.write","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:sequence_mixin._set_next_sequence","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:any.add_to_compute","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
@@ -880,6 +885,7 @@
 {"s":"odoo:ir_model_data._xmlid_lookup","p":"crosses_to","o":"odoo:any.execute","f":0.95,"c":0.9}
 {"s":"odoo:ir_model_fields._get_ids","p":"crosses_to","o":"odoo:any.execute","f":0.95,"c":0.9}
 {"s":"odoo:mail_followers._get_recipient_data","p":"crosses_to","o":"odoo:any.execute","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._get_subscription_data","p":"crosses_to","o":"odoo:any.execute","f":0.95,"c":0.9}
 {"s":"odoo:mail_message._search","p":"crosses_to","o":"odoo:any.execute","f":0.95,"c":0.9}
 {"s":"odoo:odoo_addons_base_models_ir_sequence._alter_sequence","p":"crosses_to","o":"odoo:any.execute","f":0.95,"c":0.9}
 {"s":"odoo:odoo_addons_base_models_ir_sequence._create_sequence","p":"crosses_to","o":"odoo:any.execute","f":0.95,"c":0.9}
@@ -968,6 +974,7 @@
 {"s":"odoo:ir_model_access.group_names_with_access","p":"crosses_to","o":"odoo:any.fetchall","f":0.95,"c":0.9}
 {"s":"odoo:ir_model_fields._get_ids","p":"crosses_to","o":"odoo:any.fetchall","f":0.95,"c":0.9}
 {"s":"odoo:mail_followers._get_recipient_data","p":"crosses_to","o":"odoo:any.fetchall","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._get_subscription_data","p":"crosses_to","o":"odoo:any.fetchall","f":0.95,"c":0.9}
 {"s":"odoo:mail_message._search","p":"crosses_to","o":"odoo:any.fetchall","f":0.95,"c":0.9}
 {"s":"odoo:res_company._compute_uninstalled_l10n_module_ids","p":"crosses_to","o":"odoo:any.fetchall","f":0.95,"c":0.9}
 {"s":"odoo:account_account._check_account_is_bank_journal_bank_account","p":"crosses_to","o":"odoo:any.fetchone","f":0.95,"c":0.9}
@@ -1026,6 +1033,7 @@
 {"s":"odoo:account_payment._compute_stat_buttons_from_reconciliation","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:account_payment._fetch_duplicate_reference","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:base._has_cycle","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
+{"s":"odoo:base._invalidate_cache","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:decimal_precision.precision_get","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:ir_config_parameter._get_param","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:ir_default._get_model_defaults","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
@@ -1033,6 +1041,7 @@
 {"s":"odoo:ir_sequence_date_range.write","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:ir_sequence.write","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:mail_followers._get_recipient_data","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._get_subscription_data","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:mail_message._get_forbidden_access","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:mail_message._search","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:res_company._compute_uninstalled_l10n_module_ids","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
@@ -1174,6 +1183,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:ir_model_data.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:ir_model_data.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:ir_model_data.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:ir_model_data.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:ir_model_data.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:ir_model_data.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:ir_model_data.unlink","f":0.95,"c":0.9}
@@ -1302,6 +1312,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:ir_model_fields_selection.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:ir_model_fields_selection.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:ir_model_fields_selection.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:ir_model_fields_selection.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:ir_model_fields_selection.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:ir_model_fields_selection.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:ir_model_fields_selection.unlink","f":0.95,"c":0.9}
@@ -1372,6 +1383,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:ir_model_fields.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:ir_model_fields.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:ir_model_fields.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:ir_model_fields.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:ir_model_fields.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:ir_model_fields.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:ir_model_fields.unlink","f":0.95,"c":0.9}
@@ -1442,6 +1454,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:ir_model.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:ir_model.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:ir_model.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:ir_model.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:ir_model.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:ir_model.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:ir_model.unlink","f":0.95,"c":0.9}
@@ -1529,6 +1542,7 @@
 {"s":"odoo:odoo_tools_mail.html2plaintext","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_misc.format_date","p":"crosses_to","o":"odoo:odoo_tools_misc.babel_locale_parse","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_misc.babel_locale_parse","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
+{"s":"odoo:base.modified","p":"crosses_to","o":"odoo:any.protected","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity_mixin.write","p":"crosses_to","o":"odoo:any.protected","f":0.95,"c":0.9}
 {"s":"odoo:any.protected","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:account_bank_statement_line.create","p":"crosses_to","o":"odoo:any.protecting","f":0.95,"c":0.9}
@@ -1727,6 +1741,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:res_currency.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:res_currency.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:res_currency.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:res_currency.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:res_currency.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:res_currency.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:res_currency.unlink","f":0.95,"c":0.9}
@@ -1882,6 +1897,7 @@
 {"s":"odoo:class_cases.case_commands","p":"crosses_to","o":"odoo:any.unlink","f":0.95,"c":0.9}
 {"s":"odoo:ir_default.discard_values","p":"crosses_to","o":"odoo:any.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_cancel","p":"crosses_to","o":"odoo:any.unlink","f":0.95,"c":0.9}
+{"s":"odoo:mail_followers._add_followers","p":"crosses_to","o":"odoo:any.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_message.unlink","p":"crosses_to","o":"odoo:any.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread.unlink","p":"crosses_to","o":"odoo:any.unlink","f":0.95,"c":0.9}
 {"s":"odoo:product_product.unlink","p":"crosses_to","o":"odoo:any.unlink","f":0.95,"c":0.9}

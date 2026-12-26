@@ -1631,12 +1631,44 @@ impl Store {
             .collect();
         let slot = Slot::of(Some(field), value);
         // NULL is no zero: one that replaces the other is a change.
-        let same = before.is_some_and(|s| {
+        let same = before.as_ref().is_some_and(|s| {
             s.present == slot.present
                 && s.value.py_eq(&slot.value)
                 && s.value.type_name() == slot.value.type_name()
         });
+        let linked = |slot: Option<&Slot>| match slot.map(|s| &s.value) {
+            Some(Value::Records(r)) if field.kind == "many2many" => r.ids.to_vec(),
+            _ => Vec::new(),
+        };
+        let (had, has) = (linked(before.as_ref()), linked(Some(&slot)));
         self.put_slot(model, id, name, slot);
+        // The other side of a many2many that is in memory says the same, as
+        // Odoo's cache of the inverse field does.
+        let changed: Vec<i64> = had.iter().chain(&has).copied().collect();
+        let changed = changed
+            .into_iter()
+            .filter(|other| had.contains(other) != has.contains(other));
+        for other in changed.collect::<BTreeSet<i64>>() {
+            for mirror in self.0.registry.mirrors(model, field) {
+                let Some(now) = self.slot(&field.comodel, other, mirror) else {
+                    continue;
+                };
+                let Value::Records(r) = &now.value else {
+                    continue;
+                };
+                if now.stale() {
+                    continue;
+                }
+                let mut ids: Vec<i64> = r.ids.iter().copied().filter(|i| *i != id).collect();
+                if has.contains(&other) {
+                    ids.push(id);
+                }
+                let value = Value::records(model, ids, Rc::clone(&r.env));
+                self.in_step(&field.comodel, other, mirror, &value);
+                self.put(&field.comodel, other, mirror, value);
+                self.mark_after(&field.comodel, other, mirror);
+            }
+        }
         // What a method computes was marked with its dependents when that on
         // which it depends changed.
         let computed =

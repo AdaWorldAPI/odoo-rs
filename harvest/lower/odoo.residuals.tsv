@@ -12,17 +12,13 @@ BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
 BODY_NOT_STRUCTURED	odoo::base::_cache@get
 BODY_NOT_STRUCTURED	odoo::base::_modified_triggers
 BODY_NOT_STRUCTURED	odoo::base::_search_display_name
-BODY_NOT_STRUCTURED	odoo::base::modified
 BODY_NOT_STRUCTURED	odoo::mail.alias::_check_unique
 BODY_NOT_STRUCTURED	odoo::mail.alias::_sanitize_alias_name
-BODY_NOT_STRUCTURED	odoo::mail.followers::_add_followers
-BODY_NOT_STRUCTURED	odoo::mail.followers::_get_subscription_data
 BODY_NOT_STRUCTURED	odoo::mail.thread::_encode_link
 BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_get_action_link
 BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_get_classified_recipients_iterator
 BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_get_recipients_for_extra_notifications
 BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_thread_by_email
-BODY_NOT_STRUCTURED	odoo::mail.thread::_partner_find_from_emails
 BODY_NOT_STRUCTURED	odoo::mail.thread::_truncate_payload_get_max_payload_length
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_send_notification
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_truncate_payload
@@ -90,6 +86,7 @@ BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_256
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_512
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_partner_vat_placeholder
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_tz_offset
+BODY_NOT_STRUCTURED	odoo::res.partner::_find_or_create_from_emails
 BODY_NOT_STRUCTURED	odoo::res.users.apikeys::remove
 BODY_NOT_STRUCTURED	odoo::res.users::_compute_email_domain_placeholder
 BODY_NOT_STRUCTURED	odoo::res.users::_compute_tz_offset
@@ -261,6 +258,7 @@ CALLEE_NOT_NAMED	odoo::analytic.plan.fields.mixin::fields_get
 CALLEE_NOT_NAMED	odoo::base::_compute_display_name
 CALLEE_NOT_NAMED	odoo::base::_fetch_query
 CALLEE_NOT_NAMED	odoo::base::_has_cycle
+CALLEE_NOT_NAMED	odoo::base::_invalidate_cache
 CALLEE_NOT_NAMED	odoo::base::_mail_get_partners
 CALLEE_NOT_NAMED	odoo::base::_mail_group_by_operation_for_mail_message_operation
 CALLEE_NOT_NAMED	odoo::base::_modified
@@ -269,6 +267,7 @@ CALLEE_NOT_NAMED	odoo::base::_order_to_sql
 CALLEE_NOT_NAMED	odoo::base::_search_display_name
 CALLEE_NOT_NAMED	odoo::base::_update_cache
 CALLEE_NOT_NAMED	odoo::base::get_property_definition
+CALLEE_NOT_NAMED	odoo::base::modified
 CALLEE_NOT_NAMED	odoo::base::read
 CALLEE_NOT_NAMED	odoo::base::search_fetch
 CALLEE_NOT_NAMED	odoo::base::search_read

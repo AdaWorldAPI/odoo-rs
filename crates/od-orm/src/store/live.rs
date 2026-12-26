@@ -1008,6 +1008,19 @@ impl Store {
         Ok(())
     }
 
+    /// What the database is known to have of a field is now this: the other
+    /// side of a many2many writes the rows, and this side has nothing to add.
+    pub(super) fn in_step(&self, model: &str, id: i64, name: &str, value: &Value) {
+        let Some(live) = self.live() else {
+            return;
+        };
+        let mut kept = live.kept.borrow_mut();
+        let kept = kept.get_mut(model).and_then(|kept| kept.get_mut(&id));
+        if let Some(known) = kept.and_then(|kept| kept.get_mut(name)) {
+            *known = Some(value.clone());
+        }
+    }
+
     /// Insert or update one row and its many2many rows.
     fn store_row(&self, ctx: &Ctx, live: &Live, model: &str, id: i64, new: bool) -> R<()> {
         let table = table_of(model);
@@ -1122,7 +1135,7 @@ impl Store {
             if !added.is_empty() {
                 let added = list(&added);
                 live.run(&format!(
-                    "INSERT INTO {relation} ({one}, {other}) SELECT {id}, unnest({added})"
+                    "INSERT INTO {relation} ({one}, {other}) SELECT {id}, unnest({added}) ON CONFLICT DO NOTHING"
                 ))?;
             }
         }
