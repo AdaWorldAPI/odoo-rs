@@ -830,11 +830,6 @@
 {"s":"odoo:odoo_orm_fields_temporal_Date.convert_to_cache","p":"crosses_to","o":"odoo:any.date","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_temporal_Date.from_string","p":"crosses_to","o":"odoo:any.date","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_temporal_Date.to_date","p":"crosses_to","o":"odoo:any.date","f":0.95,"c":0.9}
-{"s":"odoo:odoo_orm_fields_Field.convert_to_column","p":"crosses_to","o":"odoo:any.decode","f":0.95,"c":0.9}
-{"s":"odoo:odoo_orm_fields_textual_BaseString.convert_to_cache","p":"crosses_to","o":"odoo:any.decode","f":0.95,"c":0.9}
-{"s":"odoo:odoo_orm_fields_textual_Html.convert_to_read","p":"crosses_to","o":"odoo:any.decode","f":0.95,"c":0.9}
-{"s":"odoo:odoo_orm_fields_textual_Html.convert_to_record","p":"crosses_to","o":"odoo:any.decode","f":0.95,"c":0.9}
-{"s":"odoo:odoo_tools_mail.formataddr","p":"crosses_to","o":"odoo:any.decode","f":0.95,"c":0.9}
 {"s":"odoo:account_bank_statement.default_get","p":"crosses_to","o":"odoo:any.default_get","f":0.95,"c":0.9}
 {"s":"odoo:account_bank_statement_line.default_get","p":"crosses_to","o":"odoo:any.default_get","f":0.95,"c":0.9}
 {"s":"odoo:account_move_line.default_get","p":"crosses_to","o":"odoo:any.default_get","f":0.95,"c":0.9}

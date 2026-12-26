@@ -3566,7 +3566,7 @@
     {
       "reason": "method_not_resolved",
       "remedy": "add a slice module or a boundary call",
-      "count": 107,
+      "count": 101,
       "items": [
         "_action_send_mail at addons/mail/models/mail_thread.py:2640",
         "_action_send_mail at addons/mail/models/mail_thread.py:2718",
@@ -3621,12 +3621,6 @@
         "bus_send at addons/mail/models/res_users.py:254",
         "capitalize at addons/mail/models/res_users.py:348",
         "capitalize at addons/mail/models/res_users.py:350",
-        "decode at odoo/orm/fields.py:991",
-        "decode at odoo/orm/fields_textual.py:112",
-        "decode at odoo/orm/fields_textual.py:700",
-        "decode at odoo/orm/fields_textual.py:706",
-        "decode at odoo/tools/mail.py:988",
-        "decode at odoo/tools/mail.py:996",
         "dictfetchall at addons/account/models/account_account.py:607",
         "dictfetchall at addons/account/models/account_payment.py:725",
         "env at addons/account/wizard/account_payment_register.py:1292",

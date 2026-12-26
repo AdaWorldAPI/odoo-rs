@@ -12044,7 +12044,6 @@ UNRESOLVED_CALL	odoo::odoo.orm.domains::_value_to_datetime	dynamic	RUFF_LOWER	od
 UNRESOLVED_CALL	odoo::odoo.orm.domains::_value_to_datetime	dynamic	RUFF_LOWER	odoo/orm/domains.py	64503	64533
 UNRESOLVED_CALL	odoo::odoo.orm.fields.Field::_condition_to_sql	dynamic	RUFF_LOWER	odoo/orm/fields.py	62060	62097
 UNRESOLVED_CALL	odoo::odoo.orm.fields.Field::_condition_to_sql	dynamic	RUFF_LOWER	odoo/orm/fields.py	62126	62164
-UNRESOLVED_CALL	odoo::odoo.orm.fields.Field::convert_to_column	dynamic	RUFF_LOWER	odoo/orm/fields.py	46390	46404
 UNRESOLVED_CALL	odoo::odoo.orm.fields.Field::get_company_dependent_fallback	dynamic	RUFF_LOWER	odoo/orm/fields.py	37799	37863
 UNRESOLVED_CALL	odoo::odoo.orm.fields_binary.Binary::convert_to_cache	dynamic	RUFF_LOWER	odoo/orm/fields_binary.py	3852	3866
 UNRESOLVED_CALL	odoo::odoo.orm.fields_binary.Binary::convert_to_column	dynamic	RUFF_LOWER	odoo/orm/fields_binary.py	2333	2347
@@ -12071,11 +12070,8 @@ UNRESOLVED_CALL	odoo::odoo.orm.fields_temporal.Date::to_date	dynamic	RUFF_LOWER	
 UNRESOLVED_CALL	odoo::odoo.orm.fields_temporal.Datetime::context_timestamp	dynamic	RUFF_LOWER	odoo/orm/fields_temporal.py	9252	9294
 UNRESOLVED_CALL	odoo::odoo.orm.fields_temporal.Datetime::context_timestamp	dynamic	RUFF_LOWER	odoo/orm/fields_temporal.py	9331	9359
 UNRESOLVED_CALL	odoo::odoo.orm.fields_temporal.Datetime::expression_getter	dynamic	RUFF_LOWER	odoo/orm/fields_temporal.py	11128	11148
-UNRESOLVED_CALL	odoo::odoo.orm.fields_textual.BaseString::convert_to_cache	dynamic	RUFF_LOWER	odoo/orm/fields_textual.py	4621	4635
 UNRESOLVED_CALL	odoo::odoo.orm.fields_textual.BaseString::convert_to_record	dynamic	RUFF_LOWER	odoo/orm/fields_textual.py	7001	7041
 UNRESOLVED_CALL	odoo::odoo.orm.fields_textual.BaseString::convert_to_record	dynamic	RUFF_LOWER	odoo/orm/fields_textual.py	7008	7028
-UNRESOLVED_CALL	odoo::odoo.orm.fields_textual.Html::convert_to_read	dynamic	RUFF_LOWER	odoo/orm/fields_textual.py	33714	33724
-UNRESOLVED_CALL	odoo::odoo.orm.fields_textual.Html::convert_to_record	dynamic	RUFF_LOWER	odoo/orm/fields_textual.py	33484	33494
 UNRESOLVED_CALL	odoo::odoo.tools.date_utils::_localize_wall_time	dynamic	RUFF_LOWER	odoo/tools/date_utils.py	3370	3379
 UNRESOLVED_CALL	odoo::odoo.tools.date_utils::_localize_wall_time	dynamic	RUFF_LOWER	odoo/tools/date_utils.py	3405	3436
 UNRESOLVED_CALL	odoo::odoo.tools.date_utils::parse_date	dynamic	RUFF_LOWER	odoo/tools/date_utils.py	7034	7081
@@ -12086,10 +12082,8 @@ UNRESOLVED_CALL	odoo::odoo.tools.mail::email_split_tuples	dynamic	RUFF_LOWER	odo
 UNRESOLVED_CALL	odoo::odoo.tools.mail::email_split_tuples	dynamic	RUFF_LOWER	odoo/tools/mail.py	31296	31316
 UNRESOLVED_CALL	odoo::odoo.tools.mail::formataddr	dynamic	RUFF_LOWER	odoo/tools/mail.py	39593	39615
 UNRESOLVED_CALL	odoo::odoo.tools.mail::formataddr	dynamic	RUFF_LOWER	odoo/tools/mail.py	39739	39758
-UNRESOLVED_CALL	odoo::odoo.tools.mail::formataddr	dynamic	RUFF_LOWER	odoo/tools/mail.py	39739	39774
 UNRESOLVED_CALL	odoo::odoo.tools.mail::formataddr	dynamic	RUFF_LOWER	odoo/tools/mail.py	39814	39834
 UNRESOLVED_CALL	odoo::odoo.tools.mail::formataddr	dynamic	RUFF_LOWER	odoo/tools/mail.py	40018	40056
-UNRESOLVED_CALL	odoo::odoo.tools.mail::formataddr	dynamic	RUFF_LOWER	odoo/tools/mail.py	40018	40072
 UNRESOLVED_CALL	odoo::odoo.tools.mail::formataddr	dynamic	RUFF_LOWER	odoo/tools/mail.py	40035	40055
 UNRESOLVED_CALL	odoo::odoo.tools.mail::is_html_empty	dynamic	RUFF_LOWER	odoo/tools/mail.py	20492	20542
 UNRESOLVED_CALL	odoo::odoo.tools.misc.OrderedSet::copy	dynamic	RUFF_LOWER	odoo/tools/misc.py	37151	37167

@@ -396,7 +396,6 @@ CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_optimize_type_binary_attachment
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_value_to_date
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_value_to_datetime
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields.Field::_condition_to_sql
-CALLEE_NOT_NAMED	odoo::odoo.orm.fields.Field::convert_to_column
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields.Field::get_company_dependent_fallback
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_binary.Binary::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_binary.Binary::convert_to_column
@@ -415,10 +414,7 @@ CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.Date::from_string
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.Date::to_date
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.Datetime::context_timestamp
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.Datetime::expression_getter
-CALLEE_NOT_NAMED	odoo::odoo.orm.fields_textual.BaseString::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_textual.BaseString::convert_to_record
-CALLEE_NOT_NAMED	odoo::odoo.orm.fields_textual.Html::convert_to_read
-CALLEE_NOT_NAMED	odoo::odoo.orm.fields_textual.Html::convert_to_record
 CALLEE_NOT_NAMED	odoo::odoo.tools.date_utils::_localize_wall_time
 CALLEE_NOT_NAMED	odoo::odoo.tools.date_utils::parse_date
 CALLEE_NOT_NAMED	odoo::odoo.tools.mail::_normalize_email

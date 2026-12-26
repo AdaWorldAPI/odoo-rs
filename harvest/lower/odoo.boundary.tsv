@@ -79,7 +79,6 @@ copy	BASE+ORM	12	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549
 copy_data	BASE+MAIL+ORM	10	odoo/addons/base/models/res_users.py:684,addons/mail/models/mail_thread.py:414,odoo/orm/models.py:5425	-
 create	BASE+MAIL+ORE+ORM	74	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
 date	NOT_FOUND	6	-	-
-decode	NOT_FOUND	5	-	undeclared
 default_get	ORM	14	odoo/orm/models.py:1270	-
 dictfetchall	SQL	2	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
 encode	NOT_FOUND	6	-	-
