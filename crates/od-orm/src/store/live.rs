@@ -56,6 +56,8 @@ pub(super) struct Live {
     /// What depends on a change in a way that only a search can follow, and the
     /// record that changed.
     later: RefCell<Vec<((Dependent, i64), Held)>>,
+    /// How much was due when each of these searches first came to wait.
+    asked: RefCell<Vec<((Dependent, i64), u64)>>,
     /// How many records are being made that the database does not have yet.
     unfinished: std::cell::Cell<usize>,
     /// An error where nobody could be told.
@@ -85,6 +87,7 @@ impl Live {
             defaults: RefCell::default(),
             fetched: RefCell::default(),
             later: RefCell::default(),
+            asked: RefCell::default(),
             unfinished: std::cell::Cell::default(),
             failed: RefCell::default(),
         }
@@ -138,6 +141,7 @@ impl Live {
         self.touched.borrow_mut().clear();
         self.written.borrow_mut().clear();
         self.later.borrow_mut().clear();
+        self.asked.borrow_mut().clear();
     }
 
     /// While the answer lives, there are records that are only half made.
@@ -715,7 +719,11 @@ impl Store {
                 .find(|((known, of), _)| known == dependent && *of == id);
             match waiting {
                 Some((_, earlier)) => earlier.and(held),
-                None => later.push(((dependent.clone(), id), held)),
+                None => {
+                    later.push(((dependent.clone(), id), held));
+                    let now = ((dependent.clone(), id), self.0.stamps.get());
+                    live.asked.borrow_mut().push(now);
+                }
             }
             return;
         }
@@ -835,6 +843,16 @@ impl Store {
             if !done.insert((dependent.clone(), id)) {
                 continue;
             }
+            // Odoo made the search when the change was made: what came to be
+            // due since is not computed by it.
+            let asked = {
+                let mut asked = live.asked.borrow_mut();
+                let at = asked
+                    .iter()
+                    .position(|((d, of), _)| *d == dependent && *of == id);
+                at.map(|at| asked.remove(at).1)
+            };
+            let before = self.0.frontier.replace(asked);
             // Nothing leads to one that is gone. What did was found before.
             let found = self
                 .is_there(self.end_of(&dependent), id)
@@ -844,6 +862,7 @@ impl Store {
                         .map(|()| true),
                     false => Ok(false),
                 });
+            self.0.frontier.set(before);
             match found {
                 Ok(true) => {}
                 Ok(false) => continue,

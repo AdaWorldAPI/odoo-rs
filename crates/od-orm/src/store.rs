@@ -98,6 +98,9 @@ struct Slot {
     state: State,
     /// Given by whoever loaded the record, not computed or written here.
     loaded: bool,
+    /// When it came to be due, among everything that did: zero for what
+    /// was never marked.
+    marked: u64,
 }
 
 const ZERO: Value = Value::Int(0);
@@ -113,6 +116,7 @@ impl Slot {
             present: true,
             state: State::Current,
             loaded: false,
+            marked: 0,
         }
     }
 
@@ -122,6 +126,7 @@ impl Slot {
             present: false,
             state: State::Current,
             loaded: false,
+            marked: 0,
         }
     }
 
@@ -277,6 +282,12 @@ struct Inner {
     /// By field: its turn, and the records in the order they came to be due.
     due: RefCell<BTreeMap<Id, (usize, Vec<i64>)>>,
     turns: Cell<usize>,
+    /// How many times something came to be due.
+    stamps: Cell<u64>,
+    /// While a search runs that Odoo makes when a change is made: how much
+    /// was due at that change. What came to be due after it is read as it
+    /// is, for Odoo had not marked it yet.
+    frontier: Cell<Option<u64>>,
     /// Marked by the change that goes on now.
     marked: RefCell<Vec<Place>>,
     /// The order of what is due after changes that there were, by the model and
@@ -705,7 +716,10 @@ impl Store {
                 return Ok(Self::empty(field, env));
             }
             Some(slot)
-                if !slot.stale() || running || self.0.protected.borrow().contains(&place(name)) =>
+                if !slot.stale()
+                    || running
+                    || self.is_marked_later(&slot)
+                    || self.0.protected.borrow().contains(&place(name)) =>
             {
                 return Ok(slot.shown(field, env));
             }
@@ -1109,6 +1123,7 @@ impl Store {
         others
             .filter(|(other, row)| **other != id && row.present)
             .filter(|(_, row)| match row.slot(name) {
+                Some(slot) if self.is_marked_later(slot) => false,
                 Some(slot) => slot.stale() && (field.stored || row.made),
                 None => row.created || row.made && !field.stored,
             })
@@ -1334,9 +1349,11 @@ impl Store {
                 self.0.turns.set(self.0.turns.get() + 1);
                 due.insert(field.clone(), (self.0.turns.get(), Vec::new()));
             }
-            match due.get_mut(&field) {
-                Some((_, ids)) if !ids.contains(&id) => ids.push(id),
-                _ => {}
+            // What was computed and is due again comes after the others, as
+            // in Odoo's ordered set of what is to be computed.
+            if let Some((_, ids)) = due.get_mut(&field) {
+                ids.retain(|other| *other != id);
+                ids.push(id);
             }
         }
     }
@@ -1478,7 +1495,27 @@ impl Store {
                         let part = std::slice::from_ref(part);
                         self.walk(model, *other, part).1.contains(led)
                     };
-                    self.all_ids(model).into_iter().filter(leads).collect()
+                    // Through a many2many Odoo reads the other side, in the
+                    // order that side has its records in.
+                    let mirrors = self.0.registry.mirrors(model, field);
+                    let other_side = mirrors.into_iter().find_map(|mirror| {
+                        match self.slot(&field.comodel, *led, mirror) {
+                            Some(slot) if !slot.stale() => match slot.value {
+                                Value::Records(r) => Some(r.ids.to_vec()),
+                                _ => None,
+                            },
+                            _ => None,
+                        }
+                    });
+                    let mut from: Vec<i64> = other_side.unwrap_or_default();
+                    from.retain(&leads);
+                    let rest = self.all_ids(model).into_iter().filter(leads);
+                    for other in rest.collect::<Vec<i64>>() {
+                        if !from.contains(&other) {
+                            from.push(other);
+                        }
+                    }
+                    from
                 };
                 for other in from {
                     if !before.contains(&other) {
@@ -1500,6 +1537,8 @@ impl Store {
         if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
             if slot.state == State::Current {
                 slot.state = State::Stale;
+                self.0.stamps.set(self.0.stamps.get() + 1);
+                slot.marked = self.0.stamps.get();
                 let place = (model.to_owned(), id, field.to_owned());
                 self.0.marked.borrow_mut().push(place);
             }
@@ -2215,6 +2254,12 @@ impl Store {
         })
     }
 
+    /// Whether a value came to be due after the change whose search runs now.
+    fn is_marked_later(&self, slot: &Slot) -> bool {
+        let frontier = self.0.frontier.get();
+        slot.stale() && frontier.is_some_and(|frontier| slot.marked > frontier)
+    }
+
     /// The stored fields of this kind whose value is stale or, on a new record,
     /// not there yet.
     fn waiting(&self, only: Option<&str>, kind: impl Fn(&str, &Field) -> bool) -> Vec<Place> {
@@ -2236,6 +2281,9 @@ impl Store {
                             .contains(&(model.clone(), *id, what.to_owned()))
                     };
                     if missing
+                        && !row
+                            .slot(name)
+                            .is_some_and(|slot| self.is_marked_later(slot))
                         && !(row.slot(name).is_some() && held(&self.0.protected, name))
                         && !held(&self.0.computing, &field.compute)
                         && field.stored
