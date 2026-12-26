@@ -29,13 +29,13 @@ use lance_graph_dt64::{BindStore, SchemaRev};
 use od_ontology::behaviour_arms;
 use od_ontology::behaviour_ledger::PINNED_SOURCE;
 use od_ontology::codebook::Codebook;
-use od_ontology::codebook_page::{CodebookPage, ACCOUNT_MOVE_GRAPHS};
+use od_ontology::codebook_page::{CodebookPage, GraphReadings, ACCOUNT_MOVE_GRAPHS};
 use od_ontology::compile_source;
 use od_ontology::pinned_ore;
 use ogar_action_handler::dt64::{
     register_defs_with_arms, ConsumerClasses, ConvertRefusal, TableOutcome,
 };
-use ogar_vocab::ActionDef;
+use ogar_vocab::{ActionDef, KausalSpec};
 
 const ACCOUNT_MOVE: ClassId = 0x0202;
 
@@ -473,6 +473,103 @@ fn account_move_census_on_the_second_graph() {
         }
     }
 }
+
+/// The field names a def binds: its reads, and the paths of its trigger or
+/// guard.
+fn names_of(d: &ActionDef) -> Vec<String> {
+    let mut names = d.reads.clone();
+    match &d.kausal {
+        Some(
+            KausalSpec::Depends { paths }
+            | KausalSpec::Constrains { paths }
+            | KausalSpec::Onchange { paths },
+        ) => names.extend(paths.iter().cloned()),
+        Some(KausalSpec::StateGuard { guard_field, .. }) => names.push(guard_field.clone()),
+        _ => {}
+    }
+    names
+}
+
+/// With a declared reading for each def that names fields of both graphs
+/// (OGAR #451: the consumer's own lens reading is the behaviour's basis), the
+/// defs the two graphs each refused for a field of the other register on the
+/// first graph. What stays refused names a relation path or an unplaced name.
+///
+/// 70 readings are declared and 264 defs register on the first graph (194
+/// without readings). With the 51 that register on the second graph
+/// (`account_move_census_on_the_second_graph`), 315 of 360 have a DO address.
+/// The 82 still refused here for "a field on another page" are those 51 plus
+/// 31 that also name a relation path or an unplaced name, so no reading is
+/// declared for them.
+#[test]
+fn account_move_census_with_readings_across_the_two_graphs() {
+    let (defs, plain, _) = crosswalk_census();
+    let pages: Vec<CodebookPage> = ACCOUNT_MOVE_GRAPHS
+        .iter()
+        .map(|&(page, class)| {
+            CodebookPage::new(
+                &codebook(),
+                &CENSUS.fields,
+                "odoo:account_move",
+                class,
+                page,
+            )
+        })
+        .collect();
+    let arms = behaviour_arms::arms();
+    let mut view = GraphReadings::new(pages);
+    let mut declared = 0;
+    for d in &defs {
+        let arm = arms.arm_of(&d.identity).expect("every def has an arm");
+        let behaviour = (u32::from(ACCOUNT_MOVE) << 16) | u32::from(arm);
+        if view.declare(behaviour, &names_of(d)) {
+            declared += 1;
+        }
+    }
+    let mut store = BindStore::new();
+    let outcome = register_defs_with_arms(
+        &mut store,
+        &view,
+        &OdooPortClasses,
+        &arms,
+        "odoo account_move, with readings",
+        &defs,
+        SchemaRev(1),
+    )
+    .expect("the table is accepted");
+    let ok = |o: &TableOutcome| o.rows.iter().filter(|r| r.result.is_ok()).count();
+    let methods: Vec<String> = defs.iter().map(|d| d.predicate.clone()).collect();
+    let mut left: BTreeMap<String, usize> = BTreeMap::new();
+    for (row, d) in outcome.rows.iter().zip(&defs) {
+        match &row.result {
+            // A def with a reading binds positions of that reading: every
+            // name it has is there, and nothing else is.
+            Ok(reg) => {
+                if let Some(reading) = view.reading(reg.behaviour) {
+                    let mut names = names_of(d);
+                    names.sort();
+                    names.dedup();
+                    assert_eq!(reading.len(), names.len(), "{}", d.predicate);
+                    assert!(names.iter().all(|n| reading.iter().any(|f| &f.label == n)));
+                }
+            }
+            Err(e) => *left.entry(bucket(e, &methods)).or_default() += 1,
+        }
+    }
+    eprintln!(
+        "readings declared {declared}; registered {} (plain {}); left {left:?}",
+        ok(&outcome),
+        ok(&plain)
+    );
+    assert_eq!((declared, ok(&plain), ok(&outcome)), WITH_READINGS);
+    // No def the plain census registered is lost.
+    for (a, b) in plain.rows.iter().zip(&outcome.rows) {
+        assert!(a.result.is_err() || b.result.is_ok(), "{}", a.predicate);
+    }
+}
+
+/// `(readings declared, registered on the first graph alone, with readings)`.
+const WITH_READINGS: (usize, usize, usize) = (70, 194, 264);
 
 /// The defs on neither graph, by `(refusal on the first, refusal on the
 /// second)`.
