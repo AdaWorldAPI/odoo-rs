@@ -430,8 +430,13 @@ impl DeclaredRelations {
         if self.methods.contains(&format!("{at}.{last}")) {
             return true;
         }
-        // An ORM method, unless the comodel declares a field of that name.
-        if self.framework_methods.contains(last) && !self.fields.contains(&format!("{at}.{last}")) {
+        // An ORM member is a method unless it is one of the fields the ORM
+        // gives every model (`id`, `create_date`, ...) or the comodel declares
+        // a field of that name: the list of ORM members names both kinds.
+        if self.framework_methods.contains(last)
+            && !crate::field_census::framework_fields().contains(last)
+            && !self.fields.contains(&format!("{at}.{last}"))
+        {
             return true;
         }
         let Some(table) = at.strip_prefix("odoo:") else {

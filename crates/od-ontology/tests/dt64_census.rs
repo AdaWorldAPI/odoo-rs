@@ -958,6 +958,11 @@ fn account_move_registers_on_the_generic_slot_and_the_odoo_seat() {
     let relations = declared_relations();
     let cb = codebook();
     let related = |n: &str| relations.field_at(&cb, &CENSUS.fields, "odoo:account_move", n);
+    // A field the ORM gives every model is read, not called, though the ORM's
+    // member list names it beside the methods; a method of that list is a call.
+    assert!(!relations.method_at(&cb, "odoo:account_move", "line_ids.id"));
+    assert!(related("line_ids.id").is_some());
+    assert!(relations.method_at(&cb, "odoo:account_move", "line_ids.filtered"));
     let mut view = GraphReadings::new(pages);
     let (mut generic, mut odoo) = (Vec::new(), Vec::new());
     // A read that is a method of the model a relation leads to is a call, not
