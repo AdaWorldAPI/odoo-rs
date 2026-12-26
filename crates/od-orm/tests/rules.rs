@@ -29,6 +29,7 @@ const FIELDS: &[&str] = &[
     "model=item field=box_id type=many2one comodel=box store=1 copy=1 ondelete=cascade",
     "model=item field=qty type=float store=1 copy=1",
     "model=item field=rank type=integer store=1",
+    "model=item field=before type=float compute=_before store=1 precompute=1",
     "model=item field=parts type=one2many comodel=part inverse_name=item_id",
     "model=item field=owner type=char related=box_id.owner",
     "model=part field=item_id type=many2one comodel=item store=1 ondelete=set_null",
@@ -165,6 +166,20 @@ static METHODS: &[Method] = &[
         f: |ctx, args| {
             compute(ctx, &args, "twice", |ctx, one| {
                 Ok(Value::Float(2.0 * number(&get(ctx, one, "total")?)))
+            })
+        },
+    },
+    Method {
+        model: "item",
+        name: "_before",
+        // How many lines the box has when this one is computed.
+        f: |ctx, args| {
+            compute(ctx, &args, "before", |ctx, one| {
+                let lines = get(ctx, &get(ctx, one, "box_id")?, "lines")?;
+                let Value::Records(lines) = &lines else {
+                    panic!("no records");
+                };
+                Ok(Value::Float(lines.ids.len() as f64))
             })
         },
     },
@@ -642,6 +657,30 @@ fn what_a_new_record_has_unassigned_depends_on_when_it_is_computed() {
     assert_eq!(read("early"), Some(false));
     // Afterwards: what no method assigned stays without a value.
     assert_eq!(read("late"), Some(true));
+}
+
+/// Odoo computes what new records are stored with before it stores the first
+/// of them, so none of them sees another among the lines of its box.
+#[test]
+fn what_new_records_are_stored_with_is_computed_before_any_is_there() {
+    let boxes = Boxes::new();
+    let lines = get(&boxes.ctx, &Boxes::of("box", 1), "lines").unwrap();
+    let Value::Records(lines) = &lines else {
+        panic!("no records");
+    };
+    let had = lines.ids.len() as f64;
+    let item = Value::records("item", Vec::new(), common::root());
+    let of_box = || dict([("box_id", Value::Int(1))]);
+    let values = Args::new().pos(Value::list(vec![of_box(), of_box()]));
+    let made = ops::call_method(&boxes.ctx, &item, "create", values).unwrap();
+    let Value::Records(made) = &made else {
+        panic!("no records");
+    };
+    assert_eq!(made.ids.len(), 2);
+    for id in made.ids.iter() {
+        let before = get(&boxes.ctx, &Boxes::of("item", *id), "before").unwrap();
+        assert_eq!(number(&before), had, "item {id}");
+    }
 }
 
 #[test]

@@ -3872,17 +3872,16 @@ impl Store {
             let all = self.precomputed(ctx, model, &values, env)?;
             Ok((values, all))
         };
+        // What each is stored with is computed before any of them is there, as
+        // in `_add_precomputed_values`: none sees another among the lines of
+        // the record they belong to.
+        let of_each = all.iter().map(prepare).collect::<R<Vec<_>>>()?;
         // All of what they add to is made at once.
-        let mut prepared = match self.0.registry.delegates(model) {
-            by if by.is_empty() => None,
-            by => {
-                let of_each = all.iter().map(prepare).collect::<R<Vec<_>>>()?;
-                Some(self.make_parents(ctx, records, &by, of_each)?.into_iter())
-            }
+        let prepared = match self.0.registry.delegates(model) {
+            by if by.is_empty() => of_each,
+            by => self.make_parents(ctx, records, &by, of_each)?,
         };
-        for values in all {
-            let ready = prepared.as_mut().and_then(Iterator::next);
-            let (values, all) = &ready.map_or_else(|| prepare(values), Ok)?;
+        for (values, all) in &prepared {
             let (plain, lists) = self.split(model, all)?;
             let id = match self.live() {
                 Some(live) => {
