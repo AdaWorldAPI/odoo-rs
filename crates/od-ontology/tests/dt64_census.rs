@@ -855,6 +855,162 @@ const SPLIT: &[((&str, &str), usize)] = &[
     (("odoo only", "action"), 7),
 ];
 
+/// Whether each def is Odoo-only, by the rule of
+/// [`account_move_behaviour_splits_into_generic_and_odoo_only`]: it names a
+/// field declared only by a platform addon, or calls a method the model has
+/// from a platform mixin.
+fn odoo_only(defs: &[ActionDef], raw: &[ActionDef]) -> Vec<bool> {
+    let closure = od_ontology::closure::committed().unwrap();
+    let erp_addons = ["account", "analytic", "product", "base"];
+    let platform_methods: std::collections::BTreeSet<&str> = closure
+        .files
+        .iter()
+        .filter(|f| !erp_addons.contains(&f.addon.as_str()))
+        .flat_map(|f| f.models.iter())
+        .flat_map(|d| d.methods.iter().map(String::as_str))
+        .filter(|m| !closure.is_framework_member(m))
+        .collect();
+    defs.iter()
+        .zip(raw)
+        .map(|(d, before)| {
+            before
+                .reads
+                .iter()
+                .any(|n| !d.reads.contains(n) && platform_methods.contains(n.as_str()))
+                || names_of(d).iter().any(|n| {
+                    let addons = od_ontology::field_census::declaring_addons(
+                        &closure,
+                        &CENSUS.witnesses.declared,
+                        n,
+                    );
+                    !addons.is_empty() && !addons.iter().any(|a| erp_addons.contains(&a.as_str()))
+                })
+        })
+        .collect()
+}
+
+/// Odoo's seat as the left side of every def of `account_move`.
+struct OdooSeat;
+
+impl ConsumerClasses for OdooSeat {
+    fn class_of(&self, concept: &str) -> Option<u16> {
+        (concept == "account_move").then_some(od_ontology::class_ids::ODOO_POLYFILL)
+    }
+}
+
+/// The registration the split leads to: one left side per kind of behaviour.
+///
+/// Generic defs register at `commercial_document :: F###`, whatever graph
+/// their fields sit on: a def that names a page-2 field or a relation path
+/// gets a declared reading, so no behaviour needs `commercial_document_ext`
+/// as its left side (that graph is for fields, grants and rendering).
+/// Odoo-only defs register at `odoo_polyfill :: F###`, the Odoo seat. The
+/// seat has no fields, so each of them declares its reading of the generic
+/// graphs. A def keeps the arm the ledger gives its identity on either side.
+#[test]
+fn account_move_registers_on_the_generic_slot_and_the_odoo_seat() {
+    let (defs, plain, _) = crosswalk_census();
+    let seat = od_ontology::class_ids::ODOO_POLYFILL;
+    let only = odoo_only(&defs, &super_defs());
+    let pages: Vec<CodebookPage> = ACCOUNT_MOVE_GRAPHS
+        .iter()
+        .map(|&(page, class)| {
+            CodebookPage::new(
+                &codebook(),
+                &CENSUS.fields,
+                "odoo:account_move",
+                class,
+                page,
+            )
+        })
+        .collect();
+    let arms = behaviour_arms::arms();
+    let relations = declared_relations();
+    let cb = codebook();
+    let related = |n: &str| relations.field_at(&cb, &CENSUS.fields, "odoo:account_move", n);
+    let mut view = GraphReadings::new(pages);
+    let (mut generic, mut odoo) = (Vec::new(), Vec::new());
+    for (d, &only) in defs.iter().zip(&only) {
+        let arm = u32::from(arms.arm_of(&d.identity).expect("every def has an arm"));
+        if only {
+            view.declare_for((u32::from(seat) << 16) | arm, &names_of(d), None, related);
+            odoo.push(d.clone());
+        } else {
+            let behaviour = (u32::from(ACCOUNT_MOVE) << 16) | arm;
+            view.declare_for(behaviour, &names_of(d), Some(0), related);
+            generic.push(d.clone());
+        }
+    }
+    let mut store = BindStore::new();
+    let on_generic = register_defs_with_arms(
+        &mut store,
+        &view,
+        &OdooPortClasses,
+        &arms,
+        "odoo account_move, generic",
+        &generic,
+        SchemaRev(1),
+    )
+    .expect("the generic table is accepted");
+    let on_seat = register_defs_with_arms(
+        &mut store,
+        &view,
+        &OdooSeat,
+        &arms,
+        "odoo account_move, Odoo seat",
+        &odoo,
+        SchemaRev(1),
+    )
+    .expect("the seat table is accepted");
+    let ok = |o: &TableOutcome| o.rows.iter().filter(|r| r.result.is_ok()).count();
+    for r in on_generic
+        .rows
+        .iter()
+        .filter_map(|r| r.result.as_ref().ok())
+    {
+        assert_eq!(r.on, ACCOUNT_MOVE, "{}", r.capability);
+    }
+    for r in on_seat.rows.iter().filter_map(|r| r.result.as_ref().ok()) {
+        assert_eq!(r.on, seat, "{}", r.capability);
+        // The seat lends no basis: what the def binds is its own reading.
+        assert!(view.reading(r.behaviour).is_some(), "{}", r.capability);
+    }
+    let refused: Vec<&str> = on_generic
+        .rows
+        .iter()
+        .chain(&on_seat.rows)
+        .filter(|r| r.result.is_err())
+        .map(|r| r.predicate.as_str())
+        .collect();
+    eprintln!(
+        "generic {} of {}, seat {} of {}, refused {}: {refused:?}",
+        ok(&on_generic),
+        generic.len(),
+        ok(&on_seat),
+        odoo.len(),
+        refused.len()
+    );
+    assert_eq!(
+        (generic.len(), ok(&on_generic), odoo.len(), ok(&on_seat)),
+        ONE_SIDE
+    );
+    assert_eq!(generic.len() + odoo.len(), defs.len());
+    // No def the plain census registered is lost by the move.
+    let now: std::collections::BTreeSet<&str> = on_generic
+        .rows
+        .iter()
+        .chain(&on_seat.rows)
+        .filter(|r| r.result.is_ok())
+        .map(|r| r.predicate.as_str())
+        .collect();
+    for r in plain.rows.iter().filter(|r| r.result.is_ok()) {
+        assert!(now.contains(r.predicate.as_str()), "{}", r.predicate);
+    }
+}
+
+/// `(generic defs, of them registered, Odoo-only defs, of them registered)`.
+const ONE_SIDE: (usize, usize, usize, usize) = (352, 335, 8, 7);
+
 /// The defs on neither graph, by `(refusal on the first, refusal on the
 /// second)`.
 const NEITHER: &[((&str, &str), usize)] = &[

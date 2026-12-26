@@ -212,6 +212,49 @@ impl GraphReadings {
         true
     }
 
+    /// Declares the reading of `behaviour` for a behaviour registered on one
+    /// left side whatever graphs its fields sit on.
+    ///
+    /// With `home = Some(g)` the behaviour sits on graph `g`: it keeps that
+    /// graph's basis when every name is a field of it, and gets a reading
+    /// when any name is a field of another graph or a relation path. With
+    /// `home = None` the behaviour sits on a seat, a left side with no fields
+    /// of its own, and always gets a reading (an empty one if it names
+    /// nothing). Returns whether a reading was declared; `false` also when a
+    /// name is not placed, and the behaviour is then left to be refused on it.
+    pub fn declare_for(
+        &mut self,
+        behaviour: u32,
+        names: &[String],
+        home: Option<usize>,
+        related: impl Fn(&str) -> Option<FieldRef>,
+    ) -> bool {
+        let mut placed: Vec<(usize, u8)> = Vec::with_capacity(names.len());
+        let mut paths: BTreeMap<String, FieldRef> = BTreeMap::new();
+        for n in names {
+            if let Some(at) = self.place_of(n) {
+                placed.push(at);
+            } else if let Some(field) = related(n) {
+                paths.insert(n.clone(), field);
+            } else {
+                return false;
+            }
+        }
+        placed.sort_unstable();
+        placed.dedup();
+        let at_home = home.is_some_and(|g| paths.is_empty() && placed.iter().all(|a| a.0 == g));
+        if at_home {
+            return false;
+        }
+        let reading = placed
+            .into_iter()
+            .map(|(g, c)| self.pages[g].fields[usize::from(c)].clone())
+            .chain(paths.into_values())
+            .collect();
+        self.readings.insert(behaviour, reading);
+        true
+    }
+
     /// The declared reading of `behaviour`, if any.
     #[must_use]
     pub fn reading(&self, behaviour: u32) -> Option<&[FieldRef]> {
