@@ -9,6 +9,11 @@
 source "$(dirname "$0")/lib.sh"
 clone "$1" "${run}_odoo"
 clone "$1" "${run}_rust"
+# Without a chart of accounts no partner has any, and a form refuses each. One
+# partner is given those of the companies.
+for db in "${run}_odoo" "${run}_rust"; do
+  psql -d "$db" -Xq -v ON_ERROR_STOP=1 -f "$here/partner_accounts.sql"
+done
 psql -d "${run}_odoo" -XAtc \
   "select min(id) from account_move group by move_type, state order by 1" >"$work/moves"
 "$ODOO_PY" "$here/method_cases.py" "$root/odoo.toml" \
@@ -25,8 +30,8 @@ minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
 # With the arguments as Odoo's side evaluated them.
 "$ODOO_PY" -c 'import json, sys
 for line in sys.stdin:
-    name, ids, _, _, given = json.loads(line)
-    print(json.dumps([name, ids, given]))' <"$work/odoo.ndjson" >"$work/asked.ndjson"
+    name, ids, _, _, given, on = json.loads(line)
+    print(json.dumps([name, ids, given, on]))' <"$work/odoo.ndjson" >"$work/asked.ndjson"
 "$editor" --ask "$(connection "${run}_rust")" 1 "$minor" "$work/asked.ndjson" >"$work/rust.ndjson" ||
   [ $? -eq 1 ]
 "$ODOO_PY" "$here/method_outcomes.py" "$root/odoo.toml" "$work/defined.json" \

@@ -2418,6 +2418,7 @@ CALLS_RESOLVED	odoo::odoo.orm.fields_binary.Binary::condition_to_sql	odoo::odoo.
 CALLS_RESOLVED	odoo::odoo.orm.fields_binary.Binary::condition_to_sql	odoo::odoo.tools.sql.SQL	RUFF_LOWER	odoo/orm/fields_binary.py	9855	9858
 CALLS_RESOLVED	odoo::odoo.orm.fields_binary.Binary::condition_to_sql	odoo::odoo.tools.sql.SQL	RUFF_LOWER	odoo/orm/fields_binary.py	9982	9985
 CALLS_RESOLVED	odoo::odoo.orm.fields_binary.Binary::convert_to_cache	odoo::odoo.orm.fields_binary::_BINARY	RUFF_LOWER	odoo/orm/fields_binary.py	3595	3602
+CALLS_RESOLVED	odoo::odoo.orm.fields_binary.Binary::convert_to_cache	odoo::odoo.tools.misc::human_size	RUFF_LOWER	odoo/orm/fields_binary.py	4266	4283
 CALLS_RESOLVED	odoo::odoo.orm.fields_binary.Binary::convert_to_record	odoo::odoo.orm.fields_binary::_BINARY	RUFF_LOWER	odoo/orm/fields_binary.py	4541	4548
 CALLS_RESOLVED	odoo::odoo.orm.fields_misc.Boolean::_condition_to_sql	odoo::odoo.tools.sql.SQL	RUFF_LOWER	odoo/orm/fields_misc.py	1534	1537
 CALLS_RESOLVED	odoo::odoo.orm.fields_misc.Boolean::_condition_to_sql	odoo::odoo.tools.sql.SQL	RUFF_LOWER	odoo/orm/fields_misc.py	1570	1573
@@ -5735,6 +5736,7 @@ DEFINES	odoo::odoo.tools.misc::groupby	odoo::odoo.tools.misc::groupby	RUFF_LOWER
 DEFINES	odoo::odoo.tools.misc::has_list_types	odoo::odoo.tools.misc::has_list_types	RUFF_LOWER	odoo/tools/misc.py	70931	71373
 DEFINES	odoo::odoo.tools.misc::hash_sign	odoo::odoo.tools.misc::hash_sign	RUFF_LOWER	odoo/tools/misc.py	62863	64586
 DEFINES	odoo::odoo.tools.misc::hmac	odoo::odoo.tools.misc::hmac	RUFF_LOWER	odoo/tools/misc.py	61738	62860
+DEFINES	odoo::odoo.tools.misc::human_size	odoo::odoo.tools.misc::human_size	RUFF_LOWER	odoo/tools/misc.py	17753	18145
 DEFINES	odoo::odoo.tools.misc::is_list_of	odoo::odoo.tools.misc::is_list_of	RUFF_LOWER	odoo/tools/misc.py	70600	70928
 DEFINES	odoo::odoo.tools.misc::named_to_positional_printf	odoo::odoo.tools.misc::named_to_positional_printf	RUFF_LOWER	odoo/tools/misc.py	71938	72261
 DEFINES	odoo::odoo.tools.misc::partition	odoo::odoo.tools.misc::partition	RUFF_LOWER	odoo/tools/misc.py	12971	13303
@@ -14616,6 +14618,7 @@ UNRESOLVED_CALL	odoo::odoo.orm.fields.Field::update_db_notnull	dynamic	RUFF_LOWE
 UNRESOLVED_CALL	odoo::odoo.orm.fields.Field::update_db_notnull	dynamic	RUFF_LOWER	odoo/orm/fields.py	54853	54884
 UNRESOLVED_CALL	odoo::odoo.orm.fields.Field::update_db_related	dynamic	RUFF_LOWER	odoo/orm/fields.py	55498	56002
 UNRESOLVED_CALL	odoo::odoo.orm.fields_binary.Binary::convert_to_cache	dynamic	RUFF_LOWER	odoo/orm/fields_binary.py	3852	3866
+UNRESOLVED_CALL	odoo::odoo.orm.fields_binary.Binary::convert_to_cache	dynamic	RUFF_LOWER	odoo/orm/fields_binary.py	4380	4394
 UNRESOLVED_CALL	odoo::odoo.orm.fields_binary.Binary::convert_to_column	dynamic	RUFF_LOWER	odoo/orm/fields_binary.py	2333	2347
 UNRESOLVED_CALL	odoo::odoo.orm.fields_numeric.Monetary::convert_to_column_insert	dynamic	RUFF_LOWER	odoo/orm/fields_numeric.py	10253	10313
 UNRESOLVED_CALL	odoo::odoo.orm.fields_numeric.Monetary::convert_to_column_insert	dynamic	RUFF_LOWER	odoo/orm/fields_numeric.py	9951	10013

@@ -271,22 +271,34 @@ pub fn observe(
     done.map_err(ActionError::from)
 }
 
+/// Where a form for a new move is open.
+#[derive(Debug, serde::Deserialize)]
+pub struct On {
+    pub company: i32,
+    pub context: serde_json::Map<String, Json>,
+}
+
 /// What the method `name` of the moves `ids` gives, called with these keywords,
 /// as Python's `repr` shows it. What it changed is written, for the caller to look
-/// at and to roll back: who may call what is not asked here.
+/// at and to roll back: who may call what is not asked here. On no move it is
+/// called in the company and with the context of `on`.
 pub fn ask(
     tx: &mut Transaction<'_>,
     context: Context,
     ids: &[i32],
     name: &str,
     keywords: &serde_json::Map<String, Json>,
+    on: Option<&On>,
 ) -> Done<String> {
     let known = |m: &&ruff_python_polyfill::Method| m.model == MOVE && m.name == name;
     let method = od_generated::METHODS.iter().find(known);
     let method = method.ok_or_else(|| ActionError::Unsupported(format!("no method {name}")))?;
     let post = Action::Post(ids.to_vec());
     let program = |database: Rc<dyn Database>| {
-        let company = company_of(&*database, context.user, &post)?;
+        let company = match on {
+            Some(on) => on.company,
+            None => company_of(&*database, context.user, &post)?,
+        };
         let installed = guard::installed(&*database)?;
         guard::addons(&installed)?;
         guard::check(&*database, &installed, company, MOVE, ids)?;
@@ -295,7 +307,15 @@ pub fn ask(
         for (name, value) in keywords {
             args = args.kw(name, session.argument(value)?);
         }
-        let given = session.call(&session.records(MOVE, ids), method.name, args)?;
+        let mut moves = session.records(MOVE, ids);
+        if let Some(on) = on {
+            let mut more = on.context.iter();
+            let more = more.try_fold(Args::new(), |args, (name, value)| {
+                R::Ok(args.kw(name, session.argument(value)?))
+            })?;
+            moves = session.call(&moves, "with_context", more)?;
+        }
+        let given = session.call(&moves, method.name, args)?;
         // Before anything is written, as whoever asked would see it.
         let shown = ruff_python_polyfill::format::repr(&given);
         session.end()?;

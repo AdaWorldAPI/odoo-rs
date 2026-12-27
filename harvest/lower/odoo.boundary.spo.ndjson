@@ -1006,6 +1006,7 @@
 {"s":"odoo:any.dictfetchall","p":"answered_by","o":"layer:sql","f":0.95,"c":0.9}
 {"s":"odoo:account_move._calculate_hashes","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread._process_attachments_for_post","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
+{"s":"odoo:odoo_orm_fields_binary_Binary.convert_to_cache","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_textual_BaseString.convert_to_record","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_mail._normalize_email","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_mail.formataddr","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}

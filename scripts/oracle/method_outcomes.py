@@ -22,7 +22,7 @@ why = collections.defaultdict(collections.Counter)
 by = collections.defaultdict(set)
 # A random text is another one each time.
 UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
-for (name, ids, theirs, through, given), (_, _, ours) in zip(odoo, here):
+for (name, ids, theirs, through, given, on), (_, _, ours) in zip(odoo, here):
     theirs, ours = ([UUID.sub("<uuid>", text) for text in said] for said in (theirs, ours))
     # Here such an error may also be a gap, so it is called unsupported, with
     # where it was raised. It is none when Odoo raises the same.
@@ -40,7 +40,7 @@ for (name, ids, theirs, through, given), (_, _, ours) in zip(odoo, here):
         methods[name]["same"] += 1
     else:
         methods[name]["different"] += 1
-        print(f"DIFFERENT {name}{tuple(ids)} {json.dumps(given)[:300] if given else ''}\n  Odoo {json.dumps(theirs, ensure_ascii=False)[:600]}\n  here {json.dumps(ours, ensure_ascii=False)[:600]}")
+        print(f"DIFFERENT {name}{tuple(ids) or on} {json.dumps(given)[:300] if given else ''}\n  Odoo {json.dumps(theirs, ensure_ascii=False)[:600]}\n  here {json.dumps(ours, ensure_ascii=False)[:600]}")
 total = sum(methods.values(), collections.Counter())
 for name, reasons in sorted(why.items()):
     print(f"UNSUPPORTED {name} {sum(reasons.values())}: {reasons.most_common(1)[0][0]}")

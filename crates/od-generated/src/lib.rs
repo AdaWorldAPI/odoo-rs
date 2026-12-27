@@ -73968,6 +73968,41 @@ pub fn odoo_tools_misc__hmac(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("odoo.tools.misc.hmac: name_not_resolved (hmac.new) at odoo/tools/misc.py:1810")
 }
 
+/// `odoo.tools.misc.human_size`, odoo/tools/misc.py:519-532
+pub fn odoo_tools_misc__human_size(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("human_size", args);
+let mut l_sz = p.required("sz")?;
+p.finish()?;
+let mut l_i = rt::Value::Unbound;
+let mut l_s = rt::Value::Unbound;
+let mut l_units = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::call::load(&l_sz, "sz")?)?) {
+return Ok(rt::Value::Bool(false));
+}
+l_units = rt::Value::tuple(vec![rt::Value::str("bytes"), rt::Value::str("Kb"), rt::Value::str("Mb"), rt::Value::str("Gb"), rt::Value::str("Tb")]);
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_sz, "sz")?).pos(rt::Value::Builtin("str")))?)? {
+l_sz = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_sz, "sz")?))?;
+}
+{
+let v1 = rt::Value::tuple(vec![rt::builtins::call(ctx, "float", rt::Args::new().pos(rt::call::load(&l_sz, "sz")?))?, rt::Value::Int(0)]);
+let mut u2 = rt::ops::unpack(&v1.clone(), 2)?;
+let i3 = u2.next().unwrap_or(rt::Value::None);
+l_s = i3;
+let i4 = u2.next().unwrap_or(rt::Value::None);
+l_i = i4;
+}
+while (({ let c5 = rt::call::load(&l_s, "s")?; let c6 = rt::Value::Int(1024); rt::ops::ge(&c5, &c6)? }) && ({ let c7 = rt::call::load(&l_i, "i")?; let c8 = rt::ops::binary(rt::ops::Op::Sub, &rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_units, "units")?))?, &rt::Value::Int(1))?; rt::ops::lt(&c7, &c8)? })) {
+l_s = rt::ops::inplace(rt::ops::Op::Div, &rt::call::load(&l_s, "s")?, &rt::Value::Int(1024))?;
+l_i = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_i, "i")?, &rt::Value::Int(1))?;
+}
+return Ok(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("%0.2f %s"), &rt::Value::tuple(vec![rt::call::load(&l_s, "s")?, rt::ops::getitem(ctx, &rt::call::load(&l_units, "units")?, &rt::call::load(&l_i, "i")?)?]))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.misc.human_size")
+}
+
 /// `odoo.tools.misc.is_list_of`, odoo/tools/misc.py:1973-1979
 pub fn odoo_tools_misc__is_list_of(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -75350,9 +75385,9 @@ pub fn odoo_orm_fields_relational__const__schema(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.orm.fields_relational._schema", |ctx| Ok(rt::builtins::call(ctx, "logging.getLogger", rt::Args::new().pos(rt::Value::str("odoo.schema")))?))
 }
 
-/// `odoo.orm.fields_binary._BINARY`, odoo/orm/fields_binary.py:26-26. Not lowered.
-pub fn odoo_orm_fields_binary__const__BINARY(_ctx: &rt::Ctx) -> rt::R {
-    rt::call::not_lowered("odoo.orm.fields_binary._BINARY: name_not_resolved (memoryview) at odoo/orm/fields_binary.py:26")
+/// `odoo.orm.fields_binary._BINARY`, odoo/orm/fields_binary.py:26-26
+pub fn odoo_orm_fields_binary__const__BINARY(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.orm.fields_binary._BINARY", |ctx| Ok(rt::Value::Builtin("memoryview")))
 }
 
 /// `odoo.orm.fields_properties.NoneType`, odoo/orm/fields_properties.py:24-24
@@ -80791,9 +80826,30 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.orm.fields_binary.Binary.condition_to_sql")
 }
 
-/// `odoo.orm.fields_binary.Binary.convert_to_cache`, odoo/orm/fields_binary.py:92-108. Not lowered.
-pub fn odoo_orm_fields_binary_Binary__convert_to_cache(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.orm.fields_binary.Binary.convert_to_cache: name_not_resolved (odoo.tools.human_size) at odoo/orm/fields_binary.py:105")
+/// `odoo.orm.fields_binary.Binary.convert_to_cache`, odoo/orm/fields_binary.py:92-108
+pub fn odoo_orm_fields_binary_Binary__convert_to_cache(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("convert_to_cache", args);
+let mut l_self = p.required("self")?;
+let mut l_value = p.required("value")?;
+let mut l_record = p.required("record")?;
+let mut l_validate = p.optional("validate")?.unwrap_or(rt::Value::Bool(true));
+p.finish()?;
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(self::odoo_orm_fields_binary__const__BINARY(ctx)?))?)? {
+return Ok(rt::builtins::call(ctx, "bytes", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?);
+}
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::Value::Builtin("str")))?)? {
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "encode", rt::Args::new())?);
+}
+if ((rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::Value::Builtin("int")))?)?) && (((rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("bin_size")))?)?) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Add, &rt::Value::str("bin_size_"), &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "name")?)?))?)?)))) {
+l_value = self::odoo_tools_misc__human_size(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?))?;
+return Ok(if rt::ops::truth(&rt::call::load(&l_value, "value")?)? { rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "encode", rt::Args::new())? } else { rt::Value::None });
+}
+return Ok(if { let c1 = rt::call::load(&l_value, "value")?; let c2 = rt::Value::Bool(false); rt::ops::is(&c1, &c2) } { rt::Value::None } else { rt::call::load(&l_value, "value")? });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.fields_binary.Binary.convert_to_cache")
 }
 
 /// `odoo.orm.fields_binary.Binary.convert_to_column`, odoo/orm/fields_binary.py:53-84. Not lowered.
@@ -102265,6 +102321,7 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.tools.misc.has_list_types", odoo_tools_misc__has_list_types),
     ("odoo.tools.misc.hash_sign", odoo_tools_misc__hash_sign),
     ("odoo.tools.misc.hmac", odoo_tools_misc__hmac),
+    ("odoo.tools.misc.human_size", odoo_tools_misc__human_size),
     ("odoo.tools.misc.is_list_of", odoo_tools_misc__is_list_of),
     ("odoo.tools.misc.named_to_positional_printf", odoo_tools_misc__named_to_positional_printf),
     ("odoo.tools.misc.partition", odoo_tools_misc__partition),

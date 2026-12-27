@@ -48,9 +48,7 @@ BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__set_name__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::convert_to_column_insert
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::resolve_depends
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields::_global_seq
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_binary.Binary::convert_to_cache
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_binary.Binary::convert_to_column
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_binary::_BINARY
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_misc.Json::convert_to_column
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_numeric.Float::is_zero
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_numeric.Float::round
