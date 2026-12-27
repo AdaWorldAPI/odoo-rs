@@ -258,6 +258,8 @@ fn decode(field: &Field, value: &Json) -> R<Option<Value>> {
         ("date", Json::String(s)) => Value::Date(Date::parse(s)?),
         ("datetime", Json::String(s)) => Value::DateTime(Rc::new(DateTime::parse(s)?)),
         ("json", x) => decode_json(x),
+        // What Odoo keeps of a document is safe to be shown.
+        ("html", Json::String(s)) if !s.is_empty() => Value::Markup(s.as_str().into()),
         (_, Json::String(s)) => Value::str(s.as_str()),
         _ => return Err(refused()),
     }))

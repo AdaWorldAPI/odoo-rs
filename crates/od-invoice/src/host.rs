@@ -238,12 +238,37 @@ fn uuid(store: &Store, _: &Ctx, _: Args) -> R {
     drawn.ok_or_else(|| Exc::not_lowered("a random number"))
 }
 
+/// `werkzeug.datastructures.iter_multi_items(mapping)`: each key with its value,
+/// with each of them where there is a list, and pairs as they are.
+fn multi_items(_: &Store, _: &Ctx, args: Args) -> R {
+    let Some(mapping) = args.pos.first() else {
+        return Err(Exc::type_error("iter_multi_items() takes a mapping"));
+    };
+    if !matches!(mapping, Value::Dict(_)) {
+        return Ok(Value::list(iter(mapping)?.collect()?));
+    }
+    let mut out = Vec::new();
+    for key in iter(mapping)?.collect()? {
+        let value = mapping.with_dict(|items| items.get(&key).cloned());
+        match value.unwrap_or(Value::None) {
+            all @ (Value::List(_) | Value::Tuple(_)) => {
+                for one in iter(&all)?.collect()? {
+                    out.push(Value::tuple(vec![key.clone(), one]));
+                }
+            }
+            one => out.push(Value::tuple(vec![key, one])),
+        }
+    }
+    Ok(Value::list(out))
+}
+
 /// The functions of Odoo that are not compiled, by name.
 pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
     [
         ("babel.dates.format_date", format_date as Function),
         ("odoo.tools.misc.babel_locale_parse", locale_of),
         ("odoo.tools.format_list", format_list),
+        ("werkzeug.datastructures.iter_multi_items", multi_items),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
         ("email.utils.getaddresses", crate::mail::addresses),
         ("html.unescape", crate::mail::unescape),

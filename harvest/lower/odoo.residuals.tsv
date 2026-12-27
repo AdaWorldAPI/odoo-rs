@@ -31,14 +31,12 @@ BODY_NOT_STRUCTURED	odoo::ir.ui.view::create
 BODY_NOT_STRUCTURED	odoo::mail.alias::_check_unique
 BODY_NOT_STRUCTURED	odoo::mail.alias::_sanitize_alias_name
 BODY_NOT_STRUCTURED	odoo::mail.thread::_encode_link
-BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_get_action_link
 BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_get_classified_recipients_iterator
 BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_get_recipients_for_extra_notifications
 BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_thread_by_email
 BODY_NOT_STRUCTURED	odoo::mail.thread::_truncate_payload_get_max_payload_length
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_send_notification
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_truncate_payload
-BODY_NOT_STRUCTURED	odoo::mail.tracking.value::_tracking_value_format_model
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_config_parameter::_default_parameters
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_ui_view::get_view_arch_from_file
 BODY_NOT_STRUCTURED	odoo::odoo.addons.payment.models.payment_transaction::_logger
@@ -457,6 +455,9 @@ CALLEE_NOT_NAMED	odoo::mail.thread::unlink
 CALLEE_NOT_NAMED	odoo::mail.thread::write
 CALLEE_NOT_NAMED	odoo::mail.tracking.value::_filter_has_field_access
 CALLEE_NOT_NAMED	odoo::mail.tracking.value::_tracking_value_format_model
+CALLEE_NOT_NAMED	odoo::odoo._monkeypatches.werkzeug::_always_safe
+CALLEE_NOT_NAMED	odoo::odoo._monkeypatches.werkzeug::_make_fast_url_quote
+CALLEE_NOT_NAMED	odoo::odoo._monkeypatches.werkzeug::_url_encode_impl
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.account_move::account.move::_post
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.tools.structured_reference::format_structured_reference_iso
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.decimal_precision::decimal.precision::precision_get
