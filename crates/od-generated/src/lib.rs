@@ -39,7 +39,9 @@
 //! - `odoo/addons/base/models/ir_actions_report.py`
 //! - `addons/web/controllers/utils.py`
 //! - `addons/web/models/models.py`
+//! - `addons/account/report/account_invoice_report.py`
 //! - `odoo/tools/constants.py`
+//! - `odoo/tools/image.py`
 //! - `odoo/addons/base/models/ir_qweb.py`
 //! - `odoo/addons/base/models/ir_qweb_fields.py`
 //! - `addons/web/models/ir_qweb_fields.py`
@@ -315,7 +317,7 @@ Ok(rt::Value::None)
 
 /// `account.account._check_company_domain`, addons/account/models/account_account.py:25-25
 pub fn account_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._check_company_domain#99.706", |ctx| {
+rt::ops::class_value(ctx.global("account.account._check_company_domain#101.706", |ctx| {
 Ok(ctx.global("odoo.models.check_companies_domain_parent_of", |_| Ok(rt::func("odoo.models.check_companies_domain_parent_of", self::odoo_orm_models__check_companies_domain_parent_of)))?)
 })?, args)
 }
@@ -904,7 +906,7 @@ Ok(rt::Value::None)
 
 /// `account.account._description`, addons/account/models/account_account.py:22-22
 pub fn account_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._description#99.604", |ctx| {
+rt::ops::class_value(ctx.global("account.account._description#101.604", |ctx| {
 Ok(rt::Value::str("Account"))
 })?, args)
 }
@@ -1140,7 +1142,7 @@ Ok(rt::Value::None)
 
 /// `account.account._name`, addons/account/models/account_account.py:20-20
 pub fn account_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._name#99.520", |ctx| {
+rt::ops::class_value(ctx.global("account.account._name#101.520", |ctx| {
 Ok(rt::Value::str("account.account"))
 })?, args)
 }
@@ -1170,7 +1172,7 @@ Ok(rt::Value::None)
 
 /// `account.account._order`, addons/account/models/account_account.py:23-23
 pub fn account_account___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._order#99.633", |ctx| {
+rt::ops::class_value(ctx.global("account.account._order#101.633", |ctx| {
 Ok(rt::Value::str("code, placeholder_code, id"))
 })?, args)
 }
@@ -1527,7 +1529,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._description`, addons/account/models/account_account_tag.py:9-9
 pub fn account_account_tag___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._description#130.222", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._description#132.222", |ctx| {
 Ok(rt::Value::str("Account Tag"))
 })?, args)
 }
@@ -1563,7 +1565,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._name`, addons/account/models/account_account_tag.py:8-8
 pub fn account_account_tag___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._name#130.188", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._name#132.188", |ctx| {
 Ok(rt::Value::str("account.account.tag"))
 })?, args)
 }
@@ -1640,7 +1642,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._check_company_domain`, addons/analytic/models/analytic_account.py:17-17
 pub fn account_analytic_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._check_company_domain#91.506", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._check_company_domain#93.506", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -1797,28 +1799,28 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._description`, addons/analytic/models/analytic_account.py:14-14
 pub fn account_analytic_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._description#91.404", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._description#93.404", |ctx| {
 Ok(rt::Value::str("Analytic Account"))
 })?, args)
 }
 
 /// `account.analytic.account._name`, addons/analytic/models/analytic_account.py:12-12
 pub fn account_analytic_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._name#91.334", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._name#93.334", |ctx| {
 Ok(rt::Value::str("account.analytic.account"))
 })?, args)
 }
 
 /// `account.analytic.account._order`, addons/analytic/models/analytic_account.py:15-15
 pub fn account_analytic_account___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._order#91.442", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._order#93.442", |ctx| {
 Ok(rt::Value::str("plan_id, name asc"))
 })?, args)
 }
 
 /// `account.analytic.account._rec_names_search`, addons/analytic/models/analytic_account.py:18-18
 pub fn account_analytic_account___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._rec_names_search#91.572", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._rec_names_search#93.572", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -1939,14 +1941,14 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._check_company_domain`, addons/analytic/models/analytic_plan.py:451-451
 pub fn account_analytic_applicability___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._check_company_domain#93.18358", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._check_company_domain#95.18358", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.analytic.applicability._description`, addons/analytic/models/analytic_plan.py:449-449
 pub fn account_analytic_applicability___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._description#93.18274", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._description#95.18274", |ctx| {
 Ok(rt::Value::str("Analytic Plan's Applicabilities"))
 })?, args)
 }
@@ -1956,7 +1958,7 @@ pub fn account_analytic_applicability___description_get(ctx: &rt::Ctx, args: rt:
     if !rt::call::installed(ctx, "account")? {
         return self::account_analytic_applicability___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("account.analytic.applicability._description#103.155", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._description#105.155", |ctx| {
 Ok(rt::Value::str("Analytic Plan's Applicabilities"))
 })?, args)
 }
@@ -2028,7 +2030,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._name`, addons/analytic/models/analytic_plan.py:448-448
 pub fn account_analytic_applicability___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._name#93.18229", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._name#95.18229", |ctx| {
 Ok(rt::Value::str("account.analytic.applicability"))
 })?, args)
 }
@@ -2048,7 +2050,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._check_company_domain`, addons/analytic/models/analytic_distribution_model.py:16-16
 pub fn account_analytic_distribution_model___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._check_company_domain#94.492", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._check_company_domain#96.492", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -2096,7 +2098,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._description`, addons/analytic/models/analytic_distribution_model.py:12-12
 pub fn account_analytic_distribution_model___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._description#94.349", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._description#96.349", |ctx| {
 Ok(rt::Value::str("Analytic Distribution Model"))
 })?, args)
 }
@@ -2242,21 +2244,21 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._name`, addons/analytic/models/analytic_distribution_model.py:10-10
 pub fn account_analytic_distribution_model___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._name#94.265", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._name#96.265", |ctx| {
 Ok(rt::Value::str("account.analytic.distribution.model"))
 })?, args)
 }
 
 /// `account.analytic.distribution.model._order`, addons/analytic/models/analytic_distribution_model.py:14-14
 pub fn account_analytic_distribution_model___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._order#94.428", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._order#96.428", |ctx| {
 Ok(rt::Value::str("sequence, id desc"))
 })?, args)
 }
 
 /// `account.analytic.distribution.model._rec_name`, addons/analytic/models/analytic_distribution_model.py:13-13
 pub fn account_analytic_distribution_model___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._rec_name#94.398", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._rec_name#96.398", |ctx| {
 Ok(rt::Value::str("create_date"))
 })?, args)
 }
@@ -2395,7 +2397,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._description`, addons/analytic/models/analytic_line.py:166-166
 pub fn account_analytic_line___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._description#92.7096", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._description#94.7096", |ctx| {
 Ok(rt::Value::str("Analytic Line"))
 })?, args)
 }
@@ -2405,7 +2407,7 @@ pub fn account_analytic_line___description_get(ctx: &rt::Ctx, args: rt::Args) ->
     if !rt::call::installed(ctx, "account")? {
         return self::account_analytic_line___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("account.analytic.line._description#104.229", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._description#106.229", |ctx| {
 Ok(rt::Value::str("Analytic Line"))
 })?, args)
 }
@@ -2487,14 +2489,14 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._name`, addons/analytic/models/analytic_line.py:164-164
 pub fn account_analytic_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._name#92.7014", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._name#94.7014", |ctx| {
 Ok(rt::Value::str("account.analytic.line"))
 })?, args)
 }
 
 /// `account.analytic.line._order`, addons/analytic/models/analytic_line.py:167-167
 pub fn account_analytic_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._order#92.7131", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._order#94.7131", |ctx| {
 Ok(rt::Value::str("date desc, id desc"))
 })?, args)
 }
@@ -2799,7 +2801,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.plan._description`, addons/analytic/models/analytic_plan.py:15-15
 pub fn account_analytic_plan___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._description#93.441", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._description#95.441", |ctx| {
 Ok(rt::Value::str("Analytic Plans"))
 })?, args)
 }
@@ -2890,28 +2892,28 @@ Ok(rt::Value::None)
 
 /// `account.analytic.plan._name`, addons/analytic/models/analytic_plan.py:14-14
 pub fn account_analytic_plan___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._name#93.405", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._name#95.405", |ctx| {
 Ok(rt::Value::str("account.analytic.plan"))
 })?, args)
 }
 
 /// `account.analytic.plan._order`, addons/analytic/models/analytic_plan.py:18-18
 pub fn account_analytic_plan___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._order#93.534", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._order#95.534", |ctx| {
 Ok(rt::Value::str("sequence asc, id"))
 })?, args)
 }
 
 /// `account.analytic.plan._parent_store`, addons/analytic/models/analytic_plan.py:16-16
 pub fn account_analytic_plan___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._parent_store#93.477", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._parent_store#95.477", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `account.analytic.plan._rec_name`, addons/analytic/models/analytic_plan.py:17-17
 pub fn account_analytic_plan___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._rec_name#93.502", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._rec_name#95.502", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -3433,7 +3435,7 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._description`, addons/account/models/account_bank_statement.py:12-12
 pub fn account_bank_statement___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._description#116.305", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._description#118.305", |ctx| {
 Ok(rt::Value::str("Bank Statement"))
 })?, args)
 }
@@ -3477,14 +3479,14 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._name`, addons/account/models/account_bank_statement.py:11-11
 pub fn account_bank_statement___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._name#116.268", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._name#118.268", |ctx| {
 Ok(rt::Value::str("account.bank.statement"))
 })?, args)
 }
 
 /// `account.bank.statement._order`, addons/account/models/account_bank_statement.py:13-13
 pub fn account_bank_statement___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._order#116.341", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._order#118.341", |ctx| {
 Ok(rt::Value::str("first_line_index desc"))
 })?, args)
 }
@@ -3974,28 +3976,28 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement.line._description`, addons/account/models/account_bank_statement_line.py:14-14
 pub fn account_bank_statement_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._description#117.372", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._description#119.372", |ctx| {
 Ok(rt::Value::str("Bank Statement Line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._inherits`, addons/account/models/account_bank_statement_line.py:13-13
 pub fn account_bank_statement_line___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#117.328", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#119.328", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("account.move"), rt::Value::str("move_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `account.bank.statement.line._name`, addons/account/models/account_bank_statement_line.py:12-12
 pub fn account_bank_statement_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._name#117.286", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._name#119.286", |ctx| {
 Ok(rt::Value::str("account.bank.statement.line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._order`, addons/account/models/account_bank_statement_line.py:15-15
 pub fn account_bank_statement_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._order#117.413", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._order#119.413", |ctx| {
 Ok(rt::Value::str("internal_index desc"))
 })?, args)
 }
@@ -4490,14 +4492,14 @@ Ok(rt::Value::None)
 
 /// `account.cash.rounding._description`, addons/account/models/account_cash_rounding.py:16-16
 pub fn account_cash_rounding___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.cash.rounding._description#102.626", |ctx| {
+rt::ops::class_value(ctx.global("account.cash.rounding._description#104.626", |ctx| {
 Ok(rt::Value::str("Account Cash Rounding"))
 })?, args)
 }
 
 /// `account.cash.rounding._name`, addons/account/models/account_cash_rounding.py:15-15
 pub fn account_cash_rounding___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.cash.rounding._name#102.590", |ctx| {
+rt::ops::class_value(ctx.global("account.cash.rounding._name#104.590", |ctx| {
 Ok(rt::Value::str("account.cash.rounding"))
 })?, args)
 }
@@ -4559,7 +4561,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._description`, addons/account/models/chart_template.py:93-93
 pub fn account_chart_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._description#113.2991", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._description#115.2991", |ctx| {
 Ok(rt::Value::str("Account Chart Template"))
 })?, args)
 }
@@ -4607,7 +4609,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._name`, addons/account/models/chart_template.py:92-92
 pub fn account_chart_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._name#113.2954", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._name#115.2954", |ctx| {
 Ok(rt::Value::str("account.chart.template"))
 })?, args)
 }
@@ -4688,7 +4690,7 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._check_company_domain`, addons/account/models/partner.py:31-31
 pub fn account_fiscal_position___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._check_company_domain#107.808", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._check_company_domain#109.808", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -4863,7 +4865,7 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._description`, addons/account/models/partner.py:28-28
 pub fn account_fiscal_position___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._description#107.712", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._description#109.712", |ctx| {
 Ok(rt::Value::str("Fiscal Position"))
 })?, args)
 }
@@ -5043,14 +5045,14 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._name`, addons/account/models/partner.py:27-27
 pub fn account_fiscal_position___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._name#107.674", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._name#109.674", |ctx| {
 Ok(rt::Value::str("account.fiscal.position"))
 })?, args)
 }
 
 /// `account.fiscal.position._order`, addons/account/models/partner.py:29-29
 pub fn account_fiscal_position___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._order#107.749", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._order#109.749", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -5147,42 +5149,42 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position.account._check_company_domain`, addons/account/models/partner.py:316-316
 pub fn account_fiscal_position_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._check_company_domain#107.15032", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._check_company_domain#109.15032", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.fiscal.position.account._description`, addons/account/models/partner.py:313-313
 pub fn account_fiscal_position_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._description#107.14914", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._description#109.14914", |ctx| {
 Ok(rt::Value::str("Accounts Mapping of Fiscal Position"))
 })?, args)
 }
 
 /// `account.fiscal.position.account._name`, addons/account/models/partner.py:312-312
 pub fn account_fiscal_position_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._name#107.14868", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._name#109.14868", |ctx| {
 Ok(rt::Value::str("account.fiscal.position.account"))
 })?, args)
 }
 
 /// `account.fiscal.position.account._rec_name`, addons/account/models/partner.py:314-314
 pub fn account_fiscal_position_account___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._rec_name#107.14971", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._rec_name#109.14971", |ctx| {
 Ok(rt::Value::str("position_id"))
 })?, args)
 }
 
 /// `account.full.reconcile._description`, addons/account/models/account_full_reconcile.py:7-7
 pub fn account_full_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._description#141.155", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._description#143.155", |ctx| {
 Ok(rt::Value::str("Full Reconcile"))
 })?, args)
 }
 
 /// `account.full.reconcile._name`, addons/account/models/account_full_reconcile.py:6-6
 pub fn account_full_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._name#141.118", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._name#143.118", |ctx| {
 Ok(rt::Value::str("account.full.reconcile"))
 })?, args)
 }
@@ -5280,7 +5282,7 @@ Ok(rt::Value::None)
 
 /// `account.group._check_company_domain`, addons/account/models/account_account.py:1530-1530
 pub fn account_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._check_company_domain#99.75890", |ctx| {
+rt::ops::class_value(ctx.global("account.group._check_company_domain#101.75890", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -5403,21 +5405,21 @@ Ok(rt::Value::None)
 
 /// `account.group._description`, addons/account/models/account_account.py:1527-1527
 pub fn account_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._description#99.75791", |ctx| {
+rt::ops::class_value(ctx.global("account.group._description#101.75791", |ctx| {
 Ok(rt::Value::str("Account Group"))
 })?, args)
 }
 
 /// `account.group._name`, addons/account/models/account_account.py:1526-1526
 pub fn account_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._name#99.75763", |ctx| {
+rt::ops::class_value(ctx.global("account.group._name#101.75763", |ctx| {
 Ok(rt::Value::str("account.group"))
 })?, args)
 }
 
 /// `account.group._order`, addons/account/models/account_account.py:1528-1528
 pub fn account_group___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._order#99.75826", |ctx| {
+rt::ops::class_value(ctx.global("account.group._order#101.75826", |ctx| {
 Ok(rt::Value::str("code_prefix_start"))
 })?, args)
 }
@@ -5466,6 +5468,102 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "account.group._search_display_name")
+}
+
+/// `account.invoice.report._auto`, addons/account/report/account_invoice_report.py:14-14
+pub fn account_invoice_report___auto_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.invoice.report._auto#38.359", |ctx| {
+Ok(rt::Value::Bool(false))
+})?, args)
+}
+
+/// `account.invoice.report._depends`, addons/account/report/account_invoice_report.py:60-75
+pub fn account_invoice_report___depends_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.invoice.report._depends#38.3071", |ctx| {
+Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("account.move"), rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("state"), rt::Value::str("move_type"), rt::Value::str("partner_id"), rt::Value::str("invoice_user_id"), rt::Value::str("fiscal_position_id"), rt::Value::str("invoice_date"), rt::Value::str("invoice_date_due"), rt::Value::str("invoice_payment_term_id"), rt::Value::str("partner_bank_id"), rt::Value::str("invoice_currency_rate")]))?; d1.insert(rt::Value::str("account.move.line"), rt::Value::list(vec![rt::Value::str("quantity"), rt::Value::str("price_subtotal"), rt::Value::str("price_total"), rt::Value::str("amount_residual"), rt::Value::str("balance"), rt::Value::str("amount_currency"), rt::Value::str("move_id"), rt::Value::str("product_id"), rt::Value::str("product_uom_id"), rt::Value::str("account_id"), rt::Value::str("journal_id"), rt::Value::str("company_id"), rt::Value::str("currency_id"), rt::Value::str("partner_id")]))?; d1.insert(rt::Value::str("product.product"), rt::Value::list(vec![rt::Value::str("product_tmpl_id"), rt::Value::str("standard_price")]))?; d1.insert(rt::Value::str("product.template"), rt::Value::list(vec![rt::Value::str("categ_id")]))?; d1.insert(rt::Value::str("uom.uom"), rt::Value::list(vec![rt::Value::str("factor"), rt::Value::str("name")]))?; d1.insert(rt::Value::str("res.currency.rate"), rt::Value::list(vec![rt::Value::str("currency_id"), rt::Value::str("name")]))?; d1.insert(rt::Value::str("res.partner"), rt::Value::list(vec![rt::Value::str("country_id")]))?; rt::Value::dict(d1) })
+})?, args)
+}
+
+/// `account.invoice.report._description`, addons/account/report/account_invoice_report.py:13-13
+pub fn account_invoice_report___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.invoice.report._description#38.318", |ctx| {
+Ok(rt::Value::str("Invoices Statistics"))
+})?, args)
+}
+
+/// `account.invoice.report._from`, addons/account/report/account_invoice_report.py:134-150
+pub fn account_invoice_report___from(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_from", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new().pos(rt::Value::str("\n            FROM account_move_line line\n                LEFT JOIN res_partner partner ON partner.id = line.partner_id\n                LEFT JOIN product_product product ON product.id = line.product_id\n                LEFT JOIN account_account account ON account.id = line.account_id\n                LEFT JOIN product_template template ON template.id = product.product_tmpl_id\n                LEFT JOIN uom_uom uom_line ON uom_line.id = line.product_uom_id\n                LEFT JOIN uom_uom uom_template ON uom_template.id = template.uom_id\n                INNER JOIN account_move move ON move.id = line.move_id\n                LEFT JOIN res_partner commercial_partner ON commercial_partner.id = move.commercial_partner_id\n                JOIN %(currency_table)s ON account_currency_table.company_id = line.company_id\n            ")).kw("currency_table", rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.currency"))?, "_get_simple_currency_table", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "companies")?))?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.invoice.report._from")
+}
+
+/// `account.invoice.report._name`, addons/account/report/account_invoice_report.py:12-12
+pub fn account_invoice_report___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.invoice.report._name#38.281", |ctx| {
+Ok(rt::Value::str("account.invoice.report"))
+})?, args)
+}
+
+/// `account.invoice.report._order`, addons/account/report/account_invoice_report.py:16-16
+pub fn account_invoice_report___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.invoice.report._order#38.408", |ctx| {
+Ok(rt::Value::str("invoice_date desc"))
+})?, args)
+}
+
+/// `account.invoice.report._rec_name`, addons/account/report/account_invoice_report.py:15-15
+pub fn account_invoice_report___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("account.invoice.report._rec_name#38.377", |ctx| {
+Ok(rt::Value::str("invoice_date"))
+})?, args)
+}
+
+/// `account.invoice.report._select`, addons/account/report/account_invoice_report.py:81-132
+pub fn account_invoice_report___select(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_select", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new().pos(rt::Value::str("\n            SELECT\n                line.id,\n                line.move_id,\n                line.product_id,\n                line.account_id,\n                line.journal_id,\n                line.company_id,\n                line.company_currency_id,\n                line.partner_id AS commercial_partner_id,\n                account.account_type AS user_type,\n                move.state,\n                move.move_type,\n                move.partner_id,\n                move.invoice_user_id,\n                move.fiscal_position_id,\n                move.payment_state,\n                move.invoice_date,\n                move.invoice_date_due,\n                uom_template.id                                             AS product_uom_id,\n                template.categ_id                                           AS product_categ_id,\n                line.quantity * COALESCE(uom_line.factor, 1) / NULLIF(COALESCE(uom_template.factor, 1), 0.0) * (CASE WHEN move.move_type IN ('in_invoice','out_refund','in_receipt') THEN -1 ELSE 1 END)\n                                                                            AS quantity,\n                line.price_subtotal * (CASE WHEN move.move_type IN ('in_invoice','out_refund','in_receipt') THEN -1 ELSE 1 END)\n                                                                            AS price_subtotal_currency,\n                -line.balance * account_currency_table.rate                         AS price_subtotal,\n                line.price_total * (CASE WHEN move.move_type IN ('in_invoice','out_refund','in_receipt') THEN -1 ELSE 1 END)\n                / move.invoice_currency_rate\n                                                                            AS price_total,\n                line.price_total * (CASE WHEN move.move_type IN ('in_invoice','out_refund','in_receipt') THEN -1 ELSE 1 END)\n                                                                            AS price_total_currency,\n                -COALESCE(\n                   -- Average line price\n                   (line.balance / NULLIF(line.quantity, 0.0)) * (CASE WHEN move.move_type IN ('in_invoice','out_refund','in_receipt') THEN -1 ELSE 1 END)\n                   -- convert to template uom\n                   / NULLIF(COALESCE(uom_line.factor, 1), 0.0) * COALESCE(uom_template.factor, 1),\n                   0.0) * account_currency_table.rate                               AS price_average,\n                CASE\n                    WHEN move.move_type NOT IN ('out_invoice', 'out_receipt', 'out_refund') THEN 0.0\n                    WHEN move.move_type = 'out_refund' THEN account_currency_table.rate * (-line.balance + (line.quantity * COALESCE(uom_line.factor, 1) / NULLIF(COALESCE(uom_template.factor, 1), 0.0)) * COALESCE(product.standard_price -> line.company_id::text, to_jsonb(0.0))::float)\n                    ELSE account_currency_table.rate * (-line.balance - (line.quantity * COALESCE(uom_line.factor, 1) / NULLIF(COALESCE(uom_template.factor, 1), 0.0)) * COALESCE(product.standard_price -> line.company_id::text, to_jsonb(0.0))::float)\n                END\n                                                                            AS price_margin,\n                account_currency_table.rate * line.quantity * COALESCE(uom_line.factor, 1) / NULLIF(COALESCE(uom_template.factor, 1), 0.0) * (CASE WHEN move.move_type IN ('out_invoice','in_refund','out_receipt') THEN -1 ELSE 1 END)\n                    * COALESCE(product.standard_price -> line.company_id::text, to_jsonb(0.0))::float                    AS inventory_value,\n                COALESCE(partner.country_id, commercial_partner.country_id) AS country_id,\n                line.currency_id                                            AS currency_id\n            ")))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.invoice.report._select")
+}
+
+/// `account.invoice.report._table_query`, addons/account/report/account_invoice_report.py:77-79
+pub fn account_invoice_report___table_query_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_table_query", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new().pos(rt::Value::str("%s %s %s")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_select", rt::Args::new())?).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_from", rt::Args::new())?).pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_where", rt::Args::new())?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.invoice.report._table_query")
+}
+
+/// `account.invoice.report._where`, addons/account/report/account_invoice_report.py:152-160
+pub fn account_invoice_report___where(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_where", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new().pos(rt::Value::str(["\n            WHERE move.move_type IN (".to_string(), rt::format::text(&rt::ops::call_method(ctx, &rt::Value::str(","), "join", rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.invoice.report"))?, "_fields")?, &rt::Value::str("move_type"))?, "selection")?)?; let mut l_t = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_t = v3;
+x1.push(rt::Value::str(["'".to_string(), rt::format::text(&rt::ops::getitem(ctx, &rt::call::load(&l_t, "t")?, &rt::Value::Int(0))?)?, "'".to_string()].concat())); } rt::Value::list(x1) }))?)?, ")\n                AND line.account_id IS NOT NULL\n                AND line.display_type = 'product'\n            ".to_string()].concat())))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.invoice.report._where")
 }
 
 /// `account.journal._check_auto_post_draft_entries`, addons/account/models/account_journal.py:677-691
@@ -5568,7 +5666,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._check_company_domain`, addons/account/models/account_journal.py:52-52
 pub fn account_journal___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._check_company_domain#109.1757", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._check_company_domain#111.1757", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -6288,7 +6386,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._description`, addons/account/models/account_journal.py:44-44
 pub fn account_journal___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._description#109.1497", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._description#111.1497", |ctx| {
 Ok(rt::Value::str("Journal"))
 })?, args)
 }
@@ -6505,7 +6603,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._name`, addons/account/models/account_journal.py:43-43
 pub fn account_journal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._name#109.1467", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._name#111.1467", |ctx| {
 Ok(rt::Value::str("account.journal"))
 })?, args)
 }
@@ -6547,35 +6645,35 @@ pub fn account_journal___notify_invoice_subscribers(_ctx: &rt::Ctx, _args: rt::A
 
 /// `account.journal._order`, addons/account/models/account_journal.py:45-45
 pub fn account_journal___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._order#109.1526", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._order#111.1526", |ctx| {
 Ok(rt::Value::str("sequence, type, code"))
 })?, args)
 }
 
 /// `account.journal._rec_names_search`, addons/account/models/account_journal.py:53-53
 pub fn account_journal___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._rec_names_search#109.1823", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._rec_names_search#111.1823", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
 
 /// `account.journal.group._check_company_domain`, addons/account/models/account_journal.py:20-20
 pub fn account_journal_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._check_company_domain#109.608", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._check_company_domain#111.608", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.journal.group._description`, addons/account/models/account_journal.py:18-18
 pub fn account_journal_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._description#109.534", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._description#111.534", |ctx| {
 Ok(rt::Value::str("Account Journal Group"))
 })?, args)
 }
 
 /// `account.journal.group._name`, addons/account/models/account_journal.py:17-17
 pub fn account_journal_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._name#109.498", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._name#111.498", |ctx| {
 Ok(rt::Value::str("account.journal.group"))
 })?, args)
 }
@@ -6654,7 +6752,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._description`, addons/account/models/account_lock_exception.py:13-13
 pub fn account_lock_exception___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._description#129.362", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._description#131.362", |ctx| {
 Ok(rt::Value::str("Account Lock Exception"))
 })?, args)
 }
@@ -6680,7 +6778,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._name`, addons/account/models/account_lock_exception.py:12-12
 pub fn account_lock_exception___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._name#129.325", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._name#131.325", |ctx| {
 Ok(rt::Value::str("account.lock_exception"))
 })?, args)
 }
@@ -10708,7 +10806,7 @@ Ok(rt::Value::None)
 
 /// `account.move._description`, addons/account/models/account_move.py:76-76
 pub fn account_move___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._description#111.2118", |ctx| {
+rt::ops::class_value(ctx.global("account.move._description#113.2118", |ctx| {
 Ok(rt::Value::str("Journal Entry"))
 })?, args)
 }
@@ -11133,12 +11231,25 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.move._generate_portal_payment_qr")
 }
 
-/// `account.move._generate_portal_payment_qr`, addons/account_payment/models/account_move.py:171-175. Not lowered.
+/// `account.move._generate_portal_payment_qr`, addons/account_payment/models/account_move.py:171-175
 pub fn account_move___generate_portal_payment_qr(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account_payment")? {
         return self::account_move___generate_portal_payment_qr__0(ctx, args);
     }
-    rt::call::not_lowered("account.move._generate_portal_payment_qr: name_not_resolved (odoo.tools.image.image_data_uri) at addons/account_payment/models/account_move.py:175")
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_generate_portal_payment_qr", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_barcode = rt::Value::Unbound;
+let mut l_portal_url = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+l_portal_url = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_portal_payment_link", rt::Args::new())?;
+l_barcode = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.actions.report"))?, "barcode", rt::Args::new().kw("barcode_type", rt::Value::str("QR")).kw("value", rt::call::load(&l_portal_url, "portal_url")?).kw("width", rt::Value::Int(128)).kw("height", rt::Value::Int(128)).kw("quiet", rt::Value::Bool(false)))?;
+return Ok(self::odoo_tools_image__image_data_uri(ctx, rt::Args::new().pos(ctx.host.function(ctx, "base64.b64encode", rt::Args::new().pos(rt::call::load(&l_barcode, "barcode")?))?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._generate_portal_payment_qr")
 }
 
 /// `account.move._generate_qr_code`, addons/account/models/account_move.py:6845-6885
@@ -14775,7 +14886,7 @@ Ok(rt::Value::None)
 
 /// `account.move._mail_post_access`, addons/account/models/account_move.py:78-78
 pub fn account_move___mail_post_access_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._mail_post_access#111.2217", |ctx| {
+rt::ops::class_value(ctx.global("account.move._mail_post_access#113.2217", |ctx| {
 Ok(rt::Value::str("read"))
 })?, args)
 }
@@ -14997,7 +15108,7 @@ Ok(rt::Value::None)
 
 /// `account.move._name`, addons/account/models/account_move.py:74-74
 pub fn account_move___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._name#111.1929", |ctx| {
+rt::ops::class_value(ctx.global("account.move._name#113.1929", |ctx| {
 Ok(rt::Value::str("account.move"))
 })?, args)
 }
@@ -15357,7 +15468,7 @@ Ok(rt::Value::None)
 
 /// `account.move._order`, addons/account/models/account_move.py:77-77
 pub fn account_move___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._order#111.2153", |ctx| {
+rt::ops::class_value(ctx.global("account.move._order#113.2153", |ctx| {
 Ok(rt::Value::str("date desc, name desc, invoice_date desc, id desc"))
 })?, args)
 }
@@ -16447,7 +16558,7 @@ Ok(rt::Value::None)
 
 /// `account.move._rec_names_search`, addons/account/models/account_move.py:81-81
 pub fn account_move___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._rec_names_search#111.2314", |ctx| {
+rt::ops::class_value(ctx.global("account.move._rec_names_search#113.2314", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("partner_id.name"), rt::Value::str("ref")]))
 })?, args)
 }
@@ -17123,7 +17234,7 @@ Ok(rt::Value::None)
 
 /// `account.move._sequence_index`, addons/account/models/account_move.py:80-80
 pub fn account_move___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._sequence_index#111.2279", |ctx| {
+rt::ops::class_value(ctx.global("account.move._sequence_index#113.2279", |ctx| {
 Ok(rt::Value::str("journal_id"))
 })?, args)
 }
@@ -23390,7 +23501,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._description`, addons/account/models/account_move_line.py:23-23
 pub fn account_move_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._description#112.682", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._description#114.682", |ctx| {
 Ok(rt::Value::str("Journal Item"))
 })?, args)
 }
@@ -24315,7 +24426,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._name`, addons/account/models/account_move_line.py:21-21
 pub fn account_move_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._name#112.616", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._name#114.616", |ctx| {
 Ok(rt::Value::str("account.move.line"))
 })?, args)
 }
@@ -24483,7 +24594,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._order`, addons/account/models/account_move_line.py:24-24
 pub fn account_move_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._order#112.716", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._order#114.716", |ctx| {
 Ok(rt::Value::str("date desc, move_name desc, id"))
 })?, args)
 }
@@ -25299,7 +25410,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._rec_names_search`, addons/account/models/account_move_line.py:26-26
 pub fn account_move_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._rec_names_search#112.792", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._rec_names_search#114.792", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("move_id"), rt::Value::str("product_id")]))
 })?, args)
 }
@@ -27264,7 +27375,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._description`, addons/account/wizard/account_move_reversal.py:12-12
 pub fn account_move_reversal___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._description#124.328", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._description#126.328", |ctx| {
 Ok(rt::Value::str("Account Move Reversal"))
 })?, args)
 }
@@ -27292,7 +27403,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._name`, addons/account/wizard/account_move_reversal.py:11-11
 pub fn account_move_reversal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._name#124.292", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._name#126.292", |ctx| {
 Ok(rt::Value::str("account.move.reversal"))
 })?, args)
 }
@@ -27573,7 +27684,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send._description`, addons/account/models/account_move_send.py:20-20
 pub fn account_move_send___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send._description#120.594", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send._description#122.594", |ctx| {
 Ok(rt::Value::str("Account Move Send"))
 })?, args)
 }
@@ -28815,7 +28926,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send._name`, addons/account/models/account_move_send.py:19-19
 pub fn account_move_send___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send._name#120.562", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send._name#122.562", |ctx| {
 Ok(rt::Value::str("account.move.send"))
 })?, args)
 }
@@ -29226,14 +29337,14 @@ Ok(rt::Value::None)
 
 /// `account.move.send.batch.wizard._description`, addons/account/wizard/account_move_send_batch_wizard.py:11-11
 pub fn account_move_send_batch_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.batch.wizard._description#122.346", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.batch.wizard._description#124.346", |ctx| {
 Ok(rt::Value::str("Account Move Send Batch Wizard"))
 })?, args)
 }
 
 /// `account.move.send.batch.wizard._name`, addons/account/wizard/account_move_send_batch_wizard.py:9-9
 pub fn account_move_send_batch_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.batch.wizard._name#122.264", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.batch.wizard._name#124.264", |ctx| {
 Ok(rt::Value::str("account.move.send.batch.wizard"))
 })?, args)
 }
@@ -29861,7 +29972,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send.wizard._description`, addons/account/wizard/account_move_send_wizard.py:12-12
 pub fn account_move_send_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.wizard._description#121.453", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.wizard._description#123.453", |ctx| {
 Ok(rt::Value::str("Account Move Send Wizard"))
 })?, args)
 }
@@ -29967,7 +30078,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send.wizard._name`, addons/account/wizard/account_move_send_wizard.py:10-10
 pub fn account_move_send_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.wizard._name#121.354", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.wizard._name#123.354", |ctx| {
 Ok(rt::Value::str("account.move.send.wizard"))
 })?, args)
 }
@@ -30481,7 +30592,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._description`, addons/account/models/account_partial_reconcile.py:12-12
 pub fn account_partial_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._description#151.332", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._description#153.332", |ctx| {
 Ok(rt::Value::str("Partial Reconcile"))
 })?, args)
 }
@@ -30654,7 +30765,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._name`, addons/account/models/account_partial_reconcile.py:11-11
 pub fn account_partial_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._name#151.292", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._name#153.292", |ctx| {
 Ok(rt::Value::str("account.partial.reconcile"))
 })?, args)
 }
@@ -32115,7 +32226,7 @@ Ok(rt::Value::None)
 
 /// `account.payment._description`, addons/account/models/account_payment.py:10-10
 pub fn account_payment___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._description#115.307", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._description#117.307", |ctx| {
 Ok(rt::Value::str("Payments"))
 })?, args)
 }
@@ -32401,14 +32512,14 @@ Ok(rt::Value::None)
 
 /// `account.payment._name`, addons/account/models/account_payment.py:8-8
 pub fn account_payment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._name#115.207", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._name#117.207", |ctx| {
 Ok(rt::Value::str("account.payment"))
 })?, args)
 }
 
 /// `account.payment._order`, addons/account/models/account_payment.py:11-11
 pub fn account_payment___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._order#115.337", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._order#117.337", |ctx| {
 Ok(rt::Value::str("date desc, name desc"))
 })?, args)
 }
@@ -33185,7 +33296,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._description`, addons/account/models/account_payment_method.py:9-9
 pub fn account_payment_method___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._description#114.229", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._description#116.229", |ctx| {
 Ok(rt::Value::str("Payment Methods"))
 })?, args)
 }
@@ -33277,7 +33388,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._name`, addons/account/models/account_payment_method.py:8-8
 pub fn account_payment_method___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._name#114.192", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._name#116.192", |ctx| {
 Ok(rt::Value::str("account.payment.method"))
 })?, args)
 }
@@ -33316,7 +33427,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._check_company_domain`, addons/account/models/account_payment_method.py:99-99
 pub fn account_payment_method_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#114.4274", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#116.4274", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -33469,7 +33580,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._description`, addons/account/models/account_payment_method.py:97-97
 pub fn account_payment_method_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._description#114.4209", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._description#116.4209", |ctx| {
 Ok(rt::Value::str("Payment Methods"))
 })?, args)
 }
@@ -33489,14 +33600,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._name`, addons/account/models/account_payment_method.py:96-96
 pub fn account_payment_method_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._name#114.4167", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._name#116.4167", |ctx| {
 Ok(rt::Value::str("account.payment.method.line"))
 })?, args)
 }
 
 /// `account.payment.method.line._order`, addons/account/models/account_payment_method.py:98-98
 pub fn account_payment_method_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._order#114.4246", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._order#116.4246", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -35140,7 +35251,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._description`, addons/account/wizard/account_payment_register.py:14-14
 pub fn account_payment_register___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._description#118.355", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._description#120.355", |ctx| {
 Ok(rt::Value::str("Pay"))
 })?, args)
 }
@@ -35628,7 +35739,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._name`, addons/account/wizard/account_payment_register.py:13-13
 pub fn account_payment_register___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._name#118.316", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._name#120.316", |ctx| {
 Ok(rt::Value::str("account.payment.register"))
 })?, args)
 }
@@ -35814,7 +35925,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._check_company_domain`, addons/account/models/account_payment_term.py:15-15
 pub fn account_payment_term___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._check_company_domain#101.441", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._check_company_domain#103.441", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -36175,7 +36286,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._description`, addons/account/models/account_payment_term.py:13-13
 pub fn account_payment_term___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._description#101.378", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._description#103.378", |ctx| {
 Ok(rt::Value::str("Payment Terms"))
 })?, args)
 }
@@ -36306,14 +36417,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._name`, addons/account/models/account_payment_term.py:12-12
 pub fn account_payment_term___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._name#101.343", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._name#103.343", |ctx| {
 Ok(rt::Value::str("account.payment.term"))
 })?, args)
 }
 
 /// `account.payment.term._order`, addons/account/models/account_payment_term.py:14-14
 pub fn account_payment_term___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._order#101.413", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._order#103.413", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -36487,7 +36598,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term.line._description`, addons/account/models/account_payment_term.py:283-283
 pub fn account_payment_term_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._description#101.15451", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._description#103.15451", |ctx| {
 Ok(rt::Value::str("Payment Terms Line"))
 })?, args)
 }
@@ -36540,14 +36651,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.term.line._name`, addons/account/models/account_payment_term.py:282-282
 pub fn account_payment_term_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._name#101.15411", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._name#103.15411", |ctx| {
 Ok(rt::Value::str("account.payment.term.line"))
 })?, args)
 }
 
 /// `account.payment.term.line._order`, addons/account/models/account_payment_term.py:284-284
 pub fn account_payment_term_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._order#101.15491", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._order#103.15491", |ctx| {
 Ok(rt::Value::str("id"))
 })?, args)
 }
@@ -37488,7 +37599,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._check_company_domain`, addons/account/models/account_tax.py:77-77
 pub fn account_tax___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._check_company_domain#100.2994", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._check_company_domain#102.2994", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -37958,7 +38069,7 @@ pub fn account_tax___constrains_name(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `account.tax._description`, addons/account/models/account_tax.py:73-73
 pub fn account_tax___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._description#100.2846", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._description#102.2846", |ctx| {
 Ok(rt::Value::str("Tax"))
 })?, args)
 }
@@ -39673,7 +39784,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._name`, addons/account/models/account_tax.py:71-71
 pub fn account_tax___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._name#100.2789", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._name#102.2789", |ctx| {
 Ok(rt::Value::str("account.tax"))
 })?, args)
 }
@@ -39722,7 +39833,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._order`, addons/account/models/account_tax.py:74-74
 pub fn account_tax___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._order#100.2871", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._order#102.2871", |ctx| {
 Ok(rt::Value::str("sequence,id"))
 })?, args)
 }
@@ -40252,7 +40363,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._rec_names_search`, addons/account/models/account_tax.py:76-76
 pub fn account_tax___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._rec_names_search#100.2929", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._rec_names_search#102.2929", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("description"), rt::Value::str("invoice_label")]))
 })?, args)
 }
@@ -41412,7 +41523,7 @@ Ok(rt::Value::None)
 
 /// `account.tax.group._check_company_domain`, addons/account/models/account_tax.py:29-29
 pub fn account_tax_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._check_company_domain#100.779", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._check_company_domain#102.779", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -41442,28 +41553,28 @@ Ok(rt::Value::None)
 
 /// `account.tax.group._description`, addons/account/models/account_tax.py:26-26
 pub fn account_tax_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._description#100.685", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._description#102.685", |ctx| {
 Ok(rt::Value::str("Tax Group"))
 })?, args)
 }
 
 /// `account.tax.group._name`, addons/account/models/account_tax.py:25-25
 pub fn account_tax_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._name#100.653", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._name#102.653", |ctx| {
 Ok(rt::Value::str("account.tax.group"))
 })?, args)
 }
 
 /// `account.tax.group._order`, addons/account/models/account_tax.py:27-27
 pub fn account_tax_group___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._order#100.716", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._order#102.716", |ctx| {
 Ok(rt::Value::str("sequence asc, id"))
 })?, args)
 }
 
 /// `account.tax.repartition.line._check_company_domain`, addons/account/models/account_tax.py:5348-5348
 pub fn account_tax_repartition_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._check_company_domain#100.279661", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._check_company_domain#102.279661", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -41541,7 +41652,7 @@ Ok(rt::Value::None)
 
 /// `account.tax.repartition.line._description`, addons/account/models/account_tax.py:5345-5345
 pub fn account_tax_repartition_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._description#100.279527", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._description#102.279527", |ctx| {
 Ok(rt::Value::str("Tax Repartition Line"))
 })?, args)
 }
@@ -41567,14 +41678,14 @@ Ok(rt::Value::None)
 
 /// `account.tax.repartition.line._name`, addons/account/models/account_tax.py:5344-5344
 pub fn account_tax_repartition_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._name#100.279484", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._name#102.279484", |ctx| {
 Ok(rt::Value::str("account.tax.repartition.line"))
 })?, args)
 }
 
 /// `account.tax.repartition.line._order`, addons/account/models/account_tax.py:5346-5346
 pub fn account_tax_repartition_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._order#100.279569", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._order#102.279569", |ctx| {
 Ok(rt::Value::str("document_type, repartition_type, sequence, id"))
 })?, args)
 }
@@ -41729,7 +41840,7 @@ Ok(rt::Value::None)
 
 /// `analytic.mixin._description`, addons/analytic/models/analytic_mixin.py:14-14
 pub fn analytic_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.mixin._description#90.472", |ctx| {
+rt::ops::class_value(ctx.global("analytic.mixin._description#92.472", |ctx| {
 Ok(rt::Value::str("Analytic Mixin"))
 })?, args)
 }
@@ -41906,7 +42017,7 @@ Ok(rt::Value::None)
 
 /// `analytic.mixin._name`, addons/analytic/models/analytic_mixin.py:13-13
 pub fn analytic_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.mixin._name#90.443", |ctx| {
+rt::ops::class_value(ctx.global("analytic.mixin._name#92.443", |ctx| {
 Ok(rt::Value::str("analytic.mixin"))
 })?, args)
 }
@@ -42076,7 +42187,7 @@ Ok(rt::Value::None)
 
 /// `analytic.plan.fields.mixin._description`, addons/analytic/models/analytic_line.py:14-14
 pub fn analytic_plan_fields_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._description#92.458", |ctx| {
+rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._description#94.458", |ctx| {
 Ok(rt::Value::str("Analytic Plan Fields"))
 })?, args)
 }
@@ -42154,7 +42265,7 @@ Ok(rt::Value::None)
 
 /// `analytic.plan.fields.mixin._name`, addons/analytic/models/analytic_line.py:13-13
 pub fn analytic_plan_fields_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._name#92.417", |ctx| {
+rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._name#94.417", |ctx| {
 Ok(rt::Value::str("analytic.plan.fields.mixin"))
 })?, args)
 }
@@ -43134,7 +43245,7 @@ Ok(rt::Value::None)
 
 /// `base._mail_defaults_to_email`, addons/mail/models/models.py:24-24
 pub fn base___mail_defaults_to_email_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("base._mail_defaults_to_email#64.675", |ctx| {
+rt::ops::class_value(ctx.global("base._mail_defaults_to_email#66.675", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -45791,42 +45902,42 @@ Ok(rt::Value::None)
 
 /// `change.password.own._description`, odoo/addons/base/models/res_users.py:1488-1488
 pub fn change_password_own___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.own._description#62.64741", |ctx| {
+rt::ops::class_value(ctx.global("change.password.own._description#64.64741", |ctx| {
 Ok(rt::Value::str("User, change own password wizard"))
 })?, args)
 }
 
 /// `change.password.own._name`, odoo/addons/base/models/res_users.py:1487-1487
 pub fn change_password_own___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.own._name#62.64707", |ctx| {
+rt::ops::class_value(ctx.global("change.password.own._name#64.64707", |ctx| {
 Ok(rt::Value::str("change.password.own"))
 })?, args)
 }
 
 /// `change.password.user._description`, odoo/addons/base/models/res_users.py:1472-1472
 pub fn change_password_user___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.user._description#62.63994", |ctx| {
+rt::ops::class_value(ctx.global("change.password.user._description#64.63994", |ctx| {
 Ok(rt::Value::str("User, Change Password Wizard"))
 })?, args)
 }
 
 /// `change.password.user._name`, odoo/addons/base/models/res_users.py:1471-1471
 pub fn change_password_user___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.user._name#62.63959", |ctx| {
+rt::ops::class_value(ctx.global("change.password.user._name#64.63959", |ctx| {
 Ok(rt::Value::str("change.password.user"))
 })?, args)
 }
 
 /// `change.password.wizard._description`, odoo/addons/base/models/res_users.py:1449-1449
 pub fn change_password_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.wizard._description#62.63052", |ctx| {
+rt::ops::class_value(ctx.global("change.password.wizard._description#64.63052", |ctx| {
 Ok(rt::Value::str("Change Password Wizard"))
 })?, args)
 }
 
 /// `change.password.wizard._name`, odoo/addons/base/models/res_users.py:1448-1448
 pub fn change_password_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.wizard._name#62.63015", |ctx| {
+rt::ops::class_value(ctx.global("change.password.wizard._name#64.63015", |ctx| {
 Ok(rt::Value::str("change.password.wizard"))
 })?, args)
 }
@@ -45945,28 +46056,28 @@ Ok(rt::Value::None)
 
 /// `format.address.mixin._description`, odoo/addons/base/models/res_partner.py:63-63
 pub fn format_address_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.address.mixin._description#88.1849", |ctx| {
+rt::ops::class_value(ctx.global("format.address.mixin._description#90.1849", |ctx| {
 Ok(rt::Value::str("Address Format"))
 })?, args)
 }
 
 /// `format.address.mixin._name`, odoo/addons/base/models/res_partner.py:62-62
 pub fn format_address_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.address.mixin._name#88.1814", |ctx| {
+rt::ops::class_value(ctx.global("format.address.mixin._name#90.1814", |ctx| {
 Ok(rt::Value::str("format.address.mixin"))
 })?, args)
 }
 
 /// `format.vat.label.mixin._description`, odoo/addons/base/models/res_partner.py:47-47
 pub fn format_vat_label_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.vat.label.mixin._description#88.1161", |ctx| {
+rt::ops::class_value(ctx.global("format.vat.label.mixin._description#90.1161", |ctx| {
 Ok(rt::Value::str("Country Specific VAT Label"))
 })?, args)
 }
 
 /// `format.vat.label.mixin._name`, odoo/addons/base/models/res_partner.py:46-46
 pub fn format_vat_label_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.vat.label.mixin._name#88.1124", |ctx| {
+rt::ops::class_value(ctx.global("format.vat.label.mixin._name#90.1124", |ctx| {
 Ok(rt::Value::str("format.vat.label.mixin"))
 })?, args)
 }
@@ -47411,7 +47522,7 @@ Ok(rt::Value::None)
 
 /// `ir.config_parameter._description`, odoo/addons/base/models/ir_config_parameter.py:31-31
 pub fn ir_config_parameter___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._description#59.930", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._description#61.930", |ctx| {
 Ok(rt::Value::str("System Parameter"))
 })?, args)
 }
@@ -47439,21 +47550,21 @@ Ok(rt::Value::None)
 
 /// `ir.config_parameter._name`, odoo/addons/base/models/ir_config_parameter.py:30-30
 pub fn ir_config_parameter___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._name#59.896", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._name#61.896", |ctx| {
 Ok(rt::Value::str("ir.config_parameter"))
 })?, args)
 }
 
 /// `ir.config_parameter._order`, odoo/addons/base/models/ir_config_parameter.py:33-33
 pub fn ir_config_parameter___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._order#59.990", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._order#61.990", |ctx| {
 Ok(rt::Value::str("key"))
 })?, args)
 }
 
 /// `ir.config_parameter._rec_name`, odoo/addons/base/models/ir_config_parameter.py:32-32
 pub fn ir_config_parameter___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._rec_name#59.968", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._rec_name#61.968", |ctx| {
 Ok(rt::Value::str("key"))
 })?, args)
 }
@@ -47576,28 +47687,28 @@ Ok(rt::Value::None)
 
 /// `ir.cron._description`, odoo/addons/base/models/ir_cron.py:101-101
 pub fn ir_cron___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._description#57.2898", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._description#59.2898", |ctx| {
 Ok(rt::Value::str("Scheduled Actions"))
 })?, args)
 }
 
 /// `ir.cron._inherits`, odoo/addons/base/models/ir_cron.py:104-104
 pub fn ir_cron___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._inherits#57.2971", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._inherits#59.2971", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("ir.actions.server"), rt::Value::str("ir_actions_server_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `ir.cron._name`, odoo/addons/base/models/ir_cron.py:99-99
 pub fn ir_cron___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._name#57.2847", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._name#59.2847", |ctx| {
 Ok(rt::Value::str("ir.cron"))
 })?, args)
 }
 
 /// `ir.cron._order`, odoo/addons/base/models/ir_cron.py:100-100
 pub fn ir_cron___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._order#57.2869", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._order#59.2869", |ctx| {
 Ok(rt::Value::str("cron_name, id"))
 })?, args)
 }
@@ -47665,42 +47776,42 @@ pub fn ir_cron__write(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `ir.cron.progress._description`, odoo/addons/base/models/ir_cron.py:920-920
 pub fn ir_cron_progress___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._description#57.37298", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._description#59.37298", |ctx| {
 Ok(rt::Value::str("Progress of Scheduled Actions"))
 })?, args)
 }
 
 /// `ir.cron.progress._name`, odoo/addons/base/models/ir_cron.py:919-919
 pub fn ir_cron_progress___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._name#57.37267", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._name#59.37267", |ctx| {
 Ok(rt::Value::str("ir.cron.progress"))
 })?, args)
 }
 
 /// `ir.cron.progress._rec_name`, odoo/addons/base/models/ir_cron.py:921-921
 pub fn ir_cron_progress___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._rec_name#57.37349", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._rec_name#59.37349", |ctx| {
 Ok(rt::Value::str("cron_id"))
 })?, args)
 }
 
 /// `ir.cron.trigger._description`, odoo/addons/base/models/ir_cron.py:899-899
 pub fn ir_cron_trigger___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._description#57.36540", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._description#59.36540", |ctx| {
 Ok(rt::Value::str("Triggered actions"))
 })?, args)
 }
 
 /// `ir.cron.trigger._name`, odoo/addons/base/models/ir_cron.py:898-898
 pub fn ir_cron_trigger___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._name#57.36510", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._name#59.36510", |ctx| {
 Ok(rt::Value::str("ir.cron.trigger"))
 })?, args)
 }
 
 /// `ir.cron.trigger._rec_name`, odoo/addons/base/models/ir_cron.py:900-900
 pub fn ir_cron_trigger___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._rec_name#57.36579", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._rec_name#59.36579", |ctx| {
 Ok(rt::Value::str("cron_id"))
 })?, args)
 }
@@ -47737,7 +47848,7 @@ Ok(rt::Value::None)
 
 /// `ir.default._description`, odoo/addons/base/models/ir_default.py:16-16
 pub fn ir_default___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._description#58.409", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._description#60.409", |ctx| {
 Ok(rt::Value::str("Default Values"))
 })?, args)
 }
@@ -47843,14 +47954,14 @@ Ok(rt::Value::None)
 
 /// `ir.default._name`, odoo/addons/base/models/ir_default.py:15-15
 pub fn ir_default___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._name#58.384", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._name#60.384", |ctx| {
 Ok(rt::Value::str("ir.default"))
 })?, args)
 }
 
 /// `ir.default._rec_name`, odoo/addons/base/models/ir_default.py:17-17
 pub fn ir_default___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._rec_name#58.445", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._rec_name#60.445", |ctx| {
 Ok(rt::Value::str("field_id"))
 })?, args)
 }
@@ -48920,7 +49031,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb._description`, odoo/addons/base/models/ir_qweb.py:693-693
 pub fn ir_qweb___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb._description#39.26480", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb._description#41.26480", |ctx| {
 Ok(rt::Value::str("Qweb"))
 })?, args)
 }
@@ -48949,9 +49060,41 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.qweb._get_asset_nodes")
 }
 
-/// `ir.qweb._get_converted_image_data_uri`, odoo/addons/base/models/ir_qweb.py:1270-1292. Not lowered.
-pub fn ir_qweb___get_converted_image_data_uri(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("ir.qweb._get_converted_image_data_uri: name_not_resolved (odoo.tools.image.FILETYPE_BASE64_MAGICWORD.get) at odoo/addons/base/models/ir_qweb.py:1272")
+/// `ir.qweb._get_converted_image_data_uri`, odoo/addons/base/models/ir_qweb.py:1270-1292
+pub fn ir_qweb___get_converted_image_data_uri(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_converted_image_data_uri", args);
+let mut l_self = p.required("self")?;
+let mut l_base64_source = p.required("base64_source")?;
+p.finish()?;
+let mut l_Attachment = rt::Value::Unbound;
+let mut l_bin_source = rt::Value::Unbound;
+let mut l_checksum = rt::Value::Unbound;
+let mut l_converted = rt::Value::Unbound;
+let mut l_converted_domain = rt::Value::Unbound;
+let mut l_mimetype = rt::Value::Unbound;
+let mut l_origins = rt::Value::Unbound;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("webp_as_jpg")))?)? {
+l_mimetype = rt::ops::call_method(ctx, &self::odoo_tools_image__const_FILETYPE_BASE64_MAGICWORD(ctx)?, "get", rt::Args::new().pos(rt::ops::slice(&rt::call::load(&l_base64_source, "base64_source")?, &rt::Value::None, &rt::Value::Int(1))?).pos(rt::Value::str("png")))?;
+if { let c1 = rt::Value::str("webp"); let c2 = rt::call::load(&l_mimetype, "mimetype")?; rt::ops::contains(ctx, &c2, &c1)? } {
+l_bin_source = ctx.host.function(ctx, "base64.b64decode", rt::Args::new().pos(rt::call::load(&l_base64_source, "base64_source")?))?;
+l_Attachment = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.attachment"))?;
+l_checksum = rt::ops::call_method(ctx, &rt::call::load(&l_Attachment, "Attachment")?, "_compute_checksum", rt::Args::new().pos(rt::call::load(&l_bin_source, "bin_source")?))?;
+l_origins = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_Attachment, "Attachment")?, "sudo", rt::Args::new())?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::list(vec![rt::Value::str("id"), rt::Value::str("!="), rt::Value::Bool(false)]), rt::Value::list(vec![rt::Value::str("checksum"), rt::Value::str("="), rt::call::load(&l_checksum, "checksum")?])])))?;
+if rt::ops::truth(&rt::call::load(&l_origins, "origins")?)? {
+l_converted_domain = rt::Value::list(vec![rt::Value::list(vec![rt::Value::str("id"), rt::Value::str("!="), rt::Value::Bool(false)]), rt::Value::list(vec![rt::Value::str("res_model"), rt::Value::str("="), rt::Value::str("ir.attachment")]), rt::Value::list(vec![rt::Value::str("res_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_origins, "origins")?, "ids")?]), rt::Value::list(vec![rt::Value::str("mimetype"), rt::Value::str("="), rt::Value::str("image/jpeg")])]);
+l_converted = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_Attachment, "Attachment")?, "sudo", rt::Args::new())?, "search", rt::Args::new().pos(rt::call::load(&l_converted_domain, "converted_domain")?).kw("limit", rt::Value::Int(1)))?;
+if rt::ops::truth(&rt::call::load(&l_converted, "converted")?)? {
+l_base64_source = rt::ops::attr(ctx, &rt::call::load(&l_converted, "converted")?, "datas")?;
+}
+}
+}
+}
+return Ok(self::odoo_tools_image__image_data_uri(ctx, rt::Args::new().pos(rt::call::load(&l_base64_source, "base64_source")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.qweb._get_converted_image_data_uri")
 }
 
 /// `ir.qweb._get_field`, odoo/addons/base/models/ir_qweb.py:2738-2768
@@ -49145,7 +49288,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb._name`, odoo/addons/base/models/ir_qweb.py:692-692
 pub fn ir_qweb___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb._name#39.26458", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb._name#41.26458", |ctx| {
 Ok(rt::Value::str("ir.qweb"))
 })?, args)
 }
@@ -49470,7 +49613,7 @@ Ok(())
 
 /// `ir.qweb.field._description`, odoo/addons/base/models/ir_qweb_fields.py:59-59
 pub fn ir_qweb_field___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field._description#40.1924", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field._description#42.1924", |ctx| {
 Ok(rt::Value::str("Qweb Field"))
 })?, args)
 }
@@ -49480,14 +49623,14 @@ pub fn ir_qweb_field___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field._description#42.7714", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field._description#44.7714", |ctx| {
 Ok(rt::Value::str("Qweb Field"))
 })?, args)
 }
 
 /// `ir.qweb.field._name`, odoo/addons/base/models/ir_qweb_fields.py:58-58
 pub fn ir_qweb_field___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field._name#40.1896", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field._name#42.1896", |ctx| {
 Ok(rt::Value::str("ir.qweb.field"))
 })?, args)
 }
@@ -49497,7 +49640,7 @@ pub fn ir_qweb_field___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field._name#42.7686", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field._name#44.7686", |ctx| {
 Ok(rt::Value::str("ir.qweb.field"))
 })?, args)
 }
@@ -49682,14 +49825,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.barcode._description`, odoo/addons/base/models/ir_qweb_fields.py:791-791
 pub fn ir_qweb_field_barcode___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.barcode._description#40.29766", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.barcode._description#42.29766", |ctx| {
 Ok(rt::Value::str("Qweb Field Barcode"))
 })?, args)
 }
 
 /// `ir.qweb.field.barcode._name`, odoo/addons/base/models/ir_qweb_fields.py:790-790
 pub fn ir_qweb_field_barcode___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.barcode._name#40.29730", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.barcode._name#42.29730", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.barcode"))
 })?, args)
 }
@@ -49701,7 +49844,7 @@ pub fn ir_qweb_field_barcode__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) -> 
 
 /// `ir.qweb.field.contact._description`, odoo/addons/base/models/ir_qweb_fields.py:831-831
 pub fn ir_qweb_field_contact___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#40.31578", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#42.31578", |ctx| {
 Ok(rt::Value::str("Qweb Field Contact"))
 })?, args)
 }
@@ -49711,14 +49854,14 @@ pub fn ir_qweb_field_contact___description_get(ctx: &rt::Ctx, args: rt::Args) ->
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_contact___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#42.12300", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#44.12300", |ctx| {
 Ok(rt::Value::str("Qweb Field Contact"))
 })?, args)
 }
 
 /// `ir.qweb.field.contact._name`, odoo/addons/base/models/ir_qweb_fields.py:830-830
 pub fn ir_qweb_field_contact___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#40.31542", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#42.31542", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.contact"))
 })?, args)
 }
@@ -49728,7 +49871,7 @@ pub fn ir_qweb_field_contact___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R 
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_contact___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#42.12264", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#44.12264", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.contact"))
 })?, args)
 }
@@ -49812,7 +49955,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.date._description`, odoo/addons/base/models/ir_qweb_fields.py:261-261
 pub fn ir_qweb_field_date___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.date._description#40.9030", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._description#42.9030", |ctx| {
 Ok(rt::Value::str("Qweb Field Date"))
 })?, args)
 }
@@ -49822,14 +49965,14 @@ pub fn ir_qweb_field_date___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_date___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.date._description#42.13003", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._description#44.13003", |ctx| {
 Ok(rt::Value::str("Qweb Field Date"))
 })?, args)
 }
 
 /// `ir.qweb.field.date._name`, odoo/addons/base/models/ir_qweb_fields.py:260-260
 pub fn ir_qweb_field_date___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.date._name#40.8997", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._name#42.8997", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.date"))
 })?, args)
 }
@@ -49839,7 +49982,7 @@ pub fn ir_qweb_field_date___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_date___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.date._name#42.12970", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._name#44.12970", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.date"))
 })?, args)
 }
@@ -49917,7 +50060,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.datetime._description`, odoo/addons/base/models/ir_qweb_fields.py:279-279
 pub fn ir_qweb_field_datetime___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#40.9552", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#42.9552", |ctx| {
 Ok(rt::Value::str("Qweb Field Datetime"))
 })?, args)
 }
@@ -49927,14 +50070,14 @@ pub fn ir_qweb_field_datetime___description_get(ctx: &rt::Ctx, args: rt::Args) -
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_datetime___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#42.14465", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#44.14465", |ctx| {
 Ok(rt::Value::str("Qweb Field Datetime"))
 })?, args)
 }
 
 /// `ir.qweb.field.datetime._name`, odoo/addons/base/models/ir_qweb_fields.py:278-278
 pub fn ir_qweb_field_datetime___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#40.9515", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#42.9515", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.datetime"))
 })?, args)
 }
@@ -49944,7 +50087,7 @@ pub fn ir_qweb_field_datetime___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_datetime___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#42.14428", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#44.14428", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.datetime"))
 })?, args)
 }
@@ -49964,7 +50107,7 @@ pub fn ir_qweb_field_datetime__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `ir.qweb.field.duration._description`, odoo/addons/base/models/ir_qweb_fields.py:663-663
 pub fn ir_qweb_field_duration___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#40.24639", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#42.24639", |ctx| {
 Ok(rt::Value::str("Qweb Field Duration"))
 })?, args)
 }
@@ -49974,14 +50117,14 @@ pub fn ir_qweb_field_duration___description_get(ctx: &rt::Ctx, args: rt::Args) -
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_duration___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#42.23828", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#44.23828", |ctx| {
 Ok(rt::Value::str("Qweb Field Duration"))
 })?, args)
 }
 
 /// `ir.qweb.field.duration._name`, odoo/addons/base/models/ir_qweb_fields.py:662-662
 pub fn ir_qweb_field_duration___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#40.24602", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#42.24602", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.duration"))
 })?, args)
 }
@@ -49991,7 +50134,7 @@ pub fn ir_qweb_field_duration___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_duration___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#42.23791", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#44.23791", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.duration"))
 })?, args)
 }
@@ -50031,7 +50174,7 @@ pub fn ir_qweb_field_duration__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `ir.qweb.field.float._description`, odoo/addons/base/models/ir_qweb_fields.py:208-208
 pub fn ir_qweb_field_float___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.float._description#40.6584", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._description#42.6584", |ctx| {
 Ok(rt::Value::str("Qweb Field Float"))
 })?, args)
 }
@@ -50041,14 +50184,14 @@ pub fn ir_qweb_field_float___description_get(ctx: &rt::Ctx, args: rt::Args) -> r
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_float___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.float._description#42.10041", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._description#44.10041", |ctx| {
 Ok(rt::Value::str("Qweb Field Float"))
 })?, args)
 }
 
 /// `ir.qweb.field.float._name`, odoo/addons/base/models/ir_qweb_fields.py:207-207
 pub fn ir_qweb_field_float___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.float._name#40.6550", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._name#42.6550", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.float"))
 })?, args)
 }
@@ -50058,7 +50201,7 @@ pub fn ir_qweb_field_float___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_float___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.float._name#42.10007", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._name#44.10007", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.float"))
 })?, args)
 }
@@ -50153,14 +50296,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.float_time._description`, odoo/addons/base/models/ir_qweb_fields.py:612-612
 pub fn ir_qweb_field_float_time___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.float_time._description#40.22870", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float_time._description#42.22870", |ctx| {
 Ok(rt::Value::str("Qweb Field Float Time"))
 })?, args)
 }
 
 /// `ir.qweb.field.float_time._name`, odoo/addons/base/models/ir_qweb_fields.py:611-611
 pub fn ir_qweb_field_float_time___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.float_time._name#40.22831", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float_time._name#42.22831", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.float_time"))
 })?, args)
 }
@@ -50172,7 +50315,7 @@ pub fn ir_qweb_field_float_time__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) 
 
 /// `ir.qweb.field.html._description`, odoo/addons/base/models/ir_qweb_fields.py:420-420
 pub fn ir_qweb_field_html___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.html._description#40.14291", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._description#42.14291", |ctx| {
 Ok(rt::Value::str("Qweb Field HTML"))
 })?, args)
 }
@@ -50182,14 +50325,14 @@ pub fn ir_qweb_field_html___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_html___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.html._description#42.17859", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._description#44.17859", |ctx| {
 Ok(rt::Value::str("Qweb Field HTML"))
 })?, args)
 }
 
 /// `ir.qweb.field.html._name`, odoo/addons/base/models/ir_qweb_fields.py:419-419
 pub fn ir_qweb_field_html___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.html._name#40.14258", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._name#42.14258", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.html"))
 })?, args)
 }
@@ -50199,7 +50342,7 @@ pub fn ir_qweb_field_html___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_html___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.html._name#42.17826", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._name#44.17826", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.html"))
 })?, args)
 }
@@ -50271,7 +50414,7 @@ pub fn ir_qweb_field_html__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) -> rt:
 
 /// `ir.qweb.field.image._description`, odoo/addons/base/models/ir_qweb_fields.py:448-448
 pub fn ir_qweb_field_image___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.image._description#40.15476", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._description#42.15476", |ctx| {
 Ok(rt::Value::str("Qweb Field Image"))
 })?, args)
 }
@@ -50281,14 +50424,14 @@ pub fn ir_qweb_field_image___description_get(ctx: &rt::Ctx, args: rt::Args) -> r
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_image___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.image._description#42.19987", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._description#44.19987", |ctx| {
 Ok(rt::Value::str("Qweb Field Image"))
 })?, args)
 }
 
 /// `ir.qweb.field.image._get_src_data_b64`, odoo/addons/base/models/ir_qweb_fields.py:451-471. Not lowered.
 pub fn ir_qweb_field_image___get_src_data_b64(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("ir.qweb.field.image._get_src_data_b64: name_not_resolved (base64.b64decode) at odoo/addons/base/models/ir_qweb_fields.py:454")
+    rt::call::not_lowered("ir.qweb.field.image._get_src_data_b64: name_not_resolved (PIL.Image.open) at odoo/addons/base/models/ir_qweb_fields.py:463")
 }
 
 /// `ir.qweb.field.image._get_src_urls`, addons/web/models/ir_qweb_fields.py:22-55. Not lowered.
@@ -50298,7 +50441,7 @@ pub fn ir_qweb_field_image___get_src_urls(_ctx: &rt::Ctx, _args: rt::Args) -> rt
 
 /// `ir.qweb.field.image._name`, odoo/addons/base/models/ir_qweb_fields.py:447-447
 pub fn ir_qweb_field_image___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.image._name#40.15442", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._name#42.15442", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.image"))
 })?, args)
 }
@@ -50308,7 +50451,7 @@ pub fn ir_qweb_field_image___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_image___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.image._name#42.19953", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._name#44.19953", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.image"))
 })?, args)
 }
@@ -50458,7 +50601,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.image_url._description`, odoo/addons/base/models/ir_qweb_fields.py:483-483
 pub fn ir_qweb_field_image_url___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.image_url._description#40.16790", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image_url._description#42.16790", |ctx| {
 Ok(rt::Value::str("Qweb Field Image"))
 })?, args)
 }
@@ -50483,7 +50626,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.image_url._name`, odoo/addons/base/models/ir_qweb_fields.py:482-482
 pub fn ir_qweb_field_image_url___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.image_url._name#40.16752", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image_url._name#42.16752", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.image_url"))
 })?, args)
 }
@@ -50505,7 +50648,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.integer._description`, odoo/addons/base/models/ir_qweb_fields.py:187-187
 pub fn ir_qweb_field_integer___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#40.5768", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#42.5768", |ctx| {
 Ok(rt::Value::str("Qweb Field Integer"))
 })?, args)
 }
@@ -50515,14 +50658,14 @@ pub fn ir_qweb_field_integer___description_get(ctx: &rt::Ctx, args: rt::Args) ->
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_integer___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#42.9671", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#44.9671", |ctx| {
 Ok(rt::Value::str("Qweb Field Integer"))
 })?, args)
 }
 
 /// `ir.qweb.field.integer._name`, odoo/addons/base/models/ir_qweb_fields.py:186-186
 pub fn ir_qweb_field_integer___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#40.5732", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#42.5732", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.integer"))
 })?, args)
 }
@@ -50532,7 +50675,7 @@ pub fn ir_qweb_field_integer___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R 
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_integer___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#42.9635", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#44.9635", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.integer"))
 })?, args)
 }
@@ -50557,14 +50700,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.many2many._description`, odoo/addons/base/models/ir_qweb_fields.py:394-394
 pub fn ir_qweb_field_many2many___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.many2many._description#40.13580", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2many._description#42.13580", |ctx| {
 Ok(rt::Value::str("Qweb field many2many"))
 })?, args)
 }
 
 /// `ir.qweb.field.many2many._name`, odoo/addons/base/models/ir_qweb_fields.py:393-393
 pub fn ir_qweb_field_many2many___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.many2many._name#40.13542", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2many._name#42.13542", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.many2many"))
 })?, args)
 }
@@ -50591,7 +50734,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.many2one._description`, odoo/addons/base/models/ir_qweb_fields.py:379-379
 pub fn ir_qweb_field_many2one___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#40.13188", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#42.13188", |ctx| {
 Ok(rt::Value::str("Qweb Field Many to One"))
 })?, args)
 }
@@ -50601,14 +50744,14 @@ pub fn ir_qweb_field_many2one___description_get(ctx: &rt::Ctx, args: rt::Args) -
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_many2one___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#42.10475", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#44.10475", |ctx| {
 Ok(rt::Value::str("Qweb Field Many to One"))
 })?, args)
 }
 
 /// `ir.qweb.field.many2one._name`, odoo/addons/base/models/ir_qweb_fields.py:378-378
 pub fn ir_qweb_field_many2one___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#40.13151", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#42.13151", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.many2one"))
 })?, args)
 }
@@ -50618,7 +50761,7 @@ pub fn ir_qweb_field_many2one___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_many2one___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#42.10438", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#44.10438", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.many2one"))
 })?, args)
 }
@@ -50706,14 +50849,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.monetary._description`, odoo/addons/base/models/ir_qweb_fields.py:506-506
 pub fn ir_qweb_field_monetary___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.monetary._description#40.17745", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.monetary._description#42.17745", |ctx| {
 Ok(rt::Value::str("Qweb Field Monetary"))
 })?, args)
 }
 
 /// `ir.qweb.field.monetary._name`, odoo/addons/base/models/ir_qweb_fields.py:505-505
 pub fn ir_qweb_field_monetary___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.monetary._name#40.17708", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.monetary._name#42.17708", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.monetary"))
 })?, args)
 }
@@ -50854,14 +50997,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.one2many._description`, odoo/addons/base/models/ir_qweb_fields.py:407-407
 pub fn ir_qweb_field_one2many___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.one2many._description#40.13940", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.one2many._description#42.13940", |ctx| {
 Ok(rt::Value::str("Qweb field one2many"))
 })?, args)
 }
 
 /// `ir.qweb.field.one2many._name`, odoo/addons/base/models/ir_qweb_fields.py:406-406
 pub fn ir_qweb_field_one2many___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.one2many._name#40.13903", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.one2many._name#42.13903", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.one2many"))
 })?, args)
 }
@@ -50888,7 +51031,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.qweb._description`, odoo/addons/base/models/ir_qweb_fields.py:908-908
 pub fn ir_qweb_field_qweb___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#40.35408", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#42.35408", |ctx| {
 Ok(rt::Value::str("Qweb Field qweb"))
 })?, args)
 }
@@ -50898,14 +51041,14 @@ pub fn ir_qweb_field_qweb___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_qweb___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#42.24693", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#44.24693", |ctx| {
 Ok(rt::Value::str("Qweb Field qweb"))
 })?, args)
 }
 
 /// `ir.qweb.field.qweb._name`, odoo/addons/base/models/ir_qweb_fields.py:907-907
 pub fn ir_qweb_field_qweb___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#40.35375", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#42.35375", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.qweb"))
 })?, args)
 }
@@ -50915,7 +51058,7 @@ pub fn ir_qweb_field_qweb___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_qweb___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#42.24660", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#44.24660", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.qweb"))
 })?, args)
 }
@@ -50947,7 +51090,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.relative._description`, odoo/addons/base/models/ir_qweb_fields.py:755-755
 pub fn ir_qweb_field_relative___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#40.28410", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#42.28410", |ctx| {
 Ok(rt::Value::str("Qweb Field Relative"))
 })?, args)
 }
@@ -50957,14 +51100,14 @@ pub fn ir_qweb_field_relative___description_get(ctx: &rt::Ctx, args: rt::Args) -
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_relative___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#42.24449", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#44.24449", |ctx| {
 Ok(rt::Value::str("Qweb Field Relative"))
 })?, args)
 }
 
 /// `ir.qweb.field.relative._name`, odoo/addons/base/models/ir_qweb_fields.py:754-754
 pub fn ir_qweb_field_relative___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#40.28373", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#42.28373", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.relative"))
 })?, args)
 }
@@ -50974,7 +51117,7 @@ pub fn ir_qweb_field_relative___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_relative___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#42.24412", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#44.24412", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.relative"))
 })?, args)
 }
@@ -51005,7 +51148,7 @@ pub fn ir_qweb_field_relative__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `ir.qweb.field.selection._description`, odoo/addons/base/models/ir_qweb_fields.py:350-350
 pub fn ir_qweb_field_selection___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#40.12068", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#42.12068", |ctx| {
 Ok(rt::Value::str("Qweb Field Selection"))
 })?, args)
 }
@@ -51015,14 +51158,14 @@ pub fn ir_qweb_field_selection___description_get(ctx: &rt::Ctx, args: rt::Args) 
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_selection___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#42.17315", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#44.17315", |ctx| {
 Ok(rt::Value::str("Qweb Field Selection"))
 })?, args)
 }
 
 /// `ir.qweb.field.selection._name`, odoo/addons/base/models/ir_qweb_fields.py:349-349
 pub fn ir_qweb_field_selection___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#40.12030", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#42.12030", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.selection"))
 })?, args)
 }
@@ -51032,7 +51175,7 @@ pub fn ir_qweb_field_selection___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_selection___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#42.17277", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#44.17277", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.selection"))
 })?, args)
 }
@@ -51076,7 +51219,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.text._description`, odoo/addons/base/models/ir_qweb_fields.py:337-337
 pub fn ir_qweb_field_text___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.text._description#40.11705", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._description#42.11705", |ctx| {
 Ok(rt::Value::str("Qweb Field Text"))
 })?, args)
 }
@@ -51086,14 +51229,14 @@ pub fn ir_qweb_field_text___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_text___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.text._description#42.17049", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._description#44.17049", |ctx| {
 Ok(rt::Value::str("Qweb Field Text"))
 })?, args)
 }
 
 /// `ir.qweb.field.text._name`, odoo/addons/base/models/ir_qweb_fields.py:336-336
 pub fn ir_qweb_field_text___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.text._name#40.11672", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._name#42.11672", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.text"))
 })?, args)
 }
@@ -51103,7 +51246,7 @@ pub fn ir_qweb_field_text___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_text___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.text._name#42.17016", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._name#44.17016", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.text"))
 })?, args)
 }
@@ -51125,14 +51268,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.time._description`, odoo/addons/base/models/ir_qweb_fields.py:628-628
 pub fn ir_qweb_field_time___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.time._description#40.23357", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.time._description#42.23357", |ctx| {
 Ok(rt::Value::str("QWeb Field Time"))
 })?, args)
 }
 
 /// `ir.qweb.field.time._name`, odoo/addons/base/models/ir_qweb_fields.py:627-627
 pub fn ir_qweb_field_time___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.time._name#40.23324", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.time._name#42.23324", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.time"))
 })?, args)
 }
@@ -51144,7 +51287,7 @@ pub fn ir_qweb_field_time__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) -> rt:
 
 /// `ir.rule._MODES`, odoo/addons/base/models/ir_rule.py:19-19
 pub fn ir_rule___MODES_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._MODES#87.495", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._MODES#89.495", |ctx| {
 Ok(rt::Value::tuple(vec![rt::Value::str("read"), rt::Value::str("write"), rt::Value::str("create"), rt::Value::str("unlink")]))
 })?, args)
 }
@@ -51221,7 +51364,7 @@ Ok(rt::Value::None)
 
 /// `ir.rule._description`, odoo/addons/base/models/ir_rule.py:17-17
 pub fn ir_rule___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._description#87.430", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._description#89.430", |ctx| {
 Ok(rt::Value::str("Record Rule"))
 })?, args)
 }
@@ -51431,14 +51574,14 @@ Ok(rt::Value::None)
 
 /// `ir.rule._name`, odoo/addons/base/models/ir_rule.py:16-16
 pub fn ir_rule___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._name#87.408", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._name#89.408", |ctx| {
 Ok(rt::Value::str("ir.rule"))
 })?, args)
 }
 
 /// `ir.rule._order`, odoo/addons/base/models/ir_rule.py:18-18
 pub fn ir_rule___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._order#87.463", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._order#89.463", |ctx| {
 Ok(rt::Value::str("model_id DESC,id"))
 })?, args)
 }
@@ -52781,7 +52924,7 @@ Ok(rt::Value::None)
 
 /// `mail.activity._description`, addons/mail/models/mail_activity.py:27-27
 pub fn mail_activity___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._description#78.981", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._description#80.981", |ctx| {
 Ok(rt::Value::str("Activity"))
 })?, args)
 }
@@ -52802,21 +52945,21 @@ Ok(rt::Value::None)
 
 /// `mail.activity._name`, addons/mail/models/mail_activity.py:26-26
 pub fn mail_activity___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._name#78.953", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._name#80.953", |ctx| {
 Ok(rt::Value::str("mail.activity"))
 })?, args)
 }
 
 /// `mail.activity._order`, addons/mail/models/mail_activity.py:28-28
 pub fn mail_activity___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._order#78.1011", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._order#80.1011", |ctx| {
 Ok(rt::Value::str("date_deadline ASC, id ASC"))
 })?, args)
 }
 
 /// `mail.activity._rec_name`, addons/mail/models/mail_activity.py:29-29
 pub fn mail_activity___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._rec_name#78.1052", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._rec_name#80.1052", |ctx| {
 Ok(rt::Value::str("summary"))
 })?, args)
 }
@@ -53281,14 +53424,14 @@ Ok(rt::Value::None)
 
 /// `mail.activity.mixin._description`, addons/mail/models/mail_activity_mixin.py:39-39
 pub fn mail_activity_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity.mixin._description#67.1566", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity.mixin._description#69.1566", |ctx| {
 Ok(rt::Value::str("Activity Mixin"))
 })?, args)
 }
 
 /// `mail.activity.mixin._name`, addons/mail/models/mail_activity_mixin.py:38-38
 pub fn mail_activity_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity.mixin._name#67.1532", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity.mixin._name#69.1532", |ctx| {
 Ok(rt::Value::str("mail.activity.mixin"))
 })?, args)
 }
@@ -53359,7 +53502,7 @@ pub fn mail_alias___check_unique(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `mail.alias._description`, addons/mail/models/mail_alias.py:33-33
 pub fn mail_alias___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._description#76.1341", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._description#78.1341", |ctx| {
 Ok(rt::Value::str("Email Aliases"))
 })?, args)
 }
@@ -53462,28 +53605,28 @@ Ok(rt::Value::None)
 
 /// `mail.alias._name`, addons/mail/models/mail_alias.py:32-32
 pub fn mail_alias___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._name#76.1316", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._name#78.1316", |ctx| {
 Ok(rt::Value::str("mail.alias"))
 })?, args)
 }
 
 /// `mail.alias._order`, addons/mail/models/mail_alias.py:34-34
 pub fn mail_alias___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._order#76.1376", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._order#78.1376", |ctx| {
 Ok(rt::Value::str("alias_model_id, alias_name"))
 })?, args)
 }
 
 /// `mail.alias._rec_name`, addons/mail/models/mail_alias.py:35-35
 pub fn mail_alias___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._rec_name#76.1418", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._rec_name#78.1418", |ctx| {
 Ok(rt::Value::str("alias_name"))
 })?, args)
 }
 
 /// `mail.alias._rec_names_search`, addons/mail/models/mail_alias.py:36-36
 pub fn mail_alias___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._rec_names_search#76.1447", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._rec_names_search#78.1447", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("alias_name"), rt::Value::str("alias_domain")]))
 })?, args)
 }
@@ -53610,7 +53753,7 @@ Ok(rt::Value::None)
 
 /// `mail.alias.domain._description`, addons/mail/models/mail_alias_domain.py:17-17
 pub fn mail_alias_domain___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._description#75.628", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._description#77.628", |ctx| {
 Ok(rt::Value::str("Email Domain"))
 })?, args)
 }
@@ -53705,14 +53848,14 @@ Ok(rt::Value::None)
 
 /// `mail.alias.domain._name`, addons/mail/models/mail_alias_domain.py:16-16
 pub fn mail_alias_domain___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._name#75.596", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._name#77.596", |ctx| {
 Ok(rt::Value::str("mail.alias.domain"))
 })?, args)
 }
 
 /// `mail.alias.domain._order`, addons/mail/models/mail_alias_domain.py:18-18
 pub fn mail_alias_domain___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._order#75.662", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._order#77.662", |ctx| {
 Ok(rt::Value::str("sequence ASC, id ASC"))
 })?, args)
 }
@@ -53983,7 +54126,7 @@ Ok(rt::Value::None)
 
 /// `mail.followers._description`, addons/mail/models/mail_followers.py:22-22
 pub fn mail_followers___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.followers._description#71.763", |ctx| {
+rt::ops::class_value(ctx.global("mail.followers._description#73.763", |ctx| {
 Ok(rt::Value::str("Document Followers"))
 })?, args)
 }
@@ -54348,7 +54491,7 @@ Ok(rt::Value::None)
 
 /// `mail.followers._name`, addons/mail/models/mail_followers.py:20-20
 pub fn mail_followers___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.followers._name#71.710", |ctx| {
+rt::ops::class_value(ctx.global("mail.followers._name#73.710", |ctx| {
 Ok(rt::Value::str("mail.followers"))
 })?, args)
 }
@@ -54410,7 +54553,7 @@ Ok(rt::Value::None)
 
 /// `mail.guest._description`, addons/mail/models/discuss/mail_guest.py:18-18
 pub fn mail_guest___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.guest._description#79.513", |ctx| {
+rt::ops::class_value(ctx.global("mail.guest._description#81.513", |ctx| {
 Ok(rt::Value::str("Guest"))
 })?, args)
 }
@@ -54438,7 +54581,7 @@ Ok(rt::Value::None)
 
 /// `mail.guest._name`, addons/mail/models/discuss/mail_guest.py:17-17
 pub fn mail_guest___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.guest._name#79.488", |ctx| {
+rt::ops::class_value(ctx.global("mail.guest._name#81.488", |ctx| {
 Ok(rt::Value::str("mail.guest"))
 })?, args)
 }
@@ -54741,7 +54884,7 @@ Ok(rt::Value::None)
 
 /// `mail.message._description`, addons/mail/models/mail_message.py:73-73
 pub fn mail_message___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._description#69.2355", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._description#71.2355", |ctx| {
 Ok(rt::Value::str("Message"))
 })?, args)
 }
@@ -55277,21 +55420,21 @@ Ok(rt::Value::None)
 
 /// `mail.message._name`, addons/mail/models/mail_message.py:71-71
 pub fn mail_message___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._name#69.2290", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._name#71.2290", |ctx| {
 Ok(rt::Value::str("mail.message"))
 })?, args)
 }
 
 /// `mail.message._order`, addons/mail/models/mail_message.py:74-74
 pub fn mail_message___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._order#69.2384", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._order#71.2384", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
 
 /// `mail.message._rec_name`, addons/mail/models/mail_message.py:75-75
 pub fn mail_message___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._rec_name#69.2407", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._rec_name#71.2407", |ctx| {
 Ok(rt::Value::str("subject"))
 })?, args)
 }
@@ -55960,7 +56103,7 @@ Ok(rt::Value::None)
 
 /// `mail.message.subtype._description`, addons/mail/models/mail_message_subtype.py:12-12
 pub fn mail_message_subtype___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._description#72.404", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._description#74.404", |ctx| {
 Ok(rt::Value::str("Message subtypes"))
 })?, args)
 }
@@ -56031,14 +56174,14 @@ Ok(rt::Value::None)
 
 /// `mail.message.subtype._name`, addons/mail/models/mail_message_subtype.py:11-11
 pub fn mail_message_subtype___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._name#72.369", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._name#74.369", |ctx| {
 Ok(rt::Value::str("mail.message.subtype"))
 })?, args)
 }
 
 /// `mail.message.subtype._order`, addons/mail/models/mail_message_subtype.py:13-13
 pub fn mail_message_subtype___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._order#72.442", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._order#74.442", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -56116,28 +56259,28 @@ Ok(rt::Value::None)
 
 /// `mail.notification._description`, addons/mail/models/mail_notification.py:17-17
 pub fn mail_notification___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._description#80.502", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._description#82.502", |ctx| {
 Ok(rt::Value::str("Message Notifications"))
 })?, args)
 }
 
 /// `mail.notification._name`, addons/mail/models/mail_notification.py:13-13
 pub fn mail_notification___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._name#80.380", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._name#82.380", |ctx| {
 Ok(rt::Value::str("mail.notification"))
 })?, args)
 }
 
 /// `mail.notification._rec_name`, addons/mail/models/mail_notification.py:15-15
 pub fn mail_notification___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._rec_name#80.445", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._rec_name#82.445", |ctx| {
 Ok(rt::Value::str("res_partner_id"))
 })?, args)
 }
 
 /// `mail.notification._table`, addons/mail/models/mail_notification.py:14-14
 pub fn mail_notification___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._table#80.412", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._table#82.412", |ctx| {
 Ok(rt::Value::str("mail_notification"))
 })?, args)
 }
@@ -56246,14 +56389,14 @@ Ok(rt::Value::None)
 
 /// `mail.scheduled.message._description`, addons/mail/models/mail_scheduled_message.py:32-32
 pub fn mail_scheduled_message___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.scheduled.message._description#77.1405", |ctx| {
+rt::ops::class_value(ctx.global("mail.scheduled.message._description#79.1405", |ctx| {
 Ok(rt::Value::str("Scheduled Message"))
 })?, args)
 }
 
 /// `mail.scheduled.message._name`, addons/mail/models/mail_scheduled_message.py:31-31
 pub fn mail_scheduled_message___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.scheduled.message._name#77.1368", |ctx| {
+rt::ops::class_value(ctx.global("mail.scheduled.message._name#79.1368", |ctx| {
 Ok(rt::Value::str("mail.scheduled.message"))
 })?, args)
 }
@@ -56431,7 +56574,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT`, addons/mail/models/mail_thread.py:135-135
 pub fn mail_thread___CUSTOMER_HEADERS_LIMIT_COUNT_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT#65.6125", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT#67.6125", |ctx| {
 Ok(rt::Value::Int(50))
 })?, args)
 }
@@ -56524,7 +56667,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._description`, addons/mail/models/mail_thread.py:129-129
 pub fn mail_thread___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._description#65.5761", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._description#67.5761", |ctx| {
 Ok(rt::Value::str("Email Thread"))
 })?, args)
 }
@@ -56872,21 +57015,21 @@ Ok(rt::Value::None)
 
 /// `mail.thread._mail_flat_thread`, addons/mail/models/mail_thread.py:130-130
 pub fn mail_thread___mail_flat_thread_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_flat_thread#65.5795", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_flat_thread#67.5795", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `mail.thread._mail_post_access`, addons/mail/models/mail_thread.py:132-132
 pub fn mail_thread___mail_post_access_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_post_access#65.5955", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_post_access#67.5955", |ctx| {
 Ok(rt::Value::str("write"))
 })?, args)
 }
 
 /// `mail.thread._mail_thread_customer`, addons/mail/models/mail_thread.py:131-131
 pub fn mail_thread___mail_thread_customer_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_thread_customer#65.5869", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_thread_customer#67.5869", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -57559,7 +57702,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._name`, addons/mail/models/mail_thread.py:128-128
 pub fn mail_thread___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._name#65.5735", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._name#67.5735", |ctx| {
 Ok(rt::Value::str("mail.thread"))
 })?, args)
 }
@@ -58573,7 +58716,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._primary_email`, addons/mail/models/mail_thread.py:133-133
 pub fn mail_thread___primary_email_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._primary_email#65.6036", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._primary_email#67.6036", |ctx| {
 Ok(rt::Value::str("email"))
 })?, args)
 }
@@ -60095,7 +60238,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread.main.attachment._description`, addons/mail/models/mail_thread_main_attachment.py:13-13
 pub fn mail_thread_main_attachment___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.main.attachment._description#66.392", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.main.attachment._description#68.392", |ctx| {
 Ok(rt::Value::str("Mail Main Attachment management"))
 })?, args)
 }
@@ -60160,7 +60303,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread.main.attachment._name`, addons/mail/models/mail_thread_main_attachment.py:11-11
 pub fn mail_thread_main_attachment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.main.attachment._name#66.319", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.main.attachment._name#68.319", |ctx| {
 Ok(rt::Value::str("mail.thread.main.attachment"))
 })?, args)
 }
@@ -60279,7 +60422,7 @@ Ok(rt::Value::None)
 
 /// `mail.tracking.value._description`, addons/mail/models/mail_tracking_value.py:11-11
 pub fn mail_tracking_value___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._description#70.247", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._description#72.247", |ctx| {
 Ok(rt::Value::str("Mail Tracking Value"))
 })?, args)
 }
@@ -60394,21 +60537,21 @@ Ok(rt::Value::None)
 
 /// `mail.tracking.value._name`, addons/mail/models/mail_tracking_value.py:10-10
 pub fn mail_tracking_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._name#70.213", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._name#72.213", |ctx| {
 Ok(rt::Value::str("mail.tracking.value"))
 })?, args)
 }
 
 /// `mail.tracking.value._order`, addons/mail/models/mail_tracking_value.py:13-13
 pub fn mail_tracking_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._order#70.315", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._order#72.315", |ctx| {
 Ok(rt::Value::str("id DESC"))
 })?, args)
 }
 
 /// `mail.tracking.value._rec_name`, addons/mail/models/mail_tracking_value.py:12-12
 pub fn mail_tracking_value___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._rec_name#70.288", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._rec_name#72.288", |ctx| {
 Ok(rt::Value::str("field_id"))
 })?, args)
 }
@@ -60708,7 +60851,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._description`, addons/payment/models/payment_transaction.py:26-26
 pub fn payment_transaction___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._description#142.742", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._description#144.742", |ctx| {
 Ok(rt::Value::str("Payment Transaction"))
 })?, args)
 }
@@ -60912,14 +61055,14 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._name`, addons/payment/models/payment_transaction.py:25-25
 pub fn payment_transaction___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._name#142.708", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._name#144.708", |ctx| {
 Ok(rt::Value::str("payment.transaction"))
 })?, args)
 }
 
 /// `payment.transaction._order`, addons/payment/models/payment_transaction.py:27-27
 pub fn payment_transaction___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._order#142.783", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._order#144.783", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -61028,7 +61171,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._rec_name`, addons/payment/models/payment_transaction.py:28-28
 pub fn payment_transaction___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._rec_name#142.806", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._rec_name#144.806", |ctx| {
 Ok(rt::Value::str("reference"))
 })?, args)
 }
@@ -61179,14 +61322,14 @@ Ok(rt::Value::None)
 
 /// `portal.mixin._description`, addons/portal/models/portal_mixin.py:11-11
 pub fn portal_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("portal.mixin._description#68.303", |ctx| {
+rt::ops::class_value(ctx.global("portal.mixin._description#70.303", |ctx| {
 Ok(rt::Value::str("Portal Mixin"))
 })?, args)
 }
 
 /// `portal.mixin._name`, addons/portal/models/portal_mixin.py:10-10
 pub fn portal_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("portal.mixin._name#68.276", |ctx| {
+rt::ops::class_value(ctx.global("portal.mixin._name#70.276", |ctx| {
 Ok(rt::Value::str("portal.mixin"))
 })?, args)
 }
@@ -61244,7 +61387,7 @@ Ok(rt::Value::None)
 
 /// `product.catalog.mixin._description`, addons/product/models/product_catalog_mixin.py:14-14
 pub fn product_catalog_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.catalog.mixin._description#110.539", |ctx| {
+rt::ops::class_value(ctx.global("product.catalog.mixin._description#112.539", |ctx| {
 Ok(rt::Value::str("Product Catalog Mixin"))
 })?, args)
 }
@@ -61362,7 +61505,7 @@ Ok(rt::Value::None)
 
 /// `product.catalog.mixin._name`, addons/product/models/product_catalog_mixin.py:13-13
 pub fn product_catalog_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.catalog.mixin._name#110.503", |ctx| {
+rt::ops::class_value(ctx.global("product.catalog.mixin._name#112.503", |ctx| {
 Ok(rt::Value::str("product.catalog.mixin"))
 })?, args)
 }
@@ -61491,42 +61634,42 @@ Ok(rt::Value::None)
 
 /// `product.category._description`, addons/product/models/product_category.py:11-11
 pub fn product_category___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._description#133.289", |ctx| {
+rt::ops::class_value(ctx.global("product.category._description#135.289", |ctx| {
 Ok(rt::Value::str("Product Category"))
 })?, args)
 }
 
 /// `product.category._name`, addons/product/models/product_category.py:9-9
 pub fn product_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._name#133.227", |ctx| {
+rt::ops::class_value(ctx.global("product.category._name#135.227", |ctx| {
 Ok(rt::Value::str("product.category"))
 })?, args)
 }
 
 /// `product.category._order`, addons/product/models/product_category.py:15-15
 pub fn product_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._order#133.415", |ctx| {
+rt::ops::class_value(ctx.global("product.category._order#135.415", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
 
 /// `product.category._parent_name`, addons/product/models/product_category.py:12-12
 pub fn product_category___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_name#133.327", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_name#135.327", |ctx| {
 Ok(rt::Value::str("parent_id"))
 })?, args)
 }
 
 /// `product.category._parent_store`, addons/product/models/product_category.py:13-13
 pub fn product_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_store#133.358", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_store#135.358", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `product.category._rec_name`, addons/product/models/product_category.py:14-14
 pub fn product_category___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._rec_name#133.383", |ctx| {
+rt::ops::class_value(ctx.global("product.category._rec_name#135.383", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -61568,7 +61711,7 @@ Ok(rt::Value::None)
 
 /// `product.product._check_company_domain`, addons/product/models/product_product.py:22-22
 pub fn product_product___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._check_company_domain#138.676", |ctx| {
+rt::ops::class_value(ctx.global("product.product._check_company_domain#140.676", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -61961,7 +62104,7 @@ Ok(rt::Value::None)
 
 /// `product.product._description`, addons/product/models/product_product.py:18-18
 pub fn product_product___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._description#138.491", |ctx| {
+rt::ops::class_value(ctx.global("product.product._description#140.491", |ctx| {
 Ok(rt::Value::str("Product Variant"))
 })?, args)
 }
@@ -62134,21 +62277,21 @@ Ok(rt::Value::None)
 
 /// `product.product._inherits`, addons/product/models/product_product.py:19-19
 pub fn product_product___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._inherits#138.528", |ctx| {
+rt::ops::class_value(ctx.global("product.product._inherits#140.528", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("product.template"), rt::Value::str("product_tmpl_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `product.product._name`, addons/product/models/product_product.py:17-17
 pub fn product_product___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._name#138.461", |ctx| {
+rt::ops::class_value(ctx.global("product.product._name#140.461", |ctx| {
 Ok(rt::Value::str("product.product"))
 })?, args)
 }
 
 /// `product.product._order`, addons/product/models/product_product.py:21-21
 pub fn product_product___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._order#138.638", |ctx| {
+rt::ops::class_value(ctx.global("product.product._order#140.638", |ctx| {
 Ok(rt::Value::str("default_code, name, id"))
 })?, args)
 }
@@ -62612,7 +62755,7 @@ Ok(rt::Value::None)
 
 /// `product.supplierinfo._description`, addons/product/models/product_supplierinfo.py:9-9
 pub fn product_supplierinfo___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._description#96.222", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._description#98.222", |ctx| {
 Ok(rt::Value::str("Supplier Pricelist"))
 })?, args)
 }
@@ -62646,21 +62789,21 @@ Ok(rt::Value::None)
 
 /// `product.supplierinfo._name`, addons/product/models/product_supplierinfo.py:8-8
 pub fn product_supplierinfo___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._name#96.187", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._name#98.187", |ctx| {
 Ok(rt::Value::str("product.supplierinfo"))
 })?, args)
 }
 
 /// `product.supplierinfo._order`, addons/product/models/product_supplierinfo.py:10-10
 pub fn product_supplierinfo___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._order#96.262", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._order#98.262", |ctx| {
 Ok(rt::Value::str("sequence, min_qty DESC, price, id"))
 })?, args)
 }
 
 /// `product.supplierinfo._rec_name`, addons/product/models/product_supplierinfo.py:11-11
 pub fn product_supplierinfo___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._rec_name#96.311", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._rec_name#98.311", |ctx| {
 Ok(rt::Value::str("partner_id"))
 })?, args)
 }
@@ -62725,7 +62868,7 @@ Ok(rt::Value::None)
 
 /// `product.template._check_company_domain`, addons/product/models/product_template.py:24-24
 pub fn product_template___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._check_company_domain#134.701", |ctx| {
+rt::ops::class_value(ctx.global("product.template._check_company_domain#136.701", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -63283,7 +63426,7 @@ pub fn product_template___create_variant_ids(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `product.template._description`, addons/product/models/product_template.py:21-21
 pub fn product_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._description#134.603", |ctx| {
+rt::ops::class_value(ctx.global("product.template._description#136.603", |ctx| {
 Ok(rt::Value::str("Product"))
 })?, args)
 }
@@ -63849,14 +63992,14 @@ Ok(rt::Value::None)
 
 /// `product.template._name`, addons/product/models/product_template.py:19-19
 pub fn product_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._name#134.503", |ctx| {
+rt::ops::class_value(ctx.global("product.template._name#136.503", |ctx| {
 Ok(rt::Value::str("product.template"))
 })?, args)
 }
 
 /// `product.template._order`, addons/product/models/product_template.py:22-22
 pub fn product_template___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._order#134.632", |ctx| {
+rt::ops::class_value(ctx.global("product.template._order#136.632", |ctx| {
 Ok(rt::Value::str("is_favorite desc, name"))
 })?, args)
 }
@@ -64158,7 +64301,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._description`, addons/product/models/product_template_attribute_line.py:15-15
 pub fn product_template_attribute_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._description#139.581", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._description#141.581", |ctx| {
 Ok(rt::Value::str("Product Template Attribute Line"))
 })?, args)
 }
@@ -64179,28 +64322,28 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._name`, addons/product/models/product_template_attribute_line.py:12-12
 pub fn product_template_attribute_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._name#139.450", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._name#141.450", |ctx| {
 Ok(rt::Value::str("product.template.attribute.line"))
 })?, args)
 }
 
 /// `product.template.attribute.line._order`, addons/product/models/product_template_attribute_line.py:16-16
 pub fn product_template_attribute_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._order#139.634", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._order#141.634", |ctx| {
 Ok(rt::Value::str("sequence, attribute_id, id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_name`, addons/product/models/product_template_attribute_line.py:13-13
 pub fn product_template_attribute_line___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#139.496", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#141.496", |ctx| {
 Ok(rt::Value::str("attribute_id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_names_search`, addons/product/models/product_template_attribute_line.py:14-14
 pub fn product_template_attribute_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#139.527", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#141.527", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("attribute_id"), rt::Value::str("value_ids")]))
 })?, args)
 }
@@ -64447,7 +64590,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._description`, addons/product/models/product_template_attribute_value.py:16-16
 pub fn product_template_attribute_value___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._description#140.507", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._description#142.507", |ctx| {
 Ok(rt::Value::str("Product Template Attribute Value"))
 })?, args)
 }
@@ -64517,7 +64660,7 @@ pub fn product_template_attribute_value___is_from_single_value_line(_ctx: &rt::C
 
 /// `product.template.attribute.value._name`, addons/product/models/product_template_attribute_value.py:15-15
 pub fn product_template_attribute_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._name#140.460", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._name#142.460", |ctx| {
 Ok(rt::Value::str("product.template.attribute.value"))
 })?, args)
 }
@@ -64544,7 +64687,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._order`, addons/product/models/product_template_attribute_value.py:17-17
 pub fn product_template_attribute_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._order#140.561", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._order#142.561", |ctx| {
 Ok(rt::Value::str("attribute_line_id, product_attribute_value_id, id"))
 })?, args)
 }
@@ -64640,30 +64783,115 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "product.template.attribute.value.write")
 }
 
+/// `report.account.report_invoice._description`, addons/account/report/account_invoice_report.py:175-175
+pub fn report_account_report_invoice___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("report.account.report_invoice._description#38.9860", |ctx| {
+Ok(rt::Value::str("Account report without payment lines"))
+})?, args)
+}
+
+/// `report.account.report_invoice._get_report_values`, addons/account/report/account_invoice_report.py:177-193
+pub fn report_account_report_invoice___get_report_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_report_values", args);
+let mut l_self = p.required("self")?;
+let mut l_docids = p.required("docids")?;
+let mut l_data = p.optional("data")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_docs = rt::Value::Unbound;
+let mut l_invoice = rt::Value::Unbound;
+let mut l_new_code_url = rt::Value::Unbound;
+let mut l_qr_code_urls = rt::Value::Unbound;
+l_docs = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "browse", rt::Args::new().pos(rt::call::load(&l_docids, "docids")?))?;
+l_qr_code_urls = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+{
+let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_docs, "docs")?)?;
+while let Some(v3) = it2.next()? {
+l_invoice = v3;
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "display_qr_code")?)? {
+l_new_code_url = rt::ops::call_method(ctx, &rt::call::load(&l_invoice, "invoice")?, "_generate_qr_code", rt::Args::new().kw("silent_errors", rt::Value::Bool({ let c4 = rt::ops::getitem(ctx, &rt::call::load(&l_data, "data")?, &rt::Value::str("report_type"))?; let c5 = rt::Value::str("html"); rt::ops::eq(&c4, &c5)? })))?;
+if rt::ops::truth(&rt::call::load(&l_new_code_url, "new_code_url")?)? {
+{
+let v6 = rt::call::load(&l_new_code_url, "new_code_url")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_qr_code_urls, "qr_code_urls")?, rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "id")?, v6.clone())?;
+}
+}
+}
+}
+}
+return Ok({ let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("doc_ids"), rt::call::load(&l_docids, "docids")?)?; d7.insert(rt::Value::str("doc_model"), rt::Value::str("account.move"))?; d7.insert(rt::Value::str("docs"), rt::call::load(&l_docs, "docs")?)?; d7.insert(rt::Value::str("qr_code_urls"), rt::call::load(&l_qr_code_urls, "qr_code_urls")?)?; rt::Value::dict(d7) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "report.account.report_invoice._get_report_values")
+}
+
+/// `report.account.report_invoice._name`, addons/account/report/account_invoice_report.py:174-174
+pub fn report_account_report_invoice___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("report.account.report_invoice._name#38.9816", |ctx| {
+Ok(rt::Value::str("report.account.report_invoice"))
+})?, args)
+}
+
+/// `report.account.report_invoice_with_payments._description`, addons/account/report/account_invoice_report.py:198-198
+pub fn report_account_report_invoice_with_payments___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("report.account.report_invoice_with_payments._description#38.10632", |ctx| {
+Ok(rt::Value::str("Account report with payment lines"))
+})?, args)
+}
+
+/// `report.account.report_invoice_with_payments._get_report_values`, addons/account/report/account_invoice_report.py:201-205
+pub fn report_account_report_invoice_with_payments___get_report_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_report_values", args);
+let mut l_self = p.required("self")?;
+let mut l_docids = p.required("docids")?;
+let mut l_data = p.optional("data")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_rslt = rt::Value::Unbound;
+l_rslt = self::report_account_report_invoice___get_report_values(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_docids, "docids")?).pos(rt::call::load(&l_data, "data")?))?;
+{
+let v1 = if rt::ops::truth(&rt::call::load(&l_data, "data")?)? { rt::ops::call_method(ctx, &rt::call::load(&l_data, "data")?, "get", rt::Args::new().pos(rt::Value::str("report_type")))? } else { rt::Value::str("") };
+rt::ops::setitem(ctx, &rt::call::load(&l_rslt, "rslt")?, rt::Value::str("report_type"), v1.clone())?;
+}
+return Ok(rt::call::load(&l_rslt, "rslt")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "report.account.report_invoice_with_payments._get_report_values")
+}
+
+/// `report.account.report_invoice_with_payments._name`, addons/account/report/account_invoice_report.py:197-197
+pub fn report_account_report_invoice_with_payments___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("report.account.report_invoice_with_payments._name#38.10574", |ctx| {
+Ok(rt::Value::str("report.account.report_invoice_with_payments"))
+})?, args)
+}
+
 /// `res.bank._description`, odoo/addons/base/models/res_bank.py:18-18
 pub fn res_bank___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._description#84.355", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._description#86.355", |ctx| {
 Ok(rt::Value::str("Bank"))
 })?, args)
 }
 
 /// `res.bank._name`, odoo/addons/base/models/res_bank.py:17-17
 pub fn res_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._name#84.332", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._name#86.332", |ctx| {
 Ok(rt::Value::str("res.bank"))
 })?, args)
 }
 
 /// `res.bank._order`, odoo/addons/base/models/res_bank.py:19-19
 pub fn res_bank___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._order#84.381", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._order#86.381", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.bank._rec_names_search`, odoo/addons/base/models/res_bank.py:20-20
 pub fn res_bank___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._rec_names_search#84.405", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._rec_names_search#86.405", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("bic")]))
 })?, args)
 }
@@ -65238,9 +65466,29 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.company._compute_force_restrictive_audit_trail")
 }
 
-/// `res.company._compute_logo_web`, odoo/addons/base/models/res_company.py:168-172. Not lowered.
-pub fn res_company___compute_logo_web(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("res.company._compute_logo_web: name_not_resolved (odoo.tools.image.image_process) at odoo/addons/base/models/res_company.py:172")
+/// `res.company._compute_logo_web`, odoo/addons/base/models/res_company.py:168-172
+pub fn res_company___compute_logo_web(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_logo_web", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_company = rt::Value::Unbound;
+let mut l_img = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_company = v2;
+l_img = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "partner_id")?, "image_1920")?;
+{
+let v4 = { let b3 = rt::call::load(&l_img, "img")?; if !rt::ops::truth(&b3)? { b3 } else { ctx.host.function(ctx, "base64.b64encode", rt::Args::new().pos(self::odoo_tools_image__image_process(ctx, rt::Args::new().pos(ctx.host.function(ctx, "base64.b64decode", rt::Args::new().pos(rt::call::load(&l_img, "img")?))?).kw("size", rt::Value::tuple(vec![rt::Value::Int(180), rt::Value::Int(0)])))?))? } };
+rt::ops::setattr(ctx, &rt::call::load(&l_company, "company")?, "logo_web", v4.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.company._compute_logo_web")
 }
 
 /// `res.company._compute_multi_vat_foreign_country`, addons/account/models/company.py:370-384
@@ -65484,7 +65732,7 @@ Ok(rt::Value::None)
 
 /// `res.company._description`, odoo/addons/base/models/res_company.py:33-33
 pub fn res_company___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._description#60.880", |ctx| {
+rt::ops::class_value(ctx.global("res.company._description#62.880", |ctx| {
 Ok(rt::Value::str("Companies"))
 })?, args)
 }
@@ -65956,7 +66204,7 @@ Ok(rt::Value::None)
 
 /// `res.company._name`, odoo/addons/base/models/res_company.py:32-32
 pub fn res_company___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._name#60.854", |ctx| {
+rt::ops::class_value(ctx.global("res.company._name#62.854", |ctx| {
 Ok(rt::Value::str("res.company"))
 })?, args)
 }
@@ -65966,21 +66214,21 @@ pub fn res_company___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::res_company___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("res.company._name#105.2105", |ctx| {
+rt::ops::class_value(ctx.global("res.company._name#107.2105", |ctx| {
 Ok(rt::Value::str("res.company"))
 })?, args)
 }
 
 /// `res.company._order`, odoo/addons/base/models/res_company.py:34-34
 pub fn res_company___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._order#60.911", |ctx| {
+rt::ops::class_value(ctx.global("res.company._order#62.911", |ctx| {
 Ok(rt::Value::str("sequence, name"))
 })?, args)
 }
 
 /// `res.company._parent_store`, odoo/addons/base/models/res_company.py:36-36
 pub fn res_company___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._parent_store#60.1007", |ctx| {
+rt::ops::class_value(ctx.global("res.company._parent_store#62.1007", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -66315,28 +66563,28 @@ Ok(rt::Value::None)
 
 /// `res.country._description`, odoo/addons/base/models/res_country.py:34-34
 pub fn res_country___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._description#135.674", |ctx| {
+rt::ops::class_value(ctx.global("res.country._description#137.674", |ctx| {
 Ok(rt::Value::str("Country"))
 })?, args)
 }
 
 /// `res.country._name`, odoo/addons/base/models/res_country.py:33-33
 pub fn res_country___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._name#135.648", |ctx| {
+rt::ops::class_value(ctx.global("res.country._name#137.648", |ctx| {
 Ok(rt::Value::str("res.country"))
 })?, args)
 }
 
 /// `res.country._order`, odoo/addons/base/models/res_country.py:35-35
 pub fn res_country___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._order#135.703", |ctx| {
+rt::ops::class_value(ctx.global("res.country._order#137.703", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.country._rec_names_search`, odoo/addons/base/models/res_country.py:36-36
 pub fn res_country___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._rec_names_search#135.727", |ctx| {
+rt::ops::class_value(ctx.global("res.country._rec_names_search#137.727", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -66413,14 +66661,14 @@ Ok(rt::Value::None)
 
 /// `res.country.group._description`, odoo/addons/base/models/res_country.py:183-183
 pub fn res_country_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._description#135.7704", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._description#137.7704", |ctx| {
 Ok(rt::Value::str("Country Group"))
 })?, args)
 }
 
 /// `res.country.group._name`, odoo/addons/base/models/res_country.py:182-182
 pub fn res_country_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._name#135.7672", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._name#137.7672", |ctx| {
 Ok(rt::Value::str("res.country.group"))
 })?, args)
 }
@@ -66509,28 +66757,28 @@ Ok(rt::Value::None)
 
 /// `res.country.state._description`, odoo/addons/base/models/res_country.py:210-210
 pub fn res_country_state___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._description#135.8571", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._description#137.8571", |ctx| {
 Ok(rt::Value::str("Country state"))
 })?, args)
 }
 
 /// `res.country.state._name`, odoo/addons/base/models/res_country.py:209-209
 pub fn res_country_state___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._name#135.8539", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._name#137.8539", |ctx| {
 Ok(rt::Value::str("res.country.state"))
 })?, args)
 }
 
 /// `res.country.state._order`, odoo/addons/base/models/res_country.py:211-211
 pub fn res_country_state___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._order#135.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._order#137.8606", |ctx| {
 Ok(rt::Value::str("code, id"))
 })?, args)
 }
 
 /// `res.country.state._rec_names_search`, odoo/addons/base/models/res_country.py:212-212
 pub fn res_country_state___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._rec_names_search#135.8630", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._rec_names_search#137.8630", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -66725,7 +66973,7 @@ Ok(rt::Value::None)
 
 /// `res.currency._description`, odoo/addons/base/models/res_currency.py:22-22
 pub fn res_currency___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._description#89.597", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._description#91.597", |ctx| {
 Ok(rt::Value::str("Currency"))
 })?, args)
 }
@@ -66789,21 +67037,21 @@ Ok(rt::Value::None)
 
 /// `res.currency._name`, odoo/addons/base/models/res_currency.py:21-21
 pub fn res_currency___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._name#89.570", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._name#91.570", |ctx| {
 Ok(rt::Value::str("res.currency"))
 })?, args)
 }
 
 /// `res.currency._order`, odoo/addons/base/models/res_currency.py:24-24
 pub fn res_currency___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._order#89.673", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._order#91.673", |ctx| {
 Ok(rt::Value::str("active desc, name"))
 })?, args)
 }
 
 /// `res.currency._rec_names_search`, odoo/addons/base/models/res_currency.py:23-23
 pub fn res_currency___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._rec_names_search#89.627", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._rec_names_search#91.627", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("full_name")]))
 })?, args)
 }
@@ -66876,7 +67124,7 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._check_company_domain`, odoo/addons/base/models/res_currency.py:351-351
 pub fn res_currency_rate___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._check_company_domain#89.16691", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._check_company_domain#91.16691", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -66962,7 +67210,7 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._description`, odoo/addons/base/models/res_currency.py:348-348
 pub fn res_currency_rate___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._description#89.16586", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._description#91.16586", |ctx| {
 Ok(rt::Value::str("Currency Rate"))
 })?, args)
 }
@@ -67075,21 +67323,21 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._name`, odoo/addons/base/models/res_currency.py:347-347
 pub fn res_currency_rate___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._name#89.16554", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._name#91.16554", |ctx| {
 Ok(rt::Value::str("res.currency.rate"))
 })?, args)
 }
 
 /// `res.currency.rate._order`, odoo/addons/base/models/res_currency.py:350-350
 pub fn res_currency_rate___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._order#89.16662", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._order#91.16662", |ctx| {
 Ok(rt::Value::str("name desc, id"))
 })?, args)
 }
 
 /// `res.currency.rate._rec_names_search`, odoo/addons/base/models/res_currency.py:349-349
 pub fn res_currency_rate___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._rec_names_search#89.16621", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._rec_names_search#91.16621", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("rate")]))
 })?, args)
 }
@@ -67419,7 +67667,7 @@ Ok(rt::Value::None)
 
 /// `res.groups._description`, odoo/addons/base/models/res_groups.py:11-11
 pub fn res_groups___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._description#61.315", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._description#63.315", |ctx| {
 Ok(rt::Value::str("Access Groups"))
 })?, args)
 }
@@ -67515,21 +67763,21 @@ Ok(rt::Value::None)
 
 /// `res.groups._name`, odoo/addons/base/models/res_groups.py:10-10
 pub fn res_groups___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._name#61.290", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._name#63.290", |ctx| {
 Ok(rt::Value::str("res.groups"))
 })?, args)
 }
 
 /// `res.groups._order`, odoo/addons/base/models/res_groups.py:14-14
 pub fn res_groups___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._order#61.411", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._order#63.411", |ctx| {
 Ok(rt::Value::str("privilege_id, sequence, name, id"))
 })?, args)
 }
 
 /// `res.groups._rec_name`, odoo/addons/base/models/res_groups.py:12-12
 pub fn res_groups___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._rec_name#61.350", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._rec_name#63.350", |ctx| {
 Ok(rt::Value::str("full_name"))
 })?, args)
 }
@@ -67845,7 +68093,7 @@ Ok(rt::Value::None)
 
 /// `res.lang._description`, odoo/addons/base/models/res_lang.py:59-59
 pub fn res_lang___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._description#86.1624", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._description#88.1624", |ctx| {
 Ok(rt::Value::str("Languages"))
 })?, args)
 }
@@ -67924,14 +68172,14 @@ Ok(rt::Value::None)
 
 /// `res.lang._name`, odoo/addons/base/models/res_lang.py:58-58
 pub fn res_lang___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._name#86.1601", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._name#88.1601", |ctx| {
 Ok(rt::Value::str("res.lang"))
 })?, args)
 }
 
 /// `res.lang._order`, odoo/addons/base/models/res_lang.py:60-60
 pub fn res_lang___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._order#86.1655", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._order#88.1655", |ctx| {
 Ok(rt::Value::str("active desc,name"))
 })?, args)
 }
@@ -68243,7 +68491,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._check_company_domain`, odoo/addons/base/models/res_partner.py:192-192
 pub fn res_partner___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._check_company_domain#88.8862", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._check_company_domain#90.8862", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -68300,7 +68548,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._complete_name_displayed_types`, odoo/addons/base/models/res_partner.py:195-195
 pub fn res_partner___complete_name_displayed_types_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._complete_name_displayed_types#88.9018", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._complete_name_displayed_types#90.9018", |ctx| {
 Ok(rt::Value::tuple(vec![rt::Value::str("invoice"), rt::Value::str("delivery"), rt::Value::str("other")]))
 })?, args)
 }
@@ -69485,7 +69733,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._description`, odoo/addons/base/models/res_partner.py:186-186
 pub fn res_partner___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._description#88.8459", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._description#90.8459", |ctx| {
 Ok(rt::Value::str("Contact"))
 })?, args)
 }
@@ -69928,14 +70176,14 @@ Ok(rt::Value::None)
 
 /// `res.partner._name`, odoo/addons/base/models/res_partner.py:185-185
 pub fn res_partner___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._name#88.8433", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._name#90.8433", |ctx| {
 Ok(rt::Value::str("res.partner"))
 })?, args)
 }
 
 /// `res.partner._order`, odoo/addons/base/models/res_partner.py:188-188
 pub fn res_partner___order_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._order#88.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._order#90.8606", |ctx| {
 Ok(rt::Value::str("complete_name ASC, id DESC"))
 })?, args)
 }
@@ -70004,7 +70252,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._rec_names_search`, odoo/addons/base/models/res_partner.py:189-189
 pub fn res_partner___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._rec_names_search#88.8648", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._rec_names_search#90.8648", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("complete_name"), rt::Value::str("email"), rt::Value::str("ref"), rt::Value::str("vat"), rt::Value::str("company_registry")]))
 })?, args)
 }
@@ -70285,7 +70533,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._check_company_domain`, odoo/addons/base/models/res_bank.py:78-78
 pub fn res_partner_bank___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._check_company_domain#84.2423", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._check_company_domain#86.2423", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -70463,7 +70711,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._description`, odoo/addons/base/models/res_bank.py:76-76
 pub fn res_partner_bank___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._description#84.2360", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._description#86.2360", |ctx| {
 Ok(rt::Value::str("Bank Accounts"))
 })?, args)
 }
@@ -70524,7 +70772,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._name`, odoo/addons/base/models/res_bank.py:74-74
 pub fn res_partner_bank___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._name#84.2300", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._name#86.2300", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
 }
@@ -70534,21 +70782,21 @@ pub fn res_partner_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::res_partner_bank___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("res.partner.bank._name#108.347", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._name#110.347", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
 }
 
 /// `res.partner.bank._order`, odoo/addons/base/models/res_bank.py:77-77
 pub fn res_partner_bank___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._order#84.2395", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._order#86.2395", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
 
 /// `res.partner.bank._rec_name`, odoo/addons/base/models/res_bank.py:75-75
 pub fn res_partner_bank___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._rec_name#84.2331", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._rec_name#86.2331", |ctx| {
 Ok(rt::Value::str("acc_number"))
 })?, args)
 }
@@ -71029,28 +71277,28 @@ Ok(rt::Value::None)
 
 /// `res.partner.category._description`, odoo/addons/base/models/res_partner.py:141-141
 pub fn res_partner_category___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._description#88.6598", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._description#90.6598", |ctx| {
 Ok(rt::Value::str("Partner Tags"))
 })?, args)
 }
 
 /// `res.partner.category._name`, odoo/addons/base/models/res_partner.py:140-140
 pub fn res_partner_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._name#88.6563", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._name#90.6563", |ctx| {
 Ok(rt::Value::str("res.partner.category"))
 })?, args)
 }
 
 /// `res.partner.category._order`, odoo/addons/base/models/res_partner.py:142-142
 pub fn res_partner_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._order#88.6632", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._order#90.6632", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.partner.category._parent_store`, odoo/addons/base/models/res_partner.py:143-143
 pub fn res_partner_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._parent_store#88.6656", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._parent_store#90.6656", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -71080,21 +71328,21 @@ Ok(rt::Value::None)
 
 /// `res.partner.industry._description`, odoo/addons/base/models/res_partner.py:1278-1278
 pub fn res_partner_industry___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._description#88.63384", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._description#90.63384", |ctx| {
 Ok(rt::Value::str("Industry"))
 })?, args)
 }
 
 /// `res.partner.industry._name`, odoo/addons/base/models/res_partner.py:1277-1277
 pub fn res_partner_industry___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._name#88.63349", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._name#90.63349", |ctx| {
 Ok(rt::Value::str("res.partner.industry"))
 })?, args)
 }
 
 /// `res.partner.industry._order`, odoo/addons/base/models/res_partner.py:1279-1279
 pub fn res_partner_industry___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._order#88.63414", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._order#90.63414", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
@@ -71698,7 +71946,7 @@ pub fn res_users___compute_tz_offset(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `res.users._description`, odoo/addons/base/models/res_users.py:164-164
 pub fn res_users___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._description#62.5202", |ctx| {
+rt::ops::class_value(ctx.global("res.users._description#64.5202", |ctx| {
 Ok(rt::Value::str("User"))
 })?, args)
 }
@@ -71816,7 +72064,7 @@ Ok(rt::Value::None)
 
 /// `res.users._inherits`, odoo/addons/base/models/res_users.py:165-165
 pub fn res_users___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._inherits#62.5228", |ctx| {
+rt::ops::class_value(ctx.global("res.users._inherits#64.5228", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("res.partner"), rt::Value::str("partner_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
@@ -71907,7 +72155,7 @@ Ok(rt::Value::None)
 
 /// `res.users._name`, odoo/addons/base/models/res_users.py:163-163
 pub fn res_users___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._name#62.5178", |ctx| {
+rt::ops::class_value(ctx.global("res.users._name#64.5178", |ctx| {
 Ok(rt::Value::str("res.users"))
 })?, args)
 }
@@ -71983,7 +72231,7 @@ Ok(rt::Value::None)
 
 /// `res.users._order`, odoo/addons/base/models/res_users.py:166-166
 pub fn res_users___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._order#62.5274", |ctx| {
+rt::ops::class_value(ctx.global("res.users._order#64.5274", |ctx| {
 Ok(rt::Value::str("name, login"))
 })?, args)
 }
@@ -72682,7 +72930,7 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys._auto`, odoo/addons/base/models/res_users.py:1522-1522
 pub fn res_users_apikeys___auto_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._auto#62.66182", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._auto#64.66182", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -72721,14 +72969,14 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys._description`, odoo/addons/base/models/res_users.py:1521-1521
 pub fn res_users_apikeys___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._description#62.66146", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._description#64.66146", |ctx| {
 Ok(rt::Value::str("Users API Keys"))
 })?, args)
 }
 
 /// `res.users.apikeys._name`, odoo/addons/base/models/res_users.py:1520-1520
 pub fn res_users_apikeys___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._name#62.66114", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._name#64.66114", |ctx| {
 Ok(rt::Value::str("res.users.apikeys"))
 })?, args)
 }
@@ -72740,14 +72988,14 @@ pub fn res_users_apikeys__remove(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `res.users.apikeys.description._description`, odoo/addons/base/models/res_users.py:1757-1757
 pub fn res_users_apikeys_description___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.description._description#62.77669", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.description._description#64.77669", |ctx| {
 Ok(rt::Value::str("API Key Description"))
 })?, args)
 }
 
 /// `res.users.apikeys.description._name`, odoo/addons/base/models/res_users.py:1756-1756
 pub fn res_users_apikeys_description___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.description._name#62.77625", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.description._name#64.77625", |ctx| {
 Ok(rt::Value::str("res.users.apikeys.description"))
 })?, args)
 }
@@ -72771,49 +73019,49 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys.show._description`, odoo/addons/base/models/res_users.py:1841-1841
 pub fn res_users_apikeys_show___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.show._description#62.80800", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.show._description#64.80800", |ctx| {
 Ok(rt::Value::str("Show API Key"))
 })?, args)
 }
 
 /// `res.users.apikeys.show._name`, odoo/addons/base/models/res_users.py:1840-1840
 pub fn res_users_apikeys_show___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.show._name#62.80763", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.show._name#64.80763", |ctx| {
 Ok(rt::Value::str("res.users.apikeys.show"))
 })?, args)
 }
 
 /// `res.users.identitycheck._description`, odoo/addons/base/models/res_users.py:1410-1410
 pub fn res_users_identitycheck___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.identitycheck._description#62.61441", |ctx| {
+rt::ops::class_value(ctx.global("res.users.identitycheck._description#64.61441", |ctx| {
 Ok(rt::Value::str("Password Check Wizard"))
 })?, args)
 }
 
 /// `res.users.identitycheck._name`, odoo/addons/base/models/res_users.py:1409-1409
 pub fn res_users_identitycheck___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.identitycheck._name#62.61403", |ctx| {
+rt::ops::class_value(ctx.global("res.users.identitycheck._name#64.61403", |ctx| {
 Ok(rt::Value::str("res.users.identitycheck"))
 })?, args)
 }
 
 /// `res.users.log._description`, odoo/addons/base/models/res_users.py:137-137
 pub fn res_users_log___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._description#62.4131", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._description#64.4131", |ctx| {
 Ok(rt::Value::str("Users Log"))
 })?, args)
 }
 
 /// `res.users.log._name`, odoo/addons/base/models/res_users.py:135-135
 pub fn res_users_log___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._name#62.4080", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._name#64.4080", |ctx| {
 Ok(rt::Value::str("res.users.log"))
 })?, args)
 }
 
 /// `res.users.log._order`, odoo/addons/base/models/res_users.py:136-136
 pub fn res_users_log___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._order#62.4108", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._order#64.4108", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -72979,7 +73227,7 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._description`, addons/account/models/sequence_mixin.py:25-25
 pub fn sequence_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._description#98.641", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._description#100.641", |ctx| {
 Ok(rt::Value::str("Automatic sequence"))
 })?, args)
 }
@@ -73451,28 +73699,28 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._name`, addons/account/models/sequence_mixin.py:24-24
 pub fn sequence_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._name#98.612", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._name#100.612", |ctx| {
 Ok(rt::Value::str("sequence.mixin"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_date_field`, addons/account/models/sequence_mixin.py:28-28
 pub fn sequence_mixin___sequence_date_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_date_field#98.711", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_date_field#100.711", |ctx| {
 Ok(rt::Value::str("date"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_field`, addons/account/models/sequence_mixin.py:27-27
 pub fn sequence_mixin___sequence_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_field#98.682", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_field#100.682", |ctx| {
 Ok(rt::Value::str("name"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_fixed_regex`, addons/account/models/sequence_mixin.py:45-45
 pub fn sequence_mixin___sequence_fixed_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_fixed_regex#98.1644", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_fixed_regex#100.1644", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_suffix = self::sequence_mixin__suffix_get(ctx, rt::Args::new())?;
 Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, "prefix")?)?, "(?P<seq>\\d{0,9})".to_string(), rt::format::text(&rt::call::load(&l_suffix, "suffix")?)?, "$".to_string()].concat()))
@@ -73481,7 +73729,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_index`, addons/account/models/sequence_mixin.py:29-29
 pub fn sequence_mixin___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_index#98.745", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_index#100.745", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -73533,7 +73781,7 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._sequence_monthly_regex`, addons/account/models/sequence_mixin.py:43-43
 pub fn sequence_mixin___sequence_monthly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_monthly_regex#98.1427", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_monthly_regex#100.1427", |ctx| {
 let l_month = self::sequence_mixin__month_get(ctx, rt::Args::new())?;
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix3 = self::sequence_mixin__prefix3_get(ctx, rt::Args::new())?;
@@ -73546,7 +73794,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_year_range_monthly_regex`, addons/account/models/sequence_mixin.py:41-41
 pub fn sequence_mixin___sequence_year_range_monthly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_monthly_regex#98.1194", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_monthly_regex#100.1194", |ctx| {
 let l_month = self::sequence_mixin__month_get(ctx, rt::Args::new())?;
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix2 = self::sequence_mixin__prefix2_get(ctx, rt::Args::new())?;
@@ -73560,7 +73808,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_year_range_regex`, addons/account/models/sequence_mixin.py:42-42
 pub fn sequence_mixin___sequence_year_range_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_regex#98.1327", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_regex#100.1327", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix2 = self::sequence_mixin__prefix2_get(ctx, rt::Args::new())?;
 let l_prefix3 = self::sequence_mixin__prefix3_get(ctx, rt::Args::new())?;
@@ -73574,7 +73822,7 @@ Ok(rt::Value::str(["^(?:".to_string(), rt::format::text(&rt::call::load(&l_prefi
 
 /// `sequence.mixin._sequence_yearly_regex`, addons/account/models/sequence_mixin.py:44-44
 pub fn sequence_mixin___sequence_yearly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_yearly_regex#98.1524", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_yearly_regex#100.1524", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_seq = self::sequence_mixin__seq_get(ctx, rt::Args::new())?;
 let l_suffix = self::sequence_mixin__suffix_get(ctx, rt::Args::new())?;
@@ -73678,42 +73926,42 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin.month`, addons/account/models/sequence_mixin.py:35-35
 pub fn sequence_mixin__month_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.month#98.901", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.month#100.901", |ctx| {
 Ok(rt::Value::str("(?P<month>(0[1-9]|1[0-2]))"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix2`, addons/account/models/sequence_mixin.py:32-32
 pub fn sequence_mixin__prefix2_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix2#98.807", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix2#100.807", |ctx| {
 Ok(rt::Value::str("(?P<prefix2>\\D)"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix3`, addons/account/models/sequence_mixin.py:33-33
 pub fn sequence_mixin__prefix3_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix3#98.840", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix3#100.840", |ctx| {
 Ok(rt::Value::str("(?P<prefix3>\\D+?)"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix`, addons/account/models/sequence_mixin.py:31-31
 pub fn sequence_mixin__prefix_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix#98.774", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix#100.774", |ctx| {
 Ok(rt::Value::str("(?P<prefix1>.*?)"))
 })?, args)
 }
 
 /// `sequence.mixin.seq`, addons/account/models/sequence_mixin.py:34-34
 pub fn sequence_mixin__seq_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.seq#98.875", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.seq#100.875", |ctx| {
 Ok(rt::Value::str("(?P<seq>\\d*)"))
 })?, args)
 }
 
 /// `sequence.mixin.suffix`, addons/account/models/sequence_mixin.py:39-39
 pub fn sequence_mixin__suffix_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.suffix#98.1160", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.suffix#100.1160", |ctx| {
 Ok(rt::Value::str("(?P<suffix>\\D*?)"))
 })?, args)
 }
@@ -73737,14 +73985,14 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin.year`, addons/account/models/sequence_mixin.py:37-37
 pub fn sequence_mixin__year_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.year#98.1008", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.year#100.1008", |ctx| {
 Ok(rt::Value::str("(?P<year>((?<=\\D)|(?<=^))((19|20|21)\\d{2}|(\\d{2}(?=\\D))))"))
 })?, args)
 }
 
 /// `sequence.mixin.year_end`, addons/account/models/sequence_mixin.py:38-38
 pub fn sequence_mixin__year_end_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.year_end#98.1080", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.year_end#100.1080", |ctx| {
 Ok(rt::Value::str("(?P<year_end>((?<=\\D)|(?<=^))((19|20|21)\\d{2}|(\\d{2}(?=\\D))))"))
 })?, args)
 }
@@ -73765,14 +74013,14 @@ Ok(rt::Value::str("server.action.history.wizard"))
 
 /// `snailmail.letter._description`, addons/snailmail/models/snailmail_letter.py:36-36
 pub fn snailmail_letter___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("snailmail.letter._description#56.970", |ctx| {
+rt::ops::class_value(ctx.global("snailmail.letter._description#58.970", |ctx| {
 Ok(rt::Value::str("Snailmail Letter"))
 })?, args)
 }
 
 /// `snailmail.letter._name`, addons/snailmail/models/snailmail_letter.py:35-35
 pub fn snailmail_letter___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("snailmail.letter._name#56.939", |ctx| {
+rt::ops::class_value(ctx.global("snailmail.letter._name#58.939", |ctx| {
 Ok(rt::Value::str("snailmail.letter"))
 })?, args)
 }
@@ -74019,7 +74267,7 @@ Ok(rt::Value::None)
 
 /// `uom.uom._description`, addons/uom/models/uom_uom.py:19-19
 pub fn uom_uom___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._description#136.471", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._description#138.471", |ctx| {
 Ok(rt::Value::str("Product Unit of Measure"))
 })?, args)
 }
@@ -74043,28 +74291,28 @@ Ok(rt::Value::None)
 
 /// `uom.uom._name`, addons/uom/models/uom_uom.py:18-18
 pub fn uom_uom___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._name#136.449", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._name#138.449", |ctx| {
 Ok(rt::Value::str("uom.uom"))
 })?, args)
 }
 
 /// `uom.uom._order`, addons/uom/models/uom_uom.py:22-22
 pub fn uom_uom___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._order#136.578", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._order#138.578", |ctx| {
 Ok(rt::Value::str("sequence, relative_uom_id, id"))
 })?, args)
 }
 
 /// `uom.uom._parent_name`, addons/uom/models/uom_uom.py:20-20
 pub fn uom_uom___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_name#136.516", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_name#138.516", |ctx| {
 Ok(rt::Value::str("relative_uom_id"))
 })?, args)
 }
 
 /// `uom.uom._parent_store`, addons/uom/models/uom_uom.py:21-21
 pub fn uom_uom___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_store#136.553", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_store#138.553", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -74231,14 +74479,14 @@ Ok(rt::Value::None)
 
 /// `validate.account.move._description`, addons/account/wizard/account_validate_account_move.py:7-7
 pub fn validate_account_move___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("validate.account.move._description#123.179", |ctx| {
+rt::ops::class_value(ctx.global("validate.account.move._description#125.179", |ctx| {
 Ok(rt::Value::str("Validate Account Move"))
 })?, args)
 }
 
 /// `validate.account.move._name`, addons/account/wizard/account_validate_account_move.py:6-6
 pub fn validate_account_move___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("validate.account.move._name#123.143", |ctx| {
+rt::ops::class_value(ctx.global("validate.account.move._name#125.143", |ctx| {
 Ok(rt::Value::str("validate.account.move"))
 })?, args)
 }
@@ -78579,6 +78827,24 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "odoo.addons.web.controllers.utils.generate_views")
+}
+
+/// `odoo.tools.image.image_data_uri`, odoo/tools/image.py:563-571
+pub fn odoo_tools_image__image_data_uri(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("image_data_uri", args);
+let mut l_base64_source = p.required("base64_source")?;
+p.finish()?;
+return Ok(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("data:image/%s;base64,%s"), &rt::Value::tuple(vec![rt::ops::call_method(ctx, &self::odoo_tools_image__const_FILETYPE_BASE64_MAGICWORD(ctx)?, "get", rt::Args::new().pos(rt::ops::slice(&rt::call::load(&l_base64_source, "base64_source")?, &rt::Value::None, &rt::Value::Int(1))?).pos(rt::Value::str("png")))?, rt::ops::call_method(ctx, &rt::call::load(&l_base64_source, "base64_source")?, "decode", rt::Args::new())?]))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.image.image_data_uri")
+}
+
+/// `odoo.tools.image.image_process`, odoo/tools/image.py:295-320. Not lowered.
+pub fn odoo_tools_image__image_process(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("odoo.tools.image.image_process: name_not_resolved (odoo.tools.image.ImageProcess) at odoo/tools/image.py:304")
 }
 
 /// `odoo.addons.base.models.ir_qweb_fields.nl2br`, odoo/addons/base/models/ir_qweb_fields.py:27-31
@@ -94827,6 +95093,11 @@ pub fn odoo_tools_constants__const_TEMPLATE_EXTENSIONS(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.tools.constants.TEMPLATE_EXTENSIONS", |ctx| Ok(rt::Value::tuple(vec![rt::Value::str("xml")])))
 }
 
+/// `odoo.tools.image.FILETYPE_BASE64_MAGICWORD`, odoo/tools/image.py:32-38
+pub fn odoo_tools_image__const_FILETYPE_BASE64_MAGICWORD(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.tools.image.FILETYPE_BASE64_MAGICWORD", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(ctx.global("odoo.tools.image#893", |_| Ok(rt::Value::Bytes(std::rc::Rc::<[u8]>::from(&[47][..]))))?, rt::Value::str("jpg"))?; d1.insert(ctx.global("odoo.tools.image#910", |_| Ok(rt::Value::Bytes(std::rc::Rc::<[u8]>::from(&[82][..]))))?, rt::Value::str("gif"))?; d1.insert(ctx.global("odoo.tools.image#927", |_| Ok(rt::Value::Bytes(std::rc::Rc::<[u8]>::from(&[105][..]))))?, rt::Value::str("png"))?; d1.insert(ctx.global("odoo.tools.image#944", |_| Ok(rt::Value::Bytes(std::rc::Rc::<[u8]>::from(&[80][..]))))?, rt::Value::str("svg+xml"))?; d1.insert(ctx.global("odoo.tools.image#965", |_| Ok(rt::Value::Bytes(std::rc::Rc::<[u8]>::from(&[85][..]))))?, rt::Value::str("webp"))?; rt::Value::dict(d1) }))
+}
+
 /// `odoo.addons.base.models.ir_qweb.MALICIOUS_SCHEMES`, odoo/addons/base/models/ir_qweb.py:491-491
 pub fn odoo_addons_base_models_ir_qweb__const_MALICIOUS_SCHEMES(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.addons.base.models.ir_qweb.MALICIOUS_SCHEMES", |ctx| Ok(rt::ops::attr(ctx, &rt::builtins::call(ctx, "re.compile", rt::Args::new().pos(rt::Value::str("javascript:(?!((window\\.)?)history\\.back\\(\\)$)")).pos(rt::builtins::constant("re.I")?))?, "findall")?))
@@ -100702,7 +100973,7 @@ Ok(rt::Value::None)
 
 /// `odoo.orm.fields_binary.Binary.convert_to_column`, odoo/orm/fields_binary.py:53-84. Not lowered.
 pub fn odoo_orm_fields_binary_Binary__convert_to_column(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.orm.fields_binary.Binary.convert_to_column: name_not_resolved (base64.b64decode) at odoo/orm/fields_binary.py:72")
+    rt::call::not_lowered("odoo.orm.fields_binary.Binary.convert_to_column: name_not_resolved (psycopg2.Binary) at odoo/orm/fields_binary.py:80")
 }
 
 /// `odoo.orm.fields_binary.Binary.convert_to_record`, odoo/orm/fields_binary.py:110-113
@@ -109764,6 +110035,107 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.group", name: "update", f: base__update },
     rt::Method { model: "account.group", name: "web_read", f: base__web_read },
     rt::Method { model: "account.group", name: "with_user", f: base__with_user },
+    rt::Method { model: "account.invoice.report", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "account.invoice.report", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "account.invoice.report", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "account.invoice.report", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "account.invoice.report", name: "_as_query", f: base___as_query },
+    rt::Method { model: "account.invoice.report", name: "_auto@get", f: account_invoice_report___auto_get },
+    rt::Method { model: "account.invoice.report", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "account.invoice.report", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "account.invoice.report", name: "_check_access", f: base___check_access },
+    rt::Method { model: "account.invoice.report", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "account.invoice.report", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "account.invoice.report", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "account.invoice.report", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "account.invoice.report", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.invoice.report", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "account.invoice.report", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "account.invoice.report", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "account.invoice.report", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "account.invoice.report", name: "_depends@get", f: account_invoice_report___depends_get },
+    rt::Method { model: "account.invoice.report", name: "_description@get", f: account_invoice_report___description_get },
+    rt::Method { model: "account.invoice.report", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "account.invoice.report", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "account.invoice.report", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "account.invoice.report", name: "_from", f: account_invoice_report___from },
+    rt::Method { model: "account.invoice.report", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "account.invoice.report", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "account.invoice.report", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "account.invoice.report", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "account.invoice.report", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "account.invoice.report", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "account.invoice.report", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "account.invoice.report", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "account.invoice.report", name: "_init_column", f: base___init_column },
+    rt::Method { model: "account.invoice.report", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.invoice.report", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "account.invoice.report", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "account.invoice.report", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "account.invoice.report", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "account.invoice.report", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "account.invoice.report", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "account.invoice.report", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "account.invoice.report", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "account.invoice.report", name: "_module@get", f: base___module_get },
+    rt::Method { model: "account.invoice.report", name: "_name@get", f: account_invoice_report___name_get },
+    rt::Method { model: "account.invoice.report", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "account.invoice.report", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "account.invoice.report", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "account.invoice.report", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "account.invoice.report", name: "_order@get", f: account_invoice_report___order_get },
+    rt::Method { model: "account.invoice.report", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "account.invoice.report", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "account.invoice.report", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "account.invoice.report", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "account.invoice.report", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "account.invoice.report", name: "_read_format", f: base___read_format },
+    rt::Method { model: "account.invoice.report", name: "_rec_name@get", f: account_invoice_report___rec_name_get },
+    rt::Method { model: "account.invoice.report", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "account.invoice.report", name: "_search", f: base___search },
+    rt::Method { model: "account.invoice.report", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "account.invoice.report", name: "_select", f: account_invoice_report___select },
+    rt::Method { model: "account.invoice.report", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "account.invoice.report", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "account.invoice.report", name: "_table_query@get", f: account_invoice_report___table_query_get },
+    rt::Method { model: "account.invoice.report", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "account.invoice.report", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "account.invoice.report", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "account.invoice.report", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "account.invoice.report", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "account.invoice.report", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "account.invoice.report", name: "_where", f: account_invoice_report___where },
+    rt::Method { model: "account.invoice.report", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "account.invoice.report", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "account.invoice.report", name: "check_access", f: base__check_access },
+    rt::Method { model: "account.invoice.report", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "account.invoice.report", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "account.invoice.report", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "account.invoice.report", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "account.invoice.report", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "account.invoice.report", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "account.invoice.report", name: "has_access", f: base__has_access },
+    rt::Method { model: "account.invoice.report", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "account.invoice.report", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "account.invoice.report", name: "onchange", f: base__onchange },
+    rt::Method { model: "account.invoice.report", name: "read", f: base__read },
+    rt::Method { model: "account.invoice.report", name: "search", f: base__search },
+    rt::Method { model: "account.invoice.report", name: "search_count", f: base__search_count },
+    rt::Method { model: "account.invoice.report", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "account.invoice.report", name: "search_read", f: base__search_read },
+    rt::Method { model: "account.invoice.report", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "account.invoice.report", name: "unlink", f: base__unlink },
+    rt::Method { model: "account.invoice.report", name: "update", f: base__update },
+    rt::Method { model: "account.invoice.report", name: "web_read", f: base__web_read },
+    rt::Method { model: "account.invoice.report", name: "with_user", f: base__with_user },
     rt::Method { model: "account.journal", name: "_CUSTOMER_HEADERS_LIMIT_COUNT@get", f: mail_thread___CUSTOMER_HEADERS_LIMIT_COUNT_get },
     rt::Method { model: "account.journal", name: "_add_sql_constraints", f: base___add_sql_constraints },
     rt::Method { model: "account.journal", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
@@ -121571,6 +121943,198 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.value", name: "web_read", f: base__web_read },
     rt::Method { model: "product.template.attribute.value", name: "with_user", f: base__with_user },
     rt::Method { model: "product.template.attribute.value", name: "write", f: product_template_attribute_value__write },
+    rt::Method { model: "report.account.report_invoice", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "report.account.report_invoice", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "report.account.report_invoice", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "report.account.report_invoice", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "report.account.report_invoice", name: "_as_query", f: base___as_query },
+    rt::Method { model: "report.account.report_invoice", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "report.account.report_invoice", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "report.account.report_invoice", name: "_check_access", f: base___check_access },
+    rt::Method { model: "report.account.report_invoice", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "report.account.report_invoice", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "report.account.report_invoice", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "report.account.report_invoice", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "report.account.report_invoice", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "report.account.report_invoice", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "report.account.report_invoice", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "report.account.report_invoice", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "report.account.report_invoice", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "report.account.report_invoice", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "report.account.report_invoice", name: "_description@get", f: report_account_report_invoice___description_get },
+    rt::Method { model: "report.account.report_invoice", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "report.account.report_invoice", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "report.account.report_invoice", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "report.account.report_invoice", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "report.account.report_invoice", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "report.account.report_invoice", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "report.account.report_invoice", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "report.account.report_invoice", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "report.account.report_invoice", name: "_get_report_values", f: report_account_report_invoice___get_report_values },
+    rt::Method { model: "report.account.report_invoice", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "report.account.report_invoice", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "report.account.report_invoice", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "report.account.report_invoice", name: "_init_column", f: base___init_column },
+    rt::Method { model: "report.account.report_invoice", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "report.account.report_invoice", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "report.account.report_invoice", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "report.account.report_invoice", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "report.account.report_invoice", name: "_module@get", f: base___module_get },
+    rt::Method { model: "report.account.report_invoice", name: "_name@get", f: report_account_report_invoice___name_get },
+    rt::Method { model: "report.account.report_invoice", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "report.account.report_invoice", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "report.account.report_invoice", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "report.account.report_invoice", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "report.account.report_invoice", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "report.account.report_invoice", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "report.account.report_invoice", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "report.account.report_invoice", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "report.account.report_invoice", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "report.account.report_invoice", name: "_read_format", f: base___read_format },
+    rt::Method { model: "report.account.report_invoice", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "report.account.report_invoice", name: "_search", f: base___search },
+    rt::Method { model: "report.account.report_invoice", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "report.account.report_invoice", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "report.account.report_invoice", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "report.account.report_invoice", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "report.account.report_invoice", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "report.account.report_invoice", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "report.account.report_invoice", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "report.account.report_invoice", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "report.account.report_invoice", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "report.account.report_invoice", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "report.account.report_invoice", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "report.account.report_invoice", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "report.account.report_invoice", name: "check_access", f: base__check_access },
+    rt::Method { model: "report.account.report_invoice", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "report.account.report_invoice", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "report.account.report_invoice", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "report.account.report_invoice", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "report.account.report_invoice", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "report.account.report_invoice", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "report.account.report_invoice", name: "has_access", f: base__has_access },
+    rt::Method { model: "report.account.report_invoice", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "report.account.report_invoice", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "report.account.report_invoice", name: "onchange", f: base__onchange },
+    rt::Method { model: "report.account.report_invoice", name: "read", f: base__read },
+    rt::Method { model: "report.account.report_invoice", name: "search", f: base__search },
+    rt::Method { model: "report.account.report_invoice", name: "search_count", f: base__search_count },
+    rt::Method { model: "report.account.report_invoice", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "report.account.report_invoice", name: "search_read", f: base__search_read },
+    rt::Method { model: "report.account.report_invoice", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "report.account.report_invoice", name: "unlink", f: base__unlink },
+    rt::Method { model: "report.account.report_invoice", name: "update", f: base__update },
+    rt::Method { model: "report.account.report_invoice", name: "web_read", f: base__web_read },
+    rt::Method { model: "report.account.report_invoice", name: "with_user", f: base__with_user },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_as_query", f: base___as_query },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_check_access", f: base___check_access },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_description@get", f: report_account_report_invoice_with_payments___description_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_get_report_values", f: report_account_report_invoice_with_payments___get_report_values },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_init_column", f: base___init_column },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_module@get", f: base___module_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_name@get", f: report_account_report_invoice_with_payments___name_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_read_format", f: base___read_format },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_search", f: base___search },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "check_access", f: base__check_access },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "has_access", f: base__has_access },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "onchange", f: base__onchange },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "read", f: base__read },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "search", f: base__search },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "search_count", f: base__search_count },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "search_read", f: base__search_read },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "unlink", f: base__unlink },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "update", f: base__update },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "web_read", f: base__web_read },
+    rt::Method { model: "report.account.report_invoice_with_payments", name: "with_user", f: base__with_user },
     rt::Method { model: "res.bank", name: "_add_sql_constraints", f: base___add_sql_constraints },
     rt::Method { model: "res.bank", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
     rt::Method { model: "res.bank", name: "_alias_get_error", f: base___alias_get_error },
@@ -124576,6 +125140,8 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.addons.base.models.ir_ui_view.get_view_arch_from_file", odoo_addons_base_models_ir_ui_view__get_view_arch_from_file),
     ("odoo.addons.web.controllers.utils.clean_action", odoo_addons_web_controllers_utils__clean_action),
     ("odoo.addons.web.controllers.utils.generate_views", odoo_addons_web_controllers_utils__generate_views),
+    ("odoo.tools.image.image_data_uri", odoo_tools_image__image_data_uri),
+    ("odoo.tools.image.image_process", odoo_tools_image__image_process),
     ("odoo.addons.base.models.ir_qweb_fields.nl2br", odoo_addons_base_models_ir_qweb_fields__nl2br),
     ("odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals", odoo_rs_qweb_account_document_tax_totals__template_account_document_tax_totals),
     ("odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals_content", odoo_rs_qweb_account_document_tax_totals__template_account_document_tax_totals_content),

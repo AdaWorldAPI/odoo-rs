@@ -139,6 +139,7 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         ("_increase_rank", raise_rank),
         ("_detach_attachments", no_files),
         ("_get_asset_links", crate::qweb::asset_links),
+        ("_get_error_info", crate::qweb::failed),
         ("_synchronize_from_moves", of_nothing),
         ("action_undo_reconciliation", of_nothing),
         ("clear_cache", |_, ctx, _, _| {

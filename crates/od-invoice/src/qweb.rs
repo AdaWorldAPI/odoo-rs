@@ -52,6 +52,13 @@ pub(crate) fn asset_links(store: &Store, _: &Ctx, _: &Records, args: Args) -> R 
     Ok(Value::list(links))
 }
 
+/// `ir.qweb._get_error_info(error, stack, frame)`: Odoo tells where in the template
+/// it failed, from Python's own frames. Here it is told what failed.
+pub(crate) fn failed(_: &Store, _: &Ctx, _: &Records, args: Args) -> R {
+    let error = args.pos.first().map_or_else(String::new, format::repr);
+    Err(Exc::not_lowered(format!("a template that fails: {error}")))
+}
+
 /// The address of a file that Odoo has put together, the last one.
 fn made(store: &Store, file: &str) -> R<Option<Value>> {
     let sql = "SELECT url FROM ir_attachment WHERE name = %s AND url LIKE '/web/assets/%%' ORDER BY id DESC LIMIT 1";

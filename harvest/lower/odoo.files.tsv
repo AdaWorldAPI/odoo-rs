@@ -30,6 +30,7 @@ addons/account/models/res_partner_bank.py	186b08432ee28ee2
 addons/account/models/res_users.py	55ad0d86066af8c1
 addons/account/models/sequence_mixin.py	cbd1487560cef261
 addons/account/models/uom_uom.py	7b29e258f0b7692f
+addons/account/report/account_invoice_report.py	e3df65f728b4042a
 addons/account/tools/structured_reference.py	76ade5f4b9bc11a7
 addons/account/wizard/account_move_reversal.py	66c86a50fefcc2a6
 addons/account/wizard/account_move_send_batch_wizard.py	49d5faa317439465
@@ -144,6 +145,7 @@ odoo/orm/utils.py	43301fd0e3c89118
 odoo/tools/constants.py	d0a02ff0890c5be0
 odoo/tools/date_utils.py	4361a3a4cb672e4a
 odoo/tools/float_utils.py	9c95806b713a2e9c
+odoo/tools/image.py	7c1a5ae0b0982a48
 odoo/tools/json.py	c47f7a958aa2d40c
 odoo/tools/mail.py	a1a06cf4ddc13ba9
 odoo/tools/misc.py	da7f63a082360556

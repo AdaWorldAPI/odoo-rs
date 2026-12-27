@@ -9,7 +9,6 @@ BODY_NOT_STRUCTURED	odoo::account.journal::_notify_invoice_subscribers
 BODY_NOT_STRUCTURED	odoo::account.move.line::_search_payment_date
 BODY_NOT_STRUCTURED	odoo::account.move::_attachment_fields_to_clear
 BODY_NOT_STRUCTURED	odoo::account.move::_extend_with_attachments
-BODY_NOT_STRUCTURED	odoo::account.move::_generate_portal_payment_qr
 BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
 BODY_NOT_STRUCTURED	odoo::base::_alias_get_error
 BODY_NOT_STRUCTURED	odoo::base::_cache@get
@@ -32,7 +31,6 @@ BODY_NOT_STRUCTURED	odoo::ir.qweb.field.image::_get_src_data_b64
 BODY_NOT_STRUCTURED	odoo::ir.qweb.field.image::_get_src_urls
 BODY_NOT_STRUCTURED	odoo::ir.qweb.field.relative::value_to_html
 BODY_NOT_STRUCTURED	odoo::ir.qweb.field.time::value_to_html
-BODY_NOT_STRUCTURED	odoo::ir.qweb::_get_converted_image_data_uri
 BODY_NOT_STRUCTURED	odoo::ir.ui.view::_check_xml
 BODY_NOT_STRUCTURED	odoo::ir.ui.view::_compute_arch
 BODY_NOT_STRUCTURED	odoo::ir.ui.view::_compute_invalid_locators
@@ -73,6 +71,7 @@ BODY_NOT_STRUCTURED	odoo::odoo.orm.registry.Registry::clear_cache
 BODY_NOT_STRUCTURED	odoo::odoo.orm.registry.Registry::field_inverses
 BODY_NOT_STRUCTURED	odoo::odoo.orm.registry.Registry::registries
 BODY_NOT_STRUCTURED	odoo::odoo.tools.date_utils::_localize_wall_time
+BODY_NOT_STRUCTURED	odoo::odoo.tools.image::image_process
 BODY_NOT_STRUCTURED	odoo::odoo.tools.json::json_default
 BODY_NOT_STRUCTURED	odoo::odoo.tools.json::scriptsafe
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::SENTINEL
@@ -91,7 +90,6 @@ BODY_NOT_STRUCTURED	odoo::product.template.attribute.value::unlink
 BODY_NOT_STRUCTURED	odoo::product.template::_create_variant_ids
 BODY_NOT_STRUCTURED	odoo::product.template::_get_possible_combinations
 BODY_NOT_STRUCTURED	odoo::res.company::_compute_company_vat_placeholder
-BODY_NOT_STRUCTURED	odoo::res.company::_compute_logo_web
 BODY_NOT_STRUCTURED	odoo::res.company::_get_default_opening_move_values
 BODY_NOT_STRUCTURED	odoo::res.company::_get_logo
 BODY_NOT_STRUCTURED	odoo::res.currency.rate::_search_display_name
@@ -150,6 +148,7 @@ CALLEE_NOT_NAMED	odoo::account.chart.template::_get_chart_template_mapping
 CALLEE_NOT_NAMED	odoo::account.full.reconcile::create
 CALLEE_NOT_NAMED	odoo::account.full.reconcile::unlink
 CALLEE_NOT_NAMED	odoo::account.group::_constraint_prefix_overlap
+CALLEE_NOT_NAMED	odoo::account.invoice.report::_from
 CALLEE_NOT_NAMED	odoo::account.journal::_compute_accounting_date
 CALLEE_NOT_NAMED	odoo::account.journal::_get_journals_payment_method_information
 CALLEE_NOT_NAMED	odoo::account.journal::_notify_einvoices_received
@@ -219,6 +218,7 @@ CALLEE_NOT_NAMED	odoo::account.move::_copy_recurring_entries
 CALLEE_NOT_NAMED	odoo::account.move::_fetch_duplicate_reference
 CALLEE_NOT_NAMED	odoo::account.move::_field_will_change
 CALLEE_NOT_NAMED	odoo::account.move::_generate_and_send
+CALLEE_NOT_NAMED	odoo::account.move::_generate_portal_payment_qr
 CALLEE_NOT_NAMED	odoo::account.move::_get_action_with_base_document_layout_configurator
 CALLEE_NOT_NAMED	odoo::account.move::_get_all_reconciled_invoice_partials
 CALLEE_NOT_NAMED	odoo::account.move::_get_available_invoice_template_pdf_report_ids
@@ -340,7 +340,6 @@ CALLEE_NOT_NAMED	odoo::ir.actions.actions::_unlink_check_home_action
 CALLEE_NOT_NAMED	odoo::ir.actions.actions::create
 CALLEE_NOT_NAMED	odoo::ir.actions.actions::unlink
 CALLEE_NOT_NAMED	odoo::ir.actions.actions::write
-CALLEE_NOT_NAMED	odoo::ir.actions.report::_get_rendering_context
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_render_template
 CALLEE_NOT_NAMED	odoo::ir.actions.report::report_action
 CALLEE_NOT_NAMED	odoo::ir.actions.report::retrieve_attachment
@@ -381,10 +380,12 @@ CALLEE_NOT_NAMED	odoo::ir.qweb.field.date::attributes
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.datetime::attributes
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.datetime::value_to_html
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.duration::value_to_html
+CALLEE_NOT_NAMED	odoo::ir.qweb.field.image::_get_src_data_b64
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.many2one::attributes
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.relative::value_to_html
 CALLEE_NOT_NAMED	odoo::ir.qweb::_compile
 CALLEE_NOT_NAMED	odoo::ir.qweb::_get_asset_nodes
+CALLEE_NOT_NAMED	odoo::ir.qweb::_get_converted_image_data_uri
 CALLEE_NOT_NAMED	odoo::ir.qweb::_render
 CALLEE_NOT_NAMED	odoo::ir.qweb::_render_iterall
 CALLEE_NOT_NAMED	odoo::ir.rule::_get_failing

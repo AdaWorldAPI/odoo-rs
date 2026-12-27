@@ -7,6 +7,7 @@ _avatar_generate_svg	NOT_FOUND	1	-	undeclared
 _build_no_journal_error_msg	ORE	1	addons/account/models/account_journal_dashboard.py:923	-
 _bus_send	NOT_FOUND	7	-	undeclared
 _check_company_domain	BASE+ORM	3	odoo/addons/base/models/res_users.py:169,odoo/orm/models.py:4003	undeclared
+_compute_checksum	NOT_FOUND	1	-	undeclared
 _compute_field_value	MAIL+ORM	1	addons/mail/models/mail_thread.py:481,odoo/orm/models.py:4960	-
 _description_selection	NOT_FOUND	10	-	-
 _description_string	ORM	1	odoo/orm/fields.py:955	-
@@ -17,7 +18,7 @@ _from_account_code	NOT_FOUND	1	-	undeclared
 _from_files_data	NOT_FOUND	1	-	undeclared
 _generate_access_token	NOT_FOUND	1	-	undeclared
 _get_cache	ORM	4	odoo/orm/fields.py:1525	-
-_get_report_values	NOT_FOUND	1	-	undeclared
+_get_simple_currency_table	NOT_FOUND	1	-	undeclared
 _get_splitted_report	NOT_FOUND	3	-	undeclared
 _group_files_data_into_groups_of_mixed_types	NOT_FOUND	1	-	undeclared
 _increase_rank	INSTEAD	1	addons/account/models/partner.py:809	in a transaction of its own, after this one
@@ -68,7 +69,8 @@ add_to_compute	ORM	14	odoo/orm/environments.py:453	-
 apply_to_database	NOT_FOUND	1	-	undeclared
 as_bytes	NOT_FOUND	1	-	undeclared
 astimezone	NOT_FOUND	5	-	undeclared
-b64encode	NOT_FOUND	2	-	-
+b64decode	NOT_FOUND	2	-	-
+b64encode	NOT_FOUND	4	-	-
 bus_send	NOT_FOUND	1	-	undeclared
 calc_check_digits	NOT_FOUND	1	-	-
 capitalize	NOT_FOUND	1	-	undeclared
