@@ -119,6 +119,9 @@ impl Database for Asked {
                 column("line", "rank", "varchar"),
                 column("tag", "code", "varchar"),
                 column("tag", "id", "int4"),
+                // Of one test alone too.
+                column("tag", "mine", "varchar"),
+                column("tag", "owner", "int4"),
             ]
         } else if sql.starts_with("SELECT id FROM line WHERE \"doc_id\"") {
             vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
@@ -489,6 +492,107 @@ fn what_a_computed_relation_leads_from_is_searched_for() {
         changes.len() == 1 && changes[0].contains("t.id = 2"),
         "{changes:?}"
     );
+}
+
+/// The computed relation itself is not read for that: to read it computes what
+/// it reads before its turn.
+#[test]
+fn what_a_search_finds_is_not_read() {
+    thread_local!(static READ: Flag<u8> = const { Flag::new(0) });
+    const METHODS: &[Method] = &[
+        Method {
+            model: "doc",
+            name: "_found",
+            f: |ctx, args| {
+                READ.set(READ.get() + 1);
+                (LEADING[0].f)(ctx, args)
+            },
+        },
+        Method {
+            model: "doc",
+            name: "_total",
+            f: LEADING[1].f,
+        },
+        Method {
+            model: "doc",
+            name: "search",
+            f: LEADING[2].f,
+        },
+    ];
+    let (asked, store, ctx) = open_with(METHODS);
+    let tag = Value::records("tag", vec![1], common::root());
+    let given = Args::new().pos(dict("code", Value::str("new")));
+    ops::call_method(&ctx, &tag, "write", given).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let changes = asked.since("");
+    let again = |sql: &&String| sql.starts_with("UPDATE") && sql.contains(r#"{"total":"again"}"#);
+    assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
+    assert_eq!(READ.get(), 0);
+}
+
+/// Before a write that modifies relations changes anything, Odoo searches for
+/// all that depends on them, `modified(..., before=True)`, and marks it after
+/// that: a search that writes out what it reads does not compute what the same
+/// write makes due. After any other write it marks what it comes to at once.
+#[test]
+fn a_changed_relation_is_searched_for_before_anything_is_due() {
+    thread_local! {
+        static SEARCHES: Flag<bool> = const { Flag::new(false) };
+        static RAN: RefCell<Vec<bool>> = const { RefCell::new(Vec::new()) };
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "doc",
+            name: "_total",
+            f: LEADING[1].f,
+        },
+        Method {
+            model: "doc",
+            name: "search",
+            f: |ctx, _| {
+                SEARCHES.set(true);
+                let tags = Value::records("tag", Vec::new(), common::root());
+                let done = ops::call_method(ctx, &tags, "flush_model", Args::new());
+                SEARCHES.set(false);
+                done.map(|_| docs(&[2]))
+            },
+        },
+        Method {
+            model: "tag",
+            name: "_mine",
+            f: |ctx, args| {
+                RAN.with_borrow_mut(|ran| ran.push(SEARCHES.get()));
+                ops::setattr(ctx, &args.pos[0], "mine", Value::str("m"))?;
+                Ok(Value::None)
+            },
+        },
+    ];
+    let more = "tag\towner\tmany2one\tline\t\t\t\t\t1\n\
+        tag\tmine\tchar\t\t\t\t\t_mine\t1\t\t\t\t\t\t\t\towner,code";
+    let all = FIELDS.replace("found_ids.code", "found_ids.code,found_ids.owner");
+    let all = with_classes(&format!("{all}\n{more}"));
+    // What is due on the tag itself comes first.
+    let after = r#"[["tag.mine"],[["doc.found_ids",[["doc.total"],[]]]]]"#;
+    let trees = format!("field\ttree\ntag.code\t{after}\ntag.owner\t{after}");
+    let triggers: &Triggers = Box::leak(Box::new(Triggers::parse(&trees).unwrap()));
+    let ran = |name: &str, value: Value| {
+        let store = Store::new(Setup {
+            registry: Registry::parse(&all, MODELS, "", "").unwrap(),
+            triggers: Some(triggers),
+            company: 1,
+            database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
+            ..Setup::default()
+        });
+        let ctx = Ctx::new(store.host(), METHODS, 12).with_classes(od_generated::CLASSES);
+        let tag = Value::records("tag", vec![1], common::root());
+        let given = Args::new().pos(dict(name, value));
+        ops::call_method(&ctx, &tag, "write", given).unwrap();
+        store.flush_all(&ctx, &store.env()).unwrap();
+        RAN.take()
+    };
+    // Whether it was during the search that each was computed.
+    assert_eq!(ran("owner", Value::Int(1)), [false]);
+    assert_eq!(ran("code", Value::str("new")), [true]);
 }
 
 /// What leads to a record that is deleted is searched for while it is there.

@@ -336,6 +336,14 @@ struct Inner {
     /// was due at that change. What came to be due after it is read as it
     /// is, for Odoo had not marked it yet.
     frontier: Cell<Option<u64>>,
+    /// The model that a write is made on now, and the stamp it began at.
+    writing: RefCell<Option<(String, u64)>>,
+    /// The stamp that a search counts from which is made for the change that is
+    /// marked now, where that is not the present one.
+    since: Cell<Option<u64>>,
+    /// Whether what depends on a field may be led to by another way once it
+    /// changed, for the fields that were asked for.
+    modifying: RefCell<HashMap<Id, bool>>,
     /// Marked by the change that goes on now.
     marked: RefCell<Vec<Place>>,
     /// The order of what is due after changes that there were, by the model and
@@ -1493,6 +1501,14 @@ impl Store {
 
     /// The same for records that changed together.
     fn mark_all_after(&self, model: &str, ids: &[i64], name: &str, held: &Held) {
+        // A write that modifies relations looks for all that depends on them
+        // before it marks any of it, `modified(..., before=True)`: what this
+        // write makes due is not computed by the searches for the rest.
+        let began = self.0.writing.borrow();
+        let began = began.as_ref().filter(|(of, _)| of == model);
+        let since = began.map(|(_, stamp)| *stamp);
+        let since = since.filter(|_| self.is_modifying_relations(model, name));
+        let before = self.0.since.replace(since);
         // In the order in which Odoo goes through what depends on the field:
         // way by way, and on every record that a way leads to.
         for dependent in self.ways(model, name).iter() {
@@ -1506,6 +1522,7 @@ impl Store {
                 self.spread(&mut seen, place, held);
             }
         }
+        self.0.since.set(before);
     }
 
     /// Do something to several records of a model, and tell what depends on
@@ -1604,6 +1621,24 @@ impl Store {
         ways
     }
 
+    /// `Registry.is_modifying_relations`.
+    fn is_modifying_relations(&self, model: &str, name: &str) -> bool {
+        let key = (model.to_owned(), name.to_owned());
+        if let Some(known) = self.0.modifying.borrow().get(&key) {
+            return *known;
+        }
+        let is_relation = |model: &str, name: &str| {
+            let field = self.0.registry.field(model, name);
+            field.is_some_and(Field::is_relation)
+        };
+        let triggers = self.0.triggers.iter();
+        let mut after = triggers.flat_map(|triggers| triggers.after(model, name));
+        let modifying =
+            is_relation(model, name) || after.any(|(model, name)| is_relation(model, name));
+        self.0.modifying.borrow_mut().insert(key, modifying);
+        modifying
+    }
+
     /// The order in which Odoo marks what is due after a change of these fields.
     fn places_after(&self, model: &str, names: &[&str]) -> Rc<Places> {
         let Some(triggers) = self.0.triggers.filter(|_| !names.is_empty()) else {
@@ -1614,16 +1649,8 @@ impl Store {
         if let Some(known) = self.0.places.borrow().get(&of) {
             return Rc::clone(known);
         }
-        let is_relation = |model: &str, name: &str| {
-            let field = self.0.registry.field(model, name);
-            field.is_some_and(Field::is_relation)
-        };
-        // `Registry.is_modifying_relations`.
         let mut relations = names.to_vec();
-        relations.retain(|name| {
-            let after = || triggers.after(model, name);
-            is_relation(model, name) || after().iter().any(|(model, name)| is_relation(model, name))
-        });
+        relations.retain(|name| self.is_modifying_relations(model, name));
         let places = Rc::new(triggers.places(model, &relations, names));
         let known = Rc::clone(&places);
         self.0.places.borrow_mut().insert(of, known);
@@ -1761,12 +1788,30 @@ impl Store {
             });
             others
         };
+        let is_led = |other: &i64| {
+            let place = (dependent.model.clone(), *other, dependent.field.clone());
+            let leads = |id: &i64| self.reaches(&dependent.model, *other, &dependent.path, *id);
+            !seen.contains(&place) && ids.iter().any(leads)
+        };
+        let others = others.into_iter().filter(is_led).collect();
+        self.mark_on(dependent, field, others, seen, held)
+    }
+
+    /// Mark a field to be computed again on these records, except where it is
+    /// held, and answer where that was.
+    fn mark_on(
+        &self,
+        dependent: &Dependent,
+        field: &Field,
+        others: Vec<i64>,
+        seen: &mut HashSet<Place>,
+        held: &Held,
+    ) -> Vec<Place> {
         let mut marked = Vec::new();
         for other in others {
             let place = (dependent.model.clone(), other, dependent.field.clone());
             let running = (place.0.clone(), other, field.compute.clone());
-            let leads = |id: &i64| self.reaches(&place.0, other, &dependent.path, *id);
-            if seen.contains(&place) || !ids.iter().any(leads) {
+            if seen.contains(&place) {
                 continue;
             }
             if !self.0.protected.borrow().contains(&place)
@@ -3998,7 +4043,9 @@ impl Store {
             }
         }
         self.protecting(model, &records.ids, &names, || {
-            self.told_together(model, false, |joins| {
+            let began = (model.to_owned(), self.0.stamps.get());
+            let before = self.0.writing.replace(Some(began));
+            let told = self.told_together(model, false, |joins| {
                 if records.ids.len() > 1 {
                     records.ids.iter().for_each(|id| joins(*id));
                 }
@@ -4006,7 +4053,9 @@ impl Store {
                     self.assign_all(ctx, model, *id, &plain, env)?;
                 }
                 Ok(())
-            })?;
+            });
+            self.0.writing.replace(before);
+            told?;
             for (name, commands) in &lists {
                 let of = [(records.ids.to_vec().into(), commands.clone())];
                 self.command(ctx, model, name, &of, false, env)?;

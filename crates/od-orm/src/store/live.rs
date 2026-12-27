@@ -728,8 +728,9 @@ impl Store {
                 Some((_, earlier)) => earlier.and(held),
                 None => {
                     later.push(((dependent.clone(), id), held));
-                    let now = ((dependent.clone(), id), self.0.stamps.get());
-                    live.asked.borrow_mut().push(now);
+                    let since = self.0.since.get().unwrap_or(self.0.stamps.get());
+                    let asked = ((dependent.clone(), id), since);
+                    live.asked.borrow_mut().push(asked);
                 }
             }
             return;
@@ -739,31 +740,37 @@ impl Store {
         }
     }
 
-    /// The same, where a field on the path may have to be searched for.
-    fn load_path(&self, ctx: Option<&Ctx>, live: &Live, dependent: &Dependent, id: i64) -> R<()> {
+    /// The same, where a field on the path may have to be searched for, and
+    /// the stored records that the path leads from, in the order in which they
+    /// were come to.
+    fn load_path(
+        &self,
+        ctx: Option<&Ctx>,
+        live: &Live,
+        dependent: &Dependent,
+        id: i64,
+    ) -> R<Vec<i64>> {
         {
             let mut models = vec![dependent.model.as_str()];
             for part in &dependent.path {
                 let last = models[models.len() - 1];
                 match self.0.registry.field(last, part) {
                     Some(field) => models.push(&field.comodel),
-                    None => return Ok(()),
+                    None => return Ok(Vec::new()),
                 }
             }
-            let mut ids = BTreeSet::from([id]);
+            let mut ids = vec![id];
             for (model, part) in models.iter().zip(&dependent.path).rev() {
                 let Some(field) = self.0.registry.field(model, part) else {
-                    return Ok(());
+                    return Ok(Vec::new());
                 };
-                let mut from = BTreeSet::new();
-                // One that is not kept is searched for, where that can be.
+                let mut from = Vec::new();
+                // One that is not kept is searched for, where that can be. It
+                // is not read: Odoo does not, and to read it would compute
+                // what it reads before its turn.
                 if let (Some(ctx), true) = (ctx, Self::is_found_by_search(field)) {
                     let stored: Vec<i64> = ids.into_iter().filter(|id| *id > 0).collect();
-                    for id in self.leading_by_search(ctx, model, part, &stored)? {
-                        self.read(ctx, model, id, part, &self.env())?;
-                        from.insert(id);
-                    }
-                    ids = from;
+                    ids = self.leading_by_search(ctx, model, part, &stored)?;
                     continue;
                 }
                 for id in ids.into_iter().filter(|id| *id > 0) {
@@ -786,13 +793,18 @@ impl Store {
                             from.extend(ids_of(live.run(&sql)?)?);
                         }
                         // It is not kept, so nobody has it who is not loaded.
-                        _ => return Ok(()),
+                        _ => return Ok(Vec::new()),
                     }
                 }
+                let mut seen = BTreeSet::new();
+                from.retain(|id| seen.insert(*id));
                 ids = from;
             }
-            let there = |id: &i64| self.is_there(&dependent.model, *id).map(|_| ());
-            ids.iter().filter(|id| **id > 0).try_for_each(there)
+            ids.retain(|id| *id > 0);
+            for id in &ids {
+                self.is_there(&dependent.model, *id)?;
+            }
+            Ok(ids)
         }
     }
 
@@ -864,15 +876,13 @@ impl Store {
             let found = self
                 .is_there(self.end_of(&dependent), id)
                 .and_then(|there| match there {
-                    true => self
-                        .load_path(Some(ctx), live, &dependent, id)
-                        .map(|()| true),
-                    false => Ok(false),
+                    true => self.load_path(Some(ctx), live, &dependent, id).map(Some),
+                    false => Ok(None),
                 });
             self.0.frontier.set(before);
-            match found {
-                Ok(true) => {}
-                Ok(false) => continue,
+            let found = match found {
+                Ok(Some(found)) => found,
+                Ok(None) => continue,
                 // It stays due, for a savepoint may take the error back.
                 Err(e) => {
                     // With when it first came to wait, so that what became
@@ -884,10 +894,13 @@ impl Store {
                     live.later.borrow_mut().insert(0, ((dependent, id), held));
                     return Err(e);
                 }
-            }
+            };
             if let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) {
                 let mut seen = HashSet::new();
-                for place in self.mark(&dependent, field, &[id], &mut seen, &held) {
+                let mut marked = self.mark_on(&dependent, field, found, &mut seen, &held);
+                // And those that are only here, by what they have.
+                marked.extend(self.mark(&dependent, field, &[id], &mut seen, &held));
+                for place in marked {
                     self.spread(&mut seen, place, &held);
                 }
             }

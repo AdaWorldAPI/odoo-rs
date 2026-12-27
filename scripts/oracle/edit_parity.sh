@@ -15,6 +15,8 @@ odoo_shell "${run}_base" "$here/edit_seed.py" >"$work/seed.log" 2>&1 || true
 EDIT_SEEDED="$(sed -n 's/^SEEDED //p' "$work/seed.log")"
 [ -n "$EDIT_SEEDED" ] || { tail -20 "$work/seed.log" >&2; exit 1; }
 export EDIT_SEEDED
+# The user of EDIT_USER, whom Odoo acts as too.
+acts="$("$ODOO_PY" -c 'import json, sys; print(json.loads(sys.argv[1])["user"] or 1)' "$EDIT_SEEDED")"
 clone "${run}_base" "${run}_odoo"
 clone "${run}_base" "${run}_rust"
 odoo_shell "${run}_odoo" "$here/edit_odoo.py" >"$work/odoo.log" 2>&1
