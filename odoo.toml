@@ -748,6 +748,8 @@ classes = [
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
     "odoo.orm.fields_temporal.BaseDate", "odoo.orm.fields_temporal.Datetime",
+    # What a form was sent, and what it has to be told.
+    "odoo.addons.web.models.models.RecordSnapshot",
 ]
 modules = [
     # Python's own, for the mixins of what derives from its abstract classes.
@@ -790,6 +792,7 @@ modules = [
     { name = "odoo.addons.base.models.ir_embedded_actions", path = "odoo/addons/base/models/ir_embedded_actions.py" },
     { name = "odoo.addons.base.models.ir_actions_report", path = "odoo/addons/base/models/ir_actions_report.py" },
     { name = "odoo.addons.web.controllers.utils", path = "addons/web/controllers/utils.py" },
+    { name = "odoo.addons.web.models.models", path = "addons/web/models/models.py" },
     { name = "odoo.addons.snailmail.models.snailmail_letter", path = "addons/snailmail/models/snailmail_letter.py" },
     { name = "odoo.addons.base.models.ir_cron", path = "odoo/addons/base/models/ir_cron.py" },
     { name = "odoo.addons.base.models.ir_default", path = "odoo/addons/base/models/ir_default.py" },
@@ -932,6 +935,7 @@ model = "base"
 "odoo.tools.DEFAULT_SERVER_DATE_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATE_FORMAT"
 "odoo.tools.DEFAULT_SERVER_DATETIME_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATETIME_FORMAT"
 "odoo.fields.Command" = "odoo.orm.commands.Command"
+"odoo.api.NewId" = "odoo.orm.identifiers.NewId"
 "odoo.fields.Domain" = "odoo.orm.domains.Domain"
 "odoo.orm.decorators" = "odoo.api"
 # No attachment here is a message of Python's email package.

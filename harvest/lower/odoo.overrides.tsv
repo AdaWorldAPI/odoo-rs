@@ -1164,7 +1164,6 @@ res.company	create	method	payment	addons/payment/models/res_company.py:9
 res.company	create	method	product	addons/product/models/res_company.py:9
 res.company	create	method	resource	addons/resource/models/res_company.py:36
 res.company	create	method	stock	addons/stock/models/res_company.py:184
-res.company	create	method	web	addons/web/models/models.py:2234
 res.company	l10n_es_sii_certificate_id	computed	l10n_es_edi_sii	addons/l10n_es_edi_sii/models/res_company.py:9
 res.company	l10n_es_tbai_certificate_id	computed	l10n_es_edi_tbai	addons/l10n_es_edi_tbai/models/res_company.py:48
 res.company	l10n_fr_f10_enable_reporting	computed	l10n_fr_pdp	addons/l10n_fr_pdp/models/res_company.py:68
@@ -1195,7 +1194,6 @@ res.company	write	method	l10n_fr_pos_cert	addons/l10n_fr_pos_cert/models/res_com
 res.company	write	method	l10n_in	addons/l10n_in/models/company.py:153
 res.company	write	method	l10n_sa_edi	addons/l10n_sa_edi/models/res_company.py:29
 res.company	write	method	product	addons/product/models/res_company.py:53
-res.company	write	method	web	addons/web/models/models.py:2242
 res.country	_compute_provider_support	depends	payment	addons/payment/models/res_country.py:20
 res.currency	_compute_display_rounding_warning	depends	account	addons/account/models/res_currency.py:19
 res.currency.rate	_onchange_rate_warning	onchange	l10n_eg_edi_eta	addons/l10n_eg_edi_eta/models/res_currency_rate.py:12

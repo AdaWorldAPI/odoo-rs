@@ -13,9 +13,11 @@ BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
 BODY_NOT_STRUCTURED	odoo::base::_alias_get_error
 BODY_NOT_STRUCTURED	odoo::base::_cache@get
 BODY_NOT_STRUCTURED	odoo::base::_modified_triggers
+BODY_NOT_STRUCTURED	odoo::base::_onchange_methods@get
 BODY_NOT_STRUCTURED	odoo::base::_search_display_name
 BODY_NOT_STRUCTURED	odoo::base::is_transient
 BODY_NOT_STRUCTURED	odoo::base::lock_for_update
+BODY_NOT_STRUCTURED	odoo::base::web_read
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_render_qweb_pdf_prepare_streams
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_render_template
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_search_model_id
@@ -327,6 +329,7 @@ CALLEE_NOT_NAMED	odoo::base::_update_cache
 CALLEE_NOT_NAMED	odoo::base::get_property_definition
 CALLEE_NOT_NAMED	odoo::base::lock_for_update
 CALLEE_NOT_NAMED	odoo::base::modified
+CALLEE_NOT_NAMED	odoo::base::onchange
 CALLEE_NOT_NAMED	odoo::base::read
 CALLEE_NOT_NAMED	odoo::base::search_fetch
 CALLEE_NOT_NAMED	odoo::base::search_read
@@ -482,6 +485,8 @@ CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.res_users::res.users::write::1
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_followers::mail.followers::_get_recipient_data
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_message::mail.message::write
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_thread::mail.thread::_notify_thread
+CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::__init__
+CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::diff
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_operator_child_of_domain
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_operator_parent_of_domain
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_optimize_type_binary_attachment
