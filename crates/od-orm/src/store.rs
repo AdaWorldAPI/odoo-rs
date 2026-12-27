@@ -3877,6 +3877,7 @@ impl Store {
                 // Odoo gives all of them also for a list that is empty. Those who
                 // give one look up in the answer what is in the list, and it
                 // is not worth a question to the database for each field.
+                let names = names.or(by_name(&args, "allfields"));
                 let names = names.filter(|names| !names.is_none()).cloned();
                 let names = &names.unwrap_or_else(all);
                 let wanted = args.pos.get(1).or(by_name(&args, "attributes"));
@@ -4500,11 +4501,19 @@ impl Store {
             if flush {
                 store.flush_all(ctx, &store.env())?;
             }
-            store.with_live(|live| live.run("SAVEPOINT od_orm"))?;
+            store.with_live(|live| {
+                live.run("SAVEPOINT od_orm")?;
+                live.savepoints.set(live.savepoints.get() + 1);
+                Ok(())
+            })?;
             let kind = if flush { FLUSHING } else { PLAIN };
             Ok(context::Entered {
                 value: single(SAVEPOINT, kind, &store.env()),
                 exit: Box::new(move |ctx, thrown| {
+                    store.with_live(|live| {
+                        live.savepoints.set(live.savepoints.get() - 1);
+                        Ok(())
+                    })?;
                     let written = if flush && thrown.is_none() {
                         store.flush_all(ctx, &store.env())
                     } else {
@@ -4600,6 +4609,11 @@ impl Store {
             }
             // The transaction is the caller's, who keeps or drops all of it. What
             // is said to be kept before that is kept from a later rollback.
+            // One within a savepoint ends that, and in Odoo the end of the `with`
+            // finds it gone. Here it would take with it what is kept.
+            ("commit", []) if live.savepoints.get() > 0 => {
+                Err(Exc::not_lowered("env.cr.commit() within a savepoint"))
+            }
             ("commit", []) => {
                 self.commit(ctx, &self.env())?;
                 live.control("SAVEPOINT od_kept")?;

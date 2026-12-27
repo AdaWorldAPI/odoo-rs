@@ -352,6 +352,47 @@ fn only_a_flushing_savepoint_forgets_when_it_is_taken_back() {
 }
 
 #[test]
+fn nothing_is_kept_from_within_a_savepoint() {
+    let (asked, store, ctx) = open();
+    let cursor = store.env_attr(&Env::default(), "cr").unwrap();
+    let call = |name| ops::call_method(&ctx, &cursor, name, Args::new());
+    let within = savepoint(&store, &ctx, true);
+    let refused = call("commit").unwrap_err();
+    assert_eq!(&*refused.kind, "NotLoweredError");
+    (within.exit)(&ctx, None).unwrap();
+    // After it, what was done before is kept, and a rollback goes back to that.
+    call("commit").unwrap();
+    call("rollback").unwrap();
+    assert_eq!(
+        asked.since("SAVEPOINT"),
+        [
+            "SAVEPOINT od_orm",
+            "RELEASE SAVEPOINT od_orm",
+            "SAVEPOINT od_kept",
+            "ROLLBACK TO SAVEPOINT od_kept"
+        ]
+    );
+}
+
+#[test]
+fn fields_get_takes_its_fields_by_name_as_well() {
+    let (_, _store, ctx) = open();
+    let names = |given: Args| {
+        let given = given.kw("attributes", Value::list(vec![Value::str("type")]));
+        let all = ops::call_method(&ctx, &docs(&[]), "fields_get", given).unwrap();
+        all.with_dict(|fields| fields.map.len())
+    };
+    let one = || Value::list(vec![Value::str("code")]);
+    assert_eq!(names(Args::new().pos(one())), 1);
+    assert_eq!(names(Args::new().kw("allfields", one())), 1);
+    assert!(names(Args::new()) > 1);
+    assert_eq!(
+        names(Args::new().kw("allfields", Value::None)),
+        names(Args::new())
+    );
+}
+
+#[test]
 fn a_savepoint_ends_after_an_error_of_the_database() {
     let (asked, store, ctx) = open();
     let entered = savepoint(&store, &ctx, true);

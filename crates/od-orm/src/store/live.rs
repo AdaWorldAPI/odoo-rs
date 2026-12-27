@@ -37,6 +37,8 @@ pub(super) struct Live {
     models: BTreeMap<String, String>,
     /// Whether `cr.commit()` was called: a rollback goes back to that.
     pub(super) kept_some: Flag<bool>,
+    /// How many savepoints of `cr.savepoint()` are open.
+    pub(super) savepoints: Flag<usize>,
     /// By table, the type of each column.
     columns: OnceCell<BTreeMap<String, BTreeMap<String, String>>>,
     /// What the database has of each record, as far as it was read.
@@ -81,6 +83,7 @@ impl Live {
             database,
             models,
             kept_some: Flag::new(false),
+            savepoints: Flag::new(0),
             columns: OnceCell::new(),
             kept: RefCell::default(),
             whole: RefCell::default(),
