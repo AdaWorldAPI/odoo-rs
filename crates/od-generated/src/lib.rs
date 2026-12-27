@@ -42768,50 +42768,6 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "base._init_column")
 }
 
-/// `base._invalidate_cache`, odoo/orm/models.py:6757-6772
-pub fn base___invalidate_cache(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
-let mut p = rt::Params::new("_invalidate_cache", args);
-let mut l_self = p.required("self")?;
-let mut l_fnames = p.optional("fnames")?.unwrap_or(rt::Value::None);
-let mut l_ids = p.optional("ids")?.unwrap_or(rt::Value::None);
-p.finish()?;
-let mut l_env = rt::Value::Unbound;
-let mut l_field = rt::Value::Unbound;
-let mut l_fields = rt::Value::Unbound;
-let mut l_invf = rt::Value::Unbound;
-if (({ let c1 = rt::call::load(&l_ids, "ids")?; let c2 = rt::Value::None; !rt::ops::is(&c1, &c2) }) && (!(rt::ops::truth(&rt::call::load(&l_ids, "ids")?)?))) {
-return Ok(rt::Value::None);
-}
-if { let c3 = rt::call::load(&l_fnames, "fnames")?; let c4 = rt::Value::None; rt::ops::is(&c3, &c4) } {
-l_fields = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, "values", rt::Args::new())?;
-} else {
-l_fields = { let mut x5: Vec<rt::Value> = Vec::new(); let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_fnames, "fnames")?)?; let mut l_fname = rt::Value::Unbound;
-while let Some(v7) = it6.next()? { l_fname = v7;
-x5.push(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?); } rt::Value::list(x5) };
-}
-l_env = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?;
-{
-let mut it8 = rt::builtins::iterate(ctx, &rt::call::load(&l_fields, "fields")?)?;
-while let Some(v9) = it8.next()? {
-l_field = v9;
-rt::ops::call_method(ctx, &rt::call::load(&l_field, "field")?, "_invalidate_cache", rt::Args::new().pos(rt::call::load(&l_env, "env")?).pos(rt::call::load(&l_ids, "ids")?))?;
-{
-let mut it10 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?, "field_inverses")?, &rt::call::load(&l_field, "field")?)?)?;
-while let Some(v11) = it10.next()? {
-l_invf = v11;
-rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_invf, "invf")?, "model_name")?)?, "flush_model", rt::Args::new().pos(rt::Value::list(vec![rt::ops::attr(ctx, &rt::call::load(&l_invf, "invf")?, "name")?])))?;
-rt::ops::call_method(ctx, &rt::call::load(&l_invf, "invf")?, "_invalidate_cache", rt::Args::new().pos(rt::call::load(&l_env, "env")?))?;
-}
-}
-}
-}
-Ok(rt::Value::None)
-    };
-    rt::call::pending()?;
-    rt::call::left(run(ctx, args), "base._invalidate_cache")
-}
-
 /// `base._is_an_ordinary_table`, odoo/orm/models.py:596-597
 pub fn base___is_an_ordinary_table(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -43380,43 +43336,6 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "base._message_get_default_recipients")
-}
-
-/// `base._modified`, odoo/orm/models.py:6859-6879
-pub fn base___modified(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
-let mut p = rt::Params::new("_modified", args);
-let mut l_self = p.required("self")?;
-let mut l_fields = p.required("fields")?;
-let mut l_create = p.required("create")?;
-p.finish()?;
-let l_self = rt::Cell::new(l_self);
-let mut l_select = rt::Value::Unbound;
-let mut l_tree = rt::Value::Unbound;
-l_select = {
-let l_self = l_self.clone();
-rt::func("select", move |ctx, args| {
-let mut p = rt::Params::new("select", args);
-let mut l_field = p.required("field")?;
-p.finish()?;
-return Ok({ let b1 = { let b2 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "compute")?; if !rt::ops::truth(&b2)? { b2 } else { rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "store")? } }; if rt::ops::truth(&b1)? { b1 } else { rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_field, "field")?, "_get_all_cache_ids", rt::Args::new().pos(rt::ops::attr(ctx, &l_self.get("self")?, "env")?))?))? } });
-Ok(rt::Value::None)
-})
-};
-l_tree = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "pool")?, "get_trigger_tree", rt::Args::new().pos(rt::call::load(&l_fields, "fields")?).kw("select", rt::call::load(&l_select, "select")?))?;
-if !(rt::ops::truth(&rt::call::load(&l_tree, "tree")?)?) {
-return Ok(rt::Value::tuple(vec![]));
-}
-return Ok(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &l_self.get("self")?, "sudo", rt::Args::new())?, "with_context", rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, "_modified_triggers", rt::Args::new().pos(rt::call::load(&l_tree, "tree")?).pos(rt::call::load(&l_create, "create")?))?);
-Ok(rt::Value::None)
-    };
-    rt::call::pending()?;
-    rt::call::left(run(ctx, args), "base._modified")
-}
-
-/// `base._modified_triggers`, odoo/orm/models.py:6881-6937. Not lowered.
-pub fn base___modified_triggers(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("base._modified_triggers: generator_not_declared_eager (base._modified_triggers) at odoo/orm/models.py:6882")
 }
 
 /// `base._module`, odoo/orm/models.py:394-394
@@ -44577,93 +44496,6 @@ pub fn base__is_transient(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 /// `base.lock_for_update`, odoo/orm/models.py:5582-5608. Not lowered.
 pub fn base__lock_for_update(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("base.lock_for_update: name_not_resolved (odoo.exceptions.LockError) at odoo/orm/models.py:5608")
-}
-
-/// `base.modified`, odoo/orm/models.py:6774-6857
-pub fn base__modified(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
-let mut p = rt::Params::new("modified", args);
-let mut l_self = p.required("self")?;
-let mut l_fnames = p.required("fnames")?;
-let mut l_create = p.optional("create")?.unwrap_or(rt::Value::Bool(false));
-let mut l_before = p.optional("before")?.unwrap_or(rt::Value::Bool(false));
-p.finish()?;
-let mut l_field = rt::Value::Unbound;
-let mut l_ids = rt::Value::Unbound;
-let mut l_ids_in_cache = rt::Value::Unbound;
-let mut l_marked = rt::Value::Unbound;
-let mut l_records = rt::Value::Unbound;
-let mut l_todo = rt::Value::Unbound;
-let mut l_tomark = rt::Value::Unbound;
-if ((!(rt::ops::truth(&rt::call::load(&l_self, "self")?)?)) || (!(rt::ops::truth(&rt::call::load(&l_fnames, "fnames")?)?))) {
-return Ok(rt::Value::None);
-}
-if rt::ops::truth(&rt::call::load(&l_before, "before")?)? {
-l_marked = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "transaction")?, "tocompute")?;
-l_tomark = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?))?;
-} else {
-l_marked = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
-l_tomark = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "transaction")?, "tocompute")?;
-}
-l_todo = rt::Value::list(vec![rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_modified", rt::Args::new().pos({ let mut x2: Vec<rt::Value> = Vec::new(); let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_fnames, "fnames")?)?; let mut l_fname = rt::Value::Unbound;
-while let Some(v4) = it3.next()? { l_fname = v4;
-x2.push(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?); } rt::Value::list(x2) }).pos(rt::call::load(&l_create, "create")?))?]);
-{
-let mut it5 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "itertools.chain.from_iterable", rt::Args::new().pos(rt::call::load(&l_todo, "todo")?))?)?;
-while let Some(v6) = it5.next()? {
-let mut u7 = rt::ops::unpack(&v6, 3)?;
-let i8 = u7.next().unwrap_or(rt::Value::None);
-l_field = i8;
-let i9 = u7.next().unwrap_or(rt::Value::None);
-l_records = i9;
-let i10 = u7.next().unwrap_or(rt::Value::None);
-l_create = i10;
-l_records = rt::ops::inplace(rt::ops::Op::Sub, &rt::call::load(&l_records, "records")?, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "protected", rt::Args::new().pos(rt::call::load(&l_field, "field")?))?)?;
-if !(rt::ops::truth(&rt::call::load(&l_records, "records")?)?) {
-continue;
-}
-if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "recursive")?)? {
-if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "compute")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "store")?)?)) {
-l_ids = rt::ops::binary(rt::ops::Op::BitOr, &{ let b11 = rt::ops::call_method(ctx, &rt::call::load(&l_marked, "marked")?, "get", rt::Args::new().pos(rt::call::load(&l_field, "field")?))?; if rt::ops::truth(&b11)? { b11 } else { rt::builtins::call(ctx, "set", rt::Args::new())? } }, &{ let b12 = rt::ops::call_method(ctx, &rt::call::load(&l_tomark, "tomark")?, "get", rt::Args::new().pos(rt::call::load(&l_field, "field")?))?; if rt::ops::truth(&b12)? { b12 } else { rt::builtins::call(ctx, "set", rt::Args::new())? } })?;
-l_records = rt::ops::call_method(ctx, &rt::call::load(&l_records, "records")?, "browse", rt::Args::new().pos({ let mut x13: Vec<rt::Value> = Vec::new(); let mut it14 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_records, "records")?, "_ids")?)?; let mut l_id_ = rt::Value::Unbound;
-while let Some(v15) = it14.next()? { l_id_ = v15;
-if { let c16 = rt::call::load(&l_id_, "id_")?; let c17 = rt::call::load(&l_ids, "ids")?; !rt::ops::contains(ctx, &c17, &c16)? } { x13.push(rt::call::load(&l_id_, "id_")?); } } rt::Value::list(x13) }))?;
-} else {
-l_ids_in_cache = rt::ops::call_method(ctx, &rt::call::load(&l_field, "field")?, "_get_all_cache_ids", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?;
-l_records = rt::ops::call_method(ctx, &rt::call::load(&l_records, "records")?, "browse", rt::Args::new().pos({ let mut x18: Vec<rt::Value> = Vec::new(); let mut it19 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_records, "records")?, "_ids")?)?; let mut l_id_ = rt::Value::Unbound;
-while let Some(v20) = it19.next()? { l_id_ = v20;
-if { let c21 = rt::call::load(&l_id_, "id_")?; let c22 = rt::call::load(&l_ids_in_cache, "ids_in_cache")?; rt::ops::contains(ctx, &c22, &c21)? } { x18.push(rt::call::load(&l_id_, "id_")?); } } rt::Value::list(x18) }))?;
-}
-if !(rt::ops::truth(&rt::call::load(&l_records, "records")?)?) {
-continue;
-}
-rt::ops::call_method(ctx, &rt::call::load(&l_todo, "todo")?, "append", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_records, "records")?, "_modified", rt::Args::new().pos(rt::Value::list(vec![rt::call::load(&l_field, "field")?])).pos(rt::call::load(&l_create, "create")?))?))?;
-}
-if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "compute")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "store")?)?)) {
-rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_tomark, "tomark")?, &rt::call::load(&l_field, "field")?)?, "update", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_records, "records")?, "_ids")?))?;
-} else {
-rt::ops::call_method(ctx, &rt::call::load(&l_field, "field")?, "_invalidate_cache", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_records, "records")?, "_ids")?))?;
-}
-}
-}
-if rt::ops::truth(&rt::call::load(&l_before, "before")?)? {
-{
-let mut it23 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_tomark, "tomark")?, "items", rt::Args::new())?)?;
-while let Some(v24) = it23.next()? {
-let mut u25 = rt::ops::unpack(&v24, 2)?;
-let i26 = u25.next().unwrap_or(rt::Value::None);
-l_field = i26;
-let i27 = u25.next().unwrap_or(rt::Value::None);
-l_ids = i27;
-l_records = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "model_name")?)?, "browse", rt::Args::new().pos(rt::call::load(&l_ids, "ids")?))?;
-rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "add_to_compute", rt::Args::new().pos(rt::call::load(&l_field, "field")?).pos(rt::call::load(&l_records, "records")?))?;
-}
-}
-}
-Ok(rt::Value::None)
-    };
-    rt::call::pending()?;
-    rt::call::left(run(ctx, args), "base.modified")
 }
 
 /// `base.onchange`, odoo/orm/models.py:7015-7016
@@ -80672,13 +80504,6 @@ Ok(rt::Value::Bool(false))
 })
 }
 
-/// `odoo.orm.fields.Field.recursive`, odoo/orm/fields.py:284-284
-pub fn odoo_orm_fields_Field__recursive(ctx: &rt::Ctx, _: rt::Args) -> rt::R {
-ctx.global("odoo.orm.fields.Field.recursive#8.12963", |ctx| {
-Ok(rt::Value::Bool(false))
-})
-}
-
 /// `odoo.orm.fields.Field.related`, odoo/orm/fields.py:290-290
 pub fn odoo_orm_fields_Field__related(ctx: &rt::Ctx, _: rt::Args) -> rt::R {
 ctx.global("odoo.orm.fields.Field.related#8.13553", |ctx| {
@@ -83046,9 +82871,23 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.orm.fields_relational.Many2one.convert_to_read")
 }
 
-/// `odoo.orm.fields_relational.Many2one.convert_to_record`, odoo/orm/fields_relational.py:354-358. Not lowered.
-pub fn odoo_orm_fields_relational_Many2one__convert_to_record(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.orm.fields_relational.Many2one.convert_to_record: name_not_resolved (odoo.orm.fields_relational.PrefetchMany2one) at odoo/orm/fields_relational.py:357")
+/// `odoo.orm.fields_relational.Many2one.convert_to_record`, odoo/orm/fields_relational.py:354-358
+pub fn odoo_orm_fields_relational_Many2one__convert_to_record(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("convert_to_record", args);
+let mut l_self = p.required("self")?;
+let mut l_value = p.required("value")?;
+let mut l_record = p.required("record")?;
+p.finish()?;
+let mut l_ids = rt::Value::Unbound;
+let mut l_prefetch_ids = rt::Value::Unbound;
+l_ids = if { let c1 = rt::call::load(&l_value, "value")?; let c2 = rt::Value::None; rt::ops::is(&c1, &c2) } { rt::Value::tuple(vec![]) } else { rt::Value::tuple(vec![rt::call::load(&l_value, "value")?]) };
+l_prefetch_ids = rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.fields_relational.PrefetchMany2one")?, rt::Args::new().pos(rt::call::load(&l_record, "record")?).pos(rt::call::load(&l_self, "self")?))?;
+return Ok(rt::call::call(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "pool")?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "comodel_name")?)?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "env")?).pos(rt::call::load(&l_ids, "ids")?).pos(rt::call::load(&l_prefetch_ids, "prefetch_ids")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.fields_relational.Many2one.convert_to_record")
 }
 
 /// `odoo.orm.fields_relational.Many2one.convert_to_write`, odoo/orm/fields_relational.py:380-392
@@ -83374,6 +83213,66 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "odoo.orm.fields_relational.One2many.update_db")
+}
+
+/// `odoo.orm.fields_relational.PrefetchMany2one.__init__`, odoo/orm/fields_relational.py:1752-1754
+pub fn odoo_orm_fields_relational_PrefetchMany2one____init__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("__init__", args);
+let mut l_self = p.required("self")?;
+let mut l_record = p.required("record")?;
+let mut l_field = p.required("field")?;
+p.finish()?;
+{
+let v1 = rt::call::load(&l_record, "record")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "record", v1.clone())?;
+}
+{
+let v2 = rt::call::load(&l_field, "field")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "field", v2.clone())?;
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.fields_relational.PrefetchMany2one.__init__")
+}
+
+/// `odoo.orm.fields_relational.PrefetchMany2one.__iter__`, odoo/orm/fields_relational.py:1756-1761
+pub fn odoo_orm_fields_relational_PrefetchMany2one____iter__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("__iter__", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_coid = rt::Value::Unbound;
+let mut l_field_cache = rt::Value::Unbound;
+l_field_cache = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "field")?, "_get_cache", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "record")?, "env")?))?;
+return Ok(self::odoo_tools_misc__unique(ctx, rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "record")?, "_prefetch_ids")?)?; let mut l_id_ = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_id_ = v3;
+if { let c4 = { let w5 = rt::ops::call_method(ctx, &rt::call::load(&l_field_cache, "field_cache")?, "get", rt::Args::new().pos(rt::call::load(&l_id_, "id_")?))?; l_coid = w5.clone();
+w5 }; let c6 = rt::Value::None; !rt::ops::is(&c4, &c6) } { x1.push(rt::call::load(&l_coid, "coid")?); } } rt::generator(x1) }))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.fields_relational.PrefetchMany2one.__iter__")
+}
+
+/// `odoo.orm.fields_relational.PrefetchMany2one.__reversed__`, odoo/orm/fields_relational.py:1763-1768
+pub fn odoo_orm_fields_relational_PrefetchMany2one____reversed__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("__reversed__", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_coid = rt::Value::Unbound;
+let mut l_field_cache = rt::Value::Unbound;
+l_field_cache = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "field")?, "_get_cache", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "record")?, "env")?))?;
+return Ok(self::odoo_tools_misc__unique(ctx, rt::Args::new().pos({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "reversed", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "record")?, "_prefetch_ids")?))?)?; let mut l_id_ = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_id_ = v3;
+if { let c4 = { let w5 = rt::ops::call_method(ctx, &rt::call::load(&l_field_cache, "field_cache")?, "get", rt::Args::new().pos(rt::call::load(&l_id_, "id_")?))?; l_coid = w5.clone();
+w5 }; let c6 = rt::Value::None; !rt::ops::is(&c4, &c6) } { x1.push(rt::call::load(&l_coid, "coid")?); } } rt::generator(x1) }))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.fields_relational.PrefetchMany2one.__reversed__")
 }
 
 /// `odoo.orm.fields_relational.PrefetchX2many.__init__`, odoo/orm/fields_relational.py:1775-1777
@@ -85163,9 +85062,30 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.orm.identifiers.NewId.__hash__")
 }
 
-/// `odoo.orm.identifiers.NewId.__init__`, odoo/orm/identifiers.py:12-15. Not lowered.
-pub fn odoo_orm_identifiers_NewId____init__(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.orm.identifiers.NewId.__init__: name_not_resolved (id) at odoo/orm/identifiers.py:15")
+/// `odoo.orm.identifiers.NewId.__init__`, odoo/orm/identifiers.py:12-15
+pub fn odoo_orm_identifiers_NewId____init__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("__init__", args);
+let mut l_self = p.required("self")?;
+let mut l_origin = p.optional("origin")?.unwrap_or(rt::Value::None);
+let mut l_ref = p.optional("ref")?.unwrap_or(rt::Value::None);
+p.finish()?;
+{
+let v1 = rt::call::load(&l_origin, "origin")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "origin", v1.clone())?;
+}
+{
+let v2 = rt::call::load(&l_ref, "ref")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "ref", v2.clone())?;
+}
+{
+let v5 = rt::builtins::call(ctx, "hash", rt::Args::new().pos({ let b3 = rt::call::load(&l_origin, "origin")?; if rt::ops::truth(&b3)? { b3 } else { let b4 = rt::call::load(&l_ref, "ref")?; if rt::ops::truth(&b4)? { b4 } else { rt::builtins::call(ctx, "id", rt::Args::new().pos(rt::call::load(&l_self, "self")?))? } } }))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "_NewId__hash", v5.clone())?;
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.identifiers.NewId.__init__")
 }
 
 /// `odoo.orm.identifiers.NewId.__lt__`, odoo/orm/identifiers.py:29-37
@@ -85191,9 +85111,17 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.orm.identifiers.NewId.__lt__")
 }
 
-/// `odoo.orm.identifiers.NewId.__repr__`, odoo/orm/identifiers.py:39-44. Not lowered.
-pub fn odoo_orm_identifiers_NewId____repr__(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.orm.identifiers.NewId.__repr__: name_not_resolved (id) at odoo/orm/identifiers.py:43")
+/// `odoo.orm.identifiers.NewId.__repr__`, odoo/orm/identifiers.py:39-44
+pub fn odoo_orm_identifiers_NewId____repr__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("__repr__", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "origin")?)? { rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("<NewId origin=%r>"), &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "origin")?)? } else { if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?)? { rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("<NewId ref=%r>"), &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "ref")?)? } else { rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("<NewId 0x%x>"), &rt::builtins::call(ctx, "id", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?)? } });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.identifiers.NewId.__repr__")
 }
 
 /// `odoo.orm.identifiers.NewId.__str__`, odoo/orm/identifiers.py:46-51. Not lowered.
@@ -85733,25 +85661,6 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.orm.registry.Registry.get_field_trigger_tree")
 }
 
-/// `odoo.orm.registry.Registry.get_trigger_tree`, odoo/orm/registry.py:582-593
-pub fn odoo_orm_registry_Registry__get_trigger_tree(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
-let mut p = rt::Params::new("get_trigger_tree", args);
-let mut l_self = p.required("self")?;
-let mut l_fields = p.required("fields")?;
-let mut l_select = p.optional("select")?.unwrap_or(rt::Value::Builtin("bool"));
-p.finish()?;
-let mut l_trees = rt::Value::Unbound;
-l_trees = { let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_fields, "fields")?)?; let mut l_field = rt::Value::Unbound;
-while let Some(v3) = it2.next()? { l_field = v3;
-if { let c4 = rt::call::load(&l_field, "field")?; let c5 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_field_triggers")?; rt::ops::contains(ctx, &c5, &c4)? } { x1.push(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "get_field_trigger_tree", rt::Args::new().pos(rt::call::load(&l_field, "field")?))?); } } rt::Value::list(x1) };
-return Ok(rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.registry.TriggerTree")?, "merge", rt::Args::new().pos(rt::call::load(&l_trees, "trees")?).pos(rt::call::load(&l_select, "select")?))?);
-Ok(rt::Value::None)
-    };
-    rt::call::pending()?;
-    rt::call::left(run(ctx, args), "odoo.orm.registry.Registry.get_trigger_tree")
-}
-
 /// `odoo.orm.registry.Registry.is_an_ordinary_table`, odoo/orm/registry.py:1029-1044
 pub fn odoo_orm_registry_Registry__is_an_ordinary_table(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -85963,68 +85872,6 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "odoo.orm.registry.TriggerTree.increase")
-}
-
-/// `odoo.orm.registry.TriggerTree.merge`, odoo/orm/registry.py:1276-1297
-pub fn odoo_orm_registry_TriggerTree__merge(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
-let mut p = rt::Params::new("merge", args);
-let mut l_cls = p.required("cls")?;
-let mut l_trees = p.required("trees")?;
-let mut l_select = p.optional("select")?.unwrap_or(rt::Value::Builtin("bool"));
-p.finish()?;
-let mut l_label = rt::Value::Unbound;
-let mut l_result = rt::Value::Unbound;
-let mut l_root_fields = rt::Value::Unbound;
-let mut l_subtree = rt::Value::Unbound;
-let mut l_subtrees = rt::Value::Unbound;
-let mut l_subtrees_to_merge = rt::Value::Unbound;
-let mut l_tree = rt::Value::Unbound;
-l_root_fields = rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?, rt::Args::new())?;
-l_subtrees_to_merge = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("list")))?;
-{
-let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_trees, "trees")?)?;
-while let Some(v2) = it1.next()? {
-l_tree = v2;
-rt::ops::call_method(ctx, &rt::call::load(&l_root_fields, "root_fields")?, "update", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tree, "tree")?, "root")?))?;
-{
-let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_tree, "tree")?, "items", rt::Args::new())?)?;
-while let Some(v4) = it3.next()? {
-let mut u5 = rt::ops::unpack(&v4, 2)?;
-let i6 = u5.next().unwrap_or(rt::Value::None);
-l_label = i6;
-let i7 = u5.next().unwrap_or(rt::Value::None);
-l_subtree = i7;
-rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_subtrees_to_merge, "subtrees_to_merge")?, &rt::call::load(&l_label, "label")?)?, "append", rt::Args::new().pos(rt::call::load(&l_subtree, "subtree")?))?;
-}
-}
-}
-}
-l_result = rt::call::call(ctx, &rt::call::load(&l_cls, "cls")?, rt::Args::new().pos({ let mut x8: Vec<rt::Value> = Vec::new(); let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_root_fields, "root_fields")?)?; let mut l_field = rt::Value::Unbound;
-while let Some(v10) = it9.next()? { l_field = v10;
-if rt::ops::truth(&rt::call::call(ctx, &rt::call::load(&l_select, "select")?, rt::Args::new().pos(rt::call::load(&l_field, "field")?))?)? { x8.push(rt::call::load(&l_field, "field")?); } } rt::Value::list(x8) }))?;
-{
-let mut it11 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_subtrees_to_merge, "subtrees_to_merge")?, "items", rt::Args::new())?)?;
-while let Some(v12) = it11.next()? {
-let mut u13 = rt::ops::unpack(&v12, 2)?;
-let i14 = u13.next().unwrap_or(rt::Value::None);
-l_label = i14;
-let i15 = u13.next().unwrap_or(rt::Value::None);
-l_subtrees = i15;
-l_subtree = rt::ops::call_method(ctx, &rt::call::load(&l_cls, "cls")?, "merge", rt::Args::new().pos(rt::call::load(&l_subtrees, "subtrees")?).pos(rt::call::load(&l_select, "select")?))?;
-if rt::ops::truth(&rt::call::load(&l_subtree, "subtree")?)? {
-{
-let v16 = rt::call::load(&l_subtree, "subtree")?;
-rt::ops::setitem(ctx, &rt::call::load(&l_result, "result")?, rt::call::load(&l_label, "label")?, v16.clone())?;
-}
-}
-}
-}
-return Ok(rt::call::load(&l_result, "result")?);
-Ok(rt::Value::None)
-    };
-    rt::call::pending()?;
-    rt::call::left(run(ctx, args), "odoo.orm.registry.TriggerTree.merge")
 }
 
 /// `odoo.tools.misc.Callbacks.__init__`, odoo/tools/misc.py:1167-1169
@@ -87947,7 +87794,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "", name: "_has_cycle", f: base___has_cycle },
     rt::Method { model: "", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "", name: "_init_column", f: base___init_column },
-    rt::Method { model: "", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -87964,8 +87810,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "", name: "_modified", f: base___modified },
-    rt::Method { model: "", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
     rt::Method { model: "", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
@@ -87993,7 +87837,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "", name: "has_access", f: base__has_access },
     rt::Method { model: "", name: "is_transient", f: base__is_transient },
     rt::Method { model: "", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "", name: "modified", f: base__modified },
     rt::Method { model: "", name: "onchange", f: base__onchange },
     rt::Method { model: "", name: "read", f: base__read },
     rt::Method { model: "", name: "search", f: base__search },
@@ -88035,7 +87878,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "_unknown", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "_unknown", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "_unknown", name: "_init_column", f: base___init_column },
-    rt::Method { model: "_unknown", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "_unknown", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "_unknown", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "_unknown", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -88053,8 +87895,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "_unknown", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "_unknown", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "_unknown", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "_unknown", name: "_modified", f: base___modified },
-    rt::Method { model: "_unknown", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "_unknown", name: "_module@get", f: base___module_get },
     rt::Method { model: "_unknown", name: "_name@get", f: _unknown___name_get },
     rt::Method { model: "_unknown", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -88091,7 +87931,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "_unknown", name: "has_access", f: base__has_access },
     rt::Method { model: "_unknown", name: "is_transient", f: base__is_transient },
     rt::Method { model: "_unknown", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "_unknown", name: "modified", f: base__modified },
     rt::Method { model: "_unknown", name: "onchange", f: base__onchange },
     rt::Method { model: "_unknown", name: "read", f: base__read },
     rt::Method { model: "_unknown", name: "search", f: base__search },
@@ -88180,7 +88019,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.account", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.account", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.account", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.account", name: "_inverse_code", f: account_account___inverse_code },
     rt::Method { model: "account.account", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.account", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
@@ -88218,8 +88056,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "account.account", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "account.account", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "account.account", name: "_modified", f: base___modified },
-    rt::Method { model: "account.account", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.account", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.account", name: "_name@get", f: account_account___name_get },
     rt::Method { model: "account.account", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -88317,7 +88153,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "account.account", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "account.account", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "account.account", name: "modified", f: base__modified },
     rt::Method { model: "account.account", name: "onchange", f: base__onchange },
     rt::Method { model: "account.account", name: "read", f: base__read },
     rt::Method { model: "account.account", name: "search", f: base__search },
@@ -88360,7 +88195,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account.tag", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.account.tag", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.account.tag", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.account.tag", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.account.tag", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.account.tag", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.account.tag", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -88378,8 +88212,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account.tag", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.account.tag", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.account.tag", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.account.tag", name: "_modified", f: base___modified },
-    rt::Method { model: "account.account.tag", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.account.tag", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.account.tag", name: "_name@get", f: account_account_tag___name_get },
     rt::Method { model: "account.account.tag", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -88418,7 +88250,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account.tag", name: "has_access", f: base__has_access },
     rt::Method { model: "account.account.tag", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.account.tag", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.account.tag", name: "modified", f: base__modified },
     rt::Method { model: "account.account.tag", name: "onchange", f: base__onchange },
     rt::Method { model: "account.account.tag", name: "read", f: base__read },
     rt::Method { model: "account.account.tag", name: "search", f: base__search },
@@ -88480,7 +88311,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.analytic.account", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.analytic.account", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.analytic.account", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.analytic.account", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.analytic.account", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "account.analytic.account", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -88516,8 +88346,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "account.analytic.account", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "account.analytic.account", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "account.analytic.account", name: "_modified", f: base___modified },
-    rt::Method { model: "account.analytic.account", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.analytic.account", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.analytic.account", name: "_name@get", f: account_analytic_account___name_get },
     rt::Method { model: "account.analytic.account", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -88602,7 +88430,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "account.analytic.account", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "account.analytic.account", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "account.analytic.account", name: "modified", f: base__modified },
     rt::Method { model: "account.analytic.account", name: "onchange", f: base__onchange },
     rt::Method { model: "account.analytic.account", name: "read", f: base__read },
     rt::Method { model: "account.analytic.account", name: "search", f: base__search },
@@ -88647,7 +88474,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.applicability", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.analytic.applicability", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.analytic.applicability", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.analytic.applicability", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.analytic.applicability", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.analytic.applicability", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.analytic.applicability", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -88665,8 +88491,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.applicability", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.analytic.applicability", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.analytic.applicability", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.analytic.applicability", name: "_modified", f: base___modified },
-    rt::Method { model: "account.analytic.applicability", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.analytic.applicability", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.analytic.applicability", name: "_name@get", f: account_analytic_applicability___name_get },
     rt::Method { model: "account.analytic.applicability", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -88704,7 +88528,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.applicability", name: "has_access", f: base__has_access },
     rt::Method { model: "account.analytic.applicability", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.analytic.applicability", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.analytic.applicability", name: "modified", f: base__modified },
     rt::Method { model: "account.analytic.applicability", name: "onchange", f: base__onchange },
     rt::Method { model: "account.analytic.applicability", name: "read", f: base__read },
     rt::Method { model: "account.analytic.applicability", name: "search", f: base__search },
@@ -88754,7 +88577,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.distribution.model", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.analytic.distribution.model", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.analytic.distribution.model", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.analytic.distribution.model", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.analytic.distribution.model", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.analytic.distribution.model", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.analytic.distribution.model", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -88773,8 +88595,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.distribution.model", name: "_merge_distribution", f: analytic_mixin___merge_distribution },
     rt::Method { model: "account.analytic.distribution.model", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.analytic.distribution.model", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.analytic.distribution.model", name: "_modified", f: base___modified },
-    rt::Method { model: "account.analytic.distribution.model", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.analytic.distribution.model", name: "_modifiying_distribution_values", f: analytic_mixin___modifiying_distribution_values },
     rt::Method { model: "account.analytic.distribution.model", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.analytic.distribution.model", name: "_name@get", f: account_analytic_distribution_model___name_get },
@@ -88817,7 +88637,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.distribution.model", name: "has_access", f: base__has_access },
     rt::Method { model: "account.analytic.distribution.model", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.analytic.distribution.model", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.analytic.distribution.model", name: "modified", f: base__modified },
     rt::Method { model: "account.analytic.distribution.model", name: "onchange", f: base__onchange },
     rt::Method { model: "account.analytic.distribution.model", name: "read", f: base__read },
     rt::Method { model: "account.analytic.distribution.model", name: "search", f: base__search },
@@ -88870,7 +88689,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.line", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.analytic.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.analytic.line", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.analytic.line", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.analytic.line", name: "_inverse_analytic_distribution", f: account_analytic_line___inverse_analytic_distribution },
     rt::Method { model: "account.analytic.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.analytic.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -88889,8 +88707,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.line", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.analytic.line", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.analytic.line", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.analytic.line", name: "_modified", f: base___modified },
-    rt::Method { model: "account.analytic.line", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.analytic.line", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.analytic.line", name: "_name@get", f: account_analytic_line___name_get },
     rt::Method { model: "account.analytic.line", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -88934,7 +88750,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.line", name: "has_access", f: base__has_access },
     rt::Method { model: "account.analytic.line", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.analytic.line", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.analytic.line", name: "modified", f: base__modified },
     rt::Method { model: "account.analytic.line", name: "onchange", f: base__onchange },
     rt::Method { model: "account.analytic.line", name: "read", f: base__read },
     rt::Method { model: "account.analytic.line", name: "search", f: base__search },
@@ -88986,7 +88801,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.analytic.plan", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.analytic.plan", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.analytic.plan", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.analytic.plan", name: "_inverse_name", f: account_analytic_plan___inverse_name },
     rt::Method { model: "account.analytic.plan", name: "_inverse_parent_id", f: account_analytic_plan___inverse_parent_id },
     rt::Method { model: "account.analytic.plan", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
@@ -89006,8 +88820,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.analytic.plan", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.analytic.plan", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.analytic.plan", name: "_modified", f: base___modified },
-    rt::Method { model: "account.analytic.plan", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.analytic.plan", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.analytic.plan", name: "_name@get", f: account_analytic_plan___name_get },
     rt::Method { model: "account.analytic.plan", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89049,7 +88861,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "has_access", f: base__has_access },
     rt::Method { model: "account.analytic.plan", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.analytic.plan", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.analytic.plan", name: "modified", f: base__modified },
     rt::Method { model: "account.analytic.plan", name: "onchange", f: base__onchange },
     rt::Method { model: "account.analytic.plan", name: "read", f: base__read },
     rt::Method { model: "account.analytic.plan", name: "search", f: base__search },
@@ -89105,7 +88916,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.bank.statement", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.bank.statement", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.bank.statement", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.bank.statement", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.bank.statement", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.bank.statement", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -89123,8 +88933,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.bank.statement", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.bank.statement", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.bank.statement", name: "_modified", f: base___modified },
-    rt::Method { model: "account.bank.statement", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.bank.statement", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.bank.statement", name: "_name@get", f: account_bank_statement___name_get },
     rt::Method { model: "account.bank.statement", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89165,7 +88973,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement", name: "has_access", f: base__has_access },
     rt::Method { model: "account.bank.statement", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.bank.statement", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.bank.statement", name: "modified", f: base__modified },
     rt::Method { model: "account.bank.statement", name: "onchange", f: base__onchange },
     rt::Method { model: "account.bank.statement", name: "read", f: base__read },
     rt::Method { model: "account.bank.statement", name: "search", f: base__search },
@@ -89216,7 +89023,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement.line", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.bank.statement.line", name: "_inherits@get", f: account_bank_statement_line___inherits_get },
     rt::Method { model: "account.bank.statement.line", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.bank.statement.line", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.bank.statement.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.bank.statement.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.bank.statement.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -89234,8 +89040,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement.line", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.bank.statement.line", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.bank.statement.line", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.bank.statement.line", name: "_modified", f: base___modified },
-    rt::Method { model: "account.bank.statement.line", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.bank.statement.line", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.bank.statement.line", name: "_name@get", f: account_bank_statement_line___name_get },
     rt::Method { model: "account.bank.statement.line", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89280,7 +89084,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement.line", name: "has_access", f: base__has_access },
     rt::Method { model: "account.bank.statement.line", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.bank.statement.line", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.bank.statement.line", name: "modified", f: base__modified },
     rt::Method { model: "account.bank.statement.line", name: "new", f: account_bank_statement_line__new },
     rt::Method { model: "account.bank.statement.line", name: "onchange", f: base__onchange },
     rt::Method { model: "account.bank.statement.line", name: "read", f: base__read },
@@ -89325,7 +89128,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.cash.rounding", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.cash.rounding", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.cash.rounding", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.cash.rounding", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.cash.rounding", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.cash.rounding", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.cash.rounding", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -89343,8 +89145,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.cash.rounding", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.cash.rounding", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.cash.rounding", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.cash.rounding", name: "_modified", f: base___modified },
-    rt::Method { model: "account.cash.rounding", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.cash.rounding", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.cash.rounding", name: "_name@get", f: account_cash_rounding___name_get },
     rt::Method { model: "account.cash.rounding", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89382,7 +89182,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.cash.rounding", name: "has_access", f: base__has_access },
     rt::Method { model: "account.cash.rounding", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.cash.rounding", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.cash.rounding", name: "modified", f: base__modified },
     rt::Method { model: "account.cash.rounding", name: "onchange", f: base__onchange },
     rt::Method { model: "account.cash.rounding", name: "read", f: base__read },
     rt::Method { model: "account.cash.rounding", name: "round", f: account_cash_rounding__round },
@@ -89429,7 +89228,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.chart.template", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.chart.template", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.chart.template", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.chart.template", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.chart.template", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.chart.template", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.chart.template", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -89447,8 +89245,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.chart.template", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.chart.template", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.chart.template", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.chart.template", name: "_modified", f: base___modified },
-    rt::Method { model: "account.chart.template", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.chart.template", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.chart.template", name: "_name@get", f: account_chart_template___name_get },
     rt::Method { model: "account.chart.template", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89487,7 +89283,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.chart.template", name: "has_access", f: base__has_access },
     rt::Method { model: "account.chart.template", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.chart.template", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.chart.template", name: "modified", f: base__modified },
     rt::Method { model: "account.chart.template", name: "onchange", f: base__onchange },
     rt::Method { model: "account.chart.template", name: "read", f: base__read },
     rt::Method { model: "account.chart.template", name: "ref", f: account_chart_template__ref },
@@ -89540,7 +89335,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.fiscal.position", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.fiscal.position", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.fiscal.position", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.fiscal.position", name: "_inverse_foreign_vat", f: account_fiscal_position___inverse_foreign_vat },
     rt::Method { model: "account.fiscal.position", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.fiscal.position", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -89559,8 +89353,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.fiscal.position", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.fiscal.position", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.fiscal.position", name: "_modified", f: base___modified },
-    rt::Method { model: "account.fiscal.position", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.fiscal.position", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.fiscal.position", name: "_name@get", f: account_fiscal_position___name_get },
     rt::Method { model: "account.fiscal.position", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89601,7 +89393,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position", name: "lock_for_update", f: base__lock_for_update },
     rt::Method { model: "account.fiscal.position", name: "map_account", f: account_fiscal_position__map_account },
     rt::Method { model: "account.fiscal.position", name: "map_tax", f: account_fiscal_position__map_tax },
-    rt::Method { model: "account.fiscal.position", name: "modified", f: base__modified },
     rt::Method { model: "account.fiscal.position", name: "onchange", f: base__onchange },
     rt::Method { model: "account.fiscal.position", name: "read", f: base__read },
     rt::Method { model: "account.fiscal.position", name: "search", f: base__search },
@@ -89644,7 +89435,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position.account", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.fiscal.position.account", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.fiscal.position.account", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.fiscal.position.account", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.fiscal.position.account", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.fiscal.position.account", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.fiscal.position.account", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -89662,8 +89452,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position.account", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.fiscal.position.account", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.fiscal.position.account", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.fiscal.position.account", name: "_modified", f: base___modified },
-    rt::Method { model: "account.fiscal.position.account", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.fiscal.position.account", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.fiscal.position.account", name: "_name@get", f: account_fiscal_position_account___name_get },
     rt::Method { model: "account.fiscal.position.account", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89701,7 +89489,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position.account", name: "has_access", f: base__has_access },
     rt::Method { model: "account.fiscal.position.account", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.fiscal.position.account", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.fiscal.position.account", name: "modified", f: base__modified },
     rt::Method { model: "account.fiscal.position.account", name: "onchange", f: base__onchange },
     rt::Method { model: "account.fiscal.position.account", name: "read", f: base__read },
     rt::Method { model: "account.fiscal.position.account", name: "search", f: base__search },
@@ -89744,7 +89531,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.full.reconcile", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.full.reconcile", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.full.reconcile", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.full.reconcile", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.full.reconcile", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.full.reconcile", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.full.reconcile", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -89762,8 +89548,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.full.reconcile", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.full.reconcile", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.full.reconcile", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.full.reconcile", name: "_modified", f: base___modified },
-    rt::Method { model: "account.full.reconcile", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.full.reconcile", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.full.reconcile", name: "_name@get", f: account_full_reconcile___name_get },
     rt::Method { model: "account.full.reconcile", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89801,7 +89585,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.full.reconcile", name: "has_access", f: base__has_access },
     rt::Method { model: "account.full.reconcile", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.full.reconcile", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.full.reconcile", name: "modified", f: base__modified },
     rt::Method { model: "account.full.reconcile", name: "onchange", f: base__onchange },
     rt::Method { model: "account.full.reconcile", name: "read", f: base__read },
     rt::Method { model: "account.full.reconcile", name: "search", f: base__search },
@@ -89848,7 +89631,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.group", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.group", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.group", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.group", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.group", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.group", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.group", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -89866,8 +89648,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.group", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.group", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.group", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.group", name: "_modified", f: base___modified },
-    rt::Method { model: "account.group", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.group", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.group", name: "_name@get", f: account_group___name_get },
     rt::Method { model: "account.group", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -89906,7 +89686,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.group", name: "has_access", f: base__has_access },
     rt::Method { model: "account.group", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.group", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.group", name: "modified", f: base__modified },
     rt::Method { model: "account.group", name: "onchange", f: base__onchange },
     rt::Method { model: "account.group", name: "read", f: base__read },
     rt::Method { model: "account.group", name: "search", f: base__search },
@@ -89994,7 +89773,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.journal", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.journal", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.journal", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.journal", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.journal", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "account.journal", name: "_is_payment_method_available", f: account_journal___is_payment_method_available },
@@ -90031,8 +89809,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "account.journal", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "account.journal", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "account.journal", name: "_modified", f: base___modified },
-    rt::Method { model: "account.journal", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.journal", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.journal", name: "_name@get", f: account_journal___name_get },
     rt::Method { model: "account.journal", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -90118,7 +89894,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "account.journal", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "account.journal", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "account.journal", name: "modified", f: base__modified },
     rt::Method { model: "account.journal", name: "onchange", f: base__onchange },
     rt::Method { model: "account.journal", name: "read", f: base__read },
     rt::Method { model: "account.journal", name: "search", f: base__search },
@@ -90160,7 +89935,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal.group", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.journal.group", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.journal.group", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.journal.group", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.journal.group", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.journal.group", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.journal.group", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -90178,8 +89952,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal.group", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.journal.group", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.journal.group", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.journal.group", name: "_modified", f: base___modified },
-    rt::Method { model: "account.journal.group", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.journal.group", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.journal.group", name: "_name@get", f: account_journal_group___name_get },
     rt::Method { model: "account.journal.group", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -90216,7 +89988,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal.group", name: "has_access", f: base__has_access },
     rt::Method { model: "account.journal.group", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.journal.group", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.journal.group", name: "modified", f: base__modified },
     rt::Method { model: "account.journal.group", name: "onchange", f: base__onchange },
     rt::Method { model: "account.journal.group", name: "read", f: base__read },
     rt::Method { model: "account.journal.group", name: "search", f: base__search },
@@ -90261,7 +90032,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.lock_exception", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.lock_exception", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.lock_exception", name: "_invalidate_affected_user_lock_dates", f: account_lock_exception___invalidate_affected_user_lock_dates },
-    rt::Method { model: "account.lock_exception", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.lock_exception", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.lock_exception", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.lock_exception", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -90279,8 +90049,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.lock_exception", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.lock_exception", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.lock_exception", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.lock_exception", name: "_modified", f: base___modified },
-    rt::Method { model: "account.lock_exception", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.lock_exception", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.lock_exception", name: "_name@get", f: account_lock_exception___name_get },
     rt::Method { model: "account.lock_exception", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -90325,7 +90093,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.lock_exception", name: "has_access", f: base__has_access },
     rt::Method { model: "account.lock_exception", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.lock_exception", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.lock_exception", name: "modified", f: base__modified },
     rt::Method { model: "account.lock_exception", name: "onchange", f: base__onchange },
     rt::Method { model: "account.lock_exception", name: "read", f: base__read },
     rt::Method { model: "account.lock_exception", name: "search", f: base__search },
@@ -90591,7 +90358,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_hash_moves", f: account_move___hash_moves },
     rt::Method { model: "account.move", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.move", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.move", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.move", name: "_inverse_amount_total", f: account_move___inverse_amount_total },
     rt::Method { model: "account.move", name: "_inverse_company_id", f: account_move___inverse_company_id },
     rt::Method { model: "account.move", name: "_inverse_currency_id", f: account_move___inverse_currency_id },
@@ -90655,8 +90421,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "account.move", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "account.move", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "account.move", name: "_modified", f: base___modified },
-    rt::Method { model: "account.move", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.move", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.move", name: "_move_dict_to_preview_vals", f: account_move___move_dict_to_preview_vals },
     rt::Method { model: "account.move", name: "_must_check_constrains_date_sequence", f: account_move___must_check_constrains_date_sequence },
@@ -90860,7 +90624,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "account.move", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "account.move", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "account.move", name: "modified", f: base__modified },
     rt::Method { model: "account.move", name: "month@get", f: sequence_mixin__month_get },
     rt::Method { model: "account.move", name: "onchange", f: account_move__onchange },
     rt::Method { model: "account.move", name: "open_adjusting_entries", f: account_move__open_adjusting_entries },
@@ -90986,7 +90749,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.move.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.move.line", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.move.line", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.move.line", name: "_inverse_account_id", f: account_move_line___inverse_account_id },
     rt::Method { model: "account.move.line", name: "_inverse_amount_currency", f: account_move_line___inverse_amount_currency },
     rt::Method { model: "account.move.line", name: "_inverse_analytic_distribution", f: account_move_line___inverse_analytic_distribution },
@@ -91014,8 +90776,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_merge_distribution", f: analytic_mixin___merge_distribution },
     rt::Method { model: "account.move.line", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.move.line", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.move.line", name: "_modified", f: base___modified },
-    rt::Method { model: "account.move.line", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.move.line", name: "_modifiying_distribution_values", f: analytic_mixin___modifiying_distribution_values },
     rt::Method { model: "account.move.line", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.move.line", name: "_name@get", f: account_move_line___name_get },
@@ -91090,7 +90850,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "has_access", f: base__has_access },
     rt::Method { model: "account.move.line", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.move.line", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.move.line", name: "modified", f: base__modified },
     rt::Method { model: "account.move.line", name: "onchange", f: base__onchange },
     rt::Method { model: "account.move.line", name: "open_reconcile_view", f: account_move_line__open_reconcile_view },
     rt::Method { model: "account.move.line", name: "read", f: account_move_line__read },
@@ -91141,7 +90900,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.reversal", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.move.reversal", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.move.reversal", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.move.reversal", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.move.reversal", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.move.reversal", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.move.reversal", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -91159,8 +90917,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.reversal", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.move.reversal", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.move.reversal", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.move.reversal", name: "_modified", f: base___modified },
-    rt::Method { model: "account.move.reversal", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.move.reversal", name: "_modify_default_reverse_values", f: account_move_reversal___modify_default_reverse_values },
     rt::Method { model: "account.move.reversal", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.move.reversal", name: "_name@get", f: account_move_reversal___name_get },
@@ -91200,7 +90956,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.reversal", name: "has_access", f: base__has_access },
     rt::Method { model: "account.move.reversal", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.move.reversal", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.move.reversal", name: "modified", f: base__modified },
     rt::Method { model: "account.move.reversal", name: "onchange", f: base__onchange },
     rt::Method { model: "account.move.reversal", name: "read", f: base__read },
     rt::Method { model: "account.move.reversal", name: "reverse_moves", f: account_move_reversal__reverse_moves },
@@ -91283,7 +91038,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send", name: "_hook_invoice_document_before_pdf_report_render", f: account_move_send___hook_invoice_document_before_pdf_report_render },
     rt::Method { model: "account.move.send", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.move.send", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.move.send", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.move.send", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.move.send", name: "_is_applicable_to_company", f: account_move_send___is_applicable_to_company },
     rt::Method { model: "account.move.send", name: "_is_applicable_to_move", f: account_move_send___is_applicable_to_move },
@@ -91304,8 +91058,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.move.send", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.move.send", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.move.send", name: "_modified", f: base___modified },
-    rt::Method { model: "account.move.send", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.move.send", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.move.send", name: "_name@get", f: account_move_send___name_get },
     rt::Method { model: "account.move.send", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -91348,7 +91100,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send", name: "has_access", f: base__has_access },
     rt::Method { model: "account.move.send", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.move.send", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.move.send", name: "modified", f: base__modified },
     rt::Method { model: "account.move.send", name: "onchange", f: base__onchange },
     rt::Method { model: "account.move.send", name: "read", f: base__read },
     rt::Method { model: "account.move.send", name: "search", f: base__search },
@@ -91433,7 +91184,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.batch.wizard", name: "_hook_invoice_document_before_pdf_report_render", f: account_move_send___hook_invoice_document_before_pdf_report_render },
     rt::Method { model: "account.move.send.batch.wizard", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.move.send.batch.wizard", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.move.send.batch.wizard", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.move.send.batch.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.move.send.batch.wizard", name: "_is_applicable_to_company", f: account_move_send___is_applicable_to_company },
     rt::Method { model: "account.move.send.batch.wizard", name: "_is_applicable_to_move", f: account_move_send___is_applicable_to_move },
@@ -91454,8 +91204,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.batch.wizard", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.move.send.batch.wizard", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.move.send.batch.wizard", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.move.send.batch.wizard", name: "_modified", f: base___modified },
-    rt::Method { model: "account.move.send.batch.wizard", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.move.send.batch.wizard", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.move.send.batch.wizard", name: "_name@get", f: account_move_send_batch_wizard___name_get },
     rt::Method { model: "account.move.send.batch.wizard", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -91500,7 +91248,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.batch.wizard", name: "has_access", f: base__has_access },
     rt::Method { model: "account.move.send.batch.wizard", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.move.send.batch.wizard", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.move.send.batch.wizard", name: "modified", f: base__modified },
     rt::Method { model: "account.move.send.batch.wizard", name: "onchange", f: base__onchange },
     rt::Method { model: "account.move.send.batch.wizard", name: "read", f: base__read },
     rt::Method { model: "account.move.send.batch.wizard", name: "search", f: base__search },
@@ -91607,7 +91354,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.wizard", name: "_hook_invoice_document_before_pdf_report_render", f: account_move_send___hook_invoice_document_before_pdf_report_render },
     rt::Method { model: "account.move.send.wizard", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.move.send.wizard", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.move.send.wizard", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.move.send.wizard", name: "_inverse_extra_edis", f: account_move_send_wizard___inverse_extra_edis },
     rt::Method { model: "account.move.send.wizard", name: "_inverse_sending_methods", f: account_move_send_wizard___inverse_sending_methods },
     rt::Method { model: "account.move.send.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
@@ -91630,8 +91376,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.wizard", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.move.send.wizard", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.move.send.wizard", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.move.send.wizard", name: "_modified", f: base___modified },
-    rt::Method { model: "account.move.send.wizard", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.move.send.wizard", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.move.send.wizard", name: "_name@get", f: account_move_send_wizard___name_get },
     rt::Method { model: "account.move.send.wizard", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -91677,7 +91421,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.wizard", name: "has_access", f: base__has_access },
     rt::Method { model: "account.move.send.wizard", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.move.send.wizard", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.move.send.wizard", name: "modified", f: base__modified },
     rt::Method { model: "account.move.send.wizard", name: "onchange", f: base__onchange },
     rt::Method { model: "account.move.send.wizard", name: "read", f: base__read },
     rt::Method { model: "account.move.send.wizard", name: "search", f: base__search },
@@ -91729,7 +91472,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.partial.reconcile", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.partial.reconcile", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.partial.reconcile", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.partial.reconcile", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.partial.reconcile", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.partial.reconcile", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.partial.reconcile", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -91747,8 +91489,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.partial.reconcile", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.partial.reconcile", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.partial.reconcile", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.partial.reconcile", name: "_modified", f: base___modified },
-    rt::Method { model: "account.partial.reconcile", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.partial.reconcile", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.partial.reconcile", name: "_name@get", f: account_partial_reconcile___name_get },
     rt::Method { model: "account.partial.reconcile", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -91792,7 +91532,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.partial.reconcile", name: "has_access", f: base__has_access },
     rt::Method { model: "account.partial.reconcile", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.partial.reconcile", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.partial.reconcile", name: "modified", f: base__modified },
     rt::Method { model: "account.partial.reconcile", name: "onchange", f: base__onchange },
     rt::Method { model: "account.partial.reconcile", name: "read", f: base__read },
     rt::Method { model: "account.partial.reconcile", name: "search", f: base__search },
@@ -91890,7 +91629,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.payment", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.payment", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.payment", name: "_inverse_memo", f: account_payment___inverse_memo },
     rt::Method { model: "account.payment", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.payment", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
@@ -91928,8 +91666,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "account.payment", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "account.payment", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "account.payment", name: "_modified", f: base___modified },
-    rt::Method { model: "account.payment", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.payment", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.payment", name: "_name@get", f: account_payment___name_get },
     rt::Method { model: "account.payment", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -92028,7 +91764,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "account.payment", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "account.payment", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "account.payment", name: "modified", f: base__modified },
     rt::Method { model: "account.payment", name: "onchange", f: base__onchange },
     rt::Method { model: "account.payment", name: "read", f: base__read },
     rt::Method { model: "account.payment", name: "search", f: base__search },
@@ -92076,7 +91811,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.payment.method", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.method", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.payment.method", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.payment.method", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.payment.method", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.method", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -92094,8 +91828,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.payment.method", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.payment.method", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.payment.method", name: "_modified", f: base___modified },
-    rt::Method { model: "account.payment.method", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.payment.method", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.payment.method", name: "_name@get", f: account_payment_method___name_get },
     rt::Method { model: "account.payment.method", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -92133,7 +91865,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method", name: "has_access", f: base__has_access },
     rt::Method { model: "account.payment.method", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.payment.method", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.payment.method", name: "modified", f: base__modified },
     rt::Method { model: "account.payment.method", name: "onchange", f: base__onchange },
     rt::Method { model: "account.payment.method", name: "read", f: base__read },
     rt::Method { model: "account.payment.method", name: "search", f: base__search },
@@ -92179,7 +91910,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method.line", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.payment.method.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.method.line", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.payment.method.line", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.payment.method.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.payment.method.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.method.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -92197,8 +91927,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method.line", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.payment.method.line", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.payment.method.line", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.payment.method.line", name: "_modified", f: base___modified },
-    rt::Method { model: "account.payment.method.line", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.payment.method.line", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.payment.method.line", name: "_name@get", f: account_payment_method_line___name_get },
     rt::Method { model: "account.payment.method.line", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -92237,7 +91965,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method.line", name: "has_access", f: base__has_access },
     rt::Method { model: "account.payment.method.line", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.payment.method.line", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.payment.method.line", name: "modified", f: base__modified },
     rt::Method { model: "account.payment.method.line", name: "onchange", f: base__onchange },
     rt::Method { model: "account.payment.method.line", name: "read", f: base__read },
     rt::Method { model: "account.payment.method.line", name: "search", f: base__search },
@@ -92326,7 +92053,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.register", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.register", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.payment.register", name: "_init_payments", f: account_payment_register___init_payments },
-    rt::Method { model: "account.payment.register", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.payment.register", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.payment.register", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.register", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -92344,8 +92070,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.register", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.payment.register", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.payment.register", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.payment.register", name: "_modified", f: base___modified },
-    rt::Method { model: "account.payment.register", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.payment.register", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.payment.register", name: "_name@get", f: account_payment_register___name_get },
     rt::Method { model: "account.payment.register", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -92386,7 +92110,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.register", name: "has_access", f: base__has_access },
     rt::Method { model: "account.payment.register", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.payment.register", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.payment.register", name: "modified", f: base__modified },
     rt::Method { model: "account.payment.register", name: "onchange", f: base__onchange },
     rt::Method { model: "account.payment.register", name: "read", f: base__read },
     rt::Method { model: "account.payment.register", name: "search", f: base__search },
@@ -92440,7 +92163,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.payment.term", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.term", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.payment.term", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.payment.term", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.payment.term", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.term", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -92458,8 +92180,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.payment.term", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.payment.term", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.payment.term", name: "_modified", f: base___modified },
-    rt::Method { model: "account.payment.term", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.payment.term", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.payment.term", name: "_name@get", f: account_payment_term___name_get },
     rt::Method { model: "account.payment.term", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -92498,7 +92218,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term", name: "has_access", f: base__has_access },
     rt::Method { model: "account.payment.term", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.payment.term", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.payment.term", name: "modified", f: base__modified },
     rt::Method { model: "account.payment.term", name: "onchange", f: base__onchange },
     rt::Method { model: "account.payment.term", name: "read", f: base__read },
     rt::Method { model: "account.payment.term", name: "search", f: base__search },
@@ -92547,7 +92266,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term.line", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.payment.term.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.term.line", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.payment.term.line", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.payment.term.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.payment.term.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.term.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -92565,8 +92283,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term.line", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.payment.term.line", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.payment.term.line", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.payment.term.line", name: "_modified", f: base___modified },
-    rt::Method { model: "account.payment.term.line", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.payment.term.line", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.payment.term.line", name: "_name@get", f: account_payment_term_line___name_get },
     rt::Method { model: "account.payment.term.line", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -92604,7 +92320,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term.line", name: "has_access", f: base__has_access },
     rt::Method { model: "account.payment.term.line", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.payment.term.line", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.payment.term.line", name: "modified", f: base__modified },
     rt::Method { model: "account.payment.term.line", name: "onchange", f: base__onchange },
     rt::Method { model: "account.payment.term.line", name: "read", f: base__read },
     rt::Method { model: "account.payment.term.line", name: "search", f: base__search },
@@ -92711,7 +92426,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_import_base_line_extra_tax_data", f: account_tax___import_base_line_extra_tax_data },
     rt::Method { model: "account.tax", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.tax", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.tax", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.tax", name: "_inverse_tax_group_id", f: account_tax___inverse_tax_group_id },
     rt::Method { model: "account.tax", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.tax", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
@@ -92748,8 +92462,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "account.tax", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "account.tax", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "account.tax", name: "_modified", f: base___modified },
-    rt::Method { model: "account.tax", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.tax", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.tax", name: "_name@get", f: account_tax___name_get },
     rt::Method { model: "account.tax", name: "_normalize_target_factors", f: account_tax___normalize_target_factors },
@@ -92853,7 +92565,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "account.tax", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "account.tax", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "account.tax", name: "modified", f: base__modified },
     rt::Method { model: "account.tax", name: "onchange", f: base__onchange },
     rt::Method { model: "account.tax", name: "read", f: base__read },
     rt::Method { model: "account.tax", name: "search", f: base__search },
@@ -92899,7 +92610,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.group", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.tax.group", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.tax.group", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.tax.group", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.tax.group", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.tax.group", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.tax.group", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -92917,8 +92627,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.group", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.tax.group", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.tax.group", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.tax.group", name: "_modified", f: base___modified },
-    rt::Method { model: "account.tax.group", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.tax.group", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.tax.group", name: "_name@get", f: account_tax_group___name_get },
     rt::Method { model: "account.tax.group", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -92956,7 +92664,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.group", name: "has_access", f: base__has_access },
     rt::Method { model: "account.tax.group", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.tax.group", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.tax.group", name: "modified", f: base__modified },
     rt::Method { model: "account.tax.group", name: "onchange", f: base__onchange },
     rt::Method { model: "account.tax.group", name: "read", f: base__read },
     rt::Method { model: "account.tax.group", name: "search", f: base__search },
@@ -93003,7 +92710,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.repartition.line", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "account.tax.repartition.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.tax.repartition.line", name: "_init_column", f: base___init_column },
-    rt::Method { model: "account.tax.repartition.line", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "account.tax.repartition.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.tax.repartition.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.tax.repartition.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93021,8 +92727,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.repartition.line", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "account.tax.repartition.line", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "account.tax.repartition.line", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "account.tax.repartition.line", name: "_modified", f: base___modified },
-    rt::Method { model: "account.tax.repartition.line", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "account.tax.repartition.line", name: "_module@get", f: base___module_get },
     rt::Method { model: "account.tax.repartition.line", name: "_name@get", f: account_tax_repartition_line___name_get },
     rt::Method { model: "account.tax.repartition.line", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93060,7 +92764,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.repartition.line", name: "has_access", f: base__has_access },
     rt::Method { model: "account.tax.repartition.line", name: "is_transient", f: base__is_transient },
     rt::Method { model: "account.tax.repartition.line", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "account.tax.repartition.line", name: "modified", f: base__modified },
     rt::Method { model: "account.tax.repartition.line", name: "onchange", f: base__onchange },
     rt::Method { model: "account.tax.repartition.line", name: "read", f: base__read },
     rt::Method { model: "account.tax.repartition.line", name: "search", f: base__search },
@@ -93106,7 +92809,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.mixin", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "analytic.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "analytic.mixin", name: "_init_column", f: base___init_column },
-    rt::Method { model: "analytic.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "analytic.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "analytic.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "analytic.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93125,8 +92827,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.mixin", name: "_merge_distribution", f: analytic_mixin___merge_distribution },
     rt::Method { model: "analytic.mixin", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "analytic.mixin", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "analytic.mixin", name: "_modified", f: base___modified },
-    rt::Method { model: "analytic.mixin", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "analytic.mixin", name: "_modifiying_distribution_values", f: analytic_mixin___modifiying_distribution_values },
     rt::Method { model: "analytic.mixin", name: "_module@get", f: base___module_get },
     rt::Method { model: "analytic.mixin", name: "_name@get", f: analytic_mixin___name_get },
@@ -93167,7 +92867,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.mixin", name: "has_access", f: base__has_access },
     rt::Method { model: "analytic.mixin", name: "is_transient", f: base__is_transient },
     rt::Method { model: "analytic.mixin", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "analytic.mixin", name: "modified", f: base__modified },
     rt::Method { model: "analytic.mixin", name: "onchange", f: base__onchange },
     rt::Method { model: "analytic.mixin", name: "read", f: base__read },
     rt::Method { model: "analytic.mixin", name: "search", f: base__search },
@@ -93216,7 +92915,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.plan.fields.mixin", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_init_column", f: base___init_column },
-    rt::Method { model: "analytic.plan.fields.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93234,8 +92932,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.plan.fields.mixin", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "analytic.plan.fields.mixin", name: "_modified", f: base___modified },
-    rt::Method { model: "analytic.plan.fields.mixin", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_module@get", f: base___module_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_name@get", f: analytic_plan_fields_mixin___name_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93274,7 +92970,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.plan.fields.mixin", name: "has_access", f: base__has_access },
     rt::Method { model: "analytic.plan.fields.mixin", name: "is_transient", f: base__is_transient },
     rt::Method { model: "analytic.plan.fields.mixin", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "analytic.plan.fields.mixin", name: "modified", f: base__modified },
     rt::Method { model: "analytic.plan.fields.mixin", name: "onchange", f: base__onchange },
     rt::Method { model: "analytic.plan.fields.mixin", name: "read", f: base__read },
     rt::Method { model: "analytic.plan.fields.mixin", name: "search", f: base__search },
@@ -93317,7 +93012,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "base", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "base", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "base", name: "_init_column", f: base___init_column },
-    rt::Method { model: "base", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "base", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "base", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "base", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93335,8 +93029,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "base", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "base", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "base", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "base", name: "_modified", f: base___modified },
-    rt::Method { model: "base", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "base", name: "_module@get", f: base___module_get },
     rt::Method { model: "base", name: "_name@get", f: base___name_get },
     rt::Method { model: "base", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93373,7 +93065,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "base", name: "has_access", f: base__has_access },
     rt::Method { model: "base", name: "is_transient", f: base__is_transient },
     rt::Method { model: "base", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "base", name: "modified", f: base__modified },
     rt::Method { model: "base", name: "onchange", f: base__onchange },
     rt::Method { model: "base", name: "read", f: base__read },
     rt::Method { model: "base", name: "search", f: base__search },
@@ -93416,7 +93107,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.own", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "change.password.own", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "change.password.own", name: "_init_column", f: base___init_column },
-    rt::Method { model: "change.password.own", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "change.password.own", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "change.password.own", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "change.password.own", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93434,8 +93124,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.own", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "change.password.own", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "change.password.own", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "change.password.own", name: "_modified", f: base___modified },
-    rt::Method { model: "change.password.own", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "change.password.own", name: "_module@get", f: base___module_get },
     rt::Method { model: "change.password.own", name: "_name@get", f: change_password_own___name_get },
     rt::Method { model: "change.password.own", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93472,7 +93160,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.own", name: "has_access", f: base__has_access },
     rt::Method { model: "change.password.own", name: "is_transient", f: base__is_transient },
     rt::Method { model: "change.password.own", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "change.password.own", name: "modified", f: base__modified },
     rt::Method { model: "change.password.own", name: "onchange", f: base__onchange },
     rt::Method { model: "change.password.own", name: "read", f: base__read },
     rt::Method { model: "change.password.own", name: "search", f: base__search },
@@ -93515,7 +93202,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.user", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "change.password.user", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "change.password.user", name: "_init_column", f: base___init_column },
-    rt::Method { model: "change.password.user", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "change.password.user", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "change.password.user", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "change.password.user", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93533,8 +93219,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.user", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "change.password.user", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "change.password.user", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "change.password.user", name: "_modified", f: base___modified },
-    rt::Method { model: "change.password.user", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "change.password.user", name: "_module@get", f: base___module_get },
     rt::Method { model: "change.password.user", name: "_name@get", f: change_password_user___name_get },
     rt::Method { model: "change.password.user", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93571,7 +93255,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.user", name: "has_access", f: base__has_access },
     rt::Method { model: "change.password.user", name: "is_transient", f: base__is_transient },
     rt::Method { model: "change.password.user", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "change.password.user", name: "modified", f: base__modified },
     rt::Method { model: "change.password.user", name: "onchange", f: base__onchange },
     rt::Method { model: "change.password.user", name: "read", f: base__read },
     rt::Method { model: "change.password.user", name: "search", f: base__search },
@@ -93614,7 +93297,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.wizard", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "change.password.wizard", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "change.password.wizard", name: "_init_column", f: base___init_column },
-    rt::Method { model: "change.password.wizard", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "change.password.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "change.password.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "change.password.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93632,8 +93314,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.wizard", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "change.password.wizard", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "change.password.wizard", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "change.password.wizard", name: "_modified", f: base___modified },
-    rt::Method { model: "change.password.wizard", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "change.password.wizard", name: "_module@get", f: base___module_get },
     rt::Method { model: "change.password.wizard", name: "_name@get", f: change_password_wizard___name_get },
     rt::Method { model: "change.password.wizard", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93670,7 +93350,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.wizard", name: "has_access", f: base__has_access },
     rt::Method { model: "change.password.wizard", name: "is_transient", f: base__is_transient },
     rt::Method { model: "change.password.wizard", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "change.password.wizard", name: "modified", f: base__modified },
     rt::Method { model: "change.password.wizard", name: "onchange", f: base__onchange },
     rt::Method { model: "change.password.wizard", name: "read", f: base__read },
     rt::Method { model: "change.password.wizard", name: "search", f: base__search },
@@ -93713,7 +93392,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "decimal.precision", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "decimal.precision", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "decimal.precision", name: "_init_column", f: base___init_column },
-    rt::Method { model: "decimal.precision", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "decimal.precision", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "decimal.precision", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "decimal.precision", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93731,8 +93409,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "decimal.precision", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "decimal.precision", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "decimal.precision", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "decimal.precision", name: "_modified", f: base___modified },
-    rt::Method { model: "decimal.precision", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "decimal.precision", name: "_module@get", f: base___module_get },
     rt::Method { model: "decimal.precision", name: "_name@get", f: decimal_precision___name_get },
     rt::Method { model: "decimal.precision", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93770,7 +93446,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "decimal.precision", name: "has_access", f: base__has_access },
     rt::Method { model: "decimal.precision", name: "is_transient", f: base__is_transient },
     rt::Method { model: "decimal.precision", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "decimal.precision", name: "modified", f: base__modified },
     rt::Method { model: "decimal.precision", name: "onchange", f: base__onchange },
     rt::Method { model: "decimal.precision", name: "precision_get", f: decimal_precision__precision_get },
     rt::Method { model: "decimal.precision", name: "read", f: base__read },
@@ -93815,7 +93490,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.address.mixin", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "format.address.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "format.address.mixin", name: "_init_column", f: base___init_column },
-    rt::Method { model: "format.address.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "format.address.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "format.address.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "format.address.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93833,8 +93507,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.address.mixin", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "format.address.mixin", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "format.address.mixin", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "format.address.mixin", name: "_modified", f: base___modified },
-    rt::Method { model: "format.address.mixin", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "format.address.mixin", name: "_module@get", f: base___module_get },
     rt::Method { model: "format.address.mixin", name: "_name@get", f: format_address_mixin___name_get },
     rt::Method { model: "format.address.mixin", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93871,7 +93543,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.address.mixin", name: "has_access", f: base__has_access },
     rt::Method { model: "format.address.mixin", name: "is_transient", f: base__is_transient },
     rt::Method { model: "format.address.mixin", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "format.address.mixin", name: "modified", f: base__modified },
     rt::Method { model: "format.address.mixin", name: "onchange", f: base__onchange },
     rt::Method { model: "format.address.mixin", name: "read", f: base__read },
     rt::Method { model: "format.address.mixin", name: "search", f: base__search },
@@ -93914,7 +93585,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.vat.label.mixin", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "format.vat.label.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "format.vat.label.mixin", name: "_init_column", f: base___init_column },
-    rt::Method { model: "format.vat.label.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "format.vat.label.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "format.vat.label.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "format.vat.label.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -93932,8 +93602,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.vat.label.mixin", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "format.vat.label.mixin", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "format.vat.label.mixin", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "format.vat.label.mixin", name: "_modified", f: base___modified },
-    rt::Method { model: "format.vat.label.mixin", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "format.vat.label.mixin", name: "_module@get", f: base___module_get },
     rt::Method { model: "format.vat.label.mixin", name: "_name@get", f: format_vat_label_mixin___name_get },
     rt::Method { model: "format.vat.label.mixin", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -93970,7 +93638,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.vat.label.mixin", name: "has_access", f: base__has_access },
     rt::Method { model: "format.vat.label.mixin", name: "is_transient", f: base__is_transient },
     rt::Method { model: "format.vat.label.mixin", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "format.vat.label.mixin", name: "modified", f: base__modified },
     rt::Method { model: "format.vat.label.mixin", name: "onchange", f: base__onchange },
     rt::Method { model: "format.vat.label.mixin", name: "read", f: base__read },
     rt::Method { model: "format.vat.label.mixin", name: "search", f: base__search },
@@ -94018,7 +93685,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_url", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.act_url", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.act_url", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.act_url", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.act_url", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.act_url", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.act_url", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94036,8 +93702,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_url", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.act_url", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.act_url", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.act_url", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.act_url", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.act_url", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.act_url", name: "_name@get", f: ir_actions_act_url___name_get },
     rt::Method { model: "ir.actions.act_url", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94078,7 +93742,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_url", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.act_url", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.act_url", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.act_url", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.act_url", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.act_url", name: "read", f: base__read },
     rt::Method { model: "ir.actions.act_url", name: "search", f: base__search },
@@ -94132,7 +93795,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.act_window", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.act_window", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.act_window", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.act_window", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.act_window", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.act_window", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94150,8 +93812,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.act_window", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.act_window", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.act_window", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.act_window", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.act_window", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.act_window", name: "_name@get", f: ir_actions_act_window___name_get },
     rt::Method { model: "ir.actions.act_window", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94193,7 +93853,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.act_window", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.act_window", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.act_window", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.act_window", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.act_window", name: "read", f: ir_actions_act_window__read },
     rt::Method { model: "ir.actions.act_window", name: "search", f: base__search },
@@ -94237,7 +93896,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window.view", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.act_window.view", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.act_window.view", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.act_window.view", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.act_window.view", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.act_window.view", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.act_window.view", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94255,8 +93913,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window.view", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.act_window.view", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.act_window.view", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.act_window.view", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.act_window.view", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.act_window.view", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.act_window.view", name: "_name@get", f: ir_actions_act_window_view___name_get },
     rt::Method { model: "ir.actions.act_window.view", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94296,7 +93952,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window.view", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.act_window.view", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.act_window.view", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.act_window.view", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.act_window.view", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.act_window.view", name: "read", f: base__read },
     rt::Method { model: "ir.actions.act_window.view", name: "search", f: base__search },
@@ -94344,7 +93999,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window_close", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.act_window_close", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.act_window_close", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.act_window_close", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.act_window_close", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.act_window_close", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.act_window_close", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94362,8 +94016,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window_close", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.act_window_close", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.act_window_close", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.act_window_close", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.act_window_close", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.act_window_close", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.act_window_close", name: "_name@get", f: ir_actions_act_window_close___name_get },
     rt::Method { model: "ir.actions.act_window_close", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94404,7 +94056,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window_close", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.act_window_close", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.act_window_close", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.act_window_close", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.act_window_close", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.act_window_close", name: "read", f: base__read },
     rt::Method { model: "ir.actions.act_window_close", name: "search", f: base__search },
@@ -94453,7 +94104,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.actions", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.actions", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.actions", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.actions", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.actions", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.actions", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.actions", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94471,8 +94121,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.actions", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.actions", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.actions", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.actions", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.actions", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.actions", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.actions", name: "_name@get", f: ir_actions_actions___name_get },
     rt::Method { model: "ir.actions.actions", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94513,7 +94161,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.actions", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.actions", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.actions", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.actions", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.actions", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.actions", name: "read", f: base__read },
     rt::Method { model: "ir.actions.actions", name: "search", f: base__search },
@@ -94562,7 +94209,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.client", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.client", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.client", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.client", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.client", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.client", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.client", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94580,8 +94226,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.client", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.client", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.client", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.client", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.client", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.client", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.client", name: "_name@get", f: ir_actions_client___name_get },
     rt::Method { model: "ir.actions.client", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94622,7 +94266,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.client", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.client", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.client", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.client", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.client", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.client", name: "read", f: base__read },
     rt::Method { model: "ir.actions.client", name: "search", f: base__search },
@@ -94676,7 +94319,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.report", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.report", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.report", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.report", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.report", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.report", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94694,8 +94336,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.report", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.report", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.report", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.report", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.report", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.report", name: "_name@get", f: ir_actions_report___name_get },
     rt::Method { model: "ir.actions.report", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94743,7 +94383,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.report", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.report", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.report", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.report", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.report", name: "read", f: base__read },
     rt::Method { model: "ir.actions.report", name: "report_action", f: ir_actions_report__report_action },
@@ -94796,7 +94435,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.server", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.server", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.server", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.server", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.server", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.server", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94814,8 +94452,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.server", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.server", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.server", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.server", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.server", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.server", name: "_name@get", f: ir_actions_server___name_get },
     rt::Method { model: "ir.actions.server", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94857,7 +94493,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.server", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.server", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.server", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.server", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.server", name: "read", f: base__read },
     rt::Method { model: "ir.actions.server", name: "search", f: base__search },
@@ -94900,7 +94535,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server.history", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.server.history", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.server.history", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.server.history", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.server.history", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.server.history", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.server.history", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -94918,8 +94552,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server.history", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.server.history", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.server.history", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.server.history", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.server.history", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.server.history", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.server.history", name: "_name@get", f: ir_actions_server_history___name_get },
     rt::Method { model: "ir.actions.server.history", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -94957,7 +94589,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server.history", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.server.history", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.server.history", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.server.history", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.server.history", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.server.history", name: "read", f: base__read },
     rt::Method { model: "ir.actions.server.history", name: "search", f: base__search },
@@ -95000,7 +94631,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.todo", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.actions.todo", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.todo", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.actions.todo", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.actions.todo", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.actions.todo", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.todo", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95018,8 +94648,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.todo", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.actions.todo", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.actions.todo", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.actions.todo", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.actions.todo", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.actions.todo", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.actions.todo", name: "_name@get", f: ir_actions_todo___name_get },
     rt::Method { model: "ir.actions.todo", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95060,7 +94688,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.todo", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.todo", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.actions.todo", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.actions.todo", name: "modified", f: base__modified },
     rt::Method { model: "ir.actions.todo", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.actions.todo", name: "read", f: base__read },
     rt::Method { model: "ir.actions.todo", name: "search", f: base__search },
@@ -95105,7 +94732,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.config_parameter", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.config_parameter", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.config_parameter", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.config_parameter", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.config_parameter", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.config_parameter", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.config_parameter", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95123,8 +94749,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.config_parameter", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.config_parameter", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.config_parameter", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.config_parameter", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.config_parameter", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.config_parameter", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.config_parameter", name: "_name@get", f: ir_config_parameter___name_get },
     rt::Method { model: "ir.config_parameter", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95165,7 +94789,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.config_parameter", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.config_parameter", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.config_parameter", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.config_parameter", name: "modified", f: base__modified },
     rt::Method { model: "ir.config_parameter", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.config_parameter", name: "read", f: base__read },
     rt::Method { model: "ir.config_parameter", name: "search", f: base__search },
@@ -95210,7 +94833,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.cron", name: "_inherits@get", f: ir_cron___inherits_get },
     rt::Method { model: "ir.cron", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.cron", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.cron", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.cron", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.cron", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95228,8 +94850,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.cron", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.cron", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.cron", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.cron", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.cron", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.cron", name: "_name@get", f: ir_cron___name_get },
     rt::Method { model: "ir.cron", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95271,7 +94891,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.cron", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.cron", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.cron", name: "modified", f: base__modified },
     rt::Method { model: "ir.cron", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.cron", name: "read", f: base__read },
     rt::Method { model: "ir.cron", name: "search", f: base__search },
@@ -95315,7 +94934,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.progress", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.cron.progress", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.cron.progress", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.cron.progress", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.cron.progress", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.cron.progress", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.cron.progress", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95333,8 +94951,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.progress", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.cron.progress", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.cron.progress", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.cron.progress", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.cron.progress", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.cron.progress", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.cron.progress", name: "_name@get", f: ir_cron_progress___name_get },
     rt::Method { model: "ir.cron.progress", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95372,7 +94988,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.progress", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.cron.progress", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.cron.progress", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.cron.progress", name: "modified", f: base__modified },
     rt::Method { model: "ir.cron.progress", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.cron.progress", name: "read", f: base__read },
     rt::Method { model: "ir.cron.progress", name: "search", f: base__search },
@@ -95415,7 +95030,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.trigger", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.cron.trigger", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.cron.trigger", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.cron.trigger", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.cron.trigger", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.cron.trigger", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.cron.trigger", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95433,8 +95047,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.trigger", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.cron.trigger", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.cron.trigger", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.cron.trigger", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.cron.trigger", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.cron.trigger", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.cron.trigger", name: "_name@get", f: ir_cron_trigger___name_get },
     rt::Method { model: "ir.cron.trigger", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95472,7 +95084,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.trigger", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.cron.trigger", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.cron.trigger", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.cron.trigger", name: "modified", f: base__modified },
     rt::Method { model: "ir.cron.trigger", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.cron.trigger", name: "read", f: base__read },
     rt::Method { model: "ir.cron.trigger", name: "search", f: base__search },
@@ -95518,7 +95129,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.default", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.default", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.default", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.default", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.default", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.default", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.default", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95536,8 +95146,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.default", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.default", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.default", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.default", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.default", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.default", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.default", name: "_name@get", f: ir_default___name_get },
     rt::Method { model: "ir.default", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95577,7 +95185,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.default", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.default", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.default", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.default", name: "modified", f: base__modified },
     rt::Method { model: "ir.default", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.default", name: "read", f: base__read },
     rt::Method { model: "ir.default", name: "search", f: base__search },
@@ -95625,7 +95232,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.embedded.actions", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.embedded.actions", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.embedded.actions", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.embedded.actions", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.embedded.actions", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.embedded.actions", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.embedded.actions", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95643,8 +95249,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.embedded.actions", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.embedded.actions", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.embedded.actions", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.embedded.actions", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.embedded.actions", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.embedded.actions", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.embedded.actions", name: "_name@get", f: ir_embedded_actions___name_get },
     rt::Method { model: "ir.embedded.actions", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95684,7 +95288,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.embedded.actions", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.embedded.actions", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.embedded.actions", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.embedded.actions", name: "modified", f: base__modified },
     rt::Method { model: "ir.embedded.actions", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.embedded.actions", name: "read", f: base__read },
     rt::Method { model: "ir.embedded.actions", name: "search", f: base__search },
@@ -95729,7 +95332,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.model", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.model", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.model", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.model", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95747,8 +95349,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.model", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.model", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.model", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.model", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.model", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.model", name: "_name@get", f: ir_model___name_get },
     rt::Method { model: "ir.model", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95786,7 +95386,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.model", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.model", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.model", name: "modified", f: base__modified },
     rt::Method { model: "ir.model", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.model", name: "read", f: base__read },
     rt::Method { model: "ir.model", name: "search", f: base__search },
@@ -95829,7 +95428,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.access", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.model.access", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.access", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.model.access", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.model.access", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.model.access", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.access", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95848,8 +95446,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.access", name: "_make_access_error", f: ir_model_access___make_access_error },
     rt::Method { model: "ir.model.access", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.model.access", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.model.access", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.model.access", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.model.access", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.model.access", name: "_name@get", f: ir_model_access___name_get },
     rt::Method { model: "ir.model.access", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95891,7 +95487,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.access", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.model.access", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.model.access", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.model.access", name: "modified", f: base__modified },
     rt::Method { model: "ir.model.access", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.model.access", name: "read", f: base__read },
     rt::Method { model: "ir.model.access", name: "search", f: base__search },
@@ -95935,7 +95530,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.constraint", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.model.constraint", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.constraint", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.model.constraint", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.model.constraint", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.model.constraint", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.constraint", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -95953,8 +95547,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.constraint", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.model.constraint", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.model.constraint", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.model.constraint", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.model.constraint", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.model.constraint", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.model.constraint", name: "_name@get", f: ir_model_constraint___name_get },
     rt::Method { model: "ir.model.constraint", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -95992,7 +95584,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.constraint", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.model.constraint", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.model.constraint", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.model.constraint", name: "modified", f: base__modified },
     rt::Method { model: "ir.model.constraint", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.model.constraint", name: "read", f: base__read },
     rt::Method { model: "ir.model.constraint", name: "search", f: base__search },
@@ -96034,7 +95625,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.data", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.model.data", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.data", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.model.data", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.model.data", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.model.data", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.data", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -96052,8 +95642,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.data", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.model.data", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.model.data", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.model.data", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.model.data", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.model.data", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.model.data", name: "_name@get", f: ir_model_data___name_get },
     rt::Method { model: "ir.model.data", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -96094,7 +95682,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.data", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.model.data", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.model.data", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.model.data", name: "modified", f: base__modified },
     rt::Method { model: "ir.model.data", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.model.data", name: "read", f: base__read },
     rt::Method { model: "ir.model.data", name: "search", f: base__search },
@@ -96138,7 +95725,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.model.fields", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.fields", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.model.fields", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.model.fields", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.model.fields", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.fields", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -96156,8 +95742,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.model.fields", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.model.fields", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.model.fields", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.model.fields", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.model.fields", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.model.fields", name: "_name@get", f: ir_model_fields___name_get },
     rt::Method { model: "ir.model.fields", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -96197,7 +95781,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.model.fields", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.model.fields", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.model.fields", name: "modified", f: base__modified },
     rt::Method { model: "ir.model.fields", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.model.fields", name: "read", f: base__read },
     rt::Method { model: "ir.model.fields", name: "search", f: base__search },
@@ -96239,7 +95822,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields.selection", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.model.fields.selection", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.fields.selection", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.model.fields.selection", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.model.fields.selection", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.model.fields.selection", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.fields.selection", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -96257,8 +95839,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields.selection", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.model.fields.selection", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.model.fields.selection", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.model.fields.selection", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.model.fields.selection", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.model.fields.selection", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.model.fields.selection", name: "_name@get", f: ir_model_fields_selection___name_get },
     rt::Method { model: "ir.model.fields.selection", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -96296,7 +95876,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields.selection", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.model.fields.selection", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.model.fields.selection", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.model.fields.selection", name: "modified", f: base__modified },
     rt::Method { model: "ir.model.fields.selection", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.model.fields.selection", name: "read", f: base__read },
     rt::Method { model: "ir.model.fields.selection", name: "search", f: base__search },
@@ -96338,7 +95917,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.inherit", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.model.inherit", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.inherit", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.model.inherit", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.model.inherit", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.model.inherit", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.inherit", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -96356,8 +95934,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.inherit", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.model.inherit", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.model.inherit", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.model.inherit", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.model.inherit", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.model.inherit", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.model.inherit", name: "_name@get", f: ir_model_inherit___name_get },
     rt::Method { model: "ir.model.inherit", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -96394,7 +95970,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.inherit", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.model.inherit", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.model.inherit", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.model.inherit", name: "modified", f: base__modified },
     rt::Method { model: "ir.model.inherit", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.model.inherit", name: "read", f: base__read },
     rt::Method { model: "ir.model.inherit", name: "search", f: base__search },
@@ -96437,7 +96012,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.relation", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.model.relation", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.relation", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.model.relation", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.model.relation", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.model.relation", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.relation", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -96455,8 +96029,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.relation", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.model.relation", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.model.relation", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.model.relation", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.model.relation", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.model.relation", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.model.relation", name: "_name@get", f: ir_model_relation___name_get },
     rt::Method { model: "ir.model.relation", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -96494,7 +96066,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.relation", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.model.relation", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.model.relation", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.model.relation", name: "modified", f: base__modified },
     rt::Method { model: "ir.model.relation", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.model.relation", name: "read", f: base__read },
     rt::Method { model: "ir.model.relation", name: "search", f: base__search },
@@ -96542,7 +96113,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.rule", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.rule", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.rule", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.rule", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.rule", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.rule", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.rule", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -96561,8 +96131,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.rule", name: "_make_access_error", f: ir_rule___make_access_error },
     rt::Method { model: "ir.rule", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.rule", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.rule", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.rule", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.rule", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.rule", name: "_name@get", f: ir_rule___name_get },
     rt::Method { model: "ir.rule", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -96601,7 +96169,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.rule", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.rule", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.rule", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.rule", name: "modified", f: base__modified },
     rt::Method { model: "ir.rule", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.rule", name: "read", f: base__read },
     rt::Method { model: "ir.rule", name: "search", f: base__search },
@@ -96648,7 +96215,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.sequence", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.sequence", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.sequence", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.sequence", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.sequence", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.sequence", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -96666,8 +96232,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.sequence", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.sequence", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.sequence", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.sequence", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.sequence", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.sequence", name: "_name@get", f: ir_sequence___name_get },
     rt::Method { model: "ir.sequence", name: "_next", f: ir_sequence___next },
@@ -96710,7 +96274,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.sequence", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.sequence", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.sequence", name: "modified", f: base__modified },
     rt::Method { model: "ir.sequence", name: "next_by_code", f: ir_sequence__next_by_code },
     rt::Method { model: "ir.sequence", name: "next_by_id", f: ir_sequence__next_by_id },
     rt::Method { model: "ir.sequence", name: "onchange", f: base__onchange },
@@ -96758,7 +96321,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence.date_range", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.sequence.date_range", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.sequence.date_range", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.sequence.date_range", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.sequence.date_range", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.sequence.date_range", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.sequence.date_range", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -96776,8 +96338,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence.date_range", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.sequence.date_range", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.sequence.date_range", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.sequence.date_range", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.sequence.date_range", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.sequence.date_range", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.sequence.date_range", name: "_name@get", f: ir_sequence_date_range___name_get },
     rt::Method { model: "ir.sequence.date_range", name: "_next", f: ir_sequence_date_range___next },
@@ -96819,7 +96379,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence.date_range", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.sequence.date_range", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.sequence.date_range", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.sequence.date_range", name: "modified", f: base__modified },
     rt::Method { model: "ir.sequence.date_range", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.sequence.date_range", name: "read", f: base__read },
     rt::Method { model: "ir.sequence.date_range", name: "search", f: base__search },
@@ -96874,7 +96433,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.ui.view", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.ui.view", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.ui.view", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.ui.view", name: "_inverse_arch", f: ir_ui_view___inverse_arch },
     rt::Method { model: "ir.ui.view", name: "_inverse_arch_base", f: ir_ui_view___inverse_arch_base },
     rt::Method { model: "ir.ui.view", name: "_inverse_compute_model_id", f: ir_ui_view___inverse_compute_model_id },
@@ -96895,8 +96453,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.ui.view", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.ui.view", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.ui.view", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.ui.view", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.ui.view", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.ui.view", name: "_name@get", f: ir_ui_view___name_get },
     rt::Method { model: "ir.ui.view", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -96939,7 +96495,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.ui.view", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.ui.view", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.ui.view", name: "modified", f: base__modified },
     rt::Method { model: "ir.ui.view", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.ui.view", name: "read", f: base__read },
     rt::Method { model: "ir.ui.view", name: "search", f: base__search },
@@ -96983,7 +96538,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view.custom", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.ui.view.custom", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.ui.view.custom", name: "_init_column", f: base___init_column },
-    rt::Method { model: "ir.ui.view.custom", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "ir.ui.view.custom", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "ir.ui.view.custom", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.ui.view.custom", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -97001,8 +96555,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view.custom", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "ir.ui.view.custom", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "ir.ui.view.custom", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "ir.ui.view.custom", name: "_modified", f: base___modified },
-    rt::Method { model: "ir.ui.view.custom", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "ir.ui.view.custom", name: "_module@get", f: base___module_get },
     rt::Method { model: "ir.ui.view.custom", name: "_name@get", f: ir_ui_view_custom___name_get },
     rt::Method { model: "ir.ui.view.custom", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97041,7 +96593,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view.custom", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.ui.view.custom", name: "is_transient", f: base__is_transient },
     rt::Method { model: "ir.ui.view.custom", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "ir.ui.view.custom", name: "modified", f: base__modified },
     rt::Method { model: "ir.ui.view.custom", name: "onchange", f: base__onchange },
     rt::Method { model: "ir.ui.view.custom", name: "read", f: base__read },
     rt::Method { model: "ir.ui.view.custom", name: "search", f: base__search },
@@ -97084,7 +96635,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.activity", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.activity", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.activity", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.activity", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.activity", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.activity", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -97103,8 +96653,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity", name: "_make_access_error", f: mail_activity___make_access_error },
     rt::Method { model: "mail.activity", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.activity", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.activity", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.activity", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.activity", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.activity", name: "_name@get", f: mail_activity___name_get },
     rt::Method { model: "mail.activity", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97147,7 +96695,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.activity", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.activity", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.activity", name: "modified", f: base__modified },
     rt::Method { model: "mail.activity", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.activity", name: "read", f: base__read },
     rt::Method { model: "mail.activity", name: "search", f: base__search },
@@ -97191,7 +96738,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.activity.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.activity.mixin", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.activity.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.activity.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.activity.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.activity.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -97209,8 +96755,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.activity.mixin", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.activity.mixin", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.activity.mixin", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.activity.mixin", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.activity.mixin", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.activity.mixin", name: "_name@get", f: mail_activity_mixin___name_get },
     rt::Method { model: "mail.activity.mixin", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97247,7 +96791,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.activity.mixin", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.activity.mixin", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.activity.mixin", name: "modified", f: base__modified },
     rt::Method { model: "mail.activity.mixin", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.activity.mixin", name: "read", f: base__read },
     rt::Method { model: "mail.activity.mixin", name: "search", f: base__search },
@@ -97296,7 +96839,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.alias", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.alias", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.alias", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.alias", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.alias", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.alias", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -97314,8 +96856,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.alias", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.alias", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.alias", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.alias", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.alias", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.alias", name: "_name@get", f: mail_alias___name_get },
     rt::Method { model: "mail.alias", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97356,7 +96896,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.alias", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.alias", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.alias", name: "modified", f: base__modified },
     rt::Method { model: "mail.alias", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.alias", name: "read", f: base__read },
     rt::Method { model: "mail.alias", name: "search", f: base__search },
@@ -97402,7 +96941,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias.domain", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.alias.domain", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.alias.domain", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.alias.domain", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.alias.domain", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.alias.domain", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.alias.domain", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -97420,8 +96958,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias.domain", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.alias.domain", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.alias.domain", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.alias.domain", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.alias.domain", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.alias.domain", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.alias.domain", name: "_name@get", f: mail_alias_domain___name_get },
     rt::Method { model: "mail.alias.domain", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97461,7 +96997,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias.domain", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.alias.domain", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.alias.domain", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.alias.domain", name: "modified", f: base__modified },
     rt::Method { model: "mail.alias.domain", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.alias.domain", name: "read", f: base__read },
     rt::Method { model: "mail.alias.domain", name: "search", f: base__search },
@@ -97509,7 +97044,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.followers", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.followers", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.followers", name: "_insert_followers", f: mail_followers___insert_followers },
-    rt::Method { model: "mail.followers", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.followers", name: "_invalidate_documents", f: mail_followers___invalidate_documents },
     rt::Method { model: "mail.followers", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.followers", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -97528,8 +97062,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.followers", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.followers", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.followers", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.followers", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.followers", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.followers", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.followers", name: "_name@get", f: mail_followers___name_get },
     rt::Method { model: "mail.followers", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97567,7 +97099,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.followers", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.followers", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.followers", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.followers", name: "modified", f: base__modified },
     rt::Method { model: "mail.followers", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.followers", name: "read", f: base__read },
     rt::Method { model: "mail.followers", name: "search", f: base__search },
@@ -97612,7 +97143,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.guest", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.guest", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.guest", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.guest", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.guest", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.guest", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.guest", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -97630,8 +97160,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.guest", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.guest", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.guest", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.guest", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.guest", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.guest", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.guest", name: "_name@get", f: mail_guest___name_get },
     rt::Method { model: "mail.guest", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97668,7 +97196,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.guest", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.guest", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.guest", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.guest", name: "modified", f: base__modified },
     rt::Method { model: "mail.guest", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.guest", name: "read", f: base__read },
     rt::Method { model: "mail.guest", name: "search", f: base__search },
@@ -97727,7 +97254,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.message", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.message", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.message", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.message", name: "_invalidate_documents", f: mail_message___invalidate_documents },
     rt::Method { model: "mail.message", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.message", name: "_is_thread_message", f: mail_message___is_thread_message },
@@ -97749,8 +97275,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message", name: "_make_access_error", f: mail_message___make_access_error },
     rt::Method { model: "mail.message", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.message", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.message", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.message", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.message", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.message", name: "_name@get", f: mail_message___name_get },
     rt::Method { model: "mail.message", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97796,7 +97320,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.message", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.message", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.message", name: "modified", f: base__modified },
     rt::Method { model: "mail.message", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.message", name: "read", f: mail_message__read },
     rt::Method { model: "mail.message", name: "search", f: base__search },
@@ -97842,7 +97365,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message.subtype", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.message.subtype", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.message.subtype", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.message.subtype", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.message.subtype", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.message.subtype", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.message.subtype", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -97860,8 +97382,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message.subtype", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.message.subtype", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.message.subtype", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.message.subtype", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.message.subtype", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.message.subtype", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.message.subtype", name: "_name@get", f: mail_message_subtype___name_get },
     rt::Method { model: "mail.message.subtype", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -97901,7 +97421,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message.subtype", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.message.subtype", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.message.subtype", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.message.subtype", name: "modified", f: base__modified },
     rt::Method { model: "mail.message.subtype", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.message.subtype", name: "read", f: base__read },
     rt::Method { model: "mail.message.subtype", name: "search", f: base__search },
@@ -97945,7 +97464,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.notification", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.notification", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.notification", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.notification", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.notification", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.notification", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.notification", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -97963,8 +97481,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.notification", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.notification", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.notification", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.notification", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.notification", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.notification", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.notification", name: "_name@get", f: mail_notification___name_get },
     rt::Method { model: "mail.notification", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -98004,7 +97520,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.notification", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.notification", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.notification", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.notification", name: "modified", f: base__modified },
     rt::Method { model: "mail.notification", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.notification", name: "read", f: base__read },
     rt::Method { model: "mail.notification", name: "search", f: base__search },
@@ -98049,7 +97564,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.scheduled.message", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.scheduled.message", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.scheduled.message", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.scheduled.message", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.scheduled.message", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.scheduled.message", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.scheduled.message", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -98067,8 +97581,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.scheduled.message", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.scheduled.message", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.scheduled.message", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.scheduled.message", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.scheduled.message", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.scheduled.message", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.scheduled.message", name: "_name@get", f: mail_scheduled_message___name_get },
     rt::Method { model: "mail.scheduled.message", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -98106,7 +97618,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.scheduled.message", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.scheduled.message", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.scheduled.message", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.scheduled.message", name: "modified", f: base__modified },
     rt::Method { model: "mail.scheduled.message", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.scheduled.message", name: "read", f: base__read },
     rt::Method { model: "mail.scheduled.message", name: "search", f: base__search },
@@ -98167,7 +97678,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.thread", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.thread", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.thread", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.thread", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.thread", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "mail.thread", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -98203,8 +97713,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "mail.thread", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "mail.thread", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "mail.thread", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.thread", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.thread", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.thread", name: "_name@get", f: mail_thread___name_get },
     rt::Method { model: "mail.thread", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -98287,7 +97795,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "mail.thread", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "mail.thread", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "mail.thread", name: "modified", f: base__modified },
     rt::Method { model: "mail.thread", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.thread", name: "read", f: base__read },
     rt::Method { model: "mail.thread", name: "search", f: base__search },
@@ -98348,7 +97855,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.thread.main.attachment", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.thread.main.attachment", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.thread.main.attachment", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.thread.main.attachment", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.thread.main.attachment", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "mail.thread.main.attachment", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -98385,8 +97891,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "mail.thread.main.attachment", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "mail.thread.main.attachment", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "mail.thread.main.attachment", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.thread.main.attachment", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.thread.main.attachment", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.thread.main.attachment", name: "_name@get", f: mail_thread_main_attachment___name_get },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -98469,7 +97973,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "mail.thread.main.attachment", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "mail.thread.main.attachment", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "mail.thread.main.attachment", name: "modified", f: base__modified },
     rt::Method { model: "mail.thread.main.attachment", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.thread.main.attachment", name: "read", f: base__read },
     rt::Method { model: "mail.thread.main.attachment", name: "search", f: base__search },
@@ -98517,7 +98020,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "mail.tracking.value", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.tracking.value", name: "_init_column", f: base___init_column },
-    rt::Method { model: "mail.tracking.value", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "mail.tracking.value", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.tracking.value", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.tracking.value", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -98535,8 +98037,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "mail.tracking.value", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "mail.tracking.value", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "mail.tracking.value", name: "_modified", f: base___modified },
-    rt::Method { model: "mail.tracking.value", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "mail.tracking.value", name: "_module@get", f: base___module_get },
     rt::Method { model: "mail.tracking.value", name: "_name@get", f: mail_tracking_value___name_get },
     rt::Method { model: "mail.tracking.value", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -98577,7 +98077,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "has_access", f: base__has_access },
     rt::Method { model: "mail.tracking.value", name: "is_transient", f: base__is_transient },
     rt::Method { model: "mail.tracking.value", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "mail.tracking.value", name: "modified", f: base__modified },
     rt::Method { model: "mail.tracking.value", name: "onchange", f: base__onchange },
     rt::Method { model: "mail.tracking.value", name: "read", f: base__read },
     rt::Method { model: "mail.tracking.value", name: "search", f: base__search },
@@ -98627,7 +98126,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "payment.transaction", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "payment.transaction", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "payment.transaction", name: "_init_column", f: base___init_column },
-    rt::Method { model: "payment.transaction", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "payment.transaction", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "payment.transaction", name: "_log_message_on_linked_documents", f: payment_transaction___log_message_on_linked_documents },
     rt::Method { model: "payment.transaction", name: "_log_received_message", f: payment_transaction___log_received_message },
@@ -98648,8 +98146,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "payment.transaction", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "payment.transaction", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "payment.transaction", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "payment.transaction", name: "_modified", f: base___modified },
-    rt::Method { model: "payment.transaction", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "payment.transaction", name: "_module@get", f: base___module_get },
     rt::Method { model: "payment.transaction", name: "_name@get", f: payment_transaction___name_get },
     rt::Method { model: "payment.transaction", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -98693,7 +98189,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "payment.transaction", name: "has_access", f: base__has_access },
     rt::Method { model: "payment.transaction", name: "is_transient", f: base__is_transient },
     rt::Method { model: "payment.transaction", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "payment.transaction", name: "modified", f: base__modified },
     rt::Method { model: "payment.transaction", name: "onchange", f: base__onchange },
     rt::Method { model: "payment.transaction", name: "read", f: base__read },
     rt::Method { model: "payment.transaction", name: "search", f: base__search },
@@ -98737,7 +98232,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "portal.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "portal.mixin", name: "_init_column", f: base___init_column },
-    rt::Method { model: "portal.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "portal.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "portal.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "portal.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -98755,8 +98249,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "portal.mixin", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "portal.mixin", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "portal.mixin", name: "_modified", f: base___modified },
-    rt::Method { model: "portal.mixin", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "portal.mixin", name: "_module@get", f: base___module_get },
     rt::Method { model: "portal.mixin", name: "_name@get", f: portal_mixin___name_get },
     rt::Method { model: "portal.mixin", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -98795,7 +98287,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "has_access", f: base__has_access },
     rt::Method { model: "portal.mixin", name: "is_transient", f: base__is_transient },
     rt::Method { model: "portal.mixin", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "portal.mixin", name: "modified", f: base__modified },
     rt::Method { model: "portal.mixin", name: "onchange", f: base__onchange },
     rt::Method { model: "portal.mixin", name: "read", f: base__read },
     rt::Method { model: "portal.mixin", name: "search", f: base__search },
@@ -98843,7 +98334,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.catalog.mixin", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "product.catalog.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "product.catalog.mixin", name: "_init_column", f: base___init_column },
-    rt::Method { model: "product.catalog.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "product.catalog.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.catalog.mixin", name: "_is_readonly", f: product_catalog_mixin___is_readonly },
     rt::Method { model: "product.catalog.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -98862,8 +98352,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.catalog.mixin", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "product.catalog.mixin", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "product.catalog.mixin", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "product.catalog.mixin", name: "_modified", f: base___modified },
-    rt::Method { model: "product.catalog.mixin", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "product.catalog.mixin", name: "_module@get", f: base___module_get },
     rt::Method { model: "product.catalog.mixin", name: "_name@get", f: product_catalog_mixin___name_get },
     rt::Method { model: "product.catalog.mixin", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -98901,7 +98389,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.catalog.mixin", name: "has_access", f: base__has_access },
     rt::Method { model: "product.catalog.mixin", name: "is_transient", f: base__is_transient },
     rt::Method { model: "product.catalog.mixin", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "product.catalog.mixin", name: "modified", f: base__modified },
     rt::Method { model: "product.catalog.mixin", name: "onchange", f: base__onchange },
     rt::Method { model: "product.catalog.mixin", name: "read", f: base__read },
     rt::Method { model: "product.catalog.mixin", name: "search", f: base__search },
@@ -98963,7 +98450,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "product.category", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "product.category", name: "_init_column", f: base___init_column },
-    rt::Method { model: "product.category", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "product.category", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.category", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "product.category", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -98999,8 +98485,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "product.category", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "product.category", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "product.category", name: "_modified", f: base___modified },
-    rt::Method { model: "product.category", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "product.category", name: "_module@get", f: base___module_get },
     rt::Method { model: "product.category", name: "_name@get", f: product_category___name_get },
     rt::Method { model: "product.category", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -99085,7 +98569,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "product.category", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "product.category", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "product.category", name: "modified", f: base__modified },
     rt::Method { model: "product.category", name: "onchange", f: base__onchange },
     rt::Method { model: "product.category", name: "read", f: base__read },
     rt::Method { model: "product.category", name: "search", f: base__search },
@@ -99159,7 +98642,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "product.product", name: "_inherits@get", f: product_product___inherits_get },
     rt::Method { model: "product.product", name: "_init_column", f: base___init_column },
-    rt::Method { model: "product.product", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "product.product", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.product", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "product.product", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -99195,8 +98677,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "product.product", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "product.product", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "product.product", name: "_modified", f: base___modified },
-    rt::Method { model: "product.product", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "product.product", name: "_module@get", f: base___module_get },
     rt::Method { model: "product.product", name: "_name@get", f: product_product___name_get },
     rt::Method { model: "product.product", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -99287,7 +98767,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "product.product", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "product.product", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "product.product", name: "modified", f: base__modified },
     rt::Method { model: "product.product", name: "onchange", f: base__onchange },
     rt::Method { model: "product.product", name: "read", f: base__read },
     rt::Method { model: "product.product", name: "search", f: base__search },
@@ -99333,7 +98812,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.supplierinfo", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "product.supplierinfo", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "product.supplierinfo", name: "_init_column", f: base___init_column },
-    rt::Method { model: "product.supplierinfo", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "product.supplierinfo", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.supplierinfo", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "product.supplierinfo", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -99351,8 +98829,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.supplierinfo", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "product.supplierinfo", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "product.supplierinfo", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "product.supplierinfo", name: "_modified", f: base___modified },
-    rt::Method { model: "product.supplierinfo", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "product.supplierinfo", name: "_module@get", f: base___module_get },
     rt::Method { model: "product.supplierinfo", name: "_name@get", f: product_supplierinfo___name_get },
     rt::Method { model: "product.supplierinfo", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -99393,7 +98869,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.supplierinfo", name: "has_access", f: base__has_access },
     rt::Method { model: "product.supplierinfo", name: "is_transient", f: base__is_transient },
     rt::Method { model: "product.supplierinfo", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "product.supplierinfo", name: "modified", f: base__modified },
     rt::Method { model: "product.supplierinfo", name: "onchange", f: base__onchange },
     rt::Method { model: "product.supplierinfo", name: "read", f: base__read },
     rt::Method { model: "product.supplierinfo", name: "search", f: base__search },
@@ -99494,7 +98969,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "product.template", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "product.template", name: "_init_column", f: base___init_column },
-    rt::Method { model: "product.template", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "product.template", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.template", name: "_is_combination_possible", f: product_template___is_combination_possible },
     rt::Method { model: "product.template", name: "_is_combination_possible_by_config", f: product_template___is_combination_possible_by_config },
@@ -99532,8 +99006,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "product.template", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "product.template", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "product.template", name: "_modified", f: base___modified },
-    rt::Method { model: "product.template", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "product.template", name: "_module@get", f: base___module_get },
     rt::Method { model: "product.template", name: "_name@get", f: product_template___name_get },
     rt::Method { model: "product.template", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -99620,7 +99092,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "product.template", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "product.template", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "product.template", name: "modified", f: base__modified },
     rt::Method { model: "product.template", name: "onchange", f: base__onchange },
     rt::Method { model: "product.template", name: "read", f: base__read },
     rt::Method { model: "product.template", name: "search", f: base__search },
@@ -99664,7 +99135,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.line", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "product.template.attribute.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "product.template.attribute.line", name: "_init_column", f: base___init_column },
-    rt::Method { model: "product.template.attribute.line", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "product.template.attribute.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.template.attribute.line", name: "_is_configurable", f: product_template_attribute_line___is_configurable },
     rt::Method { model: "product.template.attribute.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -99683,8 +99153,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.line", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "product.template.attribute.line", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "product.template.attribute.line", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "product.template.attribute.line", name: "_modified", f: base___modified },
-    rt::Method { model: "product.template.attribute.line", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "product.template.attribute.line", name: "_module@get", f: base___module_get },
     rt::Method { model: "product.template.attribute.line", name: "_name@get", f: product_template_attribute_line___name_get },
     rt::Method { model: "product.template.attribute.line", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -99726,7 +99194,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.line", name: "has_access", f: base__has_access },
     rt::Method { model: "product.template.attribute.line", name: "is_transient", f: base__is_transient },
     rt::Method { model: "product.template.attribute.line", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "product.template.attribute.line", name: "modified", f: base__modified },
     rt::Method { model: "product.template.attribute.line", name: "onchange", f: base__onchange },
     rt::Method { model: "product.template.attribute.line", name: "read", f: base__read },
     rt::Method { model: "product.template.attribute.line", name: "search", f: base__search },
@@ -99774,7 +99241,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.value", name: "_ids2str", f: product_template_attribute_value___ids2str },
     rt::Method { model: "product.template.attribute.value", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "product.template.attribute.value", name: "_init_column", f: base___init_column },
-    rt::Method { model: "product.template.attribute.value", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "product.template.attribute.value", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.template.attribute.value", name: "_is_from_single_value_line", f: product_template_attribute_value___is_from_single_value_line },
     rt::Method { model: "product.template.attribute.value", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -99793,8 +99259,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.value", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "product.template.attribute.value", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "product.template.attribute.value", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "product.template.attribute.value", name: "_modified", f: base___modified },
-    rt::Method { model: "product.template.attribute.value", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "product.template.attribute.value", name: "_module@get", f: base___module_get },
     rt::Method { model: "product.template.attribute.value", name: "_name@get", f: product_template_attribute_value___name_get },
     rt::Method { model: "product.template.attribute.value", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -99835,7 +99299,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.value", name: "has_access", f: base__has_access },
     rt::Method { model: "product.template.attribute.value", name: "is_transient", f: base__is_transient },
     rt::Method { model: "product.template.attribute.value", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "product.template.attribute.value", name: "modified", f: base__modified },
     rt::Method { model: "product.template.attribute.value", name: "onchange", f: base__onchange },
     rt::Method { model: "product.template.attribute.value", name: "read", f: base__read },
     rt::Method { model: "product.template.attribute.value", name: "search", f: base__search },
@@ -99878,7 +99341,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.bank", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.bank", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.bank", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.bank", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.bank", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.bank", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.bank", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -99896,8 +99358,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.bank", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.bank", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.bank", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.bank", name: "_modified", f: base___modified },
-    rt::Method { model: "res.bank", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.bank", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.bank", name: "_name@get", f: res_bank___name_get },
     rt::Method { model: "res.bank", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -99935,7 +99395,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.bank", name: "has_access", f: base__has_access },
     rt::Method { model: "res.bank", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.bank", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.bank", name: "modified", f: base__modified },
     rt::Method { model: "res.bank", name: "onchange", f: base__onchange },
     rt::Method { model: "res.bank", name: "read", f: base__read },
     rt::Method { model: "res.bank", name: "search", f: base__search },
@@ -100038,7 +99497,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.company", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.company", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.company", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.company", name: "_inverse_city", f: res_company___inverse_city },
     rt::Method { model: "res.company", name: "_inverse_color", f: res_company___inverse_color },
     rt::Method { model: "res.company", name: "_inverse_country", f: res_company___inverse_country },
@@ -100081,8 +99539,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "res.company", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "res.company", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "res.company", name: "_modified", f: base___modified },
-    rt::Method { model: "res.company", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.company", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.company", name: "_name@get", f: res_company___name_get },
     rt::Method { model: "res.company", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -100170,7 +99626,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "res.company", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "res.company", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "res.company", name: "modified", f: base__modified },
     rt::Method { model: "res.company", name: "onchange", f: base__onchange },
     rt::Method { model: "res.company", name: "read", f: base__read },
     rt::Method { model: "res.company", name: "search", f: base__search },
@@ -100214,7 +99669,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.country", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.country", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.country", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.country", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.country", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.country", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -100232,8 +99686,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.country", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.country", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.country", name: "_modified", f: base___modified },
-    rt::Method { model: "res.country", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.country", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.country", name: "_name@get", f: res_country___name_get },
     rt::Method { model: "res.country", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -100271,7 +99723,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country", name: "has_access", f: base__has_access },
     rt::Method { model: "res.country", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.country", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.country", name: "modified", f: base__modified },
     rt::Method { model: "res.country", name: "onchange", f: base__onchange },
     rt::Method { model: "res.country", name: "read", f: base__read },
     rt::Method { model: "res.country", name: "search", f: base__search },
@@ -100315,7 +99766,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.group", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.country.group", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.country.group", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.country.group", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.country.group", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.country.group", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.country.group", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -100333,8 +99783,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.group", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.country.group", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.country.group", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.country.group", name: "_modified", f: base___modified },
-    rt::Method { model: "res.country.group", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.country.group", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.country.group", name: "_name@get", f: res_country_group___name_get },
     rt::Method { model: "res.country.group", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -100373,7 +99821,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.group", name: "has_access", f: base__has_access },
     rt::Method { model: "res.country.group", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.country.group", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.country.group", name: "modified", f: base__modified },
     rt::Method { model: "res.country.group", name: "onchange", f: base__onchange },
     rt::Method { model: "res.country.group", name: "read", f: base__read },
     rt::Method { model: "res.country.group", name: "search", f: base__search },
@@ -100417,7 +99864,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.state", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.country.state", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.country.state", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.country.state", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.country.state", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.country.state", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.country.state", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -100435,8 +99881,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.state", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.country.state", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.country.state", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.country.state", name: "_modified", f: base___modified },
-    rt::Method { model: "res.country.state", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.country.state", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.country.state", name: "_name@get", f: res_country_state___name_get },
     rt::Method { model: "res.country.state", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -100473,7 +99917,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.state", name: "has_access", f: base__has_access },
     rt::Method { model: "res.country.state", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.country.state", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.country.state", name: "modified", f: base__modified },
     rt::Method { model: "res.country.state", name: "onchange", f: base__onchange },
     rt::Method { model: "res.country.state", name: "read", f: base__read },
     rt::Method { model: "res.country.state", name: "search", f: base__search },
@@ -100524,7 +99967,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.currency", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.currency", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.currency", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.currency", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.currency", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.currency", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -100542,8 +99984,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.currency", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.currency", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.currency", name: "_modified", f: base___modified },
-    rt::Method { model: "res.currency", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.currency", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.currency", name: "_name@get", f: res_currency___name_get },
     rt::Method { model: "res.currency", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -100585,7 +100025,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.currency", name: "is_zero", f: res_currency__is_zero },
     rt::Method { model: "res.currency", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.currency", name: "modified", f: base__modified },
     rt::Method { model: "res.currency", name: "onchange", f: base__onchange },
     rt::Method { model: "res.currency", name: "read", f: base__read },
     rt::Method { model: "res.currency", name: "round", f: res_currency__round },
@@ -100633,7 +100072,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency.rate", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.currency.rate", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.currency.rate", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.currency.rate", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.currency.rate", name: "_inverse_company_rate", f: res_currency_rate___inverse_company_rate },
     rt::Method { model: "res.currency.rate", name: "_inverse_inverse_company_rate", f: res_currency_rate___inverse_inverse_company_rate },
     rt::Method { model: "res.currency.rate", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
@@ -100653,8 +100091,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency.rate", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.currency.rate", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.currency.rate", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.currency.rate", name: "_modified", f: base___modified },
-    rt::Method { model: "res.currency.rate", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.currency.rate", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.currency.rate", name: "_name@get", f: res_currency_rate___name_get },
     rt::Method { model: "res.currency.rate", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -100693,7 +100129,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency.rate", name: "has_access", f: base__has_access },
     rt::Method { model: "res.currency.rate", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.currency.rate", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.currency.rate", name: "modified", f: base__modified },
     rt::Method { model: "res.currency.rate", name: "onchange", f: base__onchange },
     rt::Method { model: "res.currency.rate", name: "read", f: base__read },
     rt::Method { model: "res.currency.rate", name: "search", f: base__search },
@@ -100752,7 +100187,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.groups", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.groups", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.groups", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.groups", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.groups", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.groups", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.groups", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -100770,8 +100204,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.groups", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.groups", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.groups", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.groups", name: "_modified", f: base___modified },
-    rt::Method { model: "res.groups", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.groups", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.groups", name: "_name@get", f: res_groups___name_get },
     rt::Method { model: "res.groups", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -100816,7 +100248,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.groups", name: "has_access", f: base__has_access },
     rt::Method { model: "res.groups", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.groups", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.groups", name: "modified", f: base__modified },
     rt::Method { model: "res.groups", name: "onchange", f: base__onchange },
     rt::Method { model: "res.groups", name: "read", f: base__read },
     rt::Method { model: "res.groups", name: "search", f: base__search },
@@ -100865,7 +100296,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.lang", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.lang", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.lang", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.lang", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.lang", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.lang", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.lang", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -100883,8 +100313,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.lang", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.lang", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.lang", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.lang", name: "_modified", f: base___modified },
-    rt::Method { model: "res.lang", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.lang", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.lang", name: "_name@get", f: res_lang___name_get },
     rt::Method { model: "res.lang", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -100926,7 +100354,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.lang", name: "has_access", f: base__has_access },
     rt::Method { model: "res.lang", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.lang", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.lang", name: "modified", f: base__modified },
     rt::Method { model: "res.lang", name: "onchange", f: base__onchange },
     rt::Method { model: "res.lang", name: "read", f: base__read },
     rt::Method { model: "res.lang", name: "search", f: base__search },
@@ -101028,7 +100455,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.partner", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.partner", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.partner", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.partner", name: "_inverse_invoice_edi_format", f: res_partner___inverse_invoice_edi_format },
     rt::Method { model: "res.partner", name: "_inverse_use_partner_credit_limit", f: res_partner___inverse_use_partner_credit_limit },
     rt::Method { model: "res.partner", name: "_invoice_total", f: res_partner___invoice_total },
@@ -101049,8 +100475,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.partner", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.partner", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.partner", name: "_modified", f: base___modified },
-    rt::Method { model: "res.partner", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.partner", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.partner", name: "_name@get", f: res_partner___name_get },
     rt::Method { model: "res.partner", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -101095,7 +100519,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "has_access", f: base__has_access },
     rt::Method { model: "res.partner", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.partner", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.partner", name: "modified", f: base__modified },
     rt::Method { model: "res.partner", name: "onchange", f: base__onchange },
     rt::Method { model: "res.partner", name: "read", f: base__read },
     rt::Method { model: "res.partner", name: "search", f: base__search },
@@ -101166,7 +100589,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.partner.bank", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.partner.bank", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.partner.bank", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.partner.bank", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.partner.bank", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "res.partner.bank", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
@@ -101202,8 +100624,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_message_subscribe", f: mail_thread___message_subscribe },
     rt::Method { model: "res.partner.bank", name: "_message_track", f: mail_thread___message_track },
     rt::Method { model: "res.partner.bank", name: "_message_track_post_template", f: mail_thread___message_track_post_template },
-    rt::Method { model: "res.partner.bank", name: "_modified", f: base___modified },
-    rt::Method { model: "res.partner.bank", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.partner.bank", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.partner.bank", name: "_name@get", f: res_partner_bank___name_get },
     rt::Method { model: "res.partner.bank", name: "_notify_by_email_get_base_mail_values", f: mail_thread___notify_by_email_get_base_mail_values },
@@ -101294,7 +100714,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "message_post", f: mail_thread__message_post },
     rt::Method { model: "res.partner.bank", name: "message_post_with_source", f: mail_thread__message_post_with_source },
     rt::Method { model: "res.partner.bank", name: "message_subscribe", f: mail_thread__message_subscribe },
-    rt::Method { model: "res.partner.bank", name: "modified", f: base__modified },
     rt::Method { model: "res.partner.bank", name: "onchange", f: base__onchange },
     rt::Method { model: "res.partner.bank", name: "read", f: base__read },
     rt::Method { model: "res.partner.bank", name: "retrieve_acc_type", f: res_partner_bank__retrieve_acc_type },
@@ -101340,7 +100759,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.category", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.partner.category", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.partner.category", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.partner.category", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.partner.category", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.partner.category", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.partner.category", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -101358,8 +100776,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.category", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.partner.category", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.partner.category", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.partner.category", name: "_modified", f: base___modified },
-    rt::Method { model: "res.partner.category", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.partner.category", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.partner.category", name: "_name@get", f: res_partner_category___name_get },
     rt::Method { model: "res.partner.category", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -101397,7 +100813,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.category", name: "has_access", f: base__has_access },
     rt::Method { model: "res.partner.category", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.partner.category", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.partner.category", name: "modified", f: base__modified },
     rt::Method { model: "res.partner.category", name: "onchange", f: base__onchange },
     rt::Method { model: "res.partner.category", name: "read", f: base__read },
     rt::Method { model: "res.partner.category", name: "search", f: base__search },
@@ -101440,7 +100855,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.industry", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.partner.industry", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.partner.industry", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.partner.industry", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.partner.industry", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.partner.industry", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.partner.industry", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -101458,8 +100872,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.industry", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.partner.industry", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.partner.industry", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.partner.industry", name: "_modified", f: base___modified },
-    rt::Method { model: "res.partner.industry", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.partner.industry", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.partner.industry", name: "_name@get", f: res_partner_industry___name_get },
     rt::Method { model: "res.partner.industry", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -101497,7 +100909,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.industry", name: "has_access", f: base__has_access },
     rt::Method { model: "res.partner.industry", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.partner.industry", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.partner.industry", name: "modified", f: base__modified },
     rt::Method { model: "res.partner.industry", name: "onchange", f: base__onchange },
     rt::Method { model: "res.partner.industry", name: "read", f: base__read },
     rt::Method { model: "res.partner.industry", name: "search", f: base__search },
@@ -101569,7 +100980,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users", name: "_has_group", f: res_users___has_group },
     rt::Method { model: "res.users", name: "_inherits@get", f: res_users___inherits_get },
     rt::Method { model: "res.users", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.users", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.users", name: "_is_admin", f: res_users___is_admin },
     rt::Method { model: "res.users", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.users", name: "_is_internal", f: res_users___is_internal },
@@ -101593,8 +101003,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.users", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.users", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.users", name: "_modified", f: base___modified },
-    rt::Method { model: "res.users", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.users", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.users", name: "_name@get", f: res_users___name_get },
     rt::Method { model: "res.users", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -101642,7 +101050,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users", name: "has_groups", f: res_users__has_groups },
     rt::Method { model: "res.users", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.users", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.users", name: "modified", f: base__modified },
     rt::Method { model: "res.users", name: "new", f: res_users__new },
     rt::Method { model: "res.users", name: "read", f: res_users__read },
     rt::Method { model: "res.users", name: "search", f: base__search },
@@ -101688,7 +101095,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.users.apikeys", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.apikeys", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.users.apikeys", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.users.apikeys", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.users.apikeys", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.apikeys", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -101706,8 +101112,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.users.apikeys", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.users.apikeys", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.users.apikeys", name: "_modified", f: base___modified },
-    rt::Method { model: "res.users.apikeys", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.users.apikeys", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.users.apikeys", name: "_name@get", f: res_users_apikeys___name_get },
     rt::Method { model: "res.users.apikeys", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -101744,7 +101148,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys", name: "has_access", f: base__has_access },
     rt::Method { model: "res.users.apikeys", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.users.apikeys", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.users.apikeys", name: "modified", f: base__modified },
     rt::Method { model: "res.users.apikeys", name: "onchange", f: base__onchange },
     rt::Method { model: "res.users.apikeys", name: "read", f: base__read },
     rt::Method { model: "res.users.apikeys", name: "remove", f: res_users_apikeys__remove },
@@ -101788,7 +101191,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.description", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.users.apikeys.description", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.apikeys.description", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.users.apikeys.description", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.users.apikeys.description", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.users.apikeys.description", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.apikeys.description", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -101806,8 +101208,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.description", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.users.apikeys.description", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.users.apikeys.description", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.users.apikeys.description", name: "_modified", f: base___modified },
-    rt::Method { model: "res.users.apikeys.description", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.users.apikeys.description", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.users.apikeys.description", name: "_name@get", f: res_users_apikeys_description___name_get },
     rt::Method { model: "res.users.apikeys.description", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -101845,7 +101245,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.description", name: "has_access", f: base__has_access },
     rt::Method { model: "res.users.apikeys.description", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.users.apikeys.description", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.users.apikeys.description", name: "modified", f: base__modified },
     rt::Method { model: "res.users.apikeys.description", name: "onchange", f: base__onchange },
     rt::Method { model: "res.users.apikeys.description", name: "read", f: base__read },
     rt::Method { model: "res.users.apikeys.description", name: "search", f: base__search },
@@ -101888,7 +101287,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.show", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.users.apikeys.show", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.apikeys.show", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.users.apikeys.show", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.users.apikeys.show", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.users.apikeys.show", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.apikeys.show", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -101906,8 +101304,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.show", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.users.apikeys.show", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.users.apikeys.show", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.users.apikeys.show", name: "_modified", f: base___modified },
-    rt::Method { model: "res.users.apikeys.show", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.users.apikeys.show", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.users.apikeys.show", name: "_name@get", f: res_users_apikeys_show___name_get },
     rt::Method { model: "res.users.apikeys.show", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -101944,7 +101340,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.show", name: "has_access", f: base__has_access },
     rt::Method { model: "res.users.apikeys.show", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.users.apikeys.show", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.users.apikeys.show", name: "modified", f: base__modified },
     rt::Method { model: "res.users.apikeys.show", name: "onchange", f: base__onchange },
     rt::Method { model: "res.users.apikeys.show", name: "read", f: base__read },
     rt::Method { model: "res.users.apikeys.show", name: "search", f: base__search },
@@ -101987,7 +101382,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.identitycheck", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.users.identitycheck", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.identitycheck", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.users.identitycheck", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.users.identitycheck", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.users.identitycheck", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.identitycheck", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -102005,8 +101399,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.identitycheck", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.users.identitycheck", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.users.identitycheck", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.users.identitycheck", name: "_modified", f: base___modified },
-    rt::Method { model: "res.users.identitycheck", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.users.identitycheck", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.users.identitycheck", name: "_name@get", f: res_users_identitycheck___name_get },
     rt::Method { model: "res.users.identitycheck", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -102043,7 +101435,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.identitycheck", name: "has_access", f: base__has_access },
     rt::Method { model: "res.users.identitycheck", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.users.identitycheck", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.users.identitycheck", name: "modified", f: base__modified },
     rt::Method { model: "res.users.identitycheck", name: "onchange", f: base__onchange },
     rt::Method { model: "res.users.identitycheck", name: "read", f: base__read },
     rt::Method { model: "res.users.identitycheck", name: "search", f: base__search },
@@ -102086,7 +101477,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.log", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.users.log", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.log", name: "_init_column", f: base___init_column },
-    rt::Method { model: "res.users.log", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "res.users.log", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.users.log", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.log", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -102104,8 +101494,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.log", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "res.users.log", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "res.users.log", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "res.users.log", name: "_modified", f: base___modified },
-    rt::Method { model: "res.users.log", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "res.users.log", name: "_module@get", f: base___module_get },
     rt::Method { model: "res.users.log", name: "_name@get", f: res_users_log___name_get },
     rt::Method { model: "res.users.log", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -102143,7 +101531,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.log", name: "has_access", f: base__has_access },
     rt::Method { model: "res.users.log", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.users.log", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "res.users.log", name: "modified", f: base__modified },
     rt::Method { model: "res.users.log", name: "onchange", f: base__onchange },
     rt::Method { model: "res.users.log", name: "read", f: base__read },
     rt::Method { model: "res.users.log", name: "search", f: base__search },
@@ -102186,7 +101573,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "reset.view.arch.wizard", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "reset.view.arch.wizard", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "reset.view.arch.wizard", name: "_init_column", f: base___init_column },
-    rt::Method { model: "reset.view.arch.wizard", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "reset.view.arch.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "reset.view.arch.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "reset.view.arch.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -102204,8 +101590,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "reset.view.arch.wizard", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "reset.view.arch.wizard", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "reset.view.arch.wizard", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "reset.view.arch.wizard", name: "_modified", f: base___modified },
-    rt::Method { model: "reset.view.arch.wizard", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "reset.view.arch.wizard", name: "_module@get", f: base___module_get },
     rt::Method { model: "reset.view.arch.wizard", name: "_name@get", f: reset_view_arch_wizard___name_get },
     rt::Method { model: "reset.view.arch.wizard", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -102243,7 +101627,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "reset.view.arch.wizard", name: "has_access", f: base__has_access },
     rt::Method { model: "reset.view.arch.wizard", name: "is_transient", f: base__is_transient },
     rt::Method { model: "reset.view.arch.wizard", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "reset.view.arch.wizard", name: "modified", f: base__modified },
     rt::Method { model: "reset.view.arch.wizard", name: "onchange", f: base__onchange },
     rt::Method { model: "reset.view.arch.wizard", name: "read", f: base__read },
     rt::Method { model: "reset.view.arch.wizard", name: "search", f: base__search },
@@ -102296,7 +101679,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "sequence.mixin", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "sequence.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "sequence.mixin", name: "_init_column", f: base___init_column },
-    rt::Method { model: "sequence.mixin", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "sequence.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "sequence.mixin", name: "_is_end_of_seq_chain", f: sequence_mixin___is_end_of_seq_chain },
     rt::Method { model: "sequence.mixin", name: "_is_last_from_seq_chain", f: sequence_mixin___is_last_from_seq_chain },
@@ -102318,8 +101700,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "sequence.mixin", name: "_make_regex_non_capturing", f: sequence_mixin___make_regex_non_capturing },
     rt::Method { model: "sequence.mixin", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "sequence.mixin", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "sequence.mixin", name: "_modified", f: base___modified },
-    rt::Method { model: "sequence.mixin", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "sequence.mixin", name: "_module@get", f: base___module_get },
     rt::Method { model: "sequence.mixin", name: "_must_check_constrains_date_sequence", f: sequence_mixin___must_check_constrains_date_sequence },
     rt::Method { model: "sequence.mixin", name: "_name@get", f: sequence_mixin___name_get },
@@ -102369,7 +101749,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "sequence.mixin", name: "has_access", f: base__has_access },
     rt::Method { model: "sequence.mixin", name: "is_transient", f: base__is_transient },
     rt::Method { model: "sequence.mixin", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "sequence.mixin", name: "modified", f: base__modified },
     rt::Method { model: "sequence.mixin", name: "month@get", f: sequence_mixin__month_get },
     rt::Method { model: "sequence.mixin", name: "onchange", f: base__onchange },
     rt::Method { model: "sequence.mixin", name: "prefix2@get", f: sequence_mixin__prefix2_get },
@@ -102421,7 +101800,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "server.action.history.wizard", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "server.action.history.wizard", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "server.action.history.wizard", name: "_init_column", f: base___init_column },
-    rt::Method { model: "server.action.history.wizard", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "server.action.history.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "server.action.history.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "server.action.history.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -102439,8 +101817,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "server.action.history.wizard", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "server.action.history.wizard", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "server.action.history.wizard", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "server.action.history.wizard", name: "_modified", f: base___modified },
-    rt::Method { model: "server.action.history.wizard", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "server.action.history.wizard", name: "_module@get", f: base___module_get },
     rt::Method { model: "server.action.history.wizard", name: "_name@get", f: server_action_history_wizard___name_get },
     rt::Method { model: "server.action.history.wizard", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -102477,7 +101853,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "server.action.history.wizard", name: "has_access", f: base__has_access },
     rt::Method { model: "server.action.history.wizard", name: "is_transient", f: base__is_transient },
     rt::Method { model: "server.action.history.wizard", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "server.action.history.wizard", name: "modified", f: base__modified },
     rt::Method { model: "server.action.history.wizard", name: "onchange", f: base__onchange },
     rt::Method { model: "server.action.history.wizard", name: "read", f: base__read },
     rt::Method { model: "server.action.history.wizard", name: "search", f: base__search },
@@ -102519,7 +101894,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "snailmail.letter", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "snailmail.letter", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "snailmail.letter", name: "_init_column", f: base___init_column },
-    rt::Method { model: "snailmail.letter", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "snailmail.letter", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "snailmail.letter", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "snailmail.letter", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -102537,8 +101911,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "snailmail.letter", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "snailmail.letter", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "snailmail.letter", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "snailmail.letter", name: "_modified", f: base___modified },
-    rt::Method { model: "snailmail.letter", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "snailmail.letter", name: "_module@get", f: base___module_get },
     rt::Method { model: "snailmail.letter", name: "_name@get", f: snailmail_letter___name_get },
     rt::Method { model: "snailmail.letter", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -102576,7 +101948,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "snailmail.letter", name: "has_access", f: base__has_access },
     rt::Method { model: "snailmail.letter", name: "is_transient", f: base__is_transient },
     rt::Method { model: "snailmail.letter", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "snailmail.letter", name: "modified", f: base__modified },
     rt::Method { model: "snailmail.letter", name: "onchange", f: base__onchange },
     rt::Method { model: "snailmail.letter", name: "read", f: base__read },
     rt::Method { model: "snailmail.letter", name: "search", f: base__search },
@@ -102627,7 +101998,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "uom.uom", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "uom.uom", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "uom.uom", name: "_init_column", f: base___init_column },
-    rt::Method { model: "uom.uom", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "uom.uom", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "uom.uom", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "uom.uom", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -102645,8 +102015,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "uom.uom", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "uom.uom", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "uom.uom", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "uom.uom", name: "_modified", f: base___modified },
-    rt::Method { model: "uom.uom", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "uom.uom", name: "_module@get", f: base___module_get },
     rt::Method { model: "uom.uom", name: "_name@get", f: uom_uom___name_get },
     rt::Method { model: "uom.uom", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -102685,7 +102053,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "uom.uom", name: "is_transient", f: base__is_transient },
     rt::Method { model: "uom.uom", name: "is_zero", f: uom_uom__is_zero },
     rt::Method { model: "uom.uom", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "uom.uom", name: "modified", f: base__modified },
     rt::Method { model: "uom.uom", name: "onchange", f: base__onchange },
     rt::Method { model: "uom.uom", name: "read", f: base__read },
     rt::Method { model: "uom.uom", name: "round", f: uom_uom__round },
@@ -102734,7 +102101,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "validate.account.move", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "validate.account.move", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "validate.account.move", name: "_init_column", f: base___init_column },
-    rt::Method { model: "validate.account.move", name: "_invalidate_cache", f: base___invalidate_cache },
     rt::Method { model: "validate.account.move", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "validate.account.move", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "validate.account.move", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -102752,8 +102118,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "validate.account.move", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
     rt::Method { model: "validate.account.move", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
     rt::Method { model: "validate.account.move", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
-    rt::Method { model: "validate.account.move", name: "_modified", f: base___modified },
-    rt::Method { model: "validate.account.move", name: "_modified_triggers", f: base___modified_triggers },
     rt::Method { model: "validate.account.move", name: "_module@get", f: base___module_get },
     rt::Method { model: "validate.account.move", name: "_name@get", f: validate_account_move___name_get },
     rt::Method { model: "validate.account.move", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
@@ -102791,7 +102155,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "validate.account.move", name: "has_access", f: base__has_access },
     rt::Method { model: "validate.account.move", name: "is_transient", f: base__is_transient },
     rt::Method { model: "validate.account.move", name: "lock_for_update", f: base__lock_for_update },
-    rt::Method { model: "validate.account.move", name: "modified", f: base__modified },
     rt::Method { model: "validate.account.move", name: "onchange", f: base__onchange },
     rt::Method { model: "validate.account.move", name: "read", f: base__read },
     rt::Method { model: "validate.account.move", name: "search", f: base__search },
@@ -103178,7 +102541,7 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "NONE", bind: rt::Bind::Value, f: odoo_orm_domains_OptimizationLevel__NONE },
         rt::Member { name: "next_level", bind: rt::Bind::Cached, f: odoo_orm_domains_OptimizationLevel__next_level },
     ] },
-    rt::Class { name: "odoo.orm.fields.Field", mro: &["odoo.orm.fields.Field"], root: rt::Root::Object, missing: &["__get__", "__set__", "_cache_missing_ids", "_description_string", "_filter_not_equal", "_get_all_cache_ids", "_get_cache", "_get_cache_impl", "_insert_cache", "_invalidate_cache", "_to_prefetch", "_update_cache", "compute_value", "create", "read", "recompute", "write", "_base_fields__", "_compute_related", "_depends_context", "_description_aggregator", "_description_change_default", "_description_company_dependent", "_description_default_export_compatible", "_description_depends", "_description_exportable", "_description_falsy_value_label", "_description_groupable", "_description_groups", "_description_help", "_description_manual", "_description_name", "_description_readonly", "_description_related", "_description_required", "_description_searchable", "_description_sortable", "_description_store", "_direct", "_extra_keys__", "_get_attrs", "_inverse_related", "_modules", "_process_related", "_related_aggregator", "_related_comodel_name", "_related_groups", "_related_help", "_related_string", "_search_related", "_setup_attrs__", "_setup_done", "_toplevel", "aggregator", "change_default", "convert_to_export", "default_export_compatible", "determine_group_expand", "determine_inverse", "export_string_translation", "exportable", "falsy_value_label", "get_column_update", "get_depends", "group_expand", "is_editable", "prefetch", "prepare_setup", "setup", "setup_nonrelated", "setup_related", "traverse_related"], items: &[], members: &[
+    rt::Class { name: "odoo.orm.fields.Field", mro: &["odoo.orm.fields.Field"], root: rt::Root::Object, missing: &["__get__", "__set__", "_cache_missing_ids", "_description_string", "_filter_not_equal", "_get_all_cache_ids", "_get_cache", "_get_cache_impl", "_insert_cache", "_invalidate_cache", "_to_prefetch", "_update_cache", "compute_value", "create", "read", "recompute", "write", "_base_fields__", "_compute_related", "_depends_context", "_description_aggregator", "_description_change_default", "_description_company_dependent", "_description_default_export_compatible", "_description_depends", "_description_exportable", "_description_falsy_value_label", "_description_groupable", "_description_groups", "_description_help", "_description_manual", "_description_name", "_description_readonly", "_description_related", "_description_required", "_description_searchable", "_description_sortable", "_description_store", "_direct", "_extra_keys__", "_get_attrs", "_inverse_related", "_modules", "_process_related", "_related_aggregator", "_related_comodel_name", "_related_groups", "_related_help", "_related_string", "_search_related", "_setup_attrs__", "_setup_done", "_toplevel", "aggregator", "change_default", "convert_to_export", "default_export_compatible", "determine_group_expand", "determine_inverse", "export_string_translation", "exportable", "falsy_value_label", "get_column_update", "get_depends", "group_expand", "is_editable", "prefetch", "prepare_setup", "recursive", "setup", "setup_nonrelated", "setup_related", "traverse_related"], items: &[], members: &[
         rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_orm_fields_Field____init__ },
         rt::Member { name: "__init_subclass__", bind: rt::Bind::Method, f: odoo_orm_fields_Field____init_subclass__ },
         rt::Member { name: "__repr__", bind: rt::Bind::Method, f: odoo_orm_fields_Field____repr__ },
@@ -103229,7 +102592,6 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "precompute", bind: rt::Bind::Value, f: odoo_orm_fields_Field__precompute },
         rt::Member { name: "property_to_sql", bind: rt::Bind::Method, f: odoo_orm_fields_Field__property_to_sql },
         rt::Member { name: "readonly", bind: rt::Bind::Value, f: odoo_orm_fields_Field__readonly },
-        rt::Member { name: "recursive", bind: rt::Bind::Value, f: odoo_orm_fields_Field__recursive },
         rt::Member { name: "related", bind: rt::Bind::Value, f: odoo_orm_fields_Field__related },
         rt::Member { name: "related_field", bind: rt::Bind::Value, f: odoo_orm_fields_Field__related_field },
         rt::Member { name: "relational", bind: rt::Bind::Value, f: odoo_orm_fields_Field__relational },
@@ -103415,6 +102777,11 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "type", bind: rt::Bind::Value, f: odoo_orm_fields_relational_One2many__type },
         rt::Member { name: "update_db", bind: rt::Bind::Method, f: odoo_orm_fields_relational_One2many__update_db },
     ] },
+    rt::Class { name: "odoo.orm.fields_relational.PrefetchMany2one", mro: &["odoo.orm.fields_relational.PrefetchMany2one", "collections.abc.Reversible", "collections.abc.Iterable"], root: rt::Root::Object, missing: &[], items: &[], members: &[
+        rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_orm_fields_relational_PrefetchMany2one____init__ },
+        rt::Member { name: "__iter__", bind: rt::Bind::Method, f: odoo_orm_fields_relational_PrefetchMany2one____iter__ },
+        rt::Member { name: "__reversed__", bind: rt::Bind::Method, f: odoo_orm_fields_relational_PrefetchMany2one____reversed__ },
+    ] },
     rt::Class { name: "odoo.orm.fields_relational.PrefetchX2many", mro: &["odoo.orm.fields_relational.PrefetchX2many", "collections.abc.Reversible", "collections.abc.Iterable"], root: rt::Root::Object, missing: &[], items: &[], members: &[
         rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_orm_fields_relational_PrefetchX2many____init__ },
         rt::Member { name: "__iter__", bind: rt::Bind::Method, f: odoo_orm_fields_relational_PrefetchX2many____iter__ },
@@ -103526,7 +102893,7 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "__repr__", bind: rt::Bind::Method, f: odoo_orm_identifiers_NewId____repr__ },
         rt::Member { name: "__str__", bind: rt::Bind::Method, f: odoo_orm_identifiers_NewId____str__ },
     ] },
-    rt::Class { name: "odoo.orm.registry.Registry", mro: &["odoo.orm.registry.Registry", "collections.abc.Mapping", "collections.abc.Collection", "collections.abc.Sized", "collections.abc.Iterable", "collections.abc.Container"], root: rt::Root::Object, missing: &["new", "delete", "delete_all", "_drop_idle", "_setup_models__", "manage_changes", "_discard_fields", "_saved_lock", "check_foreign_keys", "check_indexes", "check_null_constraints", "check_signaling", "check_tables_exist", "clear_all_caches", "cursor", "descendants", "finalize_constraints", "get_dependent_fields", "get_sequences", "idle_timeout", "init", "init_models", "is_modifying_relations", "load", "registry_invalidated", "registry_invalidated", "reset_changes", "setup_signaling", "signal_changes"], items: &[], members: &[
+    rt::Class { name: "odoo.orm.registry.Registry", mro: &["odoo.orm.registry.Registry", "collections.abc.Mapping", "collections.abc.Collection", "collections.abc.Sized", "collections.abc.Iterable", "collections.abc.Container"], root: rt::Root::Object, missing: &["new", "delete", "delete_all", "_drop_idle", "_setup_models__", "manage_changes", "_discard_fields", "_saved_lock", "check_foreign_keys", "check_indexes", "check_null_constraints", "check_signaling", "check_tables_exist", "clear_all_caches", "cursor", "descendants", "finalize_constraints", "get_dependent_fields", "get_sequences", "get_trigger_tree", "idle_timeout", "init", "init_models", "is_modifying_relations", "load", "registry_invalidated", "registry_invalidated", "reset_changes", "setup_signaling", "signal_changes"], items: &[], members: &[
         rt::Member { name: "__delitem__", bind: rt::Bind::Method, f: odoo_orm_registry_Registry____delitem__ },
         rt::Member { name: "__getitem__", bind: rt::Bind::Method, f: odoo_orm_registry_Registry____getitem__ },
         rt::Member { name: "__iter__", bind: rt::Bind::Method, f: odoo_orm_registry_Registry____iter__ },
@@ -103541,18 +102908,16 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "field_computed", bind: rt::Bind::Cached, f: odoo_orm_registry_Registry__field_computed },
         rt::Member { name: "field_inverses", bind: rt::Bind::Cached, f: odoo_orm_registry_Registry__field_inverses },
         rt::Member { name: "get_field_trigger_tree", bind: rt::Bind::Method, f: odoo_orm_registry_Registry__get_field_trigger_tree },
-        rt::Member { name: "get_trigger_tree", bind: rt::Bind::Method, f: odoo_orm_registry_Registry__get_trigger_tree },
         rt::Member { name: "is_an_ordinary_table", bind: rt::Bind::Method, f: odoo_orm_registry_Registry__is_an_ordinary_table },
         rt::Member { name: "post_constraint", bind: rt::Bind::Method, f: odoo_orm_registry_Registry__post_constraint },
         rt::Member { name: "post_init", bind: rt::Bind::Method, f: odoo_orm_registry_Registry__post_init },
         rt::Member { name: "registries", bind: rt::Bind::Value, f: odoo_orm_registry_Registry__registries },
     ] },
-    rt::Class { name: "odoo.orm.registry.TriggerTree", mro: &["odoo.orm.registry.TriggerTree"], root: rt::Root::Dict, missing: &["depth_first"], items: &[], members: &[
+    rt::Class { name: "odoo.orm.registry.TriggerTree", mro: &["odoo.orm.registry.TriggerTree"], root: rt::Root::Dict, missing: &["depth_first", "merge"], items: &[], members: &[
         rt::Member { name: "__bool__", bind: rt::Bind::Method, f: odoo_orm_registry_TriggerTree____bool__ },
         rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_orm_registry_TriggerTree____init__ },
         rt::Member { name: "__repr__", bind: rt::Bind::Method, f: odoo_orm_registry_TriggerTree____repr__ },
         rt::Member { name: "increase", bind: rt::Bind::Method, f: odoo_orm_registry_TriggerTree__increase },
-        rt::Member { name: "merge", bind: rt::Bind::Class, f: odoo_orm_registry_TriggerTree__merge },
     ] },
     rt::Class { name: "odoo.tools.misc.Callbacks", mro: &["odoo.tools.misc.Callbacks"], root: rt::Root::Object, missing: &[], items: &[], members: &[
         rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_tools_misc_Callbacks____init__ },

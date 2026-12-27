@@ -20,6 +20,20 @@ const STACK: usize = 512 << 20;
 enum Ask {
     Sql(String),
     File(String),
+    /// The program is done, or gone.
+    Done,
+}
+
+/// Says that the program is done, also when it panics. What it leaves behind
+/// does not: objects that hold each other are never dropped, and one of them
+/// may hold the side that asks.
+struct Done(Sender<Ask>);
+
+impl Drop for Done {
+    fn drop(&mut self) {
+        // Nobody has to listen any more.
+        let _ = self.0.send(Ask::Done);
+    }
 }
 
 struct Remote {
@@ -126,14 +140,17 @@ pub(crate) fn serve<T: Send>(
         let (ask, asked) = channel::<Ask>();
         let (reply, answer) = channel();
         let own = thread::Builder::new().name("odoo".into()).stack_size(STACK);
-        let running = own.spawn_scoped(scope, move || program(Rc::new(Remote { ask, answer })))?;
-        // It ends when the program drops its side.
+        let running = own.spawn_scoped(scope, move || {
+            let _done = Done(ask.clone());
+            program(Rc::new(Remote { ask, answer }))
+        })?;
         for ask in asked {
             let (sql, rows) = match ask {
                 Ask::Sql(sql) => {
                     let rows = statement(tx, &sql);
                     (sql, rows)
                 }
+                Ask::Done => break,
                 Ask::File(name) => (file_statement(&name), file(filestore, &name)),
             };
             watch(&sql, &rows);
