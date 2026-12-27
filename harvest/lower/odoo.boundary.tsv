@@ -81,7 +81,7 @@ create	BASE+MAIL+ORE+ORM	89	odoo/addons/base/models/res_users.py:578,odoo/addons
 date	NOT_FOUND	6	-	-
 default_get	ORM	20	odoo/orm/models.py:1270	-
 dictfetchall	SQL	4	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
-encode	NOT_FOUND	7	-	-
+encode	NOT_FOUND	10	-	-
 env	NOT_FOUND	1	-	undeclared
 error	NOT_FOUND	3	-	undeclared
 exception	NOT_FOUND	2	-	undeclared
@@ -93,7 +93,7 @@ exists	ORM	22	odoo/orm/models.py:5563	-
 fetch	ORM	9	odoo/orm/models.py:3780	-
 fetchall	NOT_FOUND	19	-	-
 fetchone	NOT_FOUND	12	-	-
-fields_get	BASE+ORM	16	odoo/addons/base/models/res_users.py:1321,odoo/orm/models.py:3348	-
+fields_get	BASE+ORM	17	odoo/addons/base/models/res_users.py:1321,odoo/orm/models.py:3348	-
 flush_all	ORM	6	odoo/orm/environments.py:380	undeclared
 flush_model	ORM	35	odoo/orm/models.py:6371	-
 flush_recordset	ORM	9	odoo/orm/models.py:6385	-
@@ -130,6 +130,7 @@ is_superuser	ORM	4	odoo/orm/environments.py:178	undeclared
 is_system	ORM	3	odoo/orm/environments.py:187	undeclared
 isocalendar	NOT_FOUND	1	-	undeclared
 iter	NOT_FOUND	1	-	undeclared
+iter_multi_items	NOT_FOUND	1	-	-
 localize	NOT_FOUND	4	-	undeclared
 modified	ORM	2	odoo/orm/models.py:6774	-
 monotonic	NOT_FOUND	2	-	-

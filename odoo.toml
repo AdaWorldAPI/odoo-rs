@@ -774,6 +774,7 @@ modules = [
     { name = "odoo.orm.utils", path = "odoo/orm/utils.py" },
     { name = "odoo.tools.float_utils", path = "odoo/tools/float_utils.py" },
     { name = "odoo.tools.date_utils", path = "odoo/tools/date_utils.py" },
+    { name = "odoo._monkeypatches.werkzeug", path = "odoo/_monkeypatches/werkzeug.py" },
     { name = "odoo.tools.misc", path = "odoo/tools/misc.py" },
     { name = "odoo.orm.registry", path = "odoo/orm/registry.py" },
     # For `current_test`, which says whether Odoo runs its tests.
@@ -908,6 +909,7 @@ model = "base"
 "odoo.tools._" = "odoo.translate"
 "odoo.tools.html_escape" = "markupsafe.escape"
 "odoo.tools.misc.html_escape" = "markupsafe.escape"
+"werkzeug.urls.url_encode" = "odoo._monkeypatches.werkzeug.url_encode"
 "odoo.tools.email_split" = "odoo.tools.mail.email_split"
 "odoo.tools.parse_contact_from_email" = "odoo.tools.mail.parse_contact_from_email"
 "odoo.models.Model" = "odoo.Model"
@@ -982,6 +984,8 @@ model = "base"
 # These generators run to their end before the loop over them starts. That is
 # the same as interleaving them, because of what the loop does.
 [generators.eager]
+"odoo._monkeypatches.werkzeug._url_encode_impl" = "makes texts of a dictionary, and join() takes all of them"
+"mail.tracking.value._tracking_value_format_model.<genexpr>" = "reads trackings, which nothing changes, and sorted() takes all of it"
 "base.web_read.<genexpr>" = "OrderedSet() takes all of it, and next() the first of what nothing changes"
 "ir.rule._get_failing.<genexpr>" = "evaluates the domains of rules, which Domain.OR takes all of"
 "res.groups._check_user_disjoint_groups.<genexpr>" = "Domain.OR only collects them"
@@ -1052,7 +1056,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "modified", "new", "unlink", "write"]
