@@ -674,6 +674,8 @@ roots = [
 # harvest/lower/odoo.residuals.tsv with their reason. `_detach_attachments` is
 # not here: the host answers it ([boundary.instead]).
 named = [
+    # What they read that nothing else computes.
+    "mail.message._compute_record_name", "mail.thread._compute_message_partner_ids",
     "account.move._action_invoice_ready_to_be_sent", "account.move._attachment_fields_to_clear", "account.move._auto_init", "account.move._autopost_bill",
     "account.move._autopost_draft_entries", "account.move._can_be_unlinked", "account.move._can_commit", "account.move._can_force_cancel",
     "account.move._check_total_amount", "account.move._compute_linked_attachment_id", "account.move._compute_made_sequence_gap", "account.move._cron_account_move_send",
@@ -855,6 +857,7 @@ modules = [
     { name = "odoo.addons.account.models.account_bank_statement", path = "addons/account/models/account_bank_statement.py" },
     { name = "odoo.addons.account.models.account_bank_statement_line", path = "addons/account/models/account_bank_statement_line.py" },
     { name = "odoo.addons.account.wizard.account_payment_register", path = "addons/account/wizard/account_payment_register.py" },
+    { name = "odoo.addons.account.models.product_catalog_mixin", path = "addons/account/models/product_catalog_mixin.py" },
     { name = "odoo.addons.account.models.account_move_send", path = "addons/account/models/account_move_send.py" },
     { name = "odoo.addons.account.wizard.account_move_send_wizard", path = "addons/account/wizard/account_move_send_wizard.py" },
     { name = "odoo.addons.account.wizard.account_move_send_batch_wizard", path = "addons/account/wizard/account_move_send_batch_wizard.py" },

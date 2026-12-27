@@ -1,16 +1,19 @@
-# Calls methods of moves without arguments through Odoo, each in a transaction
-# that is taken back, and prints for each what it gave and what the moves and
-# their items are then, after `ASKED `. The counterpart of `od-edit --ask`.
+# Calls methods of moves through Odoo, each in a transaction that is taken
+# back, and prints for each what it gave and what the moves and their items are
+# then, after `ASKED `, and what it was called with, as `od-edit --ask` takes it.
 #
 # Also, after `DEFINED `, the modules that each method is defined in, by name:
 # one of an addon that is not compiled gives the method another meaning here.
 #
 # Run through `odoo-bin shell`. ASK is the file of what to call: a JSON array
-# with the name and the ids per line.
+# with the name, the ids and an expression for the keywords per line.
 import collections
+import datetime
 import json
 import os
 import traceback
+
+from odoo import models
 
 # All moves and their items, those that the call made among them: they have the
 # same ids in both, since every sequence is set back after a call. The token of
@@ -41,6 +44,22 @@ def plain(value):
     return [plain(v) for v in value] if type(value) is list else value
 
 
+def encoded(value):
+    """An argument as JSON: what that has no word for is an object with one key."""
+    if isinstance(value, models.BaseModel):
+        return {"records": [value._name, value.ids]}
+    if type(value) is datetime.date:
+        return {"date": value.isoformat()}
+    if isinstance(value, dict):
+        return {"dict": [[encoded(k), encoded(v)] for k, v in value.items()]}
+    if isinstance(value, tuple):
+        return {"tuple": [encoded(v) for v in value]}
+    if isinstance(value, list):
+        return [encoded(v) for v in value]
+    assert value is None or type(value) in (bool, int, float, str), f"no argument: {value!r}"
+    return value
+
+
 # Some of these methods commit what they did so far.
 env.cr.commit = lambda: None
 real_rollback = env.cr.rollback
@@ -48,15 +67,17 @@ asked = dict.fromkeys(json.loads(line)[0] for line in open(os.environ["ASK"]))
 of = {name: [c.__module__ for c in type(env["account.move"]).__mro__ if name in vars(c)] for name in asked}
 print("DEFINED " + json.dumps(of), flush=True)
 for line in open(os.environ["ASK"]):
-    name, ids = json.loads(line)
+    name, ids, keywords = json.loads(line)
     before = sequences()
     env.invalidate_all()
     moves = env["account.move"].browse(ids)
     company = moves.company_id.ids
     moves = moves.with_context(allowed_company_ids=company)
+    keywords = eval(keywords, {"move": moves, "env": moves.env})
+    given = {k: encoded(v) for k, v in keywords.items()}
     env.invalidate_all()
     try:
-        gave = repr(plain(getattr(moves, name)()))
+        gave = repr(plain(getattr(moves, name)(**keywords)))
         moves.env.flush_all()
         env.cr.execute(STATE)
         said, through = ["gave", gave, env.cr.fetchone()[0]], []
@@ -71,4 +92,4 @@ for line in open(os.environ["ASK"]):
     env.transaction.clear()
     sequences(before)
     # What was set back stays so, whatever is rolled back next.
-    print("ASKED " + json.dumps([name, ids, said, through], ensure_ascii=False), flush=True)
+    print("ASKED " + json.dumps([name, ids, said, through, given], ensure_ascii=False), flush=True)

@@ -420,6 +420,8 @@ CALLEE_NOT_NAMED	odoo::mail.message::_filter_records_for_message_operation
 CALLEE_NOT_NAMED	odoo::mail.message::_get_forbidden_access
 CALLEE_NOT_NAMED	odoo::mail.message::_get_message_id
 CALLEE_NOT_NAMED	odoo::mail.message::_invalidate_documents
+CALLEE_NOT_NAMED	odoo::mail.message::_record_by_message
+CALLEE_NOT_NAMED	odoo::mail.message::_records_by_model_name
 CALLEE_NOT_NAMED	odoo::mail.message::_search
 CALLEE_NOT_NAMED	odoo::mail.message::copy_data
 CALLEE_NOT_NAMED	odoo::mail.message::create

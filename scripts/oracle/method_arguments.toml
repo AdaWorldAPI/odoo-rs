@@ -1,0 +1,65 @@
+# With what method_parity.sh calls the methods of a move that need arguments:
+# by method, expressions for the keywords of one call each. Odoo's side
+# evaluates them, with `move` and `env`, and both get the same values.
+#
+# Not here are the context managers, which need something in their `with`, and
+# `_routing_check_route`, which needs a mail as it came in.
+_check_total_amount = ["dict(amount_total=move.amount_total + 0.01)", "dict(amount_total=0.0)"]
+_compute_linked_attachment_id = [
+    "dict(attachment_field='invoice_pdf_report_id', binary_field='invoice_pdf_report_file')",
+]
+_find_and_set_purchase_orders = ["dict(po_references=['P1'], partner_id=move.partner_id.id, amount_total=1.0)"]
+_get_action_with_base_document_layout_configurator = ["dict(report_action={'type': 'ir.actions.report', 'context': {}})"]
+_get_invoice_legal_documents = ["dict(filetype='pdf')", "dict(filetype='xml')"]
+_get_invoice_mail_template_dynamic_report_filename = [
+    "dict(report=env.ref('account.account_invoices'))",
+    "dict(report=env.ref('account.account_invoices'), extension='txt')",
+]
+_get_product_catalog_order_data = ["dict(products=env['product.product'].search([], limit=3))"]
+_get_product_catalog_record_lines = [
+    "dict(product_ids=move.line_ids.product_id.ids)",
+    "dict(product_ids=move.line_ids.product_id.ids, section_id=False)",
+]
+_get_product_price_and_data = ["dict(product=env['product.product'].search([], limit=1))"]
+_is_action_report_available = [
+    "dict(action_report=env.ref('account.account_invoices'))",
+    "dict(action_report=env.ref('account.account_invoices'), is_invoice_report=False)",
+]
+_is_line_valid_for_section_line_count = ["dict(line=move.invoice_line_ids[:1])", "dict(line=move.line_ids[-1:])"]
+_mailing_get_default_domain = ["dict(mailing=None)"]
+_move_dict_to_preview_vals = [
+    "dict(move_vals={'date': move.date, 'ref': move.ref, 'line_ids': [(0, 0, {'partner_id': l.partner_id.id, 'account_id': l.account_id.id, 'debit': l.debit, 'credit': l.credit}) for l in move.line_ids]}, currency_id=move.company_id.currency_id)",
+    "dict(move_vals={'date': move.date, 'ref': move.ref, 'line_ids': [(0, 0, {'account_id': False, 'debit': 1.0, 'credit': 0.0})]})",
+]
+_notify_by_email_prepare_rendering_context = ["dict(message=move.message_ids[:1])"]
+_notify_get_recipients_groups = ["dict(message=move.message_ids[:1], model_description='Invoice')"]
+_post_process_link_to_purchase_order = ["dict(invoice=move)"]
+_prepare_tax_lines_for_taxes_computation = [
+    "dict(tax_amls=move.line_ids.filtered('tax_line_id'), round_from_tax_lines=True)",
+    "dict(tax_amls=move.line_ids.filtered('tax_line_id'), round_from_tax_lines=False)",
+]
+_set_next_made_sequence_gap = ["dict(made_gap=True)", "dict(made_gap=False)"]
+_set_reversed_entry = ["dict(credit_note=env['account.move'].search([('move_type', '=', 'out_refund')], limit=1, order='id'))"]
+_update_order_line_info = [
+    "dict(product_id=env['product.product'].search([], limit=1).id, quantity=2)",
+    "dict(product_id=move.line_ids.product_id[:1].id, quantity=3)",
+    "dict(product_id=move.line_ids.product_id[:1].id, quantity=0)",
+]
+# Without names it gives every field, those of other addons among them.
+check_field_access_rights = ["dict(operation='read', field_names=['name', 'date'])"]
+get_currency_rate = [
+    "dict(company_id=move.company_id.id, to_currency_id=move.currency_id.id, date=move.date)",
+    "dict(company_id=move.company_id.id, to_currency_id=move.company_id.currency_id.id, date=move.date)",
+]
+get_invoice_localisation_fields_required_to_invoice = ["dict(country_id=move.company_id.country_id)"]
+js_assign_outstanding_line = [
+    "dict(line_id=env['account.move.line'].search([('reconciled', '=', False), ('account_id.reconcile', '=', True), ('partner_id', '=', move.partner_id.id), ('parent_state', '=', 'posted'), ('move_id', '!=', move.id)], limit=1, order='id').id)",
+]
+js_remove_outstanding_partial = ["dict(partial_id=(move.line_ids.matched_debit_ids | move.line_ids.matched_credit_ids)[:1].id)"]
+message_new = [
+    "dict(msg_dict={'from': 'Someone <someone@supplier.example>', 'email_from': 'someone@supplier.example', 'subject': 'Bill', 'body': '<p>As agreed</p>', 'message_id': '<1@supplier.example>', 'to': '', 'cc': '', 'attachments': []}, custom_values={'move_type': 'in_invoice', 'company_id': move.company_id.id, 'journal_id': env['account.journal'].search([('type', '=', 'purchase'), ('company_id', '=', move.company_id.id)], limit=1).id})",
+]
+onchange = [
+    "dict(values={}, field_names=[], fields_spec={'move_type': {}, 'partner_id': {}, 'date': {}})",
+    "dict(values={'partner_id': move.partner_id.id}, field_names=['partner_id'], fields_spec={'partner_id': {}, 'invoice_payment_term_id': {}, 'currency_id': {}})",
+]

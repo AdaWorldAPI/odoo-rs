@@ -18,7 +18,6 @@ _from_files_data	NOT_FOUND	1	-	undeclared
 _generate_access_token	NOT_FOUND	1	-	undeclared
 _get_all_cache_ids	ORM	2	odoo/orm/fields.py:1564	-
 _get_cache	ORM	2	odoo/orm/fields.py:1525	-
-_get_new_line_sequence	NOT_FOUND	1	-	undeclared
 _get_report_values	NOT_FOUND	1	-	undeclared
 _get_splitted_report	NOT_FOUND	3	-	undeclared
 _group_files_data_into_groups_of_mixed_types	NOT_FOUND	1	-	undeclared
@@ -165,7 +164,7 @@ unaccent	NOT_FOUND	1	-	undeclared
 unescape	NOT_FOUND	1	-	-
 unlink	BASE+MAIL+ORM	39	odoo/addons/base/models/ir_config_parameter.py:118,addons/mail/models/models.py:46,addons/mail/models/mail_thread.py:399,odoo/orm/models.py:4200	-
 uuid4	NOT_FOUND	2	-	-
-with_prefetch	ORM	6	odoo/orm/models.py:6076	-
+with_prefetch	ORM	8	odoo/orm/models.py:6076	-
 with_user	MAIL+ORM	4	addons/mail/models/models.py:37,odoo/orm/models.py:5999	-
 write	BASE+MAIL+ORE+ORM	83	odoo/addons/base/models/res_users.py:596,odoo/addons/base/models/res_users.py:1369,odoo/addons/base/models/ir_config_parameter.py:110,addons/mail/models/mail_thread.py:384,addons/product/models/product_supplierinfo.py:114,odoo/orm/models.py:4340,odoo/orm/fields.py:1501	-
 odoo.orm.fields.Field.__get__	INSTEAD	-	odoo/orm/fields.py:1643,odoo/orm/fields_misc.py:103,odoo/orm/fields_relational.py:42,odoo/orm/fields_relational.py:938	od-orm keeps the values of records

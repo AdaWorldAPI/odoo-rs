@@ -58,7 +58,11 @@ def called(by):
     # Nothing but that gives the same answer when the method gives back what it was given.
     given = []
     self = type("", (), {names[0]: lambda self, *args: given.append(args)})()
-    by(self)
+    try:
+        by(self)
+    except Exception:
+        # It makes something of the answer, which there is none here.
+        return "?"
     return f"{names[0]}({','.join(texts)})" if given == [texts] else "?"
 
 

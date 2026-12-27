@@ -271,10 +271,16 @@ pub fn observe(
     done.map_err(ActionError::from)
 }
 
-/// What the method `name` of the moves `ids` gives without arguments, as
-/// Python's `repr` shows it. What it changed is written, for the caller to look
+/// What the method `name` of the moves `ids` gives, called with these keywords,
+/// as Python's `repr` shows it. What it changed is written, for the caller to look
 /// at and to roll back: who may call what is not asked here.
-pub fn ask(tx: &mut Transaction<'_>, context: Context, ids: &[i32], name: &str) -> Done<String> {
+pub fn ask(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    ids: &[i32],
+    name: &str,
+    keywords: &serde_json::Map<String, Json>,
+) -> Done<String> {
     let known = |m: &&ruff_python_polyfill::Method| m.model == MOVE && m.name == name;
     let method = od_generated::METHODS.iter().find(known);
     let method = method.ok_or_else(|| ActionError::Unsupported(format!("no method {name}")))?;
@@ -285,7 +291,11 @@ pub fn ask(tx: &mut Transaction<'_>, context: Context, ids: &[i32], name: &str) 
         guard::addons(&installed)?;
         guard::check(&*database, &installed, company, MOVE, ids)?;
         let session = Session::new(context, company, &database)?;
-        let given = session.call(&session.records(MOVE, ids), method.name, Args::new())?;
+        let mut args = Args::new();
+        for (name, value) in keywords {
+            args = args.kw(name, session.argument(value)?);
+        }
+        let given = session.call(&session.records(MOVE, ids), method.name, args)?;
         // Before anything is written, as whoever asked would see it.
         let shown = ruff_python_polyfill::format::repr(&given);
         session.end()?;
@@ -666,6 +676,51 @@ impl Session {
     fn records(&self, model: &str, ids: &[i32]) -> Value {
         let ids = ids.iter().map(|id| i64::from(*id)).collect();
         Value::records(model, ids, self.store.env())
+    }
+
+    /// An argument as `method_odoo.py` writes it: what JSON has no word for is
+    /// an object whose one key says what it is.
+    fn argument(&self, json: &Json) -> R {
+        let all = |items: &[Json]| {
+            items
+                .iter()
+                .map(|v| self.argument(v))
+                .collect::<R<Vec<_>>>()
+        };
+        let unknown = || Exc::type_error(format!("no argument: {json}"));
+        Ok(match json {
+            Json::Null => Value::None,
+            Json::Bool(b) => Value::Bool(*b),
+            Json::String(s) => Value::str(s.as_str()),
+            Json::Number(n) => match n.as_i64() {
+                Some(n) => Value::Int(n),
+                None => Value::Float(n.as_f64().ok_or_else(unknown)?),
+            },
+            Json::Array(items) => Value::list(all(items)?),
+            Json::Object(one) => match one.iter().next().ok_or_else(unknown)? {
+                (kind, Json::String(day)) if kind == "date" => Value::Date(Date::parse(day)?),
+                (kind, Json::Array(items)) if kind == "tuple" => Value::tuple(all(items)?),
+                (kind, Json::Array(items)) if kind == "dict" => {
+                    let mut dict = Dict::default();
+                    for item in items {
+                        let pair = item.as_array().map(Vec::as_slice);
+                        let Some([key, value]) = pair else {
+                            return Err(unknown());
+                        };
+                        dict.insert(self.argument(key)?, self.argument(value)?)?;
+                    }
+                    Value::dict(dict)
+                }
+                (kind, Json::Array(of)) if kind == "records" => {
+                    let [Json::String(model), Json::Array(ids)] = &of[..] else {
+                        return Err(unknown());
+                    };
+                    let ids = ids.iter().map(|id| id.as_i64().ok_or_else(unknown));
+                    Value::records(model, ids.collect::<R<_>>()?, self.store.env())
+                }
+                _ => return Err(unknown()),
+            },
+        })
     }
 
     /// Does on `records` what stands at `address`, which must be on their class.

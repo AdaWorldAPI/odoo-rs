@@ -1,14 +1,17 @@
 """What to call for method_parity.sh: every method of a move that `odoo.toml`
-names and that needs no argument, on one move of each type and state.
+names, on one move of each type and state. One that needs arguments is called
+with those of method_arguments.toml.
 
 usage: method_cases.py <odoo.toml> <account_move.py> <moves, an id per line>
 """
 import ast
 import json
+import os
 import sys
 import tomllib
 
 config, source, moves = sys.argv[1:]
+given = tomllib.load(open(os.path.join(os.path.dirname(__file__), "method_arguments.toml"), "rb"))
 named = [root.rsplit(".", 1)[1] for root in tomllib.load(open(config, "rb"))["slice"]["named"]]
 defined = {}
 for node in ast.parse(open(source).read()).body:
@@ -27,6 +30,8 @@ def is_asked(name):
     return len(f.args.args) - len(f.args.defaults) <= (0 if is_static else 1)
 
 
-for name in filter(is_asked, named):
-    for move in open(moves):
-        print(json.dumps([name, [int(move)]]))
+assert given.keys() <= set(named), f"not named: {sorted(given.keys() - set(named))}"
+for name in named:
+    for keywords in given.get(name, ["dict()"] if is_asked(name) else []):
+        for move in open(moves):
+            print(json.dumps([name, [int(move)], keywords]))

@@ -748,6 +748,8 @@
     "class_cases.case_stack_map"
   ],
   "named": [
+    "mail.message._compute_record_name",
+    "mail.thread._compute_message_partner_ids",
     "account.move._action_invoice_ready_to_be_sent",
     "account.move._attachment_fields_to_clear",
     "account.move._auto_init",
@@ -932,7 +934,7 @@
     "res.users._is_admin",
     "res.users._is_system"
   ],
-  "lowered": 3027,
+  "lowered": 3032,
   "not_lowered": 110,
   "units": {
     "odoo::_unknown::_description@get": "odoo/addons/base/models/ir_model.py:212-212",
@@ -2572,6 +2574,7 @@
     "odoo::mail.message::_compute_account_audit_log_restricted": "addons/account/models/mail_message.py:140-144",
     "odoo::mail.message::_compute_account_audit_log_tax_id": "addons/account/models/mail_message.py:122-123",
     "odoo::mail.message::_compute_audit_log_related_record_id": "addons/account/models/mail_message.py:155-159",
+    "odoo::mail.message::_compute_record_name": "addons/mail/models/mail_message.py:244-253",
     "odoo::mail.message::_description@get": "addons/mail/models/mail_message.py:73-73",
     "odoo::mail.message::_except_audit_log": "addons/account/models/mail_message.py:180-188",
     "odoo::mail.message::_filter_records_for_message_operation": "addons/mail/models/mail_message.py:400-425",
@@ -2587,6 +2590,8 @@
     "odoo::mail.message::_name@get": "addons/mail/models/mail_message.py:71-71",
     "odoo::mail.message::_order@get": "addons/mail/models/mail_message.py:74-74",
     "odoo::mail.message::_rec_name@get": "addons/mail/models/mail_message.py:75-75",
+    "odoo::mail.message::_record_by_message": "addons/mail/models/mail_message.py:1470-1476",
+    "odoo::mail.message::_records_by_model_name": "addons/mail/models/mail_message.py:1457-1468",
     "odoo::mail.message::_search": "addons/mail/models/mail_message.py:316-395",
     "odoo::mail.message::_search_account_audit_log_restricted": "addons/account/models/mail_message.py:146-153",
     "odoo::mail.message::copy_data": "addons/mail/models/mail_message.py:793-797",
@@ -2615,6 +2620,7 @@
     "odoo::mail.thread.main.attachment::_name@get": "addons/mail/models/mail_thread_main_attachment.py:11-11",
     "odoo::mail.thread::_CUSTOMER_HEADERS_LIMIT_COUNT@get": "addons/mail/models/mail_thread.py:135-135",
     "odoo::mail.thread::_compute_field_value": "addons/mail/models/mail_thread.py:481-485",
+    "odoo::mail.thread::_compute_message_partner_ids": "addons/mail/models/mail_thread.py:170-173",
     "odoo::mail.thread::_create_attachments_for_post": "addons/mail/models/mail_thread.py:2533-2537",
     "odoo::mail.thread::_creation_message": "addons/mail/models/mail_thread.py:494-500",
     "odoo::mail.thread::_creation_subtype": "addons/mail/models/mail_thread.py:487-492",
@@ -3522,6 +3528,7 @@
     "odoo::product.catalog.mixin::_default_order_line_values": "addons/product/models/product_catalog_mixin.py:33-37",
     "odoo::product.catalog.mixin::_description@get": "addons/product/models/product_catalog_mixin.py:14-14",
     "odoo::product.catalog.mixin::_get_action_add_from_catalog_extra_context": "addons/product/models/product_catalog_mixin.py:129-134",
+    "odoo::product.catalog.mixin::_get_new_line_sequence": "addons/account/models/product_catalog_mixin.py:48-82",
     "odoo::product.catalog.mixin::_get_product_catalog_domain": "addons/product/models/product_catalog_mixin.py:39-48",
     "odoo::product.catalog.mixin::_get_product_catalog_order_data": "addons/product/models/product_catalog_mixin.py:59-88",
     "odoo::product.catalog.mixin::_is_readonly": "addons/product/models/product_catalog_mixin.py:136-141",
@@ -4376,7 +4383,7 @@
     {
       "reason": "method_not_resolved",
       "remedy": "add a slice module or a boundary call",
-      "count": 127,
+      "count": 126,
       "items": [
         "_action_send_mail at addons/mail/models/mail_thread.py:2640",
         "_action_send_mail at addons/mail/models/mail_thread.py:2718",
@@ -4399,7 +4406,6 @@
         "_from_files_data at addons/account/models/account_move.py:7261",
         "_from_files_data at addons/account/models/account_move.py:7286",
         "_generate_access_token at addons/mail/models/mail_thread.py:2497",
-        "_get_new_line_sequence at addons/account/models/account_move.py:3022",
         "_get_report_values at odoo/addons/base/models/ir_actions_report.py:1135",
         "_get_splitted_report at addons/account/models/account_move.py:6935",
         "_get_splitted_report at addons/account/models/account_move_send.py:431",

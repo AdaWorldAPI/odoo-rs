@@ -14,9 +14,10 @@
 //! `--today <date>` says which day it is, for comparing with what Odoo did then.
 //! `--filestore <directory>` is where Odoo keeps the files of this database.
 //! `--record <file>` writes down every statement with its answer.
-//! `--ask` takes a method of a move and ids per line instead, `["name", [1]]`.
-//! It calls it without arguments, says what it gave and what the moves and
-//! their items are then, and takes everything back. That is for comparing with
+//! `--ask` takes a method of a move, ids and keywords per line instead,
+//! `["name", [1], {"product": {"records": ["product.product", [2]]}}]`.
+//! It calls it, says what it gave and what the moves and their items are then,
+//! and takes everything back. That is for comparing with
 //! Odoo (`scripts/oracle/method_parity.sh`), on a database nobody else uses.
 
 use std::io::Write;
@@ -176,7 +177,7 @@ const STATE: &str = "SELECT md5(COALESCE(string_agg(row, '|' ORDER BY of, id), '
 fn answer(client: &mut Client, context: Context, text: &str) -> Result<bool, String> {
     let mut all = true;
     for line in text.lines() {
-        let (name, ids): (String, Vec<i32>) =
+        let (name, ids, keywords): (String, Vec<i32>, serde_json::Map<String, Json>) =
             serde_json::from_str(line).map_err(|e| format!("{e}: {line}"))?;
         let sequences = taken(client)?;
         let mut tx = client
@@ -184,7 +185,7 @@ fn answer(client: &mut Client, context: Context, text: &str) -> Result<bool, Str
             .isolation_level(postgres::IsolationLevel::RepeatableRead)
             .start()
             .map_err(|e| e.to_string())?;
-        let said = match ask(&mut tx, context, &ids, &name) {
+        let said = match ask(&mut tx, context, &ids, &name, &keywords) {
             Ok(gave) => {
                 let state = tx.query_one(STATE, &[]).map_err(|e| e.to_string())?;
                 json!(["gave", gave, state.get::<_, String>(0)])
