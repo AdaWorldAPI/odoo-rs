@@ -37,6 +37,7 @@ addons/account/wizard/account_move_send_wizard.py	32252fbaae101772
 addons/account/wizard/account_payment_register.py	860d3e600927adc0
 addons/account/wizard/account_validate_account_move.py	51b13b9040d1ba13
 addons/account_payment/models/account_journal.py	b23bb57416dfc455
+addons/account_payment/models/account_move.py	5f13f52d4aea083a
 addons/account_payment/models/account_payment.py	0df2a330a6d6f91d
 addons/account_payment/models/account_payment_method.py	7d64638d3e5c560a
 addons/account_payment/models/account_payment_method_line.py	04348e46a6752495
@@ -47,6 +48,7 @@ addons/analytic/models/analytic_distribution_model.py	4bcbc1a463580ba8
 addons/analytic/models/analytic_line.py	3bcbf962b024b3d0
 addons/analytic/models/analytic_mixin.py	063b7216d81807b9
 addons/analytic/models/analytic_plan.py	e1d90d2f52313224
+addons/html_editor/models/ir_qweb_fields.py	a6935328fd2dbc6c
 addons/l10n_be/models/account_move.py	5a7fc58eddf0ad03
 addons/l10n_de/models/account_move.py	ae566e49b85f550b
 addons/l10n_de/models/datev.py	48cf6bd6b7ec6f0f
@@ -83,6 +85,7 @@ addons/snailmail/models/snailmail_letter.py	fab2166d797db23b
 addons/snailmail_account/models/account_move.py	7fbddddb3f02bccd
 addons/uom/models/uom_uom.py	68c7a9d26b52f042
 addons/web/controllers/utils.py	d8176eeac62d31bd
+addons/web/models/ir_qweb_fields.py	61e103f3b8584c6b
 addons/web/models/models.py	9c471e4def6b9da9
 crates/od-generated/tests/class_cases.py	fea98f5aabfe9e79
 harvest/qweb/account_document_tax_totals.py	87c478ef7a655864
@@ -138,6 +141,7 @@ odoo/orm/identifiers.py	8bd55d5b21f94e07
 odoo/orm/models.py	b1991c95a3193fbc
 odoo/orm/registry.py	5e32a1e87786a7f2
 odoo/orm/utils.py	43301fd0e3c89118
+odoo/tools/constants.py	d0a02ff0890c5be0
 odoo/tools/date_utils.py	4361a3a4cb672e4a
 odoo/tools/float_utils.py	9c95806b713a2e9c
 odoo/tools/json.py	c47f7a958aa2d40c

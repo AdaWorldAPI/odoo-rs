@@ -70,4 +70,11 @@ env.cr.execute(SUMS, [sorted(index), LANGUAGE])
 with open(f"{out}/templates.tsv", "w") as f:
     f.write("# The templates that are compiled, and the sum of the views that each is made of. By scripts/oracle/export_templates.py.\nkey\tlanguage\tsum\n")
     f.writelines(f"{key}\t{LANGUAGE}\t{total}\n" for key, total in env.cr.fetchall())
-print("TEMPLATES", len(index))
+# What a bundle of files consists of, which its address does not say.
+bundles = sorted({name for code, _, _ in made.values() for name in re.findall(r"_get_asset_nodes\(\s*'([\w.]+)'", code)})
+with open(f"{out}/bundles.tsv", "w") as f:
+    f.write("# The bundles that the templates ask for, and whether each has styles and scripts. By scripts/oracle/export_templates.py.\nbundle\tcss\tjs\n")
+    for name in bundles:
+        bundle = env["ir.qweb"]._get_asset_bundle(name)
+        f.write(f"{name}\t{int(bool(bundle.stylesheets))}\t{int(bool(bundle.javascripts))}\n")
+print("TEMPLATES", len(index), "BUNDLES", len(bundles))

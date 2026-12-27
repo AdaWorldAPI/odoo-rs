@@ -1,0 +1,4 @@
+# The bundles that the templates ask for, and whether each has styles and scripts. By scripts/oracle/export_templates.py.
+bundle	css	js
+snailmail.report_assets_snailmail	1	0
+web.report_assets_common	1	1

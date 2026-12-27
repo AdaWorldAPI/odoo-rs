@@ -3,12 +3,14 @@
 //! an addon can add to it, so each is compared with what was compiled first.
 
 use od_orm::Store;
-use ruff_python_polyfill::{format::shown, Args, Ctx, Dict, Exc, Value, R};
+use ruff_python_polyfill::{format, Args, Ctx, Dict, Exc, Records, Value, R};
 
 /// Each template by its key: the language and the sum of its views.
 const KNOWN: &str = include_str!("../../../harvest/qweb/templates.tsv");
 /// How the sums are made, as the exporter does.
 const SUMS: &str = include_str!("../../../scripts/oracle/templates.sql");
+/// Whether a bundle of files has styles and scripts.
+const BUNDLES: &str = include_str!("../../../harvest/qweb/bundles.tsv");
 const NOTE: &str = "templates";
 
 fn known() -> impl Iterator<Item = [&'static str; 3]> {
@@ -19,18 +21,56 @@ fn known() -> impl Iterator<Item = [&'static str; 3]> {
     })
 }
 
+/// `ir.qweb._get_asset_links(bundle, css, js, ..., autoprefix)`: where the files
+/// of a bundle are. Odoo puts them together when they are first asked for, keeps
+/// them as an attachment, and has in the address when the files of its server
+/// were changed. Without the attachment the address asks for any version, which
+/// Odoo's server knows how to answer (`ANY_UNIQUE`).
+pub(crate) fn asset_links(store: &Store, _: &Ctx, _: &Records, args: Args) -> R {
+    let given = |name: &str| args.kw.iter().find(|(n, _)| &**n == name).map(|(_, v)| v);
+    let Some(Value::Str(bundle)) = args.pos.first().or(given("bundle")) else {
+        return Err(Exc::type_error("_get_asset_links() takes a bundle"));
+    };
+    if args.pos.len() > 1 || given("debug").is_some_and(Value::truthy) {
+        return Err(Exc::not_lowered("assets for a debugger"));
+    }
+    let mut rows = BUNDLES.lines().map(|line| line.split('\t'));
+    let Some(has) = rows.find(|row| row.clone().next() == Some(&**bundle)) else {
+        return Err(Exc::not_lowered(format!("the bundle {bundle}")));
+    };
+    let prefixed = given("autoprefix").is_some_and(Value::truthy);
+    let mut links = Vec::new();
+    for (kind, has) in ["css", "js"].into_iter().zip(has.skip(1)) {
+        if has == "0" || !given(kind).is_none_or(Value::truthy) {
+            continue;
+        }
+        let of = if prefixed && kind == "css" { ".autoprefixed" } else { "" };
+        let file = format!("{bundle}{of}.min.{kind}");
+        let made = made(store, &file)?;
+        links.push(made.unwrap_or_else(|| Value::str(format!("/web/assets/_______/{file}"))));
+    }
+    Ok(Value::list(links))
+}
+
+/// The address of a file that Odoo has put together, the last one.
+fn made(store: &Store, file: &str) -> R<Option<Value>> {
+    let sql = "SELECT url FROM ir_attachment WHERE name = %s AND url LIKE '/web/assets/%%' ORDER BY id DESC LIMIT 1";
+    let rows = store.ask(sql, &Value::list(vec![Value::str(file)]))?;
+    Ok(rows.into_iter().flatten().next())
+}
+
 /// `template_key(env, template)`: the key that a template is compiled under, if
 /// the database has it as it was when it was compiled.
 pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
     let [Value::Env(env), template] = &*args.pos else {
         return Err(Exc::type_error("template_key() takes an environment and a key"));
     };
-    let key = shown(template)?;
+    let key = format::str(template);
     let Some([_, language, sum]) = known().find(|[of, ..]| *of == &*key) else {
         return Err(Exc::not_lowered(format!("the template {key}")));
     };
     let asked = env.context.get(&Value::str("lang"));
-    let asked = asked.filter(|lang| lang.truthy()).map(shown).transpose()?;
+    let asked = asked.filter(|lang| lang.truthy()).map(format::str);
     if asked.as_ref().is_some_and(|asked| **asked != *language) {
         let asked = asked.unwrap_or_default();
         return Err(Exc::not_lowered(format!("the template {key} in {asked}")));
