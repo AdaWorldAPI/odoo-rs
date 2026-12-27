@@ -72,7 +72,7 @@ fn dates_have_an_order_in_an_unsigned_lane() {
     assert_eq!(ids(&is("day", Op::Gt, "2024-02-01")), [5, 6]);
     assert_eq!(ids(&is("day", Op::Ge, "2024-02-01")), [2, 5, 6]);
     // The first day that the lane has.
-    assert_eq!(ids(&is("day", Op::Lt, "1970-01-01")), []);
+    assert_eq!(ids(&is("day", Op::Lt, "1970-01-01")), Vec::<usize>::new());
     assert_eq!(ids(&is("day", Op::Ge, "1970-01-01")), [1, 2, 3, 5, 6]);
     assert_eq!(ids(&is("day", Op::Eq, "1970-01-01")), [3]);
 }
@@ -108,7 +108,7 @@ fn a_part_of_a_second_is_between_two_whole_ones() {
 fn integers_out_of_the_lane_are_on_one_side_of_all_of_it() {
     assert_eq!(ids(&is("level", Op::Lt, "2147483648")), [1, 2, 3, 5, 6]);
     assert_eq!(ids(&is("level", Op::Gt, "-2147483649")), [1, 2, 3, 5, 6]);
-    assert_eq!(ids(&is("level", Op::Ge, "2147483648")), []);
+    assert_eq!(ids(&is("level", Op::Ge, "2147483648")), Vec::<usize>::new());
     assert_eq!(
         ids(&not(is("level", Op::Eq, "2147483648"))),
         [1, 2, 3, 5, 6]
@@ -131,13 +131,13 @@ fn what_is_null_is_neither_true_nor_false() {
     assert_eq!(ids(&not(either)), [1]);
     // None of no values, but nothing is known of NULL.
     let none = Test::In("level".to_owned(), vec![]);
-    assert_eq!(ids(&none), []);
+    assert_eq!(ids(&none), Vec::<usize>::new());
     assert_eq!(ids(&not(none)), [1, 2, 3, 5, 6]);
 }
 
 #[test]
 fn a_value_that_no_row_has_is_equal_to_none() {
-    assert_eq!(ids(&is("name", Op::Eq, "zz")), []);
+    assert_eq!(ids(&is("name", Op::Eq, "zz")), Vec::<usize>::new());
     assert_eq!(ids(&is("name", Op::Ne, "zz")), [1, 2, 3, 5, 6]);
     assert_eq!(ids(&is("name", Op::Lt, "aa")), [1, 3, 6]);
 }

@@ -1162,7 +1162,6 @@
 {"s":"odoo:product/res_company.create","p":"virtually_overrides","o":"odoo:res_company.create","f":0.95,"c":0.9}
 {"s":"odoo:resource/res_company.create","p":"virtually_overrides","o":"odoo:res_company.create","f":0.95,"c":0.9}
 {"s":"odoo:stock/res_company.create","p":"virtually_overrides","o":"odoo:res_company.create","f":0.95,"c":0.9}
-{"s":"odoo:web/res_company.create","p":"virtually_overrides","o":"odoo:res_company.create","f":0.95,"c":0.9}
 {"s":"odoo:res_company","p":"has_field","o":"odoo:l10n_es_edi_sii/res_company.l10n_es_sii_certificate_id","f":0.95,"c":0.9}
 {"s":"odoo:res_company","p":"has_field","o":"odoo:l10n_es_edi_tbai/res_company.l10n_es_tbai_certificate_id","f":0.95,"c":0.9}
 {"s":"odoo:res_company","p":"has_field","o":"odoo:l10n_fr_pdp/res_company.l10n_fr_f10_enable_reporting","f":0.95,"c":0.9}
@@ -1193,7 +1192,6 @@
 {"s":"odoo:l10n_in/res_company.write","p":"virtually_overrides","o":"odoo:res_company.write","f":0.95,"c":0.9}
 {"s":"odoo:l10n_sa_edi/res_company.write","p":"virtually_overrides","o":"odoo:res_company.write","f":0.95,"c":0.9}
 {"s":"odoo:product/res_company.write","p":"virtually_overrides","o":"odoo:res_company.write","f":0.95,"c":0.9}
-{"s":"odoo:web/res_company.write","p":"virtually_overrides","o":"odoo:res_company.write","f":0.95,"c":0.9}
 {"s":"odoo:res_country","p":"has_callback","o":"depends:odoo:payment/res_country._compute_provider_support","f":0.95,"c":0.9}
 {"s":"odoo:res_currency","p":"has_callback","o":"depends:odoo:account/res_currency._compute_display_rounding_warning","f":0.95,"c":0.9}
 {"s":"odoo:res_currency_rate","p":"has_callback","o":"onchange:odoo:l10n_eg_edi_eta/res_currency_rate._onchange_rate_warning","f":0.95,"c":0.9}

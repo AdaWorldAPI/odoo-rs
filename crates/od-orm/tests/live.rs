@@ -1622,3 +1622,129 @@ fn the_database_says_which_addons_it_has() {
     assert!(has("docs") && has("base") && !has("tags"));
     assert_eq!(asked.since("SELECT name FROM ir_module_module").len(), 1);
 }
+
+/// A form is a record that is not stored and stands for a stored one. It reads
+/// what nobody gave it from that, and leads to others of its kind.
+#[test]
+fn a_form_stands_for_a_stored_record() {
+    let (asked, _, ctx) = open_with(od_generated::METHODS);
+    let form = |values: Value| {
+        let given = Args::new().pos(values).kw("origin", docs(&[1]));
+        ops::call_method(&ctx, &docs(&[]), "new", given).unwrap()
+    };
+    let one = form(dict("code", Value::str("new")));
+    let get = |of: &Value, name| ops::getitem(&ctx, of, &Value::str(name)).unwrap();
+    let shown = |of: &Value, name| ruff_python_polyfill::format::str(&get(of, name));
+    let ids = |of: &Value| match of {
+        Value::Records(r) => r.ids.to_vec(),
+        other => panic!("no records: {other:?}"),
+    };
+    let attr = |of: &Value, name| ops::attr(&ctx, of, name).unwrap();
+    // It has what it was given and keeps it; the stored one has its own.
+    assert_eq!(shown(&one, "code"), "new");
+    assert_eq!(shown(&docs(&[1]), "code"), "old");
+    assert_eq!(shown(&one, "name"), "Old");
+    // Its id is false, and known by what it stands for.
+    assert!(!attr(&one, "id").truthy());
+    assert!(attr(&one, "_origin").py_eq(&docs(&[1])));
+    assert!(ids(&one)[0] < 0);
+    // There is one such record for each stored one.
+    assert!(form(Value::dict(Dict::default())).py_eq(&one));
+    // Its relations lead to records like it.
+    let (tags, lines) = (get(&one, "tag_ids"), get(&one, "lines"));
+    // In the order of the stored ones, lines by their rank.
+    for (others, of) in [(&tags, [1, 2]), (&lines, [2, 1])] {
+        assert!(ids(others).iter().all(|id| *id < 0));
+        assert!(attr(others, "ids").py_eq(&Value::list(of.map(Value::Int).to_vec())));
+    }
+    let first = ops::getitem(&ctx, &lines, &Value::Int(0)).unwrap();
+    assert!(get(&first, "doc_id").py_eq(&one));
+    // A tag goes by the number of the stored one, and comes back once.
+    for (command, left) in [(3, &ids(&tags)[1..]), (4, &[ids(&tags)[1], ids(&tags)[0]])] {
+        let command = Value::tuple(vec![Value::Int(command), Value::Int(1), Value::Int(0)]);
+        ops::setitem(
+            &ctx,
+            &one,
+            Value::str("tag_ids"),
+            Value::list(vec![command]),
+        )
+        .unwrap();
+        assert_eq!(ids(&get(&one, "tag_ids")), left);
+    }
+    // Either number means the same one, in whatever order the commands come.
+    let (kept, tag) = (ids(&tags)[1], ids(&tags)[0]);
+    for (commands, left) in [
+        ([(4, 1), (3, tag)], vec![kept]),
+        ([(4, tag), (3, 1)], vec![kept]),
+        ([(3, tag), (4, 1)], vec![kept, tag]),
+    ] {
+        let command = |(command, id)| Value::tuple([command, id, 0].map(Value::Int).to_vec());
+        let commands = Value::list(commands.map(command).to_vec());
+        ops::setitem(&ctx, &one, Value::str("tag_ids"), commands).unwrap();
+        assert_eq!(ids(&get(&one, "tag_ids")), left);
+    }
+    // A line that leaves it is not in its list any more, nor anywhere stored.
+    ops::setitem(&ctx, &first, Value::str("doc_id"), Value::Bool(false)).unwrap();
+    assert_eq!(ids(&get(&one, "lines")), ids(&lines)[1..]);
+    ops::setitem(&ctx, &first, Value::str("doc_id"), one.clone()).unwrap();
+    assert_eq!(ids(&get(&one, "lines")), [ids(&lines)[1], ids(&lines)[0]]);
+    let changes = |sql: &String| sql.starts_with("UPDATE") || sql.starts_with("INSERT");
+    assert!(!asked.statements.borrow().iter().any(changes));
+}
+
+/// What is called after a change of a field is kept by the store, which is gone
+/// with whoever has it all the same.
+#[test]
+fn the_store_goes_with_what_it_keeps() {
+    let asked = Rc::new(Asked::default());
+    let registry = |models: &str| Registry::parse(&fields(), models, "", "").unwrap();
+    let models = "model\torder\trec_name\tactive_name\tonchange\ndoc\tid\t\t\t{\"code\": [\"\"]}";
+    let store = Store::new(Setup {
+        registry: registry(models),
+        company: 1,
+        database: Some(Rc::clone(&asked) as Rc<dyn Database>),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), &[], 12).with_classes(od_generated::CLASSES);
+    let after = ops::attr(&ctx, &docs(&[]), "_onchange_methods").unwrap();
+    let after = ops::getitem(&ctx, &after, &Value::str("code")).unwrap();
+    let after = ops::getitem(&ctx, &after, &Value::Int(0)).unwrap();
+    let call = || call::call(&ctx, &after, Args::new().pos(docs(&[1])));
+    assert!(matches!(call(), Ok(Value::None)));
+    drop((ctx, store));
+    assert_eq!(Rc::strong_count(&asked), 1);
+}
+
+/// A list that a form was given is asked for again once something that it is
+/// computed from changes.
+#[test]
+fn a_computed_list_of_a_form_is_computed_again() {
+    let picked = "\ndoc\tpicked\tone2many\tline\tdoc_id\t\t\t_picked\t\t\t\t\t\t\t\t\tkind";
+    let store = Store::new(Setup {
+        registry: Registry::parse(&with_classes(&(FIELDS.to_owned() + picked)), MODELS, "", "")
+            .unwrap(),
+        company: 1,
+        database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), od_generated::METHODS, 12).with_classes(od_generated::CLASSES);
+    let lines = Value::records("line", vec![1], common::root());
+    let given = Args::new()
+        .pos(dict("picked", lines))
+        .kw("origin", docs(&[1]));
+    let one = ops::call_method(&ctx, &docs(&[]), "new", given).unwrap();
+    let list = || ops::getitem(&ctx, &one, &Value::str("picked"));
+    let ids = ops::attr(&ctx, &list().unwrap(), "ids").unwrap();
+    assert!(ids.py_eq(&Value::list(vec![Value::Int(1)])));
+    ops::setitem(&ctx, &one, Value::str("kind"), Value::str("other")).unwrap();
+    // There is no such method here, which says that it was asked for.
+    let asked = || list().unwrap_err().message;
+    assert_eq!(asked(), "doc.picked is computed by _picked");
+    // A line that comes to the document does not make a list of itself alone.
+    let given = Args::new().pos(dict("doc_id", one.clone()));
+    let none = Value::records("line", vec![], common::root());
+    let line = ops::call_method(&ctx, &none, "new", given).unwrap();
+    ops::setitem(&ctx, &line, Value::str("doc_id"), Value::Bool(false)).unwrap();
+    ops::setitem(&ctx, &line, Value::str("doc_id"), one.clone()).unwrap();
+    assert_eq!(asked(), "doc.picked is computed by _picked");
+}

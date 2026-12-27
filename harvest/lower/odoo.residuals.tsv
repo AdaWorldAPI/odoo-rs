@@ -12,7 +12,6 @@ BODY_NOT_STRUCTURED	odoo::account.move::_extend_with_attachments
 BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
 BODY_NOT_STRUCTURED	odoo::base::_alias_get_error
 BODY_NOT_STRUCTURED	odoo::base::_cache@get
-BODY_NOT_STRUCTURED	odoo::base::_modified_triggers
 BODY_NOT_STRUCTURED	odoo::base::_search_display_name
 BODY_NOT_STRUCTURED	odoo::base::is_transient
 BODY_NOT_STRUCTURED	odoo::base::lock_for_update
@@ -49,9 +48,7 @@ BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::__set_name__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::convert_to_column_insert
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields.Field::resolve_depends
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields::_global_seq
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_binary.Binary::convert_to_cache
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_binary.Binary::convert_to_column
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_binary::_BINARY
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_misc.Json::convert_to_column
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_numeric.Float::is_zero
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_numeric.Float::round
@@ -59,14 +56,11 @@ BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_cach
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_read_multi
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_record
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.PropertiesDefinition::_validate_properties_definition
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_relational.Many2one::convert_to_record
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.BaseDate::add
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.BaseDate::property_to_sql
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.Datetime::expression_getter
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_textual.BaseString::convert_to_column_insert
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_textual.Html::is_empty
-BODY_NOT_STRUCTURED	odoo::odoo.orm.identifiers.NewId::__init__
-BODY_NOT_STRUCTURED	odoo::odoo.orm.identifiers.NewId::__repr__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.identifiers.NewId::__str__
 BODY_NOT_STRUCTURED	odoo::odoo.orm.registry.Registry::_lock
 BODY_NOT_STRUCTURED	odoo::odoo.orm.registry.Registry::clear_cache
@@ -105,7 +99,6 @@ BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_256
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_512
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_partner_vat_placeholder
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_tz_offset
-BODY_NOT_STRUCTURED	odoo::res.partner::_find_or_create_from_emails
 BODY_NOT_STRUCTURED	odoo::res.users.apikeys::remove
 BODY_NOT_STRUCTURED	odoo::res.users::_compute_email_domain_placeholder
 BODY_NOT_STRUCTURED	odoo::res.users::_compute_tz_offset
@@ -314,10 +307,8 @@ CALLEE_NOT_NAMED	odoo::base::_compute_display_name
 CALLEE_NOT_NAMED	odoo::base::_fetch_query
 CALLEE_NOT_NAMED	odoo::base::_has_cycle
 CALLEE_NOT_NAMED	odoo::base::_init_column
-CALLEE_NOT_NAMED	odoo::base::_invalidate_cache
 CALLEE_NOT_NAMED	odoo::base::_mail_get_partners
 CALLEE_NOT_NAMED	odoo::base::_mail_group_by_operation_for_mail_message_operation
-CALLEE_NOT_NAMED	odoo::base::_modified
 CALLEE_NOT_NAMED	odoo::base::_order_field_to_sql
 CALLEE_NOT_NAMED	odoo::base::_order_to_sql
 CALLEE_NOT_NAMED	odoo::base::_parent_store_compute
@@ -326,12 +317,13 @@ CALLEE_NOT_NAMED	odoo::base::_table_has_rows
 CALLEE_NOT_NAMED	odoo::base::_update_cache
 CALLEE_NOT_NAMED	odoo::base::get_property_definition
 CALLEE_NOT_NAMED	odoo::base::lock_for_update
-CALLEE_NOT_NAMED	odoo::base::modified
+CALLEE_NOT_NAMED	odoo::base::onchange
 CALLEE_NOT_NAMED	odoo::base::read
 CALLEE_NOT_NAMED	odoo::base::search_fetch
 CALLEE_NOT_NAMED	odoo::base::search_read
 CALLEE_NOT_NAMED	odoo::base::try_lock_for_update
 CALLEE_NOT_NAMED	odoo::base::unlink
+CALLEE_NOT_NAMED	odoo::base::web_read
 CALLEE_NOT_NAMED	odoo::base::with_user
 CALLEE_NOT_NAMED	odoo::class_cases::case_commands
 CALLEE_NOT_NAMED	odoo::class_cases::case_ordered_set
@@ -482,6 +474,8 @@ CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.res_users::res.users::write::1
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_followers::mail.followers::_get_recipient_data
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_message::mail.message::write
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_thread::mail.thread::_notify_thread
+CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::__init__
+CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::diff
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_operator_child_of_domain
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_operator_parent_of_domain
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_optimize_type_binary_attachment
@@ -500,6 +494,8 @@ CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.Many2many::update_db
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.Many2one::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.Many2one::convert_to_write
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.One2many::_condition_to_sql_relational
+CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.PrefetchMany2one::__iter__
+CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.PrefetchMany2one::__reversed__
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.PrefetchX2many::__iter__
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.PrefetchX2many::__reversed__
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational._RelationalMulti::convert_to_cache
@@ -599,6 +595,7 @@ CALLEE_NOT_NAMED	odoo::res.partner::_compute_display_name
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_lang
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_supplier_invoice_count
 CALLEE_NOT_NAMED	odoo::res.partner::_credit_debit_get
+CALLEE_NOT_NAMED	odoo::res.partner::_find_or_create_from_emails
 CALLEE_NOT_NAMED	odoo::res.partner::_get_complete_name
 CALLEE_NOT_NAMED	odoo::res.partner::_invoice_total
 CALLEE_NOT_NAMED	odoo::res.partner::address_get

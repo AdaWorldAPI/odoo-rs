@@ -132,23 +132,29 @@ with nothing in memory, as a request does.
 no action reaches (`[slice] named` in `odoo.toml`) one by one: each on a move of
 every type and state, in both, and taken back. What needs arguments gets those of
 `method_arguments.toml`, as Odoo evaluates them. Compared are what it gives, or
-the error, and the rows of all moves and their items. On one database with 17
-such moves, for 122 methods:
+the error, and the rows of all moves and their items. What that file has under
+`new` is called on no move, as a form for a new one does, for each type. On one
+database with 17 such moves, for 122 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,312 | 2,011 | 138 | 163 | 0 |
+| 2,483 | 2,233 | 87 | 163 | 0 |
 
-104 methods are the same on every move, those among them that open a view, a
-wizard or a report. The 138 calls are of nine methods:
+106 methods are the same on every move, those among them that open a view, a
+wizard or a report. The 87 calls are of seven methods:
 
-- `onchange`, which the module `web` defines, and `message_new`, which makes a
-  bill of a mail that came in (51 calls);
 - three that send a mail or a notification (31);
 - one that prints a PDF, one of the import mixin, which is left out, and
   `_auto_init`, which Odoo refuses as well (51);
 - `_update_order_line_info` where the database refuses the new line, in Odoo with
   the whole row in its message (5).
+
+`onchange` is what a form asks when somebody changes a field: 205 calls, on
+moves of every type and on forms for a new one. A line changes, is added or goes,
+and the partner, the day, the currency, the terms or the journal do. The answer
+has what changed, as commands for the lines, or Odoo's refusal. The records of a
+form are not stored. As in Odoo they stand for the stored ones, read what nobody
+changed from them, and have a `NewId` as their id.
 
 The 163 are of methods that an addon installed there, and not compiled, defines
 again. A method called this way does not get that addon's part and nothing says

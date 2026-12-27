@@ -1412,3 +1412,5 @@ account_payment::action_def::_compute_message_partner_ids	0xFD7D
 account_tax::action_def::_compute_message_partner_ids	0xFD7E
 product_product::action_def::_compute_message_partner_ids	0xFD7F
 product_template::action_def::_compute_message_partner_ids	0xFD80
+base::action_def::_apply_onchange_methods	0xFD81
+base::action_def::web_read	0xFD82

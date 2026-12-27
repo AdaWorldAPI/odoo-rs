@@ -142,6 +142,12 @@ pub fn literal(value: &Value) -> R<String> {
             [] => "(NULL)".into(),
             items => format!("({})", items.join(", ")),
         },
+        // What psycopg says of an object that it knows no way to write.
+        Value::Instance(of) => {
+            let kind = of.class.name.rsplit('.').next().unwrap_or_default();
+            let what = format!("can't adapt type '{kind}'");
+            return Err(Exc::new("psycopg2.ProgrammingError", what));
+        }
         other => {
             return Err(Exc::not_lowered(format!(
                 "a '{}' in SQL",

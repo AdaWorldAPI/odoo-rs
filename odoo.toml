@@ -746,8 +746,10 @@ classes = [
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.misc.Callbacks", "odoo.orm.registry.Registry", "odoo.orm.registry.TriggerTree", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
     "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
-    "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
+    "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchMany2one", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
     "odoo.orm.fields_temporal.BaseDate", "odoo.orm.fields_temporal.Datetime",
+    # What a form was sent, and what it has to be told.
+    "odoo.addons.web.models.models.RecordSnapshot",
 ]
 modules = [
     # Python's own, for the mixins of what derives from its abstract classes.
@@ -790,6 +792,7 @@ modules = [
     { name = "odoo.addons.base.models.ir_embedded_actions", path = "odoo/addons/base/models/ir_embedded_actions.py" },
     { name = "odoo.addons.base.models.ir_actions_report", path = "odoo/addons/base/models/ir_actions_report.py" },
     { name = "odoo.addons.web.controllers.utils", path = "addons/web/controllers/utils.py" },
+    { name = "odoo.addons.web.models.models", path = "addons/web/models/models.py" },
     { name = "odoo.addons.snailmail.models.snailmail_letter", path = "addons/snailmail/models/snailmail_letter.py" },
     { name = "odoo.addons.base.models.ir_cron", path = "odoo/addons/base/models/ir_cron.py" },
     { name = "odoo.addons.base.models.ir_default", path = "odoo/addons/base/models/ir_default.py" },
@@ -906,6 +909,7 @@ model = "base"
 "odoo.tools.html_escape" = "markupsafe.escape"
 "odoo.tools.misc.html_escape" = "markupsafe.escape"
 "odoo.tools.email_split" = "odoo.tools.mail.email_split"
+"odoo.tools.parse_contact_from_email" = "odoo.tools.mail.parse_contact_from_email"
 "odoo.models.Model" = "odoo.Model"
 "odoo.models.BaseModel" = "odoo.Model"
 "odoo.orm.models.BaseModel" = "odoo.Model"
@@ -932,6 +936,7 @@ model = "base"
 "odoo.tools.DEFAULT_SERVER_DATE_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATE_FORMAT"
 "odoo.tools.DEFAULT_SERVER_DATETIME_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATETIME_FORMAT"
 "odoo.fields.Command" = "odoo.orm.commands.Command"
+"odoo.api.NewId" = "odoo.orm.identifiers.NewId"
 "odoo.fields.Domain" = "odoo.orm.domains.Domain"
 "odoo.orm.decorators" = "odoo.api"
 # No attachment here is a message of Python's email package.
@@ -944,6 +949,7 @@ model = "base"
 "odoo.SUPERUSER_ID" = "odoo.orm.utils.SUPERUSER_ID"
 "odoo.api.SUPERUSER_ID" = "odoo.orm.utils.SUPERUSER_ID"
 "odoo.tools.format_amount" = "odoo.tools.misc.format_amount"
+"odoo.tools.human_size" = "odoo.tools.misc.human_size"
 "odoo.tools.format_date" = "odoo.tools.misc.format_date"
 "odoo.tools.unique" = "odoo.tools.misc.unique"
 "odoo.addons.account.tools.format_structured_reference_iso" = "odoo.addons.account.tools.structured_reference.format_structured_reference_iso"
@@ -976,6 +982,7 @@ model = "base"
 # These generators run to their end before the loop over them starts. That is
 # the same as interleaving them, because of what the loop does.
 [generators.eager]
+"base.web_read.<genexpr>" = "OrderedSet() takes all of it, and next() the first of what nothing changes"
 "ir.rule._get_failing.<genexpr>" = "evaluates the domains of rules, which Domain.OR takes all of"
 "res.groups._check_user_disjoint_groups.<genexpr>" = "Domain.OR only collects them"
 "odoo.orm.registry.Registry.get_field_trigger_tree.transitive_triggers" = "reads what depends on what, which nothing changes, and the loop over it only makes the tree"
@@ -1025,6 +1032,8 @@ model = "base"
 "odoo.tools.sql.SQL.__iter__" = "SQL does not change"
 "account.fiscal.position.map_tax.<genexpr>" = "reads only, and unique() takes all of it"
 "odoo.orm.fields_relational._RelationalMulti.convert_to_cache.<genexpr>" = "a set takes all of it at once, and to browse an id reads nothing"
+"odoo.orm.fields_relational.PrefetchMany2one.__iter__.<genexpr>" = "unique() gives each id once, and nothing changes between two"
+"odoo.orm.fields_relational.PrefetchMany2one.__reversed__.<genexpr>" = "unique() gives each id once, and nothing changes between two"
 "odoo.orm.fields_relational.PrefetchX2many.__iter__.<genexpr>" = "unique() gives each id once, and nothing changes between two"
 "odoo.orm.fields_relational.PrefetchX2many.__reversed__.<genexpr>" = "unique() gives each id once, and nothing changes between two"
 "base.try_lock_for_update.<genexpr>" = "a set takes all of it at once"
@@ -1046,7 +1055,7 @@ model = "base"
 functions = ["uuid.uuid4", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
-base = ["_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
+base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "modified", "new", "unlink", "write"]
 calls = [
     # not here yet
     # what `ormcache` keeps is forgotten
