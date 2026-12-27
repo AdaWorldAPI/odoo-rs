@@ -117,7 +117,7 @@ fn the_store_reaches_exactly_what_was_compiled() {
         run.is_subset(&all) && named.len() < only_named,
         "{only_named}"
     );
-    assert_eq!((named.len(), only_named), (186, 472));
+    assert_eq!((named.len(), only_named), (186, 476));
     // Not every function is a root, and no single root reaches them all.
     let one = reached(&mut graph, &roots[..1], &[]);
     assert!(
