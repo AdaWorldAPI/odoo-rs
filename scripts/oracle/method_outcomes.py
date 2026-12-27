@@ -7,6 +7,7 @@ usage: method_outcomes.py <odoo.toml> <where Odoo defines them> <what Odoo gave>
 """
 import collections
 import json
+import re
 import sys
 import tomllib
 
@@ -18,12 +19,19 @@ if [o[:2] for o in odoo] != [h[:2] for h in here]:
     sys.exit(f"{len(odoo)} calls in Odoo, {len(here)} here, or in another order")
 methods = collections.defaultdict(collections.Counter)
 why = collections.defaultdict(collections.Counter)
-for (name, ids, theirs), (_, _, ours) in zip(odoo, here):
+by = collections.defaultdict(set)
+# A random text is another one each time.
+UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+for (name, ids, theirs, through), (_, _, ours) in zip(odoo, here):
+    theirs, ours = ([UUID.sub("<uuid>", text) for text in said] for said in (theirs, ours))
+    # An error that Odoo raised in an addon that is not compiled is that addon's.
+    others = sorted(set(foreign[name]) | (set(through) - compiled if theirs != ours else set()))
     if ours[0] == "unsupported":
         methods[name]["unsupported"] += 1
         why[name][ours[1].split("|")[0].strip()[:150]] += 1
-    elif foreign[name]:
+    elif others:
         methods[name]["overridden"] += 1
+        by[name].update(others)
     elif ours == theirs:
         methods[name]["same"] += 1
     else:
@@ -33,7 +41,7 @@ total = sum(methods.values(), collections.Counter())
 for name, reasons in sorted(why.items()):
     print(f"UNSUPPORTED {name} {sum(reasons.values())}: {reasons.most_common(1)[0][0]}")
 for name in sorted(n for n, c in methods.items() if c["overridden"]):
-    print(f"OVERRIDDEN {name} {', '.join(foreign[name])}")
+    print(f"OVERRIDDEN {name} {', '.join(sorted(by[name]))}")
 always = [n for n, c in methods.items() if set(c) == {"same"}]
 print(f"{len(odoo)} calls of {len(methods)} methods: {dict(total)}; {len(always)} methods the same on every move")
 sys.exit(1 if total["different"] else 0)

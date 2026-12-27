@@ -73,8 +73,9 @@ pub struct When {
     bases: Bases,
     /// By address, WHEN it is called: after a change of one of these fields.
     after: BTreeMap<u32, WideFieldMask>,
-    /// By model and method, the fields that it computes.
-    computes: BTreeMap<(String, String), WideFieldMask>,
+    /// By model and method, the fields that it computes, each after a change of
+    /// which others: a method with arguments computes others with each of them.
+    computes: BTreeMap<(String, String), Vec<(WideFieldMask, WideFieldMask)>>,
     /// By model: related fields, and those that they follow.
     follow: BTreeMap<String, Vec<(WideFieldMask, WideFieldMask)>>,
     unplaced: Vec<Unplaced>,
@@ -118,7 +119,9 @@ impl When {
         });
         self.bases.models.insert(model.to_owned(), basis.collect());
 
-        let mut methods: BTreeMap<&str, (WideFieldMask, WideFieldMask)> = BTreeMap::new();
+        // By method, and by what it is called with.
+        type Rules<'a> = BTreeMap<&'a str, (WideFieldMask, WideFieldMask)>;
+        let mut methods: BTreeMap<&str, Rules<'_>> = BTreeMap::new();
         for field in &fields {
             if field.compute.is_empty() && field.related.is_empty() {
                 continue;
@@ -138,7 +141,8 @@ impl When {
                     WideFieldMask::from_positions(&[]),
                 )
             };
-            let known = methods.entry(&field.compute).or_insert_with(none);
+            let rules = methods.entry(field.method()).or_default();
+            let known = rules.entry(&field.compute).or_insert_with(none);
             known.0.union_with(&after);
             known.1.union_with(&own);
         }
@@ -147,7 +151,10 @@ impl When {
             field_count: fields.len(),
             extent: Extent::DR256_SQ_X64,
         };
-        for (name, (after, computes)) in methods {
+        for (name, rules) in methods {
+            let rules: Vec<_> = rules.into_values().collect();
+            let mut after = WideFieldMask::from_positions(&[]);
+            rules.iter().for_each(|(by, _)| after.union_with(by));
             let of = (model.to_owned(), name.to_owned());
             let Some(address) = behaviour::address(model, name) else {
                 self.unplaced.push(Unplaced::NotCompiled(of.0, of.1));
@@ -174,7 +181,7 @@ impl When {
                 .register(&self.bases, address, schema, vec![method]);
             registered.map_err(|e| format!("{model}.{name}: {e:?}"))?;
             self.after.insert(address, after);
-            self.computes.insert(of, computes);
+            self.computes.insert(of, rules);
         }
         Ok(())
     }
@@ -207,7 +214,11 @@ impl When {
             for address in self.called(model, &by)? {
                 let method = behaviour::method(address).ok_or("a method stands there")?;
                 let of = (model.to_owned(), method.name.to_owned());
-                next.union_with(&self.computes[&of]);
+                for (after, own) in &self.computes[&of] {
+                    if !after.intersect(&by).is_empty() {
+                        next.union_with(own);
+                    }
+                }
             }
             for (after, own) in self.follow.get(model).into_iter().flatten() {
                 if !after.intersect(&by).is_empty() {

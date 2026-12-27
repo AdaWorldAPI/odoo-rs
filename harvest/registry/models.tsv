@@ -1,81 +1,96 @@
 # Odoo 19.0 at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.
-model	order	rec_name	active_name	transient	abstract	derives
-account.account	code, placeholder_code, id	name	active			base mail.activity.mixin mail.thread
-account.account.tag	id	name	active			base
-account.analytic.account	plan_id, name asc	name	active			base mail.thread
-account.analytic.applicability	id					base
-account.analytic.distribution.model	sequence, id desc	create_date				analytic.mixin base
-account.analytic.line	date desc, id desc	name				analytic.plan.fields.mixin base
-account.analytic.plan	sequence asc, id	complete_name				base
-account.bank.statement	first_line_index desc	name				base
-account.bank.statement.line	internal_index desc	name				base
-account.cash.rounding	id	name				base
-account.chart.template	id				1	base
-account.code.mapping	id					base
-account.fiscal.position	sequence, id	name	active			base
-account.fiscal.position.account	id	position_id				base
-account.full.reconcile	id					base
-account.group	code_prefix_start	name				base
-account.journal	sequence, type, code	name	active			base mail.activity.mixin mail.alias.mixin.optional mail.thread portal.mixin
-account.lock_exception	id		active			base
-account.move	date desc, name desc, invoice_date desc, id desc	name				account.document.import.mixin base mail.activity.mixin mail.thread mail.thread.main.attachment portal.mixin product.catalog.mixin sequence.mixin
-account.move.line	date desc, move_name desc, id	name				analytic.mixin base
-account.move.reversal	id			1		base
-account.partial.reconcile	id					base
-account.payment	date desc, name desc	name				base mail.activity.mixin mail.thread mail.thread.main.attachment
-account.payment.method	id	name				base
-account.payment.method.line	sequence, id	name				base
-account.payment.register	id			1		base
-account.payment.term	sequence, id	name	active			base
-account.payment.term.line	id					base
-account.tax	sequence,id	name	active			base mail.thread
-account.tax.group	sequence asc, id	name				base
-account.tax.repartition.line	document_type, repartition_type, sequence, id					base
-decimal.precision	id	name				base
-ir.attachment	id desc	name				base bus.listener.mixin
-ir.config_parameter	key	key				base
-ir.model	is_mail_thread DESC, name ASC	name				base
-ir.model.access	model_id,group_id,name,id	name	active			base
-ir.model.data	module, model, name	name				base
-ir.model.fields	name, id	field_description				base
-ir.rule	model_id DESC,id	name	active			base
-ir.sequence	name, id	name	active			base
-ir.sequence.date_range	id	sequence_id				base
-mail.activity	date_deadline ASC, id ASC	summary	active			base
-mail.alias	alias_model_id, alias_name	alias_name				base
-mail.alias.domain	sequence ASC, id ASC	name				base
-mail.followers	id	name				base
-mail.guest	id	name				avatar.mixin base bus.listener.mixin image.mixin
-mail.mail	id desc	subject				base
-mail.message	id desc	subject				base bus.listener.mixin
-mail.message.schedule	scheduled_datetime DESC, id DESC	mail_message_id				base
-mail.message.subtype	sequence, id	name				base
-mail.notification	id	res_partner_id				base
-mail.scheduled.message	id					base
-mail.template	user_id, name, id	name	active			base mail.render.mixin template.reset.mixin
-mail.tracking.value	id DESC	field_id				base
-payment.provider	module_state, state desc, sequence, name	name				base
-payment.token	partner_id, id desc		active			base
-product.attribute	sequence, id	name	active			base
-product.attribute.value	attribute_id, sequence, id	name	active			base
-product.category	complete_name	complete_name				base mail.thread
-product.product	default_code, name, id	name	active			base mail.activity.mixin mail.thread
-product.supplierinfo	sequence, min_qty DESC, price, id	partner_id				base
-product.template	is_favorite desc, name	name	active			base image.mixin mail.activity.mixin mail.thread
-product.template.attribute.line	sequence, attribute_id, id	attribute_id	active			base
-product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name				base
-res.bank	name, id	name	active			base
-res.company	sequence, name	name	active			base format.address.mixin format.vat.label.mixin mail.thread
-res.country	name, id	name				base
-res.country.group	id	name				base
-res.country.state	code, id	name				base
-res.currency	active desc, name	name	active			base
-res.currency.rate	name desc, id	name				base
-res.groups	privilege_id, sequence, name, id	full_name				base bus.listener.mixin
-res.lang	active desc,name	name	active			base
-res.partner	complete_name ASC, id DESC	name	active			avatar.mixin base bus.listener.mixin format.address.mixin format.vat.label.mixin image.mixin mail.activity.mixin mail.thread mail.thread.blacklist mail.thread.phone properties.base.definition.mixin
-res.partner.bank	sequence, id	acc_number	active			base mail.activity.mixin mail.thread
-res.partner.category	name, id	name	active			base
-res.users	name, login	name	active			base bus.listener.mixin
-snailmail.letter	id					base
-uom.uom	sequence, relative_uom_id, id	name	active			base
+model	order	rec_name	active_name	transient	abstract	table	table_query	depends	derives
+account.account	code, placeholder_code, id	name	active			account_account			base mail.activity.mixin mail.thread
+account.account.tag	id	name	active			account_account_tag			base
+account.analytic.account	plan_id, name asc	name	active			account_analytic_account			base mail.thread
+account.analytic.applicability	id					account_analytic_applicability			base
+account.analytic.distribution.model	sequence, id desc	create_date				account_analytic_distribution_model			analytic.mixin base
+account.analytic.line	date desc, id desc	name				account_analytic_line			analytic.plan.fields.mixin base
+account.analytic.plan	sequence asc, id	complete_name				account_analytic_plan			base
+account.bank.statement	first_line_index desc	name				account_bank_statement			base
+account.bank.statement.line	internal_index desc	name				account_bank_statement_line			base
+account.cash.rounding	id	name				account_cash_rounding			base
+account.chart.template	id				1	account_chart_template			base
+account.code.mapping	id					account_code_mapping	?		base
+account.fiscal.position	sequence, id	name	active			account_fiscal_position			base
+account.fiscal.position.account	id	position_id				account_fiscal_position_account			base
+account.full.reconcile	id					account_full_reconcile			base
+account.group	code_prefix_start	name				account_group			base
+account.journal	sequence, type, code	name	active			account_journal			base mail.activity.mixin mail.alias.mixin.optional mail.thread portal.mixin
+account.lock_exception	id		active			account_lock_exception			base
+account.move	date desc, name desc, invoice_date desc, id desc	name				account_move			account.document.import.mixin base mail.activity.mixin mail.thread mail.thread.main.attachment portal.mixin product.catalog.mixin sequence.mixin
+account.move.line	date desc, move_name desc, id	name				account_move_line			analytic.mixin base
+account.move.reversal	id			1		account_move_reversal			base
+account.move.send	id				1	account_move_send			base
+account.move.send.batch.wizard	id			1		account_move_send_batch_wizard			account.move.send base
+account.move.send.wizard	id			1		account_move_send_wizard			account.move.send base mail.composer.mixin mail.render.mixin
+account.partial.reconcile	id					account_partial_reconcile			base
+account.payment	date desc, name desc	name				account_payment			base mail.activity.mixin mail.thread mail.thread.main.attachment
+account.payment.method	id	name				account_payment_method			base
+account.payment.method.line	sequence, id	name				account_payment_method_line			base
+account.payment.register	id			1		account_payment_register			base
+account.payment.term	sequence, id	name	active			account_payment_term			base
+account.payment.term.line	id					account_payment_term_line			base
+account.tax	sequence,id	name	active			account_tax			base mail.thread
+account.tax.group	sequence asc, id	name				account_tax_group			base
+account.tax.repartition.line	document_type, repartition_type, sequence, id					account_tax_repartition_line			base
+decimal.precision	id	name				decimal_precision			base
+ir.actions.act_url	name, id	name				ir_act_url			base ir.actions.actions
+ir.actions.act_window	name, id	name				ir_act_window			base ir.actions.actions
+ir.actions.act_window.view	sequence,id	view_id				ir_act_window_view			base
+ir.actions.act_window_close	name, id	name				ir_actions			base ir.actions.actions
+ir.actions.actions	name, id	name				ir_actions			base
+ir.actions.report	name, id	name				ir_act_report_xml			base ir.actions.actions
+ir.attachment	id desc	name				ir_attachment			base bus.listener.mixin
+ir.config_parameter	key	key				ir_config_parameter			base
+ir.cron	cron_name, id	name	active			ir_cron			base mail.activity.mixin mail.thread
+ir.cron.progress	id	cron_id				ir_cron_progress			base
+ir.embedded.actions	sequence, id	name				ir_embedded_actions			base
+ir.model	is_mail_thread DESC, name ASC	name				ir_model			base
+ir.model.access	model_id,group_id,name,id	name	active			ir_model_access			base
+ir.model.data	module, model, name	name				ir_model_data			base
+ir.model.fields	name, id	field_description				ir_model_fields			base
+ir.model.fields.selection	sequence, id	name				ir_model_fields_selection			base
+ir.rule	model_id DESC,id	name	active			ir_rule			base
+ir.sequence	name, id	name	active			ir_sequence			base
+ir.sequence.date_range	id	sequence_id				ir_sequence_date_range			base
+ir.ui.view	priority,name,id	name	active			ir_ui_view			base
+mail.activity	date_deadline ASC, id ASC	summary	active			mail_activity			base
+mail.alias	alias_model_id, alias_name	alias_name				mail_alias			base
+mail.alias.domain	sequence ASC, id ASC	name				mail_alias_domain			base
+mail.followers	id	name				mail_followers			base
+mail.guest	id	name				mail_guest			avatar.mixin base bus.listener.mixin image.mixin
+mail.mail	id desc	subject				mail_mail			base
+mail.message	id desc	subject				mail_message			base bus.listener.mixin
+mail.message.schedule	scheduled_datetime DESC, id DESC	mail_message_id				mail_message_schedule			base
+mail.message.subtype	sequence, id	name				mail_message_subtype			base
+mail.notification	id	res_partner_id				mail_notification			base
+mail.scheduled.message	id					mail_scheduled_message			base
+mail.template	user_id, name, id	name	active			mail_template			base mail.render.mixin template.reset.mixin
+mail.tracking.value	id DESC	field_id				mail_tracking_value			base
+payment.provider	module_state, state desc, sequence, name	name				payment_provider			base
+payment.token	partner_id, id desc		active			payment_token			base
+product.attribute	sequence, id	name	active			product_attribute			base
+product.attribute.value	attribute_id, sequence, id	name	active			product_attribute_value			base
+product.category	complete_name	complete_name				product_category			base mail.thread
+product.product	default_code, name, id	name	active			product_product			base mail.activity.mixin mail.thread
+product.supplierinfo	sequence, min_qty DESC, price, id	partner_id				product_supplierinfo			base
+product.template	is_favorite desc, name	name	active			product_template			base image.mixin mail.activity.mixin mail.thread
+product.template.attribute.line	sequence, attribute_id, id	attribute_id	active			product_template_attribute_line			base
+product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name				product_template_attribute_value			base
+res.bank	name, id	name	active			res_bank			base
+res.company	sequence, name	name	active			res_company			base format.address.mixin format.vat.label.mixin mail.thread
+res.country	name, id	name				res_country			base
+res.country.group	id	name				res_country_group			base
+res.country.state	code, id	name				res_country_state			base
+res.currency	active desc, name	name	active			res_currency			base
+res.currency.rate	name desc, id	name				res_currency_rate			base
+res.groups	privilege_id, sequence, name, id	full_name				res_groups			base bus.listener.mixin
+res.lang	active desc,name	name	active			res_lang			base
+res.partner	complete_name ASC, id DESC	name	active			res_partner			avatar.mixin base bus.listener.mixin format.address.mixin format.vat.label.mixin image.mixin mail.activity.mixin mail.thread mail.thread.blacklist mail.thread.phone properties.base.definition.mixin
+res.partner.bank	sequence, id	acc_number	active			res_partner_bank			base mail.activity.mixin mail.thread
+res.partner.category	name, id	name	active			res_partner_category			base
+res.users	name, login	name	active			res_users			base bus.listener.mixin
+snailmail.letter	id					snailmail_letter			base
+uom.uom	sequence, relative_uom_id, id	name	active			uom_uom			base
+validate.account.move	id			1		validate_account_move			base

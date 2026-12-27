@@ -25,7 +25,9 @@ IGNORED_OF = {"mail_message": {"message_id", "date"}}
 def tied(moves):
     """The entries that share a number, as drafts and cancelled ones can. Odoo
     asks for the neighbours of an entry with `ORDER BY sequence_number LIMIT 2`:
-    which of these it gets, and marks as the end of a gap, is up to PostgreSQL."""
+    which of these it gets, and marks as the end of a gap, is up to PostgreSQL.
+    Nor are as many of them marked: the one that it gets may be marked already,
+    or be a second one. Odoo itself differs in this between two runs."""
     out = collections.defaultdict(list)
     for move in moves.values():
         out[move["journal_id"], move["sequence_prefix"], move["sequence_number"]].append(move["id"])
@@ -49,10 +51,10 @@ def differences(odoo_db, rust_db):
     rows, bad = 0, []
     for table in sorted(a.keys() - IGNORED_TABLES):
         A, B = a[table], b[table]
-        # As many of them are marked, whichever.
-        gaps = lambda rows, ids: sorted(str(rows[i]["made_sequence_gap"]) for i in ids)
+        # They share a number on both sides.
         same = tied(A) if table == "account_move" else []
-        same = {i for ids in same if all(i in B for i in ids) and gaps(A, ids) == gaps(B, ids) for i in ids}
+        both = tied(B) if same else []
+        same = {i for ids in same if sorted(ids) in map(sorted, both) for i in ids}
         for key in sorted(A.keys() | B.keys(), key=str):
             rows += 1
             if key not in A or key not in B:
@@ -60,6 +62,8 @@ def differences(odoo_db, rust_db):
                 continue
             for column in A[key]:
                 if column == "made_sequence_gap" and key in same:
+                    if A[key][column] != B[key][column]:
+                        print(f"  not compared: {table} {key} {column}, which shares its number")
                     continue
                 if column in IGNORED_OF.get(table, ()):
                     continue

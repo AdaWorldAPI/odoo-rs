@@ -721,7 +721,7 @@ account.move	invoice_incoterm_id	many2one	account.incoterms				_compute_incoterm
 account.move	incoterm_location	char					_compute_incoterm_location	1	1										1				fields_textual.Char	{"compute_sudo":true}
 account.move	invoice_cash_rounding_id	many2one	account.cash.rounding					1											1	set null			fields_relational.Many2one	
 account.move	sending_data	json						1															fields_misc.Json	
-account.move	invoice_pdf_report_id	many2one	ir.attachment				?									invoice_pdf_report_file					1		fields_relational.Many2one	{"prefetch":false}
+account.move	invoice_pdf_report_id	many2one	ir.attachment				_compute_linked_attachment_id(invoice_pdf_report_id,invoice_pdf_report_file)									invoice_pdf_report_file					1		fields_relational.Many2one	{"prefetch":false}
 account.move	invoice_pdf_report_file	binary						1							bin_size								fields_binary.Binary	
 account.move	invoice_incoterm_placeholder	char					_compute_invoice_incoterm_placeholder									company_id.incoterm_id					1		fields_textual.Char	{"prefetch":false}
 account.move	invoice_filter_type_domain	char					_compute_invoice_filter_type_domain									move_type					1		fields_textual.Char	{"prefetch":false}
@@ -755,7 +755,7 @@ account.move	write_uid	many2one	res.users					1											1	set null	1		fields_r
 account.move	write_date	datetime						1											1		1		fields_temporal.Datetime	
 account.move	payment_ids	one2many	account.payment	move_id				1															fields_relational.One2many	{"prefetch":false}
 account.move	statement_line_ids	one2many	account.bank.statement.line	move_id				1															fields_relational.One2many	{"prefetch":false}
-account.move	ubl_cii_xml_id	many2one	ir.attachment				?									ubl_cii_xml_file					1		fields_relational.Many2one	{"prefetch":false}
+account.move	ubl_cii_xml_id	many2one	ir.attachment				_compute_linked_attachment_id(ubl_cii_xml_id,ubl_cii_xml_file)									ubl_cii_xml_file					1		fields_relational.Many2one	{"prefetch":false}
 account.move	ubl_cii_xml_file	binary						1							bin_size								fields_binary.Binary	
 account.move	ubl_cii_xml_filename	char					_compute_filename									ubl_cii_xml_file					1		fields_textual.Char	{"prefetch":false}
 account.move	transaction_ids	many2many	payment.transaction					1									account_invoice_transaction_rel:invoice_id:transaction_id				1		fields_relational.Many2many	{"prefetch":false}
@@ -877,6 +877,47 @@ account.move.reversal	create_uid	many2one	res.users					1											1	set null	1
 account.move.reversal	create_date	datetime						1											1		1		fields_temporal.Datetime	
 account.move.reversal	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 account.move.reversal	write_date	datetime						1											1		1		fields_temporal.Datetime	
+account.move.send	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
+account.move.send.batch.wizard	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
+account.move.send.batch.wizard	move_ids	many2many	account.move					1									account_move_account_move_send_batch_wizard_rel:account_move_send_batch_wizard_id:account_move_id		1				fields_relational.Many2many	{"prefetch":false,"required":true}
+account.move.send.batch.wizard	summary_data	json					_compute_summary_data									move_ids					1		fields_misc.Json	{"prefetch":false}
+account.move.send.batch.wizard	alerts	json					_compute_alerts									summary_data					1		fields_misc.Json	{"prefetch":false}
+account.move.send.batch.wizard	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+account.move.send.batch.wizard	create_date	datetime						1											1		1		fields_temporal.Datetime	
+account.move.send.batch.wizard	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+account.move.send.batch.wizard	write_date	datetime						1											1		1		fields_temporal.Datetime	
+account.move.send.batch.wizard	send_by_post_stamps	integer					_compute_send_by_post_stamps														1		fields_numeric.Integer	{"prefetch":false}
+account.move.send.wizard	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
+account.move.send.wizard	lang	char					_compute_lang	1	1							template_id,template_id			1				fields_textual.Char	{"compute_sudo":true}
+account.move.send.wizard	render_model	char					_compute_render_model									model					1		fields_textual.Char	{"prefetch":false}
+account.move.send.wizard	subject	char					_compute_subject	1	1							template_id,lang,template_id			1				fields_textual.Char	
+account.move.send.wizard	body	html					_compute_body	1	1							template_id,lang,template_id			1				fields_textual.Html	{"render_engine":"qweb","render_options":{"post_process":true},"sanitize_attributes":false,"sanitize_conditional_comments":false,"sanitize_output_method":"xml","sanitize_tags":false}
+account.move.send.wizard	body_has_template_value	boolean					_compute_body_has_template_value									body,template_id					1		fields_misc.Boolean	{"prefetch":false}
+account.move.send.wizard	template_id	many2one	mail.template				_compute_template_id	1	1							move_id			1	set null			fields_relational.Many2one	{"compute_sudo":true,"domain":"[('model', '=', 'account.move')]"}
+account.move.send.wizard	is_mail_template_editor	boolean					_compute_is_mail_template_editor								uid						1		fields_misc.Boolean	{"prefetch":false}
+account.move.send.wizard	can_edit_body	boolean					_compute_can_edit_body									sending_methods,template_id,is_mail_template_editor					1		fields_misc.Boolean	{"prefetch":false}
+account.move.send.wizard	move_id	many2one	account.move					1											1	cascade			fields_relational.Many2one	{"required":true}
+account.move.send.wizard	company_id	many2one	res.company			move_id.company_id										move_id.company_id					1	?	fields_relational.Many2one	{"compute_sudo":true,"prefetch":false}
+account.move.send.wizard	alerts	json					_compute_alerts									sending_methods,extra_edis,mail_partner_ids					1		fields_misc.Json	{"prefetch":false}
+account.move.send.wizard	sending_methods	json					_compute_sending_methods		1					_inverse_sending_methods		sending_method_checkboxes							fields_misc.Json	{"prefetch":false}
+account.move.send.wizard	sending_method_checkboxes	json					_compute_sending_method_checkboxes	1	1							move_id		1	1				fields_misc.Json	{"compute_sudo":true}
+account.move.send.wizard	display_attachments_widget	boolean					_compute_display_attachments_widget									invoice_edi_format					1		fields_misc.Boolean	{"prefetch":false}
+account.move.send.wizard	extra_edis	json					_compute_extra_edis		1					_inverse_extra_edis		extra_edi_checkboxes							fields_misc.Json	{"prefetch":false}
+account.move.send.wizard	extra_edi_checkboxes	json					_compute_extra_edi_checkboxes	1	1							move_id		1	1				fields_misc.Json	{"compute_sudo":true}
+account.move.send.wizard	invoice_edi_format	selection					_compute_invoice_edi_format									move_id,sending_methods					1		fields_selection.Selection	{"_selection":null,"prefetch":false,"?":["selection"]}
+account.move.send.wizard	pdf_report_id	many2one	ir.actions.report				_compute_pdf_report_id	1	1							move_id			1	set null			fields_relational.Many2one	{"compute_sudo":true,"domain":"[('id', 'in', available_pdf_report_ids)]"}
+account.move.send.wizard	available_pdf_report_ids	one2many	ir.actions.report				_compute_available_pdf_report_ids									move_id					1		fields_relational.One2many	{"prefetch":false}
+account.move.send.wizard	display_pdf_report_id	boolean					_compute_display_pdf_report_id									move_id					1		fields_misc.Boolean	{"prefetch":false}
+account.move.send.wizard	mail_partner_ids	many2many	res.partner				_compute_mail_partners	1	1							template_id,lang	account_move_send_wizard_res_partner_rel:account_move_send_wizard_id:res_partner_id		1				fields_relational.Many2many	{"compute_sudo":true,"prefetch":false}
+account.move.send.wizard	mail_attachments_widget	json					_compute_mail_attachments_widget	1	1							template_id,invoice_edi_format,extra_edis,pdf_report_id			1				fields_misc.Json	{"compute_sudo":true}
+account.move.send.wizard	attachments_not_supported	json					_compute_attachments_not_supported									invoice_edi_format,mail_attachments_widget,invoice_edi_format,mail_attachments_widget					1		fields_misc.Json	{"prefetch":false}
+account.move.send.wizard	model	char					_compute_model	1	1							template_id			1				fields_textual.Char	{"compute_sudo":true}
+account.move.send.wizard	res_ids	text					_compute_res_ids	1	1							template_id			1				fields_textual.Text	{"compute_sudo":true}
+account.move.send.wizard	template_name	char						1											1				fields_textual.Char	
+account.move.send.wizard	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+account.move.send.wizard	create_date	datetime						1											1		1		fields_temporal.Datetime	
+account.move.send.wizard	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+account.move.send.wizard	write_date	datetime						1											1		1		fields_temporal.Datetime	
 account.partial.reconcile	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
 account.partial.reconcile	debit_move_id	many2one	account.move.line					1											1	restrict			fields_relational.Many2one	{"index":true,"required":true}
 account.partial.reconcile	credit_move_id	many2one	account.move.line					1											1	restrict			fields_relational.Many2one	{"index":true,"required":true}
@@ -1190,6 +1231,113 @@ decimal.precision	create_uid	many2one	res.users					1											1	set null	1		fi
 decimal.precision	create_date	datetime						1											1		1		fields_temporal.Datetime	
 decimal.precision	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 decimal.precision	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.act_url	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.actions.act_url	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+ir.actions.act_url	type	char						1					"ir.actions.act_url"						1				fields_textual.Char	{"required":true}
+ir.actions.act_url	xml_id	char					_compute_xml_id														1		fields_textual.Char	{"prefetch":false}
+ir.actions.act_url	path	char						1											1				fields_textual.Char	
+ir.actions.act_url	help	html						1											1				fields_textual.Html	{"?":["translate"]}
+ir.actions.act_url	binding_model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	
+ir.actions.act_url	binding_type	selection						1					"action"						1				fields_selection.Selection	{"_selection":{"action":"Action","report":"Report"},"required":true,"selection":[["action","Action"],["report","Report"]]}
+ir.actions.act_url	binding_view_types	char						1					"list,form"						1				fields_textual.Char	
+ir.actions.act_url	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.act_url	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.act_url	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.act_url	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.act_url	url	text						1											1				fields_textual.Text	{"required":true}
+ir.actions.act_url	target	selection						1					"new"						1				fields_selection.Selection	{"_selection":{"new":"New Window","self":"This Window","download":"Download"},"required":true,"selection":[["new","New Window"],["self","This Window"],["download","Download"]]}
+ir.actions.act_window	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.actions.act_window	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+ir.actions.act_window	type	char						1					"ir.actions.act_window"						1				fields_textual.Char	{"required":true}
+ir.actions.act_window	xml_id	char					_compute_xml_id														1		fields_textual.Char	{"prefetch":false}
+ir.actions.act_window	path	char						1											1				fields_textual.Char	
+ir.actions.act_window	help	html						1											1				fields_textual.Html	{"?":["translate"]}
+ir.actions.act_window	binding_model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	
+ir.actions.act_window	binding_type	selection						1					"action"						1				fields_selection.Selection	{"_selection":{"action":"Action","report":"Report"},"required":true,"selection":[["action","Action"],["report","Report"]]}
+ir.actions.act_window	binding_view_types	char						1					"list,form"						1				fields_textual.Char	
+ir.actions.act_window	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.act_window	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.act_window	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.act_window	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.act_window	view_id	many2one	ir.ui.view					1											1	set null			fields_relational.Many2one	
+ir.actions.act_window	domain	char						1											1				fields_textual.Char	
+ir.actions.act_window	context	char						1					{}						1				fields_textual.Char	{"required":true}
+ir.actions.act_window	res_id	integer						1											1				fields_numeric.Integer	
+ir.actions.act_window	res_model	char						1											1				fields_textual.Char	{"required":true}
+ir.actions.act_window	target	selection						1					"current"						1				fields_selection.Selection	{"_selection":{"current":"Current Window","new":"New Window","fullscreen":"Full Screen","main":"Main action of Current Window"},"selection":[["current","Current Window"],["new","New Window"],["fullscreen","Full Screen"],["main","Main action of Current Window"]]}
+ir.actions.act_window	view_mode	char						1					"list,form"						1				fields_textual.Char	{"required":true}
+ir.actions.act_window	mobile_view_mode	char						1					"kanban"						1				fields_textual.Char	
+ir.actions.act_window	usage	char						1											1				fields_textual.Char	
+ir.actions.act_window	view_ids	one2many	ir.actions.act_window.view	act_window_id				1															fields_relational.One2many	{"prefetch":false}
+ir.actions.act_window	views	binary					_compute_views								bin_size	view_ids.view_mode,view_mode,view_id.type					1		fields_binary.Binary	{"attachment":false}
+ir.actions.act_window	limit	integer						1					80						1				fields_numeric.Integer	
+ir.actions.act_window	group_ids	many2many	res.groups					1									ir_act_window_group_rel:act_id:gid		1				fields_relational.Many2many	{"prefetch":false}
+ir.actions.act_window	search_view_id	many2one	ir.ui.view					1											1	set null			fields_relational.Many2one	
+ir.actions.act_window	embedded_action_ids	one2many	ir.embedded.actions				_compute_embedded_actions														1		fields_relational.One2many	{"prefetch":false}
+ir.actions.act_window	filter	boolean						1											1				fields_misc.Boolean	
+ir.actions.act_window	cache	boolean						1					true						1				fields_misc.Boolean	
+ir.actions.act_window.view	display_name	char					_compute_display_name									view_id					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.actions.act_window.view	sequence	integer						1											1				fields_numeric.Integer	{"aggregator":null}
+ir.actions.act_window.view	view_id	many2one	ir.ui.view					1											1	set null			fields_relational.Many2one	
+ir.actions.act_window.view	view_mode	selection						1											1				fields_selection.Selection	{"_selection":{"list":"List","form":"Form","graph":"Graph","pivot":"Pivot","calendar":"Calendar","kanban":"Kanban","activity":"Activity"},"required":true,"selection":[["list","List"],["form","Form"],["graph","Graph"],["pivot","Pivot"],["calendar","Calendar"],["kanban","Kanban"],["activity","Activity"]]}
+ir.actions.act_window.view	act_window_id	many2one	ir.actions.act_window					1											1	cascade			fields_relational.Many2one	{"index":"btree_not_null"}
+ir.actions.act_window.view	multi	boolean						1											1				fields_misc.Boolean	
+ir.actions.act_window.view	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.act_window.view	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.act_window.view	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.act_window.view	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.act_window_close	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.actions.act_window_close	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+ir.actions.act_window_close	type	char						1					"ir.actions.act_window_close"						1				fields_textual.Char	{"required":true}
+ir.actions.act_window_close	xml_id	char					_compute_xml_id														1		fields_textual.Char	{"prefetch":false}
+ir.actions.act_window_close	path	char						1											1				fields_textual.Char	
+ir.actions.act_window_close	help	html						1											1				fields_textual.Html	{"?":["translate"]}
+ir.actions.act_window_close	binding_model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	
+ir.actions.act_window_close	binding_type	selection						1					"action"						1				fields_selection.Selection	{"_selection":{"action":"Action","report":"Report"},"required":true,"selection":[["action","Action"],["report","Report"]]}
+ir.actions.act_window_close	binding_view_types	char						1					"list,form"						1				fields_textual.Char	
+ir.actions.act_window_close	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.act_window_close	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.act_window_close	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.act_window_close	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.actions	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.actions.actions	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+ir.actions.actions	type	char						1											1				fields_textual.Char	{"required":true}
+ir.actions.actions	xml_id	char					_compute_xml_id														1		fields_textual.Char	{"prefetch":false}
+ir.actions.actions	path	char						1											1				fields_textual.Char	
+ir.actions.actions	help	html						1											1				fields_textual.Html	{"?":["translate"]}
+ir.actions.actions	binding_model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	
+ir.actions.actions	binding_type	selection						1					"action"						1				fields_selection.Selection	{"_selection":{"action":"Action","report":"Report"},"required":true,"selection":[["action","Action"],["report","Report"]]}
+ir.actions.actions	binding_view_types	char						1					"list,form"						1				fields_textual.Char	
+ir.actions.actions	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.actions	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.actions	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.actions	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.report	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.actions.report	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+ir.actions.report	type	char						1					"ir.actions.report"						1				fields_textual.Char	{"required":true}
+ir.actions.report	xml_id	char					_compute_xml_id														1		fields_textual.Char	{"prefetch":false}
+ir.actions.report	path	char						1											1				fields_textual.Char	
+ir.actions.report	help	html						1											1				fields_textual.Html	{"?":["translate"]}
+ir.actions.report	binding_model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	
+ir.actions.report	binding_type	selection						1					"report"						1				fields_selection.Selection	{"_selection":{"action":"Action","report":"Report"},"required":true,"selection":[["action","Action"],["report","Report"]]}
+ir.actions.report	binding_view_types	char						1					"list,form"						1				fields_textual.Char	
+ir.actions.report	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.report	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.report	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.actions.report	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.actions.report	model	char						1											1				fields_textual.Char	{"required":true}
+ir.actions.report	model_id	many2one	ir.model				_compute_model_id									model					1	_search_model_id	fields_relational.Many2one	{"prefetch":false}
+ir.actions.report	report_type	selection						1					"qweb-pdf"						1				fields_selection.Selection	{"_selection":{"qweb-html":"HTML","qweb-pdf":"PDF","qweb-text":"Text"},"required":true,"selection":[["qweb-html","HTML"],["qweb-pdf","PDF"],["qweb-text","Text"]]}
+ir.actions.report	report_name	char						1											1				fields_textual.Char	{"required":true}
+ir.actions.report	report_file	char						1											1				fields_textual.Char	
+ir.actions.report	group_ids	many2many	res.groups					1									res_groups_report_rel:uid:gid		1				fields_relational.Many2many	{"prefetch":false}
+ir.actions.report	multi	boolean						1											1				fields_misc.Boolean	
+ir.actions.report	paperformat_id	many2one	report.paperformat					1											1	set null			fields_relational.Many2one	{"index":"btree_not_null"}
+ir.actions.report	print_report_name	char						1											1				fields_textual.Char	{"translate":true}
+ir.actions.report	attachment_use	boolean						1											1				fields_misc.Boolean	
+ir.actions.report	attachment	char						1											1				fields_textual.Char	
+ir.actions.report	domain	char						1											1				fields_textual.Char	
+ir.actions.report	is_invoice_report	boolean						1											1				fields_misc.Boolean	
 ir.attachment	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 ir.attachment	name	char						1											1				fields_textual.Char	{"required":true}
 ir.attachment	description	text						1											1				fields_textual.Text	
@@ -1229,6 +1377,129 @@ ir.config_parameter	create_uid	many2one	res.users					1											1	set null	1		
 ir.config_parameter	create_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.config_parameter	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 ir.config_parameter	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.cron	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.cron	activity_ids	one2many	mail.activity	res_id				1															fields_relational.One2many	{"bypass_search_access":true,"groups":"base.group_user","prefetch":false}
+ir.cron	activity_state	selection					_compute_activity_state									activity_ids.state					1	_search_activity_state	fields_selection.Selection	{"_selection":{"overdue":"Overdue","today":"Today","planned":"Planned"},"groups":"base.group_user","prefetch":false,"selection":[["overdue","Overdue"],["today","Today"],["planned","Planned"]]}
+ir.cron	activity_user_id	many2one	res.users				_compute_activity_user_id									activity_ids.user_id					1	_search_activity_user_id	fields_relational.Many2one	{"groups":"base.group_user","prefetch":false}
+ir.cron	activity_type_id	many2one	mail.activity.type			activity_ids.activity_type_id										activity_ids.activity_type_id						?	fields_relational.Many2one	{"compute_sudo":true,"domain":null,"groups":"base.group_user","prefetch":false}
+ir.cron	activity_type_icon	char				activity_ids.icon										activity_ids.icon					1	?	fields_textual.Char	{"compute_sudo":true,"prefetch":false}
+ir.cron	activity_date_deadline	date					_compute_activity_date_deadline									activity_ids.date_deadline					1	_search_activity_date_deadline	fields_temporal.Date	{"groups":"base.group_user","prefetch":false}
+ir.cron	my_activity_date_deadline	date					_compute_my_activity_date_deadline								uid	activity_ids.date_deadline,activity_ids.user_id					1	_search_my_activity_date_deadline	fields_temporal.Date	{"groups":"base.group_user","prefetch":false}
+ir.cron	activity_summary	char				activity_ids.summary										activity_ids.summary						?	fields_textual.Char	{"compute_sudo":true,"groups":"base.group_user","prefetch":false}
+ir.cron	activity_exception_decoration	selection					_compute_activity_exception_type									activity_ids.activity_type_id.decoration_type,activity_ids.activity_type_id.icon					1	_search_activity_exception_decoration	fields_selection.Selection	{"_selection":{"warning":"Alert","danger":"Error"},"prefetch":false,"selection":[["warning","Alert"],["danger","Error"]]}
+ir.cron	activity_exception_icon	char					_compute_activity_exception_type									activity_ids.activity_type_id.decoration_type,activity_ids.activity_type_id.icon					1		fields_textual.Char	{"prefetch":false}
+ir.cron	message_is_follower	boolean					_compute_message_is_follower									message_follower_ids					1	_search_message_is_follower	fields_misc.Boolean	{"prefetch":false}
+ir.cron	message_follower_ids	one2many	mail.followers	res_id				1															fields_relational.One2many	{"groups":"base.group_user","prefetch":false}
+ir.cron	message_partner_ids	many2many	res.partner				_compute_message_partner_ids		1					_inverse_message_partner_ids		message_follower_ids						_search_message_partner_ids	fields_relational.Many2many	{"groups":"base.group_user","prefetch":false}
+ir.cron	message_ids	one2many	mail.message	res_id	?			1															fields_relational.One2many	{"bypass_search_access":true,"prefetch":false,"?":["domain"]}
+ir.cron	has_message	boolean					_compute_has_message														1	_search_has_message	fields_misc.Boolean	{"prefetch":false}
+ir.cron	message_needaction	boolean					_compute_message_needaction														1	_search_message_needaction	fields_misc.Boolean	{"prefetch":false}
+ir.cron	message_needaction_counter	integer					_compute_message_needaction														1		fields_numeric.Integer	{"prefetch":false}
+ir.cron	message_has_error	boolean					_compute_message_has_error														1	_search_message_has_error	fields_misc.Boolean	{"prefetch":false}
+ir.cron	message_has_error_counter	integer					_compute_message_has_error														1		fields_numeric.Integer	{"prefetch":false}
+ir.cron	message_attachment_count	integer					_compute_message_attachment_count														1		fields_numeric.Integer	{"groups":"base.group_user","prefetch":false}
+ir.cron	website_message_ids	one2many	mail.message	res_id	?			1															fields_relational.One2many	{"bypass_search_access":true,"prefetch":false,"?":["domain"]}
+ir.cron	message_has_sms_error	boolean					_compute_message_has_sms_error														1	_search_message_has_sms_error	fields_misc.Boolean	{"prefetch":false}
+ir.cron	ir_actions_server_id	many2one	ir.actions.server					1											1	restrict			fields_relational.Many2one	{"bypass_search_access":true,"delegate":true,"index":true,"required":true}
+ir.cron	cron_name	char					_compute_cron_name	1								ir_actions_server_id.name					1		fields_textual.Char	{"compute_sudo":true}
+ir.cron	user_id	many2one	res.users					1					?						1	restrict			fields_relational.Many2one	{"required":true,"tracking":true}
+ir.cron	active	boolean						1					true						1				fields_misc.Boolean	
+ir.cron	interval_number	integer						1					1						1				fields_numeric.Integer	{"aggregator":"avg","required":true,"tracking":true}
+ir.cron	interval_type	selection						1					"months"						1				fields_selection.Selection	{"_selection":{"minutes":"Minutes","hours":"Hours","days":"Days","weeks":"Weeks","months":"Months"},"required":true,"selection":[["minutes","Minutes"],["hours","Hours"],["days","Days"],["weeks","Weeks"],["months","Months"]],"tracking":true}
+ir.cron	nextcall	datetime						1					?odoo.orm.fields_temporal.Datetime.now						1				fields_temporal.Datetime	{"required":true}
+ir.cron	lastcall	datetime						1											1				fields_temporal.Datetime	
+ir.cron	priority	integer						1					5						1				fields_numeric.Integer	{"aggregator":null,"tracking":true}
+ir.cron	failure_count	integer						1					0						1				fields_numeric.Integer	
+ir.cron	first_failure_date	datetime						1											1				fields_temporal.Datetime	
+ir.cron	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.cron	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.cron	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.cron	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.cron	name	char				ir_actions_server_id.name										ir_actions_server_id.name			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false,"required":true,"tracking":true,"translate":true}
+ir.cron	type	char				ir_actions_server_id.type										ir_actions_server_id.type			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false,"required":true}
+ir.cron	xml_id	char				ir_actions_server_id.xml_id										ir_actions_server_id.xml_id					1		fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	path	char				ir_actions_server_id.path										ir_actions_server_id.path			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	help	html				ir_actions_server_id.help										ir_actions_server_id.help			1			?	fields_textual.Html	{"inherited":true,"prefetch":false,"related_sudo":false,"?":["translate"]}
+ir.cron	binding_model_id	many2one	ir.model			ir_actions_server_id.binding_model_id										ir_actions_server_id.binding_model_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	binding_type	selection				ir_actions_server_id.binding_type										ir_actions_server_id.binding_type			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"required":true,"?":["selection"]}
+ir.cron	binding_view_types	char				ir_actions_server_id.binding_view_types										ir_actions_server_id.binding_view_types			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	automated_name	char				ir_actions_server_id.automated_name										ir_actions_server_id.automated_name					1	?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	usage	selection				ir_actions_server_id.usage										ir_actions_server_id.usage			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"required":true,"?":["selection"]}
+ir.cron	state	selection				ir_actions_server_id.state										ir_actions_server_id.state			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"required":true,"tracking":true,"?":["selection"]}
+ir.cron	allowed_states	json				ir_actions_server_id.allowed_states										ir_actions_server_id.allowed_states					1		fields_misc.Json	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	sequence	integer				ir_actions_server_id.sequence										ir_actions_server_id.sequence			1			?	fields_numeric.Integer	{"aggregator":null,"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	model_id	many2one	ir.model			ir_actions_server_id.model_id										ir_actions_server_id.model_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false,"required":true,"tracking":true}
+ir.cron	available_model_ids	many2many	ir.model			ir_actions_server_id.available_model_ids										ir_actions_server_id.available_model_ids					1		fields_relational.Many2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	model_name	char				ir_actions_server_id.model_name										ir_actions_server_id.model_name					1	?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	warning	text				ir_actions_server_id.warning										ir_actions_server_id.warning					1		fields_textual.Text	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	ir_cron_ids	one2many	ir.cron			ir_actions_server_id.ir_cron_ids										ir_actions_server_id.ir_cron_ids						?	fields_relational.One2many	{"context":{"active_test":false},"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	code	text				ir_actions_server_id.code										ir_actions_server_id.code			1			?	fields_textual.Text	{"groups":"base.group_system","inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	show_code_history	boolean				ir_actions_server_id.show_code_history										ir_actions_server_id.show_code_history					1		fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	parent_id	many2one	ir.actions.server			ir_actions_server_id.parent_id										ir_actions_server_id.parent_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	child_ids	one2many	ir.actions.server		?	ir_actions_server_id.child_ids										ir_actions_server_id.child_ids			1			?	fields_relational.One2many	{"inherited":true,"prefetch":false,"related_sudo":false,"?":["domain"]}
+ir.cron	crud_model_id	many2one	ir.model			ir_actions_server_id.crud_model_id										ir_actions_server_id.crud_model_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false,"tracking":true}
+ir.cron	crud_model_name	char				ir_actions_server_id.crud_model_name										ir_actions_server_id.crud_model_name					1	?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	link_field_id	many2one	ir.model.fields			ir_actions_server_id.link_field_id										ir_actions_server_id.link_field_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false,"tracking":true}
+ir.cron	group_ids	many2many	res.groups			ir_actions_server_id.group_ids										ir_actions_server_id.group_ids			1			?	fields_relational.Many2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	update_field_id	many2one	ir.model.fields			ir_actions_server_id.update_field_id										ir_actions_server_id.update_field_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	update_path	char				ir_actions_server_id.update_path										ir_actions_server_id.update_path			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false,"tracking":true}
+ir.cron	update_related_model_id	many2one	ir.model			ir_actions_server_id.update_related_model_id										ir_actions_server_id.update_related_model_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	update_field_type	selection				ir_actions_server_id.update_field_type										ir_actions_server_id.update_field_type					1	?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	update_m2m_operation	selection				ir_actions_server_id.update_m2m_operation										ir_actions_server_id.update_m2m_operation			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	update_boolean_value	selection				ir_actions_server_id.update_boolean_value										ir_actions_server_id.update_boolean_value			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	value	text				ir_actions_server_id.value										ir_actions_server_id.value			1			?	fields_textual.Text	{"inherited":true,"prefetch":false,"related_sudo":false,"tracking":true}
+ir.cron	evaluation_type	selection				ir_actions_server_id.evaluation_type										ir_actions_server_id.evaluation_type			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"tracking":true,"?":["selection"]}
+ir.cron	html_value	html				ir_actions_server_id.html_value										ir_actions_server_id.html_value			1			?	fields_textual.Html	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	sequence_id	many2one	ir.sequence			ir_actions_server_id.sequence_id										ir_actions_server_id.sequence_id			1			?	fields_relational.Many2one	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	resource_ref	reference				ir_actions_server_id.resource_ref										ir_actions_server_id.resource_ref			1			?	fields_reference.Reference	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	selection_value	many2one	ir.model.fields.selection			ir_actions_server_id.selection_value										ir_actions_server_id.selection_value			1			?	fields_relational.Many2one	{"domain":null,"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	value_field_to_show	selection				ir_actions_server_id.value_field_to_show										ir_actions_server_id.value_field_to_show					1		fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	webhook_url	char				ir_actions_server_id.webhook_url										ir_actions_server_id.webhook_url			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false,"tracking":true}
+ir.cron	webhook_field_ids	many2many	ir.model.fields			ir_actions_server_id.webhook_field_ids										ir_actions_server_id.webhook_field_ids			1			?	fields_relational.Many2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	webhook_sample_payload	text				ir_actions_server_id.webhook_sample_payload										ir_actions_server_id.webhook_sample_payload					1		fields_textual.Text	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	followers_type	selection				ir_actions_server_id.followers_type										ir_actions_server_id.followers_type			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	followers_partner_field_name	char				ir_actions_server_id.followers_partner_field_name										ir_actions_server_id.followers_partner_field_name			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	partner_ids	many2many	res.partner			ir_actions_server_id.partner_ids										ir_actions_server_id.partner_ids			1			?	fields_relational.Many2many	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	template_id	many2one	mail.template			ir_actions_server_id.template_id										ir_actions_server_id.template_id			1			?	fields_relational.Many2one	{"domain":null,"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	mail_post_autofollow	boolean				ir_actions_server_id.mail_post_autofollow										ir_actions_server_id.mail_post_autofollow			1			?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	mail_post_method	selection				ir_actions_server_id.mail_post_method										ir_actions_server_id.mail_post_method			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	activity_note	html				ir_actions_server_id.activity_note										ir_actions_server_id.activity_note			1			?	fields_textual.Html	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	activity_date_deadline_range	integer				ir_actions_server_id.activity_date_deadline_range										ir_actions_server_id.activity_date_deadline_range			1			?	fields_numeric.Integer	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	activity_date_deadline_range_type	selection				ir_actions_server_id.activity_date_deadline_range_type										ir_actions_server_id.activity_date_deadline_range_type			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	activity_user_type	selection				ir_actions_server_id.activity_user_type										ir_actions_server_id.activity_user_type			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron	activity_user_field_name	char				ir_actions_server_id.activity_user_field_name										ir_actions_server_id.activity_user_field_name			1			?	fields_textual.Char	{"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	sms_template_id	many2one	sms.template			ir_actions_server_id.sms_template_id										ir_actions_server_id.sms_template_id			1			?	fields_relational.Many2one	{"domain":null,"inherited":true,"prefetch":false,"related_sudo":false}
+ir.cron	sms_method	selection				ir_actions_server_id.sms_method										ir_actions_server_id.sms_method			1			?	fields_selection.Selection	{"_selection":null,"inherited":true,"prefetch":false,"related_sudo":false,"?":["selection"]}
+ir.cron.progress	display_name	char					_compute_display_name									cron_id					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.cron.progress	cron_id	many2one	ir.cron					1											1	cascade			fields_relational.Many2one	{"index":true,"required":true}
+ir.cron.progress	remaining	integer						1					0						1				fields_numeric.Integer	
+ir.cron.progress	done	integer						1					0						1				fields_numeric.Integer	
+ir.cron.progress	deactivate	boolean						1											1				fields_misc.Boolean	
+ir.cron.progress	timed_out_counter	integer						1					0						1				fields_numeric.Integer	
+ir.cron.progress	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.cron.progress	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.cron.progress	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.cron.progress	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.embedded.actions	display_name	char					_compute_display_name								lang	action_id.display_name,name,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.embedded.actions	name	char						1											1				fields_textual.Char	{"translate":true}
+ir.embedded.actions	sequence	integer						1											1				fields_numeric.Integer	{"aggregator":null}
+ir.embedded.actions	parent_action_id	many2one	ir.actions.act_window					1											1	cascade			fields_relational.Many2one	{"required":true}
+ir.embedded.actions	parent_res_id	integer						1											1				fields_numeric.Integer	
+ir.embedded.actions	parent_res_model	char						1											1				fields_textual.Char	{"required":true}
+ir.embedded.actions	action_id	many2one	ir.actions.actions					1											1	cascade			fields_relational.Many2one	
+ir.embedded.actions	python_method	char						1											1				fields_textual.Char	
+ir.embedded.actions	user_id	many2one	res.users					1											1	cascade			fields_relational.Many2one	
+ir.embedded.actions	is_deletable	boolean					_compute_is_deletable														1		fields_misc.Boolean	{"prefetch":false}
+ir.embedded.actions	default_view_mode	char						1											1				fields_textual.Char	
+ir.embedded.actions	filter_ids	one2many	ir.filters	embedded_action_id				1															fields_relational.One2many	{"prefetch":false}
+ir.embedded.actions	is_visible	boolean					_compute_is_visible														1		fields_misc.Boolean	{"prefetch":false}
+ir.embedded.actions	domain	char						1					"[]"						1				fields_textual.Char	
+ir.embedded.actions	context	char						1					"{}"						1				fields_textual.Char	
+ir.embedded.actions	groups_ids	many2many	res.groups					1									ir_embedded_actions_res_groups_rel:ir_embedded_actions_id:res_groups_id		1				fields_relational.Many2many	{"prefetch":false}
+ir.embedded.actions	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.embedded.actions	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.embedded.actions	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.embedded.actions	write_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.model	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 ir.model	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
 ir.model	model	char						1					"x_"						1				fields_textual.Char	{"required":true}
@@ -1326,6 +1597,15 @@ ir.model.fields	create_date	datetime						1											1		1		fields_temporal.Date
 ir.model.fields	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 ir.model.fields	write_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.model.fields	tracking	integer						1											1				fields_numeric.Integer	
+ir.model.fields.selection	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.model.fields.selection	field_id	many2one	ir.model.fields					1											1	cascade			fields_relational.Many2one	{"domain":[["ttype","in",["selection","reference"]]],"index":true,"required":true}
+ir.model.fields.selection	value	char						1											1				fields_textual.Char	{"required":true}
+ir.model.fields.selection	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+ir.model.fields.selection	sequence	integer						1					1000						1				fields_numeric.Integer	{"aggregator":null}
+ir.model.fields.selection	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.model.fields.selection	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.model.fields.selection	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.model.fields.selection	write_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.rule	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 ir.rule	name	char						1											1				fields_textual.Char	
 ir.rule	active	boolean						1					true						1				fields_misc.Boolean	
@@ -1369,6 +1649,33 @@ ir.sequence.date_range	create_uid	many2one	res.users					1											1	set null	
 ir.sequence.date_range	create_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.sequence.date_range	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 ir.sequence.date_range	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.ui.view	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.ui.view	name	char						1											1				fields_textual.Char	{"required":true}
+ir.ui.view	model	char						1											1				fields_textual.Char	{"index":true}
+ir.ui.view	key	char						1											1				fields_textual.Char	{"index":"btree_not_null"}
+ir.ui.view	priority	integer						1					16						1				fields_numeric.Integer	{"required":true}
+ir.ui.view	type	selection						1											1				fields_selection.Selection	{"_selection":{"list":"List","form":"Form","graph":"Graph","pivot":"Pivot","calendar":"Calendar","kanban":"Kanban","search":"Search","qweb":"QWeb","activity":"Activity"},"selection":[["list","List"],["form","Form"],["graph","Graph"],["pivot","Pivot"],["calendar","Calendar"],["kanban","Kanban"],["search","Search"],["qweb","QWeb"],["activity","Activity"]]}
+ir.ui.view	arch	text					_compute_arch		1					_inverse_arch	read_arch_from_file,lang,edit_translations,check_translations	arch_db,arch_fs,arch_updated							fields_textual.Text	{"prefetch":false}
+ir.ui.view	arch_base	text					_compute_arch_base		1					_inverse_arch_base	read_arch_from_file	arch							fields_textual.Text	{"prefetch":false}
+ir.ui.view	arch_db	text						1											1				fields_textual.Text	{"?":["translate"]}
+ir.ui.view	arch_fs	char						1											1				fields_textual.Char	
+ir.ui.view	arch_updated	boolean						1											1				fields_misc.Boolean	
+ir.ui.view	arch_prev	text						1											1				fields_textual.Text	
+ir.ui.view	inherit_id	many2one	ir.ui.view					1											1	restrict			fields_relational.Many2one	{"index":true}
+ir.ui.view	inherit_children_ids	one2many	ir.ui.view	inherit_id				1															fields_relational.One2many	{"prefetch":false}
+ir.ui.view	model_data_id	many2one	ir.model.data				_compute_model_data_id									write_date					1	_search_model_data_id	fields_relational.Many2one	{"prefetch":false}
+ir.ui.view	xml_id	char					_compute_xml_id														1		fields_textual.Char	{"prefetch":false}
+ir.ui.view	group_ids	many2many	res.groups					1									ir_ui_view_group_rel:view_id:group_id		1				fields_relational.Many2many	{"prefetch":false}
+ir.ui.view	mode	selection						1					"primary"						1				fields_selection.Selection	{"_selection":{"primary":"Base view","extension":"Extension View"},"required":true,"selection":[["primary","Base view"],["extension","Extension View"]]}
+ir.ui.view	warning_info	html					_compute_warning_info									arch					1		fields_textual.Html	{"prefetch":false}
+ir.ui.view	active	boolean						1					true						1				fields_misc.Boolean	
+ir.ui.view	model_id	many2one	ir.model				_compute_model_id		1					_inverse_compute_model_id		model							fields_relational.Many2one	{"prefetch":false}
+ir.ui.view	invalid_locators	json					_compute_invalid_locators									arch,inherit_id					1		fields_misc.Json	{"prefetch":false}
+ir.ui.view	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.ui.view	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.ui.view	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.ui.view	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.ui.view	customize_show	boolean						1					false						1				fields_misc.Boolean	
 mail.activity	display_name	char					_compute_display_name									summary,activity_type_id,summary					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 mail.activity	res_model_id	many2one	ir.model					1											1	cascade			fields_relational.Many2one	{"index":true}
 mail.activity	res_model	char				res_model_id.model		1								res_model_id.model		1			1		fields_textual.Char	{"compute_sudo":true,"index":true}
@@ -2823,3 +3130,18 @@ uom.uom	write_uid	many2one	res.users					1											1	set null	1		fields_relati
 uom.uom	write_date	datetime						1											1		1		fields_temporal.Datetime	
 uom.uom	product_uom_ids	one2many	product.uom	uom_id	?			1															fields_relational.One2many	{"prefetch":false,"?":["domain"]}
 uom.uom	fiscal_country_codes	char					_compute_fiscal_country_codes								allowed_company_ids						1		fields_textual.Char	{"prefetch":false}
+validate.account.move	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
+validate.account.move	move_ids	many2many	account.move					1									account_move_validate_account_move_rel:validate_account_move_id:account_move_id		1				fields_relational.Many2many	{"prefetch":false}
+validate.account.move	force_post	boolean						1											1				fields_misc.Boolean	
+validate.account.move	display_force_post	boolean					_compute_display_force_post									move_ids					1		fields_misc.Boolean	{"prefetch":false}
+validate.account.move	force_hash	boolean						1											1				fields_misc.Boolean	
+validate.account.move	display_force_hash	boolean					_compute_display_force_hash									move_ids					1		fields_misc.Boolean	{"prefetch":false}
+validate.account.move	is_entries	boolean					_compute_is_entries									move_ids					1		fields_misc.Boolean	{"prefetch":false}
+validate.account.move	abnormal_date_partner_ids	one2many	res.partner				_compute_abnormal_date_partner_ids									move_ids					1		fields_relational.One2many	{"prefetch":false}
+validate.account.move	ignore_abnormal_date	boolean						1											1				fields_misc.Boolean	
+validate.account.move	abnormal_amount_partner_ids	one2many	res.partner				_compute_abnormal_amount_partner_ids									move_ids					1		fields_relational.One2many	{"prefetch":false}
+validate.account.move	ignore_abnormal_amount	boolean						1											1				fields_misc.Boolean	
+validate.account.move	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+validate.account.move	create_date	datetime						1											1		1		fields_temporal.Datetime	
+validate.account.move	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+validate.account.move	write_date	datetime						1											1		1		fields_temporal.Datetime	

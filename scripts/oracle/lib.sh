@@ -51,8 +51,9 @@ build_editor() {
   minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
 }
 # What od-edit makes of the actions in a file; it exits with 1 when any is not
-# done, which some must not be.
+# done, which some must not be. `acts` is the id of the user, who is the
+# superuser if it is not set.
 edit() { # database, actions, further arguments
-  "$editor" "${@:3}" "$(connection "$1")" 1 "$minor" "$2" || [ $? -eq 1 ]
+  "$editor" "${@:3}" "$(connection "$1")" "${acts:-1}" "$minor" "$2" || [ $? -eq 1 ]
 }
 connection() { echo "host=$PGHOST port=$PGPORT user=$PGUSER dbname=$1"; }

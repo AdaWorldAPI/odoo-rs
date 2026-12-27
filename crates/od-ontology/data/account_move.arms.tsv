@@ -1391,3 +1391,17 @@ uom_uom::action_def::_compute_quantity	0xFD68
 uom_uom::action_def::_get_unece_code	0xFD69
 account_move_line::action_def::_get_product_catalog_lines_data	0xFD6A
 base::action_def::check_field_access_rights	0xFD6B
+account_account::action_def::_get_most_frequent_account_for_partner	0xFD6C
+account_account::action_def::get_empty_list_help	0xFD6D
+account_move::action_def::get_empty_list_help	0xFD6E
+account_payment::action_def::get_empty_list_help	0xFD6F
+account_tax::action_def::get_empty_list_help	0xFD70
+base::action_def::_get_records_action	0xFD71
+base::action_def::_mail_get_primary_email	0xFD72
+base::action_def::_message_add_default_recipients	0xFD73
+base::action_def::_message_get_default_recipients	0xFD74
+base::action_def::get_empty_list_help	0xFD75
+base::action_def::get_external_id	0xFD76
+base::action_def::lock_for_update	0xFD77
+product_product::action_def::get_empty_list_help	0xFD78
+product_template::action_def::get_empty_list_help	0xFD79

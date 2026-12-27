@@ -164,10 +164,11 @@ fn run(mut args: &[String]) -> Result<bool, String> {
     Ok(all)
 }
 
-/// What all moves and their items are, without the times of day. A new one has
+/// What all moves and their items are, without the times of day, and of the
+/// token of a move's page, which is random, whether there is one. A new one has
 /// the same id in Odoo, since every sequence is set back after a call.
 const STATE: &str = "SELECT md5(COALESCE(string_agg(row, '|' ORDER BY of, id), '')) FROM (
-    SELECT 'move' AS of, id, (to_jsonb(m) - '{create_date,write_date}'::text[])::text AS row FROM account_move m
+    SELECT 'move' AS of, id, ((to_jsonb(m) - '{create_date,write_date}'::text[]) || jsonb_build_object('access_token', access_token <> ''))::text AS row FROM account_move m
     UNION ALL
     SELECT 'line', id, (to_jsonb(l) - '{create_date,write_date}'::text[])::text FROM account_move_line l) rows";
 

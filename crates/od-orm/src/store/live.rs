@@ -5,7 +5,7 @@
 //! The store and the database are in one transaction. Nothing here commits it,
 //! and after an error it is of no more use, as in Odoo.
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell as Flag, OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::rc::Rc;
 
@@ -33,8 +33,12 @@ type Defaults = BTreeMap<(String, String), Json>;
 
 pub(super) struct Live {
     database: Rc<dyn Database>,
-    /// Those that the registry has.
-    models: Vec<String>,
+    /// The table of each model that the registry has.
+    models: BTreeMap<String, String>,
+    /// Whether `cr.commit()` was called: a rollback goes back to that.
+    pub(super) kept_some: Flag<bool>,
+    /// How many savepoints of `cr.savepoint()` are open.
+    pub(super) savepoints: Flag<usize>,
     /// By table, the type of each column.
     columns: OnceCell<BTreeMap<String, BTreeMap<String, String>>>,
     /// What the database has of each record, as far as it was read.
@@ -74,10 +78,12 @@ impl Drop for Making<'_> {
 }
 
 impl Live {
-    pub(super) fn new(database: Rc<dyn Database>, models: Vec<String>) -> Self {
+    pub(super) fn new(database: Rc<dyn Database>, models: BTreeMap<String, String>) -> Self {
         Self {
             database,
             models,
+            kept_some: Flag::new(false),
+            savepoints: Flag::new(0),
             columns: OnceCell::new(),
             kept: RefCell::default(),
             whole: RefCell::default(),
@@ -177,8 +183,8 @@ impl Live {
         if self.columns.get().is_none() {
             let tables: Vec<String> = self
                 .models
-                .iter()
-                .map(|m| format!("'{}'", table_of(m)))
+                .values()
+                .map(|table| format!("'{table}'"))
                 .collect();
             let rows = self.run(&format!(
                 "SELECT table_name::text, column_name::text, udt_name::text FROM information_schema.columns
@@ -195,12 +201,12 @@ impl Live {
             }
             let _ = self.columns.set(tables);
         }
-        Ok(self.columns.get().and_then(|t| t.get(&table_of(model))))
+        let table = self.models.get(model);
+        Ok(self
+            .columns
+            .get()
+            .and_then(|known| known.get(table?.as_str())))
     }
-}
-
-pub(super) fn table_of(model: &str) -> String {
-    model.replace('.', "_")
 }
 
 /// Whether a many2many field has a domain that is asked for when it is read. One
@@ -330,7 +336,7 @@ impl Store {
             if has_domain(field) {
                 return Ok(None);
             }
-            let comodel = table_of(&field.comodel);
+            let comodel = self.0.registry.table(&field.comodel);
             let order = self.0.registry.order(&field.comodel).unwrap_or_default();
             let known = live.columns(&field.comodel)?;
             let order: Vec<String> = order
@@ -366,7 +372,7 @@ impl Store {
             .collect();
         let rows = live.run(&format!(
             "SELECT row_to_json(q) FROM (SELECT t.id{columns} FROM {} t WHERE t.id = ANY({}) ORDER BY t.id) q",
-            table_of(model),
+            self.0.registry.table(model),
             list(ids)
         ))?;
         for row in rows.rows {
@@ -561,7 +567,7 @@ impl Store {
         let rows = live.run(&format!(
             "SELECT \"{}\" -> '{company}' FROM {} WHERE id = {id}",
             field.name,
-            table_of(model)
+            self.0.registry.table(model)
         ))?;
         let own_value = match rows.rows.first().and_then(|row| row.first()) {
             Some(Cell::Json(value)) => Some(value.clone()),
@@ -615,7 +621,7 @@ impl Store {
             let rows = live.run(&format!(
                 "SELECT COALESCE(\"{name}\" ->> {}, \"{name}\" ->> 'en_US') FROM {} WHERE id = {id}",
                 quoted(language)?,
-                table_of(model)
+                self.0.registry.table(model)
             ))?;
             let value = match rows.rows.first().and_then(|row| row.first()) {
                 Some(Cell::Text(value)) => Json::String(value.clone()),
@@ -669,7 +675,7 @@ impl Store {
         }
         let ids = ids_of(live.run(&format!(
             "SELECT id FROM {} WHERE \"{name}\" = {owner}",
-            table_of(model)
+            self.0.registry.table(model)
         ))?)?;
         let unknown: Vec<i64> = {
             let rows = self.0.rows.borrow();
@@ -725,8 +731,9 @@ impl Store {
                 Some((_, earlier)) => earlier.and(held),
                 None => {
                     later.push(((dependent.clone(), id), held));
-                    let now = ((dependent.clone(), id), self.0.stamps.get());
-                    live.asked.borrow_mut().push(now);
+                    let since = self.0.since.get().unwrap_or(self.0.stamps.get());
+                    let asked = ((dependent.clone(), id), since);
+                    live.asked.borrow_mut().push(asked);
                 }
             }
             return;
@@ -736,31 +743,37 @@ impl Store {
         }
     }
 
-    /// The same, where a field on the path may have to be searched for.
-    fn load_path(&self, ctx: Option<&Ctx>, live: &Live, dependent: &Dependent, id: i64) -> R<()> {
+    /// The same, where a field on the path may have to be searched for, and
+    /// the stored records that the path leads from, in the order in which they
+    /// were come to.
+    fn load_path(
+        &self,
+        ctx: Option<&Ctx>,
+        live: &Live,
+        dependent: &Dependent,
+        id: i64,
+    ) -> R<Vec<i64>> {
         {
             let mut models = vec![dependent.model.as_str()];
             for part in &dependent.path {
                 let last = models[models.len() - 1];
                 match self.0.registry.field(last, part) {
                     Some(field) => models.push(&field.comodel),
-                    None => return Ok(()),
+                    None => return Ok(Vec::new()),
                 }
             }
-            let mut ids = BTreeSet::from([id]);
+            let mut ids = vec![id];
             for (model, part) in models.iter().zip(&dependent.path).rev() {
                 let Some(field) = self.0.registry.field(model, part) else {
-                    return Ok(());
+                    return Ok(Vec::new());
                 };
-                let mut from = BTreeSet::new();
-                // One that is not kept is searched for, where that can be.
+                let mut from = Vec::new();
+                // One that is not kept is searched for, where that can be. It
+                // is not read: Odoo does not, and to read it would compute
+                // what it reads before its turn.
                 if let (Some(ctx), true) = (ctx, Self::is_found_by_search(field)) {
                     let stored: Vec<i64> = ids.into_iter().filter(|id| *id > 0).collect();
-                    for id in self.leading_by_search(ctx, model, part, &stored)? {
-                        self.read(ctx, model, id, part, &self.env())?;
-                        from.insert(id);
-                    }
-                    ids = from;
+                    ids = self.leading_by_search(ctx, model, part, &stored)?;
                     continue;
                 }
                 for id in ids.into_iter().filter(|id| *id > 0) {
@@ -783,13 +796,18 @@ impl Store {
                             from.extend(ids_of(live.run(&sql)?)?);
                         }
                         // It is not kept, so nobody has it who is not loaded.
-                        _ => return Ok(()),
+                        _ => return Ok(Vec::new()),
                     }
                 }
+                let mut seen = BTreeSet::new();
+                from.retain(|id| seen.insert(*id));
                 ids = from;
             }
-            let there = |id: &i64| self.is_there(&dependent.model, *id).map(|_| ());
-            ids.iter().filter(|id| **id > 0).try_for_each(there)
+            ids.retain(|id| *id > 0);
+            for id in &ids {
+                self.is_there(&dependent.model, *id)?;
+            }
+            Ok(ids)
         }
     }
 
@@ -861,15 +879,13 @@ impl Store {
             let found = self
                 .is_there(self.end_of(&dependent), id)
                 .and_then(|there| match there {
-                    true => self
-                        .load_path(Some(ctx), live, &dependent, id)
-                        .map(|()| true),
-                    false => Ok(false),
+                    true => self.load_path(Some(ctx), live, &dependent, id).map(Some),
+                    false => Ok(None),
                 });
             self.0.frontier.set(before);
-            match found {
-                Ok(true) => {}
-                Ok(false) => continue,
+            let found = match found {
+                Ok(Some(found)) => found,
+                Ok(None) => continue,
                 // It stays due, for a savepoint may take the error back.
                 Err(e) => {
                     // With when it first came to wait, so that what became
@@ -881,10 +897,13 @@ impl Store {
                     live.later.borrow_mut().insert(0, ((dependent, id), held));
                     return Err(e);
                 }
-            }
+            };
             if let Some(field) = self.0.registry.field(&dependent.model, &dependent.field) {
                 let mut seen = HashSet::new();
-                for place in self.mark(&dependent, field, &[id], &mut seen, &held) {
+                let mut marked = self.mark_on(&dependent, field, found, &mut seen, &held);
+                // And those that are only here, by what they have.
+                marked.extend(self.mark(&dependent, field, &[id], &mut seen, &held));
+                for place in marked {
                     self.spread(&mut seen, place, &held);
                 }
             }
@@ -943,7 +962,7 @@ impl Store {
 
     /// The id of a record that is about to be inserted.
     pub(super) fn next_of(&self, live: &Live, model: &str) -> R<i64> {
-        let table = table_of(model);
+        let table = self.0.registry.table(model);
         let ids = live.run(&format!(
             "SELECT nextval(pg_get_serial_sequence('{table}', 'id'))"
         ))?;
@@ -1061,7 +1080,7 @@ impl Store {
 
     /// Insert or update one row and its many2many rows.
     fn store_row(&self, ctx: &Ctx, live: &Live, model: &str, id: i64, new: bool) -> R<()> {
-        let table = table_of(model);
+        let table = self.0.registry.table(model);
         let (mut row, mut relations) = (Map::new(), Vec::new());
         let unwritten = self.unwritten(live, model, id)?;
         for (name, value) in &unwritten {
@@ -1254,7 +1273,7 @@ impl Store {
 
     /// Delete rows, and forget everything but what is still to be computed.
     pub(super) fn delete(&self, live: &Live, model: &str, ids: &[i64]) -> R<()> {
-        let table = table_of(model);
+        let table = self.0.registry.table(model);
         live.run(&format!(
             "DELETE FROM {table} WHERE id = ANY({})",
             list(ids)
@@ -1351,7 +1370,7 @@ impl Store {
             if live.columns(&model)?.is_none() {
                 continue;
             }
-            let table = table_of(&model);
+            let table = self.0.registry.table(&model);
             let sql = format!("SELECT id FROM {table} WHERE id = ANY({})", list(&ids));
             let there: BTreeSet<i64> = ids_of(live.run(&sql)?)?.into_iter().collect();
             if let Some(rows) = self.0.rows.borrow_mut().get_mut(&model) {

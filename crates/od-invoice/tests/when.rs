@@ -21,6 +21,30 @@ fn root(field: &str) -> BTreeSet<String> {
     names.collect()
 }
 
+/// Two fields that one method computes, called with the names of either: a
+/// change makes due the one that is computed after it. What is called is the
+/// same method.
+#[test]
+fn a_method_with_arguments_makes_due_what_they_name() {
+    let registry = registry().expect("it reads");
+    let when = When::new(&registry).expect("it is registered");
+    let model = "account.move";
+    let fields: Vec<&str> = when.fields(model).collect();
+    let after = |name: &str| {
+        let at = fields.iter().position(|f| *f == name).expect("a field");
+        let changed = WideFieldMask::from_positions(&[u8::try_from(at).expect("a position")]);
+        let due = when.due(model, &changed).expect("it is asked");
+        let due = fields.iter().enumerate().filter(|(p, _)| due.has(*p as u8));
+        let due: Vec<&str> = due.map(|(_, name)| *name).collect();
+        (when.called(model, &changed).expect("it is asked"), due)
+    };
+    let (pdf, xml) = (after("invoice_pdf_report_file"), after("ubl_cii_xml_file"));
+    // The button follows from the PDF.
+    assert_eq!(pdf.1, ["invoice_pdf_report_id", "highlight_send_button"]);
+    assert_eq!(xml.1, ["ubl_cii_xml_id"]);
+    assert_eq!((pdf.0.len(), &pdf.0), (1, &xml.0));
+}
+
 #[test]
 fn a_change_calls_what_odoo_computes_after_it() {
     let registry = registry().expect("it reads");
@@ -97,7 +121,7 @@ fn what_has_no_address_is_named() {
         related.count(),
         not_compiled.count(),
     );
-    assert_eq!(counts, (262, 118, 121));
+    assert_eq!(counts, (263, 118, 120));
 }
 
 /// ON is the class that the address names. What sets a method off is not in it.

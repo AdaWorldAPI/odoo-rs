@@ -72,21 +72,26 @@ for a change, or `["pay", [7], {"amount": 50}]`, or
 is a transaction of its own, `REPEATABLE READ`, as in Odoo. The answer is `done` with the ids, `refused` with Odoo's message, or `unsupported`
 with what is not here. After the last two nothing is written.
 
-## What was compared (2026-12-26)
+## What was compared (2026-12-27)
 
 `scripts/oracle/edit_parity.sh [invoices] [seed]` lets Odoo and `od-edit` do the
 same actions in two copies of a database and compares what was refused, word for
 word, and every row of every table with every id, the chatter among them, less
 the times of writing and, of a message, its id among mail servers and the time
 it was said at. Numbers have the same value; their trailing zeros can differ.
-Of entries that share a number, as drafts can, as many are marked as the end of a
-gap in both, not always the same one: Odoo asks for the neighbours of an entry
-`ORDER BY sequence_number LIMIT 2`, and which of them that gives is up to
-PostgreSQL.
+Of entries that share a number, as drafts can, it is not compared which are
+marked as the end of a gap, and each that differs is listed: Odoo asks for the
+neighbours of an entry `ORDER BY sequence_number LIMIT 2`, which of them that
+gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 
 | Seeds | Actions | Done | Refused, same message | Rows compared | Differences |
 |---|---|---|---|---|---|
 | 45 | 32,323 | 24,614 | 7,709 | 1,862,200 | 0 |
+| 7 more (2026-12-27) | 3,843 | 2,903 | 940 | 282,315 | 0 |
+
+The seven are of today's code, with the actions below compiled; three of them are
+of a user who is no superuser, and two of a company with branches. What follows
+describes the 45.
 
 The longest has 3,100 actions, and each comparison is of 382 tables. 1,982 of the
 actions are on payments, with the wizard or on a payment itself, and 850 on bank
@@ -127,16 +132,18 @@ with nothing in memory, as a request does.
 no action reaches (`[slice] named` in `odoo.toml`) one by one: each that can be
 called without arguments, on a move of every type and state, in both, and taken
 back. Compared are what it gives, or the error, and the rows of all moves and
-their items. On one database with 17 such moves, for 93 methods:
+their items. On one database with 17 such moves, for 95 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 1,581 | 1,031 | 452 | 98 | 0 |
+| 1,632 | 1,455 | 54 | 123 | 0 |
 
-57 methods are the same on every move. The 452 calls are of 31 methods, most of
-which open a view, print, send or run as a cron job: they stop at an action, a
-report or a model that is not compiled. The 98 are of six methods that an addon
-installed there, and not compiled, defines again. A method called this way does
+83 methods are the same on every move, those among them that open a view, a
+wizard or a report. The 54 calls are of four methods: one of the import mixin,
+which is left out; `_auto_init`, which Odoo refuses as well; one that prints a
+PDF; and `_generate_and_send` on the three moves where it renders a mail. The
+123 are of methods that an addon installed there, and not compiled, defines
+again. A method called this way does
 not get that addon's part and nothing says so: the check of redefinitions
 (`harvest/lower/odoo.overrides.tsv`) covers only what the actions reach. Methods
 that need arguments are not compared.
