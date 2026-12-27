@@ -16,8 +16,7 @@ _fix_attachments_on_record_from_files_data	NOT_FOUND	1	-	undeclared
 _from_account_code	NOT_FOUND	1	-	undeclared
 _from_files_data	NOT_FOUND	1	-	undeclared
 _generate_access_token	NOT_FOUND	1	-	undeclared
-_get_all_cache_ids	ORM	2	odoo/orm/fields.py:1564	-
-_get_cache	ORM	2	odoo/orm/fields.py:1525	-
+_get_cache	ORM	4	odoo/orm/fields.py:1525	-
 _get_report_values	NOT_FOUND	1	-	undeclared
 _get_splitted_report	NOT_FOUND	3	-	undeclared
 _group_files_data_into_groups_of_mixed_types	NOT_FOUND	1	-	undeclared
@@ -65,7 +64,7 @@ account.tax._message_log_repartition_lines	INSTEAD	1	addons/account/models/accou
 account.tax.copy_data	INSTEAD	3	addons/account/models/account_tax.py:696	invoices change no master data
 account.tax.create	INSTEAD	31	addons/account/models/account_tax.py:676	invoices change no master data
 account.tax.write	INSTEAD	46	addons/account/models/account_tax.py:693	invoices change no master data
-add_to_compute	ORM	15	odoo/orm/environments.py:453	-
+add_to_compute	ORM	14	odoo/orm/environments.py:453	-
 apply_to_database	NOT_FOUND	1	-	undeclared
 as_bytes	NOT_FOUND	1	-	undeclared
 astimezone	NOT_FOUND	5	-	undeclared
@@ -96,7 +95,7 @@ fetchall	NOT_FOUND	19	-	-
 fetchone	NOT_FOUND	12	-	-
 fields_get	BASE+ORM	16	odoo/addons/base/models/res_users.py:1321,odoo/orm/models.py:3348	-
 flush_all	ORM	6	odoo/orm/environments.py:380	undeclared
-flush_model	ORM	36	odoo/orm/models.py:6371	-
+flush_model	ORM	35	odoo/orm/models.py:6371	-
 flush_recordset	ORM	9	odoo/orm/models.py:6385	-
 format_date	NOT_FOUND	1	-	-
 format_list	NOT_FOUND	2	-	-
@@ -132,12 +131,13 @@ is_system	ORM	3	odoo/orm/environments.py:187	undeclared
 isocalendar	NOT_FOUND	1	-	undeclared
 iter	NOT_FOUND	1	-	undeclared
 localize	NOT_FOUND	4	-	undeclared
+modified	ORM	2	odoo/orm/models.py:6774	-
 monotonic	NOT_FOUND	2	-	-
 new	BASE+ORM	15	odoo/addons/base/models/res_users.py:1384,odoo/orm/models.py:6458	-
 normalize	NOT_FOUND	1	-	undeclared
 odoo.tools.mail.html2plaintext	INSTEAD	3	-	lxml reads the HTML, and no text message is sent here
 odoo.tools.misc.babel_locale_parse	INSTEAD	1	-	babel's locales are data here, by their code: harvest/locales.tsv
-protected	ORM	2	odoo/orm/environments.py:398	undeclared
+protected	ORM	1	odoo/orm/environments.py:398	undeclared
 protecting	ORM	7	odoo/orm/environments.py:402,odoo/orm/environments.py:406,odoo/orm/environments.py:410	-
 remove_to_compute	ORM	1	odoo/orm/environments.py:460	-
 res.company.create	INSTEAD	31	addons/account/models/company.py:487,addons/web/models/models.py:2234,odoo/addons/base/models/res_company.py:288	invoices change no master data

@@ -44,9 +44,8 @@
 {"s":"odoo:account_account._compute_account_root","p":"crosses_to","o":"odoo:any._from_account_code","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._from_files_data","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread._process_attachments_for_post","p":"crosses_to","o":"odoo:any._generate_access_token","f":0.95,"c":0.9}
-{"s":"odoo:base._modified","p":"crosses_to","o":"odoo:any._get_all_cache_ids","f":0.95,"c":0.9}
-{"s":"odoo:base.modified","p":"crosses_to","o":"odoo:any._get_all_cache_ids","f":0.95,"c":0.9}
-{"s":"odoo:any._get_all_cache_ids","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
+{"s":"odoo:odoo_orm_fields_relational_PrefetchMany2one.__iter__","p":"crosses_to","o":"odoo:any._get_cache","f":0.95,"c":0.9}
+{"s":"odoo:odoo_orm_fields_relational_PrefetchMany2one.__reversed__","p":"crosses_to","o":"odoo:any._get_cache","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_relational_PrefetchX2many.__iter__","p":"crosses_to","o":"odoo:any._get_cache","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_relational_PrefetchX2many.__reversed__","p":"crosses_to","o":"odoo:any._get_cache","f":0.95,"c":0.9}
 {"s":"odoo:any._get_cache","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
@@ -828,7 +827,6 @@
 {"s":"odoo:account_payment._compute_state","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:account_payment.unlink","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:base._auto_init","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
-{"s":"odoo:base.modified","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity_mixin.write","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_Field.update_db_notnull","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
 {"s":"odoo:sequence_mixin._set_next_sequence","p":"crosses_to","o":"odoo:any.add_to_compute","f":0.95,"c":0.9}
@@ -1220,7 +1218,6 @@
 {"s":"odoo:account_payment._compute_stat_buttons_from_reconciliation","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:account_payment._fetch_duplicate_reference","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:base._has_cycle","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
-{"s":"odoo:base._invalidate_cache","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:decimal_precision.precision_get","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:ir_config_parameter._get_param","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
 {"s":"odoo:ir_default._get_model_defaults","p":"crosses_to","o":"odoo:any.flush_model","f":0.95,"c":0.9}
@@ -1796,6 +1793,9 @@
 {"s":"odoo:odoo_orm_fields_temporal_Date.context_today","p":"crosses_to","o":"odoo:any.localize","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_temporal_Datetime.context_timestamp","p":"crosses_to","o":"odoo:any.localize","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_date_utils.parse_date","p":"crosses_to","o":"odoo:any.localize","f":0.95,"c":0.9}
+{"s":"odoo:account_account._onchange_code","p":"crosses_to","o":"odoo:any.modified","f":0.95,"c":0.9}
+{"s":"odoo:base.onchange","p":"crosses_to","o":"odoo:any.modified","f":0.95,"c":0.9}
+{"s":"odoo:any.modified","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:ir_cron._commit_progress","p":"crosses_to","o":"odoo:any.monotonic","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_registry_Registry.__new__","p":"crosses_to","o":"odoo:any.monotonic","f":0.95,"c":0.9}
 {"s":"odoo:account_bank_statement_line.new","p":"crosses_to","o":"odoo:any.new","f":0.95,"c":0.9}
@@ -1822,7 +1822,6 @@
 {"s":"odoo:odoo_tools_mail.html2plaintext","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_misc.format_date","p":"crosses_to","o":"odoo:odoo_tools_misc.babel_locale_parse","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_misc.babel_locale_parse","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
-{"s":"odoo:base.modified","p":"crosses_to","o":"odoo:any.protected","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity_mixin.write","p":"crosses_to","o":"odoo:any.protected","f":0.95,"c":0.9}
 {"s":"odoo:any.protected","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:account_bank_statement_line.create","p":"crosses_to","o":"odoo:any.protecting","f":0.95,"c":0.9}
