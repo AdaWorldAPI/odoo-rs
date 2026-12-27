@@ -1659,6 +1659,18 @@ fn a_form_stands_for_a_stored_record() {
     }
     let first = ops::getitem(&ctx, &lines, &Value::Int(0)).unwrap();
     assert!(get(&first, "doc_id").py_eq(&one));
+    // A tag goes by the number of the stored one, and comes back once.
+    for (command, left) in [(3, &ids(&tags)[1..]), (4, &[ids(&tags)[1], ids(&tags)[0]])] {
+        let command = Value::tuple(vec![Value::Int(command), Value::Int(1), Value::Int(0)]);
+        ops::setitem(
+            &ctx,
+            &one,
+            Value::str("tag_ids"),
+            Value::list(vec![command]),
+        )
+        .unwrap();
+        assert_eq!(ids(&get(&one, "tag_ids")), left);
+    }
     // A line that leaves it is not in its list any more, nor anywhere stored.
     ops::setitem(&ctx, &first, Value::str("doc_id"), Value::Bool(false)).unwrap();
     assert_eq!(ids(&get(&one, "lines")), ids(&lines)[1..]);
@@ -1666,4 +1678,54 @@ fn a_form_stands_for_a_stored_record() {
     assert_eq!(ids(&get(&one, "lines")), [ids(&lines)[1], ids(&lines)[0]]);
     let changes = |sql: &String| sql.starts_with("UPDATE") || sql.starts_with("INSERT");
     assert!(!asked.statements.borrow().iter().any(changes));
+}
+
+/// What is called after a change of a field is kept by the store, which is gone
+/// with whoever has it all the same.
+#[test]
+fn the_store_goes_with_what_it_keeps() {
+    let asked = Rc::new(Asked::default());
+    let registry = |models: &str| Registry::parse(&fields(), models, "", "").unwrap();
+    let models = "model\torder\trec_name\tactive_name\tonchange\ndoc\tid\t\t\t{\"code\": [\"\"]}";
+    let store = Store::new(Setup {
+        registry: registry(models),
+        company: 1,
+        database: Some(Rc::clone(&asked) as Rc<dyn Database>),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), &[], 12).with_classes(od_generated::CLASSES);
+    let after = ops::attr(&ctx, &docs(&[]), "_onchange_methods").unwrap();
+    let after = ops::getitem(&ctx, &after, &Value::str("code")).unwrap();
+    let after = ops::getitem(&ctx, &after, &Value::Int(0)).unwrap();
+    let call = || call::call(&ctx, &after, Args::new().pos(docs(&[1])));
+    assert!(matches!(call(), Ok(Value::None)));
+    drop((ctx, store));
+    assert_eq!(Rc::strong_count(&asked), 1);
+}
+
+/// A list that a form was given is asked for again once something that it is
+/// computed from changes.
+#[test]
+fn a_computed_list_of_a_form_is_computed_again() {
+    let picked = "\ndoc\tpicked\tone2many\tline\tdoc_id\t\t\t_picked\t\t\t\t\t\t\t\t\tkind";
+    let store = Store::new(Setup {
+        registry: Registry::parse(&with_classes(&(FIELDS.to_owned() + picked)), MODELS, "", "")
+            .unwrap(),
+        company: 1,
+        database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), od_generated::METHODS, 12).with_classes(od_generated::CLASSES);
+    let lines = Value::records("line", vec![1], common::root());
+    let given = Args::new()
+        .pos(dict("picked", lines))
+        .kw("origin", docs(&[1]));
+    let one = ops::call_method(&ctx, &docs(&[]), "new", given).unwrap();
+    let list = || ops::getitem(&ctx, &one, &Value::str("picked"));
+    let ids = ops::attr(&ctx, &list().unwrap(), "ids").unwrap();
+    assert!(ids.py_eq(&Value::list(vec![Value::Int(1)])));
+    ops::setitem(&ctx, &one, Value::str("kind"), Value::str("other")).unwrap();
+    // There is no such method here, which says that it was asked for.
+    let asked = list().unwrap_err().message;
+    assert_eq!(asked, "doc.picked is computed by _picked");
 }
