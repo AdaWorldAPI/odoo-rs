@@ -1671,6 +1671,18 @@ fn a_form_stands_for_a_stored_record() {
         .unwrap();
         assert_eq!(ids(&get(&one, "tag_ids")), left);
     }
+    // Either number means the same one, in whatever order the commands come.
+    let (kept, tag) = (ids(&tags)[1], ids(&tags)[0]);
+    for (commands, left) in [
+        ([(4, 1), (3, tag)], vec![kept]),
+        ([(4, tag), (3, 1)], vec![kept]),
+        ([(3, tag), (4, 1)], vec![kept, tag]),
+    ] {
+        let command = |(command, id)| Value::tuple([command, id, 0].map(Value::Int).to_vec());
+        let commands = Value::list(commands.map(command).to_vec());
+        ops::setitem(&ctx, &one, Value::str("tag_ids"), commands).unwrap();
+        assert_eq!(ids(&get(&one, "tag_ids")), left);
+    }
     // A line that leaves it is not in its list any more, nor anywhere stored.
     ops::setitem(&ctx, &first, Value::str("doc_id"), Value::Bool(false)).unwrap();
     assert_eq!(ids(&get(&one, "lines")), ids(&lines)[1..]);
@@ -1726,8 +1738,15 @@ fn a_computed_list_of_a_form_is_computed_again() {
     assert!(ids.py_eq(&Value::list(vec![Value::Int(1)])));
     ops::setitem(&ctx, &one, Value::str("kind"), Value::str("other")).unwrap();
     // There is no such method here, which says that it was asked for.
-    let asked = list().unwrap_err().message;
-    assert_eq!(asked, "doc.picked is computed by _picked");
+    let asked = || list().unwrap_err().message;
+    assert_eq!(asked(), "doc.picked is computed by _picked");
+    // A line that comes to the document does not make a list of itself alone.
+    let given = Args::new().pos(dict("doc_id", one.clone()));
+    let none = Value::records("line", vec![], common::root());
+    let line = ops::call_method(&ctx, &none, "new", given).unwrap();
+    ops::setitem(&ctx, &line, Value::str("doc_id"), Value::Bool(false)).unwrap();
+    ops::setitem(&ctx, &line, Value::str("doc_id"), one.clone()).unwrap();
+    assert_eq!(asked(), "doc.picked is computed by _picked");
 }
 
 /// A document of the database is one that is safe to show, as Odoo gives it: in
