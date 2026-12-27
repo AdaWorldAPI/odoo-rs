@@ -34,7 +34,7 @@ fn the_ledger_is_valid_and_dense() {
         .validate()
         .expect("OGAR accepts the ledger");
     let entries = behaviour_arms::entries();
-    assert_eq!(entries.len(), 1388);
+    assert_eq!(entries.len(), 1402);
     assert_eq!(
         entries[0],
         (
