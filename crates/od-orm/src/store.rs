@@ -170,8 +170,9 @@ struct Row {
     /// Made by `new()` or for a form: its one2many fields lead to what they
     /// were given, as in Odoo's cache, and not to all that lead here.
     form: bool,
-    /// Of such a one: the records of its one2many fields that are known.
-    lists: BTreeMap<String, Vec<i64>>,
+    /// Of such a one: the records of its one2many fields that are known, and
+    /// `None` for one that is to be computed again.
+    lists: BTreeMap<String, Option<Vec<i64>>>,
 }
 
 impl Row {
@@ -824,12 +825,14 @@ impl Store {
                 let known = row.and_then(|row| row.lists.get(name).cloned());
                 (known, row.is_some_and(|row| row.form))
             };
-            if let Some(ids) = known {
+            let is_due = known == Some(None);
+            if let Some(ids) = known.flatten() {
                 return Ok(Value::records(&field.comodel, ids, Rc::clone(env)));
             }
             // One that is computed and that nobody can change is computed for it.
             let computed = !field.compute.is_empty() || !field.related.is_empty();
-            let from_origin = field.stored && slot.is_none() && !(computed && field.readonly);
+            let from_origin =
+                field.stored && slot.is_none() && !is_due && !(computed && field.readonly);
             if let (true, Some(origin)) = (from_origin, ctx.host.origin(model, id)) {
                 return self.of_origin(ctx, (model, id), origin, field, env);
             }
@@ -1376,7 +1379,7 @@ impl Store {
         let mut rows = self.0.rows.borrow_mut();
         let row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
         if let Some(row) = row {
-            row.lists.insert(field.name.clone(), ids);
+            row.lists.insert(field.name.clone(), Some(ids));
         }
     }
 
@@ -1401,7 +1404,7 @@ impl Store {
             let known = |of: i64| {
                 let rows = self.0.rows.borrow();
                 let row = rows.get(owner).and_then(|rows| rows.get(&of));
-                row.and_then(|row| row.lists.get(list).cloned())
+                row.and_then(|row| row.lists.get(list).cloned().flatten())
             };
             for of in from.iter().filter(|of| is_form(owner, **of)) {
                 if let Some(mut ids) = known(*of) {
@@ -2164,7 +2167,10 @@ impl Store {
     pub fn add_to_compute(&self, model: &str, id: i64, field: &str) {
         self.load_to_compute(model, id, field);
         let mut rows = self.0.rows.borrow_mut();
-        let row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
+        let mut row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
+        if let Some(list) = row.as_mut().and_then(|row| row.lists.get_mut(field)) {
+            *list = None;
+        }
         if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
             if slot.state == State::Current {
                 slot.state = State::Stale;
@@ -2259,6 +2265,13 @@ impl Store {
                         continue;
                     }
                     apply(&mut ids, command)?;
+                    // What goes from a record that is not stored is the one
+                    // that stands there for the stored one.
+                    if let (true, [Value::Int(3), Value::Int(gone), ..]) = (new, &*parts(command)?)
+                    {
+                        let gone = self.not_stored(field, vec![*gone]);
+                        ids.retain(|id| !gone.contains(id));
+                    }
                 }
                 relation(ids)
             }
@@ -4144,8 +4157,11 @@ impl Store {
     /// is nothing where nobody set a default for the value; those that somebody
     /// did are not given here.
     fn defaults_after(&self, field: &str) -> Value {
-        let (store, field) = (self.clone(), field.to_owned());
+        // The store keeps this function, which so must not keep the store.
+        let (store, field) = (Rc::downgrade(&self.0), field.to_owned());
         func("onchange_default", move |ctx, args| {
+            let store = store.upgrade().map(Self);
+            let store = store.ok_or_else(|| Exc::type_error("the store is gone"))?;
             let Some(Value::Records(record)) = args.pos.first() else {
                 return Err(Exc::type_error("onchange_default() takes a record"));
             };
