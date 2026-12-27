@@ -4290,6 +4290,13 @@ impl Store {
                     _ => None,
                 };
                 let reference = given(2, "ref").filter(|r| !r.is_none()).cloned();
+                // Without Odoo's own method, as under a few rules alone.
+                let own = self.can_compute(ctx, &records.model, "_update_cache");
+                if !own && origin.is_none() && reference.is_none() {
+                    let (model, env) = (&*records.model, &records.env);
+                    let id = self.unstored(ctx, model, values, env, &mut Vec::new())?;
+                    return Ok(single(model, id, env));
+                }
                 self.new_for(ctx, records, values, origin, reference)
             }
             ("exists", None) if self.live().is_some() => {

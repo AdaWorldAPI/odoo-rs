@@ -49,10 +49,8 @@ partner_autocomplete	res.company	create	no company is made here
 payment	res.company	create	no company is made here
 product	res.company	create	no company is made here
 resource	res.company	create	no company is made here
-web	res.company	create	no company is made here
 account_peppol	res.company	write	no company is changed here
 product	res.company	write	no company is changed here
-web	res.company	write	no company is changed here
 base_vat	res.partner	write	no partner is changed here
 snailmail	res.partner	write	no partner is changed here
 sms	mail.notification	failure_type	more reasons why a message did not arrive, and none is sent here
