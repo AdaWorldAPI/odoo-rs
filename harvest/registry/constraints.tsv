@@ -35,6 +35,8 @@ account.move.line	_check_payable_receivable	account_id,display_type
 account.move.line	_constrains_deductible_amount	deductible_amount
 account.move.line	_constrains_matching_number	full_reconcile_id,matched_credit_ids,matched_debit_ids,matching_number
 account.move.reversal	_check_journal_type	journal_id,move_ids
+account.move.send.batch.wizard	_check_move_ids_constraints	move_ids
+account.move.send.wizard	_check_move_id_constraints	move_id
 account.partial.reconcile	_check_required_computed_currencies	credit_currency_id,debit_currency_id
 account.payment	_check_move_id	move_id,state
 account.payment	_check_payment_method_line_id	payment_method_line_id
@@ -48,6 +50,13 @@ account.tax	_constrains_cash_basis_transition_account	cash_basis_transition_acco
 account.tax	_constrains_name	company_id,country_id,name,tax_scope,type_tax_use
 account.tax	_validate_repartition_lines	invoice_repartition_line_ids,refund_repartition_line_ids,repartition_line_ids
 account.tax	validate_tax_group_id	tax_group_id
+ir.actions.act_url	_check_path	path
+ir.actions.act_window	_check_model	binding_model_id,res_model
+ir.actions.act_window	_check_path	path
+ir.actions.act_window	_check_view_mode	view_mode
+ir.actions.act_window_close	_check_path	path
+ir.actions.actions	_check_path	path
+ir.actions.report	_check_path	path
 ir.attachment	_check_circular_attachment	res_id,res_model
 ir.model	_check_fold_name	fold_name
 ir.model	_check_model_name	model
@@ -63,6 +72,8 @@ ir.model.fields	_check_relation_field	relation,relation_field
 ir.model.fields	_check_relation_table	relation_table
 ir.rule	_check_domain	active,domain_force,model_id
 ir.rule	_check_model_name	model_id
+ir.ui.view	_check_000_inheritance	inherit_id
+ir.ui.view	_check_groups	group_ids,inherit_id,mode
 mail.alias	_check_alias_defaults	alias_defaults
 mail.alias	_check_alias_domain_clash	alias_domain_id,alias_name
 mail.alias	_check_alias_domain_id_mc	alias_domain_id,alias_force_thread_id,alias_model_id,alias_parent_model_id,alias_parent_thread_id

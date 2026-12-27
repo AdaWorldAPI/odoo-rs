@@ -81,7 +81,9 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     for one in iter(what)?.collect()? {
         let known = match &one {
             Value::Str(spec) if &**spec == "id:recordset" => Some(None),
-            Value::Str(spec) => spec.strip_suffix(":array_agg").map(|field| Some(field.to_owned())),
+            Value::Str(spec) => spec
+                .strip_suffix(":array_agg")
+                .map(|field| Some(field.to_owned())),
             _ => None,
         };
         asked.push(known.ok_or_else(|| Exc::not_lowered(format!("_read_group() of {what:?}")))?);
@@ -107,7 +109,11 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     for (mut key, ids) in groups {
         for field in &asked {
             let Some(field) = field else {
-                key.push(Value::records(&records.model, ids.clone(), Rc::clone(&records.env)));
+                key.push(Value::records(
+                    &records.model,
+                    ids.clone(),
+                    Rc::clone(&records.env),
+                ));
                 continue;
             };
             let mut all = Vec::new();
@@ -224,6 +230,14 @@ fn check_digits(_: &Store, _: &Ctx, args: Args) -> R {
     Ok(Value::str(format!("{:02}", 98 - rest)))
 }
 
+/// `uuid.uuid4()`, as a text. The database draws it, so that a run that is
+/// recorded has it in what it asked.
+fn uuid(store: &Store, _: &Ctx, _: Args) -> R {
+    let rows = store.ask("SELECT gen_random_uuid()::text", &Value::list(Vec::new()))?;
+    let drawn = rows.into_iter().flatten().next();
+    drawn.ok_or_else(|| Exc::not_lowered("a random number"))
+}
+
 /// The functions of Odoo that are not compiled, by name.
 pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
     [
@@ -235,7 +249,11 @@ pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
         ("html.unescape", crate::mail::unescape),
         ("odoo.tools.mail.html2plaintext", crate::mail::plain_text),
         ("idna.encode", crate::mail::idna),
-        ("odoo.tools.generate_tracking_message_id", crate::mail::message_id),
+        (
+            "odoo.tools.generate_tracking_message_id",
+            crate::mail::message_id,
+        ),
+        ("uuid.uuid4", uuid),
     ]
     .into()
 }

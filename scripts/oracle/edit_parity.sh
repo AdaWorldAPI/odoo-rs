@@ -4,6 +4,9 @@
 # every table are compared. Exits 1 on a difference.
 #
 # usage: scripts/oracle/edit_parity.sh [invoices] [seed]     (see lib.sh)
+#
+# With EDIT_RECORD what od-edit asked is written to that file, for
+# pick_actions.py.
 source "$(dirname "$0")/lib.sh"
 export ORACLE="$here" EDIT_CASES="${1:-100}" EDIT_SEED="${2:-$RANDOM}"
 echo "seed $EDIT_SEED"
@@ -19,7 +22,7 @@ grep "^EDITED" "$work/odoo.log" || { tail -20 "$work/odoo.log" >&2; exit 1; }
 sed -n 's/^EDIT //p' "$work/odoo.log" >"$work/edits.ndjson"
 build_editor
 status=0
-edit "${run}_rust" "$work/edits.ndjson" --take-back-ids >"$work/rust.log"
+edit "${run}_rust" "$work/edits.ndjson" --take-back-ids ${EDIT_RECORD:+--record "$EDIT_RECORD"} >"$work/rust.log"
 "$ODOO_PY" "$here/edit_outcomes.py" "$work/edits.ndjson" "$work/rust.log" || status=1
 "$ODOO_PY" "$here/tables.py" "${run}_odoo" "${run}_rust" || status=1
 exit "$status"

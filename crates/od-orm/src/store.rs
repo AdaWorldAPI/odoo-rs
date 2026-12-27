@@ -462,7 +462,9 @@ fn single(model: &str, id: i64, env: &Rc<Env>) -> Value {
 
 impl Store {
     pub fn new(setup: Setup) -> Self {
-        let models = setup.registry.models().map(str::to_owned).collect();
+        let models = setup.registry.models();
+        let models = models.map(|model| (model.to_owned(), setup.registry.table(model)));
+        let models = models.collect();
         Self(Rc::new(Inner {
             registry: setup.registry,
             triggers: setup.triggers,
@@ -654,9 +656,11 @@ impl Store {
     }
 
     fn run_on(&self, ctx: &Ctx, model: &str, ids: Vec<i64>, method: &str, env: &Rc<Env>) -> R {
+        let (method, given) = with_arguments(method);
         if let Some(method) = ctx.method(model, method) {
             let records = Value::records(model, ids, Rc::clone(env));
-            return (method.f)(ctx, Args::new().pos(records));
+            let given = given.map(Value::str);
+            return (method.f)(ctx, given.fold(Args::new().pos(records), Args::pos));
         }
         let own = format!("{model}.{method}");
         let answer = self.0.answers.get(own.as_str());
@@ -688,6 +692,7 @@ impl Store {
     }
 
     fn can_compute(&self, ctx: &Ctx, model: &str, method: &str) -> bool {
+        let (method, _) = with_arguments(method);
         ctx.method(model, method).is_some()
             || self
                 .0
@@ -876,7 +881,9 @@ impl Store {
             }
             Some(Err(_)) => None,
         };
-        if let (true, Some(value)) = (created, given) {
+        // What is neither stored nor computed has its default in any record.
+        let only_given = !field.stored && field.compute.is_empty() && field.related.is_empty();
+        if let (true, Some(value)) = (created || only_given, given) {
             return Ok(value);
         }
         Err(Exc::not_lowered(if created {
@@ -1051,7 +1058,8 @@ impl Store {
             .map(|(n, _)| n.to_owned())
             .collect();
         let mut batch = vec![id];
-        if ctx.method(model, &field.compute).is_some() && !field.by_context {
+        let (method, _) = with_arguments(&field.compute);
+        if ctx.method(model, method).is_some() && !field.by_context {
             // The one that is read comes first, and then the others in the
             // order they came to be due, as Odoo computes them.
             let mut others = self.computed_together(model, id, name, field);
@@ -2880,6 +2888,15 @@ const FLUSHING: i64 = 2;
 /// `env.registry`, likewise.
 const POOL: &str = "odoo.orm.Registry";
 
+/// A method that computes a field, and the texts that it is given besides the
+/// records, where the field says `lambda self: self.method("a", "b")`. The
+/// registry has it as `method(a,b)`.
+fn with_arguments(method: &str) -> (&str, impl Iterator<Item = &str>) {
+    let (name, given) = method.split_once('(').unwrap_or((method, ""));
+    let given = given.strip_suffix(')').unwrap_or(given);
+    (name, given.split(',').filter(|text| !text.is_empty()))
+}
+
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
         const OWN: [(&str, &str); 8] = [
@@ -3096,7 +3113,9 @@ impl Host for Store {
     }
 
     fn field_call(&self, _: &Ctx, model: &str, name: &str, method: &str, args: Args) -> R {
-        self.known(model, name)?;
+        if name != "id" {
+            self.known(model, name)?;
+        }
         let named = |name| args.kw.iter().find(|(n, _)| &**n == name).map(|(_, v)| v);
         match (method, &*args.pos) {
             // What it keeps of records is what the database says of them when
@@ -3262,6 +3281,16 @@ impl Host for Store {
             }
             "uid" => Ok(Value::Int(env.user.unwrap_or(self.0.user))),
             "is_superuser" => Ok(func(name, move |_, _| Ok(Value::Bool(env.su)))),
+            "is_admin" | "is_system" => {
+                let method = format!("_{name}");
+                Ok(func(name, move |ctx, _| {
+                    if env.su {
+                        return Ok(Value::Bool(true));
+                    }
+                    let user = env.user.unwrap_or(store.0.user);
+                    store.run_on(ctx, "res.users", vec![user], &method, &env)
+                }))
+            }
             // By its name, for `now`.
             "tz" if self.live().is_some() => {
                 let given = env.context.get(&Value::str("tz")).cloned();
@@ -3607,7 +3636,7 @@ impl Store {
         for model in self.0.registry.models() {
             let of = |name: &str| Value::Field(Rc::new((model.into(), name.into())));
             all.push(of("id"));
-            let table = live::table_of(model);
+            let table = self.0.registry.table(model);
             for (name, field) in self.0.registry.fields(model) {
                 let required = field.own.get("required") == Some(&true.into());
                 let listed = matches!(field.kind.as_str(), "one2many" | "many2many");
@@ -3791,7 +3820,20 @@ impl Store {
             // `_description_` members say, which is `Field.get_description`.
             // Without `attributes` Odoo gives all of a description. Here it is
             // these four, and whoever reads another finds none.
-            ("fields_get", Some(names)) if self.live().is_some() => {
+            ("fields_get", names) if self.live().is_some() => {
+                // All fields, in the order that they are declared in.
+                let all = || {
+                    let fields = self.0.registry.fields(&records.model);
+                    let mut fields: Vec<_> = fields.map(|(name, f)| (f.place, name)).collect();
+                    fields.sort_unstable();
+                    let fields = fields.into_iter().map(|(_, name)| Value::str(name));
+                    Value::list(std::iter::once(Value::str("id")).chain(fields).collect())
+                };
+                // Odoo gives all of them also for a list that is empty. Those who
+                // give one look up in the answer what is in the list, and it
+                // is not worth a question to the database for each field.
+                let names = names.filter(|names| !names.is_none()).cloned();
+                let names = &names.unwrap_or_else(all);
                 let wanted = args.pos.get(1).or(by_name(&args, "attributes"));
                 let wanted = match wanted {
                     Some(wanted) if !wanted.is_none() => iter(wanted)?.collect()?,
@@ -3803,14 +3845,18 @@ impl Store {
                 let mut all = Dict::default();
                 for name in iter(names)?.collect()? {
                     let of: Rc<str> = text(&name)?;
-                    self.known(&records.model, &of)?;
+                    // Every model has an id, which its table of fields leaves out.
+                    let kind = match &*of {
+                        "id" => "",
+                        name => &self.known(&records.model, name)?.kind,
+                    };
                     let field = Value::Field(Rc::new((Rc::clone(&records.model), Rc::clone(&of))));
                     let mut one = Dict::default();
                     for attribute in &wanted {
                         let member = format!("_description_{}", text(attribute)?);
                         // The label is the database's, and so are those of
                         // what can be selected.
-                        let selects = self.known(&records.model, &of)?.kind == "selection";
+                        let selects = kind == "selection";
                         if member == "_description_string"
                             || (member == "_description_selection" && selects)
                         {
@@ -4502,6 +4548,19 @@ impl Store {
             ("savepoint", []) => {
                 let flush = by_name(args, "flush").is_none_or(Value::truthy);
                 Ok(self.savepoint(flush))
+            }
+            // The transaction is the caller's, who keeps or drops all of it. What
+            // is said to be kept before that is kept from a later rollback.
+            ("commit", []) => {
+                self.commit(ctx, &self.env())?;
+                live.control("SAVEPOINT od_kept")?;
+                live.kept_some.set(true);
+                Ok(Value::None)
+            }
+            ("rollback", []) if live.kept_some.get() => {
+                live.control("ROLLBACK TO SAVEPOINT od_kept")?;
+                self.forget_all();
+                Ok(Value::None)
             }
             _ => Err(Exc::not_lowered(format!("env.cr.{name}()"))),
         }

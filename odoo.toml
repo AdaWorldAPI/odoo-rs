@@ -706,6 +706,36 @@ named = [
     "account.move.onchange", "account.move.open_adjusting_entries", "account.move.open_adjusting_entry_origin_moves", "account.move.open_created_caba_entries",
     "account.move.open_payments", "account.move.open_reconcile_view", "account.move.preview_invoice", "account.move.refresh_invoice_currency_rate",
     "account.move.set_moves_checked",
+    # What the registry names of the models that an action gives back or opens.
+    "account.move.send.batch.wizard._check_move_ids_constraints", "account.move.send.batch.wizard._compute_alerts",
+   
+    "account.move.send.batch.wizard._compute_summary_data", "account.move.send.wizard._check_move_id_constraints", "account.move.send.wizard._compute_alerts",
+    "account.move.send.wizard._compute_attachments_not_supported", "account.move.send.wizard._compute_available_pdf_report_ids", "account.move.send.wizard._compute_body",
+    "account.move.send.wizard._compute_can_edit_body",
+    "account.move.send.wizard._compute_display_attachments_widget",
+    "account.move.send.wizard._compute_display_pdf_report_id", "account.move.send.wizard._compute_extra_edi_checkboxes", "account.move.send.wizard._compute_extra_edis",
+    "account.move.send.wizard._compute_invoice_edi_format", "account.move.send.wizard._compute_lang",
+    "account.move.send.wizard._compute_mail_attachments_widget", "account.move.send.wizard._compute_mail_partners", "account.move.send.wizard._compute_model",
+    "account.move.send.wizard._compute_pdf_report_id", "account.move.send.wizard._compute_render_model", "account.move.send.wizard._compute_res_ids",
+    "account.move.send.wizard._compute_sending_method_checkboxes", "account.move.send.wizard._compute_sending_methods", "account.move.send.wizard._compute_subject",
+    "account.move.send.wizard._compute_template_id", "account.move.send.wizard._inverse_extra_edis", "account.move.send.wizard._inverse_sending_methods",
+   
+    "ir.actions.act_window._check_model", "ir.actions.act_window._check_view_mode",
+    "ir.actions.act_window._compute_embedded_actions", "ir.actions.act_window._compute_views",
+   
+   
+    "ir.actions.actions._check_path", "ir.actions.actions._compute_xml_id", "ir.actions.actions._unlink_check_home_action",
+    "ir.actions.report._compute_model_id",
+    "ir.actions.report._search_model_id",
+    "ir.embedded.actions._compute_display_name", "ir.embedded.actions._compute_is_deletable", "ir.embedded.actions._compute_is_visible",
+    "ir.embedded.actions._unlink_if_action_deletable", "ir.ui.view._check_000_inheritance", "ir.ui.view._compute_arch",
+    "ir.ui.view._compute_arch_base", "ir.ui.view._compute_invalid_locators", "ir.ui.view._compute_model_data_id",
+    "ir.ui.view._compute_model_id", "ir.ui.view._compute_warning_info", "ir.ui.view._compute_xml_id", "ir.ui.view._inverse_arch", "ir.ui.view._inverse_arch_base",
+    "ir.ui.view._inverse_compute_model_id", "ir.ui.view._search_model_data_id", "validate.account.move._compute_abnormal_amount_partner_ids",
+    "validate.account.move._compute_abnormal_date_partner_ids", "validate.account.move._compute_display_force_hash", "validate.account.move._compute_display_force_post",
+    "validate.account.move._compute_is_entries",
+    # Whether the user administers the system, for the environment.
+    "res.users._is_admin", "res.users._is_system",
 ]
 # In load order: a later file's method overrides an earlier one's.
 # The classes that are no models.
@@ -714,7 +744,7 @@ classes = [
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.misc.Callbacks", "odoo.orm.registry.Registry", "odoo.orm.registry.TriggerTree", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
     "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
-    "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
+    "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
     "odoo.orm.fields_temporal.BaseDate", "odoo.orm.fields_temporal.Datetime",
 ]
 modules = [
@@ -752,7 +782,14 @@ modules = [
     { name = "class_cases", path = "crates/od-generated/tests/class_cases.py", beside = true },
     { name = "odoo.addons.base.models.ir_model", path = "odoo/addons/base/models/ir_model.py" },
     { name = "odoo.addons.base.models.ir_sequence", path = "odoo/addons/base/models/ir_sequence.py" },
+    # What an action that is given back is made of, and what it opens.
+    { name = "odoo.addons.base.models.ir_ui_view", path = "odoo/addons/base/models/ir_ui_view.py" },
+    { name = "odoo.addons.base.models.ir_actions", path = "odoo/addons/base/models/ir_actions.py" },
+    { name = "odoo.addons.base.models.ir_embedded_actions", path = "odoo/addons/base/models/ir_embedded_actions.py" },
+    { name = "odoo.addons.base.models.ir_actions_report", path = "odoo/addons/base/models/ir_actions_report.py" },
+    { name = "odoo.addons.web.controllers.utils", path = "addons/web/controllers/utils.py" },
     { name = "odoo.addons.snailmail.models.snailmail_letter", path = "addons/snailmail/models/snailmail_letter.py" },
+    { name = "odoo.addons.base.models.ir_cron", path = "odoo/addons/base/models/ir_cron.py" },
     { name = "odoo.addons.base.models.ir_default", path = "odoo/addons/base/models/ir_default.py" },
     { name = "odoo.addons.base.models.ir_config_parameter", path = "odoo/addons/base/models/ir_config_parameter.py" },
     { name = "odoo.addons.base.models.res_company", path = "odoo/addons/base/models/res_company.py" },
@@ -802,6 +839,7 @@ modules = [
     { name = "odoo.addons.account.models.account_analytic_plan", path = "addons/account/models/account_analytic_plan.py" },
     { name = "odoo.addons.account.models.account_analytic_line", path = "addons/account/models/account_analytic_line.py" },
     { name = "odoo.addons.account.models.company", path = "addons/account/models/company.py" },
+    { name = "odoo.addons.account.models.res_users", path = "addons/account/models/res_users.py" },
     { name = "odoo.addons.account.models.partner", path = "addons/account/models/partner.py" },
     { name = "odoo.addons.account.models.res_partner_bank", path = "addons/account/models/res_partner_bank.py" },
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
@@ -817,6 +855,10 @@ modules = [
     { name = "odoo.addons.account.models.account_bank_statement", path = "addons/account/models/account_bank_statement.py" },
     { name = "odoo.addons.account.models.account_bank_statement_line", path = "addons/account/models/account_bank_statement_line.py" },
     { name = "odoo.addons.account.wizard.account_payment_register", path = "addons/account/wizard/account_payment_register.py" },
+    { name = "odoo.addons.account.models.account_move_send", path = "addons/account/models/account_move_send.py" },
+    { name = "odoo.addons.account.wizard.account_move_send_wizard", path = "addons/account/wizard/account_move_send_wizard.py" },
+    { name = "odoo.addons.account.wizard.account_move_send_batch_wizard", path = "addons/account/wizard/account_move_send_batch_wizard.py" },
+    { name = "odoo.addons.account.wizard.account_validate_account_move", path = "addons/account/wizard/account_validate_account_move.py" },
     { name = "odoo.addons.account.wizard.account_move_reversal", path = "addons/account/wizard/account_move_reversal.py" },
     { name = "odoo.addons.account.tools.structured_reference", path = "addons/account/tools/structured_reference.py" },
     { name = "odoo.addons.l10n_be.models.account_move", path = "addons/l10n_be/models/account_move.py" },
@@ -857,6 +899,10 @@ model = "base"
 [aliases]
 "odoo._" = "odoo.translate"
 "odoo.tools.translate._" = "odoo.translate"
+"odoo.tools._" = "odoo.translate"
+"odoo.tools.html_escape" = "markupsafe.escape"
+"odoo.tools.misc.html_escape" = "markupsafe.escape"
+"odoo.tools.email_split" = "odoo.tools.mail.email_split"
 "odoo.models.Model" = "odoo.Model"
 "odoo.models.BaseModel" = "odoo.Model"
 "odoo.orm.models.BaseModel" = "odoo.Model"
@@ -878,6 +924,7 @@ model = "base"
 "odoo.tools.translate._get_translation_source" = "odoo.translate.source"
 "odoo.tools.translate.get_translation" = "odoo.translate.text"
 "odoo.tools.str2bool" = "odoo.tools.misc.str2bool"
+"odoo.fields.Date.add" = "odoo.tools.date_utils.add"
 "odoo.fields.Datetime" = "odoo.orm.fields_temporal.Datetime"
 "odoo.tools.DEFAULT_SERVER_DATE_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATE_FORMAT"
 "odoo.tools.DEFAULT_SERVER_DATETIME_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATETIME_FORMAT"
@@ -893,6 +940,7 @@ model = "base"
 "odoo.models.to_record_ids" = "odoo.orm.models.to_record_ids"
 "odoo.SUPERUSER_ID" = "odoo.orm.utils.SUPERUSER_ID"
 "odoo.api.SUPERUSER_ID" = "odoo.orm.utils.SUPERUSER_ID"
+"odoo.tools.format_amount" = "odoo.tools.misc.format_amount"
 "odoo.tools.format_date" = "odoo.tools.misc.format_date"
 "odoo.tools.unique" = "odoo.tools.misc.unique"
 "odoo.addons.account.tools.format_structured_reference_iso" = "odoo.addons.account.tools.structured_reference.format_structured_reference_iso"
@@ -973,6 +1021,10 @@ model = "base"
 "odoo.tools.query.Query.from_clause.<genexpr>" = "reads what nothing changes"
 "odoo.tools.sql.SQL.__iter__" = "SQL does not change"
 "account.fiscal.position.map_tax.<genexpr>" = "reads only, and unique() takes all of it"
+"odoo.orm.fields_relational._RelationalMulti.convert_to_cache.<genexpr>" = "a set takes all of it at once, and to browse an id reads nothing"
+"odoo.orm.fields_relational.PrefetchX2many.__iter__.<genexpr>" = "unique() gives each id once, and nothing changes between two"
+"odoo.orm.fields_relational.PrefetchX2many.__reversed__.<genexpr>" = "unique() gives each id once, and nothing changes between two"
+"base.try_lock_for_update.<genexpr>" = "a set takes all of it at once"
 "odoo.tools.misc.unique" = "reads its argument, and browse() and list() take all of it"
 "analytic.mixin._compute_distribution_analytic_account_ids.<genexpr>" = "reads only, and list() takes all of it"
 "account.move._stolen_move" = "reads its argument and which move a line is of, and set() takes all of it"
@@ -988,20 +1040,18 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.fields.Date.add", "odoo.tools.format_amount", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
 calls = [
     # not here yet
-    # who may do what
-    "_get_records_action", "_activate_group_account_secured",
     # what `ormcache` keeps is forgotten
     "clear_cache",
     # hashing, and a table that groups rows
     "encode", "hexdigest",
     # what else has no place here
-    "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "_get_most_frequent_account_for_partner", "date",
+    "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
     "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
     # master data
     "account.account.create", "account.account.write", "account.account.copy_data", "account.journal.copy_data", "account.tax.copy_data", "account.payment.term.copy_data", "res.partner.copy_data", "account.group.create", "account.group.write", "account.group.unlink",
@@ -1009,7 +1059,7 @@ calls = [
     # the schema
     "ir.model.create", "ir.model.write", "ir.model.unlink", "ir.model.fields.create", "ir.model.fields.write", "ir.model.fields.unlink", "ir.model.fields.selection.create", "ir.model.fields.selection.write", "ir.model.fields.selection.unlink", "ir.model.data.create", "ir.model.data.write", "ir.model.data.unlink", "ir.model.data.copy_data",
     # the ORM
-    "execute_query", "fetchone", "rollback", "savepoint",
+    "execute_query", "fetchone", "commit", "rollback", "savepoint",
     "add_to_compute", "remove_to_compute", "protecting", "contains", "execute", "fetchall",
     "is_protected",
     # SQL behind a method
@@ -1062,7 +1112,6 @@ calls = [
 "account.group.write" = "invoices change no master data"
 "account.group.unlink" = "invoices change no master data"
 _detach_attachments = "the files of a move are not here"
-_get_most_frequent_account_for_partner = "a query of its own"
 _increase_rank = "in a transaction of its own, after this one"
 "account.move.line.invalidate_model" = "od-orm forgets the moves too"
 "account.move.line.invalidate_recordset" = "od-orm forgets the moves too"

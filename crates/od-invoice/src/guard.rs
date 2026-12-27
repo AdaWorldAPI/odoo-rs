@@ -33,6 +33,26 @@ const WRITTEN: &[&str] = &[
     STATEMENT,
 ];
 
+/// Models that no action here goes to: what the client opens, sending, and jobs. Only
+/// a method that is asked for by name does (`ask`).
+const NOT_REACHED: &[&str] = &[
+    "account.move.send",
+    "account.move.send.batch.wizard",
+    "account.move.send.wizard",
+    "ir.actions.act_url",
+    "ir.actions.act_window",
+    "ir.actions.act_window.view",
+    "ir.actions.act_window_close",
+    "ir.actions.actions",
+    "ir.actions.report",
+    "ir.actions.server",
+    "ir.cron",
+    "ir.cron.progress",
+    "ir.embedded.actions",
+    "ir.ui.view",
+    "validate.account.move",
+];
+
 fn rows<const N: usize>(table: &'static str) -> impl Iterator<Item = [&'static str; N]> {
     let rows = table.lines().filter(|l| !l.starts_with('#'));
     rows.filter_map(|l| l.split('\t').collect::<Vec<_>>().try_into().ok())
@@ -42,7 +62,7 @@ fn rows<const N: usize>(table: &'static str) -> impl Iterator<Item = [&'static s
 /// `depends` goes with a method of its own, and an `onchange` with a form.
 fn matters(model: &str, kind: &str) -> bool {
     match kind {
-        "method" | "field" => true,
+        "method" | "field" => !NOT_REACHED.contains(&model),
         "constrains" | "ondelete" | "computed" => WRITTEN.contains(&model),
         _ => false,
     }

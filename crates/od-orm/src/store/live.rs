@@ -5,7 +5,7 @@
 //! The store and the database are in one transaction. Nothing here commits it,
 //! and after an error it is of no more use, as in Odoo.
 
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell as Flag, OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::rc::Rc;
 
@@ -33,8 +33,10 @@ type Defaults = BTreeMap<(String, String), Json>;
 
 pub(super) struct Live {
     database: Rc<dyn Database>,
-    /// Those that the registry has.
-    models: Vec<String>,
+    /// The table of each model that the registry has.
+    models: BTreeMap<String, String>,
+    /// Whether `cr.commit()` was called: a rollback goes back to that.
+    pub(super) kept_some: Flag<bool>,
     /// By table, the type of each column.
     columns: OnceCell<BTreeMap<String, BTreeMap<String, String>>>,
     /// What the database has of each record, as far as it was read.
@@ -74,10 +76,11 @@ impl Drop for Making<'_> {
 }
 
 impl Live {
-    pub(super) fn new(database: Rc<dyn Database>, models: Vec<String>) -> Self {
+    pub(super) fn new(database: Rc<dyn Database>, models: BTreeMap<String, String>) -> Self {
         Self {
             database,
             models,
+            kept_some: Flag::new(false),
             columns: OnceCell::new(),
             kept: RefCell::default(),
             whole: RefCell::default(),
@@ -177,8 +180,8 @@ impl Live {
         if self.columns.get().is_none() {
             let tables: Vec<String> = self
                 .models
-                .iter()
-                .map(|m| format!("'{}'", table_of(m)))
+                .values()
+                .map(|table| format!("'{table}'"))
                 .collect();
             let rows = self.run(&format!(
                 "SELECT table_name::text, column_name::text, udt_name::text FROM information_schema.columns
@@ -195,12 +198,12 @@ impl Live {
             }
             let _ = self.columns.set(tables);
         }
-        Ok(self.columns.get().and_then(|t| t.get(&table_of(model))))
+        let table = self.models.get(model);
+        Ok(self
+            .columns
+            .get()
+            .and_then(|known| known.get(table?.as_str())))
     }
-}
-
-pub(super) fn table_of(model: &str) -> String {
-    model.replace('.', "_")
 }
 
 /// Whether a many2many field has a domain that is asked for when it is read. One
@@ -330,7 +333,7 @@ impl Store {
             if has_domain(field) {
                 return Ok(None);
             }
-            let comodel = table_of(&field.comodel);
+            let comodel = self.0.registry.table(&field.comodel);
             let order = self.0.registry.order(&field.comodel).unwrap_or_default();
             let known = live.columns(&field.comodel)?;
             let order: Vec<String> = order
@@ -366,7 +369,7 @@ impl Store {
             .collect();
         let rows = live.run(&format!(
             "SELECT row_to_json(q) FROM (SELECT t.id{columns} FROM {} t WHERE t.id = ANY({}) ORDER BY t.id) q",
-            table_of(model),
+            self.0.registry.table(model),
             list(ids)
         ))?;
         for row in rows.rows {
@@ -561,7 +564,7 @@ impl Store {
         let rows = live.run(&format!(
             "SELECT \"{}\" -> '{company}' FROM {} WHERE id = {id}",
             field.name,
-            table_of(model)
+            self.0.registry.table(model)
         ))?;
         let own_value = match rows.rows.first().and_then(|row| row.first()) {
             Some(Cell::Json(value)) => Some(value.clone()),
@@ -615,7 +618,7 @@ impl Store {
             let rows = live.run(&format!(
                 "SELECT COALESCE(\"{name}\" ->> {}, \"{name}\" ->> 'en_US') FROM {} WHERE id = {id}",
                 quoted(language)?,
-                table_of(model)
+                self.0.registry.table(model)
             ))?;
             let value = match rows.rows.first().and_then(|row| row.first()) {
                 Some(Cell::Text(value)) => Json::String(value.clone()),
@@ -669,7 +672,7 @@ impl Store {
         }
         let ids = ids_of(live.run(&format!(
             "SELECT id FROM {} WHERE \"{name}\" = {owner}",
-            table_of(model)
+            self.0.registry.table(model)
         ))?)?;
         let unknown: Vec<i64> = {
             let rows = self.0.rows.borrow();
@@ -943,7 +946,7 @@ impl Store {
 
     /// The id of a record that is about to be inserted.
     pub(super) fn next_of(&self, live: &Live, model: &str) -> R<i64> {
-        let table = table_of(model);
+        let table = self.0.registry.table(model);
         let ids = live.run(&format!(
             "SELECT nextval(pg_get_serial_sequence('{table}', 'id'))"
         ))?;
@@ -1061,7 +1064,7 @@ impl Store {
 
     /// Insert or update one row and its many2many rows.
     fn store_row(&self, ctx: &Ctx, live: &Live, model: &str, id: i64, new: bool) -> R<()> {
-        let table = table_of(model);
+        let table = self.0.registry.table(model);
         let (mut row, mut relations) = (Map::new(), Vec::new());
         let unwritten = self.unwritten(live, model, id)?;
         for (name, value) in &unwritten {
@@ -1254,7 +1257,7 @@ impl Store {
 
     /// Delete rows, and forget everything but what is still to be computed.
     pub(super) fn delete(&self, live: &Live, model: &str, ids: &[i64]) -> R<()> {
-        let table = table_of(model);
+        let table = self.0.registry.table(model);
         live.run(&format!(
             "DELETE FROM {table} WHERE id = ANY({})",
             list(ids)
@@ -1351,7 +1354,7 @@ impl Store {
             if live.columns(&model)?.is_none() {
                 continue;
             }
-            let table = table_of(&model);
+            let table = self.0.registry.table(&model);
             let sql = format!("SELECT id FROM {table} WHERE id = ANY({})", list(&ids));
             let there: BTreeSet<i64> = ids_of(live.run(&sql)?)?.into_iter().collect();
             if let Some(rows) = self.0.rows.borrow_mut().get_mut(&model) {

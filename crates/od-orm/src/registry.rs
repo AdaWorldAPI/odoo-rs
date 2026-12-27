@@ -21,7 +21,8 @@ pub struct Field {
     /// For a one2many, which records are its lines. `Err` holds a domain this crate does not read.
     pub domain: Option<Result<Leaves, String>>,
     pub related: Vec<String>,
-    /// The method that computes it.
+    /// The method that computes it. One that is given texts besides the records
+    /// has them in brackets: `method(a,b)`.
     pub compute: String,
     pub stored: bool,
     /// Computed, but a given value is kept.
@@ -90,6 +91,11 @@ impl Field {
     /// Whether a value that is written goes on to the field it is related to.
     pub(crate) fn writes_on(&self) -> bool {
         !self.related.is_empty() && !self.readonly
+    }
+
+    /// The name of the method that computes it.
+    pub fn method(&self) -> &str {
+        self.compute.split('(').next().unwrap_or_default()
     }
 
     pub fn is_relation(&self) -> bool {
@@ -398,6 +404,15 @@ impl Registry {
 
     pub(crate) fn attribute(&self, model: &str, name: &str) -> Option<&str> {
         self.attributes.get(model)?.get(name).map(String::as_str)
+    }
+
+    /// The table that keeps the records of a model, which has its name unless
+    /// the model says another.
+    pub(crate) fn table(&self, model: &str) -> String {
+        match self.attribute(model, "_table") {
+            None | Some("") => model.replace('.', "_"),
+            Some(table) => table.to_owned(),
+        }
     }
 
     fn is_transient(&self, model: &str) -> bool {

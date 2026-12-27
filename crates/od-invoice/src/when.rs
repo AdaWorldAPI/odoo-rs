@@ -138,7 +138,7 @@ impl When {
                     WideFieldMask::from_positions(&[]),
                 )
             };
-            let known = methods.entry(&field.compute).or_insert_with(none);
+            let known = methods.entry(field.method()).or_insert_with(none);
             known.0.union_with(&after);
             known.1.union_with(&own);
         }

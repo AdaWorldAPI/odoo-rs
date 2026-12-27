@@ -159,7 +159,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
 
 /// What the moves up to `last` and their items are, without the times of day.
 const STATE: &str = "SELECT md5(COALESCE(string_agg(row, '|' ORDER BY of, id), '')) FROM (
-    SELECT 'move' AS of, id, (to_jsonb(m) - '{create_date,write_date}'::text[])::text AS row FROM account_move m WHERE id <= $1
+    SELECT 'move' AS of, id, (to_jsonb(m) - '{create_date,write_date,access_token}'::text[])::text AS row FROM account_move m WHERE id <= $1
     UNION ALL
     SELECT 'line', id, (to_jsonb(l) - '{create_date,write_date}'::text[])::text FROM account_move_line l WHERE move_id <= $1) rows";
 
