@@ -12,7 +12,7 @@ harvest = "harvest/lower"
 
 [slice]
 # Who else redefines what is compiled here, by addon: harvest/lower/odoo.overrides.tsv.
-others = ["addons/*/models/*.py", "addons/*/wizard/*.py"]
+others = ["addons/*/models/*.py", "addons/*/report/*.py", "addons/*/wizard/*.py"]
 # An addon's method on top of another addon's runs where the database has the addon.
 parts = "odoo.addons."
 # What an invoice needs for its tax, discount, rounding and payment term lines and its totals.
@@ -420,7 +420,6 @@ roots = [
     "res.company._compute_domestic_fiscal_position_id",
     "res.company._compute_empty_company_details",
     "res.company._compute_force_restrictive_audit_trail",
-    "res.company._compute_invoice_terms_html",
     "res.company._compute_logo_web",
     "res.company._compute_multi_vat_foreign_country",
     "res.company._compute_parent_ids",
@@ -667,6 +666,11 @@ roots = [
     "class_cases.case_sql",
     "class_cases.case_stack_map",
 ]
+# An action can come to a template, as when it tells somebody by mail that a move
+# is theirs. No template is rendered there (od-invoice `qweb::template_key`), only
+# where a document is asked for, so an addon that changes documents changes no
+# action. Who does is in harvest/lower/odoo.overrides.apart.tsv.
+apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html"]
 # Every other method of account.move (reports, portal, cron, EDI, sending, QR
 # codes, ...), so that each method registered in DT64 has a compiled body.
 # Nothing that od-invoice runs calls them, so who redefines them is not in
@@ -674,6 +678,7 @@ roots = [
 # harvest/lower/odoo.residuals.tsv with their reason. `_detach_attachments` is
 # not here: the host answers it ([boundary.instead]).
 named = [
+    "ir.actions.report._render_qweb_html",
     # What they read that nothing else computes.
     "mail.message._compute_record_name", "mail.thread._compute_message_partner_ids",
     "account.move._action_invoice_ready_to_be_sent", "account.move._attachment_fields_to_clear", "account.move._auto_init", "account.move._autopost_bill",
@@ -750,6 +755,7 @@ classes = [
     "odoo.orm.fields_temporal.BaseDate", "odoo.orm.fields_temporal.Datetime",
     # What a form was sent, and what it has to be told.
     "odoo.addons.web.models.models.RecordSnapshot",
+    "odoo.addons.base.models.ir_qweb.QwebContent", "odoo.addons.base.models.ir_qweb.QwebCallParameters", "odoo.addons.base.models.ir_qweb.QwebStackFrame",
 ]
 modules = [
     # Python's own, for the mixins of what derives from its abstract classes.
@@ -794,6 +800,29 @@ modules = [
     { name = "odoo.addons.base.models.ir_actions_report", path = "odoo/addons/base/models/ir_actions_report.py" },
     { name = "odoo.addons.web.controllers.utils", path = "addons/web/controllers/utils.py" },
     { name = "odoo.addons.web.models.models", path = "addons/web/models/models.py" },
+    { name = "odoo.addons.account.models.ir_actions_report", path = "addons/account/models/ir_actions_report.py" },
+    { name = "odoo.addons.account.report.account_invoice_report", path = "addons/account/report/account_invoice_report.py" },
+    { name = "odoo.tools.constants", path = "odoo/tools/constants.py" },
+    { name = "odoo.tools.image", path = "odoo/tools/image.py" },
+    { name = "odoo.addons.base.models.ir_qweb", path = "odoo/addons/base/models/ir_qweb.py" },
+    { name = "odoo.addons.base.models.ir_qweb_fields", path = "odoo/addons/base/models/ir_qweb_fields.py" },
+    { name = "odoo.addons.web.models.ir_qweb_fields", path = "addons/web/models/ir_qweb_fields.py" },
+    { name = "odoo.addons.html_editor.models.ir_qweb_fields", path = "addons/html_editor/models/ir_qweb_fields.py" },
+    # What Odoo makes of the templates of a move's document. The index is the last
+    # that says how a template is compiled.
+    { name = "odoo_rs.qweb.account_document_tax_totals", path = "harvest/qweb/account_document_tax_totals.py", beside = true },
+    { name = "odoo_rs.qweb.account_document_tax_totals_company_currency_template", path = "harvest/qweb/account_document_tax_totals_company_currency_template.py", beside = true },
+    { name = "odoo_rs.qweb.account_report_invoice", path = "harvest/qweb/account_report_invoice.py", beside = true },
+    { name = "odoo_rs.qweb.account_report_invoice_document", path = "harvest/qweb/account_report_invoice_document.py", beside = true },
+    { name = "odoo_rs.qweb.account_report_invoice_with_payments", path = "harvest/qweb/account_report_invoice_with_payments.py", beside = true },
+    { name = "odoo_rs.qweb.base_contact", path = "harvest/qweb/base_contact.py", beside = true },
+    { name = "odoo_rs.qweb.base_contact_name", path = "harvest/qweb/base_contact_name.py", beside = true },
+    { name = "odoo_rs.qweb.web_address_layout", path = "harvest/qweb/web_address_layout.py", beside = true },
+    { name = "odoo_rs.qweb.web_external_layout", path = "harvest/qweb/web_external_layout.py", beside = true },
+    { name = "odoo_rs.qweb.web_external_layout_standard", path = "harvest/qweb/web_external_layout_standard.py", beside = true },
+    { name = "odoo_rs.qweb.web_html_container", path = "harvest/qweb/web_html_container.py", beside = true },
+    { name = "odoo_rs.qweb.web_report_layout", path = "harvest/qweb/web_report_layout.py", beside = true },
+    { name = "odoo_rs.qweb.index", path = "harvest/qweb/index.py", beside = true },
     { name = "odoo.addons.snailmail.models.snailmail_letter", path = "addons/snailmail/models/snailmail_letter.py" },
     { name = "odoo.addons.base.models.ir_cron", path = "odoo/addons/base/models/ir_cron.py" },
     { name = "odoo.addons.base.models.ir_default", path = "odoo/addons/base/models/ir_default.py" },
@@ -850,9 +879,7 @@ modules = [
     { name = "odoo.addons.account.models.res_partner_bank", path = "addons/account/models/res_partner_bank.py" },
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
     { name = "odoo.addons.product.models.product_catalog_mixin", path = "addons/product/models/product_catalog_mixin.py" },
-    # `account.document.import.mixin` is not here: a message with files reaches
-    # it, od-invoice has no files, and with it the EDI decoders of other addons
-    # would be rules that the guard asks a review for.
+    { name = "odoo.addons.account.models.account_document_import_mixin", path = "addons/account/models/account_document_import_mixin.py" },
     { name = "odoo.addons.account.models.account_move", path = "addons/account/models/account_move.py" },
     { name = "odoo.addons.account.models.account_move_line", path = "addons/account/models/account_move_line.py" },
     { name = "odoo.addons.account.models.chart_template", path = "addons/account/models/chart_template.py" },
@@ -890,6 +917,7 @@ modules = [
     { name = "odoo.addons.account_payment.models.account_journal", path = "addons/account_payment/models/account_journal.py" },
     { name = "odoo.addons.account_payment.models.account_payment_method_line", path = "addons/account_payment/models/account_payment_method_line.py" },
     { name = "odoo.addons.account_payment.models.account_payment_method", path = "addons/account_payment/models/account_payment_method.py" },
+    { name = "odoo.addons.account_payment.models.account_move", path = "addons/account_payment/models/account_move.py" },
     { name = "odoo.addons.account_payment.models.account_payment", path = "addons/account_payment/models/account_payment.py" },
     { name = "odoo.addons.account_payment.wizards.account_payment_register", path = "addons/account_payment/wizards/account_payment_register.py" },
     { name = "odoo.addons.account.models.account_partial_reconcile", path = "addons/account/models/account_partial_reconcile.py" },
@@ -913,6 +941,7 @@ model = "base"
 "odoo.tools.email_split" = "odoo.tools.mail.email_split"
 "odoo.tools.parse_contact_from_email" = "odoo.tools.mail.parse_contact_from_email"
 "odoo.models.Model" = "odoo.Model"
+"odoo.models.AbstractModel" = "odoo.Model"
 "odoo.models.BaseModel" = "odoo.Model"
 "odoo.orm.models.BaseModel" = "odoo.Model"
 "odoo.tools.SQL" = "odoo.tools.sql.SQL"
@@ -945,6 +974,15 @@ model = "base"
 "email.message.EmailMessage" = "typing.Never"
 # Nobody asks over HTTP.
 "odoo.http.request" = "None"
+# What Odoo gives every template and none that is compiled here uses. Whoever does
+# is refused.
+"odoo.tools.safe_eval.time" = "object"
+"odoo.tools.safe_eval.datetime" = "object"
+"odoo.addons.base.models.ir_qweb.qwebJSON" = "object"
+"odoo.addons.base.models.ir_qweb.keep_query" = "object"
+"werkzeug.urls.url_quote_plus" = "odoo._monkeypatches.werkzeug.url_quote_plus"
+# A thread that nobody profiles: it has none of the attributes that are looked for.
+"threading.current_thread" = "object"
 "odoo.models.check_company_domain_parent_of" = "odoo.orm.models.check_company_domain_parent_of"
 "odoo.models.check_companies_domain_parent_of" = "odoo.orm.models.check_companies_domain_parent_of"
 "odoo.models.to_record_ids" = "odoo.orm.models.to_record_ids"
@@ -952,6 +990,7 @@ model = "base"
 "odoo.api.SUPERUSER_ID" = "odoo.orm.utils.SUPERUSER_ID"
 "odoo.tools.format_amount" = "odoo.tools.misc.format_amount"
 "odoo.tools.human_size" = "odoo.tools.misc.human_size"
+"odoo.tools.posix_to_ldml" = "odoo.tools.misc.posix_to_ldml"
 "odoo.tools.format_date" = "odoo.tools.misc.format_date"
 "odoo.tools.unique" = "odoo.tools.misc.unique"
 "odoo.addons.account.tools.format_structured_reference_iso" = "odoo.addons.account.tools.structured_reference.format_structured_reference_iso"
@@ -1056,10 +1095,10 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
-base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "modified", "new", "unlink", "write"]
+base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
 calls = [
     # not here yet
     # what `ormcache` keeps is forgotten
@@ -1067,6 +1106,10 @@ calls = [
     # hashing, and a table that groups rows
     "encode", "hexdigest",
     # what else has no place here
+    # the files of a message, which are read for a bill and which the EDI addons
+    # add kinds of
+    "_to_files_data", "_unwrap_attachments", "_from_files_data", "_should_attach_to_record", "_group_files_data_into_groups_of_mixed_types", "_fix_attachments_on_record_from_files_data", "_extend_with_attachments",
+    "mail.thread._notify_get_classified_recipients_iterator", "ir.qweb._get_asset_links", "ir.qweb._get_error_info", "ir.actions.report.get_wkhtmltopdf_state",
     "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
     "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
     # master data
@@ -1093,6 +1136,17 @@ calls = [
 # Those of them that the slice defines, and why the host answers instead: what is
 # written by hand here is left to compile.
 [boundary.instead]
+"ir.qweb._get_asset_links" = "the database has the bundles that Odoo made of its files"
+"ir.actions.report.get_wkhtmltopdf_state" = "no program that makes a PDF is started here"
+_to_files_data = "a message has no files here"
+_unwrap_attachments = "a message has no files here"
+_from_files_data = "a message has no files here"
+_should_attach_to_record = "a message has no files here"
+_group_files_data_into_groups_of_mixed_types = "a message has no files here"
+_fix_attachments_on_record_from_files_data = "a message has no files here"
+_extend_with_attachments = "a message has no files here"
+"ir.qweb._get_error_info" = "where a template failed is told in Python's own terms"
+"mail.thread._notify_get_classified_recipients_iterator" = "no mail is sent here, and other addons add to whom one goes"
 "odoo.tools.mail.html2plaintext" = "lxml reads the HTML, and no text message is sent here"
 "ir.model.create" = "the schema does not change here"
 "ir.model.write" = "the schema does not change here"
@@ -1186,5 +1240,11 @@ ore = ["addons/account/models/product.py", "addons/account/models/decimal_precis
 "odoo.exceptions.UserError" = "Exception"
 "psycopg2.errors.ExclusionViolation" = "Exception"
 "psycopg2.errors.UniqueViolation" = "Exception"
+"odoo.addons.base.models.ir_qweb.QWebError" = "Exception"
+"psycopg2.extensions.TransactionRollbackError" = "Exception"
+"zlib.error" = "Exception"
+"odoo.tools.pdf.PdfReadError" = "Exception"
+"odoo.tools.pdf.DependencyError" = "Exception"
+"psycopg2.errors.ReadOnlySqlTransaction" = "Exception"
 "odoo.exceptions.ValidationError" = "odoo.exceptions.UserError"
 "binascii.Error" = "ValueError"

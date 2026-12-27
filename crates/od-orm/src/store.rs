@@ -3594,7 +3594,29 @@ impl Host for Store {
     }
 
     fn has_model(&self, model: &str) -> R<bool> {
-        Ok(self.0.registry.models().any(|known| known == model))
+        if self.0.registry.models().any(|known| known == model) {
+            return Ok(true);
+        }
+        // The registry has the models whose fields are worked with. Which others
+        // there are, the database says.
+        if self.live().is_none() {
+            return Ok(false);
+        }
+        const ALL: &str = "models";
+        let all = match self.noted(ALL, 0) {
+            Some(all) => all,
+            None => {
+                let mut all = Dict::default();
+                let rows = self.ask("SELECT model FROM ir_model", &Value::list(Vec::new()))?;
+                for name in rows.into_iter().flatten() {
+                    all.insert(name, Value::None)?;
+                }
+                let all = Value::dict(all);
+                self.note(ALL, 0, all.clone());
+                all
+            }
+        };
+        Ok(all.with_dict(|all| all.get(&Value::str(model)).is_some()))
     }
 
     /// The options of a server that runs no tests and is not being developed.

@@ -8,6 +8,7 @@ addons/account/models/account_analytic_plan.py	4f95f20844dd9b13
 addons/account/models/account_bank_statement.py	22144e799cb0ead5
 addons/account/models/account_bank_statement_line.py	a99f52e6e6c29c8a
 addons/account/models/account_cash_rounding.py	b6cd91bd6a037f34
+addons/account/models/account_document_import_mixin.py	7d681c349cce05d5
 addons/account/models/account_full_reconcile.py	fbc134e9b45cc46d
 addons/account/models/account_journal.py	38942f7d8938b141
 addons/account/models/account_lock_exception.py	9969bc10ce01f138
@@ -22,6 +23,7 @@ addons/account/models/account_tax.py	24465dc202a83ffa
 addons/account/models/chart_template.py	ef90c3ff199dee53
 addons/account/models/company.py	789e1e274a09cb71
 addons/account/models/decimal_precision.py	3978930b284e8d98
+addons/account/models/ir_actions_report.py	6456ffdb73c844e7
 addons/account/models/mail_message.py	8472bca34bd780b4
 addons/account/models/partner.py	c1b44f2d54f83c2d
 addons/account/models/product.py	c30668e2eb4beb43
@@ -30,6 +32,7 @@ addons/account/models/res_partner_bank.py	186b08432ee28ee2
 addons/account/models/res_users.py	55ad0d86066af8c1
 addons/account/models/sequence_mixin.py	cbd1487560cef261
 addons/account/models/uom_uom.py	7b29e258f0b7692f
+addons/account/report/account_invoice_report.py	e3df65f728b4042a
 addons/account/tools/structured_reference.py	76ade5f4b9bc11a7
 addons/account/wizard/account_move_reversal.py	66c86a50fefcc2a6
 addons/account/wizard/account_move_send_batch_wizard.py	49d5faa317439465
@@ -37,6 +40,7 @@ addons/account/wizard/account_move_send_wizard.py	32252fbaae101772
 addons/account/wizard/account_payment_register.py	860d3e600927adc0
 addons/account/wizard/account_validate_account_move.py	51b13b9040d1ba13
 addons/account_payment/models/account_journal.py	b23bb57416dfc455
+addons/account_payment/models/account_move.py	5f13f52d4aea083a
 addons/account_payment/models/account_payment.py	0df2a330a6d6f91d
 addons/account_payment/models/account_payment_method.py	7d64638d3e5c560a
 addons/account_payment/models/account_payment_method_line.py	04348e46a6752495
@@ -47,6 +51,7 @@ addons/analytic/models/analytic_distribution_model.py	4bcbc1a463580ba8
 addons/analytic/models/analytic_line.py	3bcbf962b024b3d0
 addons/analytic/models/analytic_mixin.py	063b7216d81807b9
 addons/analytic/models/analytic_plan.py	e1d90d2f52313224
+addons/html_editor/models/ir_qweb_fields.py	a6935328fd2dbc6c
 addons/l10n_be/models/account_move.py	5a7fc58eddf0ad03
 addons/l10n_de/models/account_move.py	ae566e49b85f550b
 addons/l10n_de/models/datev.py	48cf6bd6b7ec6f0f
@@ -83,8 +88,22 @@ addons/snailmail/models/snailmail_letter.py	fab2166d797db23b
 addons/snailmail_account/models/account_move.py	7fbddddb3f02bccd
 addons/uom/models/uom_uom.py	68c7a9d26b52f042
 addons/web/controllers/utils.py	d8176eeac62d31bd
+addons/web/models/ir_qweb_fields.py	61e103f3b8584c6b
 addons/web/models/models.py	9c471e4def6b9da9
 crates/od-generated/tests/class_cases.py	fea98f5aabfe9e79
+harvest/qweb/account_document_tax_totals.py	87c478ef7a655864
+harvest/qweb/account_document_tax_totals_company_currency_template.py	726c14e2524d7ec8
+harvest/qweb/account_report_invoice.py	5793e3feb78f77b7
+harvest/qweb/account_report_invoice_document.py	fda46d2784a2e9c2
+harvest/qweb/account_report_invoice_with_payments.py	90d08ddc96ace9c2
+harvest/qweb/base_contact.py	f2d1d87f0fc378c6
+harvest/qweb/base_contact_name.py	4ca59c700c26205e
+harvest/qweb/index.py	b012c92b6a15d08f
+harvest/qweb/web_address_layout.py	b966fbf9105b9434
+harvest/qweb/web_external_layout.py	33e657348aadbd61
+harvest/qweb/web_external_layout_standard.py	abbda319896c717d
+harvest/qweb/web_html_container.py	ab04def4430e97cb
+harvest/qweb/web_report_layout.py	b5b1a0b054a587e3
 odoo/_monkeypatches/werkzeug.py	f105ed23be6f15d9
 odoo/addons/base/models/decimal_precision.py	4c67e9085f4ba529
 odoo/addons/base/models/ir_actions.py	2a52559949594aee
@@ -94,6 +113,8 @@ odoo/addons/base/models/ir_cron.py	ae1b978c7a5132cd
 odoo/addons/base/models/ir_default.py	920b8db2820bb184
 odoo/addons/base/models/ir_embedded_actions.py	45b465262bb35d5a
 odoo/addons/base/models/ir_model.py	f48e9f17b3f8f151
+odoo/addons/base/models/ir_qweb.py	b8d8da2cc69ad687
+odoo/addons/base/models/ir_qweb_fields.py	75f8abb99b2ae5a5
 odoo/addons/base/models/ir_rule.py	662193742e19b7f1
 odoo/addons/base/models/ir_sequence.py	5a012d967661c46a
 odoo/addons/base/models/ir_ui_view.py	cbb1ca3d4b31754f
@@ -123,8 +144,10 @@ odoo/orm/identifiers.py	8bd55d5b21f94e07
 odoo/orm/models.py	b1991c95a3193fbc
 odoo/orm/registry.py	5e32a1e87786a7f2
 odoo/orm/utils.py	43301fd0e3c89118
+odoo/tools/constants.py	d0a02ff0890c5be0
 odoo/tools/date_utils.py	4361a3a4cb672e4a
 odoo/tools/float_utils.py	9c95806b713a2e9c
+odoo/tools/image.py	7c1a5ae0b0982a48
 odoo/tools/json.py	c47f7a958aa2d40c
 odoo/tools/mail.py	a1a06cf4ddc13ba9
 odoo/tools/misc.py	da7f63a082360556

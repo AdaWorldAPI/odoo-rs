@@ -1414,3 +1414,13 @@ product_product::action_def::_compute_message_partner_ids	0xFD7F
 product_template::action_def::_compute_message_partner_ids	0xFD80
 base::action_def::_apply_onchange_methods	0xFD81
 base::action_def::web_read	0xFD82
+account_move_line::action_def::_get_aml_vals	0xFD83
+account_move_line::action_def::_get_child_lines	0xFD84
+account_move_line::action_def::_get_collapsed_lines	0xFD85
+account_move_line::action_def::_get_detailed_lines	0xFD86
+account_move_line::action_def::_get_section_lines	0xFD87
+account_move_line::action_def::_get_subsection_lines	0xFD88
+account_move_line::action_def::_is_line_in_section	0xFD89
+account_move_line::action_def::get_section_subtotal	0xFD8A
+account_move_line::action_def::get_section_total	0xFD8B
+product_template::action_def::_get_own_attribute_exclusions	0xFD8C

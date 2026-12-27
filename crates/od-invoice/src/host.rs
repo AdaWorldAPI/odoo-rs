@@ -138,6 +138,10 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         ("_read_group", grouped as Answer),
         ("_increase_rank", raise_rank),
         ("_detach_attachments", no_files),
+        ("_get_asset_links", crate::qweb::asset_links),
+        ("_get_error_info", crate::qweb::failed),
+        // Not installed, as far as this goes: what Odoo says then is its own.
+        ("get_wkhtmltopdf_state", |_, _, _, _| Ok(Value::str("install"))),
         ("_synchronize_from_moves", of_nothing),
         ("action_undo_reconciliation", of_nothing),
         ("clear_cache", |_, ctx, _, _| {
@@ -268,6 +272,11 @@ pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
         ("babel.dates.format_date", format_date as Function),
         ("odoo.tools.misc.babel_locale_parse", locale_of),
         ("odoo.tools.format_list", format_list),
+        ("odoo_rs.template_key", crate::qweb::template_key),
+        // It raises for a module among the values, which no value here is.
+        ("odoo.tools.safe_eval.check_values", |_, _, args| {
+            Ok(args.pos.into_iter().next().unwrap_or(Value::None))
+        }),
         ("werkzeug.datastructures.iter_multi_items", multi_items),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
         ("email.utils.getaddresses", crate::mail::addresses),

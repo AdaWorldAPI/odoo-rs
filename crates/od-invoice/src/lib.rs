@@ -16,6 +16,7 @@ mod guard;
 mod host;
 mod i18n;
 mod locale;
+mod qweb;
 mod mail;
 pub mod note;
 pub mod said;
@@ -281,7 +282,8 @@ pub struct On {
 /// What the method `name` of the moves `ids` gives, called with these keywords,
 /// as Python's `repr` shows it. What it changed is written, for the caller to look
 /// at and to roll back: who may call what is not asked here. On no move it is
-/// called in the company and with the context of `on`.
+/// called in the company and with the context of `on`; so is one of another model,
+/// as `ir.actions.report._render_qweb_html`.
 pub fn ask(
     tx: &mut Transaction<'_>,
     context: Context,
@@ -290,7 +292,8 @@ pub fn ask(
     keywords: &serde_json::Map<String, Json>,
     on: Option<&On>,
 ) -> Done<String> {
-    let known = |m: &&ruff_python_polyfill::Method| m.model == MOVE && m.name == name;
+    let (model, name) = name.rsplit_once('.').unwrap_or((MOVE, name));
+    let known = |m: &&ruff_python_polyfill::Method| m.model == model && m.name == name;
     let method = od_generated::METHODS.iter().find(known);
     let method = method.ok_or_else(|| ActionError::Unsupported(format!("no method {name}")))?;
     let post = Action::Post(ids.to_vec());
@@ -303,11 +306,14 @@ pub fn ask(
         guard::addons(&installed)?;
         guard::check(&*database, &installed, company, MOVE, ids)?;
         let session = Session::new(context, company, &database)?;
+        let why = guard::told(&guard::of_documents(&installed));
+        let why = why.map_or(Value::None, Value::str);
+        session.store.note(qweb::ASKED, 0, why);
         let mut args = Args::new();
         for (name, value) in keywords {
             args = args.kw(name, session.argument(value)?);
         }
-        let mut moves = session.records(MOVE, ids);
+        let mut moves = session.records(model, ids);
         if let Some(on) = on {
             let mut more = on.context.iter();
             let more = more.try_fold(Args::new(), |args, (name, value)| {

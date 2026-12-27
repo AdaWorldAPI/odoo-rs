@@ -138,16 +138,13 @@ database with 17 such moves, for 122 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,483 | 2,233 | 59 | 191 | 0 |
+| 2,483 | 2,272 | 54 | 157 | 0 |
 
-106 methods are the same on every move, those among them that open a view, a
-wizard or a report. The 59 calls are of five methods:
-
-- one that renders the template of a mail (3);
-- one that prints a PDF, one of the import mixin, which is left out, and
-  `_auto_init`, which Odoo refuses as well (51);
-- `_update_order_line_info` where the database refuses the new line, in Odoo with
-  the whole row in its message (5).
+109 methods are the same on every move, those among them that open a view, a
+wizard or a report. The 54 calls are of four methods: the link and the code for
+paying in the portal (34), whose wizard belongs to another addon, `_auto_init`,
+which Odoo refuses as well (17), and sending with the template of a mail (3). A
+PDF is refused in Odoo's words for a server without `wkhtmltopdf`.
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,
@@ -158,13 +155,30 @@ changed from them, and have a `NewId` as their id.
 
 What a notification of a move says, whom it goes to and its links come from Odoo's
 code here too. In that database an addon adds to these methods, so that they are
-counted among the 191.
+counted among the 157.
 
-The 191 are of methods that an addon installed there, and not compiled, defines
+The 157 are of methods that an addon installed there, and not compiled, defines
 again. A method called this way does not get that addon's part and nothing says
 so: the check of redefinitions (`harvest/lower/odoo.overrides.tsv`) covers only
 what the actions reach. Not called are the context managers and
 `_routing_check_route`, which needs a mail as it came in.
+
+The document of a move is Odoo's as well. Odoo makes Python of a QWeb template;
+`scripts/oracle/export_templates.py` writes that down (`harvest/qweb`), and it is
+compiled with the renderer and the converters of the fields. A template that a
+database has changed, or that an addon adds to, has another sum than the one in
+`harvest/qweb/templates.tsv` and is refused, and so is one in a language that was
+not exported. Who else has a say in the methods behind a document is in
+`harvest/lower/odoo.overrides.apart.tsv`: an addon there that nobody has reviewed
+keeps a database from making documents, not from posting.
+
+`scripts/oracle/document_parity.sh <database> <its filestore>` renders each move
+as an invoice and as a proforma in both and compares every character of the HTML.
+Only the part of the address of a stylesheet or script that says when the files
+of Odoo's server were changed is left out: `od-edit` takes the address that the
+database has, or asks for any version. Of 404 documents of 202 moves 402 are the
+same and 2 are refused, whose customer reads French. No PDF is made of them here:
+Odoo gives the HTML to `wkhtmltopdf`.
 
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are

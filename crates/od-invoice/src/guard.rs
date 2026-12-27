@@ -15,6 +15,8 @@ use crate::{
 };
 
 const HARVEST: &str = include_str!("../../../harvest/lower/odoo.overrides.tsv");
+/// The same for what only a document is made with.
+const OF_DOCUMENTS: &str = include_str!("../../../harvest/lower/odoo.overrides.apart.tsv");
 const REVIEWED: &str = include_str!("reviewed.tsv");
 const REFUSED: &str = include_str!("refused.tsv");
 
@@ -36,6 +38,7 @@ const WRITTEN: &[&str] = &[
 /// Models that no action here goes to: what the client opens, sending, and jobs. Only
 /// a method that is asked for by name does (`ask`).
 const NOT_REACHED: &[&str] = &[
+    "account.invoice.report",
     "account.move.send",
     "account.move.send.batch.wizard",
     "account.move.send.wizard",
@@ -71,10 +74,25 @@ fn matters(model: &str, kind: &str) -> bool {
 /// What the `installed` addons change that nobody has reviewed, as
 /// `addon: model.name`.
 pub(crate) fn unreviewed(installed: &BTreeSet<String>) -> Vec<String> {
+    among(HARVEST, installed, matters)
+}
+
+/// The same for a document, which writes nothing.
+pub(crate) fn of_documents(installed: &BTreeSet<String>) -> Vec<String> {
+    among(OF_DOCUMENTS, installed, |_, kind| {
+        matches!(kind, "method" | "field")
+    })
+}
+
+fn among(
+    table: &'static str,
+    installed: &BTreeSet<String>,
+    matters: fn(&str, &str) -> bool,
+) -> Vec<String> {
     let reviewed: BTreeSet<[&str; 3]> = rows(REVIEWED)
         .map(|[addon, model, name, _why]| [addon, model, name])
         .collect();
-    rows(HARVEST)
+    rows(table)
         .filter(|[model, name, kind, addon, _place]| {
             installed.contains(*addon)
                 && matters(model, kind)
@@ -102,15 +120,14 @@ pub(crate) fn installed(database: &dyn Database) -> Done<BTreeSet<String>> {
 
 /// Refuse a database with an addon whose rules nobody has reviewed.
 pub(crate) fn addons(installed: &BTreeSet<String>) -> Done<()> {
-    let unreviewed = unreviewed(installed);
-    if !unreviewed.is_empty() {
-        let some = unreviewed[..unreviewed.len().min(3)].join(", ");
-        return refused(format!(
-            "{} rules of other addons, as {some}",
-            unreviewed.len()
-        ));
-    }
-    Ok(())
+    told(&unreviewed(installed)).map_or(Ok(()), refused)
+}
+
+/// What is said of rules that nobody has reviewed, if there are any.
+pub(crate) fn told(unreviewed: &[String]) -> Option<String> {
+    let some = unreviewed[..unreviewed.len().min(3)].join(", ");
+    let all = unreviewed.len();
+    (all > 0).then(|| format!("{all} rules of other addons, as {some}"))
 }
 
 /// Refuse records that need a rule which is not here.
@@ -191,7 +208,8 @@ mod tests {
         assert!(rows::<4>(REFUSED).all(|[of, ..]| matches!(of, "company" | "move" | "payment")));
         // What Odoo no longer redefines needs no review.
         for [addon, model, name, _] in rows::<4>(REVIEWED) {
-            let known = rows::<5>(HARVEST).any(|r| [r[3], r[0], r[1]] == [addon, model, name]);
+            let mut all = rows::<5>(HARVEST).chain(rows::<5>(OF_DOCUMENTS));
+            let known = all.any(|r| [r[3], r[0], r[1]] == [addon, model, name]);
             assert!(known, "{addon}: {model}.{name}");
         }
     }

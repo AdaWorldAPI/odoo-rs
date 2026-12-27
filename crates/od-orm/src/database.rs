@@ -57,6 +57,8 @@ impl From<Failure> for Exc {
     fn from(failure: Failure) -> Self {
         let kind = match failure.state.as_str() {
             "23505" => "psycopg2.errors.UniqueViolation",
+            "23502" => "psycopg2.errors.NotNullViolation",
+            "23514" => "psycopg2.errors.CheckViolation",
             "23P01" => "psycopg2.errors.ExclusionViolation",
             "40001" => "psycopg2.errors.SerializationFailure",
             "40P01" => "psycopg2.errors.DeadlockDetected",

@@ -1,0 +1,126 @@
+//! The templates of a move's document. Odoo makes Python of a template, and that
+//! is compiled here (`harvest/qweb`). A database can have changed a template or
+//! an addon can add to it, so each is compared with what was compiled first.
+
+use od_orm::Store;
+use ruff_python_polyfill::{format, Args, Ctx, Dict, Exc, Records, Value, R};
+
+/// Each template by its key: the language and the sum of its views.
+const KNOWN: &str = include_str!("../../../harvest/qweb/templates.tsv");
+/// How the sums are made, as the exporter does.
+const SUMS: &str = include_str!("../../../scripts/oracle/templates.sql");
+/// Whether a bundle of files has styles and scripts.
+const BUNDLES: &str = include_str!("../../../harvest/qweb/bundles.tsv");
+/// Noted of a store that is asked for something by name, which no action is: why
+/// it can make no document, or `None`.
+pub(crate) const ASKED: &str = "asked by name";
+const NOTE: &str = "templates";
+
+fn known() -> impl Iterator<Item = [&'static str; 3]> {
+    let lines = KNOWN.lines().filter(|line| !line.starts_with('#'));
+    lines.skip(1).filter_map(|line| {
+        let mut cells = line.split('\t');
+        Some([cells.next()?, cells.next()?, cells.next()?])
+    })
+}
+
+/// `ir.qweb._get_asset_links(bundle, css, js, ..., autoprefix)`: where the files
+/// of a bundle are. Odoo puts them together when they are first asked for, keeps
+/// them as an attachment, and has in the address when the files of its server
+/// were changed. Without the attachment the address asks for any version, which
+/// Odoo's server knows how to answer (`ANY_UNIQUE`).
+pub(crate) fn asset_links(store: &Store, _: &Ctx, _: &Records, args: Args) -> R {
+    let given = |name: &str| args.kw.iter().find(|(n, _)| &**n == name).map(|(_, v)| v);
+    let Some(Value::Str(bundle)) = args.pos.first().or(given("bundle")) else {
+        return Err(Exc::type_error("_get_asset_links() takes a bundle"));
+    };
+    if args.pos.len() > 1 || given("debug").is_some_and(Value::truthy) {
+        return Err(Exc::not_lowered("assets for a debugger"));
+    }
+    let mut rows = BUNDLES.lines().map(|line| line.split('\t'));
+    let Some(has) = rows.find(|row| row.clone().next() == Some(&**bundle)) else {
+        return Err(Exc::not_lowered(format!("the bundle {bundle}")));
+    };
+    let prefixed = given("autoprefix").is_some_and(Value::truthy);
+    let mut links = Vec::new();
+    for (kind, has) in ["css", "js"].into_iter().zip(has.skip(1)) {
+        if has == "0" || !given(kind).is_none_or(Value::truthy) {
+            continue;
+        }
+        let of = if prefixed && kind == "css" {
+            ".autoprefixed"
+        } else {
+            ""
+        };
+        let file = format!("{bundle}{of}.min.{kind}");
+        let made = made(store, &file)?;
+        links.push(made.unwrap_or_else(|| Value::str(format!("/web/assets/_______/{file}"))));
+    }
+    Ok(Value::list(links))
+}
+
+/// `ir.qweb._get_error_info(error, stack, frame)`: Odoo tells where in the template
+/// it failed, from Python's own frames. Here it is told what failed.
+pub(crate) fn failed(_: &Store, _: &Ctx, _: &Records, args: Args) -> R {
+    let error = args.pos.first().map_or_else(String::new, format::repr);
+    Err(Exc::not_lowered(format!("a template that fails: {error}")))
+}
+
+/// The address of a file that Odoo has put together, the last one.
+fn made(store: &Store, file: &str) -> R<Option<Value>> {
+    let sql = "SELECT url FROM ir_attachment WHERE name = %s AND url LIKE '/web/assets/%%' ORDER BY id DESC LIMIT 1";
+    let rows = store.ask(sql, &Value::list(vec![Value::str(file)]))?;
+    Ok(rows.into_iter().flatten().next())
+}
+
+/// `template_key(env, template)`: the key that a template is compiled under, if
+/// the database has it as it was when it was compiled.
+pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
+    let [Value::Env(env), template] = &*args.pos else {
+        return Err(Exc::type_error(
+            "template_key() takes an environment and a key",
+        ));
+    };
+    let key = format::str(template);
+    // Whether nobody else has a say in a document is looked at where one is
+    // asked for.
+    match store.noted(ASKED, 0) {
+        Some(Value::None) => {}
+        Some(why) => return Err(Exc::not_lowered(format::str(&why))),
+        None => {
+            return Err(Exc::not_lowered(format!("the template {key} in an action")));
+        }
+    }
+    let Some([_, language, sum]) = known().find(|[of, ..]| *of == &*key) else {
+        return Err(Exc::not_lowered(format!("the template {key}")));
+    };
+    let asked = env.context.get(&Value::str("lang"));
+    let asked = asked.filter(|lang| lang.truthy()).map(format::str);
+    if asked.as_ref().is_some_and(|asked| **asked != *language) {
+        let asked = asked.unwrap_or_default();
+        return Err(Exc::not_lowered(format!("the template {key} in {asked}")));
+    }
+    let sums = match store.noted(NOTE, 0) {
+        Some(sums) => sums,
+        None => {
+            let keys = known().map(|[key, ..]| Value::str(key)).collect();
+            let given = Value::list(vec![Value::list(keys), Value::str(language)]);
+            let mut sums = Dict::default();
+            for row in store.ask(SUMS, &given)? {
+                if let [key, sum] = &*row {
+                    sums.insert(key.clone(), sum.clone())?;
+                }
+            }
+            let sums = Value::dict(sums);
+            store.note(NOTE, 0, sums.clone());
+            sums
+        }
+    };
+    let now = sums.with_dict(|sums| sums.get(template).cloned());
+    if now.is_none_or(|now| !now.py_eq(&Value::str(sum))) {
+        return Err(Exc::not_lowered(format!(
+            "the template {key}, which is another one in this database"
+        )));
+    }
+    Ok(Value::str(&*key))
+}

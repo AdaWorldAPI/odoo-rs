@@ -164,11 +164,21 @@ pub(crate) fn serve<T: Send>(
     })
 }
 
+/// What the database says, as psycopg2 shows it: for a constraint with the row.
+fn said(db: &postgres::error::DbError) -> String {
+    match db.detail() {
+        Some(detail) if db.code().code().starts_with("23") => {
+            format!("{}\nDETAIL:  {detail}\n", db.message())
+        }
+        _ => db.message().to_owned(),
+    }
+}
+
 fn failure(e: &postgres::Error) -> Failure {
     match e.as_db_error() {
         Some(db) => Failure {
             state: db.code().code().to_owned(),
-            message: db.message().to_owned(),
+            message: said(db),
         },
         None => Failure {
             state: String::new(),

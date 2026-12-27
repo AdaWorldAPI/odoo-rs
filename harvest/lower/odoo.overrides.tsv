@@ -63,6 +63,10 @@ account.fiscal.position	_get_fiscal_position	method	l10n_br	addons/l10n_br/model
 account.fiscal.position	_get_fpos_validation_functions	method	l10n_ar	addons/l10n_ar/models/account_fiscal_position.py:13
 account.fiscal.position	_never_unlink_declaration_of_intent_fiscal_position	ondelete	l10n_it_edi_doi	addons/l10n_it_edi_doi/models/account_fiscal_position.py:10
 account.fiscal.position	action_archive	method	point_of_sale	addons/point_of_sale/models/account_fiscal_position.py:18
+account.invoice.report	_from	method	l10n_ar	addons/l10n_ar/report/invoice_report.py:21
+account.invoice.report	_select	method	l10n_ar	addons/l10n_ar/report/invoice_report.py:17
+account.invoice.report	_select	method	l10n_latam_invoice_document	addons/l10n_latam_invoice_document/report/invoice_report.py:12
+account.invoice.report	_select	method	sale	addons/sale/report/account_invoice_report.py:12
 account.journal	_check_afip_pos_number	constrains	l10n_ar	addons/l10n_ar/models/account_journal.py:152
 account.journal	_check_afip_pos_system	constrains	l10n_ar	addons/l10n_ar/models/account_journal.py:141
 account.journal	_check_fik_creditor_number	constrains	l10n_dk_fik	addons/l10n_dk_fik/models/account_journal.py:45
@@ -144,8 +148,6 @@ account.move	_check_posted_if_active	constrains	l10n_hu_edi	addons/l10n_hu_edi/m
 account.move	_compute_always_tax_exigible	method	point_of_sale	addons/point_of_sale/models/account_move.py:25
 account.move	_compute_always_tax_exigible	depends	point_of_sale	addons/point_of_sale/models/account_move.py:25
 account.move	_compute_amount	method	point_of_sale	addons/point_of_sale/models/account_move.py:84
-account.move	_compute_amount_paid	depends	account_payment	addons/account_payment/models/account_move.py:44
-account.move	_compute_authorized_transaction_ids	depends	account_payment	addons/account_payment/models/account_move.py:32
 account.move	_compute_carrier_info	depends	l10n_tw_edi_ecpay	addons/l10n_tw_edi_ecpay/models/account_move.py:233
 account.move	_compute_commercial_partner_id	method	hr_expense	addons/hr_expense/models/account_move.py:19
 account.move	_compute_commercial_partner_id	depends	hr_expense	addons/hr_expense/models/account_move.py:19
@@ -379,7 +381,6 @@ account.move	_compute_taxable_supply_date_placeholder	depends	l10n_si	addons/l10
 account.move	_compute_team_id	depends	sale	addons/sale/models/account_move.py:33
 account.move	_compute_timesheet_count	depends	sale_timesheet	addons/sale_timesheet/models/account_move.py:37
 account.move	_compute_timesheet_total_duration	depends	sale_timesheet	addons/sale_timesheet/models/account_move.py:19
-account.move	_compute_transaction_count	depends	account_payment	addons/account_payment/models/account_move.py:39
 account.move	_compute_website_id	depends	website_sale	addons/website_sale/models/account_move.py:30
 account.move	_compute_wip_production_count	depends	mrp_account	addons/mrp_account/models/account_move.py:23
 account.move	_constrains_l10n_lk_sequence_length	constrains	l10n_lk_invoice	addons/l10n_lk_invoice/models/account_move.py:52
@@ -794,7 +795,6 @@ base	_get_base_lang	method	website	addons/website/models/ir_model.py:43
 base	get_base_url	method	website	addons/website/models/ir_model.py:10
 ir.actions.act_window.view	view_mode	field	mail	addons/mail/models/ir_action_act_window.py:8
 ir.actions.act_window.view	view_mode	field	web_hierarchy	addons/web_hierarchy/models/ir_actions.py:9
-ir.actions.report	_unlink_except_master_tags	ondelete	account	addons/account/models/ir_actions_report.py:79
 ir.actions.server	_compute_activity_info	depends	mail	addons/mail/models/ir_actions_server.py:184
 ir.actions.server	_compute_activity_user_info	depends	mail	addons/mail/models/ir_actions_server.py:204
 ir.actions.server	_compute_available_model_ids	depends	base_automation	addons/base_automation/models/ir_actions_server.py:45

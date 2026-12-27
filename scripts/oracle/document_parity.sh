@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Parity of the document of a move: Odoo and `od-edit --ask` render each move of
+# a database as HTML, as an invoice and as a proforma, in two clones of it.
+# Compared is every character but one thing: the address of a bundle of styles or
+# scripts has in it when the files of Odoo's server were changed. A document that
+# od-edit refuses is counted with its reason. Exits 1 on a difference.
+#
+# usage: scripts/oracle/document_parity.sh <database with moves> <its filestore>
+source "$(dirname "$0")/lib.sh"
+filestore="$(cd "$2" && pwd)"
+clone "$1" "${run}_odoo"
+clone "$1" "${run}_rust"
+# Odoo keeps the files of a database below its name.
+mkdir -p "$work/data/filestore"
+ln -s "$filestore" "$work/data/filestore/${run}_odoo"
+export DOCUMENTS="$work/odoo.ndjson" ASK="$work/asked.ndjson"
+odoo_shell "${run}_odoo" "$here/document_odoo.py" --data-dir "$work/data" >"$work/odoo.log" 2>&1
+[ -s "$DOCUMENTS" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }
+(cd "$root" && cargo build -q --release -p od-invoice)
+editor="${CARGO_TARGET_DIR:-$root/target}/release/od-edit"
+minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
+"$editor" --ask --filestore "$filestore" "$(connection "${run}_rust")" 1 "$minor" "$ASK" >"$work/rust.ndjson" ||
+  [ $? -eq 1 ]
+"$ODOO_PY" "$here/document_outcomes.py" "$ASK" "$DOCUMENTS" "$work/rust.ndjson"

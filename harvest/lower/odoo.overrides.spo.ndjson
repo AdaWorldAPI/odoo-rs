@@ -61,6 +61,10 @@
 {"s":"odoo:l10n_ar/account_fiscal_position._get_fpos_validation_functions","p":"virtually_overrides","o":"odoo:account_fiscal_position._get_fpos_validation_functions","f":0.95,"c":0.9}
 {"s":"odoo:account_fiscal_position","p":"has_callback","o":"ondelete:odoo:l10n_it_edi_doi/account_fiscal_position._never_unlink_declaration_of_intent_fiscal_position","f":0.95,"c":0.9}
 {"s":"odoo:point_of_sale/account_fiscal_position.action_archive","p":"virtually_overrides","o":"odoo:account_fiscal_position.action_archive","f":0.95,"c":0.9}
+{"s":"odoo:l10n_ar/account_invoice_report._from","p":"virtually_overrides","o":"odoo:account_invoice_report._from","f":0.95,"c":0.9}
+{"s":"odoo:l10n_ar/account_invoice_report._select","p":"virtually_overrides","o":"odoo:account_invoice_report._select","f":0.95,"c":0.9}
+{"s":"odoo:l10n_latam_invoice_document/account_invoice_report._select","p":"virtually_overrides","o":"odoo:account_invoice_report._select","f":0.95,"c":0.9}
+{"s":"odoo:sale/account_invoice_report._select","p":"virtually_overrides","o":"odoo:account_invoice_report._select","f":0.95,"c":0.9}
 {"s":"odoo:account_journal","p":"has_callback","o":"constrains:odoo:l10n_ar/account_journal._check_afip_pos_number","f":0.95,"c":0.9}
 {"s":"odoo:account_journal","p":"has_callback","o":"constrains:odoo:l10n_ar/account_journal._check_afip_pos_system","f":0.95,"c":0.9}
 {"s":"odoo:account_journal","p":"has_callback","o":"constrains:odoo:l10n_dk_fik/account_journal._check_fik_creditor_number","f":0.95,"c":0.9}
@@ -142,8 +146,6 @@
 {"s":"odoo:point_of_sale/account_move._compute_always_tax_exigible","p":"virtually_overrides","o":"odoo:account_move._compute_always_tax_exigible","f":0.95,"c":0.9}
 {"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:point_of_sale/account_move._compute_always_tax_exigible","f":0.95,"c":0.9}
 {"s":"odoo:point_of_sale/account_move._compute_amount","p":"virtually_overrides","o":"odoo:account_move._compute_amount","f":0.95,"c":0.9}
-{"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:account_payment/account_move._compute_amount_paid","f":0.95,"c":0.9}
-{"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:account_payment/account_move._compute_authorized_transaction_ids","f":0.95,"c":0.9}
 {"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:l10n_tw_edi_ecpay/account_move._compute_carrier_info","f":0.95,"c":0.9}
 {"s":"odoo:hr_expense/account_move._compute_commercial_partner_id","p":"virtually_overrides","o":"odoo:account_move._compute_commercial_partner_id","f":0.95,"c":0.9}
 {"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:hr_expense/account_move._compute_commercial_partner_id","f":0.95,"c":0.9}
@@ -377,7 +379,6 @@
 {"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:sale/account_move._compute_team_id","f":0.95,"c":0.9}
 {"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:sale_timesheet/account_move._compute_timesheet_count","f":0.95,"c":0.9}
 {"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:sale_timesheet/account_move._compute_timesheet_total_duration","f":0.95,"c":0.9}
-{"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:account_payment/account_move._compute_transaction_count","f":0.95,"c":0.9}
 {"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:website_sale/account_move._compute_website_id","f":0.95,"c":0.9}
 {"s":"odoo:account_move","p":"has_callback","o":"depends:odoo:mrp_account/account_move._compute_wip_production_count","f":0.95,"c":0.9}
 {"s":"odoo:account_move","p":"has_callback","o":"constrains:odoo:l10n_lk_invoice/account_move._constrains_l10n_lk_sequence_length","f":0.95,"c":0.9}
@@ -792,7 +793,6 @@
 {"s":"odoo:website/base.get_base_url","p":"virtually_overrides","o":"odoo:base.get_base_url","f":0.95,"c":0.9}
 {"s":"odoo:mail/ir_actions_act_window_view.view_mode","p":"virtually_overrides","o":"odoo:ir_actions_act_window_view.view_mode","f":0.95,"c":0.9}
 {"s":"odoo:web_hierarchy/ir_actions_act_window_view.view_mode","p":"virtually_overrides","o":"odoo:ir_actions_act_window_view.view_mode","f":0.95,"c":0.9}
-{"s":"odoo:ir_actions_report","p":"has_callback","o":"ondelete:odoo:account/ir_actions_report._unlink_except_master_tags","f":0.95,"c":0.9}
 {"s":"odoo:ir_actions_server","p":"has_callback","o":"depends:odoo:mail/ir_actions_server._compute_activity_info","f":0.95,"c":0.9}
 {"s":"odoo:ir_actions_server","p":"has_callback","o":"depends:odoo:mail/ir_actions_server._compute_activity_user_info","f":0.95,"c":0.9}
 {"s":"odoo:ir_actions_server","p":"has_callback","o":"depends:odoo:base_automation/ir_actions_server._compute_available_model_ids","f":0.95,"c":0.9}
