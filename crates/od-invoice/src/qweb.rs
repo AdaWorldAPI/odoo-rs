@@ -11,6 +11,9 @@ const KNOWN: &str = include_str!("../../../harvest/qweb/templates.tsv");
 const SUMS: &str = include_str!("../../../scripts/oracle/templates.sql");
 /// Whether a bundle of files has styles and scripts.
 const BUNDLES: &str = include_str!("../../../harvest/qweb/bundles.tsv");
+/// Noted of a store that is asked for something by name, which no action is: why
+/// it can make no document, or `None`.
+pub(crate) const ASKED: &str = "asked by name";
 const NOTE: &str = "templates";
 
 fn known() -> impl Iterator<Item = [&'static str; 3]> {
@@ -44,7 +47,11 @@ pub(crate) fn asset_links(store: &Store, _: &Ctx, _: &Records, args: Args) -> R 
         if has == "0" || !given(kind).is_none_or(Value::truthy) {
             continue;
         }
-        let of = if prefixed && kind == "css" { ".autoprefixed" } else { "" };
+        let of = if prefixed && kind == "css" {
+            ".autoprefixed"
+        } else {
+            ""
+        };
         let file = format!("{bundle}{of}.min.{kind}");
         let made = made(store, &file)?;
         links.push(made.unwrap_or_else(|| Value::str(format!("/web/assets/_______/{file}"))));
@@ -70,9 +77,20 @@ fn made(store: &Store, file: &str) -> R<Option<Value>> {
 /// the database has it as it was when it was compiled.
 pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
     let [Value::Env(env), template] = &*args.pos else {
-        return Err(Exc::type_error("template_key() takes an environment and a key"));
+        return Err(Exc::type_error(
+            "template_key() takes an environment and a key",
+        ));
     };
     let key = format::str(template);
+    // Whether nobody else has a say in a document is looked at where one is
+    // asked for.
+    match store.noted(ASKED, 0) {
+        Some(Value::None) => {}
+        Some(why) => return Err(Exc::not_lowered(format::str(&why))),
+        None => {
+            return Err(Exc::not_lowered(format!("the template {key} in an action")));
+        }
+    }
     let Some([_, language, sum]) = known().find(|[of, ..]| *of == &*key) else {
         return Err(Exc::not_lowered(format!("the template {key}")));
     };

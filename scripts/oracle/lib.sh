@@ -21,9 +21,9 @@ odoo() { # database, further arguments
   (cd "$ODOO_SRC" && "$ODOO_PY" ./odoo-bin "$@" --addons-path=addons,odoo/addons -d "$db" \
     --db_host "$PGHOST" --db_port "$PGPORT" --db_user "$PGUSER" --log-level=error)
 }
-odoo_shell() { # database, script; its log goes to stdout
+odoo_shell() { # database, script, further arguments; its log goes to stdout
   (cd "$ODOO_SRC" && "$ODOO_PY" ./odoo-bin shell --addons-path=addons,odoo/addons -d "$1" \
-    --db_host "$PGHOST" --db_port "$PGPORT" --db_user "$PGUSER" --no-http --log-level=error <"$2")
+    --db_host "$PGHOST" --db_port "$PGPORT" --db_user "$PGUSER" --no-http --log-level=error "${@:3}" <"$2")
 }
 clone() { createdb -T "$1" "$2"; }
 cleanup() {

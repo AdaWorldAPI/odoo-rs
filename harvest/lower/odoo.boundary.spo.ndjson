@@ -51,9 +51,6 @@
 {"s":"odoo:odoo_orm_fields_relational_PrefetchX2many.__reversed__","p":"crosses_to","o":"odoo:any._get_cache","f":0.95,"c":0.9}
 {"s":"odoo:any._get_cache","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:account_invoice_report._from","p":"crosses_to","o":"odoo:any._get_simple_currency_table","f":0.95,"c":0.9}
-{"s":"odoo:account_move._get_invoice_pdf_proforma","p":"crosses_to","o":"odoo:any._get_splitted_report","f":0.95,"c":0.9}
-{"s":"odoo:account_move_send._prepare_invoice_pdf_report","p":"crosses_to","o":"odoo:any._get_splitted_report","f":0.95,"c":0.9}
-{"s":"odoo:account_move_send._prepare_invoice_proforma_pdf_report","p":"crosses_to","o":"odoo:any._get_splitted_report","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._group_files_data_into_groups_of_mixed_types","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"crosses_to","o":"odoo:any._increase_rank","f":0.95,"c":0.9}
 {"s":"odoo:res_partner._increase_rank","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
@@ -1039,6 +1036,7 @@
 {"s":"odoo:any.dictfetchall","p":"answered_by","o":"layer:sql","f":0.95,"c":0.9}
 {"s":"odoo:ir_qweb_field_many2one.attributes","p":"crosses_to","o":"odoo:any.dumps","f":0.95,"c":0.9}
 {"s":"odoo:account_move._calculate_hashes","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
+{"s":"odoo:ir_actions_report._get_splitted_report","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
 {"s":"odoo:ir_actions_report._render_template","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread._process_attachments_for_post","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
 {"s":"odoo:odoo__monkeypatches_werkzeug._always_safe","p":"crosses_to","o":"odoo:any.encode","f":0.95,"c":0.9}
@@ -1303,6 +1301,7 @@
 {"s":"odoo:any.get_records","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread._notify_thread_by_inbox","p":"crosses_to","o":"odoo:any.get_result","f":0.95,"c":0.9}
 {"s":"odoo:odoo_tools_mail.email_split_tuples","p":"crosses_to","o":"odoo:any.getaddresses","f":0.95,"c":0.9}
+{"s":"odoo:ir_actions_report._get_splitted_report","p":"crosses_to","o":"odoo:any.getvalue","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_set_main_attachment_id","p":"crosses_to","o":"odoo:any.guess_mimetype","f":0.95,"c":0.9}
 {"s":"odoo:account_move._calculate_hashes","p":"crosses_to","o":"odoo:any.hexdigest","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_textual_BaseString.convert_to_record","p":"crosses_to","o":"odoo:any.hexdigest","f":0.95,"c":0.9}

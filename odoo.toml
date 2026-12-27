@@ -12,7 +12,7 @@ harvest = "harvest/lower"
 
 [slice]
 # Who else redefines what is compiled here, by addon: harvest/lower/odoo.overrides.tsv.
-others = ["addons/*/models/*.py", "addons/*/wizard/*.py"]
+others = ["addons/*/models/*.py", "addons/*/report/*.py", "addons/*/wizard/*.py"]
 # An addon's method on top of another addon's runs where the database has the addon.
 parts = "odoo.addons."
 # What an invoice needs for its tax, discount, rounding and payment term lines and its totals.
@@ -666,6 +666,11 @@ roots = [
     "class_cases.case_sql",
     "class_cases.case_stack_map",
 ]
+# An action can come to a template, as when it tells somebody by mail that a move
+# is theirs. No template is rendered there (od-invoice `qweb::template_key`), only
+# where a document is asked for, so an addon that changes documents changes no
+# action. Who does is in harvest/lower/odoo.overrides.apart.tsv.
+apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html"]
 # Every other method of account.move (reports, portal, cron, EDI, sending, QR
 # codes, ...), so that each method registered in DT64 has a compiled body.
 # Nothing that od-invoice runs calls them, so who redefines them is not in
@@ -795,6 +800,7 @@ modules = [
     { name = "odoo.addons.base.models.ir_actions_report", path = "odoo/addons/base/models/ir_actions_report.py" },
     { name = "odoo.addons.web.controllers.utils", path = "addons/web/controllers/utils.py" },
     { name = "odoo.addons.web.models.models", path = "addons/web/models/models.py" },
+    { name = "odoo.addons.account.models.ir_actions_report", path = "addons/account/models/ir_actions_report.py" },
     { name = "odoo.addons.account.report.account_invoice_report", path = "addons/account/report/account_invoice_report.py" },
     { name = "odoo.tools.constants", path = "odoo/tools/constants.py" },
     { name = "odoo.tools.image", path = "odoo/tools/image.py" },

@@ -306,6 +306,9 @@ pub fn ask(
         guard::addons(&installed)?;
         guard::check(&*database, &installed, company, MOVE, ids)?;
         let session = Session::new(context, company, &database)?;
+        let why = guard::told(&guard::of_documents(&installed));
+        let why = why.map_or(Value::None, Value::str);
+        session.store.note(qweb::ASKED, 0, why);
         let mut args = Args::new();
         for (name, value) in keywords {
             args = args.kw(name, session.argument(value)?);

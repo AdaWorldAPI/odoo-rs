@@ -20,11 +20,15 @@ fn report() -> Json {
         .unwrap()
 }
 
-/// Every symbol the roots reach over confirmed and possible calls.
-fn reached(graph: &mut Codegraph, roots: &[String]) -> BTreeSet<String> {
+/// Every symbol the roots reach over confirmed and possible calls, up to those
+/// that are set `apart`.
+fn reached(graph: &mut Codegraph, roots: &[String], apart: &[String]) -> BTreeSet<String> {
     let mut seen = BTreeSet::new();
     let mut open: Vec<String> = roots.to_vec();
     while let Some(symbol) = open.pop() {
+        if apart.contains(&symbol) {
+            continue;
+        }
         if !seen.insert(symbol.clone()) {
             continue;
         }
@@ -70,6 +74,8 @@ fn the_store_reaches_exactly_what_was_compiled() {
     let roots = symbols("roots");
     // Compiled for their name only: the methods that nothing below a root calls.
     let named = symbols("named");
+    // Where the way from the roots ends.
+    let apart = symbols("apart");
     let mut graph = Codegraph::open(&harvest()).unwrap();
     // The store has calls. What is read (`@get`), and a class with what Python
     // calls by itself or registers at an import, is reached in another way, so
@@ -89,9 +95,16 @@ fn the_store_reaches_exactly_what_was_compiled() {
         reached.retain(|unit| !is_class(unit.trim_start_matches("odoo::")));
         reached
     };
-    let run = functions(reached(&mut graph, &starts));
+    // The classes and the methods of the renderer are set apart with it.
+    let renderer = ["ir_qweb", "ir_actions_report"].map(|m| format!("odoo.addons.base.models.{m}"));
+    let acts = starts.iter().filter(|unit| {
+        let owner = owner(unit);
+        !renderer.iter().any(|r| owner.starts_with(r.as_str()))
+    });
+    let acts: Vec<String> = acts.cloned().collect();
+    let run = functions(reached(&mut graph, &acts, &apart));
     let with_named: Vec<String> = starts.iter().chain(&named).cloned().collect();
-    let all = functions(reached(&mut graph, &with_named));
+    let all = functions(reached(&mut graph, &with_named, &[]));
     let differ: Vec<&String> = all.symmetric_difference(&units).collect();
     assert!(differ.is_empty(), "{differ:?}");
     // No root reaches a named one, which is why the overrides of what only
@@ -104,9 +117,9 @@ fn the_store_reaches_exactly_what_was_compiled() {
         run.is_subset(&all) && named.len() < only_named,
         "{only_named}"
     );
-    assert_eq!((named.len(), only_named), (185, 309));
+    assert_eq!((named.len(), only_named), (186, 472));
     // Not every function is a root, and no single root reaches them all.
-    let one = reached(&mut graph, &roots[..1]);
+    let one = reached(&mut graph, &roots[..1], &[]);
     assert!(
         roots.len() < all.len() && one.len() * 2 < all.len(),
         "{} {} {}",

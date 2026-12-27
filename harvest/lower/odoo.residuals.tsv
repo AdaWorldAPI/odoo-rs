@@ -15,6 +15,8 @@ BODY_NOT_STRUCTURED	odoo::base::_cache@get
 BODY_NOT_STRUCTURED	odoo::base::_search_display_name
 BODY_NOT_STRUCTURED	odoo::base::is_transient
 BODY_NOT_STRUCTURED	odoo::base::lock_for_update
+BODY_NOT_STRUCTURED	odoo::ir.actions.report::_prepare_html
+BODY_NOT_STRUCTURED	odoo::ir.actions.report::_prepare_local_attachments
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_render_qweb_pdf_prepare_streams
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_search_model_id
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::barcode
@@ -44,6 +46,7 @@ BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_thread_by_email
 BODY_NOT_STRUCTURED	odoo::mail.thread::_truncate_payload_get_max_payload_length
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_send_notification
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_truncate_payload
+BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_actions_report::ir.actions.report::_render_qweb_pdf_prepare_streams
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_config_parameter::_default_parameters
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_ui_view::get_view_arch_from_file
 BODY_NOT_STRUCTURED	odoo::odoo.addons.payment.models.payment_transaction::_logger
@@ -196,8 +199,6 @@ CALLEE_NOT_NAMED	odoo::account.move.send::_get_mail_default_field_value_from_tem
 CALLEE_NOT_NAMED	odoo::account.move.send::_get_mail_params
 CALLEE_NOT_NAMED	odoo::account.move.send::_hook_if_success
 CALLEE_NOT_NAMED	odoo::account.move.send::_link_invoice_documents
-CALLEE_NOT_NAMED	odoo::account.move.send::_prepare_invoice_pdf_report
-CALLEE_NOT_NAMED	odoo::account.move.send::_prepare_invoice_proforma_pdf_report
 CALLEE_NOT_NAMED	odoo::account.move.send::_send_mail
 CALLEE_NOT_NAMED	odoo::account.move.send::_send_notifications_to_partners
 CALLEE_NOT_NAMED	odoo::account.move::_autopost_draft_entries
@@ -226,7 +227,6 @@ CALLEE_NOT_NAMED	odoo::account.move::_get_default_currency_rate_date
 CALLEE_NOT_NAMED	odoo::account.move::_get_default_read_fields
 CALLEE_NOT_NAMED	odoo::account.move::_get_edi_creation
 CALLEE_NOT_NAMED	odoo::account.move::_get_frequent_account_and_taxes
-CALLEE_NOT_NAMED	odoo::account.move::_get_invoice_pdf_proforma
 CALLEE_NOT_NAMED	odoo::account.move::_get_portal_payment_link
 CALLEE_NOT_NAMED	odoo::account.move::_get_unbalanced_moves
 CALLEE_NOT_NAMED	odoo::account.move::_inverse_amount_total
@@ -340,6 +340,9 @@ CALLEE_NOT_NAMED	odoo::ir.actions.actions::_unlink_check_home_action
 CALLEE_NOT_NAMED	odoo::ir.actions.actions::create
 CALLEE_NOT_NAMED	odoo::ir.actions.actions::unlink
 CALLEE_NOT_NAMED	odoo::ir.actions.actions::write
+CALLEE_NOT_NAMED	odoo::ir.actions.report::_get_splitted_report
+CALLEE_NOT_NAMED	odoo::ir.actions.report::_prepare_html
+CALLEE_NOT_NAMED	odoo::ir.actions.report::_prepare_local_attachments
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_render_template
 CALLEE_NOT_NAMED	odoo::ir.actions.report::report_action
 CALLEE_NOT_NAMED	odoo::ir.actions.report::retrieve_attachment

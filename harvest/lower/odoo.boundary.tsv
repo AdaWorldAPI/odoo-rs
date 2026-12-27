@@ -19,7 +19,6 @@ _from_files_data	NOT_FOUND	1	-	undeclared
 _generate_access_token	NOT_FOUND	1	-	undeclared
 _get_cache	ORM	4	odoo/orm/fields.py:1525	-
 _get_simple_currency_table	NOT_FOUND	1	-	undeclared
-_get_splitted_report	NOT_FOUND	3	-	undeclared
 _group_files_data_into_groups_of_mixed_types	NOT_FOUND	1	-	undeclared
 _increase_rank	INSTEAD	1	addons/account/models/partner.py:809	in a transaction of its own, after this one
 _insert_cache	ORM	2	odoo/orm/fields.py:1596	-
@@ -85,7 +84,7 @@ date	NOT_FOUND	6	-	-
 default_get	ORM	20	odoo/orm/models.py:1270	-
 dictfetchall	SQL	4	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
 dumps	NOT_FOUND	1	-	undeclared
-encode	NOT_FOUND	13	-	-
+encode	NOT_FOUND	14	-	-
 env	NOT_FOUND	1	-	undeclared
 error	NOT_FOUND	3	-	undeclared
 exception	NOT_FOUND	2	-	undeclared
@@ -110,6 +109,7 @@ get_all	NOT_FOUND	1	-	undeclared
 get_records	ORM	1	odoo/orm/environments.py:817	undeclared
 get_result	NOT_FOUND	1	-	undeclared
 getaddresses	NOT_FOUND	1	-	-
+getvalue	NOT_FOUND	1	-	undeclared
 guess_mimetype	NOT_FOUND	1	-	-
 hexdigest	NOT_FOUND	2	-	-
 invalidate_all	ORM	5	odoo/orm/environments.py:357	undeclared
