@@ -3063,8 +3063,12 @@ impl Host for Store {
         if let Some(known) = self.0.field_names.borrow().get(model) {
             return Some(Rc::clone(known));
         }
-        let known = self.0.registry.fields(model).map(|(name, _)| name);
-        let names: Vec<Rc<str>> = known.filter(|n| *n != "id").map(Rc::from).collect();
+        // `_fields` has them in the order that they are declared in.
+        let known = self.0.registry.fields(model);
+        let mut known: Vec<_> = known.map(|(name, f)| (f.place, name)).collect();
+        known.sort_unstable();
+        let names = known.into_iter().map(|(_, name)| name);
+        let names: Vec<Rc<str>> = names.filter(|n| *n != "id").map(Rc::from).collect();
         if names.is_empty() {
             return None;
         }
@@ -3868,11 +3872,9 @@ impl Store {
             ("fields_get", names) if self.live().is_some() => {
                 // All fields, in the order that they are declared in.
                 let all = || {
-                    let fields = self.0.registry.fields(&records.model);
-                    let mut fields: Vec<_> = fields.map(|(name, f)| (f.place, name)).collect();
-                    fields.sort_unstable();
-                    let fields = fields.into_iter().map(|(_, name)| Value::str(name));
-                    Value::list(std::iter::once(Value::str("id")).chain(fields).collect())
+                    let names = self.field_names(&records.model);
+                    let names = names.iter().flat_map(|names| names.iter());
+                    Value::list(names.map(|name| Value::Str(Rc::clone(name))).collect())
                 };
                 // Odoo gives all of them also for a list that is empty. Those who
                 // give one look up in the answer what is in the list, and it

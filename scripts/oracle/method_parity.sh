@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Parity of the methods of a move that no action of od-edit reaches: Odoo and
-# `od-edit --ask` call each without arguments on a move of every type and
-# state, in two clones of one database. Compared are what it gives or raises
-# and, with what it wrote, the rows of the moves and their items. Every call is
-# taken back. Exits 1 on a difference.
+# `od-edit --ask` call each on a move of every type and state, in two clones of
+# one database, with the arguments of method_arguments.toml where it needs any.
+# Compared are what it gives or raises and, with what it wrote, the rows of the
+# moves and their items. Every call is taken back. Exits 1 on a difference.
 #
 # usage: scripts/oracle/method_parity.sh <database with moves>     (see lib.sh)
 source "$(dirname "$0")/lib.sh"
@@ -22,7 +22,12 @@ sed -n 's/^.*ASKED \[/[/p' "$work/odoo.log" >"$work/odoo.ndjson"
 (cd "$root" && cargo build -q --release -p od-invoice)
 editor="${CARGO_TARGET_DIR:-$root/target}/release/od-edit"
 minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
-"$editor" --ask "$(connection "${run}_rust")" 1 "$minor" "$ASK" >"$work/rust.ndjson" ||
+# With the arguments as Odoo's side evaluated them.
+"$ODOO_PY" -c 'import json, sys
+for line in sys.stdin:
+    name, ids, _, _, given = json.loads(line)
+    print(json.dumps([name, ids, given]))' <"$work/odoo.ndjson" >"$work/asked.ndjson"
+"$editor" --ask "$(connection "${run}_rust")" 1 "$minor" "$work/asked.ndjson" >"$work/rust.ndjson" ||
   [ $? -eq 1 ]
 "$ODOO_PY" "$here/method_outcomes.py" "$root/odoo.toml" "$work/defined.json" \
   "$work/odoo.ndjson" "$work/rust.ndjson"

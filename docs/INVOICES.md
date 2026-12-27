@@ -129,24 +129,32 @@ are compared, with who wrote each row, and none differs. Each action starts
 with nothing in memory, as a request does.
 
 `scripts/oracle/method_parity.sh <database>` compares the methods of a move that
-no action reaches (`[slice] named` in `odoo.toml`) one by one: each that can be
-called without arguments, on a move of every type and state, in both, and taken
-back. Compared are what it gives, or the error, and the rows of all moves and
-their items. On one database with 17 such moves, for 95 methods:
+no action reaches (`[slice] named` in `odoo.toml`) one by one: each on a move of
+every type and state, in both, and taken back. What needs arguments gets those of
+`method_arguments.toml`, as Odoo evaluates them. Compared are what it gives, or
+the error, and the rows of all moves and their items. On one database with 17
+such moves, for 122 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 1,632 | 1,455 | 54 | 123 | 0 |
+| 2,312 | 2,011 | 138 | 163 | 0 |
 
-83 methods are the same on every move, those among them that open a view, a
-wizard or a report. The 54 calls are of four methods: one of the import mixin,
-which is left out; `_auto_init`, which Odoo refuses as well; one that prints a
-PDF; and `_generate_and_send` on the three moves where it renders a mail. The
-123 are of methods that an addon installed there, and not compiled, defines
-again. A method called this way does
-not get that addon's part and nothing says so: the check of redefinitions
-(`harvest/lower/odoo.overrides.tsv`) covers only what the actions reach. Methods
-that need arguments are not compared.
+104 methods are the same on every move, those among them that open a view, a
+wizard or a report. The 138 calls are of nine methods:
+
+- `onchange`, which the module `web` defines, and `message_new`, which makes a
+  bill of a mail that came in (51 calls);
+- three that send a mail or a notification (31);
+- one that prints a PDF, one of the import mixin, which is left out, and
+  `_auto_init`, which Odoo refuses as well (51);
+- `_update_order_line_info` where the database refuses the new line, in Odoo with
+  the whole row in its message (5).
+
+The 163 are of methods that an addon installed there, and not compiled, defines
+again. A method called this way does not get that addon's part and nothing says
+so: the check of redefinitions (`harvest/lower/odoo.overrides.tsv`) covers only
+what the actions reach. Not called are the context managers and
+`_routing_check_route`, which needs a mail as it came in.
 
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are

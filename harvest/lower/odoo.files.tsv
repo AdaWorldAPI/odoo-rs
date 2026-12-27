@@ -25,6 +25,7 @@ addons/account/models/decimal_precision.py	3978930b284e8d98
 addons/account/models/mail_message.py	8472bca34bd780b4
 addons/account/models/partner.py	c1b44f2d54f83c2d
 addons/account/models/product.py	c30668e2eb4beb43
+addons/account/models/product_catalog_mixin.py	262e90e05885e40a
 addons/account/models/res_partner_bank.py	186b08432ee28ee2
 addons/account/models/res_users.py	55ad0d86066af8c1
 addons/account/models/sequence_mixin.py	cbd1487560cef261

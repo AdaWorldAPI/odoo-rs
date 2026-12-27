@@ -1405,3 +1405,10 @@ base::action_def::get_external_id	0xFD76
 base::action_def::lock_for_update	0xFD77
 product_product::action_def::get_empty_list_help	0xFD78
 product_template::action_def::get_empty_list_help	0xFD79
+account_account::action_def::_compute_message_partner_ids	0xFD7A
+account_move::action_def::_compute_message_partner_ids	0xFD7B
+account_move::action_def::_get_new_line_sequence	0xFD7C
+account_payment::action_def::_compute_message_partner_ids	0xFD7D
+account_tax::action_def::_compute_message_partner_ids	0xFD7E
+product_product::action_def::_compute_message_partner_ids	0xFD7F
+product_template::action_def::_compute_message_partner_ids	0xFD80
