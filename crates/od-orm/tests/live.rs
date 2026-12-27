@@ -1671,6 +1671,18 @@ fn a_form_stands_for_a_stored_record() {
         .unwrap();
         assert_eq!(ids(&get(&one, "tag_ids")), left);
     }
+    // Either number means the same one, in whatever order the commands come.
+    let (kept, tag) = (ids(&tags)[1], ids(&tags)[0]);
+    for (commands, left) in [
+        ([(4, 1), (3, tag)], vec![kept]),
+        ([(4, tag), (3, 1)], vec![kept]),
+        ([(3, tag), (4, 1)], vec![kept, tag]),
+    ] {
+        let command = |(command, id)| Value::tuple([command, id, 0].map(Value::Int).to_vec());
+        let commands = Value::list(commands.map(command).to_vec());
+        ops::setitem(&ctx, &one, Value::str("tag_ids"), commands).unwrap();
+        assert_eq!(ids(&get(&one, "tag_ids")), left);
+    }
     // A line that leaves it is not in its list any more, nor anywhere stored.
     ops::setitem(&ctx, &first, Value::str("doc_id"), Value::Bool(false)).unwrap();
     assert_eq!(ids(&get(&one, "lines")), ids(&lines)[1..]);

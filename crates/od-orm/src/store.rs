@@ -2225,15 +2225,15 @@ impl Store {
         };
         let name = field.name.as_str();
         let new = r.ids.first().is_some_and(|id| *id < 0) && field.kind == "many2many";
-        let relation = |ids| {
-            // One that is not stored leads to others that are not.
-            let ids = if new {
+        // One that is not stored leads to others that are not.
+        let there = |ids| {
+            if new {
                 self.not_stored(field, ids)
             } else {
                 ids
-            };
-            Value::records(&field.comodel, ids, Rc::clone(&r.env))
+            }
         };
+        let relation = |ids| Value::records(&field.comodel, there(ids), Rc::clone(&r.env));
         Ok(match (field.kind.as_str(), value) {
             ("many2one", Value::Int(id)) => relation(vec![*id]),
             ("many2one", Value::Instance(_)) if let Some(id) = number_of(value) => {
@@ -2256,25 +2256,19 @@ impl Store {
                         ..
                     }) = self.slot(&r.model, *id, name)
                     {
-                        ids = now.ids.to_vec();
+                        ids = there(now.ids.to_vec());
                     }
                 }
                 for command in commands.borrow().iter() {
                     // An id alone is added.
                     if let Value::Int(id) = command {
-                        if !ids.contains(id) {
-                            ids.push(*id);
-                        }
+                        ids.extend(there(vec![*id]));
+                        once(&mut ids);
                         continue;
                     }
-                    apply(&mut ids, command)?;
-                    // What goes from a record that is not stored is the one
-                    // that stands there for the stored one.
-                    if let (true, [Value::Int(3), Value::Int(gone), ..]) = (new, &*parts(command)?)
-                    {
-                        let gone = self.not_stored(field, vec![*gone]);
-                        ids.retain(|id| !gone.contains(id));
-                    }
+                    // Whichever of the two a command names, it means the one
+                    // that is there.
+                    apply(&mut ids, command, &there)?;
                 }
                 relation(ids)
             }
@@ -3180,30 +3174,31 @@ impl Sql {
     }
 }
 
-/// One x2many command on a list of ids.
-fn apply(ids: &mut Vec<i64>, command: &Value) -> R<()> {
+/// One x2many command on a list of ids; `there` gives the ids that those of the
+/// command have in it.
+fn apply(ids: &mut Vec<i64>, command: &Value, there: &dyn Fn(Vec<i64>) -> Vec<i64>) -> R<()> {
     let parts = parts(command)?;
     let refused = || Exc::not_lowered(format!("the relation command {command:?}"));
     match &*parts {
-        [Value::Int(3), Value::Int(id), ..] => ids.retain(|i| i != id),
-        [Value::Int(4), Value::Int(id), ..] => {
-            if !ids.contains(id) {
-                ids.push(*id);
-            }
+        [Value::Int(3), Value::Int(id), ..] => {
+            let gone = there(vec![*id]);
+            ids.retain(|id| !gone.contains(id));
         }
+        [Value::Int(4), Value::Int(id), ..] => ids.extend(there(vec![*id])),
         [Value::Int(5), ..] => ids.clear(),
         [Value::Int(6), _, new] => {
-            ids.clear();
+            let mut set = Vec::new();
             for id in iter(new)?.collect()? {
                 match id {
-                    Value::Int(id) if !ids.contains(&id) => ids.push(id),
-                    Value::Int(_) => {}
+                    Value::Int(id) => set.push(id),
                     _ => return Err(refused()),
                 }
             }
+            *ids = there(set);
         }
         _ => return Err(refused()),
     }
+    once(ids);
     Ok(())
 }
 
