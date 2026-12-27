@@ -17,13 +17,14 @@ _description_selection	NOT_FOUND	10	-	-
 _description_string	ORM	1	odoo/orm/fields.py:955	-
 _detach_attachments	INSTEAD	1	addons/account/models/account_move.py:6346	the files of a move are not here
 _determine_fields_to_fetch	ORM	2	odoo/orm/models.py:3826	-
-_fix_attachments_on_record_from_files_data	NOT_FOUND	1	-	undeclared
+_extend_with_attachments	INSTEAD	1	addons/account/models/account_document_import_mixin.py:282,addons/account/models/account_move.py:4902	a message has no files here
+_fix_attachments_on_record_from_files_data	INSTEAD	1	addons/account/models/account_document_import_mixin.py:415	a message has no files here
 _from_account_code	NOT_FOUND	1	-	undeclared
-_from_files_data	NOT_FOUND	1	-	undeclared
+_from_files_data	INSTEAD	1	addons/account/models/account_document_import_mixin.py:469	a message has no files here
 _generate_access_token	NOT_FOUND	1	-	undeclared
 _get_cache	ORM	4	odoo/orm/fields.py:1525	-
 _get_simple_currency_table	NOT_FOUND	1	-	undeclared
-_group_files_data_into_groups_of_mixed_types	NOT_FOUND	1	-	undeclared
+_group_files_data_into_groups_of_mixed_types	INSTEAD	1	addons/account/models/account_document_import_mixin.py:194	a message has no files here
 _increase_rank	INSTEAD	1	addons/account/models/partner.py:809	in a transaction of its own, after this one
 _insert_cache	ORM	2	odoo/orm/fields.py:1596	-
 _installed	NOT_FOUND	1	-	undeclared
@@ -38,10 +39,10 @@ _render_field	NOT_FOUND	1	-	undeclared
 _render_lang	NOT_FOUND	1	-	undeclared
 _render_template_qweb_view	NOT_FOUND	2	-	undeclared
 _replace_local_links	NOT_FOUND	1	-	undeclared
-_should_attach_to_record	NOT_FOUND	1	-	undeclared
+_should_attach_to_record	INSTEAD	1	addons/account/models/account_document_import_mixin.py:422	a message has no files here
 _sync_all_plan_column	INSTEAD	2	addons/analytic/models/analytic_plan.py:314	changes the schema
-_to_files_data	NOT_FOUND	1	-	undeclared
-_unwrap_attachments	NOT_FOUND	1	-	undeclared
+_to_files_data	INSTEAD	1	addons/account/models/account_document_import_mixin.py:447	a message has no files here
+_unwrap_attachments	INSTEAD	1	addons/account/models/account_document_import_mixin.py:502	a message has no files here
 _update_inverse	ORM	1	odoo/orm/fields_numeric.py:51	-
 _update_translations	NOT_FOUND	1	-	undeclared
 account.account.copy_data	INSTEAD	3	addons/account/models/account_account.py:924	invoices change no master data

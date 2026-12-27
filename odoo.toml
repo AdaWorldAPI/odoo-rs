@@ -879,9 +879,7 @@ modules = [
     { name = "odoo.addons.account.models.res_partner_bank", path = "addons/account/models/res_partner_bank.py" },
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
     { name = "odoo.addons.product.models.product_catalog_mixin", path = "addons/product/models/product_catalog_mixin.py" },
-    # `account.document.import.mixin` is not here: a message with files reaches
-    # it, od-invoice has no files, and with it the EDI decoders of other addons
-    # would be rules that the guard asks a review for.
+    { name = "odoo.addons.account.models.account_document_import_mixin", path = "addons/account/models/account_document_import_mixin.py" },
     { name = "odoo.addons.account.models.account_move", path = "addons/account/models/account_move.py" },
     { name = "odoo.addons.account.models.account_move_line", path = "addons/account/models/account_move_line.py" },
     { name = "odoo.addons.account.models.chart_template", path = "addons/account/models/chart_template.py" },
@@ -1108,6 +1106,9 @@ calls = [
     # hashing, and a table that groups rows
     "encode", "hexdigest",
     # what else has no place here
+    # the files of a message, which are read for a bill and which the EDI addons
+    # add kinds of
+    "_to_files_data", "_unwrap_attachments", "_from_files_data", "_should_attach_to_record", "_group_files_data_into_groups_of_mixed_types", "_fix_attachments_on_record_from_files_data", "_extend_with_attachments",
     "mail.thread._notify_get_classified_recipients_iterator", "ir.qweb._get_asset_links", "ir.qweb._get_error_info", "ir.actions.report.get_wkhtmltopdf_state",
     "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
     "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
@@ -1137,6 +1138,13 @@ calls = [
 [boundary.instead]
 "ir.qweb._get_asset_links" = "the database has the bundles that Odoo made of its files"
 "ir.actions.report.get_wkhtmltopdf_state" = "no program that makes a PDF is started here"
+_to_files_data = "a message has no files here"
+_unwrap_attachments = "a message has no files here"
+_from_files_data = "a message has no files here"
+_should_attach_to_record = "a message has no files here"
+_group_files_data_into_groups_of_mixed_types = "a message has no files here"
+_fix_attachments_on_record_from_files_data = "a message has no files here"
+_extend_with_attachments = "a message has no files here"
 "ir.qweb._get_error_info" = "where a template failed is told in Python's own terms"
 "mail.thread._notify_get_classified_recipients_iterator" = "no mail is sent here, and other addons add to whom one goes"
 "odoo.tools.mail.html2plaintext" = "lxml reads the HTML, and no text message is sent here"

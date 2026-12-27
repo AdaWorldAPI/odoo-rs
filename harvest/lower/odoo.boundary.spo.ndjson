@@ -44,9 +44,14 @@
 {"s":"odoo:base.read","p":"crosses_to","o":"odoo:any._determine_fields_to_fetch","f":0.95,"c":0.9}
 {"s":"odoo:base.search_fetch","p":"crosses_to","o":"odoo:any._determine_fields_to_fetch","f":0.95,"c":0.9}
 {"s":"odoo:any._determine_fields_to_fetch","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
+{"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._extend_with_attachments","f":0.95,"c":0.9}
+{"s":"odoo:account_document_import_mixin._extend_with_attachments","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
+{"s":"odoo:account_move._extend_with_attachments","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._fix_attachments_on_record_from_files_data","f":0.95,"c":0.9}
+{"s":"odoo:account_document_import_mixin._fix_attachments_on_record_from_files_data","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:account_account._compute_account_root","p":"crosses_to","o":"odoo:any._from_account_code","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._from_files_data","f":0.95,"c":0.9}
+{"s":"odoo:account_document_import_mixin._from_files_data","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread._process_attachments_for_post","p":"crosses_to","o":"odoo:any._generate_access_token","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_relational_PrefetchMany2one.__iter__","p":"crosses_to","o":"odoo:any._get_cache","f":0.95,"c":0.9}
 {"s":"odoo:odoo_orm_fields_relational_PrefetchMany2one.__reversed__","p":"crosses_to","o":"odoo:any._get_cache","f":0.95,"c":0.9}
@@ -55,6 +60,7 @@
 {"s":"odoo:any._get_cache","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:account_invoice_report._from","p":"crosses_to","o":"odoo:any._get_simple_currency_table","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._group_files_data_into_groups_of_mixed_types","f":0.95,"c":0.9}
+{"s":"odoo:account_document_import_mixin._group_files_data_into_groups_of_mixed_types","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:account_move._post","p":"crosses_to","o":"odoo:any._increase_rank","f":0.95,"c":0.9}
 {"s":"odoo:res_partner._increase_rank","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:base._fetch_query","p":"crosses_to","o":"odoo:any._insert_cache","f":0.95,"c":0.9}
@@ -98,11 +104,14 @@
 {"s":"odoo:mail_thread.message_post_with_source","p":"crosses_to","o":"odoo:any._render_template_qweb_view","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread._message_auto_subscribe_notify","p":"crosses_to","o":"odoo:any._replace_local_links","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._should_attach_to_record","f":0.95,"c":0.9}
+{"s":"odoo:account_document_import_mixin._should_attach_to_record","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:account_analytic_plan._inverse_name","p":"crosses_to","o":"odoo:any._sync_all_plan_column","f":0.95,"c":0.9}
 {"s":"odoo:account_analytic_plan._inverse_parent_id","p":"crosses_to","o":"odoo:any._sync_all_plan_column","f":0.95,"c":0.9}
 {"s":"odoo:account_analytic_plan._sync_all_plan_column","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._to_files_data","f":0.95,"c":0.9}
+{"s":"odoo:account_document_import_mixin._to_files_data","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:account_move._message_post_after_hook","p":"crosses_to","o":"odoo:any._unwrap_attachments","f":0.95,"c":0.9}
+{"s":"odoo:account_document_import_mixin._unwrap_attachments","p":"answered_by","o":"layer:instead","f":0.95,"c":0.9}
 {"s":"odoo:base._update_cache","p":"crosses_to","o":"odoo:any._update_inverse","f":0.95,"c":0.9}
 {"s":"odoo:any._update_inverse","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
 {"s":"odoo:res_lang.action_unarchive","p":"crosses_to","o":"odoo:any._update_translations","f":0.95,"c":0.9}

@@ -7,8 +7,6 @@ BODY_NOT_STRUCTURED	odoo::account.account::_search_internal_group
 BODY_NOT_STRUCTURED	odoo::account.account::default_get
 BODY_NOT_STRUCTURED	odoo::account.journal::_notify_invoice_subscribers
 BODY_NOT_STRUCTURED	odoo::account.move.line::_search_payment_date
-BODY_NOT_STRUCTURED	odoo::account.move::_attachment_fields_to_clear
-BODY_NOT_STRUCTURED	odoo::account.move::_extend_with_attachments
 BODY_NOT_STRUCTURED	odoo::account.tax::_constrains_name
 BODY_NOT_STRUCTURED	odoo::base::_alias_get_error
 BODY_NOT_STRUCTURED	odoo::base::_cache@get
