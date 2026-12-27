@@ -4510,20 +4510,25 @@ impl Store {
             Ok(context::Entered {
                 value: single(SAVEPOINT, kind, &store.env()),
                 exit: Box::new(move |ctx, thrown| {
+                    let end = || {
+                        let written = if flush && thrown.is_none() {
+                            store.flush_all(ctx, &store.env())
+                        } else {
+                            Ok(())
+                        };
+                        if thrown.is_some() || written.is_err() {
+                            store.roll_back(flush)?;
+                        }
+                        store.with_live(|live| live.control("RELEASE SAVEPOINT od_orm"))?;
+                        written.map(|()| false)
+                    };
+                    // It is open until then: what is written may commit.
+                    let ended = end();
                     store.with_live(|live| {
                         live.savepoints.set(live.savepoints.get() - 1);
                         Ok(())
                     })?;
-                    let written = if flush && thrown.is_none() {
-                        store.flush_all(ctx, &store.env())
-                    } else {
-                        Ok(())
-                    };
-                    if thrown.is_some() || written.is_err() {
-                        store.roll_back(flush)?;
-                    }
-                    store.with_live(|live| live.control("RELEASE SAVEPOINT od_orm"))?;
-                    written.map(|()| false)
+                    ended
                 }),
             })
         })
@@ -4623,6 +4628,10 @@ impl Store {
             ("rollback", []) if live.kept_some.get() => {
                 live.control("ROLLBACK TO SAVEPOINT od_kept")?;
                 self.forget_all();
+                // What was to be done before the changes are kept goes with them.
+                if let Some(waiting) = self.0.precommit.get() {
+                    ops::call_method(ctx, waiting, "clear", Args::new())?;
+                }
                 Ok(Value::None)
             }
             _ => Err(Exc::not_lowered(format!("env.cr.{name}()"))),

@@ -52,6 +52,9 @@ def called(by):
     names, texts = code.co_names, code.co_consts[1 if code.co_consts[:1] == (None,) else 0:]
     if len(names) != 1 or not texts or not all(isinstance(text, str) for text in texts):
         return "?"
+    # What reads this takes the texts apart at the commas.
+    if any(not text or set(text) & set(",()\t\n") for text in texts):
+        return "?"
     # Nothing but that gives the same answer when the method gives back what it was given.
     given = []
     self = type("", (), {names[0]: lambda self, *args: given.append(args)})()
