@@ -15,9 +15,10 @@ BODY_NOT_STRUCTURED	odoo::base::_cache@get
 BODY_NOT_STRUCTURED	odoo::base::_search_display_name
 BODY_NOT_STRUCTURED	odoo::base::is_transient
 BODY_NOT_STRUCTURED	odoo::base::lock_for_update
+BODY_NOT_STRUCTURED	odoo::ir.actions.report::_build_wkhtmltopdf_args
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_prepare_html
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_prepare_local_attachments
-BODY_NOT_STRUCTURED	odoo::ir.actions.report::_render_qweb_pdf_prepare_streams
+BODY_NOT_STRUCTURED	odoo::ir.actions.report::_run_wkhtmltopdf
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_search_model_id
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::barcode
 BODY_NOT_STRUCTURED	odoo::ir.cron::_trigger_list
@@ -46,7 +47,6 @@ BODY_NOT_STRUCTURED	odoo::mail.thread::_notify_thread_by_email
 BODY_NOT_STRUCTURED	odoo::mail.thread::_truncate_payload_get_max_payload_length
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_send_notification
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_truncate_payload
-BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_actions_report::ir.actions.report::_render_qweb_pdf_prepare_streams
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_config_parameter::_default_parameters
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_ui_view::get_view_arch_from_file
 BODY_NOT_STRUCTURED	odoo::odoo.addons.payment.models.payment_transaction::_logger
@@ -343,6 +343,7 @@ CALLEE_NOT_NAMED	odoo::ir.actions.actions::write
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_get_splitted_report
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_prepare_html
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_prepare_local_attachments
+CALLEE_NOT_NAMED	odoo::ir.actions.report::_render_qweb_pdf_prepare_streams
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_render_template
 CALLEE_NOT_NAMED	odoo::ir.actions.report::report_action
 CALLEE_NOT_NAMED	odoo::ir.actions.report::retrieve_attachment
@@ -484,6 +485,7 @@ CALLEE_NOT_NAMED	odoo::odoo._monkeypatches.werkzeug::url_quote
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.account_move::account.move::_post
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.tools.structured_reference::format_structured_reference_iso
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.decimal_precision::decimal.precision::precision_get
+CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_actions_report::ir.actions.report::_render_qweb_pdf_prepare_streams
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_config_parameter::_default_parameters
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_sequence::_alter_sequence
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_sequence::_create_sequence

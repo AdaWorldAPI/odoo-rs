@@ -140,6 +140,8 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         ("_detach_attachments", no_files),
         ("_get_asset_links", crate::qweb::asset_links),
         ("_get_error_info", crate::qweb::failed),
+        // Not installed, as far as this goes: what Odoo says then is its own.
+        ("get_wkhtmltopdf_state", |_, _, _, _| Ok(Value::str("install"))),
         ("_synchronize_from_moves", of_nothing),
         ("action_undo_reconciliation", of_nothing),
         ("clear_cache", |_, ctx, _, _| {

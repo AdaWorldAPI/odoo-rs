@@ -28796,7 +28796,7 @@ break;
 Ok(rt::Flow::Continue) => {
 continue;
 }
-Err(e22) if matches!(&*e22.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError") => {
+Err(e22) if matches!(&*e22.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError" | "zlib.error") => {
 rt::ops::call_method(ctx, &self::odoo_addons_account_models_account_move_send__const__logger(ctx)?, "exception", rt::Args::new().pos(rt::Value::str("Failed notifying subscribers for move %s")).pos(rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "id")?))?;
 }
 Err(e22) => return Err(e22),
@@ -46443,7 +46443,7 @@ break;
 Ok(rt::Flow::Continue) => {
 continue;
 }
-Err(e9) if matches!(&*e9.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError") => {
+Err(e9) if matches!(&*e9.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError" | "zlib.error") => {
 l_ctx = { let mut d10 = rt::Dict::default(); rt::Value::dict(d10) };
 }
 Err(e9) => return Err(e9),
@@ -46837,6 +46837,11 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.actions.report._action_configure_external_report_layout")
 }
 
+/// `ir.actions.report._build_wkhtmltopdf_args`, odoo/addons/base/models/ir_actions_report.py:302-382. Not lowered.
+pub fn ir_actions_report___build_wkhtmltopdf_args(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("ir.actions.report._build_wkhtmltopdf_args: name_not_resolved (os.name) at odoo/addons/base/models/ir_actions_report.py:345")
+}
+
 /// `ir.actions.report._compute_model_id`, odoo/addons/base/models/ir_actions_report.py:195-198
 pub fn ir_actions_report___compute_model_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -47175,7 +47180,7 @@ Ok(rt::Value::None)
 
 /// `ir.actions.report._prepare_html`, odoo/addons/base/models/ir_actions_report.py:384-464. Not lowered.
 pub fn ir_actions_report___prepare_html(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("ir.actions.report._prepare_html: name_not_resolved (lxml.html.HTMLParser) at odoo/addons/base/models/ir_actions_report.py:398")
+    rt::call::not_lowered("ir.actions.report._prepare_html: name_not_resolved (lxml.etree.Element) at odoo/addons/base/models/ir_actions_report.py:401")
 }
 
 /// `ir.actions.report._prepare_local_attachments`, odoo/addons/base/models/ir_actions_report.py:1211-1219. Not lowered.
@@ -47231,17 +47236,304 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.actions.report._render_qweb_html")
 }
 
-/// `ir.actions.report._render_qweb_pdf_prepare_streams`, odoo/addons/base/models/ir_actions_report.py:816-981. Not lowered.
-pub fn ir_actions_report___render_qweb_pdf_prepare_streams__0(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("ir.actions.report._render_qweb_pdf_prepare_streams: name_not_resolved (io.BytesIO) at odoo/addons/base/models/ir_actions_report.py:843")
+/// `ir.actions.report._render_qweb_pdf_prepare_streams`, odoo/addons/base/models/ir_actions_report.py:816-981
+pub fn ir_actions_report___render_qweb_pdf_prepare_streams__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_render_qweb_pdf_prepare_streams", args);
+let mut l_self = p.required("self")?;
+let mut l_report_ref = p.required("report_ref")?;
+let mut l_data = p.required("data")?;
+let mut l_res_ids = p.optional("res_ids")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_additional_context = rt::Value::Unbound;
+let mut l_all_res_ids_wo_stream = rt::Value::Unbound;
+let mut l_attachment = rt::Value::Unbound;
+let mut l_attachment_writer = rt::Value::Unbound;
+let mut l_bodies = rt::Value::Unbound;
+let mut l_collected_streams = rt::Value::Unbound;
+let mut l_footer = rt::Value::Unbound;
+let mut l_has_duplicated_ids = rt::Value::Unbound;
+let mut l_has_same_number_of_outlines = rt::Value::Unbound;
+let mut l_has_top_level_heading = rt::Value::Unbound;
+let mut l_has_valid_outlines = rt::Value::Unbound;
+let mut l_header = rt::Value::Unbound;
+let mut l_html = rt::Value::Unbound;
+let mut l_html_ids = rt::Value::Unbound;
+let mut l_html_ids_wo_none = rt::Value::Unbound;
+let mut l_i = rt::Value::Unbound;
+let mut l_img = rt::Value::Unbound;
+let mut l_individual_collected_stream = rt::Value::Unbound;
+let mut l_is_whtmltopdf_needed = rt::Value::Unbound;
+let mut l_j = rt::Value::Unbound;
+let mut l_new_stream = rt::Value::Unbound;
+let mut l_node = rt::Value::Unbound;
+let mut l_num = rt::Value::Unbound;
+let mut l_outlines_pages = rt::Value::Unbound;
+let mut l_pdf_content = rt::Value::Unbound;
+let mut l_pdf_content_stream = rt::Value::Unbound;
+let mut l_reader = rt::Value::Unbound;
+let mut l_record = rt::Value::Unbound;
+let mut l_records = rt::Value::Unbound;
+let mut l_report_sudo = rt::Value::Unbound;
+let mut l_res_id = rt::Value::Unbound;
+let mut l_res_ids_wo_stream = rt::Value::Unbound;
+let mut l_root = rt::Value::Unbound;
+let mut l_specific_paperformat_args = rt::Value::Unbound;
+let mut l_stream = rt::Value::Unbound;
+let mut l_to = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::call::load(&l_data, "data")?)?) {
+l_data = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_data, "data")?, "setdefault", rt::Args::new().pos(rt::Value::str("report_type")).pos(rt::Value::str("pdf")))?;
+l_report_sudo = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_report", rt::Args::new().pos(rt::call::load(&l_report_ref, "report_ref")?))?;
+l_has_duplicated_ids = { let b2 = rt::call::load(&l_res_ids, "res_ids")?; if !rt::ops::truth(&b2)? { b2 } else { rt::Value::Bool({ let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_res_ids, "res_ids")?))?; let c4 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_res_ids, "res_ids")?))?))?; !rt::ops::eq(&c3, &c4)? }) } };
+l_collected_streams = rt::builtins::call(ctx, "collections.OrderedDict", rt::Args::new())?;
+if rt::ops::truth(&rt::call::load(&l_res_ids, "res_ids")?)? {
+l_records = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_report_sudo, "report_sudo")?, "model")?)?, "browse", rt::Args::new().pos(rt::call::load(&l_res_ids, "res_ids")?))?;
+{
+let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_records, "records")?)?;
+while let Some(v6) = it5.next()? {
+l_record = v6;
+l_res_id = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?;
+if { let c7 = rt::call::load(&l_res_id, "res_id")?; let c8 = rt::call::load(&l_collected_streams, "collected_streams")?; rt::ops::contains(ctx, &c8, &c7)? } {
+continue;
+}
+l_stream = rt::Value::None;
+l_attachment = rt::Value::None;
+if ((!(rt::ops::truth(&rt::call::load(&l_has_duplicated_ids, "has_duplicated_ids")?)?)) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_report_sudo, "report_sudo")?, "attachment")?)?) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("report_pdf_no_attachment")))?)?))) {
+l_attachment = rt::ops::call_method(ctx, &rt::call::load(&l_report_sudo, "report_sudo")?, "retrieve_attachment", rt::Args::new().pos(rt::call::load(&l_record, "record")?))?;
+if ((rt::ops::truth(&rt::call::load(&l_attachment, "attachment")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_report_sudo, "report_sudo")?, "attachment_use")?)?)) {
+l_stream = ctx.host.function(ctx, "io.BytesIO", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "raw")?))?;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "mimetype")?, "startswith", rt::Args::new().pos(rt::Value::str("image")))?)? {
+l_img = ctx.host.function(ctx, "PIL.Image.open", rt::Args::new().pos(rt::call::load(&l_stream, "stream")?))?;
+l_new_stream = ctx.host.function(ctx, "io.BytesIO", rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_img, "img")?, "convert", rt::Args::new().pos(rt::Value::str("RGB")))?, "save", rt::Args::new().pos(rt::call::load(&l_new_stream, "new_stream")?).kw("format", rt::Value::str("pdf")))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_stream, "stream")?, "close", rt::Args::new())?;
+l_stream = rt::call::load(&l_new_stream, "new_stream")?;
+}
+}
+}
+{
+let v10 = { let mut d9 = rt::Dict::default(); d9.insert(rt::Value::str("stream"), rt::call::load(&l_stream, "stream")?)?; d9.insert(rt::Value::str("attachment"), rt::call::load(&l_attachment, "attachment")?)?; rt::Value::dict(d9) };
+rt::ops::setitem(ctx, &rt::call::load(&l_collected_streams, "collected_streams")?, rt::call::load(&l_res_id, "res_id")?, v10.clone())?;
+}
+}
+}
+}
+l_res_ids_wo_stream = { let mut x11: Vec<rt::Value> = Vec::new(); let mut it12 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_collected_streams, "collected_streams")?, "items", rt::Args::new())?)?; let mut l_res_id = rt::Value::Unbound;
+let mut l_stream_data = rt::Value::Unbound;
+while let Some(v13) = it12.next()? { let mut u14 = rt::ops::unpack(&v13, 2)?;
+let i15 = u14.next().unwrap_or(rt::Value::None);
+l_res_id = i15;
+let i16 = u14.next().unwrap_or(rt::Value::None);
+l_stream_data = i16;
+if !(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_stream_data, "stream_data")?, &rt::Value::str("stream"))?)?) { x11.push(rt::call::load(&l_res_id, "res_id")?); } } rt::Value::list(x11) };
+l_all_res_ids_wo_stream = if rt::ops::truth(&rt::call::load(&l_has_duplicated_ids, "has_duplicated_ids")?)? { rt::call::load(&l_res_ids, "res_ids")? } else { rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")? };
+l_is_whtmltopdf_needed = { let b17 = rt::Value::Bool(!(rt::ops::truth(&rt::call::load(&l_res_ids, "res_ids")?)?)); if rt::ops::truth(&b17)? { b17 } else { rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")? } };
+if rt::ops::truth(&rt::call::load(&l_is_whtmltopdf_needed, "is_whtmltopdf_needed")?)? {
+if { let c18 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "get_wkhtmltopdf_state", rt::Args::new())?; let c19 = rt::Value::str("install"); rt::ops::eq(&c18, &c19)? } {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.ir_actions_report", rt::Args::new().pos(rt::Value::str("Unable to find Wkhtmltopdf on this system. The PDF can not be created.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+l_additional_context = { let mut d20 = rt::Dict::default(); d20.insert(rt::Value::str("debug"), rt::Value::Bool(false))?; rt::Value::dict(d20) };
+rt::ops::call_method(ctx, &rt::call::load(&l_data, "data")?, "setdefault", rt::Args::new().pos(rt::Value::str("debug")).pos(rt::Value::Bool(false)))?;
+l_html = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().star_kw(&rt::call::load(&l_additional_context, "additional_context")?)?)?, "_render_qweb_html", rt::Args::new().pos(rt::call::load(&l_report_ref, "report_ref")?).pos(rt::call::load(&l_all_res_ids_wo_stream, "all_res_ids_wo_stream")?).kw("data", rt::call::load(&l_data, "data")?))?, &rt::Value::Int(0))?;
+{
+let v21 = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_report_sudo, "report_sudo")?, "with_context", rt::Args::new().star_kw(&rt::call::load(&l_additional_context, "additional_context")?)?)?, "_prepare_html", rt::Args::new().pos(rt::call::load(&l_html, "html")?).kw("report_model", rt::ops::attr(ctx, &rt::call::load(&l_report_sudo, "report_sudo")?, "model")?))?;
+let mut u22 = rt::ops::unpack(&v21.clone(), 5)?;
+let i23 = u22.next().unwrap_or(rt::Value::None);
+l_bodies = i23;
+let i24 = u22.next().unwrap_or(rt::Value::None);
+l_html_ids = i24;
+let i25 = u22.next().unwrap_or(rt::Value::None);
+l_header = i25;
+let i26 = u22.next().unwrap_or(rt::Value::None);
+l_footer = i26;
+let i27 = u22.next().unwrap_or(rt::Value::None);
+l_specific_paperformat_args = i27;
+}
+if ((!(rt::ops::truth(&rt::call::load(&l_has_duplicated_ids, "has_duplicated_ids")?)?)) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_report_sudo, "report_sudo")?, "attachment")?)?) && ({ let c28 = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?))?; let c29 = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_html_ids, "html_ids")?))?; !rt::ops::eq(&c28, &c29)? })) {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.ir_actions_report", rt::Args::new().pos(rt::Value::str("Report template “%s” has an issue, please contact your administrator. \n\nCannot separate file to save as attachment because the report's template does not contain the attributes 'data-oe-model' and 'data-oe-id' as part of the div with 'article' classname.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_report_sudo, "report_sudo")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+l_pdf_content = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_run_wkhtmltopdf", rt::Args::new().pos(rt::call::load(&l_bodies, "bodies")?).kw("report_ref", rt::call::load(&l_report_ref, "report_ref")?).kw("header", rt::call::load(&l_header, "header")?).kw("footer", rt::call::load(&l_footer, "footer")?).kw("landscape", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("landscape")))?).kw("specific_paperformat_args", rt::call::load(&l_specific_paperformat_args, "specific_paperformat_args")?).kw("set_viewport_size", rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("set_viewport_size")))?))?;
+l_pdf_content_stream = ctx.host.function(ctx, "io.BytesIO", rt::Args::new().pos(rt::call::load(&l_pdf_content, "pdf_content")?))?;
+if ((rt::ops::truth(&rt::call::load(&l_has_duplicated_ids, "has_duplicated_ids")?)?) || (!(rt::ops::truth(&rt::call::load(&l_res_ids, "res_ids")?)?))) {
+return Ok({ let mut d30 = rt::Dict::default(); d30.insert(rt::Value::Bool(false), { let mut d31 = rt::Dict::default(); d31.insert(rt::Value::str("stream"), rt::call::load(&l_pdf_content_stream, "pdf_content_stream")?)?; d31.insert(rt::Value::str("attachment"), rt::Value::None)?; rt::Value::dict(d31) })?; rt::Value::dict(d30) });
+}
+if { let c32 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?))?; let c33 = rt::Value::Int(1); rt::ops::eq(&c32, &c33)? } {
+{
+let v34 = rt::call::load(&l_pdf_content_stream, "pdf_content_stream")?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_collected_streams, "collected_streams")?, &rt::ops::getitem(ctx, &rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?, &rt::Value::Int(0))?)?, rt::Value::str("stream"), v34.clone())?;
+}
+return Ok(rt::call::load(&l_collected_streams, "collected_streams")?);
+}
+l_html_ids_wo_none = { let mut x35: Vec<rt::Value> = Vec::new(); let mut it36 = rt::builtins::iterate(ctx, &rt::call::load(&l_html_ids, "html_ids")?)?; let mut l_x = rt::Value::Unbound;
+while let Some(v37) = it36.next()? { l_x = v37;
+if rt::ops::truth(&rt::call::load(&l_x, "x")?)? { x35.push(rt::call::load(&l_x, "x")?); } } rt::Value::list(x35) };
+l_reader = ctx.host.function(ctx, "odoo.tools.pdf.PdfFileReader", rt::Args::new().pos(rt::call::load(&l_pdf_content_stream, "pdf_content_stream")?))?;
+if { let c38 = rt::ops::attr(ctx, &rt::call::load(&l_reader, "reader")?, "numPages")?; let c39 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?))?; rt::ops::eq(&c38, &c39)? } {
+{
+let mut it40 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "range", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_reader, "reader")?, "numPages")?))?)?;
+while let Some(v41) = it40.next()? {
+l_i = v41;
+l_attachment_writer = ctx.host.function(ctx, "odoo.tools.pdf.PdfFileWriter", rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::call::load(&l_attachment_writer, "attachment_writer")?, "addPage", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_reader, "reader")?, "getPage", rt::Args::new().pos(rt::call::load(&l_i, "i")?))?))?;
+l_stream = ctx.host.function(ctx, "io.BytesIO", rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::call::load(&l_attachment_writer, "attachment_writer")?, "write", rt::Args::new().pos(rt::call::load(&l_stream, "stream")?))?;
+{
+let v42 = rt::call::load(&l_stream, "stream")?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_collected_streams, "collected_streams")?, &rt::ops::getitem(ctx, &rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?, &rt::call::load(&l_i, "i")?)?)?, rt::Value::str("stream"), v42.clone())?;
+}
+}
+}
+return Ok(rt::call::load(&l_collected_streams, "collected_streams")?);
+}
+if (({ let c43 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?))?; let c44 = rt::Value::Int(1); rt::ops::gt(&c43, &c44)? }) && ({ let c45 = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?))?; let c46 = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_html_ids_wo_none, "html_ids_wo_none")?))?; rt::ops::eq(&c45, &c46)? })) {
+l_root = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_reader, "reader")?, "trailer")?, &rt::Value::str("/Root"))?;
+l_has_valid_outlines = { let b47 = rt::Value::Bool({ let c48 = rt::Value::str("/Outlines"); let c49 = rt::call::load(&l_root, "root")?; rt::ops::contains(ctx, &c49, &c48)? }); if !rt::ops::truth(&b47)? { b47 } else { rt::Value::Bool({ let c50 = rt::Value::str("/First"); let c51 = rt::ops::getitem(ctx, &rt::call::load(&l_root, "root")?, &rt::Value::str("/Outlines"))?; rt::ops::contains(ctx, &c51, &c50)? }) } };
+if !(rt::ops::truth(&rt::call::load(&l_has_valid_outlines, "has_valid_outlines")?)?) {
+return Ok({ let mut d52 = rt::Dict::default(); d52.insert(rt::Value::Bool(false), { let mut d53 = rt::Dict::default(); d53.insert(rt::Value::str("report_action"), rt::call::load(&l_self, "self")?)?; d53.insert(rt::Value::str("stream"), rt::call::load(&l_pdf_content_stream, "pdf_content_stream")?)?; d53.insert(rt::Value::str("attachment"), rt::Value::None)?; rt::Value::dict(d53) })?; rt::Value::dict(d52) });
+}
+l_outlines_pages = rt::Value::list(vec![]);
+l_node = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_root, "root")?, &rt::Value::str("/Outlines"))?, &rt::Value::str("/First"))?;
+while true {
+rt::ops::call_method(ctx, &rt::call::load(&l_outlines_pages, "outlines_pages")?, "append", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_root, "root")?, &rt::Value::str("/Dests"))?, &rt::ops::getitem(ctx, &rt::call::load(&l_node, "node")?, &rt::Value::str("/Dest"))?)?, &rt::Value::Int(0))?))?;
+if { let c54 = rt::Value::str("/Next"); let c55 = rt::call::load(&l_node, "node")?; !rt::ops::contains(ctx, &c55, &c54)? } {
+break;
+}
+l_node = rt::ops::getitem(ctx, &rt::call::load(&l_node, "node")?, &rt::Value::str("/Next"))?;
+}
+l_outlines_pages = rt::builtins::call(ctx, "sorted", rt::Args::new().pos(rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_outlines_pages, "outlines_pages")?))?))?;
+l_has_same_number_of_outlines = rt::Value::Bool({ let c56 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_outlines_pages, "outlines_pages")?))?; let c57 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?))?; rt::ops::eq(&c56, &c57)? });
+l_has_top_level_heading = rt::Value::Bool({ let c58 = rt::ops::getitem(ctx, &rt::call::load(&l_outlines_pages, "outlines_pages")?, &rt::Value::Int(0))?; let c59 = rt::Value::Int(0); rt::ops::eq(&c58, &c59)? });
+if ((rt::ops::truth(&rt::call::load(&l_has_same_number_of_outlines, "has_same_number_of_outlines")?)?) && (rt::ops::truth(&rt::call::load(&l_has_top_level_heading, "has_top_level_heading")?)?)) {
+{
+let mut it60 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "enumerate", rt::Args::new().pos(rt::call::load(&l_outlines_pages, "outlines_pages")?))?)?;
+while let Some(v61) = it60.next()? {
+let mut u62 = rt::ops::unpack(&v61, 2)?;
+let i63 = u62.next().unwrap_or(rt::Value::None);
+l_i = i63;
+let i64 = u62.next().unwrap_or(rt::Value::None);
+l_num = i64;
+l_to = if { let c65 = rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_i, "i")?, &rt::Value::Int(1))?; let c66 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_outlines_pages, "outlines_pages")?))?; rt::ops::lt(&c65, &c66)? } { rt::ops::getitem(ctx, &rt::call::load(&l_outlines_pages, "outlines_pages")?, &rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_i, "i")?, &rt::Value::Int(1))?)? } else { rt::ops::attr(ctx, &rt::call::load(&l_reader, "reader")?, "numPages")? };
+l_attachment_writer = ctx.host.function(ctx, "odoo.tools.pdf.PdfFileWriter", rt::Args::new())?;
+{
+let mut it67 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "range", rt::Args::new().pos(rt::call::load(&l_num, "num")?).pos(rt::call::load(&l_to, "to")?))?)?;
+while let Some(v68) = it67.next()? {
+l_j = v68;
+rt::ops::call_method(ctx, &rt::call::load(&l_attachment_writer, "attachment_writer")?, "addPage", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_reader, "reader")?, "getPage", rt::Args::new().pos(rt::call::load(&l_j, "j")?))?))?;
+}
+}
+l_stream = ctx.host.function(ctx, "io.BytesIO", rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::call::load(&l_attachment_writer, "attachment_writer")?, "write", rt::Args::new().pos(rt::call::load(&l_stream, "stream")?))?;
+{
+let v69 = rt::call::load(&l_stream, "stream")?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_collected_streams, "collected_streams")?, &rt::ops::getitem(ctx, &rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?, &rt::call::load(&l_i, "i")?)?)?, rt::Value::str("stream"), v69.clone())?;
+}
+}
+}
+} else {
+{
+let mut it70 = rt::builtins::iterate(ctx, &rt::call::load(&l_res_ids_wo_stream, "res_ids_wo_stream")?)?;
+while let Some(v71) = it70.next()? {
+l_res_id = v71;
+l_individual_collected_stream = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_render_qweb_pdf_prepare_streams", rt::Args::new().kw("report_ref", rt::call::load(&l_report_ref, "report_ref")?).kw("data", rt::call::load(&l_data, "data")?).kw("res_ids", rt::Value::list(vec![rt::call::load(&l_res_id, "res_id")?])))?;
+{
+let v72 = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_individual_collected_stream, "individual_collected_stream")?, &rt::call::load(&l_res_id, "res_id")?)?, &rt::Value::str("stream"))?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_collected_streams, "collected_streams")?, &rt::call::load(&l_res_id, "res_id")?)?, rt::Value::str("stream"), v72.clone())?;
+}
+}
+}
+}
+return Ok(rt::call::load(&l_collected_streams, "collected_streams")?);
+}
+{
+let v74 = { let mut d73 = rt::Dict::default(); d73.insert(rt::Value::str("stream"), rt::call::load(&l_pdf_content_stream, "pdf_content_stream")?)?; d73.insert(rt::Value::str("attachment"), rt::Value::None)?; rt::Value::dict(d73) };
+rt::ops::setitem(ctx, &rt::call::load(&l_collected_streams, "collected_streams")?, rt::Value::Bool(false), v74.clone())?;
+}
+}
+return Ok(rt::call::load(&l_collected_streams, "collected_streams")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.actions.report._render_qweb_pdf_prepare_streams")
 }
 
-/// `ir.actions.report._render_qweb_pdf_prepare_streams`, addons/account/models/ir_actions_report.py:18-46. Not lowered.
+/// `ir.actions.report._render_qweb_pdf_prepare_streams`, addons/account/models/ir_actions_report.py:18-46
 pub fn ir_actions_report___render_qweb_pdf_prepare_streams(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::ir_actions_report___render_qweb_pdf_prepare_streams__0(ctx, args);
     }
-    rt::call::not_lowered("ir.actions.report._render_qweb_pdf_prepare_streams: name_not_resolved (odoo.tools.pdf.to_pdf_stream) at addons/account/models/ir_actions_report.py:32")
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_render_qweb_pdf_prepare_streams", args);
+let mut l_self = p.required("self")?;
+let mut l_report_ref = p.required("report_ref")?;
+let mut l_data = p.required("data")?;
+let mut l_res_ids = p.optional("res_ids")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_attachment = rt::Value::Unbound;
+let mut l_collected_streams = rt::Value::Unbound;
+let mut l_invoice = rt::Value::Unbound;
+let mut l_invoices = rt::Value::Unbound;
+let mut l_original_attachments = rt::Value::Unbound;
+let mut l_record = rt::Value::Unbound;
+let mut l_stream = rt::Value::Unbound;
+if { let c1 = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_report", rt::Args::new().pos(rt::call::load(&l_report_ref, "report_ref")?))?, "report_name")?; let c2 = rt::Value::str("account.report_original_vendor_bill"); !rt::ops::eq(&c1, &c2)? } {
+return Ok(self::ir_actions_report___render_qweb_pdf_prepare_streams__0(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_report_ref, "report_ref")?).pos(rt::call::load(&l_data, "data")?).kw("res_ids", rt::call::load(&l_res_ids, "res_ids")?))?);
+}
+l_invoices = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "browse", rt::Args::new().pos(rt::call::load(&l_res_ids, "res_ids")?))?;
+l_original_attachments = rt::ops::attr(ctx, &rt::call::load(&l_invoices, "invoices")?, "message_main_attachment_id")?;
+if !(rt::ops::truth(&rt::call::load(&l_original_attachments, "original_attachments")?)?) {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.ir_actions_report", rt::Args::new().pos(rt::Value::str("No original purchase document could be found for any of the selected purchase documents.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+l_collected_streams = rt::builtins::call(ctx, "collections.OrderedDict", rt::Args::new())?;
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_invoices, "invoices")?)?;
+while let Some(v4) = it3.next()? {
+l_invoice = v4;
+l_attachment = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_prepare_local_attachments", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "message_main_attachment_id")?, "sudo", rt::Args::new())?))?;
+if rt::ops::truth(&rt::call::load(&l_attachment, "attachment")?)? {
+l_stream = ctx.host.function(ctx, "odoo.tools.pdf.to_pdf_stream", rt::Args::new().pos(rt::call::load(&l_attachment, "attachment")?))?;
+if ((rt::ops::truth(&rt::call::load(&l_stream, "stream")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "res_model")?)?)) {
+l_record = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "res_model")?)?, "browse", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_attachment, "attachment")?, "res_id")?))?;
+{
+let flow6: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+l_stream = ctx.host.function(ctx, "odoo.tools.pdf.add_banner", rt::Args::new().pos(rt::call::load(&l_stream, "stream")?).pos({ let b5 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "name")?; if rt::ops::truth(&b5)? { b5 } else { rt::Value::str("") } }).kw("logo", rt::Value::Bool(true)))?;
+Ok(rt::Flow::Next)
+})()) };
+match flow6 {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v7)) => {
+return Ok(v7);
+}
+Ok(rt::Flow::Break) => {
+break;
+}
+Ok(rt::Flow::Continue) => {
+continue;
+}
+Err(e8) if matches!(&*e8.kind, "ArithmeticError" | "NotImplementedError" | "OverflowError" | "TypeError" | "UnicodeEncodeError" | "UnicodeError" | "ValueError" | "ZeroDivisionError" | "binascii.Error" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "zlib.error") => {
+rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "_message_log", rt::Args::new().kw("body", rt::translate::told(ctx, "odoo.addons.account.models.ir_actions_report", rt::Args::new().pos(rt::Value::str("There was an error when trying to add the banner to the original PDF.\nPlease make sure the source file is valid.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?))?;
+}
+Err(e8) => return Err(e8),
+}
+}
+}
+{
+let v10 = { let mut d9 = rt::Dict::default(); d9.insert(rt::Value::str("stream"), rt::call::load(&l_stream, "stream")?)?; d9.insert(rt::Value::str("attachment"), rt::call::load(&l_attachment, "attachment")?)?; rt::Value::dict(d9) };
+rt::ops::setitem(ctx, &rt::call::load(&l_collected_streams, "collected_streams")?, rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "id")?, v10.clone())?;
+}
+}
+}
+}
+return Ok(rt::call::load(&l_collected_streams, "collected_streams")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.actions.report._render_qweb_pdf_prepare_streams")
 }
 
 /// `ir.actions.report._render_template`, odoo/addons/base/models/ir_actions_report.py:771-791
@@ -47277,6 +47569,11 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.actions.report._render_template")
 }
 
+/// `ir.actions.report._run_wkhtmltopdf`, odoo/addons/base/models/ir_actions_report.py:514-647. Not lowered.
+pub fn ir_actions_report___run_wkhtmltopdf(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("ir.actions.report._run_wkhtmltopdf: name_not_resolved (os.unlink) at odoo/addons/base/models/ir_actions_report.py:550")
+}
+
 /// `ir.actions.report._search_model_id`, odoo/addons/base/models/ir_actions_report.py:200-218. Not lowered.
 pub fn ir_actions_report___search_model_id(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("ir.actions.report._search_model_id: generator_not_declared_eager (ir.actions.report._search_model_id.<genexpr>) at odoo/addons/base/models/ir_actions_report.py:214")
@@ -47292,6 +47589,19 @@ Ok(rt::Value::str("ir_act_report_xml"))
 /// `ir.actions.report.barcode`, odoo/addons/base/models/ir_actions_report.py:687-754. Not lowered.
 pub fn ir_actions_report__barcode(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("ir.actions.report.barcode: name_not_resolved (odoo.tools.barcode.get_barcode_font) at odoo/addons/base/models/ir_actions_report.py:707")
+}
+
+/// `ir.actions.report.get_paperformat`, odoo/addons/base/models/ir_actions_report.py:289-290
+pub fn ir_actions_report__get_paperformat(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("get_paperformat", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok({ let b1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "paperformat_id")?; if rt::ops::truth(&b1)? { b1 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "company")?, "paperformat_id")? } });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.actions.report.get_paperformat")
 }
 
 /// `ir.actions.report.report_action`, odoo/addons/base/models/ir_actions_report.py:1155-1187
@@ -48239,7 +48549,7 @@ Err(e9) if matches!(&*e9.kind, "KeyError") => {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.base.models.ir_default", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Invalid field %(model)s.%(field)s")).kw("model", rt::call::load(&l_model_name, "model_name")?).kw("field", rt::call::load(&l_field_name, "field_name")?))?));
 return Err(e);
 }
-Err(e9) if matches!(&*e9.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError") => {
+Err(e9) if matches!(&*e9.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError" | "zlib.error") => {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.base.models.ir_default", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Invalid value for %(model)s.%(field)s: %(value)s")).kw("model", rt::call::load(&l_model_name, "model_name")?).kw("field", rt::call::load(&l_field_name, "field_name")?).kw("value", rt::call::load(&l_value, "value")?))?));
 return Err(e);
 }
@@ -49715,7 +50025,7 @@ Ok(rt::Flow::Break | rt::Flow::Continue) => {}
 Err(e24) if matches!(&*e24.kind, "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.extensions.TransactionRollbackError") => {
 return Err(e24.clone());
 }
-Err(e24) if matches!(&*e24.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError") => {
+Err(e24) if matches!(&*e24.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError" | "zlib.error") => {
 l_error = rt::Value::Error(std::rc::Rc::new(e24.clone()));
 let flow46: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
 l_qweb_error_info = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_error_info", rt::Args::new().pos(rt::call::load(&l_error, "error")?).pos(rt::call::load(&l_stack, "stack")?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_stack, "stack")?, &rt::ops::neg(&rt::Value::Int(1))?)?))?;
@@ -50616,7 +50926,7 @@ Ok(rt::Value::str("Qweb Field Image"))
 
 /// `ir.qweb.field.image._get_src_data_b64`, odoo/addons/base/models/ir_qweb_fields.py:451-471. Not lowered.
 pub fn ir_qweb_field_image___get_src_data_b64(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("ir.qweb.field.image._get_src_data_b64: name_not_resolved (PIL.Image.open) at odoo/addons/base/models/ir_qweb_fields.py:463")
+    rt::call::not_lowered("ir.qweb.field.image._get_src_data_b64: name_not_resolved (PIL.Image.MIME) at odoo/addons/base/models/ir_qweb_fields.py:465")
 }
 
 /// `ir.qweb.field.image._get_src_urls`, addons/web/models/ir_qweb_fields.py:22-55. Not lowered.
@@ -53715,7 +54025,7 @@ Ok(rt::Flow::Return(v2)) => {
 return Ok(v2);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e3) if matches!(&*e3.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError") => {
+Err(e3) if matches!(&*e3.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError" | "zlib.error") => {
 }
 Err(e3) => return Err(e3),
 }
@@ -57419,7 +57729,7 @@ Ok(rt::Flow::Return(v6)) => {
 return Ok(v6);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e7) if matches!(&*e7.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError") => {
+Err(e7) if matches!(&*e7.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError" | "zlib.error") => {
 }
 Err(e7) => return Err(e7),
 }
@@ -105853,7 +106163,7 @@ break;
 Ok(rt::Flow::Continue) => {
 continue;
 }
-Err(e13) if matches!(&*e13.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError") => {
+Err(e13) if matches!(&*e13.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError" | "zlib.error") => {
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "base_field")?, "manual")?)?) {
 return Err(e13.clone());
 }
@@ -106262,7 +106572,7 @@ Ok(rt::Flow::Return(v10)) => {
 return Ok(v10);
 }
 Ok(rt::Flow::Break | rt::Flow::Continue) => {}
-Err(e11) if matches!(&*e11.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError") => {
+Err(e11) if matches!(&*e11.kind, "Exception" | "ArithmeticError" | "AssertionError" | "AttributeError" | "DeprecationWarning" | "IndexError" | "KeyError" | "LookupError" | "NameError" | "NotImplementedError" | "OverflowError" | "RecursionError" | "RuntimeError" | "StopIteration" | "SyntaxError" | "TypeError" | "UnboundLocalError" | "UnicodeEncodeError" | "UnicodeError" | "UserWarning" | "ValueError" | "Warning" | "ZeroDivisionError" | "binascii.Error" | "odoo.addons.base.models.ir_qweb.QWebError" | "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.RedirectWarning" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError" | "odoo.tools.pdf.DependencyError" | "odoo.tools.pdf.PdfReadError" | "psycopg2.errors.ExclusionViolation" | "psycopg2.errors.ReadOnlySqlTransaction" | "psycopg2.errors.UniqueViolation" | "psycopg2.extensions.TransactionRollbackError" | "zlib.error") => {
 l_e = rt::Value::Error(std::rc::Rc::new(e11.clone()));
 let flow13: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_is_install")?)? {
@@ -114915,6 +115225,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
     rt::Method { model: "ir.actions.report", name: "_as_query", f: base___as_query },
     rt::Method { model: "ir.actions.report", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.actions.report", name: "_build_wkhtmltopdf_args", f: ir_actions_report___build_wkhtmltopdf_args },
     rt::Method { model: "ir.actions.report", name: "_cache@get", f: base___cache_get },
     rt::Method { model: "ir.actions.report", name: "_check_access", f: base___check_access },
     rt::Method { model: "ir.actions.report", name: "_check_company_domain", f: base___check_company_domain },
@@ -114991,6 +115302,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "_render_qweb_html", f: ir_actions_report___render_qweb_html },
     rt::Method { model: "ir.actions.report", name: "_render_qweb_pdf_prepare_streams", f: ir_actions_report___render_qweb_pdf_prepare_streams },
     rt::Method { model: "ir.actions.report", name: "_render_template", f: ir_actions_report___render_template },
+    rt::Method { model: "ir.actions.report", name: "_run_wkhtmltopdf", f: ir_actions_report___run_wkhtmltopdf },
     rt::Method { model: "ir.actions.report", name: "_search", f: base___search },
     rt::Method { model: "ir.actions.report", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "ir.actions.report", name: "_search_model_id", f: ir_actions_report___search_model_id },
@@ -115015,6 +115327,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "get_base_url", f: base__get_base_url },
     rt::Method { model: "ir.actions.report", name: "get_empty_list_help", f: base__get_empty_list_help },
     rt::Method { model: "ir.actions.report", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.actions.report", name: "get_paperformat", f: ir_actions_report__get_paperformat },
     rt::Method { model: "ir.actions.report", name: "get_property_definition", f: base__get_property_definition },
     rt::Method { model: "ir.actions.report", name: "has_access", f: base__has_access },
     rt::Method { model: "ir.actions.report", name: "is_transient", f: base__is_transient },

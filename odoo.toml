@@ -1097,7 +1097,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
@@ -1108,7 +1108,7 @@ calls = [
     # hashing, and a table that groups rows
     "encode", "hexdigest",
     # what else has no place here
-    "mail.thread._notify_get_classified_recipients_iterator", "ir.qweb._get_asset_links", "ir.qweb._get_error_info",
+    "mail.thread._notify_get_classified_recipients_iterator", "ir.qweb._get_asset_links", "ir.qweb._get_error_info", "ir.actions.report.get_wkhtmltopdf_state",
     "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
     "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
     # master data
@@ -1136,6 +1136,7 @@ calls = [
 # written by hand here is left to compile.
 [boundary.instead]
 "ir.qweb._get_asset_links" = "the database has the bundles that Odoo made of its files"
+"ir.actions.report.get_wkhtmltopdf_state" = "no program that makes a PDF is started here"
 "ir.qweb._get_error_info" = "where a template failed is told in Python's own terms"
 "mail.thread._notify_get_classified_recipients_iterator" = "no mail is sent here, and other addons add to whom one goes"
 "odoo.tools.mail.html2plaintext" = "lxml reads the HTML, and no text message is sent here"
@@ -1233,6 +1234,9 @@ ore = ["addons/account/models/product.py", "addons/account/models/decimal_precis
 "psycopg2.errors.UniqueViolation" = "Exception"
 "odoo.addons.base.models.ir_qweb.QWebError" = "Exception"
 "psycopg2.extensions.TransactionRollbackError" = "Exception"
+"zlib.error" = "Exception"
+"odoo.tools.pdf.PdfReadError" = "Exception"
+"odoo.tools.pdf.DependencyError" = "Exception"
 "psycopg2.errors.ReadOnlySqlTransaction" = "Exception"
 "odoo.exceptions.ValidationError" = "odoo.exceptions.UserError"
 "binascii.Error" = "ValueError"
