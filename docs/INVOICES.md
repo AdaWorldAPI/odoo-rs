@@ -138,16 +138,15 @@ database with 17 such moves, for 122 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,483 | 2,233 | 59 | 191 | 0 |
+| 2,483 | 2,236 | 90 | 157 | 0 |
 
-106 methods are the same on every move, those among them that open a view, a
-wizard or a report. The 59 calls are of five methods:
-
-- one that renders the template of a mail (3);
-- one that prints a PDF, one of the import mixin, which is left out, and
-  `_auto_init`, which Odoo refuses as well (51);
-- `_update_order_line_info` where the database refuses the new line, in Odoo with
-  the whole row in its message (5).
+Measured before the last changes, which were then tried call by call: 14 of the
+90 were a PDF, which is refused now in Odoo's words for a server without
+`wkhtmltopdf`; 17 were what an import clears; 5 were a line that the database
+refuses, whose message has the whole row and is the same. What is left are the
+link and the code for paying in the portal (34), whose wizard belongs to another
+addon, `_auto_init`, which Odoo refuses as well (17), and sending with the
+template of a mail (3).
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,
@@ -158,9 +157,9 @@ changed from them, and have a `NewId` as their id.
 
 What a notification of a move says, whom it goes to and its links come from Odoo's
 code here too. In that database an addon adds to these methods, so that they are
-counted among the 191.
+counted among the 157.
 
-The 191 are of methods that an addon installed there, and not compiled, defines
+The 157 are of methods that an addon installed there, and not compiled, defines
 again. A method called this way does not get that addon's part and nothing says
 so: the check of redefinitions (`harvest/lower/odoo.overrides.tsv`) covers only
 what the actions reach. Not called are the context managers and
