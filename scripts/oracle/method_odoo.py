@@ -11,10 +11,12 @@ import collections
 import json
 import os
 
+# All moves and their items, those that the call made among them: they have the
+# same ids in both, since every sequence is set back after a call.
 STATE = """SELECT md5(COALESCE(string_agg(row, '|' ORDER BY of, id), '')) FROM (
-    SELECT 'move' AS of, id, (to_jsonb(m) - '{create_date,write_date}'::text[])::text AS row FROM account_move m WHERE id <= %(last)s
+    SELECT 'move' AS of, id, (to_jsonb(m) - '{create_date,write_date}'::text[])::text AS row FROM account_move m
     UNION ALL
-    SELECT 'line', id, (to_jsonb(l) - '{create_date,write_date}'::text[])::text FROM account_move_line l WHERE move_id <= %(last)s) rows"""
+    SELECT 'line', id, (to_jsonb(l) - '{create_date,write_date}'::text[])::text FROM account_move_line l) rows"""
 
 
 def sequences(before=None):
@@ -40,8 +42,6 @@ def plain(value):
 # Some of these methods commit what they did so far.
 env.cr.commit = lambda: None
 real_rollback = env.cr.rollback
-env.cr.execute("SELECT COALESCE(max(id), 0) FROM account_move")
-last = env.cr.fetchone()[0]
 asked = dict.fromkeys(json.loads(line)[0] for line in open(os.environ["ASK"]))
 of = {name: [c.__module__ for c in type(env["account.move"]).__mro__ if name in vars(c)] for name in asked}
 print("DEFINED " + json.dumps(of), flush=True)
@@ -56,7 +56,7 @@ for line in open(os.environ["ASK"]):
     try:
         gave = repr(plain(getattr(moves, name)()))
         moves.env.flush_all()
-        env.cr.execute(STATE, {"last": last})
+        env.cr.execute(STATE)
         said = ["gave", gave, env.cr.fetchone()[0]]
     except Exception as e:
         kind = type(e)
