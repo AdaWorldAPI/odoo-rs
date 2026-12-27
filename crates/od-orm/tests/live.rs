@@ -1726,6 +1726,13 @@ fn a_computed_list_of_a_form_is_computed_again() {
     assert!(ids.py_eq(&Value::list(vec![Value::Int(1)])));
     ops::setitem(&ctx, &one, Value::str("kind"), Value::str("other")).unwrap();
     // There is no such method here, which says that it was asked for.
-    let asked = list().unwrap_err().message;
-    assert_eq!(asked, "doc.picked is computed by _picked");
+    let asked = || list().unwrap_err().message;
+    assert_eq!(asked(), "doc.picked is computed by _picked");
+    // A line that comes to the document does not make a list of itself alone.
+    let given = Args::new().pos(dict("doc_id", one.clone()));
+    let none = Value::records("line", vec![], common::root());
+    let line = ops::call_method(&ctx, &none, "new", given).unwrap();
+    ops::setitem(&ctx, &line, Value::str("doc_id"), Value::Bool(false)).unwrap();
+    ops::setitem(&ctx, &line, Value::str("doc_id"), one.clone()).unwrap();
+    assert_eq!(asked(), "doc.picked is computed by _picked");
 }

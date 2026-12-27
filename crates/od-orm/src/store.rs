@@ -1404,17 +1404,20 @@ impl Store {
             let known = |of: i64| {
                 let rows = self.0.rows.borrow();
                 let row = rows.get(owner).and_then(|rows| rows.get(&of));
-                row.and_then(|row| row.lists.get(list).cloned().flatten())
+                row.and_then(|row| row.lists.get(list).cloned())
             };
             for of in from.iter().filter(|of| is_form(owner, **of)) {
-                if let Some(mut ids) = known(*of) {
+                if let Some(mut ids) = known(*of).flatten() {
                     ids.retain(|other| *other != id);
                     self.put_list(owner, *of, field, ids);
                 }
             }
             for of in to.iter().filter(|of| is_form(owner, **of)) {
-                if self.in_domain(ctx, field, id, env)? {
-                    let mut ids = known(*of).unwrap_or_default();
+                let known = known(*of);
+                // One that is to be computed stays so: a list with nothing but
+                // this record in it would be taken for all of it.
+                if known != Some(None) && self.in_domain(ctx, field, id, env)? {
+                    let mut ids = known.flatten().unwrap_or_default();
                     ids.push(id);
                     once(&mut ids);
                     self.put_list(owner, *of, field, ids);
