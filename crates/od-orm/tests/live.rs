@@ -374,6 +374,59 @@ fn nothing_is_kept_from_within_a_savepoint() {
     );
 }
 
+/// What waits for the changes to be kept goes when they do.
+#[test]
+fn a_rollback_forgets_what_waits_for_the_commit() {
+    let (_, store, _) = open();
+    let ctx = Ctx::new(store.host(), od_generated::METHODS, 12).with_classes(od_generated::CLASSES);
+    let cursor = store.env_attr(&Env::default(), "cr").unwrap();
+    let on_cursor = |name| ops::call_method(&ctx, &cursor, name, Args::new()).unwrap();
+    let ran = Rc::new(Flag::new(0));
+    let wait = || {
+        let ran = Rc::clone(&ran);
+        let work = call::func("work", move |_, _| {
+            ran.set(ran.get() + 1);
+            Ok(Value::None)
+        });
+        let waiting = ops::attr(&ctx, &cursor, "precommit").unwrap();
+        ops::call_method(&ctx, &waiting, "add", Args::new().pos(work)).unwrap();
+    };
+    on_cursor("commit");
+    wait();
+    on_cursor("rollback");
+    on_cursor("commit");
+    assert_eq!(ran.get(), 0);
+    wait();
+    on_cursor("commit");
+    assert_eq!(ran.get(), 1);
+}
+
+/// A savepoint is open until it is released, so also while its end writes what
+/// is due.
+#[test]
+fn nothing_is_kept_while_a_savepoint_ends() {
+    const METHODS: &[Method] = &[Method {
+        model: "line",
+        name: "_rank",
+        f: |ctx, args| {
+            let env = ops::attr(ctx, &args.pos[0], "env")?;
+            let cursor = ops::attr(ctx, &env, "cr")?;
+            ops::call_method(ctx, &cursor, "commit", Args::new())
+        },
+    }];
+    let (asked, store, ctx) = open_with(METHODS);
+    let within = savepoint(&store, &ctx, true);
+    let line = Value::records("line", vec![1], common::root());
+    let given = Args::new().pos(dict("active", Value::Bool(false)));
+    ops::call_method(&ctx, &line, "write", given).unwrap();
+    let refused = (within.exit)(&ctx, None).unwrap_err();
+    assert_eq!(&*refused.message, "env.cr.commit() within a savepoint");
+    assert!(asked.since("SAVEPOINT od_kept").is_empty());
+    // It is over, also after an error.
+    let cursor = store.env_attr(&Env::default(), "cr").unwrap();
+    ops::call_method(&ctx, &cursor, "commit", Args::new()).unwrap();
+}
+
 #[test]
 fn fields_get_takes_its_fields_by_name_as_well() {
     let (_, _store, ctx) = open();

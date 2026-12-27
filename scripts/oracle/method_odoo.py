@@ -16,9 +16,10 @@ import traceback
 from odoo import models
 
 # All moves and their items, those that the call made among them: they have the
-# same ids in both, since every sequence is set back after a call.
+# same ids in both, since every sequence is set back after a call. The token of
+# a move's page is random, so of that only whether there is one.
 STATE = """SELECT md5(COALESCE(string_agg(row, '|' ORDER BY of, id), '')) FROM (
-    SELECT 'move' AS of, id, (to_jsonb(m) - '{create_date,write_date,access_token}'::text[])::text AS row FROM account_move m
+    SELECT 'move' AS of, id, ((to_jsonb(m) - '{create_date,write_date}'::text[]) || jsonb_build_object('access_token', access_token <> ''))::text AS row FROM account_move m
     UNION ALL
     SELECT 'line', id, (to_jsonb(l) - '{create_date,write_date}'::text[])::text FROM account_move_line l) rows"""
 
