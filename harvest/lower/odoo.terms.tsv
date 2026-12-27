@@ -547,6 +547,7 @@ odoo.addons.product.models.product_template_attribute_value	"You cannot change t
 odoo.addons.product.models.product_template_attribute_value	"You cannot update related variants from the values. Please update related values from the variants."
 odoo.addons.snailmail.models.snailmail_letter	"Letter sent by post with Snailmail"
 odoo.addons.web.models.models	"Warnings"
+odoo.addons.web.models.models	"You don't have access to this record"
 odoo.orm.domains	"Unsupported operator on %(field_label)s %(model_label)s in %(domain)s"
 odoo.orm.fields_relational	"No inverse field \"%(inverse_field)s\" found for \"%(comodel)s\""
 odoo.orm.models	"\nUser: %(user)s\nGroups: %(allowed_groups_msg)s"

@@ -90,7 +90,7 @@ execute	SQL	51	odoo/sql_db.py:202,odoo/sql_db.py:420	-
 execute_query	ORM	31	odoo/orm/environments.py:527	-
 execute_query_dict	ORM	4	odoo/orm/environments.py:537	-
 execute_values	SQL	2	odoo/sql_db.py:478	-
-exists	ORM	21	odoo/orm/models.py:5563	-
+exists	ORM	22	odoo/orm/models.py:5563	-
 fetch	ORM	9	odoo/orm/models.py:3780	-
 fetchall	NOT_FOUND	19	-	-
 fetchone	NOT_FOUND	12	-	-

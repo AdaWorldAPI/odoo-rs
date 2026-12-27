@@ -934,8 +934,8 @@
     "res.users._is_admin",
     "res.users._is_system"
   ],
-  "lowered": 3040,
-  "not_lowered": 112,
+  "lowered": 3041,
+  "not_lowered": 110,
   "units": {
     "odoo::_unknown::_description@get": "odoo/addons/base/models/ir_model.py:212-212",
     "odoo::_unknown::_name@get": "odoo/addons/base/models/ir_model.py:211-211",
@@ -2139,7 +2139,6 @@
     "odoo::base::_notify_get_reply_to": "addons/mail/models/models.py:648-673",
     "odoo::base::_notify_get_reply_to_batch": "addons/mail/models/models.py:675-741",
     "odoo::base::_notify_get_reply_to_formatted_email": "addons/mail/models/models.py:743-780",
-    "odoo::base::_onchange_methods@get": "odoo/orm/models.py:560-594",
     "odoo::base::_order_field_to_sql": "odoo/orm/models.py:5281-5340",
     "odoo::base::_order_to_sql": "odoo/orm/models.py:5243-5279",
     "odoo::base::_parent_name@get": "odoo/orm/models.py:435-435",
@@ -4243,6 +4242,7 @@
     "base._mail_get_partners.<genexpr>": "reads only, and unique() and browse() take all of it",
     "base._table_sql.<genexpr>": "reads what nothing changes",
     "base.try_lock_for_update.<genexpr>": "a set takes all of it at once",
+    "base.web_read.<genexpr>": "OrderedSet() takes all of it, and next() the first of what nothing changes",
     "collections.abc.ItemsView.__iter__": "what asks for it changes nothing that it reads",
     "collections.abc.KeysView.__iter__": "what asks for it changes nothing that it reads",
     "collections.abc.Set.__and__.<genexpr>": "what asks for it changes nothing that it reads",
@@ -4305,7 +4305,7 @@
     {
       "reason": "name_not_resolved",
       "remedy": "add a slice module, an alias or a polyfill primitive",
-      "count": 83,
+      "count": 82,
       "items": [
         "account.account._get_closest_parent_account stops at addons/account/models/account_account.py:645: bisect.bisect_left",
         "account.account.default_get stops at addons/account/models/account_account.py:726: contextlib.suppress",
@@ -4313,7 +4313,6 @@
         "account.tax._constrains_name stops at addons/account/models/account_tax.py:236: odoo.tools.split_every",
         "base._alias_get_error stops at addons/mail/models/models.py:796: odoo.addons.mail.tools.alias_error.AliasError",
         "base._cache stops at odoo/orm/models.py:6725: odoo.orm.models.RecordCache",
-        "base._onchange_methods stops at odoo/orm/models.py:569: inspect.getmembers",
         "base._search_display_name stops at odoo/orm/models.py:1492: contextlib.suppress",
         "base.lock_for_update stops at odoo/orm/models.py:5608: odoo.exceptions.LockError",
         "ir.actions.report._render_qweb_pdf_prepare_streams stops at odoo/addons/base/models/ir_actions_report.py:843: io.BytesIO",
@@ -4529,14 +4528,13 @@
     {
       "reason": "generator_not_declared_eager",
       "remedy": "declare it in [generators] with the reason",
-      "count": 18,
+      "count": 17,
       "items": [
         "account.account._search_account_root stops at addons/account/models/account_account.py:406: account.account._search_account_root.<genexpr>",
         "account.account._search_internal_group stops at addons/account/models/account_account.py:670: account.account._search_internal_group.<genexpr>",
         "account.account.tag._translate_tax_tags stops at addons/account/models/account_account_tag.py:124: account.account.tag._translate_tax_tags.<genexpr>",
         "account.move.line._search_payment_date stops at addons/account/models/account_move_line.py:1373: account.move.line._search_payment_date.<genexpr>",
         "base._modified_triggers stops at odoo/orm/models.py:6882: base._modified_triggers",
-        "base.web_read stops at addons/web/models/models.py:227: base.web_read.<genexpr>",
         "ir.actions.report._search_model_id stops at odoo/addons/base/models/ir_actions_report.py:214: ir.actions.report._search_model_id.<genexpr>",
         "mail.alias._check_unique stops at addons/mail/models/mail_alias.py:321: mail.alias._check_unique.<genexpr>",
         "mail.thread._notify_get_classified_recipients_iterator stops at addons/mail/models/mail_thread.py:3537: mail.thread._notify_get_classified_recipients_iterator",

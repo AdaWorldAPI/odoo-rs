@@ -43638,11 +43638,6 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "base._notify_get_reply_to_formatted_email")
 }
 
-/// `base._onchange_methods`, odoo/orm/models.py:560-594. Not lowered.
-pub fn base___onchange_methods_get(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("base._onchange_methods: name_not_resolved (inspect.getmembers) at odoo/orm/models.py:569")
-}
-
 /// `base._order_field_to_sql`, odoo/orm/models.py:5281-5340
 pub fn base___order_field_to_sql(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -45214,9 +45209,387 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "base.update")
 }
 
-/// `base.web_read`, addons/web/models/models.py:108-320. Not lowered.
-pub fn base__web_read(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("base.web_read: generator_not_declared_eager (base.web_read.<genexpr>) at addons/web/models/models.py:227")
+/// `base.web_read`, addons/web/models/models.py:108-320
+pub fn base__web_read(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("web_read", args);
+let mut l_self = p.required("self")?;
+let mut l_specification = p.required("specification")?;
+p.finish()?;
+let mut l_cleanup = rt::Value::Unbound;
+let mut l_co_record = rt::Value::Unbound;
+let mut l_co_record_exists = rt::Value::Unbound;
+let mut l_co_records = rt::Value::Unbound;
+let mut l_co_records_ids = rt::Value::Unbound;
+let mut l_extra_fields = rt::Value::Unbound;
+let mut l_field = rt::Value::Unbound;
+let mut l_field_name = rt::Value::Unbound;
+let mut l_field_spec = rt::Value::Unbound;
+let mut l_field_spec_has_fields = rt::Value::Unbound;
+let mut l_field_spec_order = rt::Value::Unbound;
+let mut l_fields_to_read = rt::Value::Unbound;
+let mut l_has_co_records = rt::Value::Unbound;
+let mut l_has_model_read_access = rt::Value::Unbound;
+let mut l_ids_to_read = rt::Value::Unbound;
+let mut l_limit = rt::Value::Unbound;
+let mut l_many2one_data = rt::Value::Unbound;
+let mut l_next_values = rt::Value::Unbound;
+let mut l_old_values = rt::Value::Unbound;
+let mut l_order_key = rt::Value::Unbound;
+let mut l_property_ = rt::Value::Unbound;
+let mut l_property_name = rt::Value::Unbound;
+let mut l_rec = rt::Value::Unbound;
+let mut l_record = rt::Value::Unbound;
+let mut l_record_values = rt::Value::Unbound;
+let mut l_records = rt::Value::Unbound;
+let mut l_reference_read = rt::Value::Unbound;
+let mut l_spec = rt::Value::Unbound;
+let mut l_vals = rt::Value::Unbound;
+let mut l_values = rt::Value::Unbound;
+let mut l_values_by_id = rt::Value::Unbound;
+let mut l_values_list = rt::Value::Unbound;
+let mut l_x2many_data = rt::Value::Unbound;
+l_fields_to_read = { let b1 = rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::call::load(&l_specification, "specification")?))?; if rt::ops::truth(&b1)? { b1 } else { rt::Value::list(vec![rt::Value::str("id")]) } };
+if { let c2 = rt::call::load(&l_fields_to_read, "fields_to_read")?; let c3 = rt::Value::list(vec![rt::Value::str("id")]); rt::ops::eq(&c2, &c3)? } {
+l_values_list = { let mut x4: Vec<rt::Value> = Vec::new(); let mut it5 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_ids")?)?; let mut l_id_ = rt::Value::Unbound;
+while let Some(v6) = it5.next()? { l_id_ = v6;
+x4.push({ let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("id"), rt::call::load(&l_id_, "id_")?)?; rt::Value::dict(d7) }); } rt::Value::list(x4) };
+} else {
+l_values_list = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "read", rt::Args::new().pos(rt::call::load(&l_fields_to_read, "fields_to_read")?).kw("load", rt::Value::None))?;
+}
+if !(rt::ops::truth(&rt::call::load(&l_values_list, "values_list")?)?) {
+return Ok(rt::call::load(&l_values_list, "values_list")?);
+}
+l_cleanup = {
+rt::func("cleanup", move |ctx, args| {
+let mut p = rt::Params::new("cleanup", args);
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+if !(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("id"))?)?) {
+{
+let v9 = { let b8 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("id"))?, "origin")?; if rt::ops::truth(&b8)? { b8 } else { rt::Value::Bool(false) } };
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("id"), v9.clone())?;
+}
+}
+return Ok(rt::call::load(&l_vals, "vals")?);
+Ok(rt::Value::None)
+})
+};
+{
+let mut it10 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_specification, "specification")?, "items", rt::Args::new())?)?;
+while let Some(v11) = it10.next()? {
+let mut u12 = rt::ops::unpack(&v11, 2)?;
+let i13 = u12.next().unwrap_or(rt::Value::None);
+l_field_name = i13;
+let i14 = u12.next().unwrap_or(rt::Value::None);
+l_field_spec = i14;
+l_field = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, "get", rt::Args::new().pos(rt::call::load(&l_field_name, "field_name")?))?;
+if { let c15 = rt::call::load(&l_field, "field")?; let c16 = rt::Value::None; rt::ops::is(&c15, &c16) } {
+continue;
+}
+if { let c17 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c18 = rt::Value::str("many2one"); rt::ops::eq(&c17, &c18)? } {
+if { let c19 = rt::Value::str("fields"); let c20 = rt::call::load(&l_field_spec, "field_spec")?; !rt::ops::contains(ctx, &c20, &c19)? } {
+{
+let mut it21 = rt::builtins::iterate(ctx, &rt::call::load(&l_values_list, "values_list")?)?;
+while let Some(v22) = it21.next()? {
+l_values = v22;
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?).pos(rt::class::named(ctx, "odoo.orm.identifiers.NewId")?))?)? {
+{
+let v23 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?, "origin")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::call::load(&l_field_name, "field_name")?, v23.clone())?;
+}
+}
+}
+}
+continue;
+}
+l_co_records = rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_field_name, "field_name")?)?;
+if { let c24 = rt::Value::str("context"); let c25 = rt::call::load(&l_field_spec, "field_spec")?; rt::ops::contains(ctx, &c25, &c24)? } {
+l_co_records = rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "with_context", rt::Args::new().star_kw(&rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("context"))?)?)?;
+}
+l_extra_fields = rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("fields"))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_extra_fields, "extra_fields")?, "pop", rt::Args::new().pos(rt::Value::str("display_name")).pos(rt::Value::None))?;
+l_many2one_data = { let mut d26 = rt::Dict::default(); let mut it27 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "web_read", rt::Args::new().pos(rt::call::load(&l_extra_fields, "extra_fields")?))?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v28) = it27.next()? { l_vals = v28;
+d26.insert(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("id"))?, rt::call::call(ctx, &rt::call::load(&l_cleanup, "cleanup")?, rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?)?; } rt::Value::dict(d26) };
+if { let c29 = rt::Value::str("display_name"); let c30 = rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("fields"))?; rt::ops::contains(ctx, &c30, &c29)? } {
+{
+let mut it31 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "sudo", rt::Args::new())?)?;
+while let Some(v32) = it31.next()? {
+l_rec = v32;
+{
+let v33 = rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "display_name")?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_many2one_data, "many2one_data")?, &rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "id")?)?, rt::Value::str("display_name"), v33.clone())?;
+}
+}
+}
+}
+{
+let mut it34 = rt::builtins::iterate(ctx, &rt::call::load(&l_values_list, "values_list")?)?;
+while let Some(v35) = it34.next()? {
+l_values = v35;
+if { let c36 = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?; let c37 = rt::Value::Bool(false); rt::ops::is(&c36, &c37) } {
+continue;
+}
+l_vals = rt::ops::getitem(ctx, &rt::call::load(&l_many2one_data, "many2one_data")?, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?)?;
+{
+let v39 = { let b38 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("id"))?; if !rt::ops::truth(&b38)? { b38 } else { rt::call::load(&l_vals, "vals")? } };
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::call::load(&l_field_name, "field_name")?, v39.clone())?;
+}
+}
+}
+} else if { let c40 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c41 = rt::Value::tuple(vec![rt::Value::str("one2many"), rt::Value::str("many2many")]); rt::ops::contains(ctx, &c41, &c40)? } {
+if !(rt::ops::truth(&rt::call::load(&l_field_spec, "field_spec")?)?) {
+continue;
+}
+l_co_records = rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_field_name, "field_name")?)?;
+l_field_spec_order = rt::ops::call_method(ctx, &rt::call::load(&l_field_spec, "field_spec")?, "get", rt::Args::new().pos(rt::Value::str("order")))?;
+l_field_spec_has_fields = rt::Value::Bool({ let c42 = rt::Value::str("fields"); let c43 = rt::call::load(&l_field_spec, "field_spec")?; rt::ops::contains(ctx, &c43, &c42)? });
+l_has_co_records = rt::builtins::call(ctx, "any", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_co_records, "co_records")?, "ids")?))?;
+l_has_model_read_access = { let b44 = rt::call::load(&l_has_co_records, "has_co_records")?; if !rt::ops::truth(&b44)? { b44 } else { rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_co_records, "co_records")?, "env")?, &rt::Value::str("ir.model.access"))?, "check", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_co_records, "co_records")?, "_name")?).pos(rt::Value::str("read")).kw("raise_exception", rt::Value::Bool(false)))? } };
+if ((rt::ops::truth(&rt::call::load(&l_field_spec_order, "field_spec_order")?)?) && (rt::ops::truth(&rt::call::load(&l_has_co_records, "has_co_records")?)?)) {
+if !(rt::ops::truth(&rt::call::load(&l_has_model_read_access, "has_model_read_access")?)?) {
+l_co_records = rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "browse", rt::Args::new())?;
+} else {
+{
+let flow45: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+l_co_records = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "with_context", rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_co_records, "co_records")?, "ids")?])])).kw("order", rt::call::load(&l_field_spec_order, "field_spec_order")?))?, "with_context", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_co_records, "co_records")?, "env")?, "context")?))?;
+Ok(rt::Flow::Next)
+})()) };
+match flow45 {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v46)) => {
+return Ok(v46);
+}
+Ok(rt::Flow::Break) => {
+break;
+}
+Ok(rt::Flow::Continue) => {
+continue;
+}
+Err(e47) if matches!(&*e47.kind, "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError" | "odoo.exceptions.UserError" | "odoo.exceptions.ValidationError") => {
+l_co_records = rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "browse", rt::Args::new())?;
+}
+Err(e47) => return Err(e47),
+}
+}
+}
+} else if ((rt::ops::truth(&rt::call::load(&l_field_spec_has_fields, "field_spec_has_fields")?)?) && (rt::ops::truth(&rt::call::load(&l_has_model_read_access, "has_model_read_access")?)?)) {
+l_co_records = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "with_context", rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, "_filtered_access", rt::Args::new().pos(rt::Value::str("read")))?, "with_context", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_co_records, "co_records")?, "env")?, "context")?))?;
+}
+if ((rt::ops::truth(&rt::call::load(&l_has_co_records, "has_co_records")?)?) && (((rt::ops::truth(&rt::call::load(&l_field_spec_order, "field_spec_order")?)?) || (rt::ops::truth(&rt::call::load(&l_field_spec_has_fields, "field_spec_has_fields")?)?)))) {
+l_co_records_ids = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_co_records, "co_records")?, "ids")?))?;
+{
+let mut it48 = rt::builtins::iterate(ctx, &rt::call::load(&l_values_list, "values_list")?)?;
+while let Some(v49) = it48.next()? {
+l_values = v49;
+{
+let v55 = { let mut x50: Vec<rt::Value> = Vec::new(); let mut it51 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?)?; let mut l_id_ = rt::Value::Unbound;
+while let Some(v52) = it51.next()? { l_id_ = v52;
+if { let c53 = rt::call::load(&l_id_, "id_")?; let c54 = rt::call::load(&l_co_records_ids, "co_records_ids")?; rt::ops::contains(ctx, &c54, &c53)? } { x50.push(rt::call::load(&l_id_, "id_")?); } } rt::Value::list(x50) };
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::call::load(&l_field_name, "field_name")?, v55.clone())?;
+}
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_field_spec_order, "field_spec_order")?)? {
+l_order_key = { let mut d56 = rt::Dict::default(); let mut it57 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "enumerate", rt::Args::new().pos(rt::call::load(&l_co_records, "co_records")?))?)?; let mut l_co_record = rt::Value::Unbound;
+let mut l_index = rt::Value::Unbound;
+while let Some(v58) = it57.next()? { let mut u59 = rt::ops::unpack(&v58, 2)?;
+let i60 = u59.next().unwrap_or(rt::Value::None);
+l_index = i60;
+let i61 = u59.next().unwrap_or(rt::Value::None);
+l_co_record = i61;
+d56.insert(rt::ops::attr(ctx, &rt::call::load(&l_co_record, "co_record")?, "id")?, rt::call::load(&l_index, "index")?)?; } rt::Value::dict(d56) };
+{
+let mut it62 = rt::builtins::iterate(ctx, &rt::call::load(&l_values_list, "values_list")?)?;
+while let Some(v63) = it62.next()? {
+l_values = v63;
+{
+let v64 = rt::builtins::call(ctx, "sorted", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?).kw("key", rt::ops::attr(ctx, &rt::call::load(&l_order_key, "order_key")?, "__getitem__")?))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::call::load(&l_field_name, "field_name")?, v64.clone())?;
+}
+}
+}
+}
+if { let c65 = rt::Value::str("context"); let c66 = rt::call::load(&l_field_spec, "field_spec")?; rt::ops::contains(ctx, &c66, &c65)? } {
+l_co_records = rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "with_context", rt::Args::new().star_kw(&rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("context"))?)?)?;
+}
+if rt::ops::truth(&rt::call::load(&l_field_spec_has_fields, "field_spec_has_fields")?)? {
+l_limit = rt::ops::call_method(ctx, &rt::call::load(&l_field_spec, "field_spec")?, "get", rt::Args::new().pos(rt::Value::str("limit")))?;
+if { let c67 = rt::call::load(&l_limit, "limit")?; let c68 = rt::Value::None; !rt::ops::is(&c67, &c68) } {
+l_ids_to_read = rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?, rt::Args::new().pos({ let mut x69: Vec<rt::Value> = Vec::new(); let mut it70 = rt::builtins::iterate(ctx, &rt::call::load(&l_values_list, "values_list")?)?; let mut l_id_ = rt::Value::Unbound;
+let mut l_values = rt::Value::Unbound;
+while let Some(v71) = it70.next()? { l_values = v71;
+let mut it72 = rt::builtins::iterate(ctx, &rt::ops::slice(&rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?, &rt::Value::None, &rt::call::load(&l_limit, "limit")?)?)?; while let Some(v73) = it72.next()? { l_id_ = v73;
+x69.push(rt::call::load(&l_id_, "id_")?); } } rt::generator(x69) }))?;
+l_co_records = rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "browse", rt::Args::new().pos(rt::call::load(&l_ids_to_read, "ids_to_read")?))?;
+}
+l_x2many_data = { let mut d74 = rt::Dict::default(); let mut it75 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_co_records, "co_records")?, "web_read", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("fields"))?))?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v76) = it75.next()? { l_vals = v76;
+d74.insert(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("id"))?, rt::call::load(&l_vals, "vals")?)?; } rt::Value::dict(d74) };
+{
+let mut it77 = rt::builtins::iterate(ctx, &rt::call::load(&l_values_list, "values_list")?)?;
+while let Some(v78) = it77.next()? {
+l_values = v78;
+{
+let v84 = { let mut x79: Vec<rt::Value> = Vec::new(); let mut it80 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?)?; let mut l_id_ = rt::Value::Unbound;
+while let Some(v81) = it80.next()? { l_id_ = v81;
+x79.push({ let b82 = rt::ops::call_method(ctx, &rt::call::load(&l_x2many_data, "x2many_data")?, "get", rt::Args::new().pos(rt::call::load(&l_id_, "id_")?))?; if rt::ops::truth(&b82)? { b82 } else { { let mut d83 = rt::Dict::default(); d83.insert(rt::Value::str("id"), rt::call::load(&l_id_, "id_")?)?; rt::Value::dict(d83) } } }); } rt::Value::list(x79) };
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::call::load(&l_field_name, "field_name")?, v84.clone())?;
+}
+}
+}
+}
+} else if { let c85 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c86 = rt::Value::tuple(vec![rt::Value::str("reference"), rt::Value::str("many2one_reference")]); rt::ops::contains(ctx, &c86, &c85)? } {
+if !(rt::ops::truth(&rt::call::load(&l_field_spec, "field_spec")?)?) {
+continue;
+}
+l_values_by_id = { let mut d87 = rt::Dict::default(); let mut it88 = rt::builtins::iterate(ctx, &rt::call::load(&l_values_list, "values_list")?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v89) = it88.next()? { l_vals = v89;
+d87.insert(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("id"))?, rt::call::load(&l_vals, "vals")?)?; } rt::Value::dict(d87) };
+{
+let mut it90 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v91) = it90.next()? {
+l_record = v91;
+if !(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::call::load(&l_field_name, "field_name")?)?)?) {
+continue;
+}
+l_record_values = rt::ops::getitem(ctx, &rt::call::load(&l_values_by_id, "values_by_id")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?)?;
+if { let c92 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c93 = rt::Value::str("reference"); rt::ops::eq(&c92, &c93)? } {
+l_co_record = rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::call::load(&l_field_name, "field_name")?)?;
+} else {
+if !(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "model_field")?)?)?) {
+{
+let v94 = rt::Value::Bool(false);
+rt::ops::setitem(ctx, &rt::call::load(&l_record_values, "record_values")?, rt::call::load(&l_field_name, "field_name")?, v94.clone())?;
+}
+continue;
+}
+l_co_record = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "model_field")?)?)?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::call::load(&l_field_name, "field_name")?)?))?;
+}
+if { let c95 = rt::Value::str("context"); let c96 = rt::call::load(&l_field_spec, "field_spec")?; rt::ops::contains(ctx, &c96, &c95)? } {
+l_co_record = rt::ops::call_method(ctx, &rt::call::load(&l_co_record, "co_record")?, "with_context", rt::Args::new().star_kw(&rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("context"))?)?)?;
+}
+if { let c97 = rt::Value::str("fields"); let c98 = rt::call::load(&l_field_spec, "field_spec")?; rt::ops::contains(ctx, &c98, &c97)? } {
+{
+let flow99: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+l_reference_read = rt::ops::call_method(ctx, &rt::call::load(&l_co_record, "co_record")?, "web_read", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("fields"))?))?;
+Ok(rt::Flow::Next)
+})()) };
+match flow99 {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v100)) => {
+return Ok(v100);
+}
+Ok(rt::Flow::Break) => {
+break;
+}
+Ok(rt::Flow::Continue) => {
+continue;
+}
+Err(e101) if matches!(&*e101.kind, "odoo.exceptions.AccessError") => {
+l_reference_read = rt::Value::list(vec![{ let mut d102 = rt::Dict::default(); d102.insert(rt::Value::str("id"), rt::ops::attr(ctx, &rt::call::load(&l_co_record, "co_record")?, "id")?)?; d102.insert(rt::Value::str("display_name"), rt::translate::by(ctx, "odoo.addons.web.models.models", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("You don't have access to this record")))?)?; rt::Value::dict(d102) }]);
+}
+Err(e101) => return Err(e101),
+}
+}
+if rt::ops::truth(&'g103: { let mut it104 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("fields"))?)?; let mut l_fname = rt::Value::Unbound;
+while let Some(v105) = it104.next()? { l_fname = v105;
+if rt::ops::truth(&rt::Value::Bool({ let c106 = rt::call::load(&l_fname, "fname")?; let c107 = rt::Value::str("id"); !rt::ops::eq(&c106, &c107)? }))? { break 'g103 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
+l_co_record_exists = rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::call::load(&l_reference_read, "reference_read")?))?;
+} else {
+l_co_record_exists = rt::ops::call_method(ctx, &rt::call::load(&l_co_record, "co_record")?, "exists", rt::Args::new())?;
+}
+} else {
+l_co_record_exists = rt::ops::call_method(ctx, &rt::call::load(&l_co_record, "co_record")?, "exists", rt::Args::new())?;
+}
+if !(rt::ops::truth(&rt::call::load(&l_co_record_exists, "co_record_exists")?)?) {
+{
+let v108 = rt::Value::Bool(false);
+rt::ops::setitem(ctx, &rt::call::load(&l_record_values, "record_values")?, rt::call::load(&l_field_name, "field_name")?, v108.clone())?;
+}
+if { let c109 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c110 = rt::Value::str("many2one_reference"); rt::ops::eq(&c109, &c110)? } {
+{
+let v111 = rt::Value::Bool(false);
+rt::ops::setitem(ctx, &rt::call::load(&l_record_values, "record_values")?, rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "model_field")?, v111.clone())?;
+}
+}
+continue;
+}
+if { let c112 = rt::Value::str("fields"); let c113 = rt::call::load(&l_field_spec, "field_spec")?; rt::ops::contains(ctx, &c113, &c112)? } {
+{
+let v114 = rt::ops::getitem(ctx, &rt::call::load(&l_reference_read, "reference_read")?, &rt::Value::Int(0))?;
+rt::ops::setitem(ctx, &rt::call::load(&l_record_values, "record_values")?, rt::call::load(&l_field_name, "field_name")?, v114.clone())?;
+}
+if { let c115 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c116 = rt::Value::str("reference"); rt::ops::eq(&c115, &c116)? } {
+{
+let v118 = { let mut d117 = rt::Dict::default(); d117.insert(rt::Value::str("id"), rt::ops::attr(ctx, &rt::call::load(&l_co_record, "co_record")?, "id")?)?; d117.insert(rt::Value::str("model"), rt::ops::attr(ctx, &rt::call::load(&l_co_record, "co_record")?, "_name")?)?; rt::Value::dict(d117) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_record_values, "record_values")?, &rt::call::load(&l_field_name, "field_name")?)?, rt::Value::str("id"), v118.clone())?;
+}
+}
+}
+}
+}
+} else if { let c119 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c120 = rt::Value::str("properties"); rt::ops::eq(&c119, &c120)? } {
+if ((!(rt::ops::truth(&rt::call::load(&l_field_spec, "field_spec")?)?)) || ({ let c121 = rt::Value::str("fields"); let c122 = rt::call::load(&l_field_spec, "field_spec")?; !rt::ops::contains(ctx, &c122, &c121)? })) {
+continue;
+}
+{
+let mut it123 = rt::builtins::iterate(ctx, &rt::call::load(&l_values_list, "values_list")?)?;
+while let Some(v124) = it123.next()? {
+l_values = v124;
+l_old_values = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_field_name, "field_name")?)?;
+l_next_values = rt::Value::list(vec![]);
+{
+let mut it125 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("fields"))?, "items", rt::Args::new())?)?;
+while let Some(v126) = it125.next()? {
+let mut u127 = rt::ops::unpack(&v126, 2)?;
+let i128 = u127.next().unwrap_or(rt::Value::None);
+l_property_name = i128;
+let i129 = u127.next().unwrap_or(rt::Value::None);
+l_spec = i129;
+l_property_ = 'g130: { let mut it131 = rt::builtins::iterate(ctx, &rt::call::load(&l_old_values, "old_values")?)?; let mut l_p = rt::Value::Unbound;
+while let Some(v132) = it131.next()? { l_p = v132;
+if { let c133 = rt::ops::call_method(ctx, &rt::call::load(&l_p, "p")?, "get", rt::Args::new().pos(rt::Value::str("name")))?; let c134 = rt::call::load(&l_property_name, "property_name")?; rt::ops::eq(&c133, &c134)? } { break 'g130 rt::call::load(&l_p, "p")?; } } rt::Value::None };
+if !(rt::ops::truth(&rt::call::load(&l_property_, "property_")?)?) {
+continue;
+}
+if (({ let c135 = rt::ops::call_method(ctx, &rt::call::load(&l_property_, "property_")?, "get", rt::Args::new().pos(rt::Value::str("type")))?; let c136 = rt::Value::str("many2one"); rt::ops::eq(&c135, &c136)? }) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_property_, "property_")?, "get", rt::Args::new().pos(rt::Value::str("comodel")))?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_property_, "property_")?, "get", rt::Args::new().pos(rt::Value::str("value")))?)?)) {
+l_record = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::getitem(ctx, &rt::call::load(&l_property_, "property_")?, &rt::Value::str("comodel"))?)?, "with_context", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_field_spec, "field_spec")?, "get", rt::Args::new().pos(rt::Value::str("context")))?))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_property_, "property_")?, &rt::Value::str("value"))?, &rt::Value::Int(0))?))?;
+{
+let v139 = if { let c137 = rt::Value::str("fields"); let c138 = rt::call::load(&l_spec, "spec")?; rt::ops::contains(ctx, &c138, &c137)? } { rt::ops::call_method(ctx, &rt::call::load(&l_record, "record")?, "web_read", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_spec, "spec")?, &rt::Value::str("fields"))?))? } else { rt::ops::getitem(ctx, &rt::call::load(&l_property_, "property_")?, &rt::Value::str("value"))? };
+rt::ops::setitem(ctx, &rt::call::load(&l_property_, "property_")?, rt::Value::str("value"), v139.clone())?;
+}
+}
+if (({ let c140 = rt::ops::call_method(ctx, &rt::call::load(&l_property_, "property_")?, "get", rt::Args::new().pos(rt::Value::str("type")))?; let c141 = rt::Value::str("many2many"); rt::ops::eq(&c140, &c141)? }) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_property_, "property_")?, "get", rt::Args::new().pos(rt::Value::str("comodel")))?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_property_, "property_")?, "get", rt::Args::new().pos(rt::Value::str("value")))?)?)) {
+l_records = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::getitem(ctx, &rt::call::load(&l_property_, "property_")?, &rt::Value::str("comodel"))?)?, "with_context", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_field_spec, "field_spec")?, "get", rt::Args::new().pos(rt::Value::str("context")))?))?, "browse", rt::Args::new().pos({ let mut x142: Vec<rt::Value> = Vec::new(); let mut it143 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_property_, "property_")?, &rt::Value::str("value"))?)?; let mut l_r = rt::Value::Unbound;
+while let Some(v144) = it143.next()? { l_r = v144;
+x142.push(rt::ops::getitem(ctx, &rt::call::load(&l_r, "r")?, &rt::Value::Int(0))?); } rt::Value::list(x142) }))?;
+{
+let v147 = if { let c145 = rt::Value::str("fields"); let c146 = rt::call::load(&l_spec, "spec")?; rt::ops::contains(ctx, &c146, &c145)? } { rt::ops::call_method(ctx, &rt::call::load(&l_records, "records")?, "web_read", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_spec, "spec")?, &rt::Value::str("fields"))?))? } else { rt::ops::getitem(ctx, &rt::call::load(&l_property_, "property_")?, &rt::Value::str("value"))? };
+rt::ops::setitem(ctx, &rt::call::load(&l_property_, "property_")?, rt::Value::str("value"), v147.clone())?;
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_next_values, "next_values")?, "append", rt::Args::new().pos(rt::call::load(&l_property_, "property_")?))?;
+}
+}
+{
+let v148 = rt::call::load(&l_next_values, "next_values")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::call::load(&l_field_name, "field_name")?, v148.clone())?;
+}
+}
+}
+}
+}
+}
+return Ok(rt::call::load(&l_values_list, "values_list")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "base.web_read")
 }
 
 /// `base.with_user`, addons/mail/models/models.py:37-40
@@ -87597,7 +87970,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "", name: "_parent_store_compute", f: base___parent_store_compute },
@@ -87689,7 +88061,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "_unknown", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "_unknown", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "_unknown", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "_unknown", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "_unknown", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "_unknown", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "_unknown", name: "_parent_name@get", f: base___parent_name_get },
@@ -87873,7 +88244,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "account.account", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
     rt::Method { model: "account.account", name: "_onchange_code", f: account_account___onchange_code },
-    rt::Method { model: "account.account", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.account", name: "_order@get", f: account_account___order_get },
     rt::Method { model: "account.account", name: "_order_accounts_by_frequency_for_partner", f: account_account___order_accounts_by_frequency_for_partner },
     rt::Method { model: "account.account", name: "_order_field_to_sql", f: base___order_field_to_sql },
@@ -88016,7 +88386,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account.tag", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.account.tag", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.account.tag", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.account.tag", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.account.tag", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.account.tag", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.account.tag", name: "_parent_name@get", f: base___parent_name_get },
@@ -88172,7 +88541,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "account.analytic.account", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "account.analytic.account", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "account.analytic.account", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.analytic.account", name: "_order@get", f: account_analytic_account___order_get },
     rt::Method { model: "account.analytic.account", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.analytic.account", name: "_order_to_sql", f: base___order_to_sql },
@@ -88305,7 +88673,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.applicability", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.analytic.applicability", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.analytic.applicability", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.analytic.applicability", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.analytic.applicability", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.analytic.applicability", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.analytic.applicability", name: "_parent_name@get", f: base___parent_name_get },
@@ -88415,7 +88782,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.distribution.model", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.analytic.distribution.model", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.analytic.distribution.model", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.analytic.distribution.model", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.analytic.distribution.model", name: "_order@get", f: account_analytic_distribution_model___order_get },
     rt::Method { model: "account.analytic.distribution.model", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.analytic.distribution.model", name: "_order_to_sql", f: base___order_to_sql },
@@ -88531,7 +88897,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.line", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.analytic.line", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.analytic.line", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.analytic.line", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.analytic.line", name: "_order@get", f: account_analytic_line___order_get },
     rt::Method { model: "account.analytic.line", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.analytic.line", name: "_order_to_sql", f: base___order_to_sql },
@@ -88649,7 +89014,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.analytic.plan", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.analytic.plan", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.analytic.plan", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.analytic.plan", name: "_order@get", f: account_analytic_plan___order_get },
     rt::Method { model: "account.analytic.plan", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.analytic.plan", name: "_order_to_sql", f: base___order_to_sql },
@@ -88767,7 +89131,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.bank.statement", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.bank.statement", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.bank.statement", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.bank.statement", name: "_order@get", f: account_bank_statement___order_get },
     rt::Method { model: "account.bank.statement", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.bank.statement", name: "_order_to_sql", f: base___order_to_sql },
@@ -88879,7 +89242,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement.line", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.bank.statement.line", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.bank.statement.line", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.bank.statement.line", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.bank.statement.line", name: "_order@get", f: account_bank_statement_line___order_get },
     rt::Method { model: "account.bank.statement.line", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.bank.statement.line", name: "_order_to_sql", f: base___order_to_sql },
@@ -88989,7 +89351,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.cash.rounding", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.cash.rounding", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.cash.rounding", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.cash.rounding", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.cash.rounding", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.cash.rounding", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.cash.rounding", name: "_parent_name@get", f: base___parent_name_get },
@@ -89094,7 +89455,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.chart.template", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.chart.template", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.chart.template", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.chart.template", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.chart.template", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.chart.template", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.chart.template", name: "_parent_name@get", f: base___parent_name_get },
@@ -89207,7 +89567,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.fiscal.position", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.fiscal.position", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.fiscal.position", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.fiscal.position", name: "_order@get", f: account_fiscal_position___order_get },
     rt::Method { model: "account.fiscal.position", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.fiscal.position", name: "_order_to_sql", f: base___order_to_sql },
@@ -89311,7 +89670,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position.account", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.fiscal.position.account", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.fiscal.position.account", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.fiscal.position.account", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.fiscal.position.account", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.fiscal.position.account", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.fiscal.position.account", name: "_parent_name@get", f: base___parent_name_get },
@@ -89412,7 +89770,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.full.reconcile", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.full.reconcile", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.full.reconcile", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.full.reconcile", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.full.reconcile", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.full.reconcile", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.full.reconcile", name: "_parent_name@get", f: base___parent_name_get },
@@ -89517,7 +89874,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.group", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.group", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.group", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.group", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.group", name: "_order@get", f: account_group___order_get },
     rt::Method { model: "account.group", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.group", name: "_order_to_sql", f: base___order_to_sql },
@@ -89702,7 +90058,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "account.journal", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "account.journal", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "account.journal", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.journal", name: "_order@get", f: account_journal___order_get },
     rt::Method { model: "account.journal", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.journal", name: "_order_to_sql", f: base___order_to_sql },
@@ -89831,7 +90186,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal.group", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.journal.group", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.journal.group", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.journal.group", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.journal.group", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.journal.group", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.journal.group", name: "_parent_name@get", f: base___parent_name_get },
@@ -89933,7 +90287,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.lock_exception", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.lock_exception", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.lock_exception", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.lock_exception", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.lock_exception", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.lock_exception", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.lock_exception", name: "_parent_name@get", f: base___parent_name_get },
@@ -90335,7 +90688,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_onchange_invoice_cash_rounding_id", f: account_move___onchange_invoice_cash_rounding_id },
     rt::Method { model: "account.move", name: "_onchange_invoice_vendor_bill", f: account_move___onchange_invoice_vendor_bill },
     rt::Method { model: "account.move", name: "_onchange_journal_id", f: account_move___onchange_journal_id },
-    rt::Method { model: "account.move", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.move", name: "_onchange_name_warning", f: account_move___onchange_name_warning },
     rt::Method { model: "account.move", name: "_onchange_partner_id", f: account_move___onchange_partner_id },
     rt::Method { model: "account.move", name: "_onchange_quick_edit_line_ids", f: account_move___onchange_quick_edit_line_ids },
@@ -90671,7 +91023,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.move.line", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.move.line", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.move.line", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.move.line", name: "_optimize_reconciliation_plan", f: account_move_line___optimize_reconciliation_plan },
     rt::Method { model: "account.move.line", name: "_order@get", f: account_move_line___order_get },
     rt::Method { model: "account.move.line", name: "_order_field_to_sql", f: base___order_field_to_sql },
@@ -90817,7 +91168,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.reversal", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.move.reversal", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.move.reversal", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.move.reversal", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.move.reversal", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.move.reversal", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.move.reversal", name: "_parent_name@get", f: base___parent_name_get },
@@ -90962,7 +91312,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.move.send", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.move.send", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.move.send", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.move.send", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.move.send", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.move.send", name: "_parent_name@get", f: base___parent_name_get },
@@ -91113,7 +91462,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.batch.wizard", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.move.send.batch.wizard", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.move.send.batch.wizard", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.move.send.batch.wizard", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.move.send.batch.wizard", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.move.send.batch.wizard", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.move.send.batch.wizard", name: "_parent_name@get", f: base___parent_name_get },
@@ -91290,7 +91638,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.wizard", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.move.send.wizard", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.move.send.wizard", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.move.send.wizard", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.move.send.wizard", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.move.send.wizard", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.move.send.wizard", name: "_parent_name@get", f: base___parent_name_get },
@@ -91408,7 +91755,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.partial.reconcile", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.partial.reconcile", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.partial.reconcile", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.partial.reconcile", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.partial.reconcile", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.partial.reconcile", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.partial.reconcile", name: "_parent_name@get", f: base___parent_name_get },
@@ -91607,7 +91953,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "account.payment", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "account.payment", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "account.payment", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.payment", name: "_order@get", f: account_payment___order_get },
     rt::Method { model: "account.payment", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.payment", name: "_order_to_sql", f: base___order_to_sql },
@@ -91757,7 +92102,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.payment.method", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.payment.method", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.payment.method", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.payment.method", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.payment.method", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.payment.method", name: "_parent_name@get", f: base___parent_name_get },
@@ -91861,7 +92205,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method.line", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.payment.method.line", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.payment.method.line", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.payment.method.line", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.payment.method.line", name: "_order@get", f: account_payment_method_line___order_get },
     rt::Method { model: "account.payment.method.line", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.payment.method.line", name: "_order_to_sql", f: base___order_to_sql },
@@ -92009,7 +92352,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.register", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.payment.register", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.payment.register", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.payment.register", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.payment.register", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.payment.register", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "account.payment.register", name: "_parent_name@get", f: base___parent_name_get },
@@ -92124,7 +92466,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.payment.term", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.payment.term", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.payment.term", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.payment.term", name: "_order@get", f: account_payment_term___order_get },
     rt::Method { model: "account.payment.term", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.payment.term", name: "_order_to_sql", f: base___order_to_sql },
@@ -92232,7 +92573,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term.line", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.payment.term.line", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.payment.term.line", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.payment.term.line", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.payment.term.line", name: "_order@get", f: account_payment_term_line___order_get },
     rt::Method { model: "account.payment.term.line", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.payment.term.line", name: "_order_to_sql", f: base___order_to_sql },
@@ -92434,7 +92774,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "account.tax", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "account.tax", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "account.tax", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.tax", name: "_order@get", f: account_tax___order_get },
     rt::Method { model: "account.tax", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.tax", name: "_order_to_sql", f: base___order_to_sql },
@@ -92586,7 +92925,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.group", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.tax.group", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.tax.group", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.tax.group", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.tax.group", name: "_order@get", f: account_tax_group___order_get },
     rt::Method { model: "account.tax.group", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.tax.group", name: "_order_to_sql", f: base___order_to_sql },
@@ -92691,7 +93029,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.repartition.line", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.tax.repartition.line", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.tax.repartition.line", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "account.tax.repartition.line", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "account.tax.repartition.line", name: "_order@get", f: account_tax_repartition_line___order_get },
     rt::Method { model: "account.tax.repartition.line", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "account.tax.repartition.line", name: "_order_to_sql", f: base___order_to_sql },
@@ -92797,7 +93134,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "analytic.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "analytic.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "analytic.mixin", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "analytic.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "analytic.mixin", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "analytic.mixin", name: "_parent_name@get", f: base___parent_name_get },
@@ -92906,7 +93242,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.plan.fields.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "analytic.plan.fields.mixin", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_parent_name@get", f: base___parent_name_get },
@@ -93008,7 +93343,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "base", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "base", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "base", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "base", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "base", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "base", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "base", name: "_parent_name@get", f: base___parent_name_get },
@@ -93108,7 +93442,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.own", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "change.password.own", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "change.password.own", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "change.password.own", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "change.password.own", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "change.password.own", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "change.password.own", name: "_parent_name@get", f: base___parent_name_get },
@@ -93208,7 +93541,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.user", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "change.password.user", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "change.password.user", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "change.password.user", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "change.password.user", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "change.password.user", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "change.password.user", name: "_parent_name@get", f: base___parent_name_get },
@@ -93308,7 +93640,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.wizard", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "change.password.wizard", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "change.password.wizard", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "change.password.wizard", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "change.password.wizard", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "change.password.wizard", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "change.password.wizard", name: "_parent_name@get", f: base___parent_name_get },
@@ -93408,7 +93739,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "decimal.precision", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "decimal.precision", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "decimal.precision", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "decimal.precision", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "decimal.precision", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "decimal.precision", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "decimal.precision", name: "_parent_name@get", f: base___parent_name_get },
@@ -93511,7 +93841,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.address.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "format.address.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "format.address.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "format.address.mixin", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "format.address.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "format.address.mixin", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "format.address.mixin", name: "_parent_name@get", f: base___parent_name_get },
@@ -93611,7 +93940,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.vat.label.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "format.vat.label.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "format.vat.label.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "format.vat.label.mixin", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "format.vat.label.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "format.vat.label.mixin", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "format.vat.label.mixin", name: "_parent_name@get", f: base___parent_name_get },
@@ -93716,7 +94044,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_url", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.act_url", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.act_url", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.act_url", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.act_url", name: "_order@get", f: ir_actions_act_url___order_get },
     rt::Method { model: "ir.actions.act_url", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.act_url", name: "_order_to_sql", f: base___order_to_sql },
@@ -93831,7 +94158,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.act_window", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.act_window", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.act_window", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.act_window", name: "_order@get", f: ir_actions_act_window___order_get },
     rt::Method { model: "ir.actions.act_window", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.act_window", name: "_order_to_sql", f: base___order_to_sql },
@@ -93937,7 +94263,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window.view", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.act_window.view", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.act_window.view", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.act_window.view", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.act_window.view", name: "_order@get", f: ir_actions_act_window_view___order_get },
     rt::Method { model: "ir.actions.act_window.view", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.act_window.view", name: "_order_to_sql", f: base___order_to_sql },
@@ -94045,7 +94370,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window_close", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.act_window_close", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.act_window_close", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.act_window_close", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.act_window_close", name: "_order@get", f: ir_actions_actions___order_get },
     rt::Method { model: "ir.actions.act_window_close", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.act_window_close", name: "_order_to_sql", f: base___order_to_sql },
@@ -94155,7 +94479,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.actions", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.actions", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.actions", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.actions", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.actions", name: "_order@get", f: ir_actions_actions___order_get },
     rt::Method { model: "ir.actions.actions", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.actions", name: "_order_to_sql", f: base___order_to_sql },
@@ -94265,7 +94588,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.client", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.client", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.client", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.client", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.client", name: "_order@get", f: ir_actions_client___order_get },
     rt::Method { model: "ir.actions.client", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.client", name: "_order_to_sql", f: base___order_to_sql },
@@ -94380,7 +94702,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.report", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.report", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.report", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.report", name: "_order@get", f: ir_actions_report___order_get },
     rt::Method { model: "ir.actions.report", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.report", name: "_order_to_sql", f: base___order_to_sql },
@@ -94501,7 +94822,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.server", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.server", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.server", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.server", name: "_order@get", f: ir_actions_server___order_get },
     rt::Method { model: "ir.actions.server", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.server", name: "_order_to_sql", f: base___order_to_sql },
@@ -94606,7 +94926,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server.history", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.server.history", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.server.history", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.server.history", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.server.history", name: "_order@get", f: ir_actions_server_history___order_get },
     rt::Method { model: "ir.actions.server.history", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.server.history", name: "_order_to_sql", f: base___order_to_sql },
@@ -94707,7 +95026,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.todo", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.actions.todo", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.actions.todo", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.actions.todo", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.actions.todo", name: "_order@get", f: ir_actions_todo___order_get },
     rt::Method { model: "ir.actions.todo", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.actions.todo", name: "_order_to_sql", f: base___order_to_sql },
@@ -94813,7 +95131,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.config_parameter", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.config_parameter", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.config_parameter", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.config_parameter", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.config_parameter", name: "_order@get", f: ir_config_parameter___order_get },
     rt::Method { model: "ir.config_parameter", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.config_parameter", name: "_order_to_sql", f: base___order_to_sql },
@@ -94919,7 +95236,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.cron", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.cron", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.cron", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.cron", name: "_order@get", f: ir_cron___order_get },
     rt::Method { model: "ir.cron", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.cron", name: "_order_to_sql", f: base___order_to_sql },
@@ -95025,7 +95341,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.progress", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.cron.progress", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.cron.progress", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.cron.progress", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.cron.progress", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.cron.progress", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "ir.cron.progress", name: "_parent_name@get", f: base___parent_name_get },
@@ -95126,7 +95441,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.trigger", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.cron.trigger", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.cron.trigger", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.cron.trigger", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.cron.trigger", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.cron.trigger", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "ir.cron.trigger", name: "_parent_name@get", f: base___parent_name_get },
@@ -95230,7 +95544,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.default", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.default", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.default", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.default", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.default", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.default", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "ir.default", name: "_parent_name@get", f: base___parent_name_get },
@@ -95338,7 +95651,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.embedded.actions", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.embedded.actions", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.embedded.actions", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.embedded.actions", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.embedded.actions", name: "_order@get", f: ir_embedded_actions___order_get },
     rt::Method { model: "ir.embedded.actions", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.embedded.actions", name: "_order_to_sql", f: base___order_to_sql },
@@ -95443,7 +95755,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.model", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.model", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.model", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.model", name: "_order@get", f: ir_model___order_get },
     rt::Method { model: "ir.model", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.model", name: "_order_to_sql", f: base___order_to_sql },
@@ -95545,7 +95856,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.access", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.model.access", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.model.access", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.model.access", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.model.access", name: "_order@get", f: ir_model_access___order_get },
     rt::Method { model: "ir.model.access", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.model.access", name: "_order_to_sql", f: base___order_to_sql },
@@ -95651,7 +95961,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.constraint", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.model.constraint", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.model.constraint", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.model.constraint", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.model.constraint", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.model.constraint", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "ir.model.constraint", name: "_parent_name@get", f: base___parent_name_get },
@@ -95751,7 +96060,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.data", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.model.data", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.model.data", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.model.data", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.model.data", name: "_order@get", f: ir_model_data___order_get },
     rt::Method { model: "ir.model.data", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.model.data", name: "_order_to_sql", f: base___order_to_sql },
@@ -95856,7 +96164,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.model.fields", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.model.fields", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.model.fields", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.model.fields", name: "_order@get", f: ir_model_fields___order_get },
     rt::Method { model: "ir.model.fields", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.model.fields", name: "_order_to_sql", f: base___order_to_sql },
@@ -95958,7 +96265,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields.selection", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.model.fields.selection", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.model.fields.selection", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.model.fields.selection", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.model.fields.selection", name: "_order@get", f: ir_model_fields_selection___order_get },
     rt::Method { model: "ir.model.fields.selection", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.model.fields.selection", name: "_order_to_sql", f: base___order_to_sql },
@@ -96058,7 +96364,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.inherit", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.model.inherit", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.model.inherit", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.model.inherit", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.model.inherit", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.model.inherit", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "ir.model.inherit", name: "_parent_name@get", f: base___parent_name_get },
@@ -96158,7 +96463,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.relation", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.model.relation", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.model.relation", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.model.relation", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.model.relation", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.model.relation", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "ir.model.relation", name: "_parent_name@get", f: base___parent_name_get },
@@ -96265,7 +96569,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.rule", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.rule", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.rule", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.rule", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.rule", name: "_order@get", f: ir_rule___order_get },
     rt::Method { model: "ir.rule", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.rule", name: "_order_to_sql", f: base___order_to_sql },
@@ -96373,7 +96676,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.sequence", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.sequence", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.sequence", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.sequence", name: "_order@get", f: ir_sequence___order_get },
     rt::Method { model: "ir.sequence", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.sequence", name: "_order_to_sql", f: base___order_to_sql },
@@ -96483,7 +96785,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence.date_range", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.sequence.date_range", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.sequence.date_range", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.sequence.date_range", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.sequence.date_range", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.sequence.date_range", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "ir.sequence.date_range", name: "_parent_name@get", f: base___parent_name_get },
@@ -96602,7 +96903,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.ui.view", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.ui.view", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.ui.view", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.ui.view", name: "_order@get", f: ir_ui_view___order_get },
     rt::Method { model: "ir.ui.view", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.ui.view", name: "_order_to_sql", f: base___order_to_sql },
@@ -96709,7 +97009,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view.custom", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "ir.ui.view.custom", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "ir.ui.view.custom", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "ir.ui.view.custom", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "ir.ui.view.custom", name: "_order@get", f: ir_ui_view_custom___order_get },
     rt::Method { model: "ir.ui.view.custom", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "ir.ui.view.custom", name: "_order_to_sql", f: base___order_to_sql },
@@ -96812,7 +97111,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.activity", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.activity", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.activity", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.activity", name: "_order@get", f: mail_activity___order_get },
     rt::Method { model: "mail.activity", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.activity", name: "_order_to_sql", f: base___order_to_sql },
@@ -96919,7 +97217,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.activity.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.activity.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.activity.mixin", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.activity.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.activity.mixin", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "mail.activity.mixin", name: "_parent_name@get", f: base___parent_name_get },
@@ -97025,7 +97322,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.alias", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.alias", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.alias", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.alias", name: "_order@get", f: mail_alias___order_get },
     rt::Method { model: "mail.alias", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.alias", name: "_order_to_sql", f: base___order_to_sql },
@@ -97132,7 +97428,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias.domain", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.alias.domain", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.alias.domain", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.alias.domain", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.alias.domain", name: "_order@get", f: mail_alias_domain___order_get },
     rt::Method { model: "mail.alias.domain", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.alias.domain", name: "_order_to_sql", f: base___order_to_sql },
@@ -97241,7 +97536,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.followers", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.followers", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.followers", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.followers", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.followers", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.followers", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "mail.followers", name: "_parent_name@get", f: base___parent_name_get },
@@ -97344,7 +97638,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.guest", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.guest", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.guest", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.guest", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.guest", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.guest", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "mail.guest", name: "_parent_name@get", f: base___parent_name_get },
@@ -97464,7 +97757,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.message", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.message", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.message", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.message", name: "_order@get", f: mail_message___order_get },
     rt::Method { model: "mail.message", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.message", name: "_order_to_sql", f: base___order_to_sql },
@@ -97576,7 +97868,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message.subtype", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.message.subtype", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.message.subtype", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.message.subtype", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.message.subtype", name: "_order@get", f: mail_message_subtype___order_get },
     rt::Method { model: "mail.message.subtype", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.message.subtype", name: "_order_to_sql", f: base___order_to_sql },
@@ -97680,7 +97971,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.notification", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.notification", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.notification", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.notification", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.notification", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.notification", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "mail.notification", name: "_parent_name@get", f: base___parent_name_get },
@@ -97785,7 +98075,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.scheduled.message", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.scheduled.message", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.scheduled.message", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.scheduled.message", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.scheduled.message", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.scheduled.message", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "mail.scheduled.message", name: "_parent_name@get", f: base___parent_name_get },
@@ -97939,7 +98228,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "mail.thread", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "mail.thread", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "mail.thread", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.thread", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.thread", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "mail.thread", name: "_parent_name@get", f: base___parent_name_get },
@@ -98122,7 +98410,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "mail.thread.main.attachment", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.thread.main.attachment", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.thread.main.attachment", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "mail.thread.main.attachment", name: "_parent_name@get", f: base___parent_name_get },
@@ -98256,7 +98543,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.tracking.value", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.tracking.value", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "mail.tracking.value", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "mail.tracking.value", name: "_order@get", f: mail_tracking_value___order_get },
     rt::Method { model: "mail.tracking.value", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "mail.tracking.value", name: "_order_to_sql", f: base___order_to_sql },
@@ -98370,7 +98656,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "payment.transaction", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "payment.transaction", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "payment.transaction", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "payment.transaction", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "payment.transaction", name: "_order@get", f: payment_transaction___order_get },
     rt::Method { model: "payment.transaction", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "payment.transaction", name: "_order_to_sql", f: base___order_to_sql },
@@ -98478,7 +98763,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "portal.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "portal.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "portal.mixin", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "portal.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "portal.mixin", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "portal.mixin", name: "_parent_name@get", f: base___parent_name_get },
@@ -98586,7 +98870,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.catalog.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "product.catalog.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "product.catalog.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "product.catalog.mixin", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "product.catalog.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "product.catalog.mixin", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "product.catalog.mixin", name: "_parent_name@get", f: base___parent_name_get },
@@ -98741,7 +99024,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "product.category", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "product.category", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "product.category", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "product.category", name: "_order@get", f: product_category___order_get },
     rt::Method { model: "product.category", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "product.category", name: "_order_to_sql", f: base___order_to_sql },
@@ -98938,7 +99220,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "product.product", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "product.product", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "product.product", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "product.product", name: "_order@get", f: product_product___order_get },
     rt::Method { model: "product.product", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "product.product", name: "_order_to_sql", f: base___order_to_sql },
@@ -99078,7 +99359,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.supplierinfo", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "product.supplierinfo", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "product.supplierinfo", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "product.supplierinfo", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "product.supplierinfo", name: "_order@get", f: product_supplierinfo___order_get },
     rt::Method { model: "product.supplierinfo", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "product.supplierinfo", name: "_order_to_sql", f: base___order_to_sql },
@@ -99277,7 +99557,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "product.template", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "product.template", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "product.template", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "product.template", name: "_order@get", f: product_template___order_get },
     rt::Method { model: "product.template", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "product.template", name: "_order_to_sql", f: base___order_to_sql },
@@ -99412,7 +99691,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.line", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "product.template.attribute.line", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "product.template.attribute.line", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "product.template.attribute.line", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "product.template.attribute.line", name: "_order@get", f: product_template_attribute_line___order_get },
     rt::Method { model: "product.template.attribute.line", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "product.template.attribute.line", name: "_order_to_sql", f: base___order_to_sql },
@@ -99523,7 +99801,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.value", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "product.template.attribute.value", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "product.template.attribute.value", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "product.template.attribute.value", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "product.template.attribute.value", name: "_only_active", f: product_template_attribute_value___only_active },
     rt::Method { model: "product.template.attribute.value", name: "_order@get", f: product_template_attribute_value___order_get },
     rt::Method { model: "product.template.attribute.value", name: "_order_field_to_sql", f: base___order_field_to_sql },
@@ -99627,7 +99904,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.bank", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.bank", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.bank", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.bank", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.bank", name: "_order@get", f: res_bank___order_get },
     rt::Method { model: "res.bank", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.bank", name: "_order_to_sql", f: base___order_to_sql },
@@ -99830,7 +100106,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "res.company", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "res.company", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "res.company", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.company", name: "_order@get", f: res_company___order_get },
     rt::Method { model: "res.company", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.company", name: "_order_to_sql", f: base___order_to_sql },
@@ -99965,7 +100240,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.country", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.country", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.country", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.country", name: "_order@get", f: res_country___order_get },
     rt::Method { model: "res.country", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.country", name: "_order_to_sql", f: base___order_to_sql },
@@ -100067,7 +100341,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.group", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.country.group", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.country.group", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.country.group", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.country.group", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.country.group", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "res.country.group", name: "_parent_name@get", f: base___parent_name_get },
@@ -100170,7 +100443,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.state", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.country.state", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.country.state", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.country.state", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.country.state", name: "_order@get", f: res_country_state___order_get },
     rt::Method { model: "res.country.state", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.country.state", name: "_order_to_sql", f: base___order_to_sql },
@@ -100278,7 +100550,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.currency", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.currency", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.currency", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.currency", name: "_order@get", f: res_currency___order_get },
     rt::Method { model: "res.currency", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.currency", name: "_order_to_sql", f: base___order_to_sql },
@@ -100390,7 +100661,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency.rate", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.currency.rate", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.currency.rate", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.currency.rate", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.currency.rate", name: "_order@get", f: res_currency_rate___order_get },
     rt::Method { model: "res.currency.rate", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.currency.rate", name: "_order_to_sql", f: base___order_to_sql },
@@ -100508,7 +100778,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.groups", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.groups", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.groups", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.groups", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.groups", name: "_order@get", f: res_groups___order_get },
     rt::Method { model: "res.groups", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.groups", name: "_order_to_sql", f: base___order_to_sql },
@@ -100622,7 +100891,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.lang", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.lang", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.lang", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.lang", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.lang", name: "_order@get", f: res_lang___order_get },
     rt::Method { model: "res.lang", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.lang", name: "_order_to_sql", f: base___order_to_sql },
@@ -100789,7 +101057,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.partner", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.partner", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.partner", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.partner", name: "_order@get", f: res_partner___order_get },
     rt::Method { model: "res.partner", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.partner", name: "_order_to_sql", f: base___order_to_sql },
@@ -100960,7 +101227,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_notify_thread_by_web_push", f: mail_thread___notify_thread_by_web_push },
     rt::Method { model: "res.partner.bank", name: "_notify_thread_with_out_of_office", f: mail_thread___notify_thread_with_out_of_office },
     rt::Method { model: "res.partner.bank", name: "_notify_thread_with_out_of_office_get_additional_users", f: mail_thread___notify_thread_with_out_of_office_get_additional_users },
-    rt::Method { model: "res.partner.bank", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.partner.bank", name: "_order@get", f: res_partner_bank___order_get },
     rt::Method { model: "res.partner.bank", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.partner.bank", name: "_order_to_sql", f: base___order_to_sql },
@@ -101100,7 +101366,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.category", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.partner.category", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.partner.category", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.partner.category", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.partner.category", name: "_order@get", f: res_partner_category___order_get },
     rt::Method { model: "res.partner.category", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.partner.category", name: "_order_to_sql", f: base___order_to_sql },
@@ -101201,7 +101466,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.industry", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.partner.industry", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.partner.industry", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.partner.industry", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.partner.industry", name: "_order@get", f: res_partner_industry___order_get },
     rt::Method { model: "res.partner.industry", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.partner.industry", name: "_order_to_sql", f: base___order_to_sql },
@@ -101339,7 +101603,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
     rt::Method { model: "res.users", name: "_notify_security_setting_update", f: res_users___notify_security_setting_update },
     rt::Method { model: "res.users", name: "_notify_security_setting_update_prepare_values", f: res_users___notify_security_setting_update_prepare_values },
-    rt::Method { model: "res.users", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.users", name: "_order@get", f: res_users___order_get },
     rt::Method { model: "res.users", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.users", name: "_order_to_sql", f: base___order_to_sql },
@@ -101451,7 +101714,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.users.apikeys", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.users.apikeys", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.users.apikeys", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.users.apikeys", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.users.apikeys", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "res.users.apikeys", name: "_parent_name@get", f: base___parent_name_get },
@@ -101552,7 +101814,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.description", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.users.apikeys.description", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.users.apikeys.description", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.users.apikeys.description", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.users.apikeys.description", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.users.apikeys.description", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "res.users.apikeys.description", name: "_parent_name@get", f: base___parent_name_get },
@@ -101653,7 +101914,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.show", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.users.apikeys.show", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.users.apikeys.show", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.users.apikeys.show", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.users.apikeys.show", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.users.apikeys.show", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "res.users.apikeys.show", name: "_parent_name@get", f: base___parent_name_get },
@@ -101753,7 +102013,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.identitycheck", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.users.identitycheck", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.users.identitycheck", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.users.identitycheck", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.users.identitycheck", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.users.identitycheck", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "res.users.identitycheck", name: "_parent_name@get", f: base___parent_name_get },
@@ -101853,7 +102112,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.log", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.users.log", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.users.log", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "res.users.log", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "res.users.log", name: "_order@get", f: res_users_log___order_get },
     rt::Method { model: "res.users.log", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "res.users.log", name: "_order_to_sql", f: base___order_to_sql },
@@ -101954,7 +102212,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "reset.view.arch.wizard", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "reset.view.arch.wizard", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "reset.view.arch.wizard", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "reset.view.arch.wizard", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "reset.view.arch.wizard", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "reset.view.arch.wizard", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "reset.view.arch.wizard", name: "_parent_name@get", f: base___parent_name_get },
@@ -102070,7 +102327,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "sequence.mixin", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "sequence.mixin", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "sequence.mixin", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "sequence.mixin", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "sequence.mixin", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "sequence.mixin", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "sequence.mixin", name: "_parent_name@get", f: base___parent_name_get },
@@ -102191,7 +102447,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "server.action.history.wizard", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "server.action.history.wizard", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "server.action.history.wizard", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "server.action.history.wizard", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "server.action.history.wizard", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "server.action.history.wizard", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "server.action.history.wizard", name: "_parent_name@get", f: base___parent_name_get },
@@ -102290,7 +102545,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "snailmail.letter", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "snailmail.letter", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "snailmail.letter", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "snailmail.letter", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "snailmail.letter", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "snailmail.letter", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "snailmail.letter", name: "_parent_name@get", f: base___parent_name_get },
@@ -102399,7 +102653,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "uom.uom", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "uom.uom", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "uom.uom", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "uom.uom", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "uom.uom", name: "_order@get", f: uom_uom___order_get },
     rt::Method { model: "uom.uom", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "uom.uom", name: "_order_to_sql", f: base___order_to_sql },
@@ -102507,7 +102760,6 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "validate.account.move", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "validate.account.move", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "validate.account.move", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
-    rt::Method { model: "validate.account.move", name: "_onchange_methods@get", f: base___onchange_methods_get },
     rt::Method { model: "validate.account.move", name: "_order_field_to_sql", f: base___order_field_to_sql },
     rt::Method { model: "validate.account.move", name: "_order_to_sql", f: base___order_to_sql },
     rt::Method { model: "validate.account.move", name: "_parent_name@get", f: base___parent_name_get },

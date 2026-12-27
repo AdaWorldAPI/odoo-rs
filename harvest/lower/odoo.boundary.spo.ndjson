@@ -1122,6 +1122,7 @@
 {"s":"odoo:analytic_mixin._compute_distribution_analytic_account_ids","p":"crosses_to","o":"odoo:any.exists","f":0.95,"c":0.9}
 {"s":"odoo:analytic_mixin._validate_distribution","p":"crosses_to","o":"odoo:any.exists","f":0.95,"c":0.9}
 {"s":"odoo:analytic_plan_fields_mixin.default_get","p":"crosses_to","o":"odoo:any.exists","f":0.95,"c":0.9}
+{"s":"odoo:base.web_read","p":"crosses_to","o":"odoo:any.exists","f":0.95,"c":0.9}
 {"s":"odoo:mail_activity.action_notify","p":"crosses_to","o":"odoo:any.exists","f":0.95,"c":0.9}
 {"s":"odoo:mail_message._filter_records_for_message_operation","p":"crosses_to","o":"odoo:any.exists","f":0.95,"c":0.9}
 {"s":"odoo:mail_thread._message_track","p":"crosses_to","o":"odoo:any.exists","f":0.95,"c":0.9}

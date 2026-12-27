@@ -317,6 +317,9 @@ struct Inner {
     installed: OnceCell<BTreeSet<String>>,
     /// `registry.field_computed`: a computed field, and those computed with it.
     field_computed: OnceCell<Value>,
+    field_depends: OnceCell<Value>,
+    /// By model, what is called after a form changed a field.
+    onchange_methods: RefCell<BTreeMap<String, Value>>,
     field_triggers: OnceCell<Value>,
     /// `registry._field_trigger_trees`: what Odoo's registry has worked out
     /// of `_field_triggers` so far.
@@ -2944,12 +2947,13 @@ fn with_arguments(method: &str) -> (&str, impl Iterator<Item = &str>) {
 
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
-        const OWN: [(&str, &str); 8] = [
+        const OWN: [(&str, &str); 9] = [
             (POOL, "_field_trigger_trees"),
             (CURSOR, "cache"),
             (CURSOR, "precommit"),
             (POOL, "_init_modules"),
             (POOL, "field_computed"),
+            (POOL, "field_depends"),
             (POOL, "_field_triggers"),
             (POOL, "field_inverses"),
             (POOL, "not_null_fields"),
@@ -2962,6 +2966,9 @@ impl Host for Store {
     }
 
     fn model_attr(&self, model: &str, name: &str) -> Option<Value> {
+        if name == "_onchange_methods" {
+            return self.onchange_methods(model).ok();
+        }
         Some(match self.0.registry.attribute(model, name)? {
             "" => Value::None,
             text => Value::str(text),
@@ -2982,6 +2989,7 @@ impl Host for Store {
         if &*record.model == POOL {
             return match name {
                 "field_computed" => self.field_computed(),
+                "field_depends" => self.field_depends(),
                 "_field_trigger_trees" => {
                     let new = || Value::dict(Dict::default());
                     Ok(self.0.trigger_trees.get_or_init(new).clone())
@@ -3578,6 +3586,14 @@ fn to_write(field: &Field, value: &Value) -> Value {
     }
 }
 
+/// The model of a recordset.
+fn model_of(records: &Value) -> &str {
+    match records {
+        Value::Records(records) => &records.model,
+        _ => "",
+    }
+}
+
 fn by_name<'a>(args: &'a Args, name: &str) -> Option<&'a Value> {
     args.kw.iter().find(|(n, _)| &**n == name).map(|(_, v)| v)
 }
@@ -3721,6 +3737,99 @@ impl Store {
             .field_computed
             .get_or_init(|| Value::dict(all))
             .clone())
+    }
+
+    /// `registry.field_depends`: by field, the paths that its computation reads.
+    fn field_depends(&self) -> R {
+        if let Some(known) = self.0.field_depends.get() {
+            return Ok(known.clone());
+        }
+        let mut all = Dict {
+            factory: Some(Value::Builtin("tuple")),
+            ..Dict::default()
+        };
+        for model in self.0.registry.models() {
+            for (name, field) in self.0.registry.fields(model) {
+                if !field.depends.is_empty() {
+                    let paths = field.depends.iter();
+                    let paths = paths.map(|path| Value::str(path.join("."))).collect();
+                    let of = Value::Field(Rc::new((model.into(), name.into())));
+                    all.insert(of, Value::tuple(paths))?;
+                }
+            }
+        }
+        let new = || Value::dict(all);
+        Ok(self.0.field_depends.get_or_init(new).clone())
+    }
+
+    /// `model._onchange_methods`: by field, what is called when a form changed
+    /// it, in Odoo's order.
+    fn onchange_methods(&self, model: &str) -> R {
+        if let Some(known) = self.0.onchange_methods.borrow().get(model) {
+            return Ok(known.clone());
+        }
+        let unknown = || Exc::not_lowered(format!("{model}._onchange_methods"));
+        let text = self.0.registry.attribute(model, "_onchange");
+        let text = text.filter(|text| !text.is_empty()).unwrap_or("{}");
+        let by_field: BTreeMap<String, Vec<String>> =
+            serde_json::from_str(text).map_err(|_| unknown())?;
+        let mut methods: BTreeMap<String, Value> = BTreeMap::new();
+        let mut all = Dict::default();
+        for (field, names) in by_field {
+            let of = names.into_iter().map(|name| match &*name {
+                // `change_default=True`: the defaults for that value of it.
+                "" => self.defaults_after(&field),
+                _ => {
+                    let new = || {
+                        let method = name.clone();
+                        func(&name, move |ctx, args| {
+                            let record = args.pos.first().unwrap_or(&Value::None);
+                            let found = ctx.method(model_of(record), &method);
+                            let found = found.ok_or_else(|| Exc::not_lowered(method.clone()))?;
+                            (found.f)(ctx, args)
+                        })
+                    };
+                    // One that several fields call is the same.
+                    methods.entry(name.clone()).or_insert_with(new).clone()
+                }
+            });
+            let of = Value::list(of.collect());
+            all.insert(Value::str(field.as_str()), of)?;
+        }
+        let all = Value::dict(all);
+        let mut known = self.0.onchange_methods.borrow_mut();
+        known.insert(model.to_owned(), all.clone());
+        Ok(all)
+    }
+
+    /// What Odoo calls after a change of a field with `change_default=True`. It
+    /// is nothing where nobody set a default for the value; those that somebody
+    /// did are not given here.
+    fn defaults_after(&self, field: &str) -> Value {
+        let (store, field) = (self.clone(), field.to_owned());
+        func("onchange_default", move |ctx, args| {
+            let Some(Value::Records(record)) = args.pos.first() else {
+                return Err(Exc::type_error("onchange_default() takes a record"));
+            };
+            let of = Rc::new((Rc::clone(&record.model), Rc::from(field.as_str())));
+            let of = Value::Field(of);
+            let value = store.field(ctx, record, &field)?;
+            let given = Args::new().pos(value).pos(args.pos[0].clone());
+            let value = ops::call_method(ctx, &of, "convert_to_write", given)?;
+            let value = ruff_python_polyfill::format::shown(&value)?;
+            let given = [&*record.model, &format!("{field}={value}")].map(Value::str);
+            let set = store.ask(
+                "SELECT 1 FROM ir_default d JOIN ir_model_fields f ON d.field_id = f.id
+                  WHERE f.model = %s AND d.condition = %s LIMIT 1",
+                &Value::tuple(given.to_vec()),
+            )?;
+            match set.is_empty() {
+                true => Ok(Value::None),
+                false => Err(Exc::not_lowered(format!(
+                    "the defaults for {field}={value}"
+                ))),
+            }
+        })
     }
 
     /// The ORM's own `create`, `write` and `unlink`, as `super()` reaches them

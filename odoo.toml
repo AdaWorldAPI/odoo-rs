@@ -980,6 +980,7 @@ model = "base"
 # These generators run to their end before the loop over them starts. That is
 # the same as interleaving them, because of what the loop does.
 [generators.eager]
+"base.web_read.<genexpr>" = "OrderedSet() takes all of it, and next() the first of what nothing changes"
 "ir.rule._get_failing.<genexpr>" = "evaluates the domains of rules, which Domain.OR takes all of"
 "res.groups._check_user_disjoint_groups.<genexpr>" = "Domain.OR only collects them"
 "odoo.orm.registry.Registry.get_field_trigger_tree.transitive_triggers" = "reads what depends on what, which nothing changes, and the loop over it only makes the tree"
@@ -1050,7 +1051,7 @@ model = "base"
 functions = ["uuid.uuid4", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
-base = ["_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
+base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "new", "unlink", "write"]
 calls = [
     # not here yet
     # what `ormcache` keeps is forgotten
