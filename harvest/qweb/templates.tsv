@@ -1,0 +1,14 @@
+# The templates that are compiled, and the sum of the views that each is made of. By scripts/oracle/export_templates.py.
+key	language	sum
+account.document_tax_totals	en_US	4ef75b92f44b4d364bb8c52a752a26fd
+account.document_tax_totals_company_currency_template	en_US	0eaf89c7e8d43b0a0cefcefa9f51fb5e
+account.report_invoice	en_US	e34a0ef86388534ff4f41b815db1d3b6
+account.report_invoice_document	en_US	ec41517963eb62b4271f351bb4bff500
+account.report_invoice_with_payments	en_US	cb4eb9352c4c0b22d9c5dba79343d91a
+base.contact	en_US	0c72e767deef563c85e80b8b27ae726f
+base.contact_name	en_US	83aa618e5912261a6ab3748d3bafe3ae
+web.address_layout	en_US	12cb30793654523ecde3b9383211b387
+web.external_layout	en_US	69b8b7b62eb5732d0b2436c4c82e962b
+web.external_layout_standard	en_US	6247a128f8fe8e6f2201c906b3e96d0b
+web.html_container	en_US	659e10d7c0d9577aab0cdf7a0ae14640
+web.report_layout	en_US	a3045582fc8de0b923f2590dfab71842

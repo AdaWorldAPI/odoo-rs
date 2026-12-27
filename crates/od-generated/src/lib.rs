@@ -39,6 +39,21 @@
 //! - `odoo/addons/base/models/ir_actions_report.py`
 //! - `addons/web/controllers/utils.py`
 //! - `addons/web/models/models.py`
+//! - `odoo/addons/base/models/ir_qweb.py`
+//! - `odoo/addons/base/models/ir_qweb_fields.py`
+//! - `harvest/qweb/account_document_tax_totals.py`
+//! - `harvest/qweb/account_document_tax_totals_company_currency_template.py`
+//! - `harvest/qweb/account_report_invoice.py`
+//! - `harvest/qweb/account_report_invoice_document.py`
+//! - `harvest/qweb/account_report_invoice_with_payments.py`
+//! - `harvest/qweb/base_contact.py`
+//! - `harvest/qweb/base_contact_name.py`
+//! - `harvest/qweb/web_address_layout.py`
+//! - `harvest/qweb/web_external_layout.py`
+//! - `harvest/qweb/web_external_layout_standard.py`
+//! - `harvest/qweb/web_html_container.py`
+//! - `harvest/qweb/web_report_layout.py`
+//! - `harvest/qweb/index.py`
 //! - `addons/snailmail/models/snailmail_letter.py`
 //! - `odoo/addons/base/models/ir_cron.py`
 //! - `odoo/addons/base/models/ir_default.py`
@@ -296,7 +311,7 @@ Ok(rt::Value::None)
 
 /// `account.account._check_company_domain`, addons/account/models/account_account.py:25-25
 pub fn account_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._check_company_domain#81.706", |ctx| {
+rt::ops::class_value(ctx.global("account.account._check_company_domain#96.706", |ctx| {
 Ok(ctx.global("odoo.models.check_companies_domain_parent_of", |_| Ok(rt::func("odoo.models.check_companies_domain_parent_of", self::odoo_orm_models__check_companies_domain_parent_of)))?)
 })?, args)
 }
@@ -885,7 +900,7 @@ Ok(rt::Value::None)
 
 /// `account.account._description`, addons/account/models/account_account.py:22-22
 pub fn account_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._description#81.604", |ctx| {
+rt::ops::class_value(ctx.global("account.account._description#96.604", |ctx| {
 Ok(rt::Value::str("Account"))
 })?, args)
 }
@@ -1119,9 +1134,27 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "account.account._load_precommit_update_opening_move")
 }
 
+/// `account.account._load_records_write`, addons/account/models/account_account.py:1159-1163
+pub fn account_account___load_records_write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_load_records_write", args);
+let mut l_self = p.required("self")?;
+let mut l_values = p.required("values")?;
+p.finish()?;
+if { let c1 = rt::Value::str("prefix"); let c2 = rt::call::load(&l_values, "values")?; rt::ops::contains(ctx, &c2, &c1)? } {
+rt::ops::delitem(&rt::call::load(&l_values, "values")?, &rt::Value::str("code_digits"))?;
+rt::ops::delitem(&rt::call::load(&l_values, "values")?, &rt::Value::str("prefix"))?;
+}
+self::base___load_records_write(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.account._load_records_write")
+}
+
 /// `account.account._name`, addons/account/models/account_account.py:20-20
 pub fn account_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._name#81.520", |ctx| {
+rt::ops::class_value(ctx.global("account.account._name#96.520", |ctx| {
 Ok(rt::Value::str("account.account"))
 })?, args)
 }
@@ -1151,7 +1184,7 @@ Ok(rt::Value::None)
 
 /// `account.account._order`, addons/account/models/account_account.py:23-23
 pub fn account_account___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._order#81.633", |ctx| {
+rt::ops::class_value(ctx.global("account.account._order#96.633", |ctx| {
 Ok(rt::Value::str("code, placeholder_code, id"))
 })?, args)
 }
@@ -1508,7 +1541,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._description`, addons/account/models/account_account_tag.py:9-9
 pub fn account_account_tag___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._description#112.222", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._description#127.222", |ctx| {
 Ok(rt::Value::str("Account Tag"))
 })?, args)
 }
@@ -1544,7 +1577,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._name`, addons/account/models/account_account_tag.py:8-8
 pub fn account_account_tag___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._name#112.188", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._name#127.188", |ctx| {
 Ok(rt::Value::str("account.account.tag"))
 })?, args)
 }
@@ -1621,7 +1654,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._check_company_domain`, addons/analytic/models/analytic_account.py:17-17
 pub fn account_analytic_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._check_company_domain#73.506", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._check_company_domain#88.506", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -1778,28 +1811,28 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._description`, addons/analytic/models/analytic_account.py:14-14
 pub fn account_analytic_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._description#73.404", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._description#88.404", |ctx| {
 Ok(rt::Value::str("Analytic Account"))
 })?, args)
 }
 
 /// `account.analytic.account._name`, addons/analytic/models/analytic_account.py:12-12
 pub fn account_analytic_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._name#73.334", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._name#88.334", |ctx| {
 Ok(rt::Value::str("account.analytic.account"))
 })?, args)
 }
 
 /// `account.analytic.account._order`, addons/analytic/models/analytic_account.py:15-15
 pub fn account_analytic_account___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._order#73.442", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._order#88.442", |ctx| {
 Ok(rt::Value::str("plan_id, name asc"))
 })?, args)
 }
 
 /// `account.analytic.account._rec_names_search`, addons/analytic/models/analytic_account.py:18-18
 pub fn account_analytic_account___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._rec_names_search#73.572", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._rec_names_search#88.572", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -1920,14 +1953,14 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._check_company_domain`, addons/analytic/models/analytic_plan.py:451-451
 pub fn account_analytic_applicability___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._check_company_domain#75.18358", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._check_company_domain#90.18358", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.analytic.applicability._description`, addons/analytic/models/analytic_plan.py:449-449
 pub fn account_analytic_applicability___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._description#75.18274", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._description#90.18274", |ctx| {
 Ok(rt::Value::str("Analytic Plan's Applicabilities"))
 })?, args)
 }
@@ -1937,7 +1970,7 @@ pub fn account_analytic_applicability___description_get(ctx: &rt::Ctx, args: rt:
     if !rt::call::installed(ctx, "account")? {
         return self::account_analytic_applicability___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("account.analytic.applicability._description#85.155", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._description#100.155", |ctx| {
 Ok(rt::Value::str("Analytic Plan's Applicabilities"))
 })?, args)
 }
@@ -2009,7 +2042,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._name`, addons/analytic/models/analytic_plan.py:448-448
 pub fn account_analytic_applicability___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._name#75.18229", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._name#90.18229", |ctx| {
 Ok(rt::Value::str("account.analytic.applicability"))
 })?, args)
 }
@@ -2029,7 +2062,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._check_company_domain`, addons/analytic/models/analytic_distribution_model.py:16-16
 pub fn account_analytic_distribution_model___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._check_company_domain#76.492", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._check_company_domain#91.492", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -2077,7 +2110,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._description`, addons/analytic/models/analytic_distribution_model.py:12-12
 pub fn account_analytic_distribution_model___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._description#76.349", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._description#91.349", |ctx| {
 Ok(rt::Value::str("Analytic Distribution Model"))
 })?, args)
 }
@@ -2223,21 +2256,21 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._name`, addons/analytic/models/analytic_distribution_model.py:10-10
 pub fn account_analytic_distribution_model___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._name#76.265", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._name#91.265", |ctx| {
 Ok(rt::Value::str("account.analytic.distribution.model"))
 })?, args)
 }
 
 /// `account.analytic.distribution.model._order`, addons/analytic/models/analytic_distribution_model.py:14-14
 pub fn account_analytic_distribution_model___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._order#76.428", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._order#91.428", |ctx| {
 Ok(rt::Value::str("sequence, id desc"))
 })?, args)
 }
 
 /// `account.analytic.distribution.model._rec_name`, addons/analytic/models/analytic_distribution_model.py:13-13
 pub fn account_analytic_distribution_model___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._rec_name#76.398", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._rec_name#91.398", |ctx| {
 Ok(rt::Value::str("create_date"))
 })?, args)
 }
@@ -2376,7 +2409,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._description`, addons/analytic/models/analytic_line.py:166-166
 pub fn account_analytic_line___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._description#74.7096", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._description#89.7096", |ctx| {
 Ok(rt::Value::str("Analytic Line"))
 })?, args)
 }
@@ -2386,7 +2419,7 @@ pub fn account_analytic_line___description_get(ctx: &rt::Ctx, args: rt::Args) ->
     if !rt::call::installed(ctx, "account")? {
         return self::account_analytic_line___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("account.analytic.line._description#86.229", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._description#101.229", |ctx| {
 Ok(rt::Value::str("Analytic Line"))
 })?, args)
 }
@@ -2468,14 +2501,14 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._name`, addons/analytic/models/analytic_line.py:164-164
 pub fn account_analytic_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._name#74.7014", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._name#89.7014", |ctx| {
 Ok(rt::Value::str("account.analytic.line"))
 })?, args)
 }
 
 /// `account.analytic.line._order`, addons/analytic/models/analytic_line.py:167-167
 pub fn account_analytic_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._order#74.7131", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._order#89.7131", |ctx| {
 Ok(rt::Value::str("date desc, id desc"))
 })?, args)
 }
@@ -2780,7 +2813,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.plan._description`, addons/analytic/models/analytic_plan.py:15-15
 pub fn account_analytic_plan___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._description#75.441", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._description#90.441", |ctx| {
 Ok(rt::Value::str("Analytic Plans"))
 })?, args)
 }
@@ -2871,28 +2904,28 @@ Ok(rt::Value::None)
 
 /// `account.analytic.plan._name`, addons/analytic/models/analytic_plan.py:14-14
 pub fn account_analytic_plan___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._name#75.405", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._name#90.405", |ctx| {
 Ok(rt::Value::str("account.analytic.plan"))
 })?, args)
 }
 
 /// `account.analytic.plan._order`, addons/analytic/models/analytic_plan.py:18-18
 pub fn account_analytic_plan___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._order#75.534", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._order#90.534", |ctx| {
 Ok(rt::Value::str("sequence asc, id"))
 })?, args)
 }
 
 /// `account.analytic.plan._parent_store`, addons/analytic/models/analytic_plan.py:16-16
 pub fn account_analytic_plan___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._parent_store#75.477", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._parent_store#90.477", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `account.analytic.plan._rec_name`, addons/analytic/models/analytic_plan.py:17-17
 pub fn account_analytic_plan___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._rec_name#75.502", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._rec_name#90.502", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -3414,7 +3447,7 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._description`, addons/account/models/account_bank_statement.py:12-12
 pub fn account_bank_statement___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._description#98.305", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._description#113.305", |ctx| {
 Ok(rt::Value::str("Bank Statement"))
 })?, args)
 }
@@ -3458,14 +3491,14 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._name`, addons/account/models/account_bank_statement.py:11-11
 pub fn account_bank_statement___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._name#98.268", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._name#113.268", |ctx| {
 Ok(rt::Value::str("account.bank.statement"))
 })?, args)
 }
 
 /// `account.bank.statement._order`, addons/account/models/account_bank_statement.py:13-13
 pub fn account_bank_statement___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._order#98.341", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._order#113.341", |ctx| {
 Ok(rt::Value::str("first_line_index desc"))
 })?, args)
 }
@@ -3955,28 +3988,28 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement.line._description`, addons/account/models/account_bank_statement_line.py:14-14
 pub fn account_bank_statement_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._description#99.372", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._description#114.372", |ctx| {
 Ok(rt::Value::str("Bank Statement Line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._inherits`, addons/account/models/account_bank_statement_line.py:13-13
 pub fn account_bank_statement_line___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#99.328", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#114.328", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("account.move"), rt::Value::str("move_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `account.bank.statement.line._name`, addons/account/models/account_bank_statement_line.py:12-12
 pub fn account_bank_statement_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._name#99.286", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._name#114.286", |ctx| {
 Ok(rt::Value::str("account.bank.statement.line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._order`, addons/account/models/account_bank_statement_line.py:15-15
 pub fn account_bank_statement_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._order#99.413", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._order#114.413", |ctx| {
 Ok(rt::Value::str("internal_index desc"))
 })?, args)
 }
@@ -4471,14 +4504,14 @@ Ok(rt::Value::None)
 
 /// `account.cash.rounding._description`, addons/account/models/account_cash_rounding.py:16-16
 pub fn account_cash_rounding___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.cash.rounding._description#84.626", |ctx| {
+rt::ops::class_value(ctx.global("account.cash.rounding._description#99.626", |ctx| {
 Ok(rt::Value::str("Account Cash Rounding"))
 })?, args)
 }
 
 /// `account.cash.rounding._name`, addons/account/models/account_cash_rounding.py:15-15
 pub fn account_cash_rounding___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.cash.rounding._name#84.590", |ctx| {
+rt::ops::class_value(ctx.global("account.cash.rounding._name#99.590", |ctx| {
 Ok(rt::Value::str("account.cash.rounding"))
 })?, args)
 }
@@ -4540,7 +4573,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._description`, addons/account/models/chart_template.py:93-93
 pub fn account_chart_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._description#95.2991", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._description#110.2991", |ctx| {
 Ok(rt::Value::str("Account Chart Template"))
 })?, args)
 }
@@ -4588,7 +4621,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._name`, addons/account/models/chart_template.py:92-92
 pub fn account_chart_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._name#95.2954", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._name#110.2954", |ctx| {
 Ok(rt::Value::str("account.chart.template"))
 })?, args)
 }
@@ -4669,7 +4702,7 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._check_company_domain`, addons/account/models/partner.py:31-31
 pub fn account_fiscal_position___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._check_company_domain#89.808", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._check_company_domain#104.808", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -4844,7 +4877,7 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._description`, addons/account/models/partner.py:28-28
 pub fn account_fiscal_position___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._description#89.712", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._description#104.712", |ctx| {
 Ok(rt::Value::str("Fiscal Position"))
 })?, args)
 }
@@ -5024,14 +5057,14 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._name`, addons/account/models/partner.py:27-27
 pub fn account_fiscal_position___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._name#89.674", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._name#104.674", |ctx| {
 Ok(rt::Value::str("account.fiscal.position"))
 })?, args)
 }
 
 /// `account.fiscal.position._order`, addons/account/models/partner.py:29-29
 pub fn account_fiscal_position___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._order#89.749", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._order#104.749", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -5128,42 +5161,42 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position.account._check_company_domain`, addons/account/models/partner.py:316-316
 pub fn account_fiscal_position_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._check_company_domain#89.15032", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._check_company_domain#104.15032", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.fiscal.position.account._description`, addons/account/models/partner.py:313-313
 pub fn account_fiscal_position_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._description#89.14914", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._description#104.14914", |ctx| {
 Ok(rt::Value::str("Accounts Mapping of Fiscal Position"))
 })?, args)
 }
 
 /// `account.fiscal.position.account._name`, addons/account/models/partner.py:312-312
 pub fn account_fiscal_position_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._name#89.14868", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._name#104.14868", |ctx| {
 Ok(rt::Value::str("account.fiscal.position.account"))
 })?, args)
 }
 
 /// `account.fiscal.position.account._rec_name`, addons/account/models/partner.py:314-314
 pub fn account_fiscal_position_account___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._rec_name#89.14971", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._rec_name#104.14971", |ctx| {
 Ok(rt::Value::str("position_id"))
 })?, args)
 }
 
 /// `account.full.reconcile._description`, addons/account/models/account_full_reconcile.py:7-7
 pub fn account_full_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._description#123.155", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._description#138.155", |ctx| {
 Ok(rt::Value::str("Full Reconcile"))
 })?, args)
 }
 
 /// `account.full.reconcile._name`, addons/account/models/account_full_reconcile.py:6-6
 pub fn account_full_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._name#123.118", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._name#138.118", |ctx| {
 Ok(rt::Value::str("account.full.reconcile"))
 })?, args)
 }
@@ -5261,7 +5294,7 @@ Ok(rt::Value::None)
 
 /// `account.group._check_company_domain`, addons/account/models/account_account.py:1530-1530
 pub fn account_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._check_company_domain#81.75890", |ctx| {
+rt::ops::class_value(ctx.global("account.group._check_company_domain#96.75890", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -5384,21 +5417,21 @@ Ok(rt::Value::None)
 
 /// `account.group._description`, addons/account/models/account_account.py:1527-1527
 pub fn account_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._description#81.75791", |ctx| {
+rt::ops::class_value(ctx.global("account.group._description#96.75791", |ctx| {
 Ok(rt::Value::str("Account Group"))
 })?, args)
 }
 
 /// `account.group._name`, addons/account/models/account_account.py:1526-1526
 pub fn account_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._name#81.75763", |ctx| {
+rt::ops::class_value(ctx.global("account.group._name#96.75763", |ctx| {
 Ok(rt::Value::str("account.group"))
 })?, args)
 }
 
 /// `account.group._order`, addons/account/models/account_account.py:1528-1528
 pub fn account_group___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._order#81.75826", |ctx| {
+rt::ops::class_value(ctx.global("account.group._order#96.75826", |ctx| {
 Ok(rt::Value::str("code_prefix_start"))
 })?, args)
 }
@@ -5549,7 +5582,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._check_company_domain`, addons/account/models/account_journal.py:52-52
 pub fn account_journal___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._check_company_domain#91.1757", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._check_company_domain#106.1757", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -6269,7 +6302,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._description`, addons/account/models/account_journal.py:44-44
 pub fn account_journal___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._description#91.1497", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._description#106.1497", |ctx| {
 Ok(rt::Value::str("Journal"))
 })?, args)
 }
@@ -6486,7 +6519,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._name`, addons/account/models/account_journal.py:43-43
 pub fn account_journal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._name#91.1467", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._name#106.1467", |ctx| {
 Ok(rt::Value::str("account.journal"))
 })?, args)
 }
@@ -6528,35 +6561,35 @@ pub fn account_journal___notify_invoice_subscribers(_ctx: &rt::Ctx, _args: rt::A
 
 /// `account.journal._order`, addons/account/models/account_journal.py:45-45
 pub fn account_journal___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._order#91.1526", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._order#106.1526", |ctx| {
 Ok(rt::Value::str("sequence, type, code"))
 })?, args)
 }
 
 /// `account.journal._rec_names_search`, addons/account/models/account_journal.py:53-53
 pub fn account_journal___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._rec_names_search#91.1823", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._rec_names_search#106.1823", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
 
 /// `account.journal.group._check_company_domain`, addons/account/models/account_journal.py:20-20
 pub fn account_journal_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._check_company_domain#91.608", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._check_company_domain#106.608", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.journal.group._description`, addons/account/models/account_journal.py:18-18
 pub fn account_journal_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._description#91.534", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._description#106.534", |ctx| {
 Ok(rt::Value::str("Account Journal Group"))
 })?, args)
 }
 
 /// `account.journal.group._name`, addons/account/models/account_journal.py:17-17
 pub fn account_journal_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._name#91.498", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._name#106.498", |ctx| {
 Ok(rt::Value::str("account.journal.group"))
 })?, args)
 }
@@ -6635,7 +6668,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._description`, addons/account/models/account_lock_exception.py:13-13
 pub fn account_lock_exception___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._description#111.362", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._description#126.362", |ctx| {
 Ok(rt::Value::str("Account Lock Exception"))
 })?, args)
 }
@@ -6661,7 +6694,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._name`, addons/account/models/account_lock_exception.py:12-12
 pub fn account_lock_exception___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._name#111.325", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._name#126.325", |ctx| {
 Ok(rt::Value::str("account.lock_exception"))
 })?, args)
 }
@@ -10689,7 +10722,7 @@ Ok(rt::Value::None)
 
 /// `account.move._description`, addons/account/models/account_move.py:76-76
 pub fn account_move___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._description#93.2118", |ctx| {
+rt::ops::class_value(ctx.global("account.move._description#108.2118", |ctx| {
 Ok(rt::Value::str("Journal Entry"))
 })?, args)
 }
@@ -14729,7 +14762,7 @@ Ok(rt::Value::None)
 
 /// `account.move._mail_post_access`, addons/account/models/account_move.py:78-78
 pub fn account_move___mail_post_access_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._mail_post_access#93.2217", |ctx| {
+rt::ops::class_value(ctx.global("account.move._mail_post_access#108.2217", |ctx| {
 Ok(rt::Value::str("read"))
 })?, args)
 }
@@ -14951,7 +14984,7 @@ Ok(rt::Value::None)
 
 /// `account.move._name`, addons/account/models/account_move.py:74-74
 pub fn account_move___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._name#93.1929", |ctx| {
+rt::ops::class_value(ctx.global("account.move._name#108.1929", |ctx| {
 Ok(rt::Value::str("account.move"))
 })?, args)
 }
@@ -15311,7 +15344,7 @@ Ok(rt::Value::None)
 
 /// `account.move._order`, addons/account/models/account_move.py:77-77
 pub fn account_move___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._order#93.2153", |ctx| {
+rt::ops::class_value(ctx.global("account.move._order#108.2153", |ctx| {
 Ok(rt::Value::str("date desc, name desc, invoice_date desc, id desc"))
 })?, args)
 }
@@ -16401,7 +16434,7 @@ Ok(rt::Value::None)
 
 /// `account.move._rec_names_search`, addons/account/models/account_move.py:81-81
 pub fn account_move___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._rec_names_search#93.2314", |ctx| {
+rt::ops::class_value(ctx.global("account.move._rec_names_search#108.2314", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("partner_id.name"), rt::Value::str("ref")]))
 })?, args)
 }
@@ -17077,7 +17110,7 @@ Ok(rt::Value::None)
 
 /// `account.move._sequence_index`, addons/account/models/account_move.py:80-80
 pub fn account_move___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._sequence_index#93.2279", |ctx| {
+rt::ops::class_value(ctx.global("account.move._sequence_index#108.2279", |ctx| {
 Ok(rt::Value::str("journal_id"))
 })?, args)
 }
@@ -23344,7 +23377,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._description`, addons/account/models/account_move_line.py:23-23
 pub fn account_move_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._description#94.682", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._description#109.682", |ctx| {
 Ok(rt::Value::str("Journal Item"))
 })?, args)
 }
@@ -23995,7 +24028,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._name`, addons/account/models/account_move_line.py:21-21
 pub fn account_move_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._name#94.616", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._name#109.616", |ctx| {
 Ok(rt::Value::str("account.move.line"))
 })?, args)
 }
@@ -24163,7 +24196,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._order`, addons/account/models/account_move_line.py:24-24
 pub fn account_move_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._order#94.716", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._order#109.716", |ctx| {
 Ok(rt::Value::str("date desc, move_name desc, id"))
 })?, args)
 }
@@ -24979,7 +25012,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._rec_names_search`, addons/account/models/account_move_line.py:26-26
 pub fn account_move_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._rec_names_search#94.792", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._rec_names_search#109.792", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("move_id"), rt::Value::str("product_id")]))
 })?, args)
 }
@@ -26914,7 +26947,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._description`, addons/account/wizard/account_move_reversal.py:12-12
 pub fn account_move_reversal___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._description#106.328", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._description#121.328", |ctx| {
 Ok(rt::Value::str("Account Move Reversal"))
 })?, args)
 }
@@ -26942,7 +26975,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._name`, addons/account/wizard/account_move_reversal.py:11-11
 pub fn account_move_reversal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._name#106.292", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._name#121.292", |ctx| {
 Ok(rt::Value::str("account.move.reversal"))
 })?, args)
 }
@@ -27223,7 +27256,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send._description`, addons/account/models/account_move_send.py:20-20
 pub fn account_move_send___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send._description#102.594", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send._description#117.594", |ctx| {
 Ok(rt::Value::str("Account Move Send"))
 })?, args)
 }
@@ -28465,7 +28498,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send._name`, addons/account/models/account_move_send.py:19-19
 pub fn account_move_send___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send._name#102.562", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send._name#117.562", |ctx| {
 Ok(rt::Value::str("account.move.send"))
 })?, args)
 }
@@ -28876,14 +28909,14 @@ Ok(rt::Value::None)
 
 /// `account.move.send.batch.wizard._description`, addons/account/wizard/account_move_send_batch_wizard.py:11-11
 pub fn account_move_send_batch_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.batch.wizard._description#104.346", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.batch.wizard._description#119.346", |ctx| {
 Ok(rt::Value::str("Account Move Send Batch Wizard"))
 })?, args)
 }
 
 /// `account.move.send.batch.wizard._name`, addons/account/wizard/account_move_send_batch_wizard.py:9-9
 pub fn account_move_send_batch_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.batch.wizard._name#104.264", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.batch.wizard._name#119.264", |ctx| {
 Ok(rt::Value::str("account.move.send.batch.wizard"))
 })?, args)
 }
@@ -29511,7 +29544,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send.wizard._description`, addons/account/wizard/account_move_send_wizard.py:12-12
 pub fn account_move_send_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.wizard._description#103.453", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.wizard._description#118.453", |ctx| {
 Ok(rt::Value::str("Account Move Send Wizard"))
 })?, args)
 }
@@ -29617,7 +29650,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send.wizard._name`, addons/account/wizard/account_move_send_wizard.py:10-10
 pub fn account_move_send_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.wizard._name#103.354", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.wizard._name#118.354", |ctx| {
 Ok(rt::Value::str("account.move.send.wizard"))
 })?, args)
 }
@@ -30131,7 +30164,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._description`, addons/account/models/account_partial_reconcile.py:12-12
 pub fn account_partial_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._description#132.332", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._description#147.332", |ctx| {
 Ok(rt::Value::str("Partial Reconcile"))
 })?, args)
 }
@@ -30304,7 +30337,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._name`, addons/account/models/account_partial_reconcile.py:11-11
 pub fn account_partial_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._name#132.292", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._name#147.292", |ctx| {
 Ok(rt::Value::str("account.partial.reconcile"))
 })?, args)
 }
@@ -31765,7 +31798,7 @@ Ok(rt::Value::None)
 
 /// `account.payment._description`, addons/account/models/account_payment.py:10-10
 pub fn account_payment___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._description#97.307", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._description#112.307", |ctx| {
 Ok(rt::Value::str("Payments"))
 })?, args)
 }
@@ -32051,14 +32084,14 @@ Ok(rt::Value::None)
 
 /// `account.payment._name`, addons/account/models/account_payment.py:8-8
 pub fn account_payment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._name#97.207", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._name#112.207", |ctx| {
 Ok(rt::Value::str("account.payment"))
 })?, args)
 }
 
 /// `account.payment._order`, addons/account/models/account_payment.py:11-11
 pub fn account_payment___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._order#97.337", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._order#112.337", |ctx| {
 Ok(rt::Value::str("date desc, name desc"))
 })?, args)
 }
@@ -32835,7 +32868,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._description`, addons/account/models/account_payment_method.py:9-9
 pub fn account_payment_method___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._description#96.229", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._description#111.229", |ctx| {
 Ok(rt::Value::str("Payment Methods"))
 })?, args)
 }
@@ -32927,7 +32960,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._name`, addons/account/models/account_payment_method.py:8-8
 pub fn account_payment_method___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._name#96.192", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._name#111.192", |ctx| {
 Ok(rt::Value::str("account.payment.method"))
 })?, args)
 }
@@ -32966,7 +32999,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._check_company_domain`, addons/account/models/account_payment_method.py:99-99
 pub fn account_payment_method_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#96.4274", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#111.4274", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -33119,7 +33152,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._description`, addons/account/models/account_payment_method.py:97-97
 pub fn account_payment_method_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._description#96.4209", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._description#111.4209", |ctx| {
 Ok(rt::Value::str("Payment Methods"))
 })?, args)
 }
@@ -33139,14 +33172,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._name`, addons/account/models/account_payment_method.py:96-96
 pub fn account_payment_method_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._name#96.4167", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._name#111.4167", |ctx| {
 Ok(rt::Value::str("account.payment.method.line"))
 })?, args)
 }
 
 /// `account.payment.method.line._order`, addons/account/models/account_payment_method.py:98-98
 pub fn account_payment_method_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._order#96.4246", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._order#111.4246", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -34790,7 +34823,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._description`, addons/account/wizard/account_payment_register.py:14-14
 pub fn account_payment_register___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._description#100.355", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._description#115.355", |ctx| {
 Ok(rt::Value::str("Pay"))
 })?, args)
 }
@@ -35278,7 +35311,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._name`, addons/account/wizard/account_payment_register.py:13-13
 pub fn account_payment_register___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._name#100.316", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._name#115.316", |ctx| {
 Ok(rt::Value::str("account.payment.register"))
 })?, args)
 }
@@ -35464,7 +35497,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._check_company_domain`, addons/account/models/account_payment_term.py:15-15
 pub fn account_payment_term___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._check_company_domain#83.441", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._check_company_domain#98.441", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -35825,7 +35858,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._description`, addons/account/models/account_payment_term.py:13-13
 pub fn account_payment_term___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._description#83.378", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._description#98.378", |ctx| {
 Ok(rt::Value::str("Payment Terms"))
 })?, args)
 }
@@ -35956,14 +35989,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._name`, addons/account/models/account_payment_term.py:12-12
 pub fn account_payment_term___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._name#83.343", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._name#98.343", |ctx| {
 Ok(rt::Value::str("account.payment.term"))
 })?, args)
 }
 
 /// `account.payment.term._order`, addons/account/models/account_payment_term.py:14-14
 pub fn account_payment_term___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._order#83.413", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._order#98.413", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -36137,7 +36170,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term.line._description`, addons/account/models/account_payment_term.py:283-283
 pub fn account_payment_term_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._description#83.15451", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._description#98.15451", |ctx| {
 Ok(rt::Value::str("Payment Terms Line"))
 })?, args)
 }
@@ -36190,14 +36223,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.term.line._name`, addons/account/models/account_payment_term.py:282-282
 pub fn account_payment_term_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._name#83.15411", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._name#98.15411", |ctx| {
 Ok(rt::Value::str("account.payment.term.line"))
 })?, args)
 }
 
 /// `account.payment.term.line._order`, addons/account/models/account_payment_term.py:284-284
 pub fn account_payment_term_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._order#83.15491", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._order#98.15491", |ctx| {
 Ok(rt::Value::str("id"))
 })?, args)
 }
@@ -37138,7 +37171,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._check_company_domain`, addons/account/models/account_tax.py:77-77
 pub fn account_tax___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._check_company_domain#82.2994", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._check_company_domain#97.2994", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -37608,7 +37641,7 @@ pub fn account_tax___constrains_name(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `account.tax._description`, addons/account/models/account_tax.py:73-73
 pub fn account_tax___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._description#82.2846", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._description#97.2846", |ctx| {
 Ok(rt::Value::str("Tax"))
 })?, args)
 }
@@ -39323,7 +39356,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._name`, addons/account/models/account_tax.py:71-71
 pub fn account_tax___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._name#82.2789", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._name#97.2789", |ctx| {
 Ok(rt::Value::str("account.tax"))
 })?, args)
 }
@@ -39372,7 +39405,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._order`, addons/account/models/account_tax.py:74-74
 pub fn account_tax___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._order#82.2871", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._order#97.2871", |ctx| {
 Ok(rt::Value::str("sequence,id"))
 })?, args)
 }
@@ -39902,7 +39935,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._rec_names_search`, addons/account/models/account_tax.py:76-76
 pub fn account_tax___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._rec_names_search#82.2929", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._rec_names_search#97.2929", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("description"), rt::Value::str("invoice_label")]))
 })?, args)
 }
@@ -41062,7 +41095,7 @@ Ok(rt::Value::None)
 
 /// `account.tax.group._check_company_domain`, addons/account/models/account_tax.py:29-29
 pub fn account_tax_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._check_company_domain#82.779", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._check_company_domain#97.779", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -41092,28 +41125,28 @@ Ok(rt::Value::None)
 
 /// `account.tax.group._description`, addons/account/models/account_tax.py:26-26
 pub fn account_tax_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._description#82.685", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._description#97.685", |ctx| {
 Ok(rt::Value::str("Tax Group"))
 })?, args)
 }
 
 /// `account.tax.group._name`, addons/account/models/account_tax.py:25-25
 pub fn account_tax_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._name#82.653", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._name#97.653", |ctx| {
 Ok(rt::Value::str("account.tax.group"))
 })?, args)
 }
 
 /// `account.tax.group._order`, addons/account/models/account_tax.py:27-27
 pub fn account_tax_group___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._order#82.716", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._order#97.716", |ctx| {
 Ok(rt::Value::str("sequence asc, id"))
 })?, args)
 }
 
 /// `account.tax.repartition.line._check_company_domain`, addons/account/models/account_tax.py:5348-5348
 pub fn account_tax_repartition_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._check_company_domain#82.279661", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._check_company_domain#97.279661", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -41191,7 +41224,7 @@ Ok(rt::Value::None)
 
 /// `account.tax.repartition.line._description`, addons/account/models/account_tax.py:5345-5345
 pub fn account_tax_repartition_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._description#82.279527", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._description#97.279527", |ctx| {
 Ok(rt::Value::str("Tax Repartition Line"))
 })?, args)
 }
@@ -41217,14 +41250,14 @@ Ok(rt::Value::None)
 
 /// `account.tax.repartition.line._name`, addons/account/models/account_tax.py:5344-5344
 pub fn account_tax_repartition_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._name#82.279484", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._name#97.279484", |ctx| {
 Ok(rt::Value::str("account.tax.repartition.line"))
 })?, args)
 }
 
 /// `account.tax.repartition.line._order`, addons/account/models/account_tax.py:5346-5346
 pub fn account_tax_repartition_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._order#82.279569", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._order#97.279569", |ctx| {
 Ok(rt::Value::str("document_type, repartition_type, sequence, id"))
 })?, args)
 }
@@ -41379,7 +41412,7 @@ Ok(rt::Value::None)
 
 /// `analytic.mixin._description`, addons/analytic/models/analytic_mixin.py:14-14
 pub fn analytic_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.mixin._description#72.472", |ctx| {
+rt::ops::class_value(ctx.global("analytic.mixin._description#87.472", |ctx| {
 Ok(rt::Value::str("Analytic Mixin"))
 })?, args)
 }
@@ -41556,7 +41589,7 @@ Ok(rt::Value::None)
 
 /// `analytic.mixin._name`, addons/analytic/models/analytic_mixin.py:13-13
 pub fn analytic_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.mixin._name#72.443", |ctx| {
+rt::ops::class_value(ctx.global("analytic.mixin._name#87.443", |ctx| {
 Ok(rt::Value::str("analytic.mixin"))
 })?, args)
 }
@@ -41726,7 +41759,7 @@ Ok(rt::Value::None)
 
 /// `analytic.plan.fields.mixin._description`, addons/analytic/models/analytic_line.py:14-14
 pub fn analytic_plan_fields_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._description#74.458", |ctx| {
+rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._description#89.458", |ctx| {
 Ok(rt::Value::str("Analytic Plan Fields"))
 })?, args)
 }
@@ -41804,7 +41837,7 @@ Ok(rt::Value::None)
 
 /// `analytic.plan.fields.mixin._name`, addons/analytic/models/analytic_line.py:13-13
 pub fn analytic_plan_fields_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._name#74.417", |ctx| {
+rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._name#89.417", |ctx| {
 Ok(rt::Value::str("analytic.plan.fields.mixin"))
 })?, args)
 }
@@ -42272,6 +42305,66 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "base._check_removed_columns")
+}
+
+/// `base._clean_properties`, odoo/orm/models.py:5073-5087
+pub fn base___clean_properties(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_clean_properties", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_all_names = rt::Value::Unbound;
+let mut l_definitions = rt::Value::Unbound;
+let mut l_field = rt::Value::Unbound;
+let mut l_fname = rt::Value::Unbound;
+let mut l_new_values = rt::Value::Unbound;
+let mut l_old_value = rt::Value::Unbound;
+let mut l_record = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, "items", rt::Args::new())?)?;
+while let Some(v2) = it1.next()? {
+let mut u3 = rt::ops::unpack(&v2, 2)?;
+let i4 = u3.next().unwrap_or(rt::Value::None);
+l_fname = i4;
+let i5 = u3.next().unwrap_or(rt::Value::None);
+l_field = i5;
+if { let c6 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c7 = rt::Value::str("properties"); !rt::ops::eq(&c6, &c7)? } {
+continue;
+}
+{
+let mut it8 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v9) = it8.next()? {
+l_record = v9;
+l_old_value = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::call::load(&l_fname, "fname")?)?, "_values")?;
+if !(rt::ops::truth(&rt::call::load(&l_old_value, "old_value")?)?) {
+continue;
+}
+l_definitions = rt::ops::call_method(ctx, &rt::call::load(&l_field, "field")?, "_get_properties_definition", rt::Args::new().pos(rt::call::load(&l_record, "record")?))?;
+l_all_names = { let mut x10: Vec<rt::Value> = Vec::new(); let mut it11 = rt::builtins::iterate(ctx, &rt::call::load(&l_definitions, "definitions")?)?; let mut l_definition = rt::Value::Unbound;
+while let Some(v12) = it11.next()? { l_definition = v12;
+x10.push(rt::ops::getitem(ctx, &rt::call::load(&l_definition, "definition")?, &rt::Value::str("name"))?); } rt::Value::set(rt::Set::collect(x10)?) };
+l_new_values = { let mut d13 = rt::Dict::default(); let mut it14 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_old_value, "old_value")?, "items", rt::Args::new())?)?; let mut l_name = rt::Value::Unbound;
+let mut l_value = rt::Value::Unbound;
+while let Some(v15) = it14.next()? { let mut u16 = rt::ops::unpack(&v15, 2)?;
+let i17 = u16.next().unwrap_or(rt::Value::None);
+l_name = i17;
+let i18 = u16.next().unwrap_or(rt::Value::None);
+l_value = i18;
+if { let c19 = rt::call::load(&l_name, "name")?; let c20 = rt::call::load(&l_all_names, "all_names")?; rt::ops::contains(ctx, &c20, &c19)? } { d13.insert(rt::call::load(&l_name, "name")?, rt::call::load(&l_value, "value")?)?; } } rt::Value::dict(d13) };
+if { let c21 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_new_values, "new_values")?))?; let c22 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_old_value, "old_value")?))?; !rt::ops::eq(&c21, &c22)? } {
+{
+let v23 = rt::call::load(&l_new_values, "new_values")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_record, "record")?, rt::call::load(&l_fname, "fname")?, v23.clone())?;
+}
+}
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "base._clean_properties")
 }
 
 /// `base._compute_display_name`, odoo/orm/models.py:1437-1452
@@ -42782,9 +42875,72 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "base._is_an_ordinary_table")
 }
 
+/// `base._load_records`, odoo/orm/models.py:5127-5232. Not lowered.
+pub fn base___load_records(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("base._load_records: generator_not_declared_eager (base._load_records.<genexpr>) at odoo/orm/models.py:5232")
+}
+
+/// `base._load_records_create`, odoo/orm/models.py:5121-5125
+pub fn base___load_records_create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_load_records_create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let mut l_records = rt::Value::Unbound;
+l_records = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, "values", rt::Args::new())?)?; let mut l_field = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_field = v3;
+if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c5 = rt::Value::str("properties"); rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
+rt::ops::call_method(ctx, &rt::call::load(&l_records, "records")?, "_clean_properties", rt::Args::new())?;
+}
+return Ok(rt::call::load(&l_records, "records")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "base._load_records_create")
+}
+
+/// `base._load_records_write`, odoo/orm/models.py:5104-5119
+pub fn base___load_records_write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_load_records_write", args);
+let mut l_self = p.required("self")?;
+let mut l_values = p.required("values")?;
+p.finish()?;
+let mut l_field_converter = rt::Value::Unbound;
+let mut l_fname = rt::Value::Unbound;
+let mut l_to_write = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+l_to_write = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+{
+let mut it2 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::call::load(&l_values, "values")?))?)?;
+while let Some(v3) = it2.next()? {
+l_fname = v3;
+if (({ let c4 = rt::call::load(&l_fname, "fname")?; let c5 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?; !rt::ops::contains(ctx, &c5, &c4)? }) || ({ let c6 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?, "type")?; let c7 = rt::Value::str("properties"); !rt::ops::eq(&c6, &c7)? })) {
+continue;
+}
+l_field_converter = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?, "convert_to_cache")?;
+{
+let v10 = rt::builtins::call(ctx, "dict", rt::Args::new().pos({ let b8 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_fname, "fname")?)?, "_values")?; if rt::ops::truth(&b8)? { b8 } else { { let mut d9 = rt::Dict::default(); rt::Value::dict(d9) } } }).star_kw(&rt::call::call(ctx, &rt::call::load(&l_field_converter, "field_converter")?, rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::call::load(&l_fname, "fname")?))?).pos(rt::call::load(&l_self, "self")?).kw("validate", rt::Value::Bool(false)))?)?)?;
+rt::ops::setitem(ctx, &rt::call::load(&l_to_write, "to_write")?, rt::call::load(&l_fname, "fname")?, v10.clone())?;
+}
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_values, "values")?))?;
+if rt::ops::truth(&rt::call::load(&l_to_write, "to_write")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_to_write, "to_write")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_clean_properties", rt::Args::new())?;
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "base._load_records_write")
+}
+
 /// `base._mail_defaults_to_email`, addons/mail/models/models.py:24-24
 pub fn base___mail_defaults_to_email_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("base._mail_defaults_to_email#46.675", |ctx| {
+rt::ops::class_value(ctx.global("base._mail_defaults_to_email#61.675", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -45441,42 +45597,42 @@ Ok(rt::Value::None)
 
 /// `change.password.own._description`, odoo/addons/base/models/res_users.py:1488-1488
 pub fn change_password_own___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.own._description#44.64741", |ctx| {
+rt::ops::class_value(ctx.global("change.password.own._description#59.64741", |ctx| {
 Ok(rt::Value::str("User, change own password wizard"))
 })?, args)
 }
 
 /// `change.password.own._name`, odoo/addons/base/models/res_users.py:1487-1487
 pub fn change_password_own___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.own._name#44.64707", |ctx| {
+rt::ops::class_value(ctx.global("change.password.own._name#59.64707", |ctx| {
 Ok(rt::Value::str("change.password.own"))
 })?, args)
 }
 
 /// `change.password.user._description`, odoo/addons/base/models/res_users.py:1472-1472
 pub fn change_password_user___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.user._description#44.63994", |ctx| {
+rt::ops::class_value(ctx.global("change.password.user._description#59.63994", |ctx| {
 Ok(rt::Value::str("User, Change Password Wizard"))
 })?, args)
 }
 
 /// `change.password.user._name`, odoo/addons/base/models/res_users.py:1471-1471
 pub fn change_password_user___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.user._name#44.63959", |ctx| {
+rt::ops::class_value(ctx.global("change.password.user._name#59.63959", |ctx| {
 Ok(rt::Value::str("change.password.user"))
 })?, args)
 }
 
 /// `change.password.wizard._description`, odoo/addons/base/models/res_users.py:1449-1449
 pub fn change_password_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.wizard._description#44.63052", |ctx| {
+rt::ops::class_value(ctx.global("change.password.wizard._description#59.63052", |ctx| {
 Ok(rt::Value::str("Change Password Wizard"))
 })?, args)
 }
 
 /// `change.password.wizard._name`, odoo/addons/base/models/res_users.py:1448-1448
 pub fn change_password_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.wizard._name#44.63015", |ctx| {
+rt::ops::class_value(ctx.global("change.password.wizard._name#59.63015", |ctx| {
 Ok(rt::Value::str("change.password.wizard"))
 })?, args)
 }
@@ -45595,28 +45751,28 @@ Ok(rt::Value::None)
 
 /// `format.address.mixin._description`, odoo/addons/base/models/res_partner.py:63-63
 pub fn format_address_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.address.mixin._description#70.1849", |ctx| {
+rt::ops::class_value(ctx.global("format.address.mixin._description#85.1849", |ctx| {
 Ok(rt::Value::str("Address Format"))
 })?, args)
 }
 
 /// `format.address.mixin._name`, odoo/addons/base/models/res_partner.py:62-62
 pub fn format_address_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.address.mixin._name#70.1814", |ctx| {
+rt::ops::class_value(ctx.global("format.address.mixin._name#85.1814", |ctx| {
 Ok(rt::Value::str("format.address.mixin"))
 })?, args)
 }
 
 /// `format.vat.label.mixin._description`, odoo/addons/base/models/res_partner.py:47-47
 pub fn format_vat_label_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.vat.label.mixin._description#70.1161", |ctx| {
+rt::ops::class_value(ctx.global("format.vat.label.mixin._description#85.1161", |ctx| {
 Ok(rt::Value::str("Country Specific VAT Label"))
 })?, args)
 }
 
 /// `format.vat.label.mixin._name`, odoo/addons/base/models/res_partner.py:46-46
 pub fn format_vat_label_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.vat.label.mixin._name#70.1124", |ctx| {
+rt::ops::class_value(ctx.global("format.vat.label.mixin._name#85.1124", |ctx| {
 Ok(rt::Value::str("format.vat.label.mixin"))
 })?, args)
 }
@@ -47019,7 +47175,7 @@ Ok(rt::Value::None)
 
 /// `ir.config_parameter._description`, odoo/addons/base/models/ir_config_parameter.py:31-31
 pub fn ir_config_parameter___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._description#41.930", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._description#56.930", |ctx| {
 Ok(rt::Value::str("System Parameter"))
 })?, args)
 }
@@ -47047,21 +47203,21 @@ Ok(rt::Value::None)
 
 /// `ir.config_parameter._name`, odoo/addons/base/models/ir_config_parameter.py:30-30
 pub fn ir_config_parameter___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._name#41.896", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._name#56.896", |ctx| {
 Ok(rt::Value::str("ir.config_parameter"))
 })?, args)
 }
 
 /// `ir.config_parameter._order`, odoo/addons/base/models/ir_config_parameter.py:33-33
 pub fn ir_config_parameter___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._order#41.990", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._order#56.990", |ctx| {
 Ok(rt::Value::str("key"))
 })?, args)
 }
 
 /// `ir.config_parameter._rec_name`, odoo/addons/base/models/ir_config_parameter.py:32-32
 pub fn ir_config_parameter___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._rec_name#41.968", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._rec_name#56.968", |ctx| {
 Ok(rt::Value::str("key"))
 })?, args)
 }
@@ -47184,28 +47340,28 @@ Ok(rt::Value::None)
 
 /// `ir.cron._description`, odoo/addons/base/models/ir_cron.py:101-101
 pub fn ir_cron___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._description#39.2898", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._description#54.2898", |ctx| {
 Ok(rt::Value::str("Scheduled Actions"))
 })?, args)
 }
 
 /// `ir.cron._inherits`, odoo/addons/base/models/ir_cron.py:104-104
 pub fn ir_cron___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._inherits#39.2971", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._inherits#54.2971", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("ir.actions.server"), rt::Value::str("ir_actions_server_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `ir.cron._name`, odoo/addons/base/models/ir_cron.py:99-99
 pub fn ir_cron___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._name#39.2847", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._name#54.2847", |ctx| {
 Ok(rt::Value::str("ir.cron"))
 })?, args)
 }
 
 /// `ir.cron._order`, odoo/addons/base/models/ir_cron.py:100-100
 pub fn ir_cron___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._order#39.2869", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._order#54.2869", |ctx| {
 Ok(rt::Value::str("cron_name, id"))
 })?, args)
 }
@@ -47273,42 +47429,42 @@ pub fn ir_cron__write(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `ir.cron.progress._description`, odoo/addons/base/models/ir_cron.py:920-920
 pub fn ir_cron_progress___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._description#39.37298", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._description#54.37298", |ctx| {
 Ok(rt::Value::str("Progress of Scheduled Actions"))
 })?, args)
 }
 
 /// `ir.cron.progress._name`, odoo/addons/base/models/ir_cron.py:919-919
 pub fn ir_cron_progress___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._name#39.37267", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._name#54.37267", |ctx| {
 Ok(rt::Value::str("ir.cron.progress"))
 })?, args)
 }
 
 /// `ir.cron.progress._rec_name`, odoo/addons/base/models/ir_cron.py:921-921
 pub fn ir_cron_progress___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._rec_name#39.37349", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._rec_name#54.37349", |ctx| {
 Ok(rt::Value::str("cron_id"))
 })?, args)
 }
 
 /// `ir.cron.trigger._description`, odoo/addons/base/models/ir_cron.py:899-899
 pub fn ir_cron_trigger___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._description#39.36540", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._description#54.36540", |ctx| {
 Ok(rt::Value::str("Triggered actions"))
 })?, args)
 }
 
 /// `ir.cron.trigger._name`, odoo/addons/base/models/ir_cron.py:898-898
 pub fn ir_cron_trigger___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._name#39.36510", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._name#54.36510", |ctx| {
 Ok(rt::Value::str("ir.cron.trigger"))
 })?, args)
 }
 
 /// `ir.cron.trigger._rec_name`, odoo/addons/base/models/ir_cron.py:900-900
 pub fn ir_cron_trigger___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._rec_name#39.36579", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._rec_name#54.36579", |ctx| {
 Ok(rt::Value::str("cron_id"))
 })?, args)
 }
@@ -47345,7 +47501,7 @@ Ok(rt::Value::None)
 
 /// `ir.default._description`, odoo/addons/base/models/ir_default.py:16-16
 pub fn ir_default___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._description#40.409", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._description#55.409", |ctx| {
 Ok(rt::Value::str("Default Values"))
 })?, args)
 }
@@ -47451,14 +47607,14 @@ Ok(rt::Value::None)
 
 /// `ir.default._name`, odoo/addons/base/models/ir_default.py:15-15
 pub fn ir_default___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._name#40.384", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._name#55.384", |ctx| {
 Ok(rt::Value::str("ir.default"))
 })?, args)
 }
 
 /// `ir.default._rec_name`, odoo/addons/base/models/ir_default.py:17-17
 pub fn ir_default___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._rec_name#40.445", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._rec_name#55.445", |ctx| {
 Ok(rt::Value::str("field_id"))
 })?, args)
 }
@@ -48192,6 +48348,11 @@ Ok(rt::Value::str("Model Data"))
 })?, args)
 }
 
+/// `ir.model.data._lookup_xmlids`, odoo/addons/base/models/ir_model.py:2364-2389. Not lowered.
+pub fn ir_model_data___lookup_xmlids(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("ir.model.data._lookup_xmlids: name_not_resolved (odoo.tools.split_every) at odoo/addons/base/models/ir_model.py:2385")
+}
+
 /// `ir.model.data._name`, odoo/addons/base/models/ir_model.py:2252-2252
 pub fn ir_model_data___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
 rt::ops::class_value(ctx.global("ir.model.data._name#30.101345", |ctx| {
@@ -48204,6 +48365,11 @@ pub fn ir_model_data___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
 rt::ops::class_value(ctx.global("ir.model.data._order#30.101405", |ctx| {
 Ok(rt::Value::str("module, model, name"))
 })?, args)
+}
+
+/// `ir.model.data._update_xmlids`, odoo/addons/base/models/ir_model.py:2391-2436. Not lowered.
+pub fn ir_model_data___update_xmlids(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("ir.model.data._update_xmlids: name_not_resolved (odoo.tools.split_every) at odoo/addons/base/models/ir_model.py:2409")
 }
 
 /// `ir.model.data._xmlid_lookup`, odoo/addons/base/models/ir_model.py:2295-2307
@@ -48489,9 +48655,327 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.model.relation._reflect_relation")
 }
 
+/// `ir.qweb._description`, odoo/addons/base/models/ir_qweb.py:693-693
+pub fn ir_qweb___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb._description#38.26480", |ctx| {
+Ok(rt::Value::str("Qweb"))
+})?, args)
+}
+
+/// `ir.qweb._name`, odoo/addons/base/models/ir_qweb.py:692-692
+pub fn ir_qweb___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb._name#38.26458", |ctx| {
+Ok(rt::Value::str("ir.qweb"))
+})?, args)
+}
+
+/// `ir.qweb._prepare_environment`, odoo/addons/base/models/ir_qweb.py:1294-1329. Not lowered.
+pub fn ir_qweb___prepare_environment(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("ir.qweb._prepare_environment: name_not_resolved (werkzeug.urls.url_quote_plus) at odoo/addons/base/models/ir_qweb.py:1315")
+}
+
+/// `ir.qweb._render`, odoo/addons/base/models/ir_qweb.py:695-746. Not lowered.
+pub fn ir_qweb___render(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("ir.qweb._render: name_not_resolved (odoo.tools.safe_eval.check_values) at odoo/addons/base/models/ir_qweb.py:740")
+}
+
+/// `ir.qweb.field._description`, odoo/addons/base/models/ir_qweb_fields.py:59-59
+pub fn ir_qweb_field___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field._description#39.1924", |ctx| {
+Ok(rt::Value::str("Qweb Field"))
+})?, args)
+}
+
+/// `ir.qweb.field._name`, odoo/addons/base/models/ir_qweb_fields.py:58-58
+pub fn ir_qweb_field___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field._name#39.1896", |ctx| {
+Ok(rt::Value::str("ir.qweb.field"))
+})?, args)
+}
+
+/// `ir.qweb.field.barcode._description`, odoo/addons/base/models/ir_qweb_fields.py:791-791
+pub fn ir_qweb_field_barcode___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.barcode._description#39.29766", |ctx| {
+Ok(rt::Value::str("Qweb Field Barcode"))
+})?, args)
+}
+
+/// `ir.qweb.field.barcode._name`, odoo/addons/base/models/ir_qweb_fields.py:790-790
+pub fn ir_qweb_field_barcode___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.barcode._name#39.29730", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.barcode"))
+})?, args)
+}
+
+/// `ir.qweb.field.contact._description`, odoo/addons/base/models/ir_qweb_fields.py:831-831
+pub fn ir_qweb_field_contact___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#39.31578", |ctx| {
+Ok(rt::Value::str("Qweb Field Contact"))
+})?, args)
+}
+
+/// `ir.qweb.field.contact._name`, odoo/addons/base/models/ir_qweb_fields.py:830-830
+pub fn ir_qweb_field_contact___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#39.31542", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.contact"))
+})?, args)
+}
+
+/// `ir.qweb.field.date._description`, odoo/addons/base/models/ir_qweb_fields.py:261-261
+pub fn ir_qweb_field_date___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._description#39.9030", |ctx| {
+Ok(rt::Value::str("Qweb Field Date"))
+})?, args)
+}
+
+/// `ir.qweb.field.date._name`, odoo/addons/base/models/ir_qweb_fields.py:260-260
+pub fn ir_qweb_field_date___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._name#39.8997", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.date"))
+})?, args)
+}
+
+/// `ir.qweb.field.datetime._description`, odoo/addons/base/models/ir_qweb_fields.py:279-279
+pub fn ir_qweb_field_datetime___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#39.9552", |ctx| {
+Ok(rt::Value::str("Qweb Field Datetime"))
+})?, args)
+}
+
+/// `ir.qweb.field.datetime._name`, odoo/addons/base/models/ir_qweb_fields.py:278-278
+pub fn ir_qweb_field_datetime___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#39.9515", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.datetime"))
+})?, args)
+}
+
+/// `ir.qweb.field.duration._description`, odoo/addons/base/models/ir_qweb_fields.py:663-663
+pub fn ir_qweb_field_duration___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#39.24639", |ctx| {
+Ok(rt::Value::str("Qweb Field Duration"))
+})?, args)
+}
+
+/// `ir.qweb.field.duration._name`, odoo/addons/base/models/ir_qweb_fields.py:662-662
+pub fn ir_qweb_field_duration___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#39.24602", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.duration"))
+})?, args)
+}
+
+/// `ir.qweb.field.float._description`, odoo/addons/base/models/ir_qweb_fields.py:208-208
+pub fn ir_qweb_field_float___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._description#39.6584", |ctx| {
+Ok(rt::Value::str("Qweb Field Float"))
+})?, args)
+}
+
+/// `ir.qweb.field.float._name`, odoo/addons/base/models/ir_qweb_fields.py:207-207
+pub fn ir_qweb_field_float___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._name#39.6550", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.float"))
+})?, args)
+}
+
+/// `ir.qweb.field.float_time._description`, odoo/addons/base/models/ir_qweb_fields.py:612-612
+pub fn ir_qweb_field_float_time___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.float_time._description#39.22870", |ctx| {
+Ok(rt::Value::str("Qweb Field Float Time"))
+})?, args)
+}
+
+/// `ir.qweb.field.float_time._name`, odoo/addons/base/models/ir_qweb_fields.py:611-611
+pub fn ir_qweb_field_float_time___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.float_time._name#39.22831", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.float_time"))
+})?, args)
+}
+
+/// `ir.qweb.field.html._description`, odoo/addons/base/models/ir_qweb_fields.py:420-420
+pub fn ir_qweb_field_html___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._description#39.14291", |ctx| {
+Ok(rt::Value::str("Qweb Field HTML"))
+})?, args)
+}
+
+/// `ir.qweb.field.html._name`, odoo/addons/base/models/ir_qweb_fields.py:419-419
+pub fn ir_qweb_field_html___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._name#39.14258", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.html"))
+})?, args)
+}
+
+/// `ir.qweb.field.image._description`, odoo/addons/base/models/ir_qweb_fields.py:448-448
+pub fn ir_qweb_field_image___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._description#39.15476", |ctx| {
+Ok(rt::Value::str("Qweb Field Image"))
+})?, args)
+}
+
+/// `ir.qweb.field.image._name`, odoo/addons/base/models/ir_qweb_fields.py:447-447
+pub fn ir_qweb_field_image___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._name#39.15442", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.image"))
+})?, args)
+}
+
+/// `ir.qweb.field.image_url._description`, odoo/addons/base/models/ir_qweb_fields.py:483-483
+pub fn ir_qweb_field_image_url___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.image_url._description#39.16790", |ctx| {
+Ok(rt::Value::str("Qweb Field Image"))
+})?, args)
+}
+
+/// `ir.qweb.field.image_url._name`, odoo/addons/base/models/ir_qweb_fields.py:482-482
+pub fn ir_qweb_field_image_url___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.image_url._name#39.16752", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.image_url"))
+})?, args)
+}
+
+/// `ir.qweb.field.integer._description`, odoo/addons/base/models/ir_qweb_fields.py:187-187
+pub fn ir_qweb_field_integer___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#39.5768", |ctx| {
+Ok(rt::Value::str("Qweb Field Integer"))
+})?, args)
+}
+
+/// `ir.qweb.field.integer._name`, odoo/addons/base/models/ir_qweb_fields.py:186-186
+pub fn ir_qweb_field_integer___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#39.5732", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.integer"))
+})?, args)
+}
+
+/// `ir.qweb.field.many2many._description`, odoo/addons/base/models/ir_qweb_fields.py:394-394
+pub fn ir_qweb_field_many2many___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2many._description#39.13580", |ctx| {
+Ok(rt::Value::str("Qweb field many2many"))
+})?, args)
+}
+
+/// `ir.qweb.field.many2many._name`, odoo/addons/base/models/ir_qweb_fields.py:393-393
+pub fn ir_qweb_field_many2many___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2many._name#39.13542", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.many2many"))
+})?, args)
+}
+
+/// `ir.qweb.field.many2one._description`, odoo/addons/base/models/ir_qweb_fields.py:379-379
+pub fn ir_qweb_field_many2one___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#39.13188", |ctx| {
+Ok(rt::Value::str("Qweb Field Many to One"))
+})?, args)
+}
+
+/// `ir.qweb.field.many2one._name`, odoo/addons/base/models/ir_qweb_fields.py:378-378
+pub fn ir_qweb_field_many2one___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#39.13151", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.many2one"))
+})?, args)
+}
+
+/// `ir.qweb.field.monetary._description`, odoo/addons/base/models/ir_qweb_fields.py:506-506
+pub fn ir_qweb_field_monetary___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.monetary._description#39.17745", |ctx| {
+Ok(rt::Value::str("Qweb Field Monetary"))
+})?, args)
+}
+
+/// `ir.qweb.field.monetary._name`, odoo/addons/base/models/ir_qweb_fields.py:505-505
+pub fn ir_qweb_field_monetary___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.monetary._name#39.17708", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.monetary"))
+})?, args)
+}
+
+/// `ir.qweb.field.one2many._description`, odoo/addons/base/models/ir_qweb_fields.py:407-407
+pub fn ir_qweb_field_one2many___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.one2many._description#39.13940", |ctx| {
+Ok(rt::Value::str("Qweb field one2many"))
+})?, args)
+}
+
+/// `ir.qweb.field.one2many._name`, odoo/addons/base/models/ir_qweb_fields.py:406-406
+pub fn ir_qweb_field_one2many___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.one2many._name#39.13903", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.one2many"))
+})?, args)
+}
+
+/// `ir.qweb.field.qweb._description`, odoo/addons/base/models/ir_qweb_fields.py:908-908
+pub fn ir_qweb_field_qweb___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#39.35408", |ctx| {
+Ok(rt::Value::str("Qweb Field qweb"))
+})?, args)
+}
+
+/// `ir.qweb.field.qweb._name`, odoo/addons/base/models/ir_qweb_fields.py:907-907
+pub fn ir_qweb_field_qweb___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#39.35375", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.qweb"))
+})?, args)
+}
+
+/// `ir.qweb.field.relative._description`, odoo/addons/base/models/ir_qweb_fields.py:755-755
+pub fn ir_qweb_field_relative___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#39.28410", |ctx| {
+Ok(rt::Value::str("Qweb Field Relative"))
+})?, args)
+}
+
+/// `ir.qweb.field.relative._name`, odoo/addons/base/models/ir_qweb_fields.py:754-754
+pub fn ir_qweb_field_relative___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#39.28373", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.relative"))
+})?, args)
+}
+
+/// `ir.qweb.field.selection._description`, odoo/addons/base/models/ir_qweb_fields.py:350-350
+pub fn ir_qweb_field_selection___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#39.12068", |ctx| {
+Ok(rt::Value::str("Qweb Field Selection"))
+})?, args)
+}
+
+/// `ir.qweb.field.selection._name`, odoo/addons/base/models/ir_qweb_fields.py:349-349
+pub fn ir_qweb_field_selection___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#39.12030", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.selection"))
+})?, args)
+}
+
+/// `ir.qweb.field.text._description`, odoo/addons/base/models/ir_qweb_fields.py:337-337
+pub fn ir_qweb_field_text___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._description#39.11705", |ctx| {
+Ok(rt::Value::str("Qweb Field Text"))
+})?, args)
+}
+
+/// `ir.qweb.field.text._name`, odoo/addons/base/models/ir_qweb_fields.py:336-336
+pub fn ir_qweb_field_text___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._name#39.11672", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.text"))
+})?, args)
+}
+
+/// `ir.qweb.field.time._description`, odoo/addons/base/models/ir_qweb_fields.py:628-628
+pub fn ir_qweb_field_time___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.time._description#39.23357", |ctx| {
+Ok(rt::Value::str("QWeb Field Time"))
+})?, args)
+}
+
+/// `ir.qweb.field.time._name`, odoo/addons/base/models/ir_qweb_fields.py:627-627
+pub fn ir_qweb_field_time___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("ir.qweb.field.time._name#39.23324", |ctx| {
+Ok(rt::Value::str("ir.qweb.field.time"))
+})?, args)
+}
+
 /// `ir.rule._MODES`, odoo/addons/base/models/ir_rule.py:19-19
 pub fn ir_rule___MODES_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._MODES#69.495", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._MODES#84.495", |ctx| {
 Ok(rt::Value::tuple(vec![rt::Value::str("read"), rt::Value::str("write"), rt::Value::str("create"), rt::Value::str("unlink")]))
 })?, args)
 }
@@ -48568,7 +49052,7 @@ Ok(rt::Value::None)
 
 /// `ir.rule._description`, odoo/addons/base/models/ir_rule.py:17-17
 pub fn ir_rule___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._description#69.430", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._description#84.430", |ctx| {
 Ok(rt::Value::str("Record Rule"))
 })?, args)
 }
@@ -48778,14 +49262,14 @@ Ok(rt::Value::None)
 
 /// `ir.rule._name`, odoo/addons/base/models/ir_rule.py:16-16
 pub fn ir_rule___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._name#69.408", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._name#84.408", |ctx| {
 Ok(rt::Value::str("ir.rule"))
 })?, args)
 }
 
 /// `ir.rule._order`, odoo/addons/base/models/ir_rule.py:18-18
 pub fn ir_rule___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._order#69.463", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._order#84.463", |ctx| {
 Ok(rt::Value::str("model_id DESC,id"))
 })?, args)
 }
@@ -49694,6 +50178,30 @@ Ok(rt::Value::str("View"))
 })?, args)
 }
 
+/// `ir.ui.view._get_specific_views`, odoo/addons/base/models/ir_ui_view.py:2622-2631
+pub fn ir_ui_view___get_specific_views(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_specific_views", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "type")?; let c2 = rt::Value::str("qweb"); !rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.ui.view"))?);
+}
+return Ok(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("key"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "key")?])])))?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_r = p.required("r")?;
+p.finish()?;
+Ok(rt::Value::Bool(!({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_r, "r")?, "xml_id")?; let c4 = rt::ops::attr(ctx, &rt::call::load(&l_r, "r")?, "key")?; rt::ops::eq(&c3, &c4)? })))
+})
+}))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.ui.view._get_specific_views")
+}
+
 /// `ir.ui.view._inverse_arch`, odoo/addons/base/models/ir_ui_view.py:247-265
 pub fn ir_ui_view___inverse_arch(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -49786,6 +50294,73 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "ir.ui.view._inverse_compute_model_id")
+}
+
+/// `ir.ui.view._load_records_write`, odoo/addons/base/models/ir_ui_view.py:2633-2653
+pub fn ir_ui_view___load_records_write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_load_records_write", args);
+let mut l_self = p.required("self")?;
+let mut l_values = p.required("values")?;
+p.finish()?;
+let mut l_authorized_vals = rt::Value::Unbound;
+let mut l_cow_view = rt::Value::Unbound;
+let mut l_inherit_id = rt::Value::Unbound;
+let mut l_key = rt::Value::Unbound;
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "type")?; let c2 = rt::Value::str("qweb"); rt::ops::eq(&c1, &c2)? } {
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_specific_views", rt::Args::new())?)?;
+while let Some(v4) = it3.next()? {
+l_cow_view = v4;
+l_authorized_vals = { let mut d5 = rt::Dict::default(); rt::Value::dict(d5) };
+{
+let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_values, "values")?)?;
+while let Some(v7) = it6.next()? {
+l_key = v7;
+if (({ let c8 = rt::call::load(&l_key, "key")?; let c9 = rt::Value::str("inherit_id"); !rt::ops::eq(&c8, &c9)? }) && ({ let c10 = rt::ops::getitem(ctx, &rt::call::load(&l_cow_view, "cow_view")?, &rt::call::load(&l_key, "key")?)?; let c11 = rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_key, "key")?)?; rt::ops::eq(&c10, &c11)? })) {
+{
+let v12 = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_key, "key")?)?;
+rt::ops::setitem(ctx, &rt::call::load(&l_authorized_vals, "authorized_vals")?, rt::call::load(&l_key, "key")?, v12.clone())?;
+}
+}
+}
+}
+l_inherit_id = rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("inherit_id")))?;
+if ((rt::ops::truth(&rt::call::load(&l_inherit_id, "inherit_id")?)?) && ({ let c13 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "inherit_id")?, "id")?; let c14 = rt::call::load(&l_inherit_id, "inherit_id")?; !rt::ops::eq(&c13, &c14)? }) && ({ let c15 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_cow_view, "cow_view")?, "inherit_id")?, "key")?; let c16 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "inherit_id")?, "key")?; rt::ops::eq(&c15, &c16)? })) {
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_load_records_write_on_cow", rt::Args::new().pos(rt::call::load(&l_cow_view, "cow_view")?).pos(rt::call::load(&l_inherit_id, "inherit_id")?).pos(rt::call::load(&l_authorized_vals, "authorized_vals")?))?;
+} else {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_cow_view, "cow_view")?, "with_context", rt::Args::new().kw("no_cow", rt::Value::Bool(true)))?, "write", rt::Args::new().pos(rt::call::load(&l_authorized_vals, "authorized_vals")?))?;
+}
+}
+}
+}
+self::base___load_records_write(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.ui.view._load_records_write")
+}
+
+/// `ir.ui.view._load_records_write_on_cow`, odoo/addons/base/models/ir_ui_view.py:2655-2664
+pub fn ir_ui_view___load_records_write_on_cow(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_load_records_write_on_cow", args);
+let mut l_self = p.required("self")?;
+let mut l_cow_view = p.required("cow_view")?;
+let mut l_inherit_id = p.required("inherit_id")?;
+let mut l_values = p.required("values")?;
+p.finish()?;
+if !(rt::ops::truth(&rt::builtins::call(ctx, "hasattr", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?).pos(rt::Value::str("website_views_to_adapt")))?)?) {
+{
+let v1 = rt::Value::list(vec![]);
+rt::ops::setattr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?, "website_views_to_adapt", v1.clone())?;
+}
+}
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?, "website_views_to_adapt")?, "append", rt::Args::new().pos(rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_cow_view, "cow_view")?, "id")?, rt::call::load(&l_inherit_id, "inherit_id")?, rt::call::load(&l_values, "values")?])))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.ui.view._load_records_write_on_cow")
 }
 
 /// `ir.ui.view._name`, odoo/addons/base/models/ir_ui_view.py:140-140
@@ -50128,7 +50703,7 @@ Ok(rt::Value::None)
 
 /// `mail.activity._description`, addons/mail/models/mail_activity.py:27-27
 pub fn mail_activity___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._description#60.981", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._description#75.981", |ctx| {
 Ok(rt::Value::str("Activity"))
 })?, args)
 }
@@ -50149,21 +50724,21 @@ Ok(rt::Value::None)
 
 /// `mail.activity._name`, addons/mail/models/mail_activity.py:26-26
 pub fn mail_activity___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._name#60.953", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._name#75.953", |ctx| {
 Ok(rt::Value::str("mail.activity"))
 })?, args)
 }
 
 /// `mail.activity._order`, addons/mail/models/mail_activity.py:28-28
 pub fn mail_activity___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._order#60.1011", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._order#75.1011", |ctx| {
 Ok(rt::Value::str("date_deadline ASC, id ASC"))
 })?, args)
 }
 
 /// `mail.activity._rec_name`, addons/mail/models/mail_activity.py:29-29
 pub fn mail_activity___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._rec_name#60.1052", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._rec_name#75.1052", |ctx| {
 Ok(rt::Value::str("summary"))
 })?, args)
 }
@@ -50628,14 +51203,14 @@ Ok(rt::Value::None)
 
 /// `mail.activity.mixin._description`, addons/mail/models/mail_activity_mixin.py:39-39
 pub fn mail_activity_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity.mixin._description#49.1566", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity.mixin._description#64.1566", |ctx| {
 Ok(rt::Value::str("Activity Mixin"))
 })?, args)
 }
 
 /// `mail.activity.mixin._name`, addons/mail/models/mail_activity_mixin.py:38-38
 pub fn mail_activity_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity.mixin._name#49.1532", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity.mixin._name#64.1532", |ctx| {
 Ok(rt::Value::str("mail.activity.mixin"))
 })?, args)
 }
@@ -50706,7 +51281,7 @@ pub fn mail_alias___check_unique(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `mail.alias._description`, addons/mail/models/mail_alias.py:33-33
 pub fn mail_alias___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._description#58.1341", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._description#73.1341", |ctx| {
 Ok(rt::Value::str("Email Aliases"))
 })?, args)
 }
@@ -50809,28 +51384,28 @@ Ok(rt::Value::None)
 
 /// `mail.alias._name`, addons/mail/models/mail_alias.py:32-32
 pub fn mail_alias___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._name#58.1316", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._name#73.1316", |ctx| {
 Ok(rt::Value::str("mail.alias"))
 })?, args)
 }
 
 /// `mail.alias._order`, addons/mail/models/mail_alias.py:34-34
 pub fn mail_alias___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._order#58.1376", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._order#73.1376", |ctx| {
 Ok(rt::Value::str("alias_model_id, alias_name"))
 })?, args)
 }
 
 /// `mail.alias._rec_name`, addons/mail/models/mail_alias.py:35-35
 pub fn mail_alias___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._rec_name#58.1418", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._rec_name#73.1418", |ctx| {
 Ok(rt::Value::str("alias_name"))
 })?, args)
 }
 
 /// `mail.alias._rec_names_search`, addons/mail/models/mail_alias.py:36-36
 pub fn mail_alias___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._rec_names_search#58.1447", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._rec_names_search#73.1447", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("alias_name"), rt::Value::str("alias_domain")]))
 })?, args)
 }
@@ -50957,7 +51532,7 @@ Ok(rt::Value::None)
 
 /// `mail.alias.domain._description`, addons/mail/models/mail_alias_domain.py:17-17
 pub fn mail_alias_domain___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._description#57.628", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._description#72.628", |ctx| {
 Ok(rt::Value::str("Email Domain"))
 })?, args)
 }
@@ -51052,14 +51627,14 @@ Ok(rt::Value::None)
 
 /// `mail.alias.domain._name`, addons/mail/models/mail_alias_domain.py:16-16
 pub fn mail_alias_domain___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._name#57.596", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._name#72.596", |ctx| {
 Ok(rt::Value::str("mail.alias.domain"))
 })?, args)
 }
 
 /// `mail.alias.domain._order`, addons/mail/models/mail_alias_domain.py:18-18
 pub fn mail_alias_domain___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._order#57.662", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._order#72.662", |ctx| {
 Ok(rt::Value::str("sequence ASC, id ASC"))
 })?, args)
 }
@@ -51330,7 +51905,7 @@ Ok(rt::Value::None)
 
 /// `mail.followers._description`, addons/mail/models/mail_followers.py:22-22
 pub fn mail_followers___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.followers._description#53.763", |ctx| {
+rt::ops::class_value(ctx.global("mail.followers._description#68.763", |ctx| {
 Ok(rt::Value::str("Document Followers"))
 })?, args)
 }
@@ -51695,7 +52270,7 @@ Ok(rt::Value::None)
 
 /// `mail.followers._name`, addons/mail/models/mail_followers.py:20-20
 pub fn mail_followers___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.followers._name#53.710", |ctx| {
+rt::ops::class_value(ctx.global("mail.followers._name#68.710", |ctx| {
 Ok(rt::Value::str("mail.followers"))
 })?, args)
 }
@@ -51757,7 +52332,7 @@ Ok(rt::Value::None)
 
 /// `mail.guest._description`, addons/mail/models/discuss/mail_guest.py:18-18
 pub fn mail_guest___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.guest._description#61.513", |ctx| {
+rt::ops::class_value(ctx.global("mail.guest._description#76.513", |ctx| {
 Ok(rt::Value::str("Guest"))
 })?, args)
 }
@@ -51785,7 +52360,7 @@ Ok(rt::Value::None)
 
 /// `mail.guest._name`, addons/mail/models/discuss/mail_guest.py:17-17
 pub fn mail_guest___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.guest._name#61.488", |ctx| {
+rt::ops::class_value(ctx.global("mail.guest._name#76.488", |ctx| {
 Ok(rt::Value::str("mail.guest"))
 })?, args)
 }
@@ -52088,7 +52663,7 @@ Ok(rt::Value::None)
 
 /// `mail.message._description`, addons/mail/models/mail_message.py:73-73
 pub fn mail_message___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._description#51.2355", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._description#66.2355", |ctx| {
 Ok(rt::Value::str("Message"))
 })?, args)
 }
@@ -52624,21 +53199,21 @@ Ok(rt::Value::None)
 
 /// `mail.message._name`, addons/mail/models/mail_message.py:71-71
 pub fn mail_message___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._name#51.2290", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._name#66.2290", |ctx| {
 Ok(rt::Value::str("mail.message"))
 })?, args)
 }
 
 /// `mail.message._order`, addons/mail/models/mail_message.py:74-74
 pub fn mail_message___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._order#51.2384", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._order#66.2384", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
 
 /// `mail.message._rec_name`, addons/mail/models/mail_message.py:75-75
 pub fn mail_message___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._rec_name#51.2407", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._rec_name#66.2407", |ctx| {
 Ok(rt::Value::str("subject"))
 })?, args)
 }
@@ -53307,7 +53882,7 @@ Ok(rt::Value::None)
 
 /// `mail.message.subtype._description`, addons/mail/models/mail_message_subtype.py:12-12
 pub fn mail_message_subtype___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._description#54.404", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._description#69.404", |ctx| {
 Ok(rt::Value::str("Message subtypes"))
 })?, args)
 }
@@ -53378,14 +53953,14 @@ Ok(rt::Value::None)
 
 /// `mail.message.subtype._name`, addons/mail/models/mail_message_subtype.py:11-11
 pub fn mail_message_subtype___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._name#54.369", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._name#69.369", |ctx| {
 Ok(rt::Value::str("mail.message.subtype"))
 })?, args)
 }
 
 /// `mail.message.subtype._order`, addons/mail/models/mail_message_subtype.py:13-13
 pub fn mail_message_subtype___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._order#54.442", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._order#69.442", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -53463,28 +54038,28 @@ Ok(rt::Value::None)
 
 /// `mail.notification._description`, addons/mail/models/mail_notification.py:17-17
 pub fn mail_notification___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._description#62.502", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._description#77.502", |ctx| {
 Ok(rt::Value::str("Message Notifications"))
 })?, args)
 }
 
 /// `mail.notification._name`, addons/mail/models/mail_notification.py:13-13
 pub fn mail_notification___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._name#62.380", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._name#77.380", |ctx| {
 Ok(rt::Value::str("mail.notification"))
 })?, args)
 }
 
 /// `mail.notification._rec_name`, addons/mail/models/mail_notification.py:15-15
 pub fn mail_notification___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._rec_name#62.445", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._rec_name#77.445", |ctx| {
 Ok(rt::Value::str("res_partner_id"))
 })?, args)
 }
 
 /// `mail.notification._table`, addons/mail/models/mail_notification.py:14-14
 pub fn mail_notification___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._table#62.412", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._table#77.412", |ctx| {
 Ok(rt::Value::str("mail_notification"))
 })?, args)
 }
@@ -53593,14 +54168,14 @@ Ok(rt::Value::None)
 
 /// `mail.scheduled.message._description`, addons/mail/models/mail_scheduled_message.py:32-32
 pub fn mail_scheduled_message___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.scheduled.message._description#59.1405", |ctx| {
+rt::ops::class_value(ctx.global("mail.scheduled.message._description#74.1405", |ctx| {
 Ok(rt::Value::str("Scheduled Message"))
 })?, args)
 }
 
 /// `mail.scheduled.message._name`, addons/mail/models/mail_scheduled_message.py:31-31
 pub fn mail_scheduled_message___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.scheduled.message._name#59.1368", |ctx| {
+rt::ops::class_value(ctx.global("mail.scheduled.message._name#74.1368", |ctx| {
 Ok(rt::Value::str("mail.scheduled.message"))
 })?, args)
 }
@@ -53778,7 +54353,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT`, addons/mail/models/mail_thread.py:135-135
 pub fn mail_thread___CUSTOMER_HEADERS_LIMIT_COUNT_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT#47.6125", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT#62.6125", |ctx| {
 Ok(rt::Value::Int(50))
 })?, args)
 }
@@ -53871,7 +54446,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._description`, addons/mail/models/mail_thread.py:129-129
 pub fn mail_thread___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._description#47.5761", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._description#62.5761", |ctx| {
 Ok(rt::Value::str("Email Thread"))
 })?, args)
 }
@@ -54219,21 +54794,21 @@ Ok(rt::Value::None)
 
 /// `mail.thread._mail_flat_thread`, addons/mail/models/mail_thread.py:130-130
 pub fn mail_thread___mail_flat_thread_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_flat_thread#47.5795", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_flat_thread#62.5795", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `mail.thread._mail_post_access`, addons/mail/models/mail_thread.py:132-132
 pub fn mail_thread___mail_post_access_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_post_access#47.5955", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_post_access#62.5955", |ctx| {
 Ok(rt::Value::str("write"))
 })?, args)
 }
 
 /// `mail.thread._mail_thread_customer`, addons/mail/models/mail_thread.py:131-131
 pub fn mail_thread___mail_thread_customer_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_thread_customer#47.5869", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_thread_customer#62.5869", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -54906,7 +55481,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._name`, addons/mail/models/mail_thread.py:128-128
 pub fn mail_thread___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._name#47.5735", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._name#62.5735", |ctx| {
 Ok(rt::Value::str("mail.thread"))
 })?, args)
 }
@@ -55229,9 +55804,86 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.thread._notify_get_action_link")
 }
 
-/// `mail.thread._notify_get_classified_recipients_iterator`, addons/mail/models/mail_thread.py:3532-3627. Not lowered.
-pub fn mail_thread___notify_get_classified_recipients_iterator(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("mail.thread._notify_get_classified_recipients_iterator: generator_not_declared_eager (mail.thread._notify_get_classified_recipients_iterator) at addons/mail/models/mail_thread.py:3537")
+/// `mail.thread._notify_get_classified_recipients_iterator`, addons/mail/models/mail_thread.py:3532-3627
+pub fn mail_thread___notify_get_classified_recipients_iterator(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_notify_get_classified_recipients_iterator", args);
+let mut l_self = p.required("self")?;
+let mut l_message = p.required("message")?;
+let mut l_recipients_data = p.required("recipients_data")?;
+let mut l_msg_vals = p.optional("msg_vals")?.unwrap_or(rt::Value::Bool(false));
+let mut l_model_description = p.optional("model_description")?.unwrap_or(rt::Value::Bool(false));
+let mut l_force_email_company = p.optional("force_email_company")?.unwrap_or(rt::Value::Bool(false));
+let mut l_force_email_lang = p.optional("force_email_lang")?.unwrap_or(rt::Value::Bool(false));
+let mut l_force_record_name = p.optional("force_record_name")?.unwrap_or(rt::Value::Bool(false));
+let mut l_subtitles = p.optional("subtitles")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_data = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
+let mut l_lang_code = rt::Value::Unbound;
+let mut l_lang_model_description = rt::Value::Unbound;
+let mut l_lang_recipients_data = rt::Value::Unbound;
+let mut l_lang_to_recipients = rt::Value::Unbound;
+let mut l_recipients_group = rt::Value::Unbound;
+let mut l_recipients_groups_list = rt::Value::Unbound;
+let mut l_record_wlang = rt::Value::Unbound;
+let mut l_render_values = rt::Value::Unbound;
+rt::lazy::generator(ctx, move |ctx, items| {
+l_lang_to_recipients = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+{
+let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_recipients_data, "recipients_data")?)?;
+while let Some(v3) = it2.next()? {
+l_data = v3;
+if rt::ops::truth(&{ let w4 = rt::ops::call_method(ctx, &rt::call::load(&l_data, "data")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?; l_lang_code = w4.clone();
+w4 })? {
+l_lang_code = { let b5 = rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.lang"))?, "_lang_get", rt::Args::new().pos(rt::call::load(&l_lang_code, "lang_code")?))?))?; if !rt::ops::truth(&b5)? { b5 } else { rt::call::load(&l_lang_code, "lang_code")? } };
+}
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_lang_to_recipients, "lang_to_recipients")?, "setdefault", rt::Args::new().pos({ let b6 = rt::call::load(&l_lang_code, "lang_code")?; if rt::ops::truth(&b6)? { b6 } else { let b7 = rt::call::load(&l_force_email_lang, "force_email_lang")?; if rt::ops::truth(&b7)? { b7 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "lang")? } } }).pos(rt::Value::list(vec![])))?, "append", rt::Args::new().pos(rt::call::load(&l_data, "data")?))?;
+}
+}
+{
+let mut it8 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_lang_to_recipients, "lang_to_recipients")?, "items", rt::Args::new())?)?;
+while let Some(v9) = it8.next()? {
+let mut u10 = rt::ops::unpack(&v9, 2)?;
+let i11 = u10.next().unwrap_or(rt::Value::None);
+l_lang = i11;
+let i12 = u10.next().unwrap_or(rt::Value::None);
+l_lang_recipients_data = i12;
+l_record_wlang = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("lang", rt::call::load(&l_lang, "lang")?))?;
+l_lang_model_description = rt::call::load(&l_model_description, "model_description")?;
+if !(rt::ops::truth(&rt::call::load(&l_lang_model_description, "lang_model_description")?)?) {
+l_lang_model_description = rt::ops::call_method(ctx, &rt::call::load(&l_record_wlang, "record_wlang")?, "_get_model_description", rt::Args::new().pos({ let b13 = { let b14 = rt::call::load(&l_msg_vals, "msg_vals")?; if !rt::ops::truth(&b14)? { b14 } else { rt::ops::call_method(ctx, &rt::call::load(&l_msg_vals, "msg_vals")?, "get", rt::Args::new().pos(rt::Value::str("model")))? } }; if rt::ops::truth(&b13)? { b13 } else { rt::ops::attr(ctx, &rt::call::load(&l_message, "message")?, "model")? } }))?;
+}
+l_recipients_groups_list = rt::ops::call_method(ctx, &rt::call::load(&l_record_wlang, "record_wlang")?, "_notify_get_recipients_classify", rt::Args::new().pos(rt::call::load(&l_message, "message")?).pos(rt::call::load(&l_lang_recipients_data, "lang_recipients_data")?).pos(rt::call::load(&l_lang_model_description, "lang_model_description")?).kw("msg_vals", rt::call::load(&l_msg_vals, "msg_vals")?))?;
+l_render_values = rt::ops::call_method(ctx, &rt::call::load(&l_record_wlang, "record_wlang")?, "_notify_by_email_prepare_rendering_context", rt::Args::new().pos(rt::call::load(&l_message, "message")?).kw("msg_vals", rt::call::load(&l_msg_vals, "msg_vals")?).kw("model_description", rt::call::load(&l_lang_model_description, "lang_model_description")?).kw("force_email_company", rt::call::load(&l_force_email_company, "force_email_company")?).kw("force_email_lang", rt::call::load(&l_lang, "lang")?).kw("force_record_name", rt::call::load(&l_force_record_name, "force_record_name")?))?;
+if rt::ops::truth(&rt::call::load(&l_subtitles, "subtitles")?)? {
+{
+let v15 = rt::call::load(&l_subtitles, "subtitles")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_render_values, "render_values")?, rt::Value::str("subtitles"), v15.clone())?;
+}
+}
+{
+let mut it16 = rt::builtins::iterate(ctx, &rt::call::load(&l_recipients_groups_list, "recipients_groups_list")?)?;
+while let Some(v17) = it16.next()? {
+l_recipients_group = v17;
+if !(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_render_values, "render_values")?, &rt::Value::str("show_unfollow"))?)?) {
+{
+let v21 = 'g18: {  let mut it19 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_recipients_group, "recipients_group")?, &rt::Value::str("recipients_data"))?)?; let mut l_r = rt::Value::Unbound;
+while let Some(v20) = it19.next()? { l_r = v20;
+if ((rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_r, "r")?, &rt::Value::str("id"))?)?) && (rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_r, "r")?, &rt::Value::str("uid"))?)?) && (!(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_r, "r")?, &rt::Value::str("ushare"))?)?))) { if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_r, "r")?, &rt::Value::str("is_follower"))?)? { break 'g18 rt::Value::Bool(true); } } } rt::Value::Bool(false) };
+rt::ops::setitem(ctx, &rt::call::load(&l_render_values, "render_values")?, rt::Value::str("show_unfollow"), v21.clone())?;
+}
+}
+items.give(rt::Value::tuple(vec![rt::call::load(&l_lang, "lang")?, rt::call::load(&l_render_values, "render_values")?, rt::call::load(&l_recipients_group, "recipients_group")?]))?;
+}
+}
+}
+}
+Ok(())
+})
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._notify_get_classified_recipients_iterator")
 }
 
 /// `mail.thread._notify_get_recipients`, addons/mail/models/mail_thread.py:4038-4168
@@ -55332,6 +55984,84 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.thread._notify_get_recipients")
 }
 
+/// `mail.thread._notify_get_recipients_classify`, addons/mail/models/mail_thread.py:4287-4348
+pub fn mail_thread___notify_get_recipients_classify(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_notify_get_recipients_classify", args);
+let mut l_self = p.required("self")?;
+let mut l_message = p.required("message")?;
+let mut l_recipients_data = p.required("recipients_data")?;
+let mut l_model_description = p.required("model_description")?;
+let mut l_msg_vals = p.optional("msg_vals")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l__group_func = rt::Value::Unbound;
+let mut l__group_name = rt::Value::Unbound;
+let mut l_group_data = rt::Value::Unbound;
+let mut l_group_func = rt::Value::Unbound;
+let mut l_groups = rt::Value::Unbound;
+let mut l_local_msg_vals = rt::Value::Unbound;
+let mut l_recipient_data = rt::Value::Unbound;
+l_local_msg_vals = if rt::ops::truth(&rt::call::load(&l_msg_vals, "msg_vals")?)? { rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::call::load(&l_msg_vals, "msg_vals")?))? } else { { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) } };
+l_groups = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_get_recipients_groups_fillup", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_get_recipients_groups", rt::Args::new().pos(rt::call::load(&l_message, "message")?).pos(rt::call::load(&l_model_description, "model_description")?).kw("msg_vals", rt::call::load(&l_local_msg_vals, "local_msg_vals")?))?).pos(rt::call::load(&l_model_description, "model_description")?).kw("msg_vals", rt::call::load(&l_local_msg_vals, "local_msg_vals")?))?;
+{
+let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_groups, "groups")?)?;
+while let Some(v3) = it2.next()? {
+let mut u4 = rt::ops::unpack(&v3, 3)?;
+let i5 = u4.next().unwrap_or(rt::Value::None);
+l__group_name = i5;
+let i6 = u4.next().unwrap_or(rt::Value::None);
+l__group_func = i6;
+let i7 = u4.next().unwrap_or(rt::Value::None);
+l_group_data = i7;
+if { let c8 = rt::Value::str("actions"); let c9 = rt::call::load(&l_group_data, "group_data")?; rt::ops::contains(ctx, &c9, &c8)? } {
+rt::ops::call_method(ctx, &self::odoo_addons_mail_models_mail_thread__const__logger(ctx)?, "warning", rt::Args::new().pos(rt::Value::str("Invalid usage of actions in notification groups")))?;
+}
+}
+}
+{
+let mut it10 = rt::builtins::iterate(ctx, &rt::call::load(&l_recipients_data, "recipients_data")?)?;
+while let Some(v11) = it10.next()? {
+l_recipient_data = v11;
+{
+let mut it12 = rt::builtins::iterate(ctx, &rt::call::load(&l_groups, "groups")?)?;
+while let Some(v13) = it12.next()? {
+let mut u14 = rt::ops::unpack(&v13, 3)?;
+let i15 = u14.next().unwrap_or(rt::Value::None);
+l__group_name = i15;
+let i16 = u14.next().unwrap_or(rt::Value::None);
+l_group_func = i16;
+let i17 = u14.next().unwrap_or(rt::Value::None);
+l_group_data = i17;
+if ((rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_group_data, "group_data")?, &rt::Value::str("active"))?)?) && (rt::ops::truth(&rt::call::call(ctx, &rt::call::load(&l_group_func, "group_func")?, rt::Args::new().pos(rt::call::load(&l_recipient_data, "recipient_data")?))?)?)) {
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_group_data, "group_data")?, &rt::Value::str("recipients_data"))?, "append", rt::Args::new().pos(rt::call::load(&l_recipient_data, "recipient_data")?))?;
+if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_recipient_data, "recipient_data")?, &rt::Value::str("id"))?)? {
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_group_data, "group_data")?, &rt::Value::str("recipients_ids"))?, "append", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_recipient_data, "recipient_data")?, &rt::Value::str("id"))?))?;
+} else if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_recipient_data, "recipient_data")?, &rt::Value::str("email_normalized"))?)? {
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_group_data, "group_data")?, &rt::Value::str("recipients_emails"))?, "append", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_recipient_data, "recipient_data")?, &rt::Value::str("email_normalized"))?))?;
+}
+break;
+}
+}
+}
+}
+}
+return Ok({ let mut x18: Vec<rt::Value> = Vec::new(); let mut it19 = rt::builtins::iterate(ctx, &rt::call::load(&l_groups, "groups")?)?; let mut l__group_func = rt::Value::Unbound;
+let mut l__group_name = rt::Value::Unbound;
+let mut l_group_data = rt::Value::Unbound;
+while let Some(v20) = it19.next()? { let mut u21 = rt::ops::unpack(&v20, 3)?;
+let i22 = u21.next().unwrap_or(rt::Value::None);
+l__group_name = i22;
+let i23 = u21.next().unwrap_or(rt::Value::None);
+l__group_func = i23;
+let i24 = u21.next().unwrap_or(rt::Value::None);
+l_group_data = i24;
+if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_group_data, "group_data")?, &rt::Value::str("recipients_data"))?)? { x18.push(rt::call::load(&l_group_data, "group_data")?); } } rt::Value::list(x18) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._notify_get_recipients_classify")
+}
+
 /// `mail.thread._notify_get_recipients_for_extra_notifications`, addons/mail/models/mail_thread.py:4350-4368. Not lowered.
 pub fn mail_thread___notify_get_recipients_for_extra_notifications(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("mail.thread._notify_get_recipients_for_extra_notifications: generator_not_declared_eager (mail.thread._notify_get_recipients_for_extra_notifications.<genexpr>) at addons/mail/models/mail_thread.py:4354")
@@ -55379,6 +56109,57 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "mail.thread._notify_get_recipients_groups")
+}
+
+/// `mail.thread._notify_get_recipients_groups_fillup`, addons/mail/models/mail_thread.py:4251-4285
+pub fn mail_thread___notify_get_recipients_groups_fillup(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_notify_get_recipients_groups_fillup", args);
+let mut l_self = p.required("self")?;
+let mut l_groups = p.required("groups")?;
+let mut l_model_description = p.required("model_description")?;
+let mut l_msg_vals = p.optional("msg_vals")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l__group_func = rt::Value::Unbound;
+let mut l_access_link = rt::Value::Unbound;
+let mut l_group_button_access = rt::Value::Unbound;
+let mut l_group_data = rt::Value::Unbound;
+let mut l_group_name = rt::Value::Unbound;
+let mut l_is_thread_message = rt::Value::Unbound;
+let mut l_view_title = rt::Value::Unbound;
+l_access_link = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_notify_get_action_link", rt::Args::new().pos(rt::Value::str("view")).star_kw(&rt::call::load(&l_msg_vals, "msg_vals")?)?)?;
+if rt::ops::truth(&rt::call::load(&l_model_description, "model_description")?)? {
+l_view_title = rt::translate::told(ctx, "odoo.addons.mail.models.mail_thread", rt::Args::new().pos(rt::Value::str("View %s")).pos(rt::call::load(&l_model_description, "model_description")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+} else {
+l_view_title = rt::translate::told(ctx, "odoo.addons.mail.models.mail_thread", rt::Args::new().pos(rt::Value::str("View")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+}
+l_is_thread_message = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.message"))?, "_is_thread_message", rt::Args::new().kw("vals", rt::call::load(&l_msg_vals, "msg_vals")?).kw("thread", rt::call::load(&l_self, "self")?))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_groups, "groups")?)?;
+while let Some(v2) = it1.next()? {
+let mut u3 = rt::ops::unpack(&v2, 3)?;
+let i4 = u3.next().unwrap_or(rt::Value::None);
+l_group_name = i4;
+let i5 = u3.next().unwrap_or(rt::Value::None);
+l__group_func = i5;
+let i6 = u3.next().unwrap_or(rt::Value::None);
+l_group_data = i6;
+rt::ops::call_method(ctx, &rt::call::load(&l_group_data, "group_data")?, "setdefault", rt::Args::new().pos(rt::Value::str("active")).pos(rt::Value::Bool(true)))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_group_data, "group_data")?, "setdefault", rt::Args::new().pos(rt::Value::str("has_button_access")).pos(rt::call::load(&l_is_thread_message, "is_thread_message")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_group_data, "group_data")?, "setdefault", rt::Args::new().pos(rt::Value::str("notification_group_name")).pos(rt::call::load(&l_group_name, "group_name")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_group_data, "group_data")?, "setdefault", rt::Args::new().pos(rt::Value::str("recipients_data")).pos(rt::Value::list(vec![])))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_group_data, "group_data")?, "setdefault", rt::Args::new().pos(rt::Value::str("recipients_emails")).pos(rt::Value::list(vec![])))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_group_data, "group_data")?, "setdefault", rt::Args::new().pos(rt::Value::str("recipients_ids")).pos(rt::Value::list(vec![])))?;
+l_group_button_access = rt::ops::call_method(ctx, &rt::call::load(&l_group_data, "group_data")?, "setdefault", rt::Args::new().pos(rt::Value::str("button_access")).pos({ let mut d7 = rt::Dict::default(); rt::Value::dict(d7) }))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_group_button_access, "group_button_access")?, "setdefault", rt::Args::new().pos(rt::Value::str("url")).pos(rt::call::load(&l_access_link, "access_link")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_group_button_access, "group_button_access")?, "setdefault", rt::Args::new().pos(rt::Value::str("title")).pos(rt::call::load(&l_view_title, "view_title")?))?;
+}
+}
+return Ok(rt::call::load(&l_groups, "groups")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.thread._notify_get_recipients_groups_fillup")
 }
 
 /// `mail.thread._notify_thread`, addons/mail/models/mail_thread.py:3285-3344
@@ -55925,7 +56706,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._primary_email`, addons/mail/models/mail_thread.py:133-133
 pub fn mail_thread___primary_email_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._primary_email#47.6036", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._primary_email#62.6036", |ctx| {
 Ok(rt::Value::str("email"))
 })?, args)
 }
@@ -57447,7 +58228,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread.main.attachment._description`, addons/mail/models/mail_thread_main_attachment.py:13-13
 pub fn mail_thread_main_attachment___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.main.attachment._description#48.392", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.main.attachment._description#63.392", |ctx| {
 Ok(rt::Value::str("Mail Main Attachment management"))
 })?, args)
 }
@@ -57512,7 +58293,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread.main.attachment._name`, addons/mail/models/mail_thread_main_attachment.py:11-11
 pub fn mail_thread_main_attachment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.main.attachment._name#48.319", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.main.attachment._name#63.319", |ctx| {
 Ok(rt::Value::str("mail.thread.main.attachment"))
 })?, args)
 }
@@ -57631,7 +58412,7 @@ Ok(rt::Value::None)
 
 /// `mail.tracking.value._description`, addons/mail/models/mail_tracking_value.py:11-11
 pub fn mail_tracking_value___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._description#52.247", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._description#67.247", |ctx| {
 Ok(rt::Value::str("Mail Tracking Value"))
 })?, args)
 }
@@ -57746,21 +58527,21 @@ Ok(rt::Value::None)
 
 /// `mail.tracking.value._name`, addons/mail/models/mail_tracking_value.py:10-10
 pub fn mail_tracking_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._name#52.213", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._name#67.213", |ctx| {
 Ok(rt::Value::str("mail.tracking.value"))
 })?, args)
 }
 
 /// `mail.tracking.value._order`, addons/mail/models/mail_tracking_value.py:13-13
 pub fn mail_tracking_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._order#52.315", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._order#67.315", |ctx| {
 Ok(rt::Value::str("id DESC"))
 })?, args)
 }
 
 /// `mail.tracking.value._rec_name`, addons/mail/models/mail_tracking_value.py:12-12
 pub fn mail_tracking_value___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._rec_name#52.288", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._rec_name#67.288", |ctx| {
 Ok(rt::Value::str("field_id"))
 })?, args)
 }
@@ -58060,7 +58841,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._description`, addons/payment/models/payment_transaction.py:26-26
 pub fn payment_transaction___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._description#124.742", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._description#139.742", |ctx| {
 Ok(rt::Value::str("Payment Transaction"))
 })?, args)
 }
@@ -58264,14 +59045,14 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._name`, addons/payment/models/payment_transaction.py:25-25
 pub fn payment_transaction___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._name#124.708", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._name#139.708", |ctx| {
 Ok(rt::Value::str("payment.transaction"))
 })?, args)
 }
 
 /// `payment.transaction._order`, addons/payment/models/payment_transaction.py:27-27
 pub fn payment_transaction___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._order#124.783", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._order#139.783", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -58380,7 +59161,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._rec_name`, addons/payment/models/payment_transaction.py:28-28
 pub fn payment_transaction___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._rec_name#124.806", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._rec_name#139.806", |ctx| {
 Ok(rt::Value::str("reference"))
 })?, args)
 }
@@ -58531,14 +59312,14 @@ Ok(rt::Value::None)
 
 /// `portal.mixin._description`, addons/portal/models/portal_mixin.py:11-11
 pub fn portal_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("portal.mixin._description#50.303", |ctx| {
+rt::ops::class_value(ctx.global("portal.mixin._description#65.303", |ctx| {
 Ok(rt::Value::str("Portal Mixin"))
 })?, args)
 }
 
 /// `portal.mixin._name`, addons/portal/models/portal_mixin.py:10-10
 pub fn portal_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("portal.mixin._name#50.276", |ctx| {
+rt::ops::class_value(ctx.global("portal.mixin._name#65.276", |ctx| {
 Ok(rt::Value::str("portal.mixin"))
 })?, args)
 }
@@ -58596,7 +59377,7 @@ Ok(rt::Value::None)
 
 /// `product.catalog.mixin._description`, addons/product/models/product_catalog_mixin.py:14-14
 pub fn product_catalog_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.catalog.mixin._description#92.539", |ctx| {
+rt::ops::class_value(ctx.global("product.catalog.mixin._description#107.539", |ctx| {
 Ok(rt::Value::str("Product Catalog Mixin"))
 })?, args)
 }
@@ -58714,7 +59495,7 @@ Ok(rt::Value::None)
 
 /// `product.catalog.mixin._name`, addons/product/models/product_catalog_mixin.py:13-13
 pub fn product_catalog_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.catalog.mixin._name#92.503", |ctx| {
+rt::ops::class_value(ctx.global("product.catalog.mixin._name#107.503", |ctx| {
 Ok(rt::Value::str("product.catalog.mixin"))
 })?, args)
 }
@@ -58843,42 +59624,42 @@ Ok(rt::Value::None)
 
 /// `product.category._description`, addons/product/models/product_category.py:11-11
 pub fn product_category___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._description#115.289", |ctx| {
+rt::ops::class_value(ctx.global("product.category._description#130.289", |ctx| {
 Ok(rt::Value::str("Product Category"))
 })?, args)
 }
 
 /// `product.category._name`, addons/product/models/product_category.py:9-9
 pub fn product_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._name#115.227", |ctx| {
+rt::ops::class_value(ctx.global("product.category._name#130.227", |ctx| {
 Ok(rt::Value::str("product.category"))
 })?, args)
 }
 
 /// `product.category._order`, addons/product/models/product_category.py:15-15
 pub fn product_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._order#115.415", |ctx| {
+rt::ops::class_value(ctx.global("product.category._order#130.415", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
 
 /// `product.category._parent_name`, addons/product/models/product_category.py:12-12
 pub fn product_category___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_name#115.327", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_name#130.327", |ctx| {
 Ok(rt::Value::str("parent_id"))
 })?, args)
 }
 
 /// `product.category._parent_store`, addons/product/models/product_category.py:13-13
 pub fn product_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_store#115.358", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_store#130.358", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `product.category._rec_name`, addons/product/models/product_category.py:14-14
 pub fn product_category___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._rec_name#115.383", |ctx| {
+rt::ops::class_value(ctx.global("product.category._rec_name#130.383", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -58920,7 +59701,7 @@ Ok(rt::Value::None)
 
 /// `product.product._check_company_domain`, addons/product/models/product_product.py:22-22
 pub fn product_product___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._check_company_domain#120.676", |ctx| {
+rt::ops::class_value(ctx.global("product.product._check_company_domain#135.676", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -59313,7 +60094,7 @@ Ok(rt::Value::None)
 
 /// `product.product._description`, addons/product/models/product_product.py:18-18
 pub fn product_product___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._description#120.491", |ctx| {
+rt::ops::class_value(ctx.global("product.product._description#135.491", |ctx| {
 Ok(rt::Value::str("Product Variant"))
 })?, args)
 }
@@ -59486,21 +60267,442 @@ Ok(rt::Value::None)
 
 /// `product.product._inherits`, addons/product/models/product_product.py:19-19
 pub fn product_product___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._inherits#120.528", |ctx| {
+rt::ops::class_value(ctx.global("product.product._inherits#135.528", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("product.template"), rt::Value::str("product_tmpl_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
+/// `product.product._load_records_create`, addons/product/models/product_product.py:488-681
+pub fn product_product___load_records_create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_load_records_create", args);
+let mut l_self = p.required("self")?;
+let mut l_data_list = p.required("data_list")?;
+p.finish()?;
+let mut l_PA = rt::Value::Unbound;
+let mut l_PAV = rt::Value::Unbound;
+let mut l_PP = rt::Value::Unbound;
+let mut l_PT = rt::Value::Unbound;
+let mut l_PTAL = rt::Value::Unbound;
+let mut l_attribute_id = rt::Value::Unbound;
+let mut l_attribute_name = rt::Value::Unbound;
+let mut l_attribute_names = rt::Value::Unbound;
+let mut l_attribute_to_values = rt::Value::Unbound;
+let mut l_contexted = rt::Value::Unbound;
+let mut l_created_templates = rt::Value::Unbound;
+let mut l_current_values = rt::Value::Unbound;
+let mut l_default_values = rt::Value::Unbound;
+let mut l_domain = rt::Value::Unbound;
+let mut l_field_names = rt::Value::Unbound;
+let mut l_id2template = rt::Value::Unbound;
+let mut l_imported_product = rt::Value::Unbound;
+let mut l_missing_pa = rt::Value::Unbound;
+let mut l_missing_pav = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+let mut l_name2template = rt::Value::Unbound;
+let mut l_new_data_list = rt::Value::Unbound;
+let mut l_p = rt::Value::Unbound;
+let mut l_pa = rt::Value::Unbound;
+let mut l_pa_pav_records = rt::Value::Unbound;
+let mut l_pa_records = rt::Value::Unbound;
+let mut l_pav = rt::Value::Unbound;
+let mut l_pavs = rt::Value::Unbound;
+let mut l_product_templates = rt::Value::Unbound;
+let mut l_products = rt::Value::Unbound;
+let mut l_pt = rt::Value::Unbound;
+let mut l_pt_to_attribute_to_values = rt::Value::Unbound;
+let mut l_ptal = rt::Value::Unbound;
+let mut l_ptals = rt::Value::Unbound;
+let mut l_ptals_to_create = rt::Value::Unbound;
+let mut l_rec = rt::Value::Unbound;
+let mut l_template_attribute_to_ptal = rt::Value::Unbound;
+let mut l_template_id = rt::Value::Unbound;
+let mut l_template_vals_list = rt::Value::Unbound;
+let mut l_template_value_to_ptav = rt::Value::Unbound;
+let mut l_useless_products = rt::Value::Unbound;
+let mut l_vals = rt::Value::Unbound;
+let mut l_value = rt::Value::Unbound;
+let mut l_value_name = rt::Value::Unbound;
+let mut l_value_names = rt::Value::Unbound;
+let mut l_with_import_values = rt::Value::Unbound;
+let mut l_without_import_values = rt::Value::Unbound;
+l_with_import_values = { let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_data_list, "data_list")?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_vals = v3;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("import_attribute_values")))?)? { x1.push(rt::call::load(&l_vals, "vals")?); } } rt::Value::list(x1) };
+l_without_import_values = { let mut x4: Vec<rt::Value> = Vec::new(); let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_data_list, "data_list")?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v6) = it5.next()? { l_vals = v6;
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("import_attribute_values")))?)?) { x4.push(rt::call::load(&l_vals, "vals")?); } } rt::Value::list(x4) };
+if !(rt::ops::truth(&rt::call::load(&l_with_import_values, "with_import_values")?)?) {
+return Ok(self::base___load_records_create(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_data_list, "data_list")?))?);
+}
+l_imported_product = self::base___load_records_create(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_without_import_values, "without_import_values")?))?;
+{
+let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?)?;
+while let Some(v8) = it7.next()? {
+l_vals = v8;
+{
+let v10 = rt::ops::call_method(ctx, &{ let b9 = rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("name")))?; if rt::ops::truth(&b9)? { b9 } else { rt::Value::str("") } }, "strip", rt::Args::new())?;
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("name"), v10.clone())?;
+}
+if ((!(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?)?)) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("product_tmpl_id")))?)?))) {
+let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.product.models.product_product", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Unable to import products with attribute values but without name of product set")))?));
+return Err(e);
+}
+}
+}
+l_contexted = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "with_context", rt::Args::new().kw("create_product_product", rt::Value::Bool(false)).kw("update_product_template_attribute_values", rt::Value::Bool(true)))?;
+l_PT = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_contexted, "contexted")?, "env")?, &rt::Value::str("product.template"))?;
+l_PP = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_contexted, "contexted")?, "env")?, &rt::Value::str("product.product"))?;
+l_PA = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_contexted, "contexted")?, "env")?, &rt::Value::str("product.attribute"))?;
+l_PAV = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_contexted, "contexted")?, "env")?, &rt::Value::str("product.attribute.value"))?;
+l_PTAL = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_contexted, "contexted")?, "env")?, &rt::Value::str("product.template.attribute.line"))?;
+l_attribute_to_values = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?))?;
+{
+let mut it11 = rt::builtins::iterate(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?)?;
+while let Some(v12) = it11.next()? {
+l_vals = v12;
+l_current_values = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("list")))?;
+{
+let mut it13 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("import_attribute_values"))?, "split", rt::Args::new().pos(rt::Value::str(",")))?)?;
+while let Some(v14) = it13.next()? {
+l_value = v14;
+{
+let v17 = if { let c15 = rt::Value::str(":"); let c16 = rt::call::load(&l_value, "value")?; rt::ops::contains(ctx, &c16, &c15)? } { rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "split", rt::Args::new().pos(rt::Value::str(":")).pos(rt::Value::Int(1)))? } else { rt::Value::tuple(vec![rt::Value::None, rt::call::load(&l_value, "value")?]) };
+let mut u18 = rt::ops::unpack(&v17.clone(), 2)?;
+let i19 = u18.next().unwrap_or(rt::Value::None);
+l_attribute_name = i19;
+let i20 = u18.next().unwrap_or(rt::Value::None);
+l_value_name = i20;
+}
+l_attribute_name = { let b21 = rt::call::load(&l_attribute_name, "attribute_name")?; if !rt::ops::truth(&b21)? { b21 } else { rt::ops::call_method(ctx, &rt::call::load(&l_attribute_name, "attribute_name")?, "strip", rt::Args::new())? } };
+l_value_name = rt::ops::call_method(ctx, &rt::call::load(&l_value_name, "value_name")?, "strip", rt::Args::new())?;
+if !(rt::ops::truth(&rt::call::load(&l_attribute_name, "attribute_name")?)?) {
+let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.product.models.product_product", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Unable to import products with attribute value without attribute name (defined as: attribute:value): %s")).pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("import_attribute_values"))?))?));
+return Err(e);
+}
+if { let c22 = rt::call::load(&l_attribute_name, "attribute_name")?; let c23 = rt::call::load(&l_current_values, "current_values")?; rt::ops::contains(ctx, &c23, &c22)? } {
+let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.product.models.product_product", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("It is not possible to import different values for the same attribute: %s")).pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("import_attribute_values"))?))?));
+return Err(e);
+}
+if { let c24 = rt::call::load(&l_value_name, "value_name")?; let c25 = rt::ops::getitem(ctx, &rt::call::load(&l_current_values, "current_values")?, &rt::call::load(&l_attribute_name, "attribute_name")?)?; rt::ops::contains(ctx, &c25, &c24)? } {
+let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.product.models.product_product", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Duplicate values in attribute values are not allowed: %s")).pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("import_attribute_values"))?))?));
+return Err(e);
+}
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_attribute_to_values, "attribute_to_values")?, &rt::call::load(&l_attribute_name, "attribute_name")?)?, "add", rt::Args::new().pos(rt::call::load(&l_value_name, "value_name")?))?;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_current_values, "current_values")?, &rt::call::load(&l_attribute_name, "attribute_name")?)?, "append", rt::Args::new().pos(rt::call::load(&l_value_name, "value_name")?))?;
+}
+}
+}
+}
+l_pa_records = { let mut d26 = rt::Dict::default(); rt::Value::dict(d26) };
+l_attribute_names = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_PA, "PA")?, "search", rt::Args::new().pos(rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("name")).pos(rt::Value::str("in")).pos(rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::call::load(&l_attribute_to_values, "attribute_to_values")?))?))?))?, "mapped", rt::Args::new().pos(rt::Value::str("name")))?;
+l_missing_pa = { let mut x27: Vec<rt::Value> = Vec::new(); let mut it28 = rt::builtins::iterate(ctx, &rt::call::load(&l_attribute_to_values, "attribute_to_values")?)?; let mut l_attribute_name = rt::Value::Unbound;
+while let Some(v29) = it28.next()? { l_attribute_name = v29;
+if { let c30 = rt::call::load(&l_attribute_name, "attribute_name")?; let c31 = rt::call::load(&l_attribute_names, "attribute_names")?; !rt::ops::contains(ctx, &c31, &c30)? } { x27.push({ let mut d32 = rt::Dict::default(); d32.insert(rt::Value::str("name"), rt::call::load(&l_attribute_name, "attribute_name")?)?; d32.insert(rt::Value::str("create_variant"), rt::Value::str("dynamic"))?; d32.insert(rt::Value::str("display_type"), rt::Value::str("radio"))?; rt::Value::dict(d32) }); } } rt::Value::list(x27) };
+if rt::ops::truth(&rt::call::load(&l_missing_pa, "missing_pa")?)? {
+{
+let mut it33 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_PA, "PA")?, "create", rt::Args::new().pos(rt::call::load(&l_missing_pa, "missing_pa")?))?)?;
+while let Some(v34) = it33.next()? {
+l_pa = v34;
+{
+let v35 = rt::call::load(&l_pa, "pa")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_pa_records, "pa_records")?, rt::ops::attr(ctx, &rt::call::load(&l_pa, "pa")?, "name")?, v35.clone())?;
+}
+}
+}
+}
+l_pa_pav_records = { let mut d36 = rt::Dict::default(); rt::Value::dict(d36) };
+l_domain = rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::Bool(false)))?;
+{
+let mut it37 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_attribute_to_values, "attribute_to_values")?, "items", rt::Args::new())?)?;
+while let Some(v38) = it37.next()? {
+let mut u39 = rt::ops::unpack(&v38, 2)?;
+let i40 = u39.next().unwrap_or(rt::Value::None);
+l_attribute_name = i40;
+let i41 = u39.next().unwrap_or(rt::Value::None);
+l_value_names = i41;
+l_domain = rt::ops::inplace(rt::ops::Op::BitOr, &rt::call::load(&l_domain, "domain")?, &rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("name")).pos(rt::Value::str("in")).pos(rt::call::load(&l_value_names, "value_names")?))?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("attribute_id.name")).pos(rt::Value::str("=")).pos(rt::call::load(&l_attribute_name, "attribute_name")?))?)?)?;
+}
+}
+{
+let mut it42 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_PAV, "PAV")?, "search", rt::Args::new().pos(rt::call::load(&l_domain, "domain")?))?)?;
+while let Some(v43) = it42.next()? {
+l_pav = v43;
+{
+let v44 = rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, "attribute_id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_pa_records, "pa_records")?, rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, "attribute_id")?, "name")?, v44.clone())?;
+}
+{
+let v45 = rt::call::load(&l_pav, "pav")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_pa_pav_records, "pa_pav_records")?, rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, "attribute_id")?, "name")?, rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, "name")?]), v45.clone())?;
+}
+}
+}
+l_missing_pav = { let mut x46: Vec<rt::Value> = Vec::new(); let mut it47 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_attribute_to_values, "attribute_to_values")?, "items", rt::Args::new())?)?; let mut l_attribute_name = rt::Value::Unbound;
+let mut l_value_name = rt::Value::Unbound;
+let mut l_value_names = rt::Value::Unbound;
+while let Some(v48) = it47.next()? { let mut u49 = rt::ops::unpack(&v48, 2)?;
+let i50 = u49.next().unwrap_or(rt::Value::None);
+l_attribute_name = i50;
+let i51 = u49.next().unwrap_or(rt::Value::None);
+l_value_names = i51;
+let mut it52 = rt::builtins::iterate(ctx, &rt::call::load(&l_value_names, "value_names")?)?; while let Some(v53) = it52.next()? { l_value_name = v53;
+if { let c54 = rt::Value::tuple(vec![rt::call::load(&l_attribute_name, "attribute_name")?, rt::call::load(&l_value_name, "value_name")?]); let c55 = rt::call::load(&l_pa_pav_records, "pa_pav_records")?; !rt::ops::contains(ctx, &c55, &c54)? } { x46.push({ let mut d56 = rt::Dict::default(); d56.insert(rt::Value::str("name"), rt::call::load(&l_value_name, "value_name")?)?; d56.insert(rt::Value::str("attribute_id"), rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_pa_records, "pa_records")?, &rt::call::load(&l_attribute_name, "attribute_name")?)?, "id")?)?; rt::Value::dict(d56) }); } } } rt::Value::list(x46) };
+if rt::ops::truth(&rt::call::load(&l_missing_pav, "missing_pav")?)? {
+{
+let mut it57 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_PAV, "PAV")?, "create", rt::Args::new().pos(rt::call::load(&l_missing_pav, "missing_pav")?))?)?;
+while let Some(v58) = it57.next()? {
+l_pav = v58;
+{
+let v59 = rt::call::load(&l_pav, "pav")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_pa_pav_records, "pa_pav_records")?, rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, "attribute_id")?, "name")?, rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, "name")?]), v59.clone())?;
+}
+}
+}
+}
+l_product_templates = rt::ops::call_method(ctx, &rt::call::load(&l_PT, "PT")?, "search", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::BitOr, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("name")).pos(rt::Value::str("in")).pos({ let mut x60: Vec<rt::Value> = Vec::new(); let mut it61 = rt::builtins::iterate(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v62) = it61.next()? { l_vals = v62;
+x60.push(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?); } rt::Value::list(x60) }))?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("id")).pos(rt::Value::str("in")).pos({ let mut x63: Vec<rt::Value> = Vec::new(); let mut it64 = rt::builtins::iterate(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v65) = it64.next()? { l_vals = v65;
+x63.push(rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("product_tmpl_id")))?); } rt::Value::list(x63) }))?)?))?;
+l_id2template = rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_product_templates, "product_templates")?, "ids")?).pos(rt::call::load(&l_product_templates, "product_templates")?))?))?;
+l_name2template = rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_product_templates, "product_templates")?, "mapped", rt::Args::new().pos(rt::Value::str("name")))?).pos(rt::call::load(&l_product_templates, "product_templates")?))?))?;
+l_template_vals_list = { let mut d66 = rt::Dict::default(); rt::Value::dict(d66) };
+{
+let mut it67 = rt::builtins::iterate(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?)?;
+while let Some(v68) = it67.next()? {
+l_vals = v68;
+l_name = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?;
+if ((rt::ops::truth(&rt::call::load(&l_name, "name")?)?) && ({ let c69 = rt::call::load(&l_name, "name")?; let c70 = rt::call::load(&l_name2template, "name2template")?; !rt::ops::contains(ctx, &c70, &c69)? }) && ({ let c71 = rt::call::load(&l_name, "name")?; let c72 = rt::call::load(&l_template_vals_list, "template_vals_list")?; !rt::ops::contains(ctx, &c72, &c71)? })) {
+{
+let v79 = { let mut d73 = rt::Dict::default(); let mut it74 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "items", rt::Args::new())?)?; let mut l_key = rt::Value::Unbound;
+let mut l_value = rt::Value::Unbound;
+while let Some(v75) = it74.next()? { let mut u76 = rt::ops::unpack(&v75, 2)?;
+let i77 = u76.next().unwrap_or(rt::Value::None);
+l_key = i77;
+let i78 = u76.next().unwrap_or(rt::Value::None);
+l_value = i78;
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_PT, "PT")?, "_fields")?, &rt::call::load(&l_key, "key")?)?, "required")?)? { d73.insert(rt::call::load(&l_key, "key")?, rt::call::load(&l_value, "value")?)?; } } rt::Value::dict(d73) };
+rt::ops::setitem(ctx, &rt::call::load(&l_template_vals_list, "template_vals_list")?, rt::call::load(&l_name, "name")?, v79.clone())?;
+}
+}
+}
+}
+l_created_templates = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_PT, "PT")?, "with_context", rt::Args::new().kw("create_product_product", rt::Value::Bool(true)))?, "create", rt::Args::new().pos(rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_template_vals_list, "template_vals_list")?, "values", rt::Args::new())?))?))?;
+{
+let mut it80 = rt::builtins::iterate(ctx, &rt::call::load(&l_created_templates, "created_templates")?)?;
+while let Some(v81) = it80.next()? {
+l_rec = v81;
+{
+let v82 = rt::call::load(&l_rec, "rec")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_id2template, "id2template")?, rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "id")?, v82.clone())?;
+}
+{
+let v83 = rt::call::load(&l_rec, "rec")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_name2template, "name2template")?, rt::ops::attr(ctx, &rt::call::load(&l_rec, "rec")?, "name")?, v83.clone())?;
+}
+}
+}
+l_field_names = rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?, &rt::Value::Int(0))?))?;
+l_default_values = { let mut d84 = rt::Dict::default(); let mut it85 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::binary(rt::ops::Op::Add, &rt::ops::attr(ctx, &rt::call::load(&l_product_templates, "product_templates")?, "product_variant_id")?, &rt::ops::attr(ctx, &rt::call::load(&l_created_templates, "created_templates")?, "product_variant_id")?)?, "read", rt::Args::new().kw("fields", rt::ops::binary(rt::ops::Op::Add, &rt::Value::list(vec![rt::Value::str("product_tmpl_id")]), &rt::call::load(&l_field_names, "field_names")?)?))?)?; let mut l_values = rt::Value::Unbound;
+while let Some(v86) = it85.next()? { l_values = v86;
+d84.insert(rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("product_tmpl_id"))?, &rt::Value::Int(0))?, rt::call::load(&l_values, "values")?)?; } rt::Value::dict(d84) };
+l_useless_products = rt::ops::call_method(ctx, &rt::call::load(&l_PP, "PP")?, "search", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("product_tmpl_id")).pos(rt::Value::str("in")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_id2template, "id2template")?, "keys", rt::Args::new())?))?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("product_template_attribute_value_ids")).pos(rt::Value::str("=")).pos(rt::Value::Bool(false)))?)?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_useless_products, "useless_products")?, "_unlink_or_archive", rt::Args::new())?;
+l_pt_to_attribute_to_values = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("list")))?;
+{
+let mut it87 = rt::builtins::iterate(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?)?;
+while let Some(v88) = it87.next()? {
+l_vals = v88;
+{
+let mut it89 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("import_attribute_values"))?, "split", rt::Args::new().pos(rt::Value::str(",")))?)?;
+while let Some(v90) = it89.next()? {
+l_value = v90;
+{
+let v91 = rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "split", rt::Args::new().pos(rt::Value::str(":")).pos(rt::Value::Int(1)))?;
+let mut u92 = rt::ops::unpack(&v91.clone(), 2)?;
+let i93 = u92.next().unwrap_or(rt::Value::None);
+l_attribute_name = i93;
+let i94 = u92.next().unwrap_or(rt::Value::None);
+l_value_name = i94;
+}
+l_pt = { let b95 = rt::ops::call_method(ctx, &rt::call::load(&l_id2template, "id2template")?, "get", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("product_tmpl_id")))?))?; if rt::ops::truth(&b95)? { b95 } else { rt::ops::call_method(ctx, &rt::call::load(&l_name2template, "name2template")?, "get", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("name"))?))? } };
+l_pav = rt::ops::getitem(ctx, &rt::call::load(&l_pa_pav_records, "pa_pav_records")?, &rt::Value::tuple(vec![rt::ops::call_method(ctx, &rt::call::load(&l_attribute_name, "attribute_name")?, "strip", rt::Args::new())?, rt::ops::call_method(ctx, &rt::call::load(&l_value_name, "value_name")?, "strip", rt::Args::new())?]))?;
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_pt_to_attribute_to_values, "pt_to_attribute_to_values")?, &rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_pt, "pt")?, "id")?, rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, "attribute_id")?, "id")?]))?, "append", rt::Args::new().pos(rt::call::load(&l_pav, "pav")?))?;
+}
+}
+}
+}
+l_domain = rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::Bool(false)))?;
+{
+let mut it96 = rt::builtins::iterate(ctx, &rt::call::load(&l_pt_to_attribute_to_values, "pt_to_attribute_to_values")?)?;
+while let Some(v97) = it96.next()? {
+let mut u98 = rt::ops::unpack(&v97, 2)?;
+let i99 = u98.next().unwrap_or(rt::Value::None);
+l_template_id = i99;
+let i100 = u98.next().unwrap_or(rt::Value::None);
+l_attribute_id = i100;
+l_domain = rt::ops::inplace(rt::ops::Op::BitOr, &rt::call::load(&l_domain, "domain")?, &rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("product_tmpl_id")).pos(rt::Value::str("=")).pos(rt::call::load(&l_template_id, "template_id")?))?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::Value::str("attribute_id")).pos(rt::Value::str("=")).pos(rt::call::load(&l_attribute_id, "attribute_id")?))?)?)?;
+}
+}
+l_template_attribute_to_ptal = { let mut d101 = rt::Dict::default(); let mut it102 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_PTAL, "PTAL")?, "search", rt::Args::new().pos(rt::call::load(&l_domain, "domain")?))?)?; let mut l_ptal = rt::Value::Unbound;
+while let Some(v103) = it102.next()? { l_ptal = v103;
+d101.insert(rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "product_tmpl_id")?, "id")?, rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "attribute_id")?, "id")?]), rt::call::load(&l_ptal, "ptal")?)?; } rt::Value::dict(d101) };
+l_ptals_to_create = rt::Value::list(vec![]);
+{
+let mut it104 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_pt_to_attribute_to_values, "pt_to_attribute_to_values")?, "items", rt::Args::new())?)?;
+while let Some(v105) = it104.next()? {
+let mut u106 = rt::ops::unpack(&v105, 2)?;
+let i107 = u106.next().unwrap_or(rt::Value::None);
+let mut u108 = rt::ops::unpack(&i107, 2)?;
+let i109 = u108.next().unwrap_or(rt::Value::None);
+l_template_id = i109;
+let i110 = u108.next().unwrap_or(rt::Value::None);
+l_attribute_id = i110;
+let i111 = u106.next().unwrap_or(rt::Value::None);
+l_pavs = i111;
+l_ptal = rt::ops::call_method(ctx, &rt::call::load(&l_template_attribute_to_ptal, "template_attribute_to_ptal")?, "get", rt::Args::new().pos(rt::Value::tuple(vec![rt::call::load(&l_template_id, "template_id")?, rt::call::load(&l_attribute_id, "attribute_id")?])))?;
+if rt::ops::truth(&rt::call::load(&l_ptal, "ptal")?)? {
+{
+let v112 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_ptal, "ptal")?, "value_ids")?, "union", rt::Args::new().star(&rt::call::load(&l_pavs, "pavs")?)?)?;
+rt::ops::setattr(ctx, &rt::call::load(&l_ptal, "ptal")?, "value_ids", v112.clone())?;
+}
+} else {
+rt::ops::call_method(ctx, &rt::call::load(&l_ptals_to_create, "ptals_to_create")?, "append", rt::Args::new().pos({ let mut d113 = rt::Dict::default(); d113.insert(rt::Value::str("product_tmpl_id"), rt::call::load(&l_template_id, "template_id")?)?; d113.insert(rt::Value::str("attribute_id"), rt::call::load(&l_attribute_id, "attribute_id")?)?; d113.insert(rt::Value::str("value_ids"), { let mut x114: Vec<rt::Value> = Vec::new(); let mut it115 = rt::builtins::iterate(ctx, &rt::call::load(&l_pavs, "pavs")?)?; let mut l_value = rt::Value::Unbound;
+while let Some(v116) = it115.next()? { l_value = v116;
+x114.push(rt::ops::attr(ctx, &rt::call::load(&l_value, "value")?, "id")?); } rt::Value::list(x114) })?; rt::Value::dict(d113) }))?;
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_ptals_to_create, "ptals_to_create")?)? {
+l_ptals = rt::ops::call_method(ctx, &rt::call::load(&l_PTAL, "PTAL")?, "create", rt::Args::new().pos(rt::call::load(&l_ptals_to_create, "ptals_to_create")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_template_attribute_to_ptal, "template_attribute_to_ptal")?, "update", rt::Args::new().pos(rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::builtins::call(ctx, "zip", rt::Args::new().pos({ let mut x117: Vec<rt::Value> = Vec::new(); let mut it118 = rt::builtins::iterate(ctx, &rt::call::load(&l_ptals_to_create, "ptals_to_create")?)?; let mut l_val = rt::Value::Unbound;
+while let Some(v119) = it118.next()? { l_val = v119;
+x117.push(rt::Value::tuple(vec![rt::ops::getitem(ctx, &rt::call::load(&l_val, "val")?, &rt::Value::str("product_tmpl_id"))?, rt::ops::getitem(ctx, &rt::call::load(&l_val, "val")?, &rt::Value::str("attribute_id"))?])); } rt::Value::list(x117) }).pos(rt::call::load(&l_ptals, "ptals")?))?))?))?;
+}
+l_template_value_to_ptav = { let mut d120 = rt::Dict::default(); let mut it121 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_pt_to_attribute_to_values, "pt_to_attribute_to_values")?, "items", rt::Args::new())?)?; let mut l_attribute_id = rt::Value::Unbound;
+let l_pav = rt::unbound();
+let mut l_pavs = rt::Value::Unbound;
+let mut l_template_id = rt::Value::Unbound;
+while let Some(v122) = it121.next()? { let mut u123 = rt::ops::unpack(&v122, 2)?;
+let i124 = u123.next().unwrap_or(rt::Value::None);
+let mut u125 = rt::ops::unpack(&i124, 2)?;
+let i126 = u125.next().unwrap_or(rt::Value::None);
+l_template_id = i126;
+let i127 = u125.next().unwrap_or(rt::Value::None);
+l_attribute_id = i127;
+let i128 = u123.next().unwrap_or(rt::Value::None);
+l_pavs = i128;
+let mut it129 = rt::builtins::iterate(ctx, &rt::call::load(&l_pavs, "pavs")?)?; while let Some(v130) = it129.next()? { l_pav.set(v130);
+d120.insert(rt::Value::tuple(vec![rt::call::load(&l_template_id, "template_id")?, rt::ops::attr(ctx, &l_pav.get("pav")?, "id")?]), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_template_attribute_to_ptal, "template_attribute_to_ptal")?, &rt::Value::tuple(vec![rt::call::load(&l_template_id, "template_id")?, rt::call::load(&l_attribute_id, "attribute_id")?]))?, "product_template_value_ids")?, "filtered", rt::Args::new().pos({
+let l_pav = l_pav.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_v = p.required("v")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c131 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_v, "v")?, "product_attribute_value_id")?, "id")?; let c132 = rt::ops::attr(ctx, &l_pav.get("pav")?, "id")?; rt::ops::eq(&c131, &c132)? }))
+})
+}))?)?; } } rt::Value::dict(d120) };
+{
+let mut it133 = rt::builtins::iterate(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?)?;
+while let Some(v134) = it133.next()? {
+l_vals = v134;
+l_name = rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "pop", rt::Args::new().pos(rt::Value::str("name")))?;
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("product_tmpl_id")))?)?) {
+{
+let v135 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_name2template, "name2template")?, &rt::call::load(&l_name, "name")?)?, "id")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("product_tmpl_id"), v135.clone())?;
+}
+}
+{
+let v141 = { let mut x136: Vec<rt::Value> = Vec::new(); let mut it137 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "pop", rt::Args::new().pos(rt::Value::str("import_attribute_values")))?, "split", rt::Args::new().pos(rt::Value::str(",")))?)?; let mut l_value = rt::Value::Unbound;
+while let Some(v138) = it137.next()? { l_value = v138;
+if ((rt::ops::truth(&{ let w139 = rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "split", rt::Args::new().pos(rt::Value::str(":")).pos(rt::Value::Int(1)))?; l_p = w139.clone();
+w139 })?) && (rt::ops::truth(&{ let w140 = rt::ops::getitem(ctx, &rt::call::load(&l_pa_pav_records, "pa_pav_records")?, &rt::Value::tuple(vec![rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_p, "p")?, &rt::Value::Int(0))?, "strip", rt::Args::new())?, rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_p, "p")?, &rt::Value::Int(1))?, "strip", rt::Args::new())?]))?; l_pav = w140.clone();
+w140 })?)) { x136.push(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_template_value_to_ptav, "template_value_to_ptav")?, &rt::Value::tuple(vec![rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("product_tmpl_id"))?, rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, "id")?]))?, "id")?); } } rt::Value::list(x136) };
+rt::ops::setitem(ctx, &rt::call::load(&l_vals, "vals")?, rt::Value::str("product_template_attribute_value_ids"), v141.clone())?;
+}
+}
+}
+l_new_data_list = { let mut x142: Vec<rt::Value> = Vec::new(); let mut it143 = rt::builtins::iterate(ctx, &rt::call::load(&l_with_import_values, "with_import_values")?)?; let mut l_vals = rt::Value::Unbound;
+while let Some(v144) = it143.next()? { l_vals = v144;
+x142.push({ let mut d145 = rt::Dict::default(); let mut it146 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "items", rt::Args::new())?)?; let mut l_key = rt::Value::Unbound;
+let mut l_value = rt::Value::Unbound;
+while let Some(v147) = it146.next()? { let mut u148 = rt::ops::unpack(&v147, 2)?;
+let i149 = u148.next().unwrap_or(rt::Value::None);
+l_key = i149;
+let i150 = u148.next().unwrap_or(rt::Value::None);
+l_value = i150;
+if { let c151 = rt::call::load(&l_key, "key")?; let c152 = rt::Value::tuple(vec![rt::Value::str("import_attribute_values"), rt::Value::str("id")]); !rt::ops::contains(ctx, &c152, &c151)? } { d145.insert(rt::call::load(&l_key, "key")?, if rt::ops::truth(&rt::call::load(&l_value, "value")?)? { rt::call::load(&l_value, "value")? } else { rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_default_values, "default_values")?, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("product_tmpl_id"))?)?, "get", rt::Args::new().pos(rt::call::load(&l_key, "key")?).pos(rt::Value::Bool(false)))? })?; } } rt::Value::dict(d145) }); } rt::Value::list(x142) };
+l_products = self::base___load_records_create(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_new_data_list, "new_data_list")?))?;
+return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::call_method(ctx, &rt::call::load(&l_imported_product, "imported_product")?, "exists", rt::Args::new())?, &rt::call::load(&l_products, "products")?)?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.product._load_records_create")
+}
+
+/// `product.product._load_records_write`, addons/product/models/product_product.py:463-486
+pub fn product_product___load_records_write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_load_records_write", args);
+let mut l_self = p.required("self")?;
+let mut l_values = p.required("values")?;
+p.finish()?;
+let mut l_attribute_values = rt::Value::Unbound;
+let mut l_existing_values = rt::Value::Unbound;
+let mut l_import_attribute_values = rt::Value::Unbound;
+let mut l_split = rt::Value::Unbound;
+l_import_attribute_values = rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("import_attribute_values")).pos(rt::Value::str("")))?;
+if !(rt::ops::truth(&rt::call::load(&l_import_attribute_values, "import_attribute_values")?)?) {
+return Ok(self::base___load_records_write(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?);
+}
+l_split = {
+rt::func("split", move |ctx, args| {
+let mut p = rt::Params::new("split", args);
+let mut l_values = p.required("values")?;
+p.finish()?;
+return Ok({ let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "split", rt::Args::new().pos(rt::Value::str(",")))?)?; let mut l_attr = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_attr = v3;
+x1.push(rt::builtins::call(ctx, "tuple", rt::Args::new().pos({ let mut x5: Vec<rt::Value> = Vec::new(); let mut it6 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_attr, "attr")?, "split", rt::Args::new().pos(rt::Value::str(":")))?)?; let mut l_part = rt::Value::Unbound;
+while let Some(v7) = it6.next()? { l_part = v7;
+x5.push(rt::ops::call_method(ctx, &rt::call::load(&l_part, "part")?, "strip", rt::Args::new())?); } rt::Value::list(x5) }))?); } rt::Value::set(rt::Set::collect(x1)?) });
+Ok(rt::Value::None)
+})
+};
+l_attribute_values = rt::call::call(ctx, &rt::call::load(&l_split, "split")?, rt::Args::new().pos(rt::call::load(&l_import_attribute_values, "import_attribute_values")?))?;
+l_existing_values = rt::call::call(ctx, &rt::call::load(&l_split, "split")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "import_attribute_values")?))?;
+if { let c8 = rt::call::load(&l_attribute_values, "attribute_values")?; let c9 = rt::call::load(&l_existing_values, "existing_values")?; !rt::ops::eq(&c8, &c9)? } {
+let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.product.models.product_product", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("The exitings product has different attribute value. \"%(imported_values)s\" is not equivalent to \"%(existing_values)s\" for \"%(external_id)s\", \"%(id)s\"")).kw("imported_values", rt::call::load(&l_import_attribute_values, "import_attribute_values")?).kw("existing_values", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "import_attribute_values")?).kw("external_id", rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "get_external_id", rt::Args::new())?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?)?).kw("id", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?))?));
+return Err(e);
+}
+if rt::ops::truth(&rt::call::load(&l_import_attribute_values, "import_attribute_values")?)? {
+l_values = { let mut d10 = rt::Dict::default(); let mut it11 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "items", rt::Args::new())?)?; let mut l_key = rt::Value::Unbound;
+let mut l_val = rt::Value::Unbound;
+while let Some(v12) = it11.next()? { let mut u13 = rt::ops::unpack(&v12, 2)?;
+let i14 = u13.next().unwrap_or(rt::Value::None);
+l_key = i14;
+let i15 = u13.next().unwrap_or(rt::Value::None);
+l_val = i15;
+if ((rt::ops::truth(&rt::call::load(&l_val, "val")?)?) && ({ let c16 = rt::call::load(&l_key, "key")?; let c17 = rt::Value::str("import_attribute_values"); !rt::ops::eq(&c16, &c17)? })) { d10.insert(rt::call::load(&l_key, "key")?, rt::call::load(&l_val, "val")?)?; } } rt::Value::dict(d10) };
+}
+return Ok(self::base___load_records_write(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.product._load_records_write")
+}
+
 /// `product.product._name`, addons/product/models/product_product.py:17-17
 pub fn product_product___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._name#120.461", |ctx| {
+rt::ops::class_value(ctx.global("product.product._name#135.461", |ctx| {
 Ok(rt::Value::str("product.product"))
 })?, args)
 }
 
 /// `product.product._order`, addons/product/models/product_product.py:21-21
 pub fn product_product___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._order#120.638", |ctx| {
+rt::ops::class_value(ctx.global("product.product._order#135.638", |ctx| {
 Ok(rt::Value::str("default_code, name, id"))
 })?, args)
 }
@@ -59964,7 +61166,7 @@ Ok(rt::Value::None)
 
 /// `product.supplierinfo._description`, addons/product/models/product_supplierinfo.py:9-9
 pub fn product_supplierinfo___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._description#78.222", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._description#93.222", |ctx| {
 Ok(rt::Value::str("Supplier Pricelist"))
 })?, args)
 }
@@ -59998,21 +61200,21 @@ Ok(rt::Value::None)
 
 /// `product.supplierinfo._name`, addons/product/models/product_supplierinfo.py:8-8
 pub fn product_supplierinfo___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._name#78.187", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._name#93.187", |ctx| {
 Ok(rt::Value::str("product.supplierinfo"))
 })?, args)
 }
 
 /// `product.supplierinfo._order`, addons/product/models/product_supplierinfo.py:10-10
 pub fn product_supplierinfo___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._order#78.262", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._order#93.262", |ctx| {
 Ok(rt::Value::str("sequence, min_qty DESC, price, id"))
 })?, args)
 }
 
 /// `product.supplierinfo._rec_name`, addons/product/models/product_supplierinfo.py:11-11
 pub fn product_supplierinfo___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._rec_name#78.311", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._rec_name#93.311", |ctx| {
 Ok(rt::Value::str("partner_id"))
 })?, args)
 }
@@ -60077,7 +61279,7 @@ Ok(rt::Value::None)
 
 /// `product.template._check_company_domain`, addons/product/models/product_template.py:24-24
 pub fn product_template___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._check_company_domain#116.701", |ctx| {
+rt::ops::class_value(ctx.global("product.template._check_company_domain#131.701", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -60635,14 +61837,83 @@ pub fn product_template___create_variant_ids(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `product.template._description`, addons/product/models/product_template.py:21-21
 pub fn product_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._description#116.603", |ctx| {
+rt::ops::class_value(ctx.global("product.template._description#131.603", |ctx| {
 Ok(rt::Value::str("Product"))
 })?, args)
 }
 
-/// `product.template._filter_combinations_impossible_by_config`, addons/product/models/product_template.py:1085-1120. Not lowered.
-pub fn product_template___filter_combinations_impossible_by_config(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("product.template._filter_combinations_impossible_by_config: generator_not_declared_eager (product.template._filter_combinations_impossible_by_config) at addons/product/models/product_template.py:1086")
+/// `product.template._filter_combinations_impossible_by_config`, addons/product/models/product_template.py:1085-1120
+pub fn product_template___filter_combinations_impossible_by_config(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_filter_combinations_impossible_by_config", args);
+let mut l_self = p.required("self")?;
+let mut l_combination_tuples = p.required("combination_tuples")?;
+let mut l_ignore_no_variant = p.optional("ignore_no_variant")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l_attribute_lines = rt::Value::Unbound;
+let mut l_attribute_lines_active_values = rt::Value::Unbound;
+let mut l_attribute_lines_without_multi = rt::Value::Unbound;
+let mut l_combination = rt::Value::Unbound;
+let mut l_combination_excluded_ids = rt::Value::Unbound;
+let mut l_combination_ids = rt::Value::Unbound;
+let mut l_combination_tuple = rt::Value::Unbound;
+let mut l_combination_without_multi = rt::Value::Unbound;
+let mut l_exclusions = rt::Value::Unbound;
+rt::lazy::generator(ctx, move |ctx, items| {
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+l_attribute_lines = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "valid_product_template_attribute_line_ids")?;
+l_attribute_lines_active_values = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_attribute_lines, "attribute_lines")?, "product_template_value_ids")?, "_only_active", rt::Args::new())?;
+if rt::ops::truth(&rt::call::load(&l_ignore_no_variant, "ignore_no_variant")?)? {
+l_attribute_lines = rt::ops::call_method(ctx, &rt::call::load(&l_attribute_lines, "attribute_lines")?, "_without_no_variant_attributes", rt::Args::new())?;
+}
+l_attribute_lines_without_multi = rt::ops::call_method(ctx, &rt::call::load(&l_attribute_lines, "attribute_lines")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_l = p.required("l")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "attribute_id")?, "display_type")?; let c2 = rt::Value::str("multi"); !rt::ops::eq(&c1, &c2)? }))
+})
+}))?;
+l_exclusions = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_own_attribute_exclusions", rt::Args::new())?;
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_combination_tuples, "combination_tuples")?)?;
+while let Some(v4) = it3.next()? {
+l_combination_tuple = v4;
+l_combination = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("product.template.attribute.value"))?, "concat", rt::Args::new().star(&rt::call::load(&l_combination_tuple, "combination_tuple")?)?)?;
+l_combination_without_multi = rt::ops::call_method(ctx, &rt::call::load(&l_combination, "combination")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_l = p.required("l")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "attribute_line_id")?, "attribute_id")?, "display_type")?; let c6 = rt::Value::str("multi"); !rt::ops::eq(&c5, &c6)? }))
+})
+}))?;
+if { let c7 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_combination_without_multi, "combination_without_multi")?))?; let c8 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_attribute_lines_without_multi, "attribute_lines_without_multi")?))?; !rt::ops::eq(&c7, &c8)? } {
+continue;
+}
+if { let c9 = rt::call::load(&l_attribute_lines_without_multi, "attribute_lines_without_multi")?; let c10 = rt::ops::attr(ctx, &rt::call::load(&l_combination_without_multi, "combination_without_multi")?, "attribute_line_id")?; !rt::ops::eq(&c9, &c10)? } {
+continue;
+}
+if !({ let c11 = rt::call::load(&l_attribute_lines_active_values, "attribute_lines_active_values")?; let c12 = rt::call::load(&l_combination, "combination")?; rt::ops::ge(&c11, &c12)? }) {
+continue;
+}
+if rt::ops::truth(&rt::call::load(&l_exclusions, "exclusions")?)? {
+l_combination_ids = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_combination, "combination")?, "ids")?))?;
+l_combination_excluded_ids = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::builtins::call(ctx, "itertools.chain", rt::Args::new().star(&{ let mut x13: Vec<rt::Value> = Vec::new(); let mut it14 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_combination, "combination")?, "ids")?)?; let mut l_ptav_id = rt::Value::Unbound;
+while let Some(v15) = it14.next()? { l_ptav_id = v15;
+x13.push(rt::ops::call_method(ctx, &rt::call::load(&l_exclusions, "exclusions")?, "get", rt::Args::new().pos(rt::call::load(&l_ptav_id, "ptav_id")?))?); } rt::Value::list(x13) })?)?))?;
+if rt::ops::truth(&rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::load(&l_combination_ids, "combination_ids")?, &rt::call::load(&l_combination_excluded_ids, "combination_excluded_ids")?)?)? {
+continue;
+}
+}
+items.give(rt::call::load(&l_combination, "combination")?)?;
+}
+}
+Ok(())
+})
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._filter_combinations_impossible_by_config")
 }
 
 /// `product.template._force_default_purchase_tax`, addons/account/models/product.py:171-179
@@ -60765,6 +62036,62 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "product.template._get_first_possible_combination")
 }
 
+/// `product.template._get_own_attribute_exclusions`, addons/product/models/product_template.py:999-1040
+pub fn product_template___get_own_attribute_exclusions(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_own_attribute_exclusions", args);
+let mut l_self = p.required("self")?;
+let mut l_combination_ids = p.optional("combination_ids")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_domain_ptav = rt::Value::Unbound;
+let mut l_exclusion_ids_by_ptav = rt::Value::Unbound;
+let mut l_exclusions = rt::Value::Unbound;
+let mut l_product_template_attribute_values = rt::Value::Unbound;
+let mut l_ptav = rt::Value::Unbound;
+let mut l_result = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+l_product_template_attribute_values = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "valid_product_template_attribute_line_ids")?, "product_template_value_ids")?;
+l_result = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+l_domain_ptav = rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("ptav_active"), rt::Value::str("="), rt::Value::Bool(true)])]);
+if rt::ops::truth(&rt::call::load(&l_combination_ids, "combination_ids")?)? {
+l_domain_ptav = rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, "OR", rt::Args::new().pos(rt::Value::list(vec![rt::call::load(&l_domain_ptav, "domain_ptav")?, rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("in"), rt::call::load(&l_combination_ids, "combination_ids")?])])])))?;
+}
+l_domain_ptav = rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, "AND", rt::Args::new().pos(rt::Value::list(vec![rt::call::load(&l_domain_ptav, "domain_ptav")?, rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_product_template_attribute_values, "product_template_attribute_values")?, "ids")?])])])))?;
+l_exclusion_ids_by_ptav = rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("product.template.attribute.exclusion"))?, "_read_group", rt::Args::new().kw("domain", rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("product_template_attribute_value_id"), rt::Value::str("any"), rt::call::load(&l_domain_ptav, "domain_ptav")?]), rt::Value::tuple(vec![rt::Value::str("product_tmpl_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?])])).kw("groupby", rt::Value::list(vec![rt::Value::str("product_template_attribute_value_id")])).kw("aggregates", rt::Value::list(vec![rt::Value::str("id:recordset")])))?))?;
+{
+let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_product_template_attribute_values, "product_template_attribute_values")?)?;
+while let Some(v3) = it2.next()? {
+l_ptav = v3;
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "ptav_active")?)?) || (((rt::ops::truth(&rt::call::load(&l_combination_ids, "combination_ids")?)?) && ({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "id")?; let c5 = rt::call::load(&l_combination_ids, "combination_ids")?; rt::ops::contains(ctx, &c5, &c4)? })))) {
+if rt::ops::truth(&{ let w6 = rt::ops::call_method(ctx, &rt::call::load(&l_exclusion_ids_by_ptav, "exclusion_ids_by_ptav")?, "get", rt::Args::new().pos(rt::call::load(&l_ptav, "ptav")?))?; l_exclusions = w6.clone();
+w6 })? {
+{
+let v7 = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_exclusions, "exclusions")?, "value_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_x = p.required("x")?;
+p.finish()?;
+Ok(rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "ptav_active")?)
+})
+}))?, "ids")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_result, "result")?, rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "id")?, v7.clone())?;
+}
+} else {
+{
+let v8 = rt::Value::list(vec![]);
+rt::ops::setitem(ctx, &rt::call::load(&l_result, "result")?, rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "id")?, v8.clone())?;
+}
+}
+}
+}
+}
+return Ok(rt::call::load(&l_result, "result")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._get_own_attribute_exclusions")
+}
+
 /// `product.template._get_parent_attribute_exclusions`, addons/product/models/product_template.py:1042-1065
 pub fn product_template___get_parent_attribute_exclusions(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -60821,7 +62148,7 @@ Ok(rt::Value::None)
 
 /// `product.template._get_possible_combinations`, addons/product/models/product_template.py:1408-1455. Not lowered.
 pub fn product_template___get_possible_combinations(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("product.template._get_possible_combinations: generator_not_declared_eager (product.template._get_possible_combinations) at addons/product/models/product_template.py:1409")
+    rt::call::not_lowered("product.template._get_possible_combinations: syntax_not_in_subset (a value returned by a generator) at addons/product/models/product_template.py:1432")
 }
 
 /// `product.template._get_product_accounts`, addons/account/models/product.py:68-81
@@ -61076,14 +62403,14 @@ Ok(rt::Value::None)
 
 /// `product.template._name`, addons/product/models/product_template.py:19-19
 pub fn product_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._name#116.503", |ctx| {
+rt::ops::class_value(ctx.global("product.template._name#131.503", |ctx| {
 Ok(rt::Value::str("product.template"))
 })?, args)
 }
 
 /// `product.template._order`, addons/product/models/product_template.py:22-22
 pub fn product_template___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._order#116.632", |ctx| {
+rt::ops::class_value(ctx.global("product.template._order#131.632", |ctx| {
 Ok(rt::Value::str("is_favorite desc, name"))
 })?, args)
 }
@@ -61385,7 +62712,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._description`, addons/product/models/product_template_attribute_line.py:15-15
 pub fn product_template_attribute_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._description#121.581", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._description#136.581", |ctx| {
 Ok(rt::Value::str("Product Template Attribute Line"))
 })?, args)
 }
@@ -61406,28 +62733,28 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._name`, addons/product/models/product_template_attribute_line.py:12-12
 pub fn product_template_attribute_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._name#121.450", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._name#136.450", |ctx| {
 Ok(rt::Value::str("product.template.attribute.line"))
 })?, args)
 }
 
 /// `product.template.attribute.line._order`, addons/product/models/product_template_attribute_line.py:16-16
 pub fn product_template_attribute_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._order#121.634", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._order#136.634", |ctx| {
 Ok(rt::Value::str("sequence, attribute_id, id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_name`, addons/product/models/product_template_attribute_line.py:13-13
 pub fn product_template_attribute_line___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#121.496", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#136.496", |ctx| {
 Ok(rt::Value::str("attribute_id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_names_search`, addons/product/models/product_template_attribute_line.py:14-14
 pub fn product_template_attribute_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#121.527", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#136.527", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("attribute_id"), rt::Value::str("value_ids")]))
 })?, args)
 }
@@ -61674,7 +63001,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._description`, addons/product/models/product_template_attribute_value.py:16-16
 pub fn product_template_attribute_value___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._description#122.507", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._description#137.507", |ctx| {
 Ok(rt::Value::str("Product Template Attribute Value"))
 })?, args)
 }
@@ -61744,7 +63071,7 @@ pub fn product_template_attribute_value___is_from_single_value_line(_ctx: &rt::C
 
 /// `product.template.attribute.value._name`, addons/product/models/product_template_attribute_value.py:15-15
 pub fn product_template_attribute_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._name#122.460", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._name#137.460", |ctx| {
 Ok(rt::Value::str("product.template.attribute.value"))
 })?, args)
 }
@@ -61771,7 +63098,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._order`, addons/product/models/product_template_attribute_value.py:17-17
 pub fn product_template_attribute_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._order#122.561", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._order#137.561", |ctx| {
 Ok(rt::Value::str("attribute_line_id, product_attribute_value_id, id"))
 })?, args)
 }
@@ -61869,28 +63196,28 @@ Ok(rt::Value::None)
 
 /// `res.bank._description`, odoo/addons/base/models/res_bank.py:18-18
 pub fn res_bank___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._description#66.355", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._description#81.355", |ctx| {
 Ok(rt::Value::str("Bank"))
 })?, args)
 }
 
 /// `res.bank._name`, odoo/addons/base/models/res_bank.py:17-17
 pub fn res_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._name#66.332", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._name#81.332", |ctx| {
 Ok(rt::Value::str("res.bank"))
 })?, args)
 }
 
 /// `res.bank._order`, odoo/addons/base/models/res_bank.py:19-19
 pub fn res_bank___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._order#66.381", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._order#81.381", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.bank._rec_names_search`, odoo/addons/base/models/res_bank.py:20-20
 pub fn res_bank___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._rec_names_search#66.405", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._rec_names_search#81.405", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("bic")]))
 })?, args)
 }
@@ -62745,7 +64072,7 @@ Ok(rt::Value::None)
 
 /// `res.company._description`, odoo/addons/base/models/res_company.py:33-33
 pub fn res_company___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._description#42.880", |ctx| {
+rt::ops::class_value(ctx.global("res.company._description#57.880", |ctx| {
 Ok(rt::Value::str("Companies"))
 })?, args)
 }
@@ -62843,6 +64170,11 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.company._get_company_root_delegated_field_names")
+}
+
+/// `res.company._get_default_opening_move_values`, addons/account/models/company.py:804-827. Not lowered.
+pub fn res_company___get_default_opening_move_values(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
+    rt::call::not_lowered("res.company._get_default_opening_move_values: name_not_resolved (odoo.fields.Date.start_of) at addons/account/models/company.py:826")
 }
 
 /// `res.company._get_lock_date_violations`, addons/account/models/company.py:675-710
@@ -63212,7 +64544,7 @@ Ok(rt::Value::None)
 
 /// `res.company._name`, odoo/addons/base/models/res_company.py:32-32
 pub fn res_company___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._name#42.854", |ctx| {
+rt::ops::class_value(ctx.global("res.company._name#57.854", |ctx| {
 Ok(rt::Value::str("res.company"))
 })?, args)
 }
@@ -63222,21 +64554,21 @@ pub fn res_company___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::res_company___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("res.company._name#87.2105", |ctx| {
+rt::ops::class_value(ctx.global("res.company._name#102.2105", |ctx| {
 Ok(rt::Value::str("res.company"))
 })?, args)
 }
 
 /// `res.company._order`, odoo/addons/base/models/res_company.py:34-34
 pub fn res_company___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._order#42.911", |ctx| {
+rt::ops::class_value(ctx.global("res.company._order#57.911", |ctx| {
 Ok(rt::Value::str("sequence, name"))
 })?, args)
 }
 
 /// `res.company._parent_store`, odoo/addons/base/models/res_company.py:36-36
 pub fn res_company___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._parent_store#42.1007", |ctx| {
+rt::ops::class_value(ctx.global("res.company._parent_store#57.1007", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -63271,9 +64603,157 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.company._search_display_name")
 }
 
-/// `res.company._update_opening_move`, addons/account/models/company.py:865-950. Not lowered.
-pub fn res_company___update_opening_move(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("res.company._update_opening_move: generator_not_declared_eager (res.company._update_opening_move.del_lines) at addons/account/models/company.py:884")
+/// `res.company._update_opening_move`, addons/account/models/company.py:865-950
+pub fn res_company___update_opening_move(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_update_opening_move", args);
+let mut l_self = p.required("self")?;
+let mut l_to_update = p.required("to_update")?;
+p.finish()?;
+let l_self = rt::Cell::new(l_self);
+let mut l_account = rt::Value::Unbound;
+let mut l_balancing_account = rt::Value::Unbound;
+let mut l_commands = rt::Value::Unbound;
+let l_conversion_date = rt::unbound();
+let l_corresponding_lines_per_account = rt::unbound();
+let mut l_credit = rt::Value::Unbound;
+let mut l_debit = rt::Value::Unbound;
+let l_del_lines = rt::unbound();
+let mut l_move_values = rt::Value::Unbound;
+let l_open_balance = rt::unbound();
+let mut l_opening_move = rt::Value::Unbound;
+let mut l_update_vals = rt::Value::Unbound;
+rt::ops::call_method(ctx, &l_self.get("self")?, "ensure_one", rt::Args::new())?;
+l_opening_move = rt::ops::attr(ctx, &l_self.get("self")?, "account_opening_move_id")?;
+if ((rt::ops::truth(&rt::call::load(&l_opening_move, "opening_move")?)?) && ({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_opening_move, "opening_move")?, "state")?; let c2 = rt::Value::str("draft"); !rt::ops::eq(&c1, &c2)? })) {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.company", rt::Args::new().pos(rt::Value::str("You cannot import the \"openning_balance\" if the opening move (%s) is already posted.                 If you are absolutely sure you want to modify the opening balance of your accounts, reset the move to draft.")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "account_opening_move_id")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?));
+return Err(e);
+}
+l_del_lines.set({
+let l_open_balance = l_open_balance.clone();
+rt::func("del_lines", move |ctx, args| {
+let mut p = rt::Params::new("del_lines", args);
+let mut l_lines = p.required("lines")?;
+p.finish()?;
+let mut l_line = rt::Value::Unbound;
+let l_open_balance = l_open_balance.clone();
+rt::lazy::generator(ctx, move |ctx, items| {
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_lines, "lines")?)?;
+while let Some(v4) = it3.next()? {
+l_line = v4;
+l_open_balance.set(rt::ops::inplace(rt::ops::Op::Sub, &l_open_balance.get("open_balance")?, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "balance")?)?);
+items.give(rt::builtins::call(ctx, "odoo.Command.delete", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?))?)?;
+}
+}
+Ok(())
+})
+})
+});
+l_update_vals = {
+let l_conversion_date = l_conversion_date.clone();
+let l_corresponding_lines_per_account = l_corresponding_lines_per_account.clone();
+let l_del_lines = l_del_lines.clone();
+let l_open_balance = l_open_balance.clone();
+let l_self = l_self.clone();
+rt::func("update_vals", move |ctx, args| {
+let mut p = rt::Params::new("update_vals", args);
+let mut l_account = p.required("account")?;
+let mut l_side = p.required("side")?;
+let mut l_balance = p.required("balance")?;
+let mut l_balancing = p.optional("balancing")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l_amount_currency = rt::Value::Unbound;
+let mut l_corresponding_lines = rt::Value::Unbound;
+let mut l_currency = rt::Value::Unbound;
+let mut l_line_to_update = rt::Value::Unbound;
+let l_conversion_date = l_conversion_date.clone();
+let l_corresponding_lines_per_account = l_corresponding_lines_per_account.clone();
+let l_del_lines = l_del_lines.clone();
+let l_open_balance = l_open_balance.clone();
+let l_self = l_self.clone();
+rt::lazy::generator(ctx, move |ctx, items| {
+l_corresponding_lines = rt::ops::getitem(ctx, &l_corresponding_lines_per_account.get("corresponding_lines_per_account")?, &rt::Value::tuple(vec![rt::call::load(&l_account, "account")?, rt::call::load(&l_side, "side")?]))?;
+l_currency = { let b5 = rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "currency_id")?; if rt::ops::truth(&b5)? { b5 } else { rt::ops::attr(ctx, &l_self.get("self")?, "currency_id")? } };
+l_amount_currency = if rt::ops::truth(&rt::call::load(&l_balancing, "balancing")?)? { rt::call::load(&l_balance, "balance")? } else { rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "currency_id")?, "_convert", rt::Args::new().pos(rt::call::load(&l_balance, "balance")?).pos(rt::call::load(&l_currency, "currency")?).kw("date", l_conversion_date.get("conversion_date")?))? };
+l_open_balance.set(rt::ops::inplace(rt::ops::Op::Add, &l_open_balance.get("open_balance")?, &rt::call::load(&l_balance, "balance")?)?);
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "currency_id")?, "is_zero", rt::Args::new().pos(rt::call::load(&l_balance, "balance")?))?)? {
+items.give_all(&rt::call::call(ctx, &l_del_lines.get("del_lines")?, rt::Args::new().pos(rt::call::load(&l_corresponding_lines, "corresponding_lines")?))?)?;
+} else if rt::ops::truth(&rt::call::load(&l_corresponding_lines, "corresponding_lines")?)? {
+l_line_to_update = rt::ops::getitem(ctx, &rt::call::load(&l_corresponding_lines, "corresponding_lines")?, &rt::Value::Int(0))?;
+l_open_balance.set(rt::ops::inplace(rt::ops::Op::Sub, &l_open_balance.get("open_balance")?, &rt::ops::attr(ctx, &rt::call::load(&l_line_to_update, "line_to_update")?, "balance")?)?);
+items.give(rt::builtins::call(ctx, "odoo.Command.update", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_line_to_update, "line_to_update")?, "id")?).pos({ let mut d6 = rt::Dict::default(); d6.insert(rt::Value::str("balance"), rt::call::load(&l_balance, "balance")?)?; d6.insert(rt::Value::str("amount_currency"), rt::call::load(&l_amount_currency, "amount_currency")?)?; rt::Value::dict(d6) }))?)?;
+items.give_all(&rt::call::call(ctx, &l_del_lines.get("del_lines")?, rt::Args::new().pos(rt::ops::slice(&rt::call::load(&l_corresponding_lines, "corresponding_lines")?, &rt::Value::Int(1), &rt::Value::None)?))?)?;
+} else {
+items.give(rt::builtins::call(ctx, "odoo.Command.create", rt::Args::new().pos({ let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("name"), if rt::ops::truth(&rt::call::load(&l_balancing, "balancing")?)? { rt::translate::told(ctx, "odoo.addons.account.models.company", rt::Args::new().pos(rt::Value::str("Automatic Balancing Line")), [rt::Value::Unbound, rt::Value::Unbound, rt::Value::Unbound])? } else { rt::translate::told(ctx, "odoo.addons.account.models.company", rt::Args::new().pos(rt::Value::str("Opening balance")), [rt::Value::Unbound, rt::Value::Unbound, rt::Value::Unbound])? })?; d7.insert(rt::Value::str("account_id"), rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "id")?)?; d7.insert(rt::Value::str("balance"), rt::call::load(&l_balance, "balance")?)?; d7.insert(rt::Value::str("amount_currency"), rt::call::load(&l_amount_currency, "amount_currency")?)?; d7.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::call::load(&l_currency, "currency")?, "id")?)?; rt::Value::dict(d7) }))?)?;
+}
+Ok(())
+})
+})
+};
+l_corresponding_lines_per_account.set(rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos({
+let l_self = l_self.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+p.finish()?;
+Ok(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("account.move.line"))?)
+})
+}))?);
+rt::ops::call_method(ctx, &l_corresponding_lines_per_account.get("corresponding_lines_per_account")?, "update", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_opening_move, "opening_move")?, "line_ids")?, "grouped", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_line = p.required("line")?;
+p.finish()?;
+Ok(rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, if (({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "balance")?; let c9 = rt::Value::Float(0.0f64); rt::ops::gt(&c8, &c9)? }) || ({ let c10 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "amount_currency")?; let c11 = rt::Value::Float(0.0f64); rt::ops::gt(&c10, &c11)? })) { rt::Value::str("debit") } else { rt::Value::str("credit") }]))
+})
+}))?))?;
+l_balancing_account = rt::ops::call_method(ctx, &l_self.get("self")?, "get_unaffected_earnings_account", rt::Args::new())?;
+l_open_balance.set(rt::ops::binary(rt::ops::Op::Sub, &rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &l_corresponding_lines_per_account.get("corresponding_lines_per_account")?, &rt::Value::tuple(vec![rt::call::load(&l_balancing_account, "balancing_account")?, rt::Value::str("credit")]))?, "mapped", rt::Args::new().pos(rt::Value::str("credit")))?))?, &rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &l_corresponding_lines_per_account.get("corresponding_lines_per_account")?, &rt::Value::tuple(vec![rt::call::load(&l_balancing_account, "balancing_account")?, rt::Value::str("debit")]))?, "mapped", rt::Args::new().pos(rt::Value::str("debit")))?))?)?);
+l_commands = rt::Value::list(vec![]);
+l_move_values = { let mut d12 = rt::Dict::default(); d12.insert(rt::Value::str("line_ids"), rt::call::load(&l_commands, "commands")?)?; rt::Value::dict(d12) };
+if rt::ops::truth(&rt::call::load(&l_opening_move, "opening_move")?)? {
+l_conversion_date.set(rt::ops::attr(ctx, &rt::call::load(&l_opening_move, "opening_move")?, "date")?);
+} else {
+rt::ops::call_method(ctx, &rt::call::load(&l_move_values, "move_values")?, "update", rt::Args::new().pos(rt::ops::call_method(ctx, &l_self.get("self")?, "_get_default_opening_move_values", rt::Args::new())?))?;
+l_conversion_date.set(rt::ops::getitem(ctx, &rt::call::load(&l_move_values, "move_values")?, &rt::Value::str("date"))?);
+}
+{
+let mut it13 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_to_update, "to_update")?, "items", rt::Args::new())?)?;
+while let Some(v14) = it13.next()? {
+let mut u15 = rt::ops::unpack(&v14, 2)?;
+let i16 = u15.next().unwrap_or(rt::Value::None);
+l_account = i16;
+let i17 = u15.next().unwrap_or(rt::Value::None);
+let mut u18 = rt::ops::unpack(&i17, 2)?;
+let i19 = u18.next().unwrap_or(rt::Value::None);
+l_debit = i19;
+let i20 = u18.next().unwrap_or(rt::Value::None);
+l_credit = i20;
+if { let c21 = rt::call::load(&l_debit, "debit")?; let c22 = rt::Value::None; !rt::ops::is(&c21, &c22) } {
+rt::ops::call_method(ctx, &rt::call::load(&l_commands, "commands")?, "extend", rt::Args::new().pos(rt::call::call(ctx, &rt::call::load(&l_update_vals, "update_vals")?, rt::Args::new().pos(rt::call::load(&l_account, "account")?).pos(rt::Value::str("debit")).pos(rt::call::load(&l_debit, "debit")?))?))?;
+}
+if { let c23 = rt::call::load(&l_credit, "credit")?; let c24 = rt::Value::None; !rt::ops::is(&c23, &c24) } {
+rt::ops::call_method(ctx, &rt::call::load(&l_commands, "commands")?, "extend", rt::Args::new().pos(rt::call::call(ctx, &rt::call::load(&l_update_vals, "update_vals")?, rt::Args::new().pos(rt::call::load(&l_account, "account")?).pos(rt::Value::str("credit")).pos(rt::ops::neg(&rt::call::load(&l_credit, "credit")?)?))?))?;
+}
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_commands, "commands")?, "extend", rt::Args::new().pos(rt::call::call(ctx, &rt::call::load(&l_update_vals, "update_vals")?, rt::Args::new().pos(rt::call::load(&l_balancing_account, "balancing_account")?).pos(rt::Value::str("debit")).pos(rt::builtins::call(ctx, "max", rt::Args::new().pos(rt::ops::neg(&l_open_balance.get("open_balance")?)?).pos(rt::Value::Int(0)))?).kw("balancing", rt::Value::Bool(true)))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_commands, "commands")?, "extend", rt::Args::new().pos(rt::call::call(ctx, &rt::call::load(&l_update_vals, "update_vals")?, rt::Args::new().pos(rt::call::load(&l_balancing_account, "balancing_account")?).pos(rt::Value::str("credit")).pos(rt::ops::neg(&rt::builtins::call(ctx, "max", rt::Args::new().pos(l_open_balance.get("open_balance")?).pos(rt::Value::Int(0)))?)?).kw("balancing", rt::Value::Bool(true)))?))?;
+if !(rt::ops::truth(&rt::call::load(&l_commands, "commands")?)?) {
+return Ok(rt::Value::None);
+}
+if rt::ops::truth(&rt::call::load(&l_opening_move, "opening_move")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_opening_move, "opening_move")?, "write", rt::Args::new().pos(rt::call::load(&l_move_values, "move_values")?))?;
+} else {
+{
+let v25 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("account.move"))?, "create", rt::Args::new().pos(rt::call::load(&l_move_values, "move_values")?))?;
+rt::ops::setattr(ctx, &l_self.get("self")?, "account_opening_move_id", v25.clone())?;
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.company._update_opening_move")
 }
 
 /// `res.company.compute_account_tax_fiscal_country`, addons/account/models/company.py:386-390
@@ -63355,6 +64835,31 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.company.get_next_batch_payment_communication")
 }
 
+/// `res.company.get_unaffected_earnings_account`, addons/account/models/company.py:833-863
+pub fn res_company__get_unaffected_earnings_account(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("get_unaffected_earnings_account", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_account = rt::Value::Unbound;
+let mut l_code = rt::Value::Unbound;
+let mut l_unaffected_earnings_type = rt::Value::Unbound;
+l_unaffected_earnings_type = rt::Value::str("equity_unaffected");
+l_account = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.account"))?, "with_company", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?, "search", rt::Args::new().pos(rt::Value::list({ let mut x1: Vec<rt::Value> = Vec::new(); x1.extend(rt::iter(&{ let o2 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.account"))?; match rt::ops::property(ctx, &o2, "_check_company_domain")? { Some(f) => rt::call::call(ctx, &f, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?, None => rt::ops::call_method(ctx, &o2, "_check_company_domain", rt::Args::new().pos(rt::call::load(&l_self, "self")?))? } })?.collect()?); x1.push(rt::Value::tuple(vec![rt::Value::str("account_type"), rt::Value::str("="), rt::call::load(&l_unaffected_earnings_type, "unaffected_earnings_type")?])); x1 })).kw("limit", rt::Value::Int(1)))?;
+if rt::ops::truth(&rt::call::load(&l_account, "account")?)? {
+return Ok(rt::call::load(&l_account, "account")?);
+}
+l_code = rt::Value::Int(999999);
+while rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.account"))?, "with_company", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?, "with_context", rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, "search_count", rt::Args::new().pos(rt::Value::list({ let mut x3: Vec<rt::Value> = Vec::new(); x3.extend(rt::iter(&{ let o4 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.account"))?; match rt::ops::property(ctx, &o4, "_check_company_domain")? { Some(f) => rt::call::call(ctx, &f, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?, None => rt::ops::call_method(ctx, &o4, "_check_company_domain", rt::Args::new().pos(rt::call::load(&l_self, "self")?))? } })?.collect()?); x3.push(rt::Value::tuple(vec![rt::Value::str("code"), rt::Value::str("="), rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::call::load(&l_code, "code")?))?])); x3 })).kw("limit", rt::Value::Int(1)))?)? {
+l_code = rt::ops::inplace(rt::ops::Op::Sub, &rt::call::load(&l_code, "code")?, &rt::Value::Int(1))?;
+}
+return Ok(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.account"))?, "_load_records", rt::Args::new().pos(rt::Value::list(vec![{ let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("xml_id"), rt::Value::str(["account.".to_string(), rt::format::text(&rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?))?)?, "_unaffected_earnings_account".to_string()].concat()))?; d5.insert(rt::Value::str("values"), { let mut d6 = rt::Dict::default(); d6.insert(rt::Value::str("code"), rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::call::load(&l_code, "code")?))?)?; d6.insert(rt::Value::str("name"), rt::translate::told(ctx, "odoo.addons.account.models.company", rt::Args::new().pos(rt::Value::str("Profit or Loss Appropriation")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?; d6.insert(rt::Value::str("account_type"), rt::call::load(&l_unaffected_earnings_type, "unaffected_earnings_type")?)?; d6.insert(rt::Value::str("company_ids"), rt::Value::list(vec![rt::builtins::call(ctx, "odoo.Command.link", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "id")?))?]))?; rt::Value::dict(d6) })?; d5.insert(rt::Value::str("noupdate"), rt::Value::Bool(true))?; rt::Value::dict(d5) }])))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.company.get_unaffected_earnings_account")
+}
+
 /// `res.company.unlink`, odoo/addons/base/models/res_company.py:350-357
 pub fn res_company__unlink(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -63398,28 +64903,28 @@ Ok(rt::Value::None)
 
 /// `res.country._description`, odoo/addons/base/models/res_country.py:34-34
 pub fn res_country___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._description#117.674", |ctx| {
+rt::ops::class_value(ctx.global("res.country._description#132.674", |ctx| {
 Ok(rt::Value::str("Country"))
 })?, args)
 }
 
 /// `res.country._name`, odoo/addons/base/models/res_country.py:33-33
 pub fn res_country___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._name#117.648", |ctx| {
+rt::ops::class_value(ctx.global("res.country._name#132.648", |ctx| {
 Ok(rt::Value::str("res.country"))
 })?, args)
 }
 
 /// `res.country._order`, odoo/addons/base/models/res_country.py:35-35
 pub fn res_country___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._order#117.703", |ctx| {
+rt::ops::class_value(ctx.global("res.country._order#132.703", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.country._rec_names_search`, odoo/addons/base/models/res_country.py:36-36
 pub fn res_country___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._rec_names_search#117.727", |ctx| {
+rt::ops::class_value(ctx.global("res.country._rec_names_search#132.727", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -63496,14 +65001,14 @@ Ok(rt::Value::None)
 
 /// `res.country.group._description`, odoo/addons/base/models/res_country.py:183-183
 pub fn res_country_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._description#117.7704", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._description#132.7704", |ctx| {
 Ok(rt::Value::str("Country Group"))
 })?, args)
 }
 
 /// `res.country.group._name`, odoo/addons/base/models/res_country.py:182-182
 pub fn res_country_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._name#117.7672", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._name#132.7672", |ctx| {
 Ok(rt::Value::str("res.country.group"))
 })?, args)
 }
@@ -63592,28 +65097,28 @@ Ok(rt::Value::None)
 
 /// `res.country.state._description`, odoo/addons/base/models/res_country.py:210-210
 pub fn res_country_state___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._description#117.8571", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._description#132.8571", |ctx| {
 Ok(rt::Value::str("Country state"))
 })?, args)
 }
 
 /// `res.country.state._name`, odoo/addons/base/models/res_country.py:209-209
 pub fn res_country_state___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._name#117.8539", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._name#132.8539", |ctx| {
 Ok(rt::Value::str("res.country.state"))
 })?, args)
 }
 
 /// `res.country.state._order`, odoo/addons/base/models/res_country.py:211-211
 pub fn res_country_state___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._order#117.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._order#132.8606", |ctx| {
 Ok(rt::Value::str("code, id"))
 })?, args)
 }
 
 /// `res.country.state._rec_names_search`, odoo/addons/base/models/res_country.py:212-212
 pub fn res_country_state___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._rec_names_search#117.8630", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._rec_names_search#132.8630", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -63808,7 +65313,7 @@ Ok(rt::Value::None)
 
 /// `res.currency._description`, odoo/addons/base/models/res_currency.py:22-22
 pub fn res_currency___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._description#71.597", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._description#86.597", |ctx| {
 Ok(rt::Value::str("Currency"))
 })?, args)
 }
@@ -63872,21 +65377,21 @@ Ok(rt::Value::None)
 
 /// `res.currency._name`, odoo/addons/base/models/res_currency.py:21-21
 pub fn res_currency___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._name#71.570", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._name#86.570", |ctx| {
 Ok(rt::Value::str("res.currency"))
 })?, args)
 }
 
 /// `res.currency._order`, odoo/addons/base/models/res_currency.py:24-24
 pub fn res_currency___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._order#71.673", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._order#86.673", |ctx| {
 Ok(rt::Value::str("active desc, name"))
 })?, args)
 }
 
 /// `res.currency._rec_names_search`, odoo/addons/base/models/res_currency.py:23-23
 pub fn res_currency___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._rec_names_search#71.627", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._rec_names_search#86.627", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("full_name")]))
 })?, args)
 }
@@ -63959,7 +65464,7 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._check_company_domain`, odoo/addons/base/models/res_currency.py:351-351
 pub fn res_currency_rate___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._check_company_domain#71.16691", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._check_company_domain#86.16691", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -64045,7 +65550,7 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._description`, odoo/addons/base/models/res_currency.py:348-348
 pub fn res_currency_rate___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._description#71.16586", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._description#86.16586", |ctx| {
 Ok(rt::Value::str("Currency Rate"))
 })?, args)
 }
@@ -64158,21 +65663,21 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._name`, odoo/addons/base/models/res_currency.py:347-347
 pub fn res_currency_rate___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._name#71.16554", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._name#86.16554", |ctx| {
 Ok(rt::Value::str("res.currency.rate"))
 })?, args)
 }
 
 /// `res.currency.rate._order`, odoo/addons/base/models/res_currency.py:350-350
 pub fn res_currency_rate___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._order#71.16662", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._order#86.16662", |ctx| {
 Ok(rt::Value::str("name desc, id"))
 })?, args)
 }
 
 /// `res.currency.rate._rec_names_search`, odoo/addons/base/models/res_currency.py:349-349
 pub fn res_currency_rate___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._rec_names_search#71.16621", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._rec_names_search#86.16621", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("rate")]))
 })?, args)
 }
@@ -64502,7 +66007,7 @@ Ok(rt::Value::None)
 
 /// `res.groups._description`, odoo/addons/base/models/res_groups.py:11-11
 pub fn res_groups___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._description#43.315", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._description#58.315", |ctx| {
 Ok(rt::Value::str("Access Groups"))
 })?, args)
 }
@@ -64598,21 +66103,21 @@ Ok(rt::Value::None)
 
 /// `res.groups._name`, odoo/addons/base/models/res_groups.py:10-10
 pub fn res_groups___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._name#43.290", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._name#58.290", |ctx| {
 Ok(rt::Value::str("res.groups"))
 })?, args)
 }
 
 /// `res.groups._order`, odoo/addons/base/models/res_groups.py:14-14
 pub fn res_groups___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._order#43.411", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._order#58.411", |ctx| {
 Ok(rt::Value::str("privilege_id, sequence, name, id"))
 })?, args)
 }
 
 /// `res.groups._rec_name`, odoo/addons/base/models/res_groups.py:12-12
 pub fn res_groups___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._rec_name#43.350", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._rec_name#58.350", |ctx| {
 Ok(rt::Value::str("full_name"))
 })?, args)
 }
@@ -64928,7 +66433,7 @@ Ok(rt::Value::None)
 
 /// `res.lang._description`, odoo/addons/base/models/res_lang.py:59-59
 pub fn res_lang___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._description#68.1624", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._description#83.1624", |ctx| {
 Ok(rt::Value::str("Languages"))
 })?, args)
 }
@@ -65005,16 +66510,30 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.lang._get_data")
 }
 
+/// `res.lang._lang_get`, odoo/addons/base/models/res_lang.py:309-311
+pub fn res_lang___lang_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_lang_get", args);
+let mut l_self = p.required("self")?;
+let mut l_code = p.required("code")?;
+p.finish()?;
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "browse", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_data", rt::Args::new().kw("code", rt::call::load(&l_code, "code")?))?, "id")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.lang._lang_get")
+}
+
 /// `res.lang._name`, odoo/addons/base/models/res_lang.py:58-58
 pub fn res_lang___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._name#68.1601", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._name#83.1601", |ctx| {
 Ok(rt::Value::str("res.lang"))
 })?, args)
 }
 
 /// `res.lang._order`, odoo/addons/base/models/res_lang.py:60-60
 pub fn res_lang___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._order#68.1655", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._order#83.1655", |ctx| {
 Ok(rt::Value::str("active desc,name"))
 })?, args)
 }
@@ -65326,7 +66845,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._check_company_domain`, odoo/addons/base/models/res_partner.py:192-192
 pub fn res_partner___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._check_company_domain#70.8862", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._check_company_domain#85.8862", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -65381,9 +66900,124 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.partner._check_partner_company")
 }
 
+/// `res.partner._children_sync`, odoo/addons/base/models/res_partner.py:816-827
+pub fn res_partner___children_sync(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_children_sync", args);
+let mut l_self = p.required("self")?;
+let mut l_values = p.required("values")?;
+p.finish()?;
+let mut l_address_fields = rt::Value::Unbound;
+let mut l_contacts = rt::Value::Unbound;
+let mut l_fields_to_sync = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "child_ids")?)?) {
+return Ok(rt::Value::None);
+}
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "commercial_partner_id")?; let c2 = rt::call::load(&l_self, "self")?; rt::ops::eq(&c1, &c2)? } {
+l_fields_to_sync = rt::ops::binary(rt::ops::Op::BitAnd, &rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "keys", rt::Args::new())?, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_commercial_fields", rt::Args::new())?)?;
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "_commercial_sync_to_descendants", rt::Args::new().pos(rt::call::load(&l_fields_to_sync, "fields_to_sync")?))?;
+}
+l_address_fields = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_address_fields", rt::Args::new())?;
+if rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_address_fields, "address_fields")?)?; let mut l_field = rt::Value::Unbound;
+while let Some(v5) = it4.next()? { l_field = v5;
+if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::call::load(&l_field, "field")?; let c7 = rt::call::load(&l_values, "values")?; rt::ops::contains(ctx, &c7, &c6)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
+l_contacts = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "child_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_c = p.required("c")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_c, "c")?, "type")?; let c9 = rt::Value::str("contact"); rt::ops::eq(&c8, &c9)? }))
+})
+}))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_contacts, "contacts")?, "_update_address", rt::Args::new().pos(rt::call::load(&l_values, "values")?))?;
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._children_sync")
+}
+
+/// `res.partner._commercial_fields`, odoo/addons/base/models/res_partner.py:685-693
+pub fn res_partner___commercial_fields__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_commercial_fields", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_synced_commercial_fields", rt::Args::new())?, &rt::Value::list(vec![rt::Value::str("company_registry"), rt::Value::str("industry_id")]))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._commercial_fields")
+}
+
+/// `res.partner._commercial_fields`, addons/account/models/partner.py:715-719
+pub fn res_partner___commercial_fields(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account")? {
+        return self::res_partner___commercial_fields__0(ctx, args);
+    }
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_commercial_fields", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::ops::binary(rt::ops::Op::Add, &self::res_partner___commercial_fields__0(ctx, rt::Args::new().pos(rt::call::of_model(rt::call::load(&l_self, "self")?, &["res.partner"])?))?, &rt::Value::list(vec![rt::Value::str("property_account_payable_id"), rt::Value::str("property_account_receivable_id"), rt::Value::str("property_account_position_id"), rt::Value::str("property_payment_term_id"), rt::Value::str("property_supplier_payment_term_id"), rt::Value::str("credit_limit")]))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._commercial_fields")
+}
+
+/// `res.partner._commercial_sync_to_descendants`, odoo/addons/base/models/res_partner.py:751-768
+pub fn res_partner___commercial_sync_to_descendants(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_commercial_sync_to_descendants", args);
+let mut l_self = p.required("self")?;
+let mut l_fields_to_sync = p.optional("fields_to_sync")?.unwrap_or(rt::Value::None);
+p.finish()?;
+let mut l_child = rt::Value::Unbound;
+let mut l_children_ids_to_sync = rt::Value::Unbound;
+let mut l_children_to_sync = rt::Value::Unbound;
+let mut l_commercial_partner = rt::Value::Unbound;
+let mut l_sync_children = rt::Value::Unbound;
+let mut l_sync_vals = rt::Value::Unbound;
+l_commercial_partner = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "commercial_partner_id")?;
+if { let c1 = rt::call::load(&l_fields_to_sync, "fields_to_sync")?; let c2 = rt::Value::None; rt::ops::is(&c1, &c2) } {
+l_fields_to_sync = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_commercial_fields", rt::Args::new())?;
+}
+l_sync_vals = rt::ops::call_method(ctx, &rt::call::load(&l_commercial_partner, "commercial_partner")?, "_convert_fields_to_values", rt::Args::new().pos(rt::call::load(&l_fields_to_sync, "fields_to_sync")?))?;
+l_sync_children = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "child_ids")?, "filtered", rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_c = p.required("c")?;
+p.finish()?;
+Ok(rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_c, "c")?, "is_company")?)?)))
+})
+}))?;
+l_children_ids_to_sync = rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?, rt::Args::new())?;
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_sync_children, "sync_children")?)?;
+while let Some(v4) = it3.next()? {
+l_child = v4;
+if rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_fields_to_sync, "fields_to_sync")?)?; let mut l_fname = rt::Value::Unbound;
+while let Some(v7) = it6.next()? { l_fname = v7;
+if rt::ops::truth(&rt::Value::Bool({ let c8 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?, "convert_to_write", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_child, "child")?, &rt::call::load(&l_fname, "fname")?)?).pos(rt::call::load(&l_self, "self")?))?; let c9 = rt::ops::getitem(ctx, &rt::call::load(&l_sync_vals, "sync_vals")?, &rt::call::load(&l_fname, "fname")?)?; !rt::ops::eq(&c8, &c9)? }))? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
+rt::ops::call_method(ctx, &rt::call::load(&l_children_ids_to_sync, "children_ids_to_sync")?, "add", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_child, "child")?, "id")?))?;
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_child, "child")?, "_commercial_sync_to_descendants", rt::Args::new().pos(rt::call::load(&l_fields_to_sync, "fields_to_sync")?))?;
+}
+}
+if rt::ops::truth(&rt::call::load(&l_children_ids_to_sync, "children_ids_to_sync")?)? {
+l_children_to_sync = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, "browse", rt::Args::new().pos(rt::call::load(&l_children_ids_to_sync, "children_ids_to_sync")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_children_to_sync, "children_to_sync")?, "write", rt::Args::new().pos(rt::call::load(&l_sync_vals, "sync_vals")?))?;
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._commercial_sync_to_descendants")
+}
+
 /// `res.partner._complete_name_displayed_types`, odoo/addons/base/models/res_partner.py:195-195
 pub fn res_partner___complete_name_displayed_types_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._complete_name_displayed_types#70.9018", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._complete_name_displayed_types#85.9018", |ctx| {
 Ok(rt::Value::tuple(vec![rt::Value::str("invoice"), rt::Value::str("delivery"), rt::Value::str("other")]))
 })?, args)
 }
@@ -66483,6 +68117,28 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.partner._compute_vat_label")
 }
 
+/// `res.partner._convert_fields_to_values`, odoo/addons/base/models/res_partner.py:653-657
+pub fn res_partner___convert_fields_to_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_convert_fields_to_values", args);
+let mut l_self = p.required("self")?;
+let mut l_field_names = p.required("field_names")?;
+p.finish()?;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_field_names, "field_names")?)?; let mut l_fname = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_fname = v3;
+if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?, "type")?; let c5 = rt::Value::str("one2many"); rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
+let e = rt::call::exception("AssertionError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_partner", rt::Args::new().pos(rt::Value::str("One2Many fields cannot be synchronized as part of `commercial_fields` or `address fields`")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_convert_to_write", rt::Args::new().pos({ let mut d6 = rt::Dict::default(); let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_field_names, "field_names")?)?; let mut l_fname = rt::Value::Unbound;
+while let Some(v8) = it7.next()? { l_fname = v8;
+d6.insert(rt::call::load(&l_fname, "fname")?, rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_fname, "fname")?)?)?; } rt::Value::dict(d6) }))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._convert_fields_to_values")
+}
+
 /// `res.partner._credit_debit_get`, addons/account/models/partner.py:373-416
 pub fn res_partner___credit_debit_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -66568,7 +68224,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._description`, odoo/addons/base/models/res_partner.py:186-186
 pub fn res_partner___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._description#70.8459", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._description#85.8459", |ctx| {
 Ok(rt::Value::str("Contact"))
 })?, args)
 }
@@ -66870,6 +68526,31 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.partner._get_vat_required_valid")
 }
 
+/// `res.partner._handle_first_contact_creation`, odoo/addons/base/models/res_partner.py:829-841
+pub fn res_partner___handle_first_contact_creation(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_handle_first_contact_creation", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_addr_vals = rt::Value::Unbound;
+let mut l_address_fields = rt::Value::Unbound;
+let mut l_parent = rt::Value::Unbound;
+l_parent = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "parent_id")?;
+l_address_fields = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_address_fields", rt::Args::new())?;
+if ((((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_parent, "parent")?, "is_company")?)?) || (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_parent, "parent")?, "parent_id")?)?)))) && (rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_address_fields, "address_fields")?)?; let mut l_f = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_f = v3;
+if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_f, "f")?)?)? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?) && (!(rt::ops::truth(&'g4: {  let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_address_fields, "address_fields")?)?; let mut l_f = rt::Value::Unbound;
+while let Some(v6) = it5.next()? { l_f = v6;
+if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_parent, "parent")?, &rt::call::load(&l_f, "f")?)?)? { break 'g4 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) && ({ let c7 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_parent, "parent")?, "child_ids")?))?; let c8 = rt::Value::Int(1); rt::ops::eq(&c7, &c8)? })) {
+l_addr_vals = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_convert_fields_to_values", rt::Args::new().pos(rt::call::load(&l_address_fields, "address_fields")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_parent, "parent")?, "_update_address", rt::Args::new().pos(rt::call::load(&l_addr_vals, "addr_vals")?))?;
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._handle_first_contact_creation")
+}
+
 /// `res.partner._inverse_invoice_edi_format`, addons/account/models/partner.py:669-676
 pub fn res_partner___inverse_invoice_edi_format(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -66993,6 +68674,101 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.partner._invoice_total")
 }
 
+/// `res.partner._load_records_create`, odoo/addons/base/models/res_partner.py:980-1016
+pub fn res_partner___load_records_create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_load_records_create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let mut l_add_id = rt::Value::Unbound;
+let mut l_children = rt::Value::Unbound;
+let mut l_cp_id = rt::Value::Unbound;
+let mut l_f = rt::Value::Unbound;
+let mut l_groups = rt::Value::Unbound;
+let mut l_parent = rt::Value::Unbound;
+let mut l_partner = rt::Value::Unbound;
+let mut l_partners = rt::Value::Unbound;
+let mut l_to_write = rt::Value::Unbound;
+let mut l_v = rt::Value::Unbound;
+let mut l_vals = rt::Value::Unbound;
+l_partners = self::base___load_records_create(ctx, rt::Args::new().pos(rt::call::of_model(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("_partners_skip_fields_sync", rt::Value::Bool(true)))?, &["res.partner"])?).pos(rt::call::load(&l_vals_list, "vals_list")?))?;
+l_groups = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("list")))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::call::load(&l_partners, "partners")?).pos(rt::call::load(&l_vals_list, "vals_list")?))?)?;
+while let Some(v2) = it1.next()? {
+let mut u3 = rt::ops::unpack(&v2, 2)?;
+let i4 = u3.next().unwrap_or(rt::Value::None);
+l_partner = i4;
+let i5 = u3.next().unwrap_or(rt::Value::None);
+l_vals = i5;
+l_cp_id = rt::Value::None;
+if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("parent_id")))?)?) && ({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "commercial_partner_id")?; let c7 = rt::call::load(&l_partner, "partner")?; !rt::ops::eq(&c6, &c7)? })) {
+l_cp_id = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "commercial_partner_id")?, "id")?;
+}
+l_add_id = rt::Value::None;
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "parent_id")?)?) && ({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "type")?; let c9 = rt::Value::str("contact"); rt::ops::eq(&c8, &c9)? })) {
+l_add_id = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "parent_id")?, "id")?;
+}
+rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_groups, "groups")?, &rt::Value::tuple(vec![rt::call::load(&l_cp_id, "cp_id")?, rt::call::load(&l_add_id, "add_id")?]))?, "append", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "id")?))?;
+}
+}
+{
+let mut it10 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_groups, "groups")?, "items", rt::Args::new())?)?;
+while let Some(v11) = it10.next()? {
+let mut u12 = rt::ops::unpack(&v11, 2)?;
+let i13 = u12.next().unwrap_or(rt::Value::None);
+let mut u14 = rt::ops::unpack(&i13, 2)?;
+let i15 = u14.next().unwrap_or(rt::Value::None);
+l_cp_id = i15;
+let i16 = u14.next().unwrap_or(rt::Value::None);
+l_add_id = i16;
+let i17 = u12.next().unwrap_or(rt::Value::None);
+l_children = i17;
+l_to_write = { let mut d18 = rt::Dict::default(); rt::Value::dict(d18) };
+if rt::ops::truth(&rt::call::load(&l_cp_id, "cp_id")?)? {
+l_to_write = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "browse", rt::Args::new().pos(rt::call::load(&l_cp_id, "cp_id")?))?, "_convert_fields_to_values", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_commercial_fields", rt::Args::new())?))?;
+}
+if rt::ops::truth(&rt::call::load(&l_add_id, "add_id")?)? {
+l_parent = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "browse", rt::Args::new().pos(rt::call::load(&l_add_id, "add_id")?))?;
+{
+let mut it19 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_address_fields", rt::Args::new())?)?;
+while let Some(v20) = it19.next()? {
+l_f = v20;
+l_v = rt::ops::getitem(ctx, &rt::call::load(&l_parent, "parent")?, &rt::call::load(&l_f, "f")?)?;
+if rt::ops::truth(&rt::call::load(&l_v, "v")?)? {
+{
+let v21 = if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_v, "v")?).pos(rt::Value::Builtin("odoo.Model")))?)? { rt::ops::attr(ctx, &rt::call::load(&l_v, "v")?, "id")? } else { rt::call::load(&l_v, "v")? };
+rt::ops::setitem(ctx, &rt::call::load(&l_to_write, "to_write")?, rt::call::load(&l_f, "f")?, v21.clone())?;
+}
+}
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_to_write, "to_write")?)? {
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "browse", rt::Args::new().pos(rt::call::load(&l_children, "children")?))?, "write", rt::Args::new().pos(rt::call::load(&l_to_write, "to_write")?))?;
+}
+}
+}
+{
+let mut it22 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::call::load(&l_partners, "partners")?).pos(rt::call::load(&l_vals_list, "vals_list")?))?)?;
+while let Some(v23) = it22.next()? {
+let mut u24 = rt::ops::unpack(&v23, 2)?;
+let i25 = u24.next().unwrap_or(rt::Value::None);
+l_partner = i25;
+let i26 = u24.next().unwrap_or(rt::Value::None);
+l_vals = i26;
+rt::ops::call_method(ctx, &rt::call::load(&l_partner, "partner")?, "_children_sync", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_partner, "partner")?, "_handle_first_contact_creation", rt::Args::new())?;
+}
+}
+return Ok(rt::call::load(&l_partners, "partners")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._load_records_create")
+}
+
 /// `res.partner._mail_get_partners`, addons/mail/models/res_partner.py:84-85
 pub fn res_partner___mail_get_partners(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -67011,14 +68787,14 @@ Ok(rt::Value::None)
 
 /// `res.partner._name`, odoo/addons/base/models/res_partner.py:185-185
 pub fn res_partner___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._name#70.8433", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._name#85.8433", |ctx| {
 Ok(rt::Value::str("res.partner"))
 })?, args)
 }
 
 /// `res.partner._order`, odoo/addons/base/models/res_partner.py:188-188
 pub fn res_partner___order_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._order#70.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._order#85.8606", |ctx| {
 Ok(rt::Value::str("complete_name ASC, id DESC"))
 })?, args)
 }
@@ -67087,7 +68863,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._rec_names_search`, odoo/addons/base/models/res_partner.py:189-189
 pub fn res_partner___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._rec_names_search#70.8648", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._rec_names_search#85.8648", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("complete_name"), rt::Value::str("email"), rt::Value::str("ref"), rt::Value::str("vat"), rt::Value::str("company_registry")]))
 })?, args)
 }
@@ -67110,6 +68886,19 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.partner._run_vat_checks")
+}
+
+/// `res.partner._synced_commercial_fields`, odoo/addons/base/models/res_partner.py:695-700
+pub fn res_partner___synced_commercial_fields(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_synced_commercial_fields", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::Value::list(vec![rt::Value::str("vat")]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._synced_commercial_fields")
 }
 
 /// `res.partner._unlink_except_user`, odoo/addons/base/models/res_partner.py:964-978
@@ -67160,6 +68949,26 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.partner._unlink_if_partner_in_account_move")
+}
+
+/// `res.partner._update_address`, odoo/addons/base/models/res_partner.py:677-683
+pub fn res_partner___update_address(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_update_address", args);
+let mut l_self = p.required("self")?;
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+let mut l_addr_vals = rt::Value::Unbound;
+l_addr_vals = { let mut d1 = rt::Dict::default(); let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_address_fields", rt::Args::new())?)?; let mut l_key = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_key = v3;
+if { let c4 = rt::call::load(&l_key, "key")?; let c5 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c5, &c4)? } { d1.insert(rt::call::load(&l_key, "key")?, rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::call::load(&l_key, "key")?)?)?; } } rt::Value::dict(d1) };
+if rt::ops::truth(&rt::call::load(&l_addr_vals, "addr_vals")?)? {
+self::mail_activity_mixin__write(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_addr_vals, "addr_vals")?))?;
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._update_address")
 }
 
 /// `res.partner._write_company_type`, odoo/addons/base/models/res_partner.py:639-641
@@ -67368,7 +69177,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._check_company_domain`, odoo/addons/base/models/res_bank.py:78-78
 pub fn res_partner_bank___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._check_company_domain#66.2423", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._check_company_domain#81.2423", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -67546,7 +69355,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._description`, odoo/addons/base/models/res_bank.py:76-76
 pub fn res_partner_bank___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._description#66.2360", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._description#81.2360", |ctx| {
 Ok(rt::Value::str("Bank Accounts"))
 })?, args)
 }
@@ -67607,7 +69416,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._name`, odoo/addons/base/models/res_bank.py:74-74
 pub fn res_partner_bank___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._name#66.2300", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._name#81.2300", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
 }
@@ -67617,21 +69426,21 @@ pub fn res_partner_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::res_partner_bank___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("res.partner.bank._name#90.347", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._name#105.347", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
 }
 
 /// `res.partner.bank._order`, odoo/addons/base/models/res_bank.py:77-77
 pub fn res_partner_bank___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._order#66.2395", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._order#81.2395", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
 
 /// `res.partner.bank._rec_name`, odoo/addons/base/models/res_bank.py:75-75
 pub fn res_partner_bank___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._rec_name#66.2331", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._rec_name#81.2331", |ctx| {
 Ok(rt::Value::str("acc_number"))
 })?, args)
 }
@@ -68112,28 +69921,28 @@ Ok(rt::Value::None)
 
 /// `res.partner.category._description`, odoo/addons/base/models/res_partner.py:141-141
 pub fn res_partner_category___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._description#70.6598", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._description#85.6598", |ctx| {
 Ok(rt::Value::str("Partner Tags"))
 })?, args)
 }
 
 /// `res.partner.category._name`, odoo/addons/base/models/res_partner.py:140-140
 pub fn res_partner_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._name#70.6563", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._name#85.6563", |ctx| {
 Ok(rt::Value::str("res.partner.category"))
 })?, args)
 }
 
 /// `res.partner.category._order`, odoo/addons/base/models/res_partner.py:142-142
 pub fn res_partner_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._order#70.6632", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._order#85.6632", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.partner.category._parent_store`, odoo/addons/base/models/res_partner.py:143-143
 pub fn res_partner_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._parent_store#70.6656", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._parent_store#85.6656", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -68163,21 +69972,21 @@ Ok(rt::Value::None)
 
 /// `res.partner.industry._description`, odoo/addons/base/models/res_partner.py:1278-1278
 pub fn res_partner_industry___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._description#70.63384", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._description#85.63384", |ctx| {
 Ok(rt::Value::str("Industry"))
 })?, args)
 }
 
 /// `res.partner.industry._name`, odoo/addons/base/models/res_partner.py:1277-1277
 pub fn res_partner_industry___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._name#70.63349", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._name#85.63349", |ctx| {
 Ok(rt::Value::str("res.partner.industry"))
 })?, args)
 }
 
 /// `res.partner.industry._order`, odoo/addons/base/models/res_partner.py:1279-1279
 pub fn res_partner_industry___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._order#70.63414", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._order#85.63414", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
@@ -68781,7 +70590,7 @@ pub fn res_users___compute_tz_offset(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `res.users._description`, odoo/addons/base/models/res_users.py:164-164
 pub fn res_users___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._description#44.5202", |ctx| {
+rt::ops::class_value(ctx.global("res.users._description#59.5202", |ctx| {
 Ok(rt::Value::str("User"))
 })?, args)
 }
@@ -68899,7 +70708,7 @@ Ok(rt::Value::None)
 
 /// `res.users._inherits`, odoo/addons/base/models/res_users.py:165-165
 pub fn res_users___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._inherits#44.5228", |ctx| {
+rt::ops::class_value(ctx.global("res.users._inherits#59.5228", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("res.partner"), rt::Value::str("partner_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
@@ -68990,7 +70799,7 @@ Ok(rt::Value::None)
 
 /// `res.users._name`, odoo/addons/base/models/res_users.py:163-163
 pub fn res_users___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._name#44.5178", |ctx| {
+rt::ops::class_value(ctx.global("res.users._name#59.5178", |ctx| {
 Ok(rt::Value::str("res.users"))
 })?, args)
 }
@@ -69066,7 +70875,7 @@ Ok(rt::Value::None)
 
 /// `res.users._order`, odoo/addons/base/models/res_users.py:166-166
 pub fn res_users___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._order#44.5274", |ctx| {
+rt::ops::class_value(ctx.global("res.users._order#59.5274", |ctx| {
 Ok(rt::Value::str("name, login"))
 })?, args)
 }
@@ -69765,7 +71574,7 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys._auto`, odoo/addons/base/models/res_users.py:1522-1522
 pub fn res_users_apikeys___auto_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._auto#44.66182", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._auto#59.66182", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -69804,14 +71613,14 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys._description`, odoo/addons/base/models/res_users.py:1521-1521
 pub fn res_users_apikeys___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._description#44.66146", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._description#59.66146", |ctx| {
 Ok(rt::Value::str("Users API Keys"))
 })?, args)
 }
 
 /// `res.users.apikeys._name`, odoo/addons/base/models/res_users.py:1520-1520
 pub fn res_users_apikeys___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._name#44.66114", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._name#59.66114", |ctx| {
 Ok(rt::Value::str("res.users.apikeys"))
 })?, args)
 }
@@ -69823,14 +71632,14 @@ pub fn res_users_apikeys__remove(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `res.users.apikeys.description._description`, odoo/addons/base/models/res_users.py:1757-1757
 pub fn res_users_apikeys_description___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.description._description#44.77669", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.description._description#59.77669", |ctx| {
 Ok(rt::Value::str("API Key Description"))
 })?, args)
 }
 
 /// `res.users.apikeys.description._name`, odoo/addons/base/models/res_users.py:1756-1756
 pub fn res_users_apikeys_description___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.description._name#44.77625", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.description._name#59.77625", |ctx| {
 Ok(rt::Value::str("res.users.apikeys.description"))
 })?, args)
 }
@@ -69854,49 +71663,49 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys.show._description`, odoo/addons/base/models/res_users.py:1841-1841
 pub fn res_users_apikeys_show___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.show._description#44.80800", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.show._description#59.80800", |ctx| {
 Ok(rt::Value::str("Show API Key"))
 })?, args)
 }
 
 /// `res.users.apikeys.show._name`, odoo/addons/base/models/res_users.py:1840-1840
 pub fn res_users_apikeys_show___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.show._name#44.80763", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.show._name#59.80763", |ctx| {
 Ok(rt::Value::str("res.users.apikeys.show"))
 })?, args)
 }
 
 /// `res.users.identitycheck._description`, odoo/addons/base/models/res_users.py:1410-1410
 pub fn res_users_identitycheck___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.identitycheck._description#44.61441", |ctx| {
+rt::ops::class_value(ctx.global("res.users.identitycheck._description#59.61441", |ctx| {
 Ok(rt::Value::str("Password Check Wizard"))
 })?, args)
 }
 
 /// `res.users.identitycheck._name`, odoo/addons/base/models/res_users.py:1409-1409
 pub fn res_users_identitycheck___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.identitycheck._name#44.61403", |ctx| {
+rt::ops::class_value(ctx.global("res.users.identitycheck._name#59.61403", |ctx| {
 Ok(rt::Value::str("res.users.identitycheck"))
 })?, args)
 }
 
 /// `res.users.log._description`, odoo/addons/base/models/res_users.py:137-137
 pub fn res_users_log___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._description#44.4131", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._description#59.4131", |ctx| {
 Ok(rt::Value::str("Users Log"))
 })?, args)
 }
 
 /// `res.users.log._name`, odoo/addons/base/models/res_users.py:135-135
 pub fn res_users_log___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._name#44.4080", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._name#59.4080", |ctx| {
 Ok(rt::Value::str("res.users.log"))
 })?, args)
 }
 
 /// `res.users.log._order`, odoo/addons/base/models/res_users.py:136-136
 pub fn res_users_log___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._order#44.4108", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._order#59.4108", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -70062,7 +71871,7 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._description`, addons/account/models/sequence_mixin.py:25-25
 pub fn sequence_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._description#80.641", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._description#95.641", |ctx| {
 Ok(rt::Value::str("Automatic sequence"))
 })?, args)
 }
@@ -70534,28 +72343,28 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._name`, addons/account/models/sequence_mixin.py:24-24
 pub fn sequence_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._name#80.612", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._name#95.612", |ctx| {
 Ok(rt::Value::str("sequence.mixin"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_date_field`, addons/account/models/sequence_mixin.py:28-28
 pub fn sequence_mixin___sequence_date_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_date_field#80.711", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_date_field#95.711", |ctx| {
 Ok(rt::Value::str("date"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_field`, addons/account/models/sequence_mixin.py:27-27
 pub fn sequence_mixin___sequence_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_field#80.682", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_field#95.682", |ctx| {
 Ok(rt::Value::str("name"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_fixed_regex`, addons/account/models/sequence_mixin.py:45-45
 pub fn sequence_mixin___sequence_fixed_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_fixed_regex#80.1644", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_fixed_regex#95.1644", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_suffix = self::sequence_mixin__suffix_get(ctx, rt::Args::new())?;
 Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, "prefix")?)?, "(?P<seq>\\d{0,9})".to_string(), rt::format::text(&rt::call::load(&l_suffix, "suffix")?)?, "$".to_string()].concat()))
@@ -70564,7 +72373,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_index`, addons/account/models/sequence_mixin.py:29-29
 pub fn sequence_mixin___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_index#80.745", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_index#95.745", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -70616,7 +72425,7 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._sequence_monthly_regex`, addons/account/models/sequence_mixin.py:43-43
 pub fn sequence_mixin___sequence_monthly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_monthly_regex#80.1427", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_monthly_regex#95.1427", |ctx| {
 let l_month = self::sequence_mixin__month_get(ctx, rt::Args::new())?;
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix3 = self::sequence_mixin__prefix3_get(ctx, rt::Args::new())?;
@@ -70629,7 +72438,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_year_range_monthly_regex`, addons/account/models/sequence_mixin.py:41-41
 pub fn sequence_mixin___sequence_year_range_monthly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_monthly_regex#80.1194", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_monthly_regex#95.1194", |ctx| {
 let l_month = self::sequence_mixin__month_get(ctx, rt::Args::new())?;
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix2 = self::sequence_mixin__prefix2_get(ctx, rt::Args::new())?;
@@ -70643,7 +72452,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_year_range_regex`, addons/account/models/sequence_mixin.py:42-42
 pub fn sequence_mixin___sequence_year_range_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_regex#80.1327", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_regex#95.1327", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix2 = self::sequence_mixin__prefix2_get(ctx, rt::Args::new())?;
 let l_prefix3 = self::sequence_mixin__prefix3_get(ctx, rt::Args::new())?;
@@ -70657,7 +72466,7 @@ Ok(rt::Value::str(["^(?:".to_string(), rt::format::text(&rt::call::load(&l_prefi
 
 /// `sequence.mixin._sequence_yearly_regex`, addons/account/models/sequence_mixin.py:44-44
 pub fn sequence_mixin___sequence_yearly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_yearly_regex#80.1524", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_yearly_regex#95.1524", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_seq = self::sequence_mixin__seq_get(ctx, rt::Args::new())?;
 let l_suffix = self::sequence_mixin__suffix_get(ctx, rt::Args::new())?;
@@ -70761,42 +72570,42 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin.month`, addons/account/models/sequence_mixin.py:35-35
 pub fn sequence_mixin__month_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.month#80.901", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.month#95.901", |ctx| {
 Ok(rt::Value::str("(?P<month>(0[1-9]|1[0-2]))"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix2`, addons/account/models/sequence_mixin.py:32-32
 pub fn sequence_mixin__prefix2_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix2#80.807", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix2#95.807", |ctx| {
 Ok(rt::Value::str("(?P<prefix2>\\D)"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix3`, addons/account/models/sequence_mixin.py:33-33
 pub fn sequence_mixin__prefix3_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix3#80.840", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix3#95.840", |ctx| {
 Ok(rt::Value::str("(?P<prefix3>\\D+?)"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix`, addons/account/models/sequence_mixin.py:31-31
 pub fn sequence_mixin__prefix_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix#80.774", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix#95.774", |ctx| {
 Ok(rt::Value::str("(?P<prefix1>.*?)"))
 })?, args)
 }
 
 /// `sequence.mixin.seq`, addons/account/models/sequence_mixin.py:34-34
 pub fn sequence_mixin__seq_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.seq#80.875", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.seq#95.875", |ctx| {
 Ok(rt::Value::str("(?P<seq>\\d*)"))
 })?, args)
 }
 
 /// `sequence.mixin.suffix`, addons/account/models/sequence_mixin.py:39-39
 pub fn sequence_mixin__suffix_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.suffix#80.1160", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.suffix#95.1160", |ctx| {
 Ok(rt::Value::str("(?P<suffix>\\D*?)"))
 })?, args)
 }
@@ -70820,14 +72629,14 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin.year`, addons/account/models/sequence_mixin.py:37-37
 pub fn sequence_mixin__year_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.year#80.1008", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.year#95.1008", |ctx| {
 Ok(rt::Value::str("(?P<year>((?<=\\D)|(?<=^))((19|20|21)\\d{2}|(\\d{2}(?=\\D))))"))
 })?, args)
 }
 
 /// `sequence.mixin.year_end`, addons/account/models/sequence_mixin.py:38-38
 pub fn sequence_mixin__year_end_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.year_end#80.1080", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.year_end#95.1080", |ctx| {
 Ok(rt::Value::str("(?P<year_end>((?<=\\D)|(?<=^))((19|20|21)\\d{2}|(\\d{2}(?=\\D))))"))
 })?, args)
 }
@@ -70848,14 +72657,14 @@ Ok(rt::Value::str("server.action.history.wizard"))
 
 /// `snailmail.letter._description`, addons/snailmail/models/snailmail_letter.py:36-36
 pub fn snailmail_letter___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("snailmail.letter._description#38.970", |ctx| {
+rt::ops::class_value(ctx.global("snailmail.letter._description#53.970", |ctx| {
 Ok(rt::Value::str("Snailmail Letter"))
 })?, args)
 }
 
 /// `snailmail.letter._name`, addons/snailmail/models/snailmail_letter.py:35-35
 pub fn snailmail_letter___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("snailmail.letter._name#38.939", |ctx| {
+rt::ops::class_value(ctx.global("snailmail.letter._name#53.939", |ctx| {
 Ok(rt::Value::str("snailmail.letter"))
 })?, args)
 }
@@ -71102,7 +72911,7 @@ Ok(rt::Value::None)
 
 /// `uom.uom._description`, addons/uom/models/uom_uom.py:19-19
 pub fn uom_uom___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._description#118.471", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._description#133.471", |ctx| {
 Ok(rt::Value::str("Product Unit of Measure"))
 })?, args)
 }
@@ -71126,28 +72935,28 @@ Ok(rt::Value::None)
 
 /// `uom.uom._name`, addons/uom/models/uom_uom.py:18-18
 pub fn uom_uom___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._name#118.449", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._name#133.449", |ctx| {
 Ok(rt::Value::str("uom.uom"))
 })?, args)
 }
 
 /// `uom.uom._order`, addons/uom/models/uom_uom.py:22-22
 pub fn uom_uom___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._order#118.578", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._order#133.578", |ctx| {
 Ok(rt::Value::str("sequence, relative_uom_id, id"))
 })?, args)
 }
 
 /// `uom.uom._parent_name`, addons/uom/models/uom_uom.py:20-20
 pub fn uom_uom___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_name#118.516", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_name#133.516", |ctx| {
 Ok(rt::Value::str("relative_uom_id"))
 })?, args)
 }
 
 /// `uom.uom._parent_store`, addons/uom/models/uom_uom.py:21-21
 pub fn uom_uom___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_store#118.553", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_store#133.553", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -71314,14 +73123,14 @@ Ok(rt::Value::None)
 
 /// `validate.account.move._description`, addons/account/wizard/account_validate_account_move.py:7-7
 pub fn validate_account_move___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("validate.account.move._description#105.179", |ctx| {
+rt::ops::class_value(ctx.global("validate.account.move._description#120.179", |ctx| {
 Ok(rt::Value::str("Validate Account Move"))
 })?, args)
 }
 
 /// `validate.account.move._name`, addons/account/wizard/account_validate_account_move.py:6-6
 pub fn validate_account_move___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("validate.account.move._name#105.143", |ctx| {
+rt::ops::class_value(ctx.global("validate.account.move._name#120.143", |ctx| {
 Ok(rt::Value::str("validate.account.move"))
 })?, args)
 }
@@ -74521,9 +76330,28 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.tools.misc.posix_to_ldml")
 }
 
-/// `odoo.tools.misc.split_every`, odoo/tools/misc.py:684-697. Not lowered.
-pub fn odoo_tools_misc__split_every(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.tools.misc.split_every: generator_not_declared_eager (odoo.tools.misc.split_every) at odoo/tools/misc.py:685")
+/// `odoo.tools.misc.split_every`, odoo/tools/misc.py:684-697
+pub fn odoo_tools_misc__split_every(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("split_every", args);
+let mut l_n = p.required("n")?;
+let mut l_iterable = p.required("iterable")?;
+let mut l_piece_maker = p.optional("piece_maker")?.unwrap_or(rt::Value::Builtin("tuple"));
+p.finish()?;
+let mut l_iterator = rt::Value::Unbound;
+let mut l_piece = rt::Value::Unbound;
+rt::lazy::generator(ctx, move |ctx, items| {
+l_iterator = rt::builtins::call(ctx, "iter", rt::Args::new().pos(rt::call::load(&l_iterable, "iterable")?))?;
+l_piece = rt::call::call(ctx, &rt::call::load(&l_piece_maker, "piece_maker")?, rt::Args::new().pos(rt::builtins::call(ctx, "itertools.islice", rt::Args::new().pos(rt::call::load(&l_iterator, "iterator")?).pos(rt::call::load(&l_n, "n")?))?))?;
+while rt::ops::truth(&rt::call::load(&l_piece, "piece")?)? {
+items.give(rt::call::load(&l_piece, "piece")?)?;
+l_piece = rt::call::call(ctx, &rt::call::load(&l_piece_maker, "piece_maker")?, rt::Args::new().pos(rt::builtins::call(ctx, "itertools.islice", rt::Args::new().pos(rt::call::load(&l_iterator, "iterator")?).pos(rt::call::load(&l_n, "n")?))?))?;
+}
+Ok(())
+})
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.misc.split_every")
 }
 
 /// `odoo.tools.misc.str2bool`, odoo/tools/misc.py:493-516
@@ -76032,6 +77860,21 @@ pub fn odoo_addons_base_models_ir_sequence__const__logger(ctx: &rt::Ctx) -> rt::
 /// `odoo.addons.web.controllers.utils._logger`, addons/web/controllers/utils.py:20-20
 pub fn odoo_addons_web_controllers_utils__const__logger(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.addons.web.controllers.utils._logger", |ctx| Ok(rt::builtins::call(ctx, "logging.getLogger", rt::Args::new().pos(rt::Value::str("odoo.addons.web.controllers.utils")))?))
+}
+
+/// `odoo.addons.base.models.ir_qweb.T_CALL_SLOT`, odoo/addons/base/models/ir_qweb.py:486-486
+pub fn odoo_addons_base_models_ir_qweb__const_T_CALL_SLOT(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.addons.base.models.ir_qweb.T_CALL_SLOT", |ctx| Ok(rt::Value::str("0")))
+}
+
+/// `odoo.addons.base.models.ir_qweb._logger`, odoo/addons/base/models/ir_qweb.py:414-414
+pub fn odoo_addons_base_models_ir_qweb__const__logger(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo.addons.base.models.ir_qweb._logger", |ctx| Ok(rt::builtins::call(ctx, "logging.getLogger", rt::Args::new().pos(rt::Value::str("odoo.addons.base.models.ir_qweb")))?))
+}
+
+/// `odoo.addons.base.models.ir_qweb.qwebJSON`, odoo/addons/base/models/ir_qweb.py:681-681. Not lowered.
+pub fn odoo_addons_base_models_ir_qweb__const_qwebJSON(_ctx: &rt::Ctx) -> rt::R {
+    rt::call::not_lowered("odoo.addons.base.models.ir_qweb.qwebJSON: name_not_resolved (odoo.addons.base.models.ir_qweb.QwebJSON) at odoo/addons/base/models/ir_qweb.py:681")
 }
 
 /// `odoo.addons.base.models.ir_cron._logger`, odoo/addons/base/models/ir_cron.py:29-29
@@ -80359,6 +82202,19 @@ Ok(rt::Value::None)
 })
 }
 
+/// `odoo.orm.fields.Field._description_searchable`, odoo/orm/fields.py:905-907
+pub fn odoo_orm_fields_Field___description_searchable(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_description_searchable", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "store")?; if rt::ops::truth(&b1)? { b1 } else { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "search")? } }))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.fields.Field._description_searchable")
+}
+
 /// `odoo.orm.fields.Field._description_type`, odoo/orm/fields.py:890-890
 pub fn odoo_orm_fields_Field___description_type(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
 match args.pos.first() {
@@ -80993,6 +82849,13 @@ Ok(rt::Value::Bool(false))
 })
 }
 
+/// `odoo.orm.fields.Field.recursive`, odoo/orm/fields.py:284-284
+pub fn odoo_orm_fields_Field__recursive(ctx: &rt::Ctx, _: rt::Args) -> rt::R {
+ctx.global("odoo.orm.fields.Field.recursive#8.12963", |ctx| {
+Ok(rt::Value::Bool(false))
+})
+}
+
 /// `odoo.orm.fields.Field.related`, odoo/orm/fields.py:290-290
 pub fn odoo_orm_fields_Field__related(ctx: &rt::Ctx, _: rt::Args) -> rt::R {
 ctx.global("odoo.orm.fields.Field.related#8.13553", |ctx| {
@@ -81021,9 +82884,112 @@ Ok(rt::Value::Bool(false))
 })
 }
 
-/// `odoo.orm.fields.Field.resolve_depends`, odoo/orm/fields.py:807-865. Not lowered.
-pub fn odoo_orm_fields_Field__resolve_depends(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.orm.fields.Field.resolve_depends: generator_not_declared_eager (odoo.orm.fields.Field.resolve_depends) at odoo/orm/fields.py:808")
+/// `odoo.orm.fields.Field.resolve_depends`, odoo/orm/fields.py:807-865
+pub fn odoo_orm_fields_Field__resolve_depends(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("resolve_depends", args);
+let mut l_self = p.required("self")?;
+let mut l_registry = p.required("registry")?;
+p.finish()?;
+let mut l_Model = rt::Value::Unbound;
+let mut l_Model0 = rt::Value::Unbound;
+let mut l_check_precompute = rt::Value::Unbound;
+let mut l_dotnames = rt::Value::Unbound;
+let mut l_field = rt::Value::Unbound;
+let mut l_field_seq = rt::Value::Unbound;
+let mut l_fname = rt::Value::Unbound;
+let mut l_index = rt::Value::Unbound;
+let mut l_inv_field = rt::Value::Unbound;
+let mut l_model_name = rt::Value::Unbound;
+rt::lazy::generator(ctx, move |ctx, items| {
+l_Model0 = rt::ops::getitem(ctx, &rt::call::load(&l_registry, "registry")?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "model_name")?)?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_registry, "registry")?, "field_depends")?, &rt::call::load(&l_self, "self")?)?)?;
+while let Some(v2) = it1.next()? {
+l_dotnames = v2;
+l_field_seq = rt::Value::list(vec![]);
+l_model_name = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "model_name")?;
+l_check_precompute = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "precompute")?;
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "enumerate", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_dotnames, "dotnames")?, "split", rt::Args::new().pos(rt::Value::str(".")))?))?)?;
+while let Some(v4) = it3.next()? {
+let mut u5 = rt::ops::unpack(&v4, 2)?;
+let i6 = u5.next().unwrap_or(rt::Value::None);
+l_index = i6;
+let i7 = u5.next().unwrap_or(rt::Value::None);
+l_fname = i7;
+l_Model = rt::ops::getitem(ctx, &rt::call::load(&l_registry, "registry")?, &rt::call::load(&l_model_name, "model_name")?)?;
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_Model0, "Model0")?, "_transient")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_Model, "Model")?, "_transient")?)?))) {
+break;
+}
+{
+let flow8: rt::R<rt::Flow> = { rt::call::pending()?; rt::call::settled((|| {
+l_field = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_Model, "Model")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?;
+Ok(rt::Flow::Next)
+})()) };
+match flow8 {
+Ok(rt::Flow::Next) => {
+}
+Ok(rt::Flow::Return(v9)) => {
+return Ok(());
+}
+Ok(rt::Flow::Break) => {
+break;
+}
+Ok(rt::Flow::Continue) => {
+continue;
+}
+Err(e10) if matches!(&*e10.kind, "KeyError") => {
+let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::Value::str(["Wrong @depends on '".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "compute")?)?, "' (compute method of field ".to_string(), rt::format::text(&rt::call::load(&l_self, "self")?)?, "). ".to_string(), "Dependency field '".to_string(), rt::format::text(&rt::call::load(&l_fname, "fname")?)?, "' not found in model ".to_string(), rt::format::text(&rt::call::load(&l_model_name, "model_name")?)?, ".".to_string()].concat())));
+let _ = rt::Value::None;
+return Err(e);
+}
+Err(e10) => return Err(e10),
+}
+}
+if (({ let c11 = rt::call::load(&l_field, "field")?; let c12 = rt::call::load(&l_self, "self")?; rt::ops::is(&c11, &c12) }) && (rt::ops::truth(&rt::call::load(&l_index, "index")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "recursive")?)?))) {
+{
+let v13 = rt::Value::Bool(true);
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "recursive", v13.clone())?;
+}
+rt::builtins::call(ctx, "warnings.warn", rt::Args::new().pos(rt::Value::str(["Field ".to_string(), rt::format::text(&rt::call::load(&l_self, "self")?)?, " should be declared with recursive=True".to_string()].concat())).kw("stacklevel", rt::Value::Int(1)))?;
+}
+if ((rt::ops::truth(&rt::call::load(&l_check_precompute, "check_precompute")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "store")?)?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "compute")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "precompute")?)?))) {
+rt::builtins::call(ctx, "warnings.warn", rt::Args::new().pos(rt::Value::str(["Field ".to_string(), rt::format::text(&rt::call::load(&l_self, "self")?)?, " cannot be precomputed as it depends on non-precomputed field ".to_string(), rt::format::text(&rt::call::load(&l_field, "field")?)?].concat())).kw("stacklevel", rt::Value::Int(1)))?;
+{
+let v14 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "precompute", v14.clone())?;
+}
+}
+if ((rt::ops::truth(&rt::call::load(&l_field_seq, "field_seq")?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_field_seq, "field_seq")?, &rt::ops::neg(&rt::Value::Int(1))?)?, "_description_searchable")?)?))) {
+rt::builtins::call(ctx, "warnings.warn", rt::Args::new().pos(rt::Value::str(["Field ".to_string(), rt::format::text(&rt::Value::str(rt::format::shown(&rt::ops::getitem(ctx, &rt::call::load(&l_field_seq, "field_seq")?, &rt::ops::neg(&rt::Value::Int(1))?)?)?))?, " in dependency of ".to_string(), rt::format::text(&rt::call::load(&l_self, "self")?)?, " should be searchable. ".to_string(), "This is necessary to determine which records to recompute when ".to_string(), rt::format::text(&rt::call::load(&l_field, "field")?)?, " is modified. ".to_string(), "You should either make the field searchable, or simplify the field dependency.".to_string()].concat())).kw("stacklevel", rt::Value::Int(1)))?;
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_field_seq, "field_seq")?, "append", rt::Args::new().pos(rt::call::load(&l_field, "field")?))?;
+if !((({ let c15 = rt::call::load(&l_field, "field")?; let c16 = rt::call::load(&l_self, "self")?; rt::ops::is(&c15, &c16) }) && (!(rt::ops::truth(&rt::call::load(&l_index, "index")?)?)))) {
+items.give(rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::call::load(&l_field_seq, "field_seq")?))?)?;
+}
+if { let c17 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c18 = rt::Value::str("one2many"); rt::ops::eq(&c17, &c18)? } {
+{
+let mut it19 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_Model, "Model")?, "pool")?, "field_inverses")?, &rt::call::load(&l_field, "field")?)?)?;
+while let Some(v20) = it19.next()? {
+l_inv_field = v20;
+items.give(rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "tuple", rt::Args::new().pos(rt::call::load(&l_field_seq, "field_seq")?))?, &rt::Value::tuple(vec![rt::call::load(&l_inv_field, "inv_field")?]))?)?;
+}
+}
+}
+if ((rt::ops::truth(&rt::call::load(&l_check_precompute, "check_precompute")?)?) && ({ let c21 = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "type")?; let c22 = rt::Value::str("many2one"); rt::ops::eq(&c21, &c22)? })) {
+l_check_precompute = rt::Value::Bool(false);
+}
+l_model_name = rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "comodel_name")?;
+}
+}
+}
+}
+Ok(())
+})
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.orm.fields.Field.resolve_depends")
 }
 
 /// `odoo.orm.fields.Field.search`, odoo/orm/fields.py:289-289
@@ -88289,6 +90255,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -88305,6 +90272,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "", name: "_init_column", f: base___init_column },
     rt::Method { model: "", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "", name: "_load_records", f: base___load_records },
+    rt::Method { model: "", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "", name: "_mail_get_companies", f: base___mail_get_companies },
     rt::Method { model: "", name: "_mail_get_company_field", f: base___mail_get_company_field },
@@ -88370,6 +90340,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "_unknown", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "_unknown", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "_unknown", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "_unknown", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "_unknown", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "_unknown", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "_unknown", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -88389,6 +90360,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "_unknown", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "_unknown", name: "_init_column", f: base___init_column },
     rt::Method { model: "_unknown", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "_unknown", name: "_load_records", f: base___load_records },
+    rt::Method { model: "_unknown", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "_unknown", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "_unknown", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "_unknown", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "_unknown", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -88472,6 +90446,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.account", name: "_check_reconcile", f: account_account___check_reconcile },
     rt::Method { model: "account.account", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.account", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.account", name: "_compute_account_group", f: account_account___compute_account_group },
     rt::Method { model: "account.account", name: "_compute_account_root", f: account_account___compute_account_root },
     rt::Method { model: "account.account", name: "_compute_account_tags", f: account_account___compute_account_tags },
@@ -88533,6 +90508,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.account", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "account.account", name: "_load_precommit_update_opening_move", f: account_account___load_precommit_update_opening_move },
+    rt::Method { model: "account.account", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.account", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.account", name: "_load_records_write", f: account_account___load_records_write },
     rt::Method { model: "account.account", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.account", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "account.account", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -88577,8 +90555,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "account.account", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "account.account", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "account.account", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "account.account", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "account.account", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "account.account", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "account.account", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.account", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.account", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -88687,6 +90667,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account.tag", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.account.tag", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.account.tag", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.account.tag", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.account.tag", name: "_compute_display_name", f: account_account_tag___compute_display_name },
     rt::Method { model: "account.account.tag", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.account.tag", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -88706,6 +90687,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account.tag", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.account.tag", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.account.tag", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.account.tag", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.account.tag", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.account.tag", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.account.tag", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.account.tag", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.account.tag", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -88786,6 +90770,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.analytic.account", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.analytic.account", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.analytic.account", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.analytic.account", name: "_compute_debit_credit_balance", f: account_analytic_account___compute_debit_credit_balance },
     rt::Method { model: "account.analytic.account", name: "_compute_display_name", f: account_analytic_account___compute_display_name },
     rt::Method { model: "account.analytic.account", name: "_compute_field_value", f: mail_thread___compute_field_value },
@@ -88823,6 +90808,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.analytic.account", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.analytic.account", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "account.analytic.account", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.analytic.account", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.analytic.account", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.analytic.account", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.analytic.account", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "account.analytic.account", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -88867,8 +90855,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.account", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "account.analytic.account", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "account.analytic.account", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "account.analytic.account", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "account.analytic.account", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "account.analytic.account", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "account.analytic.account", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "account.analytic.account", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.analytic.account", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.analytic.account", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -88965,6 +90955,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.applicability", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.analytic.applicability", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.analytic.applicability", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.analytic.applicability", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.analytic.applicability", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.analytic.applicability", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.analytic.applicability", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -88985,6 +90976,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.applicability", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.analytic.applicability", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.analytic.applicability", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.analytic.applicability", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.analytic.applicability", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.analytic.applicability", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.analytic.applicability", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.analytic.applicability", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.analytic.applicability", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89062,6 +91056,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.distribution.model", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.analytic.distribution.model", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.analytic.distribution.model", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.analytic.distribution.model", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.analytic.distribution.model", name: "_clean_stale_analytic_distributions", f: analytic_mixin___clean_stale_analytic_distributions },
     rt::Method { model: "account.analytic.distribution.model", name: "_compute_analytic_distribution", f: analytic_mixin___compute_analytic_distribution },
     rt::Method { model: "account.analytic.distribution.model", name: "_compute_display_name", f: base___compute_display_name },
@@ -89088,6 +91083,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.distribution.model", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.analytic.distribution.model", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.analytic.distribution.model", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.analytic.distribution.model", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.analytic.distribution.model", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.analytic.distribution.model", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.analytic.distribution.model", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.analytic.distribution.model", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.analytic.distribution.model", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89173,6 +91171,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.line", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.analytic.line", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.analytic.line", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.analytic.line", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.analytic.line", name: "_compute_analytic_distribution", f: account_analytic_line___compute_analytic_distribution },
     rt::Method { model: "account.analytic.line", name: "_compute_analytic_profitability", f: account_analytic_line___compute_analytic_profitability },
     rt::Method { model: "account.analytic.line", name: "_compute_display_name", f: base___compute_display_name },
@@ -89201,6 +91200,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.line", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.analytic.line", name: "_inverse_analytic_distribution", f: account_analytic_line___inverse_analytic_distribution },
     rt::Method { model: "account.analytic.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.analytic.line", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.analytic.line", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.analytic.line", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.analytic.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.analytic.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.analytic.line", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89285,6 +91287,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.analytic.plan", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.analytic.plan", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.analytic.plan", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.analytic.plan", name: "_column_name", f: account_analytic_plan___column_name },
     rt::Method { model: "account.analytic.plan", name: "_compute_all_analytic_account_count", f: account_analytic_plan___compute_all_analytic_account_count },
     rt::Method { model: "account.analytic.plan", name: "_compute_analytic_account_count", f: account_analytic_plan___compute_analytic_account_count },
@@ -89314,6 +91317,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.analytic.plan", name: "_inverse_name", f: account_analytic_plan___inverse_name },
     rt::Method { model: "account.analytic.plan", name: "_inverse_parent_id", f: account_analytic_plan___inverse_parent_id },
     rt::Method { model: "account.analytic.plan", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.analytic.plan", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.analytic.plan", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.analytic.plan", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.analytic.plan", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.analytic.plan", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.analytic.plan", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89395,6 +91401,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.bank.statement", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.bank.statement", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.bank.statement", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.bank.statement", name: "_compute_balance_end", f: account_bank_statement___compute_balance_end },
     rt::Method { model: "account.bank.statement", name: "_compute_balance_end_real", f: account_bank_statement___compute_balance_end_real },
     rt::Method { model: "account.bank.statement", name: "_compute_balance_start", f: account_bank_statement___compute_balance_start },
@@ -89427,6 +91434,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.bank.statement", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.bank.statement", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.bank.statement", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.bank.statement", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.bank.statement", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.bank.statement", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.bank.statement", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.bank.statement", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89510,6 +91520,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement.line", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.bank.statement.line", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.bank.statement.line", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.bank.statement.line", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.bank.statement.line", name: "_compute_amount_currency", f: account_bank_statement_line___compute_amount_currency },
     rt::Method { model: "account.bank.statement.line", name: "_compute_currency_id", f: account_bank_statement_line___compute_currency_id },
     rt::Method { model: "account.bank.statement.line", name: "_compute_display_name", f: base___compute_display_name },
@@ -89534,6 +91545,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.bank.statement.line", name: "_inherits@get", f: account_bank_statement_line___inherits_get },
     rt::Method { model: "account.bank.statement.line", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.bank.statement.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.bank.statement.line", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.bank.statement.line", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.bank.statement.line", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.bank.statement.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.bank.statement.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.bank.statement.line", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89620,6 +91634,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.cash.rounding", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.cash.rounding", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.cash.rounding", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.cash.rounding", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.cash.rounding", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.cash.rounding", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.cash.rounding", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -89639,6 +91654,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.cash.rounding", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.cash.rounding", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.cash.rounding", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.cash.rounding", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.cash.rounding", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.cash.rounding", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.cash.rounding", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.cash.rounding", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.cash.rounding", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89718,6 +91736,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.chart.template", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.chart.template", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.chart.template", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.chart.template", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.chart.template", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.chart.template", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.chart.template", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -89739,6 +91758,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.chart.template", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.chart.template", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.chart.template", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.chart.template", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.chart.template", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.chart.template", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.chart.template", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.chart.template", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.chart.template", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89819,6 +91841,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.fiscal.position", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.fiscal.position", name: "_check_zip", f: account_fiscal_position___check_zip },
+    rt::Method { model: "account.fiscal.position", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.fiscal.position", name: "_compute_account_map", f: account_fiscal_position___compute_account_map },
     rt::Method { model: "account.fiscal.position", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.fiscal.position", name: "_compute_foreign_vat_header_mode", f: account_fiscal_position___compute_foreign_vat_header_mode },
@@ -89847,6 +91870,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.fiscal.position", name: "_inverse_foreign_vat", f: account_fiscal_position___inverse_foreign_vat },
     rt::Method { model: "account.fiscal.position", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.fiscal.position", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.fiscal.position", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.fiscal.position", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.fiscal.position", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.fiscal.position", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.fiscal.position", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -89927,6 +91953,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position.account", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.fiscal.position.account", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.fiscal.position.account", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.fiscal.position.account", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.fiscal.position.account", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.fiscal.position.account", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.fiscal.position.account", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -89946,6 +91973,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.fiscal.position.account", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.fiscal.position.account", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.fiscal.position.account", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.fiscal.position.account", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.fiscal.position.account", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.fiscal.position.account", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.fiscal.position.account", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.fiscal.position.account", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.fiscal.position.account", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -90023,6 +92053,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.full.reconcile", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.full.reconcile", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.full.reconcile", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.full.reconcile", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.full.reconcile", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.full.reconcile", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.full.reconcile", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -90042,6 +92073,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.full.reconcile", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.full.reconcile", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.full.reconcile", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.full.reconcile", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.full.reconcile", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.full.reconcile", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.full.reconcile", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.full.reconcile", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.full.reconcile", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -90120,6 +92154,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.group", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.group", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.group", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.group", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.group", name: "_compute_code_prefix_end", f: account_group___compute_code_prefix_end },
     rt::Method { model: "account.group", name: "_compute_code_prefix_start", f: account_group___compute_code_prefix_start },
     rt::Method { model: "account.group", name: "_compute_display_name", f: account_group___compute_display_name },
@@ -90142,6 +92177,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.group", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.group", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.group", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.group", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.group", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.group", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.group", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.group", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.group", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -90226,6 +92264,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.journal", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.journal", name: "_check_type_default_account_id_type", f: account_journal___check_type_default_account_id_type },
+    rt::Method { model: "account.journal", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.journal", name: "_compute_access_url", f: portal_mixin___compute_access_url },
     rt::Method { model: "account.journal", name: "_compute_accounting_date", f: account_journal___compute_accounting_date },
     rt::Method { model: "account.journal", name: "_compute_available_invoice_template_pdf_report_ids", f: account_journal___compute_available_invoice_template_pdf_report_ids },
@@ -90286,6 +92325,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.journal", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
     rt::Method { model: "account.journal", name: "_is_payment_method_available", f: account_journal___is_payment_method_available },
+    rt::Method { model: "account.journal", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.journal", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.journal", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.journal", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.journal", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "account.journal", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -90331,8 +92373,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "account.journal", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "account.journal", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "account.journal", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "account.journal", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "account.journal", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "account.journal", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "account.journal", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.journal", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.journal", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -90427,6 +92471,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal.group", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.journal.group", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.journal.group", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.journal.group", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.journal.group", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.journal.group", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.journal.group", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -90446,6 +92491,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal.group", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.journal.group", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.journal.group", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.journal.group", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.journal.group", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.journal.group", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.journal.group", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.journal.group", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.journal.group", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -90522,6 +92570,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.lock_exception", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.lock_exception", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.lock_exception", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.lock_exception", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.lock_exception", name: "_compute_lock_dates", f: account_lock_exception___compute_lock_dates },
     rt::Method { model: "account.lock_exception", name: "_compute_state", f: account_lock_exception___compute_state },
     rt::Method { model: "account.lock_exception", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -90543,6 +92592,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.lock_exception", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.lock_exception", name: "_invalidate_affected_user_lock_dates", f: account_lock_exception___invalidate_affected_user_lock_dates },
     rt::Method { model: "account.lock_exception", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.lock_exception", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.lock_exception", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.lock_exception", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.lock_exception", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.lock_exception", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.lock_exception", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -90645,6 +92697,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.move", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.move", name: "_check_total_amount", f: account_move___check_total_amount },
+    rt::Method { model: "account.move", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.move", name: "_cleanup_write_orm_values", f: account_move___cleanup_write_orm_values },
     rt::Method { model: "account.move", name: "_collect_tax_cash_basis_values", f: account_move___collect_tax_cash_basis_values },
     rt::Method { model: "account.move", name: "_compute_abnormal_warnings", f: account_move___compute_abnormal_warnings },
@@ -90894,6 +92947,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_is_ready_to_be_sent", f: account_move___is_ready_to_be_sent },
     rt::Method { model: "account.move", name: "_is_user_able_to_review", f: account_move___is_user_able_to_review },
     rt::Method { model: "account.move", name: "_link_bill_origin_to_purchase_orders", f: account_move___link_bill_origin_to_purchase_orders },
+    rt::Method { model: "account.move", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.move", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.move", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.move", name: "_locked_increment", f: sequence_mixin___locked_increment },
     rt::Method { model: "account.move", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.move", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
@@ -90945,8 +93001,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "account.move", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "account.move", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "account.move", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "account.move", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "account.move", name: "_notify_get_recipients_groups", f: account_move___notify_get_recipients_groups },
+    rt::Method { model: "account.move", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "account.move", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.move", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.move", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -91185,6 +93243,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_check_reconciliation", f: account_move_line___check_reconciliation },
     rt::Method { model: "account.move.line", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.move.line", name: "_check_tax_lock_date", f: account_move_line___check_tax_lock_date },
+    rt::Method { model: "account.move.line", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.move.line", name: "_clean_stale_analytic_distributions", f: analytic_mixin___clean_stale_analytic_distributions },
     rt::Method { model: "account.move.line", name: "_compute_account_id", f: account_move_line___compute_account_id },
     rt::Method { model: "account.move.line", name: "_compute_allowed_uom_ids", f: account_move_line___compute_allowed_uom_ids },
@@ -91269,6 +93328,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.line", name: "_inverse_product_id", f: account_move_line___inverse_product_id },
     rt::Method { model: "account.move.line", name: "_inverse_reconciled_lines_ids", f: account_move_line___inverse_reconciled_lines_ids },
     rt::Method { model: "account.move.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.move.line", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.move.line", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.move.line", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.move.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.move.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.move.line", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -91389,6 +93451,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.reversal", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.move.reversal", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.move.reversal", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.move.reversal", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.move.reversal", name: "_compute_available_journal_ids", f: account_move_reversal___compute_available_journal_ids },
     rt::Method { model: "account.move.reversal", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.move.reversal", name: "_compute_from_moves", f: account_move_reversal___compute_from_moves },
@@ -91411,6 +93474,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.reversal", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.move.reversal", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.move.reversal", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.move.reversal", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.move.reversal", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.move.reversal", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.move.reversal", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.move.reversal", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.move.reversal", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -91496,6 +93562,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.move.send", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.move.send", name: "_check_sending_data", f: account_move_send___check_sending_data },
+    rt::Method { model: "account.move.send", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.move.send", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.move.send", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.move.send", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -91552,6 +93619,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send", name: "_is_applicable_to_company", f: account_move_send___is_applicable_to_company },
     rt::Method { model: "account.move.send", name: "_is_applicable_to_move", f: account_move_send___is_applicable_to_move },
     rt::Method { model: "account.move.send", name: "_link_invoice_documents", f: account_move_send___link_invoice_documents },
+    rt::Method { model: "account.move.send", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.move.send", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.move.send", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.move.send", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.move.send", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.move.send", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -91640,6 +93710,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.batch.wizard", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.move.send.batch.wizard", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.move.send.batch.wizard", name: "_check_sending_data", f: account_move_send___check_sending_data },
+    rt::Method { model: "account.move.send.batch.wizard", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.move.send.batch.wizard", name: "_compute_alerts", f: account_move_send_batch_wizard___compute_alerts },
     rt::Method { model: "account.move.send.batch.wizard", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.move.send.batch.wizard", name: "_compute_summary_data", f: account_move_send_batch_wizard___compute_summary_data },
@@ -91698,6 +93769,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.batch.wizard", name: "_is_applicable_to_company", f: account_move_send___is_applicable_to_company },
     rt::Method { model: "account.move.send.batch.wizard", name: "_is_applicable_to_move", f: account_move_send___is_applicable_to_move },
     rt::Method { model: "account.move.send.batch.wizard", name: "_link_invoice_documents", f: account_move_send___link_invoice_documents },
+    rt::Method { model: "account.move.send.batch.wizard", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.move.send.batch.wizard", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.move.send.batch.wizard", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.move.send.batch.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.move.send.batch.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.move.send.batch.wizard", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -91789,6 +93863,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.wizard", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.move.send.wizard", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.move.send.wizard", name: "_check_sending_data", f: account_move_send___check_sending_data },
+    rt::Method { model: "account.move.send.wizard", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.move.send.wizard", name: "_compute_alerts", f: account_move_send_wizard___compute_alerts },
     rt::Method { model: "account.move.send.wizard", name: "_compute_attachments_not_supported", f: account_move_send_wizard___compute_attachments_not_supported },
     rt::Method { model: "account.move.send.wizard", name: "_compute_available_pdf_report_ids", f: account_move_send_wizard___compute_available_pdf_report_ids },
@@ -91870,6 +93945,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move.send.wizard", name: "_is_applicable_to_company", f: account_move_send___is_applicable_to_company },
     rt::Method { model: "account.move.send.wizard", name: "_is_applicable_to_move", f: account_move_send___is_applicable_to_move },
     rt::Method { model: "account.move.send.wizard", name: "_link_invoice_documents", f: account_move_send___link_invoice_documents },
+    rt::Method { model: "account.move.send.wizard", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.move.send.wizard", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.move.send.wizard", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.move.send.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.move.send.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.move.send.wizard", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -91956,6 +94034,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.partial.reconcile", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.partial.reconcile", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.partial.reconcile", name: "_check_required_computed_currencies", f: account_partial_reconcile___check_required_computed_currencies },
+    rt::Method { model: "account.partial.reconcile", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.partial.reconcile", name: "_collect_tax_cash_basis_values", f: account_partial_reconcile___collect_tax_cash_basis_values },
     rt::Method { model: "account.partial.reconcile", name: "_compute_company_id", f: account_partial_reconcile___compute_company_id },
     rt::Method { model: "account.partial.reconcile", name: "_compute_display_name", f: base___compute_display_name },
@@ -91983,6 +94062,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.partial.reconcile", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.partial.reconcile", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.partial.reconcile", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.partial.reconcile", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.partial.reconcile", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.partial.reconcile", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.partial.reconcile", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.partial.reconcile", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.partial.reconcile", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -92069,6 +94151,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_check_payment_method_line_id", f: account_payment___check_payment_method_line_id },
     rt::Method { model: "account.payment", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.payment", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.payment", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.payment", name: "_compute_amount_available_for_refund", f: account_payment___compute_amount_available_for_refund },
     rt::Method { model: "account.payment", name: "_compute_amount_company_currency_signed", f: account_payment___compute_amount_company_currency_signed },
     rt::Method { model: "account.payment", name: "_compute_amount_signed", f: account_payment___compute_amount_signed },
@@ -92142,6 +94225,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_inverse_memo", f: account_payment___inverse_memo },
     rt::Method { model: "account.payment", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.payment", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "account.payment", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.payment", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.payment", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.payment", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "account.payment", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -92187,8 +94273,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "account.payment", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "account.payment", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "account.payment", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "account.payment", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "account.payment", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "account.payment", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "account.payment", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.payment", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.payment", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -92301,6 +94389,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.payment.method", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.payment.method", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.payment.method", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.payment.method", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.payment.method", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "account.payment.method", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -92322,6 +94411,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.method", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.payment.method", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.payment.method", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.payment.method", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.payment.method", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.payment.method", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.method", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.payment.method", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -92399,6 +94491,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method.line", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.payment.method.line", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.payment.method.line", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.payment.method.line", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.payment.method.line", name: "_compute_display_name", f: account_payment_method_line___compute_display_name },
     rt::Method { model: "account.payment.method.line", name: "_compute_name", f: account_payment_method_line___compute_name },
     rt::Method { model: "account.payment.method.line", name: "_compute_payment_provider_id", f: account_payment_method_line___compute_payment_provider_id },
@@ -92421,6 +94514,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.method.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.method.line", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.payment.method.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.payment.method.line", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.payment.method.line", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.payment.method.line", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.payment.method.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.method.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.payment.method.line", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -92499,6 +94595,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.register", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.payment.register", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.payment.register", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.payment.register", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.payment.register", name: "_compute_actionable_errors", f: account_payment_register___compute_actionable_errors },
     rt::Method { model: "account.payment.register", name: "_compute_amount", f: account_payment_register___compute_amount },
     rt::Method { model: "account.payment.register", name: "_compute_available_journal_ids", f: account_payment_register___compute_available_journal_ids },
@@ -92564,6 +94661,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.register", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.payment.register", name: "_init_payments", f: account_payment_register___init_payments },
     rt::Method { model: "account.payment.register", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.payment.register", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.payment.register", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.payment.register", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.payment.register", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.register", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.payment.register", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -92645,6 +94745,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.payment.term", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.payment.term", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.payment.term", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.payment.term", name: "_compute_currency_id", f: account_payment_term___compute_currency_id },
     rt::Method { model: "account.payment.term", name: "_compute_discount_computation", f: account_payment_term___compute_discount_computation },
     rt::Method { model: "account.payment.term", name: "_compute_display_name", f: base___compute_display_name },
@@ -92674,6 +94775,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.term", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.payment.term", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.payment.term", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.payment.term", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.payment.term", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.payment.term", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.term", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.payment.term", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -92754,6 +94858,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term.line", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.payment.term.line", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.payment.term.line", name: "_check_valid_char_value", f: account_payment_term_line___check_valid_char_value },
+    rt::Method { model: "account.payment.term.line", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.payment.term.line", name: "_compute_days", f: account_payment_term_line___compute_days },
     rt::Method { model: "account.payment.term.line", name: "_compute_display_days_next_month", f: account_payment_term_line___compute_display_days_next_month },
     rt::Method { model: "account.payment.term.line", name: "_compute_display_name", f: base___compute_display_name },
@@ -92777,6 +94882,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment.term.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.payment.term.line", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.payment.term.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.payment.term.line", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.payment.term.line", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.payment.term.line", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.payment.term.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.payment.term.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.payment.term.line", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -92868,6 +94976,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.tax", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "account.tax", name: "_check_repartition_lines", f: account_tax___check_repartition_lines },
+    rt::Method { model: "account.tax", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.tax", name: "_compute_country_id", f: account_tax___compute_country_id },
     rt::Method { model: "account.tax", name: "_compute_display_alternative_taxes_field", f: account_tax___compute_display_alternative_taxes_field },
     rt::Method { model: "account.tax", name: "_compute_display_name", f: account_tax___compute_display_name },
@@ -92939,6 +95048,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_inverse_tax_group_id", f: account_tax___inverse_tax_group_id },
     rt::Method { model: "account.tax", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "account.tax", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "account.tax", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.tax", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.tax", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.tax", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.tax", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "account.tax", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -92984,8 +95096,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "account.tax", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "account.tax", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "account.tax", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "account.tax", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "account.tax", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "account.tax", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "account.tax", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "account.tax", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "account.tax", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -93101,6 +95215,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.group", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.tax.group", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.tax.group", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.tax.group", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.tax.group", name: "_compute_country_id", f: account_tax_group___compute_country_id },
     rt::Method { model: "account.tax.group", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.tax.group", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -93121,6 +95236,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.group", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.tax.group", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.tax.group", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.tax.group", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.tax.group", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.tax.group", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.tax.group", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.tax.group", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.tax.group", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93198,6 +95316,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.repartition.line", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "account.tax.repartition.line", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "account.tax.repartition.line", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "account.tax.repartition.line", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "account.tax.repartition.line", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "account.tax.repartition.line", name: "_compute_factor", f: account_tax_repartition_line___compute_factor },
     rt::Method { model: "account.tax.repartition.line", name: "_compute_tag_ids_domain", f: account_tax_repartition_line___compute_tag_ids_domain },
@@ -93221,6 +95340,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.tax.repartition.line", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "account.tax.repartition.line", name: "_init_column", f: base___init_column },
     rt::Method { model: "account.tax.repartition.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "account.tax.repartition.line", name: "_load_records", f: base___load_records },
+    rt::Method { model: "account.tax.repartition.line", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "account.tax.repartition.line", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "account.tax.repartition.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "account.tax.repartition.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "account.tax.repartition.line", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93298,6 +95420,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.mixin", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "analytic.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "analytic.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "analytic.mixin", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "analytic.mixin", name: "_clean_stale_analytic_distributions", f: analytic_mixin___clean_stale_analytic_distributions },
     rt::Method { model: "analytic.mixin", name: "_compute_analytic_distribution", f: analytic_mixin___compute_analytic_distribution },
     rt::Method { model: "analytic.mixin", name: "_compute_display_name", f: base___compute_display_name },
@@ -93320,6 +95443,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "analytic.mixin", name: "_init_column", f: base___init_column },
     rt::Method { model: "analytic.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "analytic.mixin", name: "_load_records", f: base___load_records },
+    rt::Method { model: "analytic.mixin", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "analytic.mixin", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "analytic.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "analytic.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "analytic.mixin", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93402,6 +95528,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.plan.fields.mixin", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "analytic.plan.fields.mixin", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_compute_partner_id", f: analytic_plan_fields_mixin___compute_partner_id },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -93426,6 +95553,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "analytic.plan.fields.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_init_column", f: base___init_column },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "analytic.plan.fields.mixin", name: "_load_records", f: base___load_records },
+    rt::Method { model: "analytic.plan.fields.mixin", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "analytic.plan.fields.mixin", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "analytic.plan.fields.mixin", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93504,6 +95634,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "base", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "base", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "base", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "base", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "base", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "base", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "base", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -93523,6 +95654,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "base", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "base", name: "_init_column", f: base___init_column },
     rt::Method { model: "base", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "base", name: "_load_records", f: base___load_records },
+    rt::Method { model: "base", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "base", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "base", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "base", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "base", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93599,6 +95733,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.own", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "change.password.own", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "change.password.own", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "change.password.own", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "change.password.own", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "change.password.own", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "change.password.own", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -93618,6 +95753,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.own", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "change.password.own", name: "_init_column", f: base___init_column },
     rt::Method { model: "change.password.own", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "change.password.own", name: "_load_records", f: base___load_records },
+    rt::Method { model: "change.password.own", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "change.password.own", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "change.password.own", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "change.password.own", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "change.password.own", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93694,6 +95832,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.user", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "change.password.user", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "change.password.user", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "change.password.user", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "change.password.user", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "change.password.user", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "change.password.user", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -93713,6 +95852,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.user", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "change.password.user", name: "_init_column", f: base___init_column },
     rt::Method { model: "change.password.user", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "change.password.user", name: "_load_records", f: base___load_records },
+    rt::Method { model: "change.password.user", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "change.password.user", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "change.password.user", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "change.password.user", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "change.password.user", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93789,6 +95931,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.wizard", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "change.password.wizard", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "change.password.wizard", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "change.password.wizard", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "change.password.wizard", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "change.password.wizard", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "change.password.wizard", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -93808,6 +95951,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "change.password.wizard", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "change.password.wizard", name: "_init_column", f: base___init_column },
     rt::Method { model: "change.password.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "change.password.wizard", name: "_load_records", f: base___load_records },
+    rt::Method { model: "change.password.wizard", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "change.password.wizard", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "change.password.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "change.password.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "change.password.wizard", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93884,6 +96030,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "decimal.precision", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "decimal.precision", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "decimal.precision", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "decimal.precision", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "decimal.precision", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "decimal.precision", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "decimal.precision", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -93903,6 +96050,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "decimal.precision", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "decimal.precision", name: "_init_column", f: base___init_column },
     rt::Method { model: "decimal.precision", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "decimal.precision", name: "_load_records", f: base___load_records },
+    rt::Method { model: "decimal.precision", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "decimal.precision", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "decimal.precision", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "decimal.precision", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "decimal.precision", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -93982,6 +96132,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.address.mixin", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "format.address.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "format.address.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "format.address.mixin", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "format.address.mixin", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "format.address.mixin", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "format.address.mixin", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -94001,6 +96152,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.address.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "format.address.mixin", name: "_init_column", f: base___init_column },
     rt::Method { model: "format.address.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "format.address.mixin", name: "_load_records", f: base___load_records },
+    rt::Method { model: "format.address.mixin", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "format.address.mixin", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "format.address.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "format.address.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "format.address.mixin", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94077,6 +96231,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.vat.label.mixin", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "format.vat.label.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "format.vat.label.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "format.vat.label.mixin", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "format.vat.label.mixin", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "format.vat.label.mixin", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "format.vat.label.mixin", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -94096,6 +96251,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "format.vat.label.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "format.vat.label.mixin", name: "_init_column", f: base___init_column },
     rt::Method { model: "format.vat.label.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "format.vat.label.mixin", name: "_load_records", f: base___load_records },
+    rt::Method { model: "format.vat.label.mixin", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "format.vat.label.mixin", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "format.vat.label.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "format.vat.label.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "format.vat.label.mixin", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94173,6 +96331,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_url", name: "_check_path", f: ir_actions_actions___check_path },
     rt::Method { model: "ir.actions.act_url", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.act_url", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.act_url", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.act_url", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.act_url", name: "_compute_xml_id", f: ir_actions_actions___compute_xml_id },
     rt::Method { model: "ir.actions.act_url", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -94196,6 +96355,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_url", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.act_url", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.act_url", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.act_url", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.act_url", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.act_url", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.act_url", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.act_url", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.act_url", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94280,6 +96442,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.act_window", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "ir.actions.act_window", name: "_check_view_mode", f: ir_actions_act_window___check_view_mode },
+    rt::Method { model: "ir.actions.act_window", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.act_window", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.act_window", name: "_compute_embedded_actions", f: ir_actions_act_window___compute_embedded_actions },
     rt::Method { model: "ir.actions.act_window", name: "_compute_views", f: ir_actions_act_window___compute_views },
@@ -94306,6 +96469,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.act_window", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.act_window", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.act_window", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.act_window", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.act_window", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.act_window", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.act_window", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.act_window", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94388,6 +96554,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window.view", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.actions.act_window.view", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.act_window.view", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.act_window.view", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.act_window.view", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.act_window.view", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.actions.act_window.view", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -94407,6 +96574,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window.view", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.act_window.view", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.act_window.view", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.act_window.view", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.act_window.view", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.act_window.view", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.act_window.view", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.act_window.view", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.act_window.view", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94487,6 +96657,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window_close", name: "_check_path", f: ir_actions_actions___check_path },
     rt::Method { model: "ir.actions.act_window_close", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.act_window_close", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.act_window_close", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.act_window_close", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.act_window_close", name: "_compute_xml_id", f: ir_actions_actions___compute_xml_id },
     rt::Method { model: "ir.actions.act_window_close", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -94510,6 +96681,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.act_window_close", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.act_window_close", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.act_window_close", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.act_window_close", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.act_window_close", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.act_window_close", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.act_window_close", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.act_window_close", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.act_window_close", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94592,6 +96766,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.actions", name: "_check_path", f: ir_actions_actions___check_path },
     rt::Method { model: "ir.actions.actions", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.actions", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.actions", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.actions", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.actions", name: "_compute_xml_id", f: ir_actions_actions___compute_xml_id },
     rt::Method { model: "ir.actions.actions", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -94615,6 +96790,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.actions", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.actions", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.actions", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.actions", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.actions", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.actions", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.actions", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.actions", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.actions", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94697,6 +96875,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.client", name: "_check_path", f: ir_actions_actions___check_path },
     rt::Method { model: "ir.actions.client", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.client", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.client", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.client", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.client", name: "_compute_xml_id", f: ir_actions_actions___compute_xml_id },
     rt::Method { model: "ir.actions.client", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -94720,6 +96899,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.client", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.client", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.client", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.client", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.client", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.client", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.client", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.client", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.client", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94803,6 +96985,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "_check_path", f: ir_actions_actions___check_path },
     rt::Method { model: "ir.actions.report", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.report", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.report", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.report", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.report", name: "_compute_model_id", f: ir_actions_report___compute_model_id },
     rt::Method { model: "ir.actions.report", name: "_compute_xml_id", f: ir_actions_actions___compute_xml_id },
@@ -94830,6 +97013,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.report", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.report", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.report", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.report", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.report", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.report", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.report", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.report", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.report", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -94921,6 +97107,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server", name: "_check_path", f: ir_actions_actions___check_path },
     rt::Method { model: "ir.actions.server", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.server", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.server", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.server", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.server", name: "_compute_name", f: ir_actions_server___compute_name },
     rt::Method { model: "ir.actions.server", name: "_compute_xml_id", f: ir_actions_actions___compute_xml_id },
@@ -94946,6 +97133,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.server", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.server", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.server", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.server", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.server", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.server", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.server", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.server", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95028,6 +97218,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server.history", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.actions.server.history", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.server.history", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.server.history", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.server.history", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.actions.server.history", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "ir.actions.server.history", name: "_convert_to_write", f: base___convert_to_write },
@@ -95046,6 +97237,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.server.history", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.server.history", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.server.history", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.server.history", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.server.history", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.server.history", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.server.history", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.server.history", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.server.history", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95123,6 +97317,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.todo", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.actions.todo", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.actions.todo", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.actions.todo", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.actions.todo", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.actions.todo", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.actions.todo", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -95142,6 +97337,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.actions.todo", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.actions.todo", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.actions.todo", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.actions.todo", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.actions.todo", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.actions.todo", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.actions.todo", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.actions.todo", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.actions.todo", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95223,6 +97421,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.config_parameter", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.config_parameter", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.config_parameter", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.config_parameter", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.config_parameter", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.config_parameter", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.config_parameter", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -95243,6 +97442,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.config_parameter", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.config_parameter", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.config_parameter", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.config_parameter", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.config_parameter", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.config_parameter", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.config_parameter", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.config_parameter", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.config_parameter", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95324,6 +97526,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.cron", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.cron", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.cron", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.cron", name: "_commit_progress", f: ir_cron___commit_progress },
     rt::Method { model: "ir.cron", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.cron", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -95344,6 +97547,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron", name: "_inherits@get", f: ir_cron___inherits_get },
     rt::Method { model: "ir.cron", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.cron", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.cron", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.cron", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.cron", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.cron", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.cron", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.cron", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95426,6 +97632,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.progress", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.cron.progress", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.cron.progress", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.cron.progress", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.cron.progress", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.cron.progress", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.cron.progress", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -95445,6 +97652,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.progress", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.cron.progress", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.cron.progress", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.cron.progress", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.cron.progress", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.cron.progress", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.cron.progress", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.cron.progress", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.cron.progress", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95522,6 +97732,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.trigger", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.cron.trigger", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.cron.trigger", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.cron.trigger", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.cron.trigger", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.cron.trigger", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.cron.trigger", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -95541,6 +97752,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.cron.trigger", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.cron.trigger", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.cron.trigger", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.cron.trigger", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.cron.trigger", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.cron.trigger", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.cron.trigger", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.cron.trigger", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.cron.trigger", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95619,6 +97833,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.default", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.default", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.default", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.default", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.default", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.default", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.default", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -95640,6 +97855,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.default", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.default", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.default", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.default", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.default", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.default", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.default", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.default", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.default", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95721,6 +97939,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.embedded.actions", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.embedded.actions", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.embedded.actions", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.embedded.actions", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.embedded.actions", name: "_compute_display_name", f: ir_embedded_actions___compute_display_name },
     rt::Method { model: "ir.embedded.actions", name: "_compute_is_deletable", f: ir_embedded_actions___compute_is_deletable },
     rt::Method { model: "ir.embedded.actions", name: "_compute_is_visible", f: ir_embedded_actions___compute_is_visible },
@@ -95743,6 +97962,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.embedded.actions", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.embedded.actions", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.embedded.actions", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.embedded.actions", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.embedded.actions", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.embedded.actions", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.embedded.actions", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.embedded.actions", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.embedded.actions", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95822,6 +98044,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.model", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.model", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.model", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.model", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.model", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.model", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -95843,6 +98066,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.model", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.model", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.model", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.model", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.model", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.model", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -95919,6 +98145,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.access", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.model.access", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.model.access", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.model.access", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.model.access", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.model.access", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.model.access", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -95939,6 +98166,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.access", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.access", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.model.access", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.model.access", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.model.access", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.model.access", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.model.access", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.access", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.model.access", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96022,6 +98252,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.constraint", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.model.constraint", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.model.constraint", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.model.constraint", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.model.constraint", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.model.constraint", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.model.constraint", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -96041,6 +98272,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.constraint", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.constraint", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.model.constraint", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.model.constraint", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.model.constraint", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.model.constraint", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.model.constraint", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.constraint", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.model.constraint", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96118,6 +98352,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.data", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.model.data", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.model.data", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.model.data", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.model.data", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.model.data", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "ir.model.data", name: "_convert_to_write", f: base___convert_to_write },
@@ -96136,6 +98371,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.data", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.data", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.model.data", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.model.data", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.model.data", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.model.data", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.model.data", name: "_lookup_xmlids", f: ir_model_data___lookup_xmlids },
     rt::Method { model: "ir.model.data", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.data", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.model.data", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96176,6 +98415,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.data", name: "_translate@get", f: base___translate_get },
     rt::Method { model: "ir.model.data", name: "_traverse_related_sql", f: base___traverse_related_sql },
     rt::Method { model: "ir.model.data", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.model.data", name: "_update_xmlids", f: ir_model_data___update_xmlids },
     rt::Method { model: "ir.model.data", name: "_validate_properties_definition", f: base___validate_properties_definition },
     rt::Method { model: "ir.model.data", name: "_xmlid_lookup", f: ir_model_data___xmlid_lookup },
     rt::Method { model: "ir.model.data", name: "_xmlid_to_res_id", f: ir_model_data___xmlid_to_res_id },
@@ -96215,6 +98455,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.model.fields", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.model.fields", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.model.fields", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.model.fields", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.model.fields", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "ir.model.fields", name: "_convert_to_write", f: base___convert_to_write },
@@ -96236,6 +98477,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.fields", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.model.fields", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.model.fields", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.model.fields", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.model.fields", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.model.fields", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.fields", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.model.fields", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96314,6 +98558,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields.selection", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.model.fields.selection", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.model.fields.selection", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.model.fields.selection", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.model.fields.selection", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.model.fields.selection", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.model.fields.selection", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -96333,6 +98578,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.fields.selection", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.fields.selection", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.model.fields.selection", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.model.fields.selection", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.model.fields.selection", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.model.fields.selection", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.model.fields.selection", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.fields.selection", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.model.fields.selection", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96409,6 +98657,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.inherit", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.model.inherit", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.model.inherit", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.model.inherit", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.model.inherit", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.model.inherit", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.model.inherit", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -96428,6 +98677,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.inherit", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.inherit", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.model.inherit", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.model.inherit", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.model.inherit", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.model.inherit", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.model.inherit", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.inherit", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.model.inherit", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96504,6 +98756,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.relation", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.model.relation", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.model.relation", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.model.relation", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.model.relation", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.model.relation", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.model.relation", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -96523,6 +98776,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.relation", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.model.relation", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.model.relation", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.model.relation", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.model.relation", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.model.relation", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.model.relation", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.model.relation", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.model.relation", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96587,6 +98843,2186 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.model.relation", name: "update", f: base__update },
     rt::Method { model: "ir.model.relation", name: "web_read", f: base__web_read },
     rt::Method { model: "ir.model.relation", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb", name: "_description@get", f: ir_qweb___description_get },
+    rt::Method { model: "ir.qweb", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb", name: "_name@get", f: ir_qweb___name_get },
+    rt::Method { model: "ir.qweb", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb", name: "_prepare_environment", f: ir_qweb___prepare_environment },
+    rt::Method { model: "ir.qweb", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb", name: "_render", f: ir_qweb___render },
+    rt::Method { model: "ir.qweb", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field", name: "_description@get", f: ir_qweb_field___description_get },
+    rt::Method { model: "ir.qweb.field", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field", name: "_name@get", f: ir_qweb_field___name_get },
+    rt::Method { model: "ir.qweb.field", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_description@get", f: ir_qweb_field_barcode___description_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_name@get", f: ir_qweb_field_barcode___name_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.barcode", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.barcode", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.barcode", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.barcode", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.barcode", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.barcode", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.barcode", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.barcode", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.barcode", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.barcode", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.barcode", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.barcode", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.barcode", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.barcode", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.barcode", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.barcode", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.barcode", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.barcode", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.barcode", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.barcode", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.barcode", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.barcode", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.barcode", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.barcode", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.contact", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.contact", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.contact", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.contact", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.contact", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.contact", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.contact", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.contact", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.contact", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.contact", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.contact", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.contact", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.contact", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.contact", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.contact", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.contact", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.contact", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.contact", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_description@get", f: ir_qweb_field_contact___description_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.contact", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.contact", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.contact", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.contact", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.contact", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.contact", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.contact", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.contact", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.contact", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.contact", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.contact", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.contact", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.contact", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.contact", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.contact", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.contact", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.contact", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.contact", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_name@get", f: ir_qweb_field_contact___name_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.contact", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.contact", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.contact", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.contact", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.contact", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.contact", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.contact", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.contact", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.contact", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.contact", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.contact", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.contact", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.contact", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.contact", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.contact", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.contact", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.contact", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.contact", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.contact", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.contact", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.contact", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.contact", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.contact", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.contact", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.contact", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.contact", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.contact", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.contact", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.contact", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.contact", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.contact", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.contact", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.contact", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.contact", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.contact", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.contact", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.contact", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.date", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.date", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.date", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.date", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.date", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.date", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.date", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.date", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.date", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.date", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.date", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.date", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.date", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.date", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.date", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.date", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.date", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.date", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_description@get", f: ir_qweb_field_date___description_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.date", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.date", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.date", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.date", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.date", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.date", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.date", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.date", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.date", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.date", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.date", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.date", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.date", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.date", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.date", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.date", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.date", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.date", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_name@get", f: ir_qweb_field_date___name_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.date", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.date", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.date", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.date", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.date", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.date", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.date", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.date", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.date", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.date", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.date", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.date", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.date", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.date", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.date", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.date", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.date", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.date", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.date", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.date", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.date", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.date", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.date", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.date", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.date", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.date", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.date", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.date", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.date", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.date", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.date", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.date", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.date", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.date", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.date", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.date", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.date", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_description@get", f: ir_qweb_field_datetime___description_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_name@get", f: ir_qweb_field_datetime___name_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.datetime", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.datetime", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.datetime", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.datetime", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.datetime", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.datetime", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.datetime", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.datetime", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.datetime", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.datetime", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.datetime", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.datetime", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.datetime", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.datetime", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.datetime", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.datetime", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.datetime", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.datetime", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.datetime", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.datetime", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.datetime", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.datetime", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.datetime", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.datetime", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.duration", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.duration", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.duration", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.duration", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.duration", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.duration", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.duration", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.duration", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.duration", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.duration", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.duration", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.duration", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.duration", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.duration", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.duration", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.duration", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.duration", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.duration", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_description@get", f: ir_qweb_field_duration___description_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.duration", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.duration", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.duration", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.duration", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.duration", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.duration", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.duration", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.duration", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.duration", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.duration", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.duration", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.duration", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.duration", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.duration", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.duration", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.duration", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.duration", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.duration", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_name@get", f: ir_qweb_field_duration___name_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.duration", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.duration", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.duration", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.duration", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.duration", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.duration", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.duration", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.duration", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.duration", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.duration", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.duration", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.duration", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.duration", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.duration", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.duration", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.duration", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.duration", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.duration", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.duration", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.duration", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.duration", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.duration", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.duration", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.duration", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.duration", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.duration", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.duration", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.duration", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.duration", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.duration", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.duration", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.duration", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.duration", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.duration", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.duration", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.duration", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.duration", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.float", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.float", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.float", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.float", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.float", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.float", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.float", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.float", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.float", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.float", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.float", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.float", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.float", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.float", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.float", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.float", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.float", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.float", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_description@get", f: ir_qweb_field_float___description_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.float", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.float", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.float", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.float", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.float", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.float", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.float", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.float", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.float", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.float", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.float", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.float", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.float", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.float", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.float", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.float", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.float", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.float", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_name@get", f: ir_qweb_field_float___name_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.float", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.float", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.float", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.float", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.float", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.float", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.float", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.float", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.float", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.float", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.float", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.float", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.float", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.float", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.float", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.float", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.float", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.float", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.float", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.float", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.float", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.float", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.float", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.float", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.float", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.float", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.float", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.float", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.float", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.float", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.float", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.float", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.float", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.float", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.float", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.float", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.float", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_description@get", f: ir_qweb_field_float_time___description_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_name@get", f: ir_qweb_field_float_time___name_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.float_time", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.float_time", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.float_time", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.float_time", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.float_time", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.float_time", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.float_time", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.float_time", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.float_time", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.float_time", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.float_time", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.float_time", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.float_time", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.float_time", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.float_time", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.float_time", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.float_time", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.float_time", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.float_time", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.float_time", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.float_time", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.float_time", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.float_time", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.float_time", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.html", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.html", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.html", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.html", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.html", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.html", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.html", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.html", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.html", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.html", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.html", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.html", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.html", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.html", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.html", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.html", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.html", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.html", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_description@get", f: ir_qweb_field_html___description_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.html", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.html", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.html", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.html", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.html", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.html", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.html", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.html", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.html", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.html", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.html", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.html", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.html", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.html", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.html", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.html", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.html", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.html", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_name@get", f: ir_qweb_field_html___name_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.html", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.html", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.html", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.html", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.html", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.html", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.html", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.html", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.html", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.html", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.html", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.html", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.html", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.html", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.html", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.html", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.html", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.html", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.html", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.html", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.html", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.html", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.html", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.html", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.html", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.html", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.html", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.html", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.html", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.html", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.html", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.html", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.html", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.html", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.html", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.html", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.html", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.image", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.image", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.image", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.image", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.image", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.image", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.image", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.image", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.image", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.image", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.image", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.image", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.image", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.image", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.image", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.image", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.image", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.image", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_description@get", f: ir_qweb_field_image___description_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.image", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.image", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.image", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.image", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.image", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.image", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.image", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.image", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.image", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.image", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.image", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.image", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.image", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.image", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.image", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.image", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.image", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.image", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_name@get", f: ir_qweb_field_image___name_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.image", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.image", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.image", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.image", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.image", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.image", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.image", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.image", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.image", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.image", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.image", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.image", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.image", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.image", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.image", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.image", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.image", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.image", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.image", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.image", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.image", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.image", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.image", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.image", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.image", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.image", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.image", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.image", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.image", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.image", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.image", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.image", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.image", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.image", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.image", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.image", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.image", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_description@get", f: ir_qweb_field_image_url___description_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_name@get", f: ir_qweb_field_image_url___name_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.image_url", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.image_url", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.image_url", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.image_url", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.image_url", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.image_url", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.image_url", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.image_url", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.image_url", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.image_url", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.image_url", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.image_url", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.image_url", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.image_url", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.image_url", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.image_url", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.image_url", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.image_url", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.image_url", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.image_url", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.image_url", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.image_url", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.image_url", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.image_url", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.integer", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.integer", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.integer", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.integer", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.integer", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.integer", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.integer", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.integer", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.integer", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.integer", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.integer", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.integer", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.integer", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.integer", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.integer", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.integer", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.integer", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.integer", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_description@get", f: ir_qweb_field_integer___description_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.integer", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.integer", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.integer", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.integer", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.integer", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.integer", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.integer", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.integer", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.integer", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.integer", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.integer", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.integer", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.integer", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.integer", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.integer", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.integer", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.integer", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.integer", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_name@get", f: ir_qweb_field_integer___name_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.integer", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.integer", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.integer", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.integer", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.integer", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.integer", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.integer", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.integer", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.integer", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.integer", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.integer", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.integer", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.integer", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.integer", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.integer", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.integer", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.integer", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.integer", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.integer", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.integer", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.integer", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.integer", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.integer", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.integer", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.integer", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.integer", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.integer", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.integer", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.integer", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.integer", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.integer", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.integer", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.integer", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.integer", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.integer", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.integer", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.integer", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_description@get", f: ir_qweb_field_many2many___description_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_name@get", f: ir_qweb_field_many2many___name_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.many2many", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.many2many", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.many2many", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.many2many", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.many2many", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.many2many", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.many2many", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.many2many", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.many2many", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.many2many", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.many2many", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.many2many", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.many2many", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.many2many", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.many2many", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.many2many", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.many2many", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.many2many", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.many2many", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.many2many", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.many2many", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.many2many", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.many2many", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.many2many", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_description@get", f: ir_qweb_field_many2one___description_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_name@get", f: ir_qweb_field_many2one___name_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.many2one", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.many2one", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.many2one", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.many2one", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.many2one", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.many2one", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.many2one", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.many2one", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.many2one", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.many2one", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.many2one", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.many2one", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.many2one", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.many2one", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.many2one", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.many2one", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.many2one", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.many2one", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.many2one", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.many2one", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.many2one", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.many2one", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.many2one", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.many2one", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_description@get", f: ir_qweb_field_monetary___description_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_name@get", f: ir_qweb_field_monetary___name_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.monetary", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.monetary", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.monetary", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.monetary", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.monetary", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.monetary", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.monetary", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.monetary", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.monetary", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.monetary", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.monetary", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.monetary", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.monetary", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.monetary", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.monetary", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.monetary", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.monetary", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.monetary", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.monetary", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.monetary", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.monetary", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.monetary", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.monetary", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.monetary", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_description@get", f: ir_qweb_field_one2many___description_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_name@get", f: ir_qweb_field_one2many___name_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.one2many", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.one2many", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.one2many", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.one2many", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.one2many", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.one2many", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.one2many", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.one2many", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.one2many", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.one2many", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.one2many", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.one2many", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.one2many", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.one2many", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.one2many", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.one2many", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.one2many", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.one2many", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.one2many", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.one2many", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.one2many", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.one2many", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.one2many", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.one2many", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_description@get", f: ir_qweb_field_qweb___description_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_name@get", f: ir_qweb_field_qweb___name_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.qweb", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.qweb", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.qweb", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.qweb", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.qweb", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.qweb", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.qweb", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.qweb", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.qweb", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.qweb", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.qweb", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.qweb", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.qweb", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.qweb", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.qweb", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.qweb", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.qweb", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.qweb", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.qweb", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.qweb", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.qweb", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.qweb", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.qweb", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.qweb", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.relative", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.relative", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.relative", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.relative", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.relative", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.relative", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.relative", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.relative", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.relative", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.relative", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.relative", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.relative", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.relative", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.relative", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.relative", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.relative", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.relative", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.relative", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_description@get", f: ir_qweb_field_relative___description_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.relative", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.relative", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.relative", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.relative", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.relative", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.relative", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.relative", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.relative", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.relative", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.relative", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.relative", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.relative", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.relative", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.relative", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.relative", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.relative", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.relative", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.relative", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_name@get", f: ir_qweb_field_relative___name_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.relative", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.relative", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.relative", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.relative", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.relative", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.relative", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.relative", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.relative", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.relative", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.relative", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.relative", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.relative", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.relative", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.relative", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.relative", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.relative", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.relative", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.relative", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.relative", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.relative", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.relative", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.relative", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.relative", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.relative", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.relative", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.relative", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.relative", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.relative", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.relative", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.relative", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.relative", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.relative", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.relative", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.relative", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.relative", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.relative", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.relative", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.selection", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.selection", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.selection", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.selection", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.selection", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.selection", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.selection", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.selection", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.selection", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.selection", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.selection", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.selection", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.selection", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.selection", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.selection", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.selection", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.selection", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.selection", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_description@get", f: ir_qweb_field_selection___description_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.selection", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.selection", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.selection", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.selection", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.selection", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.selection", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.selection", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.selection", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.selection", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.selection", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.selection", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.selection", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.selection", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.selection", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.selection", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.selection", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.selection", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.selection", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_name@get", f: ir_qweb_field_selection___name_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.selection", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.selection", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.selection", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.selection", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.selection", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.selection", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.selection", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.selection", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.selection", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.selection", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.selection", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.selection", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.selection", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.selection", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.selection", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.selection", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.selection", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.selection", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.selection", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.selection", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.selection", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.selection", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.selection", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.selection", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.selection", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.selection", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.selection", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.selection", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.selection", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.selection", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.selection", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.selection", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.selection", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.selection", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.selection", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.selection", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.selection", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.text", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.text", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.text", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.text", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.text", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.text", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.text", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.text", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.text", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.text", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.text", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.text", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.text", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.text", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.text", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.text", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.text", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.text", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_description@get", f: ir_qweb_field_text___description_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.text", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.text", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.text", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.text", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.text", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.text", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.text", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.text", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.text", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.text", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.text", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.text", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.text", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.text", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.text", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.text", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.text", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.text", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_name@get", f: ir_qweb_field_text___name_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.text", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.text", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.text", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.text", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.text", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.text", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.text", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.text", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.text", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.text", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.text", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.text", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.text", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.text", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.text", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.text", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.text", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.text", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.text", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.text", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.text", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.text", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.text", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.text", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.text", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.text", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.text", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.text", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.text", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.text", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.text", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.text", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.text", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.text", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.text", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.text", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.text", name: "with_user", f: base__with_user },
+    rt::Method { model: "ir.qweb.field.time", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "ir.qweb.field.time", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "ir.qweb.field.time", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "ir.qweb.field.time", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "ir.qweb.field.time", name: "_as_query", f: base___as_query },
+    rt::Method { model: "ir.qweb.field.time", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "ir.qweb.field.time", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_check_access", f: base___check_access },
+    rt::Method { model: "ir.qweb.field.time", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "ir.qweb.field.time", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "ir.qweb.field.time", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "ir.qweb.field.time", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "ir.qweb.field.time", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.qweb.field.time", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "ir.qweb.field.time", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "ir.qweb.field.time", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "ir.qweb.field.time", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "ir.qweb.field.time", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "ir.qweb.field.time", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_description@get", f: ir_qweb_field_time___description_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "ir.qweb.field.time", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "ir.qweb.field.time", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "ir.qweb.field.time", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "ir.qweb.field.time", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "ir.qweb.field.time", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "ir.qweb.field.time", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "ir.qweb.field.time", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.qweb.field.time", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "ir.qweb.field.time", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "ir.qweb.field.time", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_init_column", f: base___init_column },
+    rt::Method { model: "ir.qweb.field.time", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.qweb.field.time", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.qweb.field.time", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.qweb.field.time", name: "_load_records_write", f: base___load_records_write },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "ir.qweb.field.time", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "ir.qweb.field.time", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "ir.qweb.field.time", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "ir.qweb.field.time", name: "_module@get", f: base___module_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_name@get", f: ir_qweb_field_time___name_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "ir.qweb.field.time", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "ir.qweb.field.time", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "ir.qweb.field.time", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "ir.qweb.field.time", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "ir.qweb.field.time", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "ir.qweb.field.time", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "ir.qweb.field.time", name: "_read_format", f: base___read_format },
+    rt::Method { model: "ir.qweb.field.time", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_search", f: base___search },
+    rt::Method { model: "ir.qweb.field.time", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "ir.qweb.field.time", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "ir.qweb.field.time", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "ir.qweb.field.time", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "ir.qweb.field.time", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "ir.qweb.field.time", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "ir.qweb.field.time", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "ir.qweb.field.time", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "ir.qweb.field.time", name: "check_access", f: base__check_access },
+    rt::Method { model: "ir.qweb.field.time", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "ir.qweb.field.time", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "ir.qweb.field.time", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "ir.qweb.field.time", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "ir.qweb.field.time", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "ir.qweb.field.time", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "ir.qweb.field.time", name: "has_access", f: base__has_access },
+    rt::Method { model: "ir.qweb.field.time", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "ir.qweb.field.time", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "ir.qweb.field.time", name: "onchange", f: base__onchange },
+    rt::Method { model: "ir.qweb.field.time", name: "read", f: base__read },
+    rt::Method { model: "ir.qweb.field.time", name: "search", f: base__search },
+    rt::Method { model: "ir.qweb.field.time", name: "search_count", f: base__search_count },
+    rt::Method { model: "ir.qweb.field.time", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "ir.qweb.field.time", name: "search_read", f: base__search_read },
+    rt::Method { model: "ir.qweb.field.time", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "ir.qweb.field.time", name: "unlink", f: base__unlink },
+    rt::Method { model: "ir.qweb.field.time", name: "update", f: base__update },
+    rt::Method { model: "ir.qweb.field.time", name: "web_read", f: base__web_read },
+    rt::Method { model: "ir.qweb.field.time", name: "with_user", f: base__with_user },
     rt::Method { model: "ir.rule", name: "_MODES@get", f: ir_rule___MODES_get },
     rt::Method { model: "ir.rule", name: "_add_sql_constraints", f: base___add_sql_constraints },
     rt::Method { model: "ir.rule", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
@@ -96601,6 +101037,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.rule", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.rule", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.rule", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.rule", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.rule", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.rule", name: "_compute_domain", f: ir_rule___compute_domain },
     rt::Method { model: "ir.rule", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -96624,6 +101061,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.rule", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.rule", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.rule", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.rule", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.rule", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.rule", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.rule", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.rule", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.rule", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96704,6 +101144,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.sequence", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.sequence", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.sequence", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.sequence", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.sequence", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.sequence", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -96726,6 +101167,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.sequence", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.sequence", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.sequence", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.sequence", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.sequence", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.sequence", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.sequence", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.sequence", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96812,6 +101256,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence.date_range", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.sequence.date_range", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.sequence.date_range", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.sequence.date_range", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.sequence.date_range", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.sequence.date_range", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.sequence.date_range", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -96832,6 +101277,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.sequence.date_range", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.sequence.date_range", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.sequence.date_range", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.sequence.date_range", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.sequence.date_range", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.sequence.date_range", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.sequence.date_range", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.sequence.date_range", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.sequence.date_range", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -96917,6 +101365,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.ui.view", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "ir.ui.view", name: "_check_xml", f: ir_ui_view___check_xml },
+    rt::Method { model: "ir.ui.view", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.ui.view", name: "_compute_arch", f: ir_ui_view___compute_arch },
     rt::Method { model: "ir.ui.view", name: "_compute_arch_base", f: ir_ui_view___compute_arch_base },
     rt::Method { model: "ir.ui.view", name: "_compute_defaults", f: ir_ui_view___compute_defaults },
@@ -96939,6 +101388,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view", name: "_get_html_link", f: base___get_html_link },
     rt::Method { model: "ir.ui.view", name: "_get_records_action", f: base___get_records_action },
     rt::Method { model: "ir.ui.view", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "ir.ui.view", name: "_get_specific_views", f: ir_ui_view___get_specific_views },
     rt::Method { model: "ir.ui.view", name: "_has_cycle", f: base___has_cycle },
     rt::Method { model: "ir.ui.view", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "ir.ui.view", name: "_inherits@get", f: base___inherits_get },
@@ -96947,6 +101397,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view", name: "_inverse_arch_base", f: ir_ui_view___inverse_arch_base },
     rt::Method { model: "ir.ui.view", name: "_inverse_compute_model_id", f: ir_ui_view___inverse_compute_model_id },
     rt::Method { model: "ir.ui.view", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.ui.view", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.ui.view", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.ui.view", name: "_load_records_write", f: ir_ui_view___load_records_write },
+    rt::Method { model: "ir.ui.view", name: "_load_records_write_on_cow", f: ir_ui_view___load_records_write_on_cow },
     rt::Method { model: "ir.ui.view", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.ui.view", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.ui.view", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97030,6 +101484,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view.custom", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "ir.ui.view.custom", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "ir.ui.view.custom", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "ir.ui.view.custom", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "ir.ui.view.custom", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "ir.ui.view.custom", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "ir.ui.view.custom", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -97049,6 +101504,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view.custom", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "ir.ui.view.custom", name: "_init_column", f: base___init_column },
     rt::Method { model: "ir.ui.view.custom", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "ir.ui.view.custom", name: "_load_records", f: base___load_records },
+    rt::Method { model: "ir.ui.view.custom", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "ir.ui.view.custom", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "ir.ui.view.custom", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "ir.ui.view.custom", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "ir.ui.view.custom", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97128,6 +101586,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.activity", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "mail.activity", name: "_classify_by_model", f: mail_activity___classify_by_model },
+    rt::Method { model: "mail.activity", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.activity", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.activity", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "mail.activity", name: "_convert_to_write", f: base___convert_to_write },
@@ -97146,6 +101605,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.activity", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.activity", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.activity", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.activity", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.activity", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.activity", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.activity", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.activity", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97230,6 +101692,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.activity.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.activity.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.activity.mixin", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.activity.mixin", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.activity.mixin", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.activity.mixin", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -97249,6 +101712,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.activity.mixin", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.activity.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.activity.mixin", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.activity.mixin", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.activity.mixin", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.activity.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.activity.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.activity.mixin", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97328,6 +101794,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.alias", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "mail.alias", name: "_check_unique", f: mail_alias___check_unique },
+    rt::Method { model: "mail.alias", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.alias", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.alias", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "mail.alias", name: "_convert_to_write", f: base___convert_to_write },
@@ -97350,6 +101817,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.alias", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.alias", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.alias", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.alias", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.alias", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.alias", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.alias", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.alias", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97432,6 +101902,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias.domain", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.alias.domain", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.alias.domain", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.alias.domain", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.alias.domain", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.alias.domain", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.alias.domain", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -97452,6 +101923,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.alias.domain", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.alias.domain", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.alias.domain", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.alias.domain", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.alias.domain", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.alias.domain", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.alias.domain", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.alias.domain", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.alias.domain", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97534,6 +102008,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.followers", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.followers", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.followers", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.followers", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.followers", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.followers", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "mail.followers", name: "_convert_to_write", f: base___convert_to_write },
@@ -97556,6 +102031,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.followers", name: "_insert_followers", f: mail_followers___insert_followers },
     rt::Method { model: "mail.followers", name: "_invalidate_documents", f: mail_followers___invalidate_documents },
     rt::Method { model: "mail.followers", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.followers", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.followers", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.followers", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.followers", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.followers", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.followers", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97634,6 +102112,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.guest", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.guest", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.guest", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.guest", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.guest", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.guest", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.guest", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -97654,6 +102133,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.guest", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.guest", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.guest", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.guest", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.guest", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.guest", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.guest", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.guest", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.guest", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97730,6 +102212,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.message", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.message", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.message", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.message", name: "_compute_account_audit_log_account_id", f: mail_message___compute_account_audit_log_account_id },
     rt::Method { model: "mail.message", name: "_compute_account_audit_log_company_id", f: mail_message___compute_account_audit_log_company_id },
     rt::Method { model: "mail.message", name: "_compute_account_audit_log_move_id", f: mail_message___compute_account_audit_log_move_id },
@@ -97768,6 +102251,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.message", name: "_is_thread_message", f: mail_message___is_thread_message },
     rt::Method { model: "mail.message", name: "_is_thread_message_visible", f: mail_message___is_thread_message_visible },
+    rt::Method { model: "mail.message", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.message", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.message", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.message", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.message", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.message", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97855,6 +102341,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message.subtype", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.message.subtype", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.message.subtype", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.message.subtype", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.message.subtype", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.message.subtype", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.message.subtype", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -97876,6 +102363,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.message.subtype", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.message.subtype", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.message.subtype", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.message.subtype", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.message.subtype", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.message.subtype", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.message.subtype", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.message.subtype", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.message.subtype", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -97956,6 +102446,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.notification", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.notification", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.notification", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.notification", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.notification", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.notification", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.notification", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -97975,6 +102466,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.notification", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.notification", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.notification", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.notification", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.notification", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.notification", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.notification", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.notification", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.notification", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -98056,6 +102550,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.scheduled.message", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.scheduled.message", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.scheduled.message", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.scheduled.message", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.scheduled.message", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.scheduled.message", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.scheduled.message", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -98075,6 +102570,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.scheduled.message", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.scheduled.message", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.scheduled.message", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.scheduled.message", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.scheduled.message", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.scheduled.message", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.scheduled.message", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.scheduled.message", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.scheduled.message", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -98154,6 +102652,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.thread", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.thread", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.thread", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.thread", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.thread", name: "_compute_field_value", f: mail_thread___compute_field_value },
     rt::Method { model: "mail.thread", name: "_compute_message_partner_ids", f: mail_thread___compute_message_partner_ids },
@@ -98190,6 +102689,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.thread", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.thread", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "mail.thread", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.thread", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.thread", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.thread", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.thread", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "mail.thread", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -98234,8 +102736,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "mail.thread", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "mail.thread", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "mail.thread", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "mail.thread", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "mail.thread", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "mail.thread", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "mail.thread", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.thread", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.thread", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -98331,6 +102835,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.thread.main.attachment", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.thread.main.attachment", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.thread.main.attachment", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.thread.main.attachment", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.thread.main.attachment", name: "_compute_field_value", f: mail_thread___compute_field_value },
     rt::Method { model: "mail.thread.main.attachment", name: "_compute_message_partner_ids", f: mail_thread___compute_message_partner_ids },
@@ -98367,6 +102872,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.thread.main.attachment", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "mail.thread.main.attachment", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "mail.thread.main.attachment", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.thread.main.attachment", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.thread.main.attachment", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.thread.main.attachment", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.thread.main.attachment", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "mail.thread.main.attachment", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -98412,8 +102920,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "mail.thread.main.attachment", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -98508,6 +103018,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "mail.tracking.value", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "mail.tracking.value", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "mail.tracking.value", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "mail.tracking.value", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "mail.tracking.value", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "mail.tracking.value", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -98532,6 +103043,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "mail.tracking.value", name: "_init_column", f: base___init_column },
     rt::Method { model: "mail.tracking.value", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "mail.tracking.value", name: "_load_records", f: base___load_records },
+    rt::Method { model: "mail.tracking.value", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "mail.tracking.value", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "mail.tracking.value", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "mail.tracking.value", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "mail.tracking.value", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -98613,6 +103127,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "payment.transaction", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "payment.transaction", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "payment.transaction", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "payment.transaction", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "payment.transaction", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "payment.transaction", name: "_compute_reference", f: payment_transaction___compute_reference },
     rt::Method { model: "payment.transaction", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -98638,6 +103153,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "payment.transaction", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "payment.transaction", name: "_init_column", f: base___init_column },
     rt::Method { model: "payment.transaction", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "payment.transaction", name: "_load_records", f: base___load_records },
+    rt::Method { model: "payment.transaction", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "payment.transaction", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "payment.transaction", name: "_log_message_on_linked_documents", f: payment_transaction___log_message_on_linked_documents },
     rt::Method { model: "payment.transaction", name: "_log_received_message", f: payment_transaction___log_received_message },
     rt::Method { model: "payment.transaction", name: "_log_sent_message", f: payment_transaction___log_sent_message },
@@ -98724,6 +103242,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "portal.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "portal.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "portal.mixin", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "portal.mixin", name: "_compute_access_url", f: portal_mixin___compute_access_url },
     rt::Method { model: "portal.mixin", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "portal.mixin", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -98744,6 +103263,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "portal.mixin", name: "_init_column", f: base___init_column },
     rt::Method { model: "portal.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "portal.mixin", name: "_load_records", f: base___load_records },
+    rt::Method { model: "portal.mixin", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "portal.mixin", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "portal.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "portal.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "portal.mixin", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -98822,6 +103344,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.catalog.mixin", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "product.catalog.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "product.catalog.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.catalog.mixin", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "product.catalog.mixin", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "product.catalog.mixin", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "product.catalog.mixin", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -98847,6 +103370,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.catalog.mixin", name: "_init_column", f: base___init_column },
     rt::Method { model: "product.catalog.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.catalog.mixin", name: "_is_readonly", f: product_catalog_mixin___is_readonly },
+    rt::Method { model: "product.catalog.mixin", name: "_load_records", f: base___load_records },
+    rt::Method { model: "product.catalog.mixin", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "product.catalog.mixin", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "product.catalog.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "product.catalog.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "product.catalog.mixin", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -98925,6 +103451,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "product.category", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "product.category", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.category", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "product.category", name: "_compute_complete_name", f: product_category___compute_complete_name },
     rt::Method { model: "product.category", name: "_compute_display_name", f: product_category___compute_display_name },
     rt::Method { model: "product.category", name: "_compute_field_value", f: mail_thread___compute_field_value },
@@ -98963,6 +103490,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "_init_column", f: base___init_column },
     rt::Method { model: "product.category", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.category", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "product.category", name: "_load_records", f: base___load_records },
+    rt::Method { model: "product.category", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "product.category", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "product.category", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "product.category", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "product.category", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -99007,8 +103537,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.category", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "product.category", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "product.category", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "product.category", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "product.category", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "product.category", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "product.category", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "product.category", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "product.category", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "product.category", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -99106,6 +103638,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "product.product", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "product.product", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.product", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "product.product", name: "_compute_all_product_tag_ids", f: product_product___compute_all_product_tag_ids },
     rt::Method { model: "product.product", name: "_compute_combination_indices", f: product_product___compute_combination_indices },
     rt::Method { model: "product.product", name: "_compute_display_name", f: product_product___compute_display_name },
@@ -99155,6 +103688,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_init_column", f: base___init_column },
     rt::Method { model: "product.product", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.product", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "product.product", name: "_load_records", f: base___load_records },
+    rt::Method { model: "product.product", name: "_load_records_create", f: product_product___load_records_create },
+    rt::Method { model: "product.product", name: "_load_records_write", f: product_product___load_records_write },
     rt::Method { model: "product.product", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "product.product", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "product.product", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -99199,8 +103735,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "product.product", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "product.product", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "product.product", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "product.product", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "product.product", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "product.product", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "product.product", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "product.product", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "product.product", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -99303,6 +103841,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.supplierinfo", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "product.supplierinfo", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "product.supplierinfo", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.supplierinfo", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "product.supplierinfo", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "product.supplierinfo", name: "_compute_price", f: product_supplierinfo___compute_price },
     rt::Method { model: "product.supplierinfo", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -99324,6 +103863,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.supplierinfo", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "product.supplierinfo", name: "_init_column", f: base___init_column },
     rt::Method { model: "product.supplierinfo", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "product.supplierinfo", name: "_load_records", f: base___load_records },
+    rt::Method { model: "product.supplierinfo", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "product.supplierinfo", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "product.supplierinfo", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "product.supplierinfo", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "product.supplierinfo", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -99406,6 +103948,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "product.template", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "product.template", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.template", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "product.template", name: "_compute_barcode", f: product_template___compute_barcode },
     rt::Method { model: "product.template", name: "_compute_cost_currency_id", f: product_template___compute_cost_currency_id },
     rt::Method { model: "product.template", name: "_compute_currency_id", f: product_template___compute_currency_id },
@@ -99463,6 +104006,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_get_message_create_valid_field_names", f: mail_thread___get_message_create_valid_field_names },
     rt::Method { model: "product.template", name: "_get_model_description", f: mail_thread___get_model_description },
     rt::Method { model: "product.template", name: "_get_notify_valid_parameters", f: mail_thread___get_notify_valid_parameters },
+    rt::Method { model: "product.template", name: "_get_own_attribute_exclusions", f: product_template___get_own_attribute_exclusions },
     rt::Method { model: "product.template", name: "_get_parent_attribute_exclusions", f: product_template___get_parent_attribute_exclusions },
     rt::Method { model: "product.template", name: "_get_possible_combinations", f: product_template___get_possible_combinations },
     rt::Method { model: "product.template", name: "_get_product_accounts", f: product_template___get_product_accounts },
@@ -99484,6 +104028,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_is_combination_possible", f: product_template___is_combination_possible },
     rt::Method { model: "product.template", name: "_is_combination_possible_by_config", f: product_template___is_combination_possible_by_config },
     rt::Method { model: "product.template", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "product.template", name: "_load_records", f: base___load_records },
+    rt::Method { model: "product.template", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "product.template", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "product.template", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "product.template", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "product.template", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -99528,8 +104075,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "product.template", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "product.template", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "product.template", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "product.template", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "product.template", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "product.template", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "product.template", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "product.template", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "product.template", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -99628,6 +104177,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.line", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "product.template.attribute.line", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "product.template.attribute.line", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.template.attribute.line", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "product.template.attribute.line", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "product.template.attribute.line", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "product.template.attribute.line", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -99648,6 +104198,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.line", name: "_init_column", f: base___init_column },
     rt::Method { model: "product.template.attribute.line", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.template.attribute.line", name: "_is_configurable", f: product_template_attribute_line___is_configurable },
+    rt::Method { model: "product.template.attribute.line", name: "_load_records", f: base___load_records },
+    rt::Method { model: "product.template.attribute.line", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "product.template.attribute.line", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "product.template.attribute.line", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "product.template.attribute.line", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "product.template.attribute.line", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -99731,6 +104284,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.value", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "product.template.attribute.value", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "product.template.attribute.value", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.template.attribute.value", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "product.template.attribute.value", name: "_compute_display_name", f: product_template_attribute_value___compute_display_name },
     rt::Method { model: "product.template.attribute.value", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "product.template.attribute.value", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -99754,6 +104308,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.value", name: "_init_column", f: base___init_column },
     rt::Method { model: "product.template.attribute.value", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "product.template.attribute.value", name: "_is_from_single_value_line", f: product_template_attribute_value___is_from_single_value_line },
+    rt::Method { model: "product.template.attribute.value", name: "_load_records", f: base___load_records },
+    rt::Method { model: "product.template.attribute.value", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "product.template.attribute.value", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "product.template.attribute.value", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "product.template.attribute.value", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "product.template.attribute.value", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -99835,6 +104392,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.bank", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.bank", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.bank", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.bank", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.bank", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.bank", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "res.bank", name: "_convert_to_write", f: base___convert_to_write },
@@ -99853,6 +104411,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.bank", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.bank", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.bank", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.bank", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.bank", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.bank", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.bank", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.bank", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.bank", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -99939,6 +104500,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "res.company", name: "_check_root_delegated_fields", f: res_company___check_root_delegated_fields },
     rt::Method { model: "res.company", name: "_check_set_account_price_include", f: res_company___check_set_account_price_include },
+    rt::Method { model: "res.company", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.company", name: "_compute_account_enabled_tax_country_ids", f: res_company___compute_account_enabled_tax_country_ids },
     rt::Method { model: "res.company", name: "_compute_account_fiscal_country_group_codes", f: res_company___compute_account_fiscal_country_group_codes },
     rt::Method { model: "res.company", name: "_compute_account_storno", f: res_company___compute_account_storno },
@@ -99987,6 +104549,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_get_company_address_update", f: res_company___get_company_address_update },
     rt::Method { model: "res.company", name: "_get_company_root_delegated_field_names", f: res_company___get_company_root_delegated_field_names },
     rt::Method { model: "res.company", name: "_get_customer_information", f: mail_thread___get_customer_information },
+    rt::Method { model: "res.company", name: "_get_default_opening_move_values", f: res_company___get_default_opening_move_values },
     rt::Method { model: "res.company", name: "_get_external_ids", f: base___get_external_ids },
     rt::Method { model: "res.company", name: "_get_html_link", f: base___get_html_link },
     rt::Method { model: "res.company", name: "_get_lock_date_violations", f: res_company___get_lock_date_violations },
@@ -100017,6 +104580,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_inverse_zip", f: res_company___inverse_zip },
     rt::Method { model: "res.company", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.company", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "res.company", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.company", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.company", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.company", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.company", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "res.company", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -100061,8 +104627,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "res.company", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "res.company", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "res.company", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "res.company", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "res.company", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "res.company", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "res.company", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.company", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.company", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -100128,6 +104696,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.company", name: "get_external_id", f: base__get_external_id },
     rt::Method { model: "res.company", name: "get_next_batch_payment_communication", f: res_company__get_next_batch_payment_communication },
     rt::Method { model: "res.company", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "res.company", name: "get_unaffected_earnings_account", f: res_company__get_unaffected_earnings_account },
     rt::Method { model: "res.company", name: "has_access", f: base__has_access },
     rt::Method { model: "res.company", name: "is_transient", f: base__is_transient },
     rt::Method { model: "res.company", name: "lock_for_update", f: base__lock_for_update },
@@ -100161,6 +104730,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.country", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.country", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.country", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.country", name: "_compute_country_group_codes", f: res_country___compute_country_group_codes },
     rt::Method { model: "res.country", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.country", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -100181,6 +104751,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.country", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.country", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.country", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.country", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.country", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.country", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.country", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.country", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -100259,6 +104832,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.group", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.country.group", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.country.group", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.country.group", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.country.group", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.country.group", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.country.group", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -100278,6 +104852,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.group", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.country.group", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.country.group", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.country.group", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.country.group", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.country.group", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.country.group", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.country.group", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.country.group", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -100357,6 +104934,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.state", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.country.state", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.country.state", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.country.state", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.country.state", name: "_compute_display_name", f: res_country_state___compute_display_name },
     rt::Method { model: "res.country.state", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.country.state", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -100376,6 +104954,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.country.state", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.country.state", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.country.state", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.country.state", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.country.state", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.country.state", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.country.state", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.country.state", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.country.state", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -100453,6 +105034,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.currency", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.currency", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.currency", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.currency", name: "_compute_current_rate", f: res_currency___compute_current_rate },
     rt::Method { model: "res.currency", name: "_compute_date", f: res_currency___compute_date },
     rt::Method { model: "res.currency", name: "_compute_decimal_places", f: res_currency___compute_decimal_places },
@@ -100479,6 +105061,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.currency", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.currency", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.currency", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.currency", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.currency", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.currency", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.currency", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.currency", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -100561,6 +105146,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency.rate", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.currency.rate", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.currency.rate", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.currency.rate", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.currency.rate", name: "_compute_company_rate", f: res_currency_rate___compute_company_rate },
     rt::Method { model: "res.currency.rate", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.currency.rate", name: "_compute_inverse_company_rate", f: res_currency_rate___compute_inverse_company_rate },
@@ -100586,6 +105172,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.currency.rate", name: "_inverse_company_rate", f: res_currency_rate___inverse_company_rate },
     rt::Method { model: "res.currency.rate", name: "_inverse_inverse_company_rate", f: res_currency_rate___inverse_inverse_company_rate },
     rt::Method { model: "res.currency.rate", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.currency.rate", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.currency.rate", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.currency.rate", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.currency.rate", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.currency.rate", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.currency.rate", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -100670,6 +105259,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.groups", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.groups", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "res.groups", name: "_check_user_disjoint_groups", f: res_groups___check_user_disjoint_groups },
+    rt::Method { model: "res.groups", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.groups", name: "_compute_all_implied_by_ids", f: res_groups___compute_all_implied_by_ids },
     rt::Method { model: "res.groups", name: "_compute_all_implied_ids", f: res_groups___compute_all_implied_ids },
     rt::Method { model: "res.groups", name: "_compute_all_user_ids", f: res_groups___compute_all_user_ids },
@@ -100699,6 +105289,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.groups", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.groups", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.groups", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.groups", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.groups", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.groups", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.groups", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.groups", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.groups", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -100785,6 +105378,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.lang", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.lang", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.lang", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.lang", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.lang", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.lang", name: "_compute_field_flag_image_url", f: res_lang___compute_field_flag_image_url },
     rt::Method { model: "res.lang", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
@@ -100808,6 +105402,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.lang", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.lang", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.lang", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.lang", name: "_lang_get", f: res_lang___lang_get },
+    rt::Method { model: "res.lang", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.lang", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.lang", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.lang", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.lang", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.lang", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -100894,6 +105492,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_check_partner_company", f: res_partner___check_partner_company },
     rt::Method { model: "res.partner", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.partner", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.partner", name: "_children_sync", f: res_partner___children_sync },
+    rt::Method { model: "res.partner", name: "_clean_properties", f: base___clean_properties },
+    rt::Method { model: "res.partner", name: "_commercial_fields", f: res_partner___commercial_fields },
+    rt::Method { model: "res.partner", name: "_commercial_sync_to_descendants", f: res_partner___commercial_sync_to_descendants },
     rt::Method { model: "res.partner", name: "_complete_name_displayed_types@get", f: res_partner___complete_name_displayed_types_get },
     rt::Method { model: "res.partner", name: "_compute_account_move_count", f: res_partner___compute_account_move_count },
     rt::Method { model: "res.partner", name: "_compute_active_lang_count", f: res_partner___compute_active_lang_count },
@@ -100936,6 +105538,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_compute_use_partner_credit_limit", f: res_partner___compute_use_partner_credit_limit },
     rt::Method { model: "res.partner", name: "_compute_user_id", f: res_partner___compute_user_id },
     rt::Method { model: "res.partner", name: "_compute_vat_label", f: res_partner___compute_vat_label },
+    rt::Method { model: "res.partner", name: "_convert_fields_to_values", f: res_partner___convert_fields_to_values },
     rt::Method { model: "res.partner", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.partner", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "res.partner", name: "_convert_to_write", f: base___convert_to_write },
@@ -100962,6 +105565,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
     rt::Method { model: "res.partner", name: "_get_suggested_invoice_edi_format", f: res_partner___get_suggested_invoice_edi_format },
     rt::Method { model: "res.partner", name: "_get_vat_required_valid", f: res_partner___get_vat_required_valid },
+    rt::Method { model: "res.partner", name: "_handle_first_contact_creation", f: res_partner___handle_first_contact_creation },
     rt::Method { model: "res.partner", name: "_has_cycle", f: base___has_cycle },
     rt::Method { model: "res.partner", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "res.partner", name: "_inherits@get", f: base___inherits_get },
@@ -100970,6 +105574,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_inverse_use_partner_credit_limit", f: res_partner___inverse_use_partner_credit_limit },
     rt::Method { model: "res.partner", name: "_invoice_total", f: res_partner___invoice_total },
     rt::Method { model: "res.partner", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.partner", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.partner", name: "_load_records_create", f: res_partner___load_records_create },
+    rt::Method { model: "res.partner", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.partner", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.partner", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.partner", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -101004,6 +105611,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_run_vat_checks", f: res_partner___run_vat_checks },
     rt::Method { model: "res.partner", name: "_search", f: base___search },
     rt::Method { model: "res.partner", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "res.partner", name: "_synced_commercial_fields", f: res_partner___synced_commercial_fields },
     rt::Method { model: "res.partner", name: "_table_has_rows", f: base___table_has_rows },
     rt::Method { model: "res.partner", name: "_table_objects@get", f: base___table_objects_get },
     rt::Method { model: "res.partner", name: "_table_query@get", f: base___table_query_get },
@@ -101013,6 +105621,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_traverse_related_sql", f: base___traverse_related_sql },
     rt::Method { model: "res.partner", name: "_unlink_except_user", f: res_partner___unlink_except_user },
     rt::Method { model: "res.partner", name: "_unlink_if_partner_in_account_move", f: res_partner___unlink_if_partner_in_account_move },
+    rt::Method { model: "res.partner", name: "_update_address", f: res_partner___update_address },
     rt::Method { model: "res.partner", name: "_update_cache", f: base___update_cache },
     rt::Method { model: "res.partner", name: "_validate_properties_definition", f: base___validate_properties_definition },
     rt::Method { model: "res.partner", name: "_write_company_type", f: res_partner___write_company_type },
@@ -101058,6 +105667,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.partner.bank", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.partner.bank", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.partner.bank", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.partner.bank", name: "_compute_acc_type", f: res_partner_bank___compute_acc_type },
     rt::Method { model: "res.partner.bank", name: "_compute_account_holder_name", f: res_partner_bank___compute_account_holder_name },
     rt::Method { model: "res.partner.bank", name: "_compute_color", f: res_partner_bank___compute_color },
@@ -101102,6 +105712,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.partner.bank", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "res.partner.bank", name: "_is_notification_scheduled", f: mail_thread___is_notification_scheduled },
+    rt::Method { model: "res.partner.bank", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.partner.bank", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.partner.bank", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.partner.bank", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.partner.bank", name: "_mail_flat_thread@get", f: mail_thread___mail_flat_thread_get },
     rt::Method { model: "res.partner.bank", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -101146,8 +105759,10 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_notify_get_action_link", f: mail_thread___notify_get_action_link },
     rt::Method { model: "res.partner.bank", name: "_notify_get_classified_recipients_iterator", f: mail_thread___notify_get_classified_recipients_iterator },
     rt::Method { model: "res.partner.bank", name: "_notify_get_recipients", f: mail_thread___notify_get_recipients },
+    rt::Method { model: "res.partner.bank", name: "_notify_get_recipients_classify", f: mail_thread___notify_get_recipients_classify },
     rt::Method { model: "res.partner.bank", name: "_notify_get_recipients_for_extra_notifications", f: mail_thread___notify_get_recipients_for_extra_notifications },
     rt::Method { model: "res.partner.bank", name: "_notify_get_recipients_groups", f: mail_thread___notify_get_recipients_groups },
+    rt::Method { model: "res.partner.bank", name: "_notify_get_recipients_groups_fillup", f: mail_thread___notify_get_recipients_groups_fillup },
     rt::Method { model: "res.partner.bank", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
     rt::Method { model: "res.partner.bank", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
     rt::Method { model: "res.partner.bank", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
@@ -101252,6 +105867,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.category", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.partner.category", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.partner.category", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.partner.category", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.partner.category", name: "_compute_display_name", f: res_partner_category___compute_display_name },
     rt::Method { model: "res.partner.category", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.partner.category", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -101271,6 +105887,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.category", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.partner.category", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.partner.category", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.partner.category", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.partner.category", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.partner.category", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.partner.category", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.partner.category", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.partner.category", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -101348,6 +105967,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.industry", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.partner.industry", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.partner.industry", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.partner.industry", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.partner.industry", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.partner.industry", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.partner.industry", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -101367,6 +105987,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.industry", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.partner.industry", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.partner.industry", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.partner.industry", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.partner.industry", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.partner.industry", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.partner.industry", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.partner.industry", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.partner.industry", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -101451,6 +106074,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.users", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "res.users", name: "_check_user_company", f: res_users___check_user_company },
+    rt::Method { model: "res.users", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.users", name: "_compute_accesses_count", f: res_users___compute_accesses_count },
     rt::Method { model: "res.users", name: "_compute_all_group_ids", f: res_users___compute_all_group_ids },
     rt::Method { model: "res.users", name: "_compute_can_edit_role", f: res_users___compute_can_edit_role },
@@ -101498,6 +106122,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users", name: "_is_public", f: res_users___is_public },
     rt::Method { model: "res.users", name: "_is_superuser", f: res_users___is_superuser },
     rt::Method { model: "res.users", name: "_is_system", f: res_users___is_system },
+    rt::Method { model: "res.users", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.users", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.users", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.users", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.users", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -101588,6 +106215,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.users.apikeys", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.users.apikeys", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.users.apikeys", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.users.apikeys", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.users.apikeys", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.users.apikeys", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -101607,6 +106235,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.apikeys", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.users.apikeys", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.users.apikeys", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.users.apikeys", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.users.apikeys", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.users.apikeys", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.apikeys", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.users.apikeys", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -101684,6 +106315,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.description", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.users.apikeys.description", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.users.apikeys.description", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.users.apikeys.description", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.users.apikeys.description", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.users.apikeys.description", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.users.apikeys.description", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -101703,6 +106335,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.description", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.apikeys.description", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.users.apikeys.description", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.users.apikeys.description", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.users.apikeys.description", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.users.apikeys.description", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.users.apikeys.description", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.apikeys.description", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.users.apikeys.description", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -101780,6 +106415,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.show", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.users.apikeys.show", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.users.apikeys.show", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.users.apikeys.show", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.users.apikeys.show", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.users.apikeys.show", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.users.apikeys.show", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -101799,6 +106435,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.apikeys.show", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.apikeys.show", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.users.apikeys.show", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.users.apikeys.show", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.users.apikeys.show", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.users.apikeys.show", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.users.apikeys.show", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.apikeys.show", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.users.apikeys.show", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -101875,6 +106514,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.identitycheck", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.users.identitycheck", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.users.identitycheck", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.users.identitycheck", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.users.identitycheck", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.users.identitycheck", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.users.identitycheck", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -101894,6 +106534,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.identitycheck", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.identitycheck", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.users.identitycheck", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.users.identitycheck", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.users.identitycheck", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.users.identitycheck", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.users.identitycheck", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.identitycheck", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.users.identitycheck", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -101970,6 +106613,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.log", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "res.users.log", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "res.users.log", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "res.users.log", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "res.users.log", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "res.users.log", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "res.users.log", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -101989,6 +106633,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users.log", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "res.users.log", name: "_init_column", f: base___init_column },
     rt::Method { model: "res.users.log", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "res.users.log", name: "_load_records", f: base___load_records },
+    rt::Method { model: "res.users.log", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "res.users.log", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "res.users.log", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "res.users.log", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "res.users.log", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -102066,6 +106713,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "reset.view.arch.wizard", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "reset.view.arch.wizard", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "reset.view.arch.wizard", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "reset.view.arch.wizard", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "reset.view.arch.wizard", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "reset.view.arch.wizard", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "reset.view.arch.wizard", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -102085,6 +106733,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "reset.view.arch.wizard", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "reset.view.arch.wizard", name: "_init_column", f: base___init_column },
     rt::Method { model: "reset.view.arch.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "reset.view.arch.wizard", name: "_load_records", f: base___load_records },
+    rt::Method { model: "reset.view.arch.wizard", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "reset.view.arch.wizard", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "reset.view.arch.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "reset.view.arch.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "reset.view.arch.wizard", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -102162,6 +106813,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "sequence.mixin", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "sequence.mixin", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "sequence.mixin", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "sequence.mixin", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "sequence.mixin", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "sequence.mixin", name: "_compute_split_sequence", f: sequence_mixin___compute_split_sequence },
     rt::Method { model: "sequence.mixin", name: "_constrains_date_sequence", f: sequence_mixin___constrains_date_sequence },
@@ -102193,6 +106845,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "sequence.mixin", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
     rt::Method { model: "sequence.mixin", name: "_is_end_of_seq_chain", f: sequence_mixin___is_end_of_seq_chain },
     rt::Method { model: "sequence.mixin", name: "_is_last_from_seq_chain", f: sequence_mixin___is_last_from_seq_chain },
+    rt::Method { model: "sequence.mixin", name: "_load_records", f: base___load_records },
+    rt::Method { model: "sequence.mixin", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "sequence.mixin", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "sequence.mixin", name: "_locked_increment", f: sequence_mixin___locked_increment },
     rt::Method { model: "sequence.mixin", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "sequence.mixin", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
@@ -102293,6 +106948,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "server.action.history.wizard", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "server.action.history.wizard", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "server.action.history.wizard", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "server.action.history.wizard", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "server.action.history.wizard", name: "_compute_display_name", f: base___compute_display_name },
     rt::Method { model: "server.action.history.wizard", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "server.action.history.wizard", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
@@ -102312,6 +106968,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "server.action.history.wizard", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "server.action.history.wizard", name: "_init_column", f: base___init_column },
     rt::Method { model: "server.action.history.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "server.action.history.wizard", name: "_load_records", f: base___load_records },
+    rt::Method { model: "server.action.history.wizard", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "server.action.history.wizard", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "server.action.history.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "server.action.history.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "server.action.history.wizard", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -102388,6 +107047,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "snailmail.letter", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "snailmail.letter", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "snailmail.letter", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "snailmail.letter", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "snailmail.letter", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "snailmail.letter", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "snailmail.letter", name: "_convert_to_write", f: base___convert_to_write },
@@ -102406,6 +107066,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "snailmail.letter", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "snailmail.letter", name: "_init_column", f: base___init_column },
     rt::Method { model: "snailmail.letter", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "snailmail.letter", name: "_load_records", f: base___load_records },
+    rt::Method { model: "snailmail.letter", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "snailmail.letter", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "snailmail.letter", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "snailmail.letter", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "snailmail.letter", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -102484,6 +107147,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "uom.uom", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "uom.uom", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "uom.uom", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "uom.uom", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "uom.uom", name: "_compute_display_name", f: uom_uom___compute_display_name },
     rt::Method { model: "uom.uom", name: "_compute_factor", f: uom_uom___compute_factor },
     rt::Method { model: "uom.uom", name: "_compute_fiscal_country_codes", f: uom_uom___compute_fiscal_country_codes },
@@ -102510,6 +107174,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "uom.uom", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "uom.uom", name: "_init_column", f: base___init_column },
     rt::Method { model: "uom.uom", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "uom.uom", name: "_load_records", f: base___load_records },
+    rt::Method { model: "uom.uom", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "uom.uom", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "uom.uom", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "uom.uom", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "uom.uom", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -102589,6 +107256,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "validate.account.move", name: "_check_parent_path", f: base___check_parent_path },
     rt::Method { model: "validate.account.move", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "validate.account.move", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "validate.account.move", name: "_clean_properties", f: base___clean_properties },
     rt::Method { model: "validate.account.move", name: "_compute_abnormal_amount_partner_ids", f: validate_account_move___compute_abnormal_amount_partner_ids },
     rt::Method { model: "validate.account.move", name: "_compute_abnormal_date_partner_ids", f: validate_account_move___compute_abnormal_date_partner_ids },
     rt::Method { model: "validate.account.move", name: "_compute_display_force_hash", f: validate_account_move___compute_display_force_hash },
@@ -102613,6 +107281,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "validate.account.move", name: "_inherits@get", f: base___inherits_get },
     rt::Method { model: "validate.account.move", name: "_init_column", f: base___init_column },
     rt::Method { model: "validate.account.move", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "validate.account.move", name: "_load_records", f: base___load_records },
+    rt::Method { model: "validate.account.move", name: "_load_records_create", f: base___load_records_create },
+    rt::Method { model: "validate.account.move", name: "_load_records_write", f: base___load_records_write },
     rt::Method { model: "validate.account.move", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
     rt::Method { model: "validate.account.move", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
     rt::Method { model: "validate.account.move", name: "_mail_get_companies", f: base___mail_get_companies },
@@ -103059,7 +107730,7 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "NONE", bind: rt::Bind::Value, f: odoo_orm_domains_OptimizationLevel__NONE },
         rt::Member { name: "next_level", bind: rt::Bind::Cached, f: odoo_orm_domains_OptimizationLevel__next_level },
     ] },
-    rt::Class { name: "odoo.orm.fields.Field", mro: &["odoo.orm.fields.Field"], root: rt::Root::Object, missing: &["__get__", "__set__", "_cache_missing_ids", "_description_string", "_filter_not_equal", "_get_all_cache_ids", "_get_cache", "_get_cache_impl", "_insert_cache", "_invalidate_cache", "_to_prefetch", "_update_cache", "compute_value", "create", "read", "recompute", "write", "_base_fields__", "_compute_related", "_depends_context", "_description_aggregator", "_description_change_default", "_description_company_dependent", "_description_default_export_compatible", "_description_depends", "_description_exportable", "_description_falsy_value_label", "_description_groupable", "_description_groups", "_description_help", "_description_manual", "_description_name", "_description_readonly", "_description_related", "_description_required", "_description_searchable", "_description_sortable", "_description_store", "_direct", "_extra_keys__", "_get_attrs", "_inverse_related", "_modules", "_process_related", "_related_aggregator", "_related_comodel_name", "_related_groups", "_related_help", "_related_string", "_search_related", "_setup_attrs__", "_setup_done", "_toplevel", "aggregator", "change_default", "convert_to_export", "default_export_compatible", "determine_group_expand", "determine_inverse", "export_string_translation", "exportable", "falsy_value_label", "get_column_update", "get_depends", "group_expand", "is_editable", "prefetch", "prepare_setup", "recursive", "setup", "setup_nonrelated", "setup_related", "traverse_related"], items: &[], members: &[
+    rt::Class { name: "odoo.orm.fields.Field", mro: &["odoo.orm.fields.Field"], root: rt::Root::Object, missing: &["__get__", "__set__", "_cache_missing_ids", "_description_string", "_filter_not_equal", "_get_all_cache_ids", "_get_cache", "_get_cache_impl", "_insert_cache", "_invalidate_cache", "_to_prefetch", "_update_cache", "compute_value", "create", "read", "recompute", "write", "_base_fields__", "_compute_related", "_depends_context", "_description_aggregator", "_description_change_default", "_description_company_dependent", "_description_default_export_compatible", "_description_depends", "_description_exportable", "_description_falsy_value_label", "_description_groupable", "_description_groups", "_description_help", "_description_manual", "_description_name", "_description_readonly", "_description_related", "_description_required", "_description_sortable", "_description_store", "_direct", "_extra_keys__", "_get_attrs", "_inverse_related", "_modules", "_process_related", "_related_aggregator", "_related_comodel_name", "_related_groups", "_related_help", "_related_string", "_search_related", "_setup_attrs__", "_setup_done", "_toplevel", "aggregator", "change_default", "convert_to_export", "default_export_compatible", "determine_group_expand", "determine_inverse", "export_string_translation", "exportable", "falsy_value_label", "get_column_update", "get_depends", "group_expand", "is_editable", "prefetch", "prepare_setup", "setup", "setup_nonrelated", "setup_related", "traverse_related"], items: &[], members: &[
         rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_orm_fields_Field____init__ },
         rt::Member { name: "__init_subclass__", bind: rt::Bind::Method, f: odoo_orm_fields_Field____init_subclass__ },
         rt::Member { name: "__repr__", bind: rt::Bind::Method, f: odoo_orm_fields_Field____repr__ },
@@ -103072,6 +107743,7 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "_condition_to_sql_company", bind: rt::Bind::Method, f: odoo_orm_fields_Field___condition_to_sql_company },
         rt::Member { name: "_convert_db_column", bind: rt::Bind::Method, f: odoo_orm_fields_Field___convert_db_column },
         rt::Member { name: "_depends", bind: rt::Bind::Value, f: odoo_orm_fields_Field___depends },
+        rt::Member { name: "_description_searchable", bind: rt::Bind::Property, f: odoo_orm_fields_Field___description_searchable },
         rt::Member { name: "_description_type", bind: rt::Bind::Property, f: odoo_orm_fields_Field___description_type },
         rt::Member { name: "_module", bind: rt::Bind::Value, f: odoo_orm_fields_Field___module },
         rt::Member { name: "base_field", bind: rt::Bind::Property, f: odoo_orm_fields_Field__base_field },
@@ -103110,6 +107782,7 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "precompute", bind: rt::Bind::Value, f: odoo_orm_fields_Field__precompute },
         rt::Member { name: "property_to_sql", bind: rt::Bind::Method, f: odoo_orm_fields_Field__property_to_sql },
         rt::Member { name: "readonly", bind: rt::Bind::Value, f: odoo_orm_fields_Field__readonly },
+        rt::Member { name: "recursive", bind: rt::Bind::Value, f: odoo_orm_fields_Field__recursive },
         rt::Member { name: "related", bind: rt::Bind::Value, f: odoo_orm_fields_Field__related },
         rt::Member { name: "related_field", bind: rt::Bind::Value, f: odoo_orm_fields_Field__related_field },
         rt::Member { name: "relational", bind: rt::Bind::Value, f: odoo_orm_fields_Field__relational },

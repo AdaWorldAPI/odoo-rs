@@ -268,6 +268,11 @@ pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
         ("babel.dates.format_date", format_date as Function),
         ("odoo.tools.misc.babel_locale_parse", locale_of),
         ("odoo.tools.format_list", format_list),
+        ("odoo_rs.template_key", crate::qweb::template_key),
+        // It raises for a module among the values, which no value here is.
+        ("odoo.tools.safe_eval.check_values", |_, _, args| {
+            Ok(args.pos.into_iter().next().unwrap_or(Value::None))
+        }),
         ("werkzeug.datastructures.iter_multi_items", multi_items),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
         ("email.utils.getaddresses", crate::mail::addresses),
