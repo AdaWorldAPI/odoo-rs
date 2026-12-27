@@ -22,8 +22,10 @@ why = collections.defaultdict(collections.Counter)
 by = collections.defaultdict(set)
 # A random text is another one each time.
 UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+# Of a function only its own name: Odoo says where in memory it is.
+FUNCTION = re.compile(r"<function (?:[\w.]|<locals>)*?(\w+|<lambda>)(?: at 0x[0-9a-f]+)?>")
 for (name, ids, theirs, through, given, on), (_, _, ours) in zip(odoo, here):
-    theirs, ours = ([UUID.sub("<uuid>", text) for text in said] for said in (theirs, ours))
+    theirs, ours = ([FUNCTION.sub(r"<function \1>", UUID.sub("<uuid>", text)) for text in said] for said in (theirs, ours))
     # Here such an error may also be a gap, so it is called unsupported, with
     # where it was raised. It is none when Odoo raises the same.
     if ours[0] == "unsupported" and theirs[0] == "raised" and ours[1].split("\n")[0] == ": ".join(theirs[1:]):

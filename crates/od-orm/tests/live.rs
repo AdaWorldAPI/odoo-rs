@@ -1729,3 +1729,22 @@ fn a_computed_list_of_a_form_is_computed_again() {
     let asked = list().unwrap_err().message;
     assert_eq!(asked, "doc.picked is computed by _picked");
 }
+
+/// A document of the database is one that is safe to show, as Odoo gives it: in
+/// another it stays what it is. One without anything in it is a plain text.
+#[test]
+fn a_document_of_the_database_is_markup() {
+    let html = FIELDS.replace("doc\tcode\tchar\t", "doc\tcode\thtml\t");
+    let store = Store::new(Setup {
+        registry: Registry::parse(&with_classes(&html), MODELS, "", "").unwrap(),
+        company: 1,
+        database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
+        ..Setup::default()
+    });
+    let ctx = Ctx::new(store.host(), &[], 12).with_classes(od_generated::CLASSES);
+    let code = ops::getitem(&ctx, &docs(&[1]), &Value::str("code")).unwrap();
+    assert!(
+        matches!(&code, Value::Markup(text) if &**text == "old"),
+        "{code:?}"
+    );
+}

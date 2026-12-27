@@ -138,12 +138,12 @@ database with 17 such moves, for 122 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,483 | 2,233 | 87 | 163 | 0 |
+| 2,483 | 2,233 | 59 | 191 | 0 |
 
 106 methods are the same on every move, those among them that open a view, a
-wizard or a report. The 87 calls are of seven methods:
+wizard or a report. The 59 calls are of five methods:
 
-- three that send a mail or a notification (31);
+- one that renders the template of a mail (3);
 - one that prints a PDF, one of the import mixin, which is left out, and
   `_auto_init`, which Odoo refuses as well (51);
 - `_update_order_line_info` where the database refuses the new line, in Odoo with
@@ -156,7 +156,11 @@ has what changed, as commands for the lines, or Odoo's refusal. The records of a
 form are not stored. As in Odoo they stand for the stored ones, read what nobody
 changed from them, and have a `NewId` as their id.
 
-The 163 are of methods that an addon installed there, and not compiled, defines
+What a notification of a move says, whom it goes to and its links come from Odoo's
+code here too. In that database an addon adds to these methods, so that they are
+counted among the 191.
+
+The 191 are of methods that an addon installed there, and not compiled, defines
 again. A method called this way does not get that addon's part and nothing says
 so: the check of redefinitions (`harvest/lower/odoo.overrides.tsv`) covers only
 what the actions reach. Not called are the context managers and
