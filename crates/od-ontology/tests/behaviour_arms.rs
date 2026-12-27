@@ -69,7 +69,7 @@ fn a_method_leaving_the_lift_keeps_its_arm() {
         out.last().unwrap(),
         &(
             "account_move::action_def::_a_new_method".to_string(),
-            0xFD6C
+            0xFD7A
         )
     );
 }
