@@ -934,8 +934,8 @@
     "res.users._is_admin",
     "res.users._is_system"
   ],
-  "lowered": 3044,
-  "not_lowered": 104,
+  "lowered": 3046,
+  "not_lowered": 103,
   "units": {
     "odoo::_unknown::_description@get": "odoo/addons/base/models/ir_model.py:212-212",
     "odoo::_unknown::_name@get": "odoo/addons/base/models/ir_model.py:211-211",
@@ -3367,6 +3367,7 @@
     "odoo::odoo.tools.mail::email_split_tuples": "odoo/tools/mail.py:743-787",
     "odoo::odoo.tools.mail::formataddr": "odoo/tools/mail.py:963-1004",
     "odoo::odoo.tools.mail::is_html_empty": "odoo/tools/mail.py:492-505",
+    "odoo::odoo.tools.mail::parse_contact_from_email": "odoo/tools/mail.py:1033-1058",
     "odoo::odoo.tools.misc.Callbacks::__init__": "odoo/tools/misc.py:1167-1169",
     "odoo::odoo.tools.misc.Callbacks::__len__": "odoo/tools/misc.py:1188-1189",
     "odoo::odoo.tools.misc.Callbacks::add": "odoo/tools/misc.py:1171-1173",
@@ -4306,7 +4307,7 @@
     {
       "reason": "name_not_resolved",
       "remedy": "add a slice module, an alias or a polyfill primitive",
-      "count": 77,
+      "count": 76,
       "items": [
         "account.account._get_closest_parent_account stops at addons/account/models/account_account.py:645: bisect.bisect_left",
         "account.account.default_get stops at addons/account/models/account_account.py:726: contextlib.suppress",
@@ -4348,7 +4349,6 @@
         "res.currency.rate._search_display_name stops at odoo/addons/base/models/res_currency.py:482: odoo.tools.parse_date",
         "res.partner._compute_partner_vat_placeholder stops at addons/account/models/partner.py:1144: odoo.addons.base_vat.models.res_partner._ref_vat.get",
         "res.partner._compute_tz_offset stops at odoo/addons/base/models/res_partner.py:416: pytz.timezone",
-        "res.partner._find_or_create_from_emails stops at addons/mail/models/res_partner.py:159: odoo.tools.parse_contact_from_email",
         "res.partner.bank._get_qr_code_base64 stops at addons/account/models/res_partner_bank.py:229: werkzeug.exceptions.HTTPException",
         "res.users._compute_email_domain_placeholder stops at odoo/addons/base/models/res_users.py:406: odoo.tools.email_domain_extract",
         "res.users._compute_tz_offset stops at odoo/addons/base/models/res_users.py:473: pytz.timezone",

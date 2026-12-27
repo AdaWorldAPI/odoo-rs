@@ -2133,7 +2133,7 @@ rt::func("<lambda>", move |ctx, args| {
 let mut p = rt::Params::new("<lambda>", args);
 let mut l_model = p.required("model")?;
 p.finish()?;
-Ok({ let b1 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "account_prefix")?)?)); if rt::ops::truth(&b1)? { b1 } else { 'g2: { let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &l_delimiter_pattern.get("delimiter_pattern")?, "split", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "account_prefix")?))?)?; let mut l_prefix = rt::Value::Unbound;
+Ok({ let b1 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "account_prefix")?)?)); if rt::ops::truth(&b1)? { b1 } else { 'g2: {  let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &l_delimiter_pattern.get("delimiter_pattern")?, "split", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "account_prefix")?))?)?; let mut l_prefix = rt::Value::Unbound;
 while let Some(v4) = it3.next()? { l_prefix = v4;
 if rt::ops::truth(&rt::ops::call_method(ctx, &{ let b5 = rt::ops::call_method(ctx, &l_vals.get("vals")?, "get", rt::Args::new().pos(rt::Value::str("account_prefix")))?; if rt::ops::truth(&b5)? { b5 } else { rt::Value::str("") } }, "startswith", rt::Args::new().pos(rt::call::load(&l_prefix, "prefix")?))?)? { break 'g2 rt::Value::Bool(true); } } rt::Value::Bool(false) } } })
 })
@@ -2581,7 +2581,7 @@ let mut l_affected_move_lines = rt::Value::Unbound;
 let mut l_res = rt::Value::Unbound;
 l_affected_move_lines = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_line_id")?;
 l_res = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::ops::binary(rt::ops::Op::Add, &rt::Value::list(vec![rt::Value::str("amount"), rt::Value::str("move_line_id")]), &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_plan_fnames", rt::Args::new())?)?)?; let mut l_field = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::ops::binary(rt::ops::Op::Add, &rt::Value::list(vec![rt::Value::str("amount"), rt::Value::str("move_line_id")]), &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_plan_fnames", rt::Args::new())?)?)?; let mut l_field = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_field = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::call::load(&l_field, "field")?; let c5 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 if { let c6 = rt::Value::str("move_line_id"); let c7 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c7, &c6)? } {
@@ -4166,7 +4166,7 @@ let mut l_suspense_lines = rt::Value::Unbound;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("skip_account_move_synchronization")))?)? {
 return Ok(rt::Value::None);
 }
-if !(rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::Value::tuple(vec![rt::Value::str("payment_ref"), rt::Value::str("amount"), rt::Value::str("amount_currency"), rt::Value::str("foreign_currency_id"), rt::Value::str("currency_id"), rt::Value::str("partner_id")]))?; let mut l_field_name = rt::Value::Unbound;
+if !(rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::Value::tuple(vec![rt::Value::str("payment_ref"), rt::Value::str("amount"), rt::Value::str("amount_currency"), rt::Value::str("foreign_currency_id"), rt::Value::str("currency_id"), rt::Value::str("partner_id")]))?; let mut l_field_name = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_field_name = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::call::load(&l_field_name, "field_name")?; let c5 = rt::call::load(&l_changed_fields, "changed_fields")?; rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?) {
 return Ok(rt::Value::None);
@@ -4869,7 +4869,7 @@ Ok(rt::Value::tuple(vec![rt::ops::neg(&rt::builtins::call(ctx, "len", rt::Args::
 let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_sorted_fpos, "sorted_fpos")?)?;
 while let Some(v2) = it1.next()? {
 l_fpos = v2;
-if rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_fpos_validation_functions", rt::Args::new().pos(rt::call::load(&l_partner, "partner")?))?)?; let mut l_fn = rt::Value::Unbound;
+if rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_fpos_validation_functions", rt::Args::new().pos(rt::call::load(&l_partner, "partner")?))?)?; let mut l_fn = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_fn = v5;
 if !rt::ops::truth(&rt::call::call(ctx, &rt::call::load(&l_fn, "fn")?, rt::Args::new().pos(rt::call::load(&l_fpos, "fpos")?))?)? { break 'g3 rt::Value::Bool(false); } } rt::Value::Bool(true) })? {
 return Ok(rt::call::load(&l_fpos, "fpos")?);
@@ -6882,7 +6882,7 @@ pub fn account_move___affect_tax_report(ctx: &rt::Ctx, args: rt::Args) -> rt::R 
 let mut p = rt::Params::new("_affect_tax_report", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
-return Ok('g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::ops::binary(rt::ops::Op::BitOr, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "line_ids")?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "invoice_line_ids")?)?)?; let mut l_line = rt::Value::Unbound;
+return Ok('g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::ops::binary(rt::ops::Op::BitOr, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "line_ids")?, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "invoice_line_ids")?)?)?; let mut l_line = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_line = v3;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, "_affect_tax_report", rt::Args::new())?)? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) });
 Ok(rt::Value::None)
@@ -8854,13 +8854,13 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_move = v2;
 {
-let v8 = 'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "duplicated_ref_ids")?)?; let mut l_duplicate_move = rt::Value::Unbound;
+let v8 = 'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "duplicated_ref_ids")?)?; let mut l_duplicate_move = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_duplicate_move = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_duplicate_move, "duplicate_move")?, "state")?; let c7 = rt::Value::str("draft"); rt::ops::eq(&c6, &c7)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) };
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "is_draft_duplicated_ref_ids", v8.clone())?;
 }
 {
-let v28 = 'g9: { let mut it10 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "duplicated_ref_ids")?)?; let mut l_dup = rt::Value::Unbound;
+let v28 = 'g9: {  let mut it10 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "duplicated_ref_ids")?)?; let mut l_dup = rt::Value::Unbound;
 while let Some(v11) = it10.next()? { l_dup = v11;
 if rt::ops::truth(&{ let b12 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "ref")?; if !rt::ops::truth(&b12)? { b12 } else { let b13 = rt::Value::Bool({ let c14 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "ref")?; let c15 = rt::ops::attr(ctx, &rt::call::load(&l_dup, "dup")?, "ref")?; rt::ops::eq(&c14, &c15)? }); if !rt::ops::truth(&b13)? { b13 } else { let b16 = rt::Value::Bool({ let c17 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "move_type")?; let c18 = rt::ops::attr(ctx, &rt::call::load(&l_dup, "dup")?, "move_type")?; rt::ops::eq(&c17, &c18)? }); if !rt::ops::truth(&b16)? { b16 } else { let b19 = rt::Value::Bool({ let c20 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "partner_id")?; let c21 = rt::ops::attr(ctx, &rt::call::load(&l_dup, "dup")?, "partner_id")?; rt::ops::eq(&c20, &c21)? }); if !rt::ops::truth(&b19)? { b19 } else { let b22 = rt::Value::Bool({ let c23 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "invoice_date")?; let c24 = rt::ops::attr(ctx, &rt::call::load(&l_dup, "dup")?, "invoice_date")?; rt::ops::eq(&c23, &c24)? }); if !rt::ops::truth(&b22)? { b22 } else { let b25 = rt::Value::Bool({ let c26 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "amount_total")?; let c27 = rt::ops::attr(ctx, &rt::call::load(&l_dup, "dup")?, "amount_total")?; rt::ops::eq(&c26, &c27)? }); if !rt::ops::truth(&b25)? { b25 } else { rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_purchase_document", rt::Args::new())? } } } } } } })? { break 'g9 rt::Value::Bool(true); } } rt::Value::Bool(false) };
 rt::ops::setattr(ctx, &rt::call::load(&l_move, "move")?, "is_exact_move_duplicate", v28.clone())?;
@@ -9603,10 +9603,10 @@ while let Some(v29) = it28.next()? { l_x = v29;
 if { let c30 = rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("source_line_account_type"))?; let c31 = rt::Value::tuple(vec![rt::Value::str("asset_receivable"), rt::Value::str("liability_payable")]); rt::ops::contains(ctx, &c31, &c30)? } { x27.push(rt::call::load(&l_x, "x")?); } } rt::Value::list(x27) };
 l_new_pmt_state = rt::Value::str("not_paid");
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_currency, "currency")?, "is_zero", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "amount_residual")?))?)? {
-if rt::ops::truth(&'g32: { let mut it33 = rt::builtins::iterate(ctx, &rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?)?; let mut l_x = rt::Value::Unbound;
+if rt::ops::truth(&'g32: {  let mut it33 = rt::builtins::iterate(ctx, &rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?)?; let mut l_x = rt::Value::Unbound;
 while let Some(v34) = it33.next()? { l_x = v34;
 if rt::ops::truth(&{ let b35 = rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("has_payment"))?; if rt::ops::truth(&b35)? { b35 } else { rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("has_st_line"))? } })? { break 'g32 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
-if rt::ops::truth(&'g36: { let mut it37 = rt::builtins::iterate(ctx, &rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?)?; let mut l_x = rt::Value::Unbound;
+if rt::ops::truth(&'g36: {  let mut it37 = rt::builtins::iterate(ctx, &rt::call::load(&l_reconciliation_vals, "reconciliation_vals")?)?; let mut l_x = rt::Value::Unbound;
 while let Some(v38) = it37.next()? { l_x = v38;
 if !rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("all_payments_matched"))?)? { break 'g36 rt::Value::Bool(false); } } rt::Value::Bool(true) })? {
 l_new_pmt_state = rt::Value::str("paid");
@@ -10901,7 +10901,7 @@ return Ok({ let mut d2 = rt::Dict::default(); rt::Value::dict(d2) });
 l_used_fields = rt::Value::tuple(vec![rt::Value::str("company_id"), rt::Value::str("partner_id"), rt::Value::str("commercial_partner_id"), rt::Value::str("ref"), rt::Value::str("move_type"), rt::Value::str("invoice_date"), rt::Value::str("state"), rt::Value::str("amount_total"), rt::Value::str("currency_id")]);
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "flush_model", rt::Args::new().pos(rt::call::load(&l_used_fields, "used_fields")?))?;
 l_move_table_and_alias = rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::Args::new().pos(rt::Value::str("account_move AS move")))?;
-if !(rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_moves, "moves")?)?; let mut l_move = rt::Value::Unbound;
+if !(rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_moves, "moves")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_move = v5;
 if !rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "id")?)? { break 'g3 rt::Value::Bool(false); } } rt::Value::Bool(true) })?) {
 l_all_values = rt::Value::list(vec![]);
@@ -12626,7 +12626,7 @@ if !(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Val
 l_overdue_installments = { let mut x7: Vec<rt::Value> = Vec::new(); let mut it8 = rt::builtins::iterate(ctx, &rt::call::load(&l_not_reconciled_installments, "not_reconciled_installments")?)?; let mut l_x = rt::Value::Unbound;
 while let Some(v9) = it8.next()? { l_x = v9;
 if { let c10 = rt::ops::getitem(ctx, &rt::call::load(&l_x, "x")?, &rt::Value::str("type"))?; let c11 = rt::Value::str("overdue"); rt::ops::eq(&c10, &c11)? } { x7.push(rt::call::load(&l_x, "x")?); } } rt::Value::list(x7) };
-l_epd_installment = 'g12: { let mut it14 = rt::builtins::iterate(ctx, &rt::call::load(&l_installments, "installments")?)?; let mut l_installment = rt::Value::Unbound;
+l_epd_installment = 'g12: {  let mut it14 = rt::builtins::iterate(ctx, &rt::call::load(&l_installments, "installments")?)?; let mut l_installment = rt::Value::Unbound;
 while let Some(v15) = it14.next()? { l_installment = v15;
 if { let c16 = rt::ops::getitem(ctx, &rt::call::load(&l_installment, "installment")?, &rt::Value::str("type"))?; let c17 = rt::Value::str("early_payment_discount"); rt::ops::eq(&c16, &c17)? } { break 'g12 rt::call::load(&l_installment, "installment")?; } } { let mut d13 = rt::Dict::default(); rt::Value::dict(d13) } };
 l_show_installments = rt::Value::Bool({ let c18 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_installments, "installments")?))?; let c19 = rt::Value::Int(1); rt::ops::gt(&c18, &c19)? });
@@ -13067,15 +13067,15 @@ let mut l_self = p.required("self")?;
 p.finish()?;
 let mut l_template_xmlid = rt::Value::Unbound;
 l_template_xmlid = rt::Value::str("account.email_template_edi_invoice");
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_move = v3;
 if !rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "move_type")?; let c5 = rt::Value::str("out_refund"); rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(false); } } rt::Value::Bool(true) })? {
 l_template_xmlid = rt::Value::str("account.email_template_edi_credit_note");
-} else if rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+} else if rt::ops::truth(&'g6: {  let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_move = v8;
 if !rt::ops::truth(&{ let b9 = rt::Value::Bool({ let c10 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "move_type")?; let c11 = rt::Value::str("in_invoice"); rt::ops::eq(&c10, &c11)? }); if !rt::ops::truth(&b9)? { b9 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "is_self_billing")? } })? { break 'g6 rt::Value::Bool(false); } } rt::Value::Bool(true) })? {
 l_template_xmlid = rt::Value::str("account.email_template_edi_self_billing_invoice");
-} else if rt::ops::truth(&'g12: { let mut it13 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+} else if rt::ops::truth(&'g12: {  let mut it13 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v14) = it13.next()? { l_move = v14;
 if !rt::ops::truth(&{ let b15 = rt::Value::Bool({ let c16 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "move_type")?; let c17 = rt::Value::str("in_refund"); rt::ops::eq(&c16, &c17)? }); if !rt::ops::truth(&b15)? { b15 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "journal_id")?, "is_self_billing")? } })? { break 'g12 rt::Value::Bool(false); } } rt::Value::Bool(true) })? {
 l_template_xmlid = rt::Value::str("account.email_template_edi_self_billing_credit_note");
@@ -14643,7 +14643,7 @@ pub fn account_move___is_protected_by_audit_trail(ctx: &rt::Ctx, args: rt::Args)
 let mut p = rt::Params::new("_is_protected_by_audit_trail", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
-return Ok('g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+return Ok('g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_move = v3;
 if rt::ops::truth(&{ let b4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "posted_before")?; if !rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "restrictive_audit_trail")? } })? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) });
 Ok(rt::Value::None)
@@ -16599,7 +16599,7 @@ let i14 = u12.next().unwrap_or(rt::Value::None);
 l__currency = i14;
 let i15 = u10.next().unwrap_or(rt::Value::None);
 l_lines = i15;
-if ((((rt::ops::truth(&'g16: { let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_lines, "lines")?)?; let mut l_line = rt::Value::Unbound;
+if ((((rt::ops::truth(&'g16: {  let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_lines, "lines")?)?; let mut l_line = rt::Value::Unbound;
 while let Some(v18) = it17.next()? { l_line = v18;
 if !rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "reconciled")?)?)))? { break 'g16 rt::Value::Bool(false); } } rt::Value::Bool(true) })?) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "reconcile")?)?))) || ({ let c19 = rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "account_type")?; let c20 = rt::Value::tuple(vec![rt::Value::str("asset_cash"), rt::Value::str("liability_credit_card")]); rt::ops::contains(ctx, &c20, &c19)? })) {
 rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_lines, "lines")?, "with_context", rt::Args::new().kw("move_reverse_cancel", rt::call::load(&l_move_reverse_cancel, "move_reverse_cancel")?))?, "reconcile", rt::Args::new())?;
@@ -17203,7 +17203,7 @@ let mut l_move = rt::Value::Unbound;
 let mut l_nb_unmodified_bills = rt::Value::Unbound;
 let mut l_prev_bills_same_partner = rt::Value::Unbound;
 let mut l_wizard = rt::Value::Unbound;
-if (({ let c1 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?; let c2 = rt::Value::Int(1); !rt::ops::eq(&c1, &c2)? }) || ({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state")?; let c4 = rt::Value::str("posted"); !rt::ops::eq(&c3, &c4)? }) || (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "is_purchase_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?)) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "restrict_mode_hash_table")?)?) || (rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "line_ids")?)?; let mut l_l = rt::Value::Unbound;
+if (({ let c1 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_self, "self")?))?; let c2 = rt::Value::Int(1); !rt::ops::eq(&c1, &c2)? }) || ({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "state")?; let c4 = rt::Value::str("posted"); !rt::ops::eq(&c3, &c4)? }) || (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "is_purchase_document", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?)) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "restrict_mode_hash_table")?)?) || (rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "line_ids")?)?; let mut l_l = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_l = v7;
 if !rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "is_imported")?)?)))? { break 'g5 rt::Value::Bool(false); } } rt::Value::Bool(true) })?) || (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?)?)) || ({ let c8 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "autopost_bills")?; let c9 = rt::Value::str("ask"); !rt::ops::eq(&c8, &c9)? }) || (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "autopost_bills")?)?)) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "is_manually_modified")?)?)) {
 return Ok(rt::Value::Bool(false));
@@ -17511,7 +17511,7 @@ l_key = i105;
 let i106 = u104.next().unwrap_or(rt::Value::None);
 l_values = i106;
 let mut it107 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &l_existing_after.get("existing_after")?, &rt::call::load(&l_key, "key")?)?)?; while let Some(v108) = it107.next()? { l_line = v108;
-if rt::ops::truth(&'g109: { let mut it110 = rt::builtins::iterate(ctx, &rt::call::load(&l_values, "values")?)?; let mut l_fname = rt::Value::Unbound;
+if rt::ops::truth(&'g109: {  let mut it110 = rt::builtins::iterate(ctx, &rt::call::load(&l_values, "values")?)?; let mut l_fname = rt::Value::Unbound;
 while let Some(v111) = it110.next()? { l_fname = v111;
 if rt::ops::truth(&rt::Value::Bool({ let c112 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("account.move.line"))?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?, "convert_to_write", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_line, "line")?, &rt::call::load(&l_fname, "fname")?)?).pos(l_self.get("self")?))?; let c113 = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_fname, "fname")?)?; !rt::ops::eq(&c112, &c113)? }))? { break 'g109 rt::Value::Bool(true); } } rt::Value::Bool(false) })? { d101.insert(rt::call::load(&l_line, "line")?, rt::call::load(&l_values, "values")?)?; } } } rt::Value::dict(d101) });
 while ((rt::ops::truth(&l_to_delete.get("to_delete")?)?) && (rt::ops::truth(&l_to_create.get("to_create")?)?)) {
@@ -18324,7 +18324,7 @@ let mut l_fields = p.optional("fields")?.unwrap_or(rt::Value::None);
 p.finish()?;
 return Ok({ let mut x6: Vec<rt::Value> = Vec::new(); let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_records, "records")?)?; let mut l_record = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_record = v8;
-if (({ let c9 = rt::call::load(&l_record, "record")?; let c10 = rt::call::load(&l_values, "values")?; !rt::ops::contains(ctx, &c10, &c9)? }) || (rt::ops::truth(&'g11: { let mut it12 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_record, "record")?)?)?; let mut l_field = rt::Value::Unbound;
+if (({ let c9 = rt::call::load(&l_record, "record")?; let c10 = rt::call::load(&l_values, "values")?; !rt::ops::contains(ctx, &c10, &c9)? }) || (rt::ops::truth(&'g11: {  let mut it12 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_record, "record")?)?)?; let mut l_field = rt::Value::Unbound;
 while let Some(v13) = it12.next()? { l_field = v13;
 if ((!(rt::ops::truth(&rt::call::load(&l_fields, "fields")?)?)) || ({ let c14 = rt::call::load(&l_field, "field")?; let c15 = rt::call::load(&l_fields, "fields")?; rt::ops::contains(ctx, &c15, &c14)? })) { if rt::ops::truth(&rt::call::call(ctx, &l_field_has_changed.get("field_has_changed")?, rt::Args::new().pos(rt::call::load(&l_values, "values")?).pos(rt::call::load(&l_record, "record")?).pos(rt::call::load(&l_field, "field")?))?)? { break 'g11 rt::Value::Bool(true); } } } rt::Value::Bool(false) })?)) { x6.push(rt::call::load(&l_record, "record")?); } } rt::generator(x6) });
 Ok(rt::Value::None)
@@ -18338,7 +18338,7 @@ let mut l_values = p.required("values")?;
 let mut l_records = p.required("records")?;
 let mut l_fields = p.optional("fields")?.unwrap_or(rt::Value::None);
 p.finish()?;
-return Ok('g16: { let mut it17 = rt::builtins::iterate(ctx, &rt::call::call(ctx, &l_get_changed_lines.get("get_changed_lines")?, rt::Args::new().pos(rt::call::load(&l_values, "values")?).pos(rt::call::load(&l_records, "records")?).pos(rt::call::load(&l_fields, "fields")?))?)?; let mut l_record = rt::Value::Unbound;
+return Ok('g16: {  let mut it17 = rt::builtins::iterate(ctx, &rt::call::call(ctx, &l_get_changed_lines.get("get_changed_lines")?, rt::Args::new().pos(rt::call::load(&l_values, "values")?).pos(rt::call::load(&l_records, "records")?).pos(rt::call::load(&l_fields, "fields")?))?)?; let mut l_record = rt::Value::Unbound;
 while let Some(v18) = it17.next()? { l_record = v18;
 if rt::ops::truth(&rt::call::load(&l_record, "record")?)? { break 'g16 rt::Value::Bool(true); } } rt::Value::Bool(false) });
 Ok(rt::Value::None)
@@ -18351,7 +18351,7 @@ let mut p = rt::Params::new("is_write_needed", args);
 let mut l_line = p.required("line")?;
 let mut l_values = p.required("values")?;
 p.finish()?;
-return Ok('g19: { let mut it20 = rt::builtins::iterate(ctx, &rt::call::load(&l_values, "values")?)?; let mut l_fname = rt::Value::Unbound;
+return Ok('g19: {  let mut it20 = rt::builtins::iterate(ctx, &rt::call::load(&l_values, "values")?)?; let mut l_fname = rt::Value::Unbound;
 while let Some(v21) = it20.next()? { l_fname = v21;
 if rt::ops::truth(&rt::Value::Bool({ let c22 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, &rt::Value::str("account.move.line"))?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?, "convert_to_write", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_line, "line")?, &rt::call::load(&l_fname, "fname")?)?).pos(l_self.get("self")?))?; let c23 = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::call::load(&l_fname, "fname")?)?; !rt::ops::eq(&c22, &c23)? }))? { break 'g19 rt::Value::Bool(true); } } rt::Value::Bool(false) });
 Ok(rt::Value::None)
@@ -18438,7 +18438,7 @@ l_move_tax_lines_values_before.set(rt::ops::call_method(ctx, &l_tax_lines_values
 l_move_base_lines_values_before.set(rt::ops::call_method(ctx, &l_base_lines_values_before.get("base_lines_values_before")?, "get", rt::Args::new().pos(l_move.get("move")?).pos({ let mut d55 = rt::Dict::default(); rt::Value::dict(d55) }))?);
 if ((rt::ops::truth(&rt::ops::call_method(ctx, &l_move.get("move")?, "is_invoice", rt::Args::new().kw("include_receipts", rt::Value::Bool(true)))?)?) && (((rt::ops::truth(&rt::call::call(ctx, &l_field_has_changed.get("field_has_changed")?, rt::Args::new().pos(l_moves_values_before.get("moves_values_before")?).pos(l_move.get("move")?).pos(rt::Value::str("currency_id")))?)?) || (rt::ops::truth(&rt::call::call(ctx, &l_field_has_changed.get("field_has_changed")?, rt::Args::new().pos(l_moves_values_before.get("moves_values_before")?).pos(l_move.get("move")?).pos(rt::Value::str("move_type")))?)?)))) {
 l_round_from_tax_lines.set(rt::Value::Bool(false));
-} else if rt::ops::truth(&'g56: { let mut it57 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &l_move_base_lines_values_before.get("move_base_lines_values_before")?, "items", rt::Args::new())?)?; let mut l_line = rt::Value::Unbound;
+} else if rt::ops::truth(&'g56: {  let mut it57 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &l_move_base_lines_values_before.get("move_base_lines_values_before")?, "items", rt::Args::new())?)?; let mut l_line = rt::Value::Unbound;
 let mut l_values = rt::Value::Unbound;
 while let Some(v58) = it57.next()? { let mut u59 = rt::ops::unpack(&v58, 2)?;
 let i60 = u59.next().unwrap_or(rt::Value::None);
@@ -18449,14 +18449,14 @@ if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, 
 l_round_from_tax_lines.set(rt::call::call(ctx, &l_any_field_has_changed.get("any_field_has_changed")?, rt::Args::new().pos(l_move_tax_lines_values_before.get("move_tax_lines_values_before")?).pos(l_tax_lines.get("tax_lines")?))?);
 } else if rt::ops::truth(&{ let w64 = rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::call::call(ctx, &l_get_changed_lines.get("get_changed_lines")?, rt::Args::new().pos(l_move_base_lines_values_before.get("move_base_lines_values_before")?).pos(l_base_lines.get("base_lines")?))?))?; l_changed_lines.set(w64.clone());
 w64 })? {
-l_round_from_tax_lines.set({ let b65 = 'g66: { let mut it67 = rt::builtins::iterate(ctx, &l_changed_lines.get("changed_lines")?)?; let mut l_line = rt::Value::Unbound;
+l_round_from_tax_lines.set({ let b65 = 'g66: {  let mut it67 = rt::builtins::iterate(ctx, &l_changed_lines.get("changed_lines")?)?; let mut l_line = rt::Value::Unbound;
 while let Some(v68) = it67.next()? { l_line = v68;
-if !rt::ops::truth(&{ let b69 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "tax_ids")?)?)); if !rt::ops::truth(&b69)? { b69 } else { rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &l_move_base_lines_values_before.get("move_base_lines_values_before")?, "get", rt::Args::new().pos(rt::call::load(&l_line, "line")?).pos({ let mut d70 = rt::Dict::default(); rt::Value::dict(d70) }))?, "get", rt::Args::new().pos(rt::Value::str("tax_ids")))?)?)) } })? { break 'g66 rt::Value::Bool(false); } } rt::Value::Bool(true) }; if rt::ops::truth(&b65)? { b65 } else { { let b71 = rt::Value::Bool({ let c72 = rt::builtins::call(ctx, "list", rt::Args::new().pos(l_move_tax_lines_values_before.get("move_tax_lines_values_before")?))?; let c73 = rt::builtins::call(ctx, "list", rt::Args::new().pos(l_tax_lines.get("tax_lines")?))?; !rt::ops::eq(&c72, &c73)? }); if rt::ops::truth(&b71)? { b71 } else { 'g74: { let mut it75 = rt::builtins::iterate(ctx, &l_tax_lines.get("tax_lines")?)?; let mut l_fname = rt::Value::Unbound;
+if !rt::ops::truth(&{ let b69 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "tax_ids")?)?)); if !rt::ops::truth(&b69)? { b69 } else { rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &l_move_base_lines_values_before.get("move_base_lines_values_before")?, "get", rt::Args::new().pos(rt::call::load(&l_line, "line")?).pos({ let mut d70 = rt::Dict::default(); rt::Value::dict(d70) }))?, "get", rt::Args::new().pos(rt::Value::str("tax_ids")))?)?)) } })? { break 'g66 rt::Value::Bool(false); } } rt::Value::Bool(true) }; if rt::ops::truth(&b65)? { b65 } else { { let b71 = rt::Value::Bool({ let c72 = rt::builtins::call(ctx, "list", rt::Args::new().pos(l_move_tax_lines_values_before.get("move_tax_lines_values_before")?))?; let c73 = rt::builtins::call(ctx, "list", rt::Args::new().pos(l_tax_lines.get("tax_lines")?))?; !rt::ops::eq(&c72, &c73)? }); if rt::ops::truth(&b71)? { b71 } else { 'g74: {  let mut it75 = rt::builtins::iterate(ctx, &l_tax_lines.get("tax_lines")?)?; let mut l_fname = rt::Value::Unbound;
 let mut l_line = rt::Value::Unbound;
 while let Some(v76) = it75.next()? { l_line = v76;
 let mut it77 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &l_move_tax_lines_values_before.get("move_tax_lines_values_before")?, &rt::call::load(&l_line, "line")?)?)?; while let Some(v78) = it77.next()? { l_fname = v78;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "is_protected", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?).pos(rt::call::load(&l_line, "line")?))?)? { break 'g74 rt::Value::Bool(true); } } } rt::Value::Bool(false) } } } } });
-if ((rt::ops::truth(&l_round_from_tax_lines.get("round_from_tax_lines")?)?) && (rt::ops::truth(&'g79: { let mut it80 = rt::builtins::iterate(ctx, &l_changed_lines.get("changed_lines")?)?; let mut l_field = rt::Value::Unbound;
+if ((rt::ops::truth(&l_round_from_tax_lines.get("round_from_tax_lines")?)?) && (rt::ops::truth(&'g79: {  let mut it80 = rt::builtins::iterate(ctx, &l_changed_lines.get("changed_lines")?)?; let mut l_field = rt::Value::Unbound;
 let mut l_line = rt::Value::Unbound;
 while let Some(v81) = it80.next()? { l_line = v81;
 let mut it82 = rt::builtins::iterate(ctx, &rt::Value::tuple(vec![rt::Value::str("amount_currency"), rt::Value::str("balance")]))?; while let Some(v83) = it82.next()? { l_field = v83;
@@ -18759,7 +18759,7 @@ pub fn account_move___unlink_account_audit_trail_except_once_post(ctx: &rt::Ctx,
 let mut p = rt::Params::new("_unlink_account_audit_trail_except_once_post", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
-if ((!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("force_delete")))?)?)) && (rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+if ((!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("force_delete")))?)?)) && (rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_move = v3;
 if rt::ops::truth(&{ let b4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "posted_before")?; if !rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "company_id")?, "restrictive_audit_trail")? } })? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("To keep the restrictive audit trail, you can not delete journal entries once they have been posted.\nInstead, you can cancel the journal entry.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -19226,13 +19226,13 @@ pub fn account_move__action_force_register_payment(ctx: &rt::Ctx, args: rt::Args
 let mut p = rt::Params::new("action_force_register_payment", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_m = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_m = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_m = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "move_type")?; let c5 = rt::Value::str("entry"); rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot register payments for miscellaneous entries.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_m = rt::Value::Unbound;
+if rt::ops::truth(&'g6: {  let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_m = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_m = v8;
 if rt::ops::truth(&rt::Value::Bool({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "payment_state")?; let c10 = rt::Value::str("blocked"); rt::ops::eq(&c9, &c10)? }))? { break 'g6 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.account.models.account_move", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("You cannot register payments for blocked invoices.")))?));
@@ -19401,7 +19401,7 @@ pub fn account_move__action_register_payment(ctx: &rt::Ctx, args: rt::Args) -> r
 let mut p = rt::Params::new("action_register_payment", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_m = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_m = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_m = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_m, "m")?, "state")?; let c5 = rt::Value::str("posted"); !rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You can only register payment for posted journal entries.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -19461,13 +19461,13 @@ let mut l_line_ids_commands = rt::Value::Unbound;
 let mut l_move = rt::Value::Unbound;
 let mut l_new_move_type = rt::Value::Unbound;
 let mut l_old_move_type = rt::Value::Unbound;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_move = v3;
 if rt::ops::truth(&{ let b4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "posted_before")?; if !rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")? } })? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot switch the type of a document with an existing sequence number.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_move = v7;
 if rt::ops::truth(&rt::Value::Bool({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "move_type")?; let c9 = rt::Value::str("entry"); rt::ops::eq(&c8, &c9)? }))? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("This action isn't available for this document.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -19669,7 +19669,7 @@ Ok(rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_x, "x")?, "s
 if rt::ops::truth(&rt::call::load(&l_moves_to_reset_draft, "moves_to_reset_draft")?)? {
 rt::ops::call_method(ctx, &rt::call::load(&l_moves_to_reset_draft, "moves_to_reset_draft")?, "button_draft", rt::Args::new())?;
 }
-if rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_move = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c7 = rt::Value::str("draft"); !rt::ops::eq(&c6, &c7)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Only draft journal entries can be cancelled.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -19693,13 +19693,13 @@ pub fn account_move__button_draft(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
 let mut p = rt::Params::new("button_draft", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_move = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c5 = rt::Value::tuple(vec![rt::Value::str("cancel"), rt::Value::str("posted")]); !rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("Only posted/cancelled journal entries can be reset to draft.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g6: {  let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_move = v8;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "need_cancel_request")?)? { break 'g6 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You can't reset to draft those journal entries. You need to request a cancellation instead.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -19965,7 +19965,7 @@ let mut l_move = rt::Value::Unbound;
 let mut l_moves = rt::Value::Unbound;
 let mut l_stolen_moves = rt::Value::Unbound;
 let mut l_vals = rt::Value::Unbound;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_vals = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_vals = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_vals = v3;
 if rt::ops::truth(&{ let b4 = rt::Value::Bool({ let c5 = rt::Value::str("state"); let c6 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c6, &c5)? }); if !rt::ops::truth(&b4)? { b4 } else { rt::Value::Bool({ let c7 = rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("state")))?; let c8 = rt::Value::str("posted"); rt::ops::eq(&c7, &c8)? }) } })? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move", rt::Args::new().pos(rt::Value::str("You cannot create a move already in the posted state. Please create a draft move and post it after.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -20401,7 +20401,7 @@ rt::func("is_internal_partner", move |ctx, args| {
 let mut p = rt::Params::new("is_internal_partner", args);
 let mut l_partner = p.required("partner")?;
 p.finish()?;
-return Ok({ let b5 = rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &l_company.get("company")?, "partner_id")?; let c7 = rt::ops::binary(rt::ops::Op::BitOr, &rt::call::load(&l_partner, "partner")?, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "parent_id")?)?; rt::ops::contains(ctx, &c7, &c6)? }); if rt::ops::truth(&b5)? { b5 } else { { let b8 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?; if !rt::ops::truth(&b8)? { b8 } else { 'g9: { let mut it10 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?)?; let mut l_user = rt::Value::Unbound;
+return Ok({ let b5 = rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &l_company.get("company")?, "partner_id")?; let c7 = rt::ops::binary(rt::ops::Op::BitOr, &rt::call::load(&l_partner, "partner")?, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "parent_id")?)?; rt::ops::contains(ctx, &c7, &c6)? }); if rt::ops::truth(&b5)? { b5 } else { { let b8 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?; if !rt::ops::truth(&b8)? { b8 } else { 'g9: {  let mut it10 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?)?; let mut l_user = rt::Value::Unbound;
 while let Some(v11) = it10.next()? { l_user = v11;
 if !rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_user, "user")?, "_is_internal", rt::Args::new())?)? { break 'g9 rt::Value::Bool(false); } } rt::Value::Bool(true) } } } } });
 Ok(rt::Value::None)
@@ -20926,7 +20926,7 @@ Ok(rt::Flow::Break | rt::Flow::Continue) => {}
 Err(e98) => return Err(e98),
 }
 }
-if rt::ops::truth(&'g99: { let mut it100 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("journal_id"), rt::Value::str("currency_id")]))?; let mut l_field = rt::Value::Unbound;
+if rt::ops::truth(&'g99: {  let mut it100 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("journal_id"), rt::Value::str("currency_id")]))?; let mut l_field = rt::Value::Unbound;
 while let Some(v101) = it100.next()? { l_field = v101;
 if rt::ops::truth(&rt::Value::Bool({ let c102 = rt::call::load(&l_field, "field")?; let c103 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c103, &c102)? }))? { break 'g99 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "line_ids")?, "_check_constrains_account_id_journal_id", rt::Args::new())?;
@@ -21002,13 +21002,13 @@ Ok({ let b3 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::lo
 if !(rt::ops::truth(&rt::call::load(&l_self, "self")?)?) {
 return Ok(rt::Value::None);
 }
-if rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_aml = rt::Value::Unbound;
+if rt::ops::truth(&'g6: {  let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_aml = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_aml = v8;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_aml, "aml")?, "reconciled")?)? { break 'g6 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You are trying to reconcile some entries that are already reconciled.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if rt::ops::truth(&'g9: { let mut it10 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_aml = rt::Value::Unbound;
+if rt::ops::truth(&'g9: {  let mut it10 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_aml = rt::Value::Unbound;
 while let Some(v11) = it10.next()? { l_aml = v11;
 if rt::ops::truth(&rt::Value::Bool({ let c12 = rt::ops::attr(ctx, &rt::call::load(&l_aml, "aml")?, "parent_state")?; let c13 = rt::Value::str("cancel"); rt::ops::eq(&c12, &c13)? }))? { break 'g9 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You can not reconcile cancelled entries.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -21177,7 +21177,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx,
 while let Some(v2) = it1.next()? {
 l_line = v2;
 if { let c3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "account_type")?; let c4 = rt::Value::str("off_balance"); rt::ops::eq(&c3, &c4)? } {
-if rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "line_ids")?, "account_id")?)?; let mut l_a = rt::Value::Unbound;
+if rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "line_ids")?, "account_id")?)?; let mut l_a = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_a = v7;
 if rt::ops::truth(&rt::Value::Bool({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "account_type")?; let c9 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "account_id")?, "account_type")?; !rt::ops::eq(&c8, &c9)? }))? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("If you want to use \"Off-Balance Sheet\" accounts, all the accounts of the journal entry must be of this type")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -25007,7 +25007,7 @@ let i8 = u6.next().unwrap_or(rt::Value::None);
 l_account = i8;
 let i9 = u6.next().unwrap_or(rt::Value::None);
 l_lines = i9;
-if rt::ops::truth(&'g10: { let mut it11 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "move_id")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g10: {  let mut it11 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "move_id")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v12) = it11.next()? { l_move = v12;
 if !rt::ops::truth(&rt::Value::Bool({ let c13 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c14 = rt::Value::str("posted"); rt::ops::eq(&c13, &c14)? }))? { break 'g10 rt::Value::Bool(false); } } rt::Value::Bool(true) })? {
 if !(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_account, "account")?, "reconcile")?)?) {
@@ -25192,7 +25192,7 @@ let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_exchange_moves, "ex
 while let Some(v18) = it17.next()? {
 l_exchange_move = v18;
 l_linked_move_lines = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_exchange_move, "exchange_move")?, "line_ids")?, "reconciled_lines_ids")?;
-if ((rt::ops::truth(&'g19: { let mut it20 = rt::builtins::iterate(ctx, &rt::call::load(&l_linked_move_lines, "linked_move_lines")?)?; let mut l_line = rt::Value::Unbound;
+if ((rt::ops::truth(&'g19: {  let mut it20 = rt::builtins::iterate(ctx, &rt::call::load(&l_linked_move_lines, "linked_move_lines")?)?; let mut l_line = rt::Value::Unbound;
 while let Some(v21) = it20.next()? { l_line = v21;
 if rt::ops::truth(&{ let b22 = rt::Value::Bool({ let c23 = rt::call::load(&l_line, "line")?; let c24 = rt::ops::attr(ctx, &rt::call::load(&l_partial, "partial")?, "debit_move_id")?; rt::ops::eq(&c23, &c24)? }); if rt::ops::truth(&b22)? { b22 } else { rt::Value::Bool({ let c25 = rt::call::load(&l_line, "line")?; let c26 = rt::ops::attr(ctx, &rt::call::load(&l_partial, "partial")?, "credit_move_id")?; rt::ops::eq(&c25, &c26)? }) } })? { break 'g19 rt::Value::Bool(true); } } rt::Value::Bool(false) })?) && ({ let c27 = rt::call::load(&l_exchange_move, "exchange_move")?; let c28 = rt::call::load(&l_used_exchange_moves, "used_exchange_moves")?; !rt::ops::contains(ctx, &c28, &c27)? }) && ({ let c29 = rt::call::load(&l_partial, "partial")?; let c30 = rt::call::load(&l_used_partials, "used_partials")?; !rt::ops::contains(ctx, &c30, &c29)? })) {
 {
@@ -25265,7 +25265,7 @@ l_involved_amls = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::lo
 rt::ops::call_method(ctx, &rt::call::load(&l_all_aml_ids, "all_aml_ids")?, "update", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_involved_amls, "involved_amls")?, "ids")?))?;
 l_full_batch_index = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_full_batches, "full_batches")?))?;
 l_has_multiple_currencies = rt::Value::Bool({ let c43 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_involved_amls, "involved_amls")?, "currency_id")?))?; let c44 = rt::Value::Int(1); rt::ops::gt(&c43, &c44)? });
-l_is_fully_reconciled = 'g45: { let mut it46 = rt::builtins::iterate(ctx, &rt::call::load(&l_involved_amls, "involved_amls")?)?; let mut l_involved_aml = rt::Value::Unbound;
+l_is_fully_reconciled = 'g45: {  let mut it46 = rt::builtins::iterate(ctx, &rt::call::load(&l_involved_amls, "involved_amls")?)?; let mut l_involved_aml = rt::Value::Unbound;
 while let Some(v47) = it46.next()? { l_involved_aml = v47;
 if !rt::ops::truth(&rt::call::call(ctx, &rt::call::load(&l_is_line_reconciled, "is_line_reconciled")?, rt::Args::new().pos(rt::call::load(&l_involved_aml, "involved_aml")?).pos(rt::call::load(&l_has_multiple_currencies, "has_multiple_currencies")?))?)? { break 'g45 rt::Value::Bool(false); } } rt::Value::Bool(true) };
 rt::ops::call_method(ctx, &rt::call::load(&l_full_batches, "full_batches")?, "append", rt::Args::new().pos({ let mut d48 = rt::Dict::default(); d48.insert(rt::Value::str("amls"), rt::call::load(&l_involved_amls, "involved_amls")?)?; d48.insert(rt::Value::str("is_fully_reconciled"), rt::call::load(&l_is_fully_reconciled, "is_fully_reconciled")?)?; rt::Value::dict(d48) }))?;
@@ -26548,24 +26548,24 @@ l_tax_lock_check_ids = rt::Value::list(vec![]);
 let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v7) = it6.next()? {
 l_line = v7;
-if !(rt::ops::truth(&'g8: { let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals, "vals")?)?; let mut l_field_name = rt::Value::Unbound;
+if !(rt::ops::truth(&'g8: {  let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals, "vals")?)?; let mut l_field_name = rt::Value::Unbound;
 while let Some(v10) = it9.next()? { l_field_name = v10;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_field_will_change", rt::Args::new().pos(rt::call::load(&l_line, "line")?).pos(rt::call::load(&l_vals, "vals")?).pos(rt::call::load(&l_field_name, "field_name")?))?)? { break 'g8 rt::Value::Bool(true); } } rt::Value::Bool(false) })?) {
 l_line_to_write = rt::ops::inplace(rt::ops::Op::Sub, &rt::call::load(&l_line_to_write, "line_to_write")?, &rt::call::load(&l_line, "line")?)?;
 continue;
 }
-if (({ let c11 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "parent_state")?; let c12 = rt::Value::str("posted"); rt::ops::eq(&c11, &c12)? }) && (rt::ops::truth(&'g13: { let mut it14 = rt::builtins::iterate(ctx, &rt::Value::tuple(vec![rt::Value::str("tax_ids"), rt::Value::str("tax_line_id")]))?; let mut l_field_name = rt::Value::Unbound;
+if (({ let c11 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "parent_state")?; let c12 = rt::Value::str("posted"); rt::ops::eq(&c11, &c12)? }) && (rt::ops::truth(&'g13: {  let mut it14 = rt::builtins::iterate(ctx, &rt::Value::tuple(vec![rt::Value::str("tax_ids"), rt::Value::str("tax_line_id")]))?; let mut l_field_name = rt::Value::Unbound;
 while let Some(v15) = it14.next()? { l_field_name = v15;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_field_will_change", rt::Args::new().pos(rt::call::load(&l_line, "line")?).pos(rt::call::load(&l_vals, "vals")?).pos(rt::call::load(&l_field_name, "field_name")?))?)? { break 'g13 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_line", rt::Args::new().pos(rt::Value::str("You cannot modify the taxes related to a posted journal item, you should reset the journal entry to draft to do so.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if (({ let c16 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "parent_state")?; let c17 = rt::Value::str("posted"); rt::ops::eq(&c16, &c17)? }) && (rt::ops::truth(&'g18: { let mut it19 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_protected_fields, "protected_fields")?, &rt::Value::str("fiscal"))?)?; let mut l_field_name = rt::Value::Unbound;
+if (({ let c16 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "parent_state")?; let c17 = rt::Value::str("posted"); rt::ops::eq(&c16, &c17)? }) && (rt::ops::truth(&'g18: {  let mut it19 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_protected_fields, "protected_fields")?, &rt::Value::str("fiscal"))?)?; let mut l_field_name = rt::Value::Unbound;
 while let Some(v20) = it19.next()? { l_field_name = v20;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_field_will_change", rt::Args::new().pos(rt::call::load(&l_line, "line")?).pos(rt::call::load(&l_vals, "vals")?).pos(rt::call::load(&l_field_name, "field_name")?))?)? { break 'g18 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "move_id")?, "_check_fiscal_lock_dates", rt::Args::new())?;
 }
-if (({ let c21 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "parent_state")?; let c22 = rt::Value::str("posted"); rt::ops::eq(&c21, &c22)? }) && (rt::ops::truth(&'g23: { let mut it24 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_protected_fields, "protected_fields")?, &rt::Value::str("tax"))?)?; let mut l_field_name = rt::Value::Unbound;
+if (({ let c21 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "parent_state")?; let c22 = rt::Value::str("posted"); rt::ops::eq(&c21, &c22)? }) && (rt::ops::truth(&'g23: {  let mut it24 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_protected_fields, "protected_fields")?, &rt::Value::str("tax"))?)?; let mut l_field_name = rt::Value::Unbound;
 while let Some(v25) = it24.next()? { l_field_name = v25;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_field_will_change", rt::Args::new().pos(rt::call::load(&l_line, "line")?).pos(rt::call::load(&l_vals, "vals")?).pos(rt::call::load(&l_field_name, "field_name")?))?)? { break 'g23 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 rt::ops::call_method(ctx, &rt::call::load(&l_tax_lock_check_ids, "tax_lock_check_ids")?, "append", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "id")?))?;
@@ -26575,7 +26575,7 @@ while let Some(v28) = it27.next()? { l_field_name = v28;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("account.move"))?, "_field_will_change", rt::Args::new().pos(rt::call::load(&l_line, "line")?).pos(rt::call::load(&l_vals, "vals")?).pos(rt::call::load(&l_field_name, "field_name")?))?)? { x26.push(rt::call::load(&l_field_name, "field_name")?); } } rt::Value::set(rt::Set::collect(x26)?) }; l_changing_fields = w29.clone();
 w29 })?)) {
 l_matching2lines = if { let c30 = rt::call::load(&l_matching2lines, "matching2lines")?; let c31 = rt::Value::None; rt::ops::is(&c30, &c31) } { rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_reconciled_by_number", rt::Args::new())? } else { rt::call::load(&l_matching2lines, "matching2lines")? };
-if ((rt::ops::truth(&rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_changing_fields, "changing_fields")?, &rt::Value::set(rt::Set::collect(vec![rt::Value::str("account_id")])?))?)?) || (!(rt::ops::truth(&'g32: { let mut it33 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_matching2lines, "matching2lines")?, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matching_number")?)?)?; let mut l_reconciled_line = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_changing_fields, "changing_fields")?, &rt::Value::set(rt::Set::collect(vec![rt::Value::str("account_id")])?))?)?) || (!(rt::ops::truth(&'g32: {  let mut it33 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_matching2lines, "matching2lines")?, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "matching_number")?)?)?; let mut l_reconciled_line = rt::Value::Unbound;
 while let Some(v34) = it33.next()? { l_reconciled_line = v34;
 if !rt::ops::truth(&rt::Value::Bool({ let c35 = rt::call::load(&l_reconciled_line, "reconciled_line")?; let c36 = rt::call::load(&l_self, "self")?; rt::ops::contains(ctx, &c36, &c35)? }))? { break 'g32 rt::Value::Bool(false); } } rt::Value::Bool(true) })?))) {
 l_lines_to_unreconcile = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_lines_to_unreconcile, "lines_to_unreconcile")?, &rt::call::load(&l_line, "line")?)?;
@@ -26682,7 +26682,7 @@ rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_move_initial
 }
 l_result = self::analytic_mixin__write(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_vals, "vals")?))?;
 rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "move_id")?, "_synchronize_business_models", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("line_ids")])))?;
-if rt::ops::truth(&'g64: { let mut it65 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("account_id"), rt::Value::str("currency_id")]))?; let mut l_field = rt::Value::Unbound;
+if rt::ops::truth(&'g64: {  let mut it65 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("account_id"), rt::Value::str("currency_id")]))?; let mut l_field = rt::Value::Unbound;
 while let Some(v66) = it65.next()? { l_field = v66;
 if rt::ops::truth(&rt::Value::Bool({ let c67 = rt::call::load(&l_field, "field")?; let c68 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c68, &c67)? }))? { break 'g64 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_constrains_account_id_journal_id", rt::Args::new())?;
@@ -26859,7 +26859,7 @@ let v12 = { let b8 = { let b9 = rt::Value::Bool({ let c10 = rt::builtins::call(c
 rt::ops::setattr(ctx, &rt::call::load(&l_record, "record")?, "currency_id", v12.clone())?;
 }
 {
-let v22 = if { let c13 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_move_ids, "move_ids")?))?; let c14 = rt::Value::Int(1); rt::ops::eq(&c13, &c14)? } { rt::ops::attr(ctx, &rt::call::load(&l_move_ids, "move_ids")?, "move_type")? } else { { let b15 = { let b16 = 'g17: { let mut it18 = rt::builtins::iterate(ctx, &rt::call::load(&l_move_ids, "move_ids")?)?; let mut l_move = rt::Value::Unbound;
+let v22 = if { let c13 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_move_ids, "move_ids")?))?; let c14 = rt::Value::Int(1); rt::ops::eq(&c13, &c14)? } { rt::ops::attr(ctx, &rt::call::load(&l_move_ids, "move_ids")?, "move_type")? } else { { let b15 = { let b16 = 'g17: {  let mut it18 = rt::builtins::iterate(ctx, &rt::call::load(&l_move_ids, "move_ids")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v19) = it18.next()? { l_move = v19;
 if rt::ops::truth(&rt::Value::Bool({ let c20 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "move_type")?; let c21 = rt::Value::tuple(vec![rt::Value::str("in_invoice"), rt::Value::str("out_invoice")]); rt::ops::contains(ctx, &c21, &c20)? }))? { break 'g17 rt::Value::Bool(true); } } rt::Value::Bool(false) }; if !rt::ops::truth(&b16)? { b16 } else { rt::Value::str("some_invoice") } }; if rt::ops::truth(&b15)? { b15 } else { rt::Value::Bool(false) } } };
 rt::ops::setattr(ctx, &rt::call::load(&l_record, "record")?, "move_type", v22.clone())?;
@@ -26981,7 +26981,7 @@ if { let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(c
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_move_reversal", rt::Args::new().pos(rt::Value::str("All selected moves for reversal must belong to the same company.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_move_ids, "move_ids")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_move_ids, "move_ids")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_move = v7;
 if rt::ops::truth(&rt::Value::Bool({ let c8 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "state")?; let c9 = rt::Value::str("posted"); !rt::ops::eq(&c8, &c9)? }))? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_move_reversal", rt::Args::new().pos(rt::Value::str("To reverse a journal entry, it has to be posted first.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -27159,9 +27159,9 @@ let mut l_self = p.required("self")?;
 let mut l_moves = p.required("moves")?;
 let mut l_custom_settings = p.kwargs()?;
 p.finish()?;
-if ((((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_custom_settings, "custom_settings")?, "get", rt::Args::new().pos(rt::Value::str("pdf_report")))?)?) && (rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_moves, "moves")?)?; let mut l_move = rt::Value::Unbound;
+if ((((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_custom_settings, "custom_settings")?, "get", rt::Args::new().pos(rt::Value::str("pdf_report")))?)?) && (rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_moves, "moves")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_move = v3;
-if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_is_action_report_available", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_custom_settings, "custom_settings")?, &rt::Value::str("pdf_report"))?))?)?)))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?))) || (rt::ops::truth(&'g4: { let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_moves, "moves")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "_is_action_report_available", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_custom_settings, "custom_settings")?, &rt::Value::str("pdf_report"))?))?)?)))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?))) || (rt::ops::truth(&'g4: {  let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_moves, "moves")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v6) = it5.next()? { l_move = v6;
 if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_default_pdf_report_id", rt::Args::new().pos(rt::call::load(&l_move, "move")?))?, "is_invoice_report")?)?)))? { break 'g4 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_move_send", rt::Args::new().pos(rt::Value::str("The sending of invoices is not set up properly, make sure the report used is set for invoices.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -27209,7 +27209,7 @@ let mut l_custom_settings = p.kwargs()?;
 p.finish()?;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_move_constraints", rt::Args::new().pos(rt::call::load(&l_moves, "moves")?))?;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_check_invoice_report", rt::Args::new().pos(rt::call::load(&l_moves, "moves")?).star_kw(&rt::call::load(&l_custom_settings, "custom_settings")?)?)?;
-if !(rt::ops::truth(&if { let c1 = rt::Value::str("sending_methods"); let c2 = rt::call::load(&l_custom_settings, "custom_settings")?; rt::ops::contains(ctx, &c2, &c1)? } { 'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_custom_settings, "custom_settings")?, "get", rt::Args::new().pos(rt::Value::str("sending_methods")).pos(rt::Value::list(vec![])))?)?; let mut l_sending_method = rt::Value::Unbound;
+if !(rt::ops::truth(&if { let c1 = rt::Value::str("sending_methods"); let c2 = rt::call::load(&l_custom_settings, "custom_settings")?; rt::ops::contains(ctx, &c2, &c1)? } { 'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_custom_settings, "custom_settings")?, "get", rt::Args::new().pos(rt::Value::str("sending_methods")).pos(rt::Value::list(vec![])))?)?; let mut l_sending_method = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_sending_method = v5;
 if !rt::ops::truth(&rt::Value::Bool({ let c6 = rt::call::load(&l_sending_method, "sending_method")?; let c7 = rt::builtins::call(ctx, "dict", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, "_fields")?, &rt::Value::str("invoice_sending_method"))?, "selection")?))?; rt::ops::contains(ctx, &c7, &c6)? }))? { break 'g3 rt::Value::Bool(false); } } rt::Value::Bool(true) } } else { rt::Value::Bool(true) })?) {
 return Err(rt::call::exception("AssertionError", &rt::Args::new().pos(rt::Value::str(""))));
@@ -31642,7 +31642,7 @@ rt::ops::setattr(ctx, &rt::call::load(&l_payment, "payment")?, "state", v12.clon
 }
 }
 if (({ let c13 = rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "state")?; let c14 = rt::Value::str("in_process"); rt::ops::eq(&c13, &c14)? }) && (rt::ops::truth(&{ let w15 = rt::ops::binary(rt::ops::Op::BitOr, &rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "reconciled_invoice_ids")?, &rt::ops::attr(ctx, &rt::call::load(&l_payment, "payment")?, "reconciled_bill_ids")?)?; l_moves = w15.clone();
-w15 })?) && (rt::ops::truth(&'g16: { let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_moves, "moves")?)?; let mut l_invoice = rt::Value::Unbound;
+w15 })?) && (rt::ops::truth(&'g16: {  let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_moves, "moves")?)?; let mut l_invoice = rt::Value::Unbound;
 while let Some(v18) = it17.next()? { l_invoice = v18;
 if !rt::ops::truth(&rt::Value::Bool({ let c19 = rt::ops::attr(ctx, &rt::call::load(&l_invoice, "invoice")?, "payment_state")?; let c20 = rt::Value::str("paid"); rt::ops::eq(&c19, &c20)? }))? { break 'g16 rt::Value::Bool(false); } } rt::Value::Bool(true) })?)) {
 {
@@ -32348,7 +32348,7 @@ let mut l_pay = rt::Value::Unbound;
 let mut l_to_write = rt::Value::Unbound;
 let mut l_write_off_line_vals = rt::Value::Unbound;
 let mut l_writeoff_lines = rt::Value::Unbound;
-if !(rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_trigger_fields_to_synchronize", rt::Args::new())?)?; let mut l_field_name = rt::Value::Unbound;
+if !(rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_trigger_fields_to_synchronize", rt::Args::new())?)?; let mut l_field_name = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_field_name = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::call::load(&l_field_name, "field_name")?; let c5 = rt::call::load(&l_changed_fields, "changed_fields")?; rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?) {
 return Ok(rt::Value::None);
@@ -33455,7 +33455,7 @@ if { let c45 = rt::call::load(&l_other_key, "other_key")?; let c46 = rt::call::l
 continue;
 }
 l_other_vals = rt::ops::getitem(ctx, &rt::call::load(&l_batches, "batches")?, &rt::call::load(&l_other_key, "other_key")?)?;
-if rt::ops::truth(&'g47: { let mut it48 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("payment_values"))?, "items", rt::Args::new())?)?; let mut l_k = rt::Value::Unbound;
+if rt::ops::truth(&'g47: {  let mut it48 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("payment_values"))?, "items", rt::Args::new())?)?; let mut l_k = rt::Value::Unbound;
 let mut l_v = rt::Value::Unbound;
 while let Some(v49) = it48.next()? { let mut u50 = rt::ops::unpack(&v49, 2)?;
 let i51 = u50.next().unwrap_or(rt::Value::None);
@@ -33522,7 +33522,7 @@ rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "can_group_payments
 } else {
 l_total_amounts_to_pay.set(rt::ops::call_method(ctx, &rt::call::load(&l_wizard, "wizard")?, "_get_total_amounts_to_pay", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "batches")?))?);
 {
-let v18 = 'g11: { let mut it12 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "batches")?)?; let mut l_batch_result = rt::Value::Unbound;
+let v18 = 'g11: {  let mut it12 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "batches")?)?; let mut l_batch_result = rt::Value::Unbound;
 while let Some(v13) = it12.next()? { l_batch_result = v13;
 if rt::ops::truth(&rt::Value::Bool({ let c14 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_batch_result, "batch_result")?, &rt::Value::str("lines"))?, "filtered", rt::Args::new().pos({
 let l_total_amounts_to_pay = l_total_amounts_to_pay.clone();
@@ -33903,7 +33903,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_wizard = v2;
 {
-let v8 = 'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "line_ids")?)?; let mut l_l = rt::Value::Unbound;
+let v8 = 'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "line_ids")?)?; let mut l_l = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_l = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_l, "l")?, "parent_state")?; let c7 = rt::Value::str("draft"); rt::ops::eq(&c6, &c7)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) };
 rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "is_register_payment_on_draft", v8.clone())?;
@@ -34817,7 +34817,7 @@ let mut p = rt::Params::new("_from_sibling_companies", args);
 let mut l_self = p.required("self")?;
 let mut l_lines = p.required("lines")?;
 p.finish()?;
-return Ok({ let b1 = rt::Value::Bool({ let c2 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?))?; let c3 = rt::Value::Int(1); rt::ops::gt(&c2, &c3)? }); if !rt::ops::truth(&b1)? { b1 } else { rt::Value::Bool(!(rt::ops::truth(&'g4: { let mut it5 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?)?; let mut l_c = rt::Value::Unbound;
+return Ok({ let b1 = rt::Value::Bool({ let c2 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?))?; let c3 = rt::Value::Int(1); rt::ops::gt(&c2, &c3)? }); if !rt::ops::truth(&b1)? { b1 } else { rt::Value::Bool(!(rt::ops::truth(&'g4: {  let mut it5 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?)?; let mut l_c = rt::Value::Unbound;
 while let Some(v6) = it5.next()? { l_c = v6;
 if rt::ops::truth(&rt::Value::Bool({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_c, "c")?, "root_id")?; let c8 = rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "company_id")?; rt::ops::contains(ctx, &c8, &c7)? }))? { break 'g4 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) } });
 Ok(rt::Value::None)
@@ -34976,7 +34976,7 @@ let mut l_move = rt::Value::Unbound;
 if { let c1 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "move_id")?))?; let c2 = rt::Value::Int(1); rt::ops::eq(&c1, &c2)? } {
 l_move = rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "move_id")?;
 l_label = { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "payment_reference")?; if rt::ops::truth(&b3)? { b3 } else { let b4 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "ref")?; if rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "name")? } } };
-} else if rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "move_id")?)?; let mut l_move = rt::Value::Unbound;
+} else if rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "move_id")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_move = v7;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_move, "move")?, "is_outbound", rt::Args::new())?)? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 l_labels = { let mut x8: Vec<rt::Value> = Vec::new(); let mut it9 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_lines, "lines")?, "move_id")?)?; let mut l_move = rt::Value::Unbound;
@@ -35443,7 +35443,7 @@ if { let c21 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::builtins::
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.wizard.account_payment_register", rt::Args::new().pos(rt::Value::str("You can't register payments\u{a0}for both inbound and outbound moves at the same time.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if rt::ops::truth(&'g23: { let mut it24 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_available_lines, "available_lines")?, "move_id")?)?; let mut l_move = rt::Value::Unbound;
+if rt::ops::truth(&'g23: {  let mut it24 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_available_lines, "available_lines")?, "move_id")?)?; let mut l_move = rt::Value::Unbound;
 while let Some(v25) = it24.next()? { l_move = v25;
 if rt::ops::truth(&rt::Value::Bool({ let c26 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, "payment_state")?; let c27 = rt::Value::str("blocked"); rt::ops::eq(&c26, &c27)? }))? { break 'g23 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.account.wizard.account_payment_register", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("You cannot register payments for blocked invoices.")))?));
@@ -37073,13 +37073,13 @@ if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_tax, "tax")?, "_
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Recursion found for tax “%s”.")).pos(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "name")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "children_tax_ids")?)?; let mut l_child = rt::Value::Unbound;
+if rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "children_tax_ids")?)?; let mut l_child = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_child = v5;
 if rt::ops::truth(&{ let b6 = rt::Value::Bool({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_child, "child")?, "type_tax_use")?; let c8 = rt::Value::tuple(vec![rt::Value::str("none"), rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "type_tax_use")?]); !rt::ops::contains(ctx, &c8, &c7)? }); if rt::ops::truth(&b6)? { b6 } else { rt::Value::Bool({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_child, "child")?, "tax_scope")?; let c10 = rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "tax_scope")?, rt::Value::Bool(false)]); !rt::ops::contains(ctx, &c10, &c9)? }) } })? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("The application scope of taxes in a group must be either the same as the group or left empty.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if rt::ops::truth(&'g11: { let mut it12 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "children_tax_ids")?)?; let mut l_child = rt::Value::Unbound;
+if rt::ops::truth(&'g11: {  let mut it12 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "children_tax_ids")?)?; let mut l_child = rt::Value::Unbound;
 while let Some(v13) = it12.next()? { l_child = v13;
 if rt::ops::truth(&rt::Value::Bool({ let c14 = rt::ops::attr(ctx, &rt::call::load(&l_child, "child")?, "amount_type")?; let c15 = rt::Value::str("group"); rt::ops::eq(&c14, &c15)? }))? { break 'g11 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.account_tax", rt::Args::new().pos(rt::Value::str("Nested group of taxes are not allowed.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -39197,7 +39197,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_results, "results")?, rt::Value::str("c
 l_manual_tax_amounts = if rt::ops::truth(&rt::call::load(&l_extra_tax_data, "extra_tax_data")?)? { { let b3 = rt::ops::call_method(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, "get", rt::Args::new().pos(rt::Value::str("manual_tax_amounts")))?; if rt::ops::truth(&b3)? { b3 } else { { let mut d4 = rt::Dict::default(); rt::Value::dict(d4) } } } } else { rt::Value::None };
 l_extra_tax_data_tax_ids = rt::builtins::call(ctx, "set", rt::Args::new().pos({ let b5 = rt::call::load(&l_manual_tax_amounts, "manual_tax_amounts")?; if rt::ops::truth(&b5)? { b5 } else { { let mut d6 = rt::Dict::default(); rt::Value::dict(d6) } } }))?;
 l_sorted_taxes = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("tax_ids"))?, "_flatten_taxes_and_sort_them", rt::Args::new())?, &rt::Value::Int(0))?;
-if ((rt::ops::truth(&rt::call::load(&l_extra_tax_data, "extra_tax_data")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, "get", rt::Args::new().pos(rt::Value::str("manual_tax_amounts")))?)?) && ({ let c7 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "id")?; let c8 = rt::ops::getitem(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, &rt::Value::str("currency_id"))?; rt::ops::eq(&c7, &c8)? }) && ({ let c9 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "compare_amounts", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("price_unit"))?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, &rt::Value::str("price_unit"))?))?; let c10 = rt::Value::Int(0); rt::ops::eq(&c9, &c10)? }) && ({ let c11 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "compare_amounts", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("discount"))?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, &rt::Value::str("discount"))?))?; let c12 = rt::Value::Int(0); rt::ops::eq(&c11, &c12)? }) && ({ let c13 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "compare_amounts", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("quantity"))?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, &rt::Value::str("quantity"))?))?; let c14 = rt::Value::Int(0); rt::ops::eq(&c13, &c14)? }) && ({ let c15 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_sorted_taxes, "sorted_taxes")?))?; let c16 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_extra_tax_data_tax_ids, "extra_tax_data_tax_ids")?))?; rt::ops::eq(&c15, &c16)? }) && (rt::ops::truth(&'g17: { let mut it18 = rt::builtins::iterate(ctx, &rt::call::load(&l_sorted_taxes, "sorted_taxes")?)?; let mut l_tax = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::call::load(&l_extra_tax_data, "extra_tax_data")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, "get", rt::Args::new().pos(rt::Value::str("manual_tax_amounts")))?)?) && ({ let c7 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "id")?; let c8 = rt::ops::getitem(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, &rt::Value::str("currency_id"))?; rt::ops::eq(&c7, &c8)? }) && ({ let c9 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "compare_amounts", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("price_unit"))?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, &rt::Value::str("price_unit"))?))?; let c10 = rt::Value::Int(0); rt::ops::eq(&c9, &c10)? }) && ({ let c11 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "compare_amounts", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("discount"))?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, &rt::Value::str("discount"))?))?; let c12 = rt::Value::Int(0); rt::ops::eq(&c11, &c12)? }) && ({ let c13 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "compare_amounts", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("quantity"))?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_extra_tax_data, "extra_tax_data")?, &rt::Value::str("quantity"))?))?; let c14 = rt::Value::Int(0); rt::ops::eq(&c13, &c14)? }) && ({ let c15 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_sorted_taxes, "sorted_taxes")?))?; let c16 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_extra_tax_data_tax_ids, "extra_tax_data_tax_ids")?))?; rt::ops::eq(&c15, &c16)? }) && (rt::ops::truth(&'g17: {  let mut it18 = rt::builtins::iterate(ctx, &rt::call::load(&l_sorted_taxes, "sorted_taxes")?)?; let mut l_tax = rt::Value::Unbound;
 while let Some(v19) = it18.next()? { l_tax = v19;
 if !rt::ops::truth(&rt::Value::Bool({ let c20 = rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tax, "tax")?, "id")?))?; let c21 = rt::call::load(&l_extra_tax_data_tax_ids, "extra_tax_data_tax_ids")?; rt::ops::contains(ctx, &c21, &c20)? }))? { break 'g17 rt::Value::Bool(false); } } rt::Value::Bool(true) })?)) {
 {
@@ -40205,7 +40205,7 @@ let i12 = u11.next().unwrap_or(rt::Value::None);
 l_base_line = i12;
 let i13 = u11.next().unwrap_or(rt::Value::None);
 l_taxes_data = i13;
-if rt::ops::truth(&'g14: { let mut it15 = rt::builtins::iterate(ctx, &rt::call::load(&l_taxes_data, "taxes_data")?)?; let mut l_tax_data = rt::Value::Unbound;
+if rt::ops::truth(&'g14: {  let mut it15 = rt::builtins::iterate(ctx, &rt::call::load(&l_taxes_data, "taxes_data")?)?; let mut l_tax_data = rt::Value::Unbound;
 while let Some(v16) = it15.next()? { l_tax_data = v16;
 if ((!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_base_line, "base_line")?, &rt::Value::str("currency_id"))?, "is_zero", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_tax_data, "tax_data")?, &rt::Value::str("tax_amount_currency"))?))?)?)) || (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_company, "company")?, "currency_id")?, "is_zero", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_tax_data, "tax_data")?, &rt::Value::str("tax_amount"))?))?)?))) { if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_tax_data, "tax_data")?, &rt::Value::str("price_include"))?)?)))? { break 'g14 rt::Value::Bool(true); } } } rt::Value::Bool(false) })? {
 l_current_mode = rt::Value::str("excluded");
@@ -42803,7 +42803,7 @@ l_default_domain = rt::ops::attr(ctx, &{ let b2 = rt::call::load(&l_default_comp
 l_all_companies = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.company"))?, "browse", rt::Args::new().pos({ let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_record_companies, "record_companies")?, "values", rt::Args::new())?)?; let mut l_comp = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_comp = v5;
 x3.push(rt::ops::attr(ctx, &rt::call::load(&l_comp, "comp")?, "id")?); } rt::Value::set(rt::Set::collect(x3)?) }))?;
-if ((!(rt::ops::truth(&rt::call::load(&l_default_domain, "default_domain")?)?)) && (rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_all_companies, "all_companies")?)?; let mut l_comp = rt::Value::Unbound;
+if ((!(rt::ops::truth(&rt::call::load(&l_default_domain, "default_domain")?)?)) && (rt::ops::truth(&'g6: {  let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_all_companies, "all_companies")?)?; let mut l_comp = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_comp = v8;
 if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_comp, "comp")?, "alias_domain_id")?)?)))? { break 'g6 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 l_default_domain = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.alias.domain"))?, "search", rt::Args::new().pos(rt::Value::list(vec![])).kw("limit", rt::Value::Int(1)))?;
@@ -43189,14 +43189,14 @@ l_email_to_lst = i7;
 l_recipients_all = rt::ops::call_method(ctx, &rt::call::load(&l_customers, "customers")?, "get", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?))?;
 l_email_to = rt::ops::getitem(ctx, &rt::call::load(&l_primary_emails, "primary_emails")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?)?;
 if !(rt::ops::truth(&rt::call::load(&l_email_to, "email_to")?)?) {
-l_email_to = 'g8: { let mut it9 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("email_from"), rt::Value::str("x_email_from"), rt::Value::str("email"), rt::Value::str("x_email"), rt::Value::str("partner_email"), rt::Value::str("email_normalized")]))?; let mut l_fname = rt::Value::Unbound;
+l_email_to = 'g8: {  let mut it9 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("email_from"), rt::Value::str("x_email_from"), rt::Value::str("email"), rt::Value::str("x_email"), rt::Value::str("partner_email"), rt::Value::str("email_normalized")]))?; let mut l_fname = rt::Value::Unbound;
 while let Some(v10) = it9.next()? { l_fname = v10;
 if ((rt::ops::truth(&rt::call::load(&l_fname, "fname")?)?) && ({ let c11 = rt::call::load(&l_fname, "fname")?; let c12 = rt::call::load(&l_record, "record")?; rt::ops::contains(ctx, &c12, &c11)? }) && (rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::call::load(&l_fname, "fname")?)?)?)) { break 'g8 rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::call::load(&l_fname, "fname")?)?; } } rt::Value::Bool(false) };
 }
 if rt::ops::truth(&rt::call::load(&l_email_to, "email_to")?)? {
 l_email_to_lst = { let b13 = self::odoo_tools_mail__email_split_and_format_normalize(ctx, rt::Args::new().pos(rt::call::load(&l_email_to, "email_to")?))?; if rt::ops::truth(&b13)? { b13 } else { rt::Value::list(vec![rt::call::load(&l_email_to, "email_to")?]) } };
 }
-l_cc_fn = 'g14: { let mut it15 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("email_cc"), rt::Value::str("partner_email_cc"), rt::Value::str("x_email_cc")]))?; let mut l_fname = rt::Value::Unbound;
+l_cc_fn = 'g14: {  let mut it15 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("email_cc"), rt::Value::str("partner_email_cc"), rt::Value::str("x_email_cc")]))?; let mut l_fname = rt::Value::Unbound;
 while let Some(v16) = it15.next()? { l_fname = v16;
 if (({ let c17 = rt::call::load(&l_fname, "fname")?; let c18 = rt::call::load(&l_record, "record")?; rt::ops::contains(ctx, &c18, &c17)? }) && (rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_record, "record")?, &rt::call::load(&l_fname, "fname")?)?)?)) { break 'g14 rt::call::load(&l_fname, "fname")?; } } rt::Value::Bool(false) };
 if rt::ops::truth(&rt::call::load(&l_cc_fn, "cc_fn")?)? {
@@ -43307,7 +43307,7 @@ if ((!(rt::ops::truth(&rt::call::load(&l_prioritize_email, "prioritize_email")?)
 if rt::ops::truth(&rt::call::load(&l_recipients, "recipients")?)? {
 l_partner_ids = rt::ops::attr(ctx, &rt::call::load(&l_recipients, "recipients")?, "ids")?;
 l_email_to = rt::Value::str("");
-} else if ((rt::ops::truth(&rt::call::load(&l_recipients_all, "recipients_all")?)?) && ({ let c30 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_recipients_all, "recipients_all")?))?; let c31 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_email_to_lst, "email_to_lst")?))?; rt::ops::eq(&c30, &c31)? }) && (rt::ops::truth(&'g32: { let mut it33 = rt::builtins::iterate(ctx, &rt::call::load(&l_email_to_lst, "email_to_lst")?)?; let mut l_email = rt::Value::Unbound;
+} else if ((rt::ops::truth(&rt::call::load(&l_recipients_all, "recipients_all")?)?) && ({ let c30 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_recipients_all, "recipients_all")?))?; let c31 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_email_to_lst, "email_to_lst")?))?; rt::ops::eq(&c30, &c31)? }) && (rt::ops::truth(&'g32: {  let mut it33 = rt::builtins::iterate(ctx, &rt::call::load(&l_email_to_lst, "email_to_lst")?)?; let mut l_email = rt::Value::Unbound;
 while let Some(v34) = it33.next()? { l_email = v34;
 if !rt::ops::truth(&rt::Value::Bool({ let c35 = rt::call::load(&l_email, "email")?; let c36 = rt::ops::call_method(ctx, &rt::call::load(&l_recipients_all, "recipients_all")?, "mapped", rt::Args::new().pos(rt::Value::str("email")))?; rt::ops::contains(ctx, &c36, &c35)? }))? { break 'g32 rt::Value::Bool(false); } } rt::Value::Bool(true) })?)) {
 l_partner_ids = rt::ops::attr(ctx, &rt::call::load(&l_recipients_all, "recipients_all")?, "ids")?;
@@ -43316,7 +43316,7 @@ l_email_to = rt::Value::str("");
 l_partner_ids = if rt::ops::truth(&rt::call::load(&l_email_to_lst, "email_to_lst")?)? { rt::Value::list(vec![]) } else { rt::ops::attr(ctx, &rt::call::load(&l_recipients_all, "recipients_all")?, "ids")? };
 l_email_to = rt::ops::call_method(ctx, &rt::Value::str(","), "join", rt::Args::new().pos(rt::call::load(&l_email_to_lst, "email_to_lst")?))?;
 }
-} else if (({ let c37 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_email_to_lst, "email_to_lst")?))?; let c38 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_recipients, "recipients")?))?; rt::ops::eq(&c37, &c38)? }) && (rt::ops::truth(&'g39: { let mut it40 = rt::builtins::iterate(ctx, &rt::call::load(&l_email_to_lst, "email_to_lst")?)?; let mut l_email = rt::Value::Unbound;
+} else if (({ let c37 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_email_to_lst, "email_to_lst")?))?; let c38 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_recipients, "recipients")?))?; rt::ops::eq(&c37, &c38)? }) && (rt::ops::truth(&'g39: {  let mut it40 = rt::builtins::iterate(ctx, &rt::call::load(&l_email_to_lst, "email_to_lst")?)?; let mut l_email = rt::Value::Unbound;
 while let Some(v41) = it40.next()? { l_email = v41;
 if !rt::ops::truth(&rt::Value::Bool({ let c42 = self::odoo_tools_mail__email_normalize(ctx, rt::Args::new().pos(rt::call::load(&l_email, "email")?))?; let c43 = rt::ops::call_method(ctx, &rt::call::load(&l_recipients, "recipients")?, "mapped", rt::Args::new().pos(rt::Value::str("email_normalized")))?; rt::ops::contains(ctx, &c43, &c42)? }))? { break 'g39 rt::Value::Bool(false); } } rt::Value::Bool(true) })?)) {
 l_partner_ids = rt::ops::attr(ctx, &rt::call::load(&l_recipients, "recipients")?, "ids")?;
@@ -43910,7 +43910,7 @@ if rt::ops::truth(&rt::call::load(&l_check_access, "check_access")?)? {
 rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "browse", rt::Args::new())?, "check_access", rt::Args::new().pos(rt::Value::str("read")))?;
 }
 l_domain = rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::call::load(&l_domain, "domain")?))?;
-if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_active_name")?)?) && (rt::ops::truth(&rt::call::load(&l_active_test, "active_test")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("active_test")).pos(rt::Value::Bool(true)))?)?) && (!(rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_domain, "domain")?, "iter_conditions", rt::Args::new())?)?; let mut l_leaf = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_active_name")?)?) && (rt::ops::truth(&rt::call::load(&l_active_test, "active_test")?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("active_test")).pos(rt::Value::Bool(true)))?)?) && (!(rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_domain, "domain")?, "iter_conditions", rt::Args::new())?)?; let mut l_leaf = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_leaf = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_leaf, "leaf")?, "field_expr")?; let c5 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_active_name")?; rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?))) {
 l_domain = rt::ops::inplace(rt::ops::Op::BitAnd, &rt::call::load(&l_domain, "domain")?, &rt::call::call(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_active_name")?).pos(rt::Value::str("=")).pos(rt::Value::Bool(true)))?)?;
@@ -44565,7 +44565,7 @@ l_first_call = rt::Value::Bool(!(rt::ops::truth(&rt::call::load(&l_field_names, 
 if !(((rt::ops::truth(&rt::call::load(&l_self, "self")?)?) && ({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_name")?; let c2 = rt::Value::str("res.users"); rt::ops::eq(&c1, &c2)? }))) {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "check_access", rt::Args::new().pos(if rt::ops::truth(&rt::call::load(&l_self, "self")?)? { rt::Value::str("write") } else { rt::Value::str("create") }))?;
 }
-if rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_field_names, "field_names")?)?; let mut l_fname = rt::Value::Unbound;
+if rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_field_names, "field_names")?)?; let mut l_fname = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_fname = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::call::load(&l_fname, "fname")?; let c7 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?; !rt::ops::contains(ctx, &c7, &c6)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 return Ok({ let mut d8 = rt::Dict::default(); rt::Value::dict(d8) });
@@ -45328,7 +45328,7 @@ l_reference_read = rt::Value::list(vec![{ let mut d102 = rt::Dict::default(); d1
 Err(e101) => return Err(e101),
 }
 }
-if rt::ops::truth(&'g103: { let mut it104 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("fields"))?)?; let mut l_fname = rt::Value::Unbound;
+if rt::ops::truth(&'g103: {  let mut it104 = rt::builtins::iterate(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_field_spec, "field_spec")?, &rt::Value::str("fields"))?)?; let mut l_fname = rt::Value::Unbound;
 while let Some(v105) = it104.next()? { l_fname = v105;
 if rt::ops::truth(&rt::Value::Bool({ let c106 = rt::call::load(&l_fname, "fname")?; let c107 = rt::Value::str("id"); !rt::ops::eq(&c106, &c107)? }))? { break 'g103 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 l_co_record_exists = rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::call::load(&l_reference_read, "reference_read")?))?;
@@ -45383,7 +45383,7 @@ let i128 = u127.next().unwrap_or(rt::Value::None);
 l_property_name = i128;
 let i129 = u127.next().unwrap_or(rt::Value::None);
 l_spec = i129;
-l_property_ = 'g130: { let mut it131 = rt::builtins::iterate(ctx, &rt::call::load(&l_old_values, "old_values")?)?; let mut l_p = rt::Value::Unbound;
+l_property_ = 'g130: {  let mut it131 = rt::builtins::iterate(ctx, &rt::call::load(&l_old_values, "old_values")?)?; let mut l_p = rt::Value::Unbound;
 while let Some(v132) = it131.next()? { l_p = v132;
 if { let c133 = rt::ops::call_method(ctx, &rt::call::load(&l_p, "p")?, "get", rt::Args::new().pos(rt::Value::str("name")))?; let c134 = rt::call::load(&l_property_name, "property_name")?; rt::ops::eq(&c133, &c134)? } { break 'g130 rt::call::load(&l_p, "p")?; } } rt::Value::None };
 if !(rt::ops::truth(&rt::call::load(&l_property_, "property_")?)?) {
@@ -47223,7 +47223,7 @@ l_at_list = rt::Value::list(vec![rt::ops::call_method(ctx, &rt::class::named(ctx
 l_at_list = rt::Value::list(vec![rt::call::load(&l_at, "at")?]);
 } else {
 l_at_list = rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::call::load(&l_at, "at")?))?;
-if !(rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_at_list, "at_list")?)?; let mut l_at = rt::Value::Unbound;
+if !(rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_at_list, "at_list")?)?; let mut l_at = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_at = v5;
 if !rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_at, "at")?).pos(rt::Value::Builtin("datetime.datetime")))?)? { break 'g3 rt::Value::Bool(false); } } rt::Value::Bool(true) })?) {
 return Err(rt::call::exception("AssertionError", &rt::Args::new().pos(rt::Value::str(""))));
@@ -47662,7 +47662,7 @@ while let Some(v2) = it1.next()? {
 l_record = v2;
 l_record_external_ids = rt::ops::getitem(ctx, &rt::call::load(&l_external_ids, "external_ids")?, &rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "id")?)?;
 {
-let v6 = 'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_record_external_ids, "record_external_ids")?)?; let mut l_ex_id = rt::Value::Unbound;
+let v6 = 'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_record_external_ids, "record_external_ids")?)?; let mut l_ex_id = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_ex_id = v5;
 if !rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_ex_id, "ex_id")?, "startswith", rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::str("__export__"), rt::Value::str("__custom__")])))?)? { break 'g3 rt::Value::Bool(false); } } rt::Value::Bool(true) };
 rt::ops::setattr(ctx, &rt::call::load(&l_record, "record")?, "is_deletable", v6.clone())?;
@@ -48717,7 +48717,7 @@ l_failing_model = rt::translate::told(ctx, "odoo.addons.base.models.ir_rule", rt
 l_resolution_info = rt::translate::told(ctx, "odoo.addons.base.models.ir_rule", rt::Args::new().pos(rt::Value::str("If you really, really need access, perhaps you can win over your friendly administrator with a batch of freshly baked cookies.")), [l_context.clone(), rt::Value::Unbound, l_self.get("self").unwrap_or(rt::Value::Unbound)])?;
 l_rules = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &l_self.get("self")?, "_get_failing", rt::Args::new().pos(rt::call::load(&l_records, "records")?).kw("mode", rt::call::load(&l_operation, "operation")?))?, "sudo", rt::Args::new())?;
 l_display_records = rt::ops::call_method(ctx, &rt::ops::slice(&rt::call::load(&l_records, "records")?, &rt::Value::None, &rt::Value::Int(6))?, "sudo", rt::Args::new())?;
-l_company_related.set('g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_rules, "rules")?)?; let mut l_r = rt::Value::Unbound;
+l_company_related.set('g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_rules, "rules")?)?; let mut l_r = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_r = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::Value::str("company_id"); let c7 = { let b8 = rt::ops::attr(ctx, &rt::call::load(&l_r, "r")?, "domain_force")?; if rt::ops::truth(&b8)? { b8 } else { rt::Value::str("") } }; rt::ops::contains(ctx, &c7, &c6)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) });
 l_get_record_description = {
@@ -49568,7 +49568,7 @@ let mut l_self = p.required("self")?;
 let mut l_values = p.required("values")?;
 p.finish()?;
 if { let c1 = rt::Value::str("inherit_id"); let c2 = rt::call::load(&l_values, "values")?; rt::ops::contains(ctx, &c2, &c1)? } {
-if ((!(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("inherit_id"))?)?)) || (rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_view = rt::Value::Unbound;
+if ((!(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("inherit_id"))?)?)) || (rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_view = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_view = v5;
 if !rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_view, "view")?, "inherit_id")?)?)))? { break 'g3 rt::Value::Bool(false); } } rt::Value::Bool(true) })?)) {
 rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "setdefault", rt::Args::new().pos(rt::Value::str("mode")).pos(if rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("inherit_id"))?)? { rt::Value::str("extension") } else { rt::Value::str("primary") }))?;
@@ -50354,7 +50354,7 @@ let mut l_user = rt::Value::Unbound;
 let mut l_user_activities = rt::Value::Unbound;
 let mut l_user_partners = rt::Value::Unbound;
 l_activities = rt::ops::call_super(ctx, &rt::call::of_model(l_self.get("self")?, &["mail.activity"])?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activities, "activities")?, "user_id")?)?; let mut l_user = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activities, "activities")?, "user_id")?)?; let mut l_user = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_user = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::call::load(&l_user, "user")?; let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &l_self.get("self")?, "env")?, "user")?; !rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 l_user_partners = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_activities, "activities")?, "user_id")?, "partner_id")?;
@@ -50657,7 +50657,7 @@ match &*rt::call::model_of(&this)? {
 _ => return Err(rt::Exc::not_lowered("super().write of mail.activity.mixin")),
 }
 };
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals, "vals")?)?; let mut l_fname = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals, "vals")?)?; let mut l_fname = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_fname = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::Value::str("display_name"))?; let c5 = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "pool")?, "get_field_trigger_tree", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_fields")?, &rt::call::load(&l_fname, "fname")?)?))?, "root")?; rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 l_activities = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?, "with_context", rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, "activity_ids")?;
@@ -50940,7 +50940,7 @@ let mut l_match_from_filter = rt::Value::Unbound;
 let mut l_personal_mail_servers = rt::Value::Unbound;
 l_match_from_filter = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.mail_server"))?, "_match_from_filter")?;
 l_personal_mail_servers = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.mail_server"))?, "sudo", rt::Args::new())?, "search", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("owner_user_id"), rt::Value::str("!="), rt::Value::Bool(false)])])))?;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "mapped", rt::Args::new().pos(rt::Value::str("default_from_email")))?)?; let mut l_e = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "mapped", rt::Args::new().pos(rt::Value::str("default_from_email")))?)?; let mut l_e = rt::Value::Unbound;
 let mut l_server = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_e = v3;
 let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_personal_mail_servers, "personal_mail_servers")?)?; while let Some(v5) = it4.next()? { l_server = v5;
@@ -51282,7 +51282,7 @@ if { let c32 = rt::call::load(&l_partner_id, "partner_id")?; let c33 = rt::ops::
 rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_new, "new")?, "setdefault", rt::Args::new().pos(rt::call::load(&l_res_id, "res_id")?).pos(rt::builtins::call(ctx, "list", rt::Args::new())?))?, "append", rt::Args::new().pos({ let mut d34 = rt::Dict::default(); d34.insert(rt::Value::str("res_model"), rt::call::load(&l_res_model, "res_model")?)?; d34.insert(rt::Value::str("partner_id"), rt::call::load(&l_partner_id, "partner_id")?)?; d34.insert(rt::Value::str("subtype_ids"), rt::Value::list(vec![rt::builtins::call(ctx, "odoo.Command.set", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_subtypes, "subtypes")?, &rt::call::load(&l_partner_id, "partner_id")?)?))?]))?; rt::Value::dict(d34) }))?;
 } else if { let c35 = rt::call::load(&l_existing_policy, "existing_policy")?; let c36 = rt::Value::tuple(vec![rt::Value::str("replace"), rt::Value::str("update")]); rt::ops::contains(ctx, &c36, &c35)? } {
 {
-let v47 = 'g37: { let mut it38 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_data_fols, "data_fols")?, "items", rt::Args::new())?)?; let mut l_key = rt::Value::Unbound;
+let v47 = 'g37: {  let mut it38 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_data_fols, "data_fols")?, "items", rt::Args::new())?)?; let mut l_key = rt::Value::Unbound;
 let mut l_val = rt::Value::Unbound;
 while let Some(v39) = it38.next()? { let mut u40 = rt::ops::unpack(&v39, 2)?;
 let i41 = u40.next().unwrap_or(rt::Value::None);
@@ -51742,7 +51742,7 @@ if (({ let c1 = rt::Value::str("res_model"); let c2 = rt::call::load(&l_vals, "v
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_invalidate_documents", rt::Args::new())?;
 }
 l_res = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
-if rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("res_model"), rt::Value::str("res_id"), rt::Value::str("partner_id")]))?; let mut l_x = rt::Value::Unbound;
+if rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::Value::list(vec![rt::Value::str("res_model"), rt::Value::str("res_id"), rt::Value::str("partner_id")]))?; let mut l_x = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_x = v7;
 if rt::ops::truth(&rt::Value::Bool({ let c8 = rt::call::load(&l_x, "x")?; let c9 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c9, &c8)? }))? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_invalidate_documents", rt::Args::new())?;
@@ -52971,7 +52971,7 @@ rt::ops::call_method(ctx, &rt::call::load(&l_tracking_values_list, "tracking_val
 l_messages = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?;
 l_attachments_tocheck = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.attachment"))?;
 l_doc_to_attachment_ids = rt::builtins::call(ctx, "collections.defaultdict", rt::Args::new().pos(rt::Value::Builtin("set")))?;
-if rt::ops::truth(&'g32: { let mut it33 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_command = rt::Value::Unbound;
+if rt::ops::truth(&'g32: {  let mut it33 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_command = rt::Value::Unbound;
 let mut l_values = rt::Value::Unbound;
 while let Some(v34) = it33.next()? { l_values = v34;
 let mut it35 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("attachment_ids")).pos(rt::Value::tuple(vec![])))?)?; while let Some(v36) = it35.next()? { l_command = v36;
@@ -53269,7 +53269,7 @@ let mut l_vals = p.required("vals")?;
 p.finish()?;
 let mut l_normalized_subject = rt::Value::Unbound;
 l_normalized_subject = if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "get", rt::Args::new().pos(rt::Value::str("subject")))?)? { rt::ops::call_method(ctx, &rt::Value::str(" "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("subject"))?, "split", rt::Args::new())?))? } else { rt::Value::None };
-if ((rt::ops::truth(&rt::ops::binary(rt::ops::Op::BitAnd, &rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "keys", rt::Args::new())?, &rt::Value::set(rt::Set::display(vec![rt::Value::str("res_id"), rt::Value::str("res_model"), rt::Value::str("message_type"), rt::Value::str("subtype_id")])?))?)?) || ((({ let c1 = rt::Value::str("subject"); let c2 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c2, &c1)? }) && (rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_s = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::ops::binary(rt::ops::Op::BitAnd, &rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, "keys", rt::Args::new())?, &rt::Value::set(rt::Set::display(vec![rt::Value::str("res_id"), rt::Value::str("res_model"), rt::Value::str("message_type"), rt::Value::str("subtype_id")])?))?)?) || ((({ let c1 = rt::Value::str("subject"); let c2 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c2, &c1)? }) && (rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_s = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_s = v5;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_s, "s")?, "subject")?)? { if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::ops::call_method(ctx, &rt::Value::str(" "), "join", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_s, "s")?, "subject")?, "split", rt::Args::new())?))?; let c7 = rt::call::load(&l_normalized_subject, "normalized_subject")?; !rt::ops::eq(&c6, &c7)? }))? { break 'g3 rt::Value::Bool(true); } } } rt::Value::Bool(false) })?))) || ((({ let c8 = rt::Value::str("body"); let c9 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c9, &c8)? }) && (rt::ops::truth(&rt::builtins::call(ctx, "any", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "mapped", rt::Args::new().pos(rt::Value::str("body")))?))?)?)))) {
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_except_audit_log", rt::Args::new())?;
@@ -56318,7 +56318,7 @@ l_email_from = self::odoo_tools_mail__formataddr(ctx, rt::Args::new().pos(rt::Va
 }
 if !(rt::ops::truth(&rt::call::load(&l_email_from, "email_from")?)?) {
 l_catchall_aliases = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("mail.alias.domain"))?, "search", rt::Args::new().pos(rt::Value::list(vec![])))?, "mapped", rt::Args::new().pos(rt::Value::str("catchall_email")))?;
-if !(rt::ops::truth(&'g4: { let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_catchall_aliases, "catchall_aliases")?)?; let mut l_catchall_email = rt::Value::Unbound;
+if !(rt::ops::truth(&'g4: {  let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_catchall_aliases, "catchall_aliases")?)?; let mut l_catchall_email = rt::Value::Unbound;
 while let Some(v6) = it5.next()? { l_catchall_email = v6;
 if rt::ops::truth(&rt::Value::Bool({ let c7 = rt::call::load(&l_catchall_email, "catchall_email")?; let c8 = rt::ops::getitem(ctx, &rt::call::load(&l_message, "message")?, &rt::Value::str("To"))?; rt::ops::contains(ctx, &c8, &c7)? }))? { break 'g4 rt::Value::Bool(true); } } rt::Value::Bool(false) })?) {
 l_email_from = self::odoo_tools_mail__decode_message_header(ctx, rt::Args::new().pos(rt::call::load(&l_message, "message")?).pos(rt::Value::str("To")))?;
@@ -56953,7 +56953,7 @@ return Ok(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "se
 }
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_raise_for_invalid_parameters", rt::Args::new().pos(rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_kwargs, "kwargs")?, "keys", rt::Args::new())?))?).kw("forbidden_names", rt::Value::set(rt::Set::display(vec![rt::Value::str("incoming_email_cc"), rt::Value::str("incoming_email_to"), rt::Value::str("message_id"), rt::Value::str("message_type"), rt::Value::str("outgoing_email_to"), rt::Value::str("parent_id")])?)))?;
 if rt::ops::truth(&rt::call::load(&l_attachments, "attachments")?)? {
-l_valid = 'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_attachments, "attachments")?)?; let mut l_attachment = rt::Value::Unbound;
+l_valid = 'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_attachments, "attachments")?)?; let mut l_attachment = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_attachment = v3;
 if !rt::ops::truth(&{ let b4 = rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_attachment, "attachment")?).pos(rt::Value::tuple(vec![rt::Value::Builtin("list"), rt::Value::Builtin("tuple")])))?; if !rt::ops::truth(&b4)? { b4 } else { rt::Value::Bool({ let c5 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_attachment, "attachment")?))?; let c6 = rt::Value::tuple(vec![rt::Value::Int(3), rt::Value::Int(2)]); rt::ops::contains(ctx, &c6, &c5)? }) } })? { break 'g1 rt::Value::Bool(false); } } rt::Value::Bool(true) };
 if !(rt::ops::truth(&rt::call::load(&l_valid, "valid")?)?) {
@@ -57090,7 +57090,7 @@ return Err(e);
 if rt::ops::truth(&rt::call::load(&l_attachments, "attachments")?)? {
 l_format_error = { let b5 = rt::Value::Bool(!(rt::ops::truth(&self::odoo_tools_misc__is_list_of(ctx, rt::Args::new().pos(rt::call::load(&l_attachments, "attachments")?).pos(rt::Value::Builtin("list")))?)?)); if !rt::ops::truth(&b5)? { b5 } else { rt::Value::Bool(!(rt::ops::truth(&self::odoo_tools_misc__is_list_of(ctx, rt::Args::new().pos(rt::call::load(&l_attachments, "attachments")?).pos(rt::Value::Builtin("tuple")))?)?)) } };
 if !(rt::ops::truth(&rt::call::load(&l_format_error, "format_error")?)?) {
-l_format_error = rt::Value::Bool(!(rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_attachments, "attachments")?)?; let mut l_attachment = rt::Value::Unbound;
+l_format_error = rt::Value::Bool(!(rt::ops::truth(&'g6: {  let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_attachments, "attachments")?)?; let mut l_attachment = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_attachment = v8;
 if !rt::ops::truth(&rt::Value::Bool({ let c9 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_attachment, "attachment")?))?; let c10 = rt::Value::set(rt::Set::collect(vec![rt::Value::Int(2), rt::Value::Int(3)])?); rt::ops::contains(ctx, &c10, &c9)? }))? { break 'g6 rt::Value::Bool(false); } } rt::Value::Bool(true) })?));
 }
@@ -58185,7 +58185,7 @@ p.finish()?;
 Ok(rt::Value::Bool({ let c5 = rt::ops::attr(ctx, &rt::call::load(&l_inv, "inv")?, "state")?; let c6 = rt::Value::str("draft"); rt::ops::eq(&c5, &c6)? }))
 })
 }))?, "action_post", rt::Args::new())?;
-if (({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "operation")?; let c8 = rt::Value::str("validation"); !rt::ops::eq(&c7, &c8)? }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "payment_id")?)?)) && (!(rt::ops::truth(&'g9: { let mut it10 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "child_transaction_ids")?)?; let mut l_child = rt::Value::Unbound;
+if (({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "operation")?; let c8 = rt::Value::str("validation"); !rt::ops::eq(&c7, &c8)? }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "payment_id")?)?)) && (!(rt::ops::truth(&'g9: {  let mut it10 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "child_transaction_ids")?)?; let mut l_child = rt::Value::Unbound;
 while let Some(v11) = it10.next()? { l_child = v11;
 if rt::ops::truth(&rt::Value::Bool({ let c12 = rt::ops::attr(ctx, &rt::call::load(&l_child, "child")?, "state")?; let c13 = rt::Value::list(vec![rt::Value::str("done"), rt::Value::str("cancel")]); rt::ops::contains(ctx, &c13, &c12)? }))? { break 'g9 rt::Value::Bool(true); } } rt::Value::Bool(false) })?))) {
 rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_tx, "tx")?, "with_company", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_tx, "tx")?, "company_id")?))?, "_create_payment", rt::Args::new())?;
@@ -60097,7 +60097,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_product = v2;
 {
-let v7 = { let b3 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, "has_dynamic_attributes", rt::Args::new())?; if rt::ops::truth(&b3)? { b3 } else { 'g4: { let mut it5 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, "attribute_line_ids")?)?; let mut l_ptal = rt::Value::Unbound;
+let v7 = { let b3 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, "has_dynamic_attributes", rt::Args::new())?; if rt::ops::truth(&b3)? { b3 } else { 'g4: {  let mut it5 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, "attribute_line_ids")?)?; let mut l_ptal = rt::Value::Unbound;
 while let Some(v6) = it5.next()? { l_ptal = v6;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_ptal, "ptal")?, "_is_configurable", rt::Args::new())?)? { break 'g4 rt::Value::Bool(true); } } rt::Value::Bool(false) } } };
 rt::ops::setattr(ctx, &rt::call::load(&l_product, "product")?, "has_configurable_attributes", v7.clone())?;
@@ -60122,7 +60122,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_template = v2;
 {
-let v8 = 'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, "attribute_line_ids")?)?; let mut l_line = rt::Value::Unbound;
+let v8 = 'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, "attribute_line_ids")?)?; let mut l_line = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_line = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, "attribute_id")?, "create_variant")?; let c7 = rt::Value::str("dynamic"); rt::ops::eq(&c6, &c7)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) };
 rt::ops::setattr(ctx, &rt::call::load(&l_template, "template")?, "is_dynamically_created", v8.clone())?;
@@ -61179,7 +61179,7 @@ let mut p = rt::Params::new("has_dynamic_attributes", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
-return Ok('g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "valid_product_template_attribute_line_ids")?, "attribute_id")?)?; let mut l_a = rt::Value::Unbound;
+return Ok('g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "valid_product_template_attribute_line_ids")?, "attribute_id")?)?; let mut l_a = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_a = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_a, "a")?, "create_variant")?; let c5 = rt::Value::str("dynamic"); rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) });
 Ok(rt::Value::None)
@@ -61543,7 +61543,7 @@ let mut p = rt::Params::new("_filter_single_value_lines", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
 let l_only_active = rt::unbound();
-l_only_active.set('g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_ptav = rt::Value::Unbound;
+l_only_active.set('g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_ptav = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_ptav = v3;
 if !rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_ptav, "ptav")?, "ptav_active")?)? { break 'g1 rt::Value::Bool(false); } } rt::Value::Bool(true) });
 return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "filtered", rt::Args::new().pos({
@@ -61660,7 +61660,7 @@ let mut p = rt::Params::new("create", args);
 let mut l_self = p.required("self")?;
 let mut l_vals_list = p.required("vals_list")?;
 p.finish()?;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_v = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_v = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::Value::str("ptav_product_variant_ids"); let c5 = rt::call::load(&l_v, "v")?; rt::ops::contains(ctx, &c5, &c4)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.product.models.product_template_attribute_value", rt::Args::new().pos(rt::Value::str("You cannot update related variants from the values. Please update related values from the variants.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -61968,7 +61968,7 @@ pub fn res_company___check_set_account_price_include(ctx: &rt::Ctx, args: rt::Ar
 let mut p = rt::Params::new("_check_set_account_price_include", args);
 let mut l_self = p.required("self")?;
 p.finish()?;
-if rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_company = rt::Value::Unbound;
+if rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_company = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_company = v3;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_company, "company")?, "sudo", rt::Args::new())?, "_existing_accounting", rt::Args::new())?)? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::by(ctx, "odoo.addons.account.models.company", &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, rt::Args::new().pos(rt::Value::str("Cannot change Price Tax computation method on a company that has already started invoicing.")))?));
@@ -65087,7 +65087,7 @@ let mut l_res = rt::Value::Unbound;
 let mut l_short_code = rt::Value::Unbound;
 let mut l_short_lang = rt::Value::Unbound;
 l_lang_codes = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "mapped", rt::Args::new().pos(rt::Value::str("code")))?;
-if (({ let c1 = rt::Value::str("code"); let c2 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c2, &c1)? }) && (rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_lang_codes, "lang_codes")?)?; let mut l_code = rt::Value::Unbound;
+if (({ let c1 = rt::Value::str("code"); let c2 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c2, &c1)? }) && (rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_lang_codes, "lang_codes")?)?; let mut l_code = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_code = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::call::load(&l_code, "code")?; let c7 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("code"))?; !rt::ops::eq(&c6, &c7)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_lang", rt::Args::new().pos(rt::Value::str("Language code cannot be modified.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -65945,7 +65945,7 @@ while let Some(v2) = it1.next()? {
 l_partner = v2;
 l_users = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?;
 {
-let v7 = { let b3 = rt::call::load(&l_users, "users")?; if !rt::ops::truth(&b3)? { b3 } else { 'g4: { let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_users, "users")?)?; let mut l_user = rt::Value::Unbound;
+let v7 = { let b3 = rt::call::load(&l_users, "users")?; if !rt::ops::truth(&b3)? { b3 } else { 'g4: {  let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_users, "users")?)?; let mut l_user = rt::Value::Unbound;
 while let Some(v6) = it5.next()? { l_user = v6;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_user, "user")?, "_is_public", rt::Args::new())?)? { break 'g4 rt::Value::Bool(true); } } rt::Value::Bool(false) } } };
 rt::ops::setattr(ctx, &rt::call::load(&l_partner, "partner")?, "is_public", v7.clone())?;
@@ -66084,7 +66084,7 @@ let mut it4 = rt::builtins::iterate(ctx, &rt::ops::binary(rt::ops::Op::Sub, &rt:
 while let Some(v5) = it4.next()? {
 l_partner = v5;
 {
-let v10 = { let b6 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?)?)); if rt::ops::truth(&b6)? { b6 } else { rt::Value::Bool(!(rt::ops::truth(&'g7: { let mut it8 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?)?; let mut l_user = rt::Value::Unbound;
+let v10 = { let b6 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?)?)); if rt::ops::truth(&b6)? { b6 } else { rt::Value::Bool(!(rt::ops::truth(&'g7: {  let mut it8 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "user_ids")?)?; let mut l_user = rt::Value::Unbound;
 while let Some(v9) = it8.next()? { l_user = v9;
 if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "share")?)?)))? { break 'g7 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) } };
 rt::ops::setattr(ctx, &rt::call::load(&l_partner, "partner")?, "partner_share", v10.clone())?;
@@ -66454,9 +66454,112 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "res.partner._display_address")
 }
 
-/// `res.partner._find_or_create_from_emails`, addons/mail/models/res_partner.py:119-233. Not lowered.
-pub fn res_partner___find_or_create_from_emails(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("res.partner._find_or_create_from_emails: name_not_resolved (odoo.tools.parse_contact_from_email) at addons/mail/models/res_partner.py:159")
+/// `res.partner._find_or_create_from_emails`, addons/mail/models/res_partner.py:119-233
+pub fn res_partner___find_or_create_from_emails(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_find_or_create_from_emails", args);
+let mut l_self = p.required("self")?;
+let mut l_emails = p.required("emails")?;
+let mut l_ban_emails = p.optional("ban_emails")?.unwrap_or(rt::Value::None);
+let mut l_filter_found = p.optional("filter_found")?.unwrap_or(rt::Value::None);
+let mut l_additional_values = p.optional("additional_values")?.unwrap_or(rt::Value::None);
+let mut l_no_create = p.optional("no_create")?.unwrap_or(rt::Value::Bool(false));
+let mut l_sort_key = p.optional("sort_key")?.unwrap_or(rt::Value::None);
+let mut l_sort_reverse = p.optional("sort_reverse")?.unwrap_or(rt::Value::Bool(true));
+p.finish()?;
+let mut l_domains = rt::Value::Unbound;
+let mut l_emails_normalized = rt::Value::Unbound;
+let mut l_name_emails = rt::Value::Unbound;
+let mut l_names = rt::Value::Unbound;
+let mut l_notfound_emails = rt::Value::Unbound;
+let mut l_notfound_name_emails = rt::Value::Unbound;
+let mut l_partners = rt::Value::Unbound;
+let mut l_seen = rt::Value::Unbound;
+let mut l_tocreate_vals_list = rt::Value::Unbound;
+l_additional_values = { let b1 = rt::call::load(&l_additional_values, "additional_values")?; if rt::ops::truth(&b1)? { b1 } else { { let mut d2 = rt::Dict::default(); rt::Value::dict(d2) } } };
+{
+let v3 = rt::Value::tuple(vec![rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, rt::Value::list(vec![])]);
+let mut u4 = rt::ops::unpack(&v3.clone(), 2)?;
+let i5 = u4.next().unwrap_or(rt::Value::None);
+l_partners = i5;
+let i6 = u4.next().unwrap_or(rt::Value::None);
+l_tocreate_vals_list = i6;
+}
+l_name_emails = { let mut x7: Vec<rt::Value> = Vec::new(); let mut it8 = rt::builtins::iterate(ctx, &rt::call::load(&l_emails, "emails")?)?; let mut l_email = rt::Value::Unbound;
+while let Some(v9) = it8.next()? { l_email = v9;
+x7.push(self::odoo_tools_mail__parse_contact_from_email(ctx, rt::Args::new().pos(rt::call::load(&l_email, "email")?))?); } rt::Value::list(x7) };
+l_emails_normalized = { let mut x10: Vec<rt::Value> = Vec::new(); let mut it11 = rt::builtins::iterate(ctx, &rt::call::load(&l_name_emails, "name_emails")?)?; let mut l__name = rt::Value::Unbound;
+let mut l_email_normalized = rt::Value::Unbound;
+while let Some(v12) = it11.next()? { let mut u13 = rt::ops::unpack(&v12, 2)?;
+let i14 = u13.next().unwrap_or(rt::Value::None);
+l__name = i14;
+let i15 = u13.next().unwrap_or(rt::Value::None);
+l_email_normalized = i15;
+if ((rt::ops::truth(&rt::call::load(&l_email_normalized, "email_normalized")?)?) && ({ let c16 = rt::call::load(&l_email_normalized, "email_normalized")?; let c17 = { let b18 = rt::call::load(&l_ban_emails, "ban_emails")?; if rt::ops::truth(&b18)? { b18 } else { rt::Value::list(vec![]) } }; !rt::ops::contains(ctx, &c17, &c16)? })) { x10.push(rt::call::load(&l_email_normalized, "email_normalized")?); } } rt::Value::set(rt::Set::collect(x10)?) };
+l_names = { let mut x19: Vec<rt::Value> = Vec::new(); let mut it20 = rt::builtins::iterate(ctx, &rt::call::load(&l_name_emails, "name_emails")?)?; let mut l_email_normalized = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+while let Some(v21) = it20.next()? { let mut u22 = rt::ops::unpack(&v21, 2)?;
+let i23 = u22.next().unwrap_or(rt::Value::None);
+l_name = i23;
+let i24 = u22.next().unwrap_or(rt::Value::None);
+l_email_normalized = i24;
+if ((!(rt::ops::truth(&rt::call::load(&l_email_normalized, "email_normalized")?)?)) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_name, "name")?, "strip", rt::Args::new())?)?) && ({ let c25 = rt::ops::call_method(ctx, &rt::call::load(&l_name, "name")?, "strip", rt::Args::new())?; let c26 = { let b27 = rt::call::load(&l_ban_emails, "ban_emails")?; if rt::ops::truth(&b27)? { b27 } else { rt::Value::list(vec![]) } }; !rt::ops::contains(ctx, &c26, &c25)? })) { x19.push(rt::ops::call_method(ctx, &rt::call::load(&l_name, "name")?, "strip", rt::Args::new())?); } } rt::Value::set(rt::Set::collect(x19)?) };
+if ((rt::ops::truth(&rt::call::load(&l_emails_normalized, "emails_normalized")?)?) || (rt::ops::truth(&rt::call::load(&l_names, "names")?)?)) {
+l_domains = rt::Value::list(vec![]);
+if rt::ops::truth(&rt::call::load(&l_emails_normalized, "emails_normalized")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_domains, "domains")?, "append", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("email_normalized"), rt::Value::str("in"), rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::call::load(&l_emails_normalized, "emails_normalized")?))?])])))?;
+}
+if rt::ops::truth(&rt::call::load(&l_names, "names")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_domains, "domains")?, "append", rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("email"), rt::Value::str("in"), rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::call::load(&l_names, "names")?))?])])))?;
+}
+l_partners = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_partners, "partners")?, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "search", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, "OR", rt::Args::new().pos(rt::call::load(&l_domains, "domains")?))?).kw("order", rt::Value::str("id ASC")))?)?;
+if rt::ops::truth(&rt::call::load(&l_filter_found, "filter_found")?)? {
+l_partners = rt::ops::call_method(ctx, &rt::call::load(&l_partners, "partners")?, "filtered", rt::Args::new().pos(rt::call::load(&l_filter_found, "filter_found")?))?;
+}
+}
+if !(rt::ops::truth(&rt::call::load(&l_no_create, "no_create")?)?) {
+l_seen = rt::builtins::call(ctx, "set", rt::Args::new())?;
+l_notfound_emails = rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_emails_normalized, "emails_normalized")?, &rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_partners, "partners")?, "mapped", rt::Args::new().pos(rt::Value::str("email_normalized")))?))?)?;
+l_notfound_name_emails = { let mut x28: Vec<rt::Value> = Vec::new(); let mut it29 = rt::builtins::iterate(ctx, &rt::call::load(&l_name_emails, "name_emails")?)?; let mut l_name_email = rt::Value::Unbound;
+while let Some(v30) = it29.next()? { l_name_email = v30;
+if (({ let c31 = rt::ops::getitem(ctx, &rt::call::load(&l_name_email, "name_email")?, &rt::Value::Int(1))?; let c32 = rt::call::load(&l_notfound_emails, "notfound_emails")?; rt::ops::contains(ctx, &c32, &c31)? }) && ({ let c33 = rt::ops::getitem(ctx, &rt::call::load(&l_name_email, "name_email")?, &rt::Value::Int(1))?; let c34 = rt::call::load(&l_seen, "seen")?; !rt::ops::contains(ctx, &c34, &c33)? }) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_seen, "seen")?, "add", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_name_email, "name_email")?, &rt::Value::Int(1))?))?)?))) { x28.push(rt::call::load(&l_name_email, "name_email")?); } } rt::Value::list(x28) };
+l_tocreate_vals_list = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_tocreate_vals_list, "tocreate_vals_list")?, &{ let mut x35: Vec<rt::Value> = Vec::new(); let mut it36 = rt::builtins::iterate(ctx, &rt::call::load(&l_notfound_name_emails, "notfound_name_emails")?)?; let mut l_email_normalized = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+while let Some(v37) = it36.next()? { let mut u38 = rt::ops::unpack(&v37, 2)?;
+let i39 = u38.next().unwrap_or(rt::Value::None);
+l_name = i39;
+let i40 = u38.next().unwrap_or(rt::Value::None);
+l_email_normalized = i40;
+if { let c41 = rt::call::load(&l_email_normalized, "email_normalized")?; let c42 = { let b43 = rt::call::load(&l_ban_emails, "ban_emails")?; if rt::ops::truth(&b43)? { b43 } else { rt::Value::list(vec![]) } }; !rt::ops::contains(ctx, &c42, &c41)? } { x35.push({ let mut d44 = rt::Dict::default(); d44.insert(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_rec_name")?, { let b45 = rt::call::load(&l_name, "name")?; if rt::ops::truth(&b45)? { b45 } else { rt::call::load(&l_email_normalized, "email_normalized")? } })?; d44.insert(rt::Value::str("email"), rt::call::load(&l_email_normalized, "email_normalized")?)?; rt::ops::update(&mut d44, &rt::ops::call_method(ctx, &rt::call::load(&l_additional_values, "additional_values")?, "get", rt::Args::new().pos(rt::call::load(&l_email_normalized, "email_normalized")?).pos({ let mut d46 = rt::Dict::default(); rt::Value::dict(d46) }))?)?; rt::Value::dict(d44) }); } } rt::Value::list(x35) })?;
+l_tocreate_vals_list = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_tocreate_vals_list, "tocreate_vals_list")?, &{ let mut x47: Vec<rt::Value> = Vec::new(); let mut it48 = rt::builtins::iterate(ctx, &rt::call::load(&l_names, "names")?)?; let mut l_name = rt::Value::Unbound;
+while let Some(v49) = it48.next()? { l_name = v49;
+if (({ let c50 = rt::call::load(&l_name, "name")?; let c51 = rt::ops::call_method(ctx, &rt::call::load(&l_partners, "partners")?, "mapped", rt::Args::new().pos(rt::Value::str("email")))?; !rt::ops::contains(ctx, &c51, &c50)? }) && ({ let c52 = rt::call::load(&l_name, "name")?; let c53 = { let b54 = rt::call::load(&l_ban_emails, "ban_emails")?; if rt::ops::truth(&b54)? { b54 } else { rt::Value::list(vec![]) } }; !rt::ops::contains(ctx, &c53, &c52)? })) { x47.push({ let mut d55 = rt::Dict::default(); d55.insert(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "_rec_name")?, rt::call::load(&l_name, "name")?)?; d55.insert(rt::Value::str("email"), rt::call::load(&l_name, "name")?)?; rt::ops::update(&mut d55, &rt::ops::call_method(ctx, &rt::call::load(&l_additional_values, "additional_values")?, "get", rt::Args::new().pos(rt::call::load(&l_name, "name")?).pos({ let mut d56 = rt::Dict::default(); rt::Value::dict(d56) }))?)?; rt::Value::dict(d55) }); } } rt::Value::list(x47) })?;
+if rt::ops::truth(&rt::call::load(&l_tocreate_vals_list, "tocreate_vals_list")?)? {
+l_partners = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_partners, "partners")?, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "with_context", rt::Args::new().kw("mail_create_nosubscribe", rt::Value::Bool(true)))?, "create", rt::Args::new().pos(rt::call::load(&l_tocreate_vals_list, "tocreate_vals_list")?))?)?;
+}
+}
+if rt::ops::truth(&rt::call::load(&l_sort_key, "sort_key")?)? {
+l_partners = rt::ops::call_method(ctx, &rt::call::load(&l_partners, "partners")?, "sorted", rt::Args::new().kw("key", rt::call::load(&l_sort_key, "sort_key")?).kw("reverse", rt::call::load(&l_sort_reverse, "sort_reverse")?))?;
+}
+return Ok({ let mut x57: Vec<rt::Value> = Vec::new(); let mut it58 = rt::builtins::iterate(ctx, &rt::builtins::call(ctx, "zip", rt::Args::new().pos(rt::call::load(&l_name_emails, "name_emails")?).pos(rt::call::load(&l_emails, "emails")?))?)?; let mut l_email = rt::Value::Unbound;
+let mut l_email_normalized = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+while let Some(v59) = it58.next()? { let mut u60 = rt::ops::unpack(&v59, 2)?;
+let i61 = u60.next().unwrap_or(rt::Value::None);
+let mut u62 = rt::ops::unpack(&i61, 2)?;
+let i63 = u62.next().unwrap_or(rt::Value::None);
+l_name = i63;
+let i64 = u62.next().unwrap_or(rt::Value::None);
+l_email_normalized = i64;
+let i65 = u60.next().unwrap_or(rt::Value::None);
+l_email = i65;
+x57.push('g66: { rt::iter(&rt::call::load(&l_partners, "partners")?)?; let d67 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?; let mut it68 = rt::builtins::iterate(ctx, &rt::call::load(&l_partners, "partners")?)?; let mut l_partner = rt::Value::Unbound;
+while let Some(v69) = it68.next()? { l_partner = v69;
+if ((((rt::ops::truth(&rt::call::load(&l_email_normalized, "email_normalized")?)?) && ({ let c70 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "email_normalized")?; let c71 = rt::call::load(&l_email_normalized, "email_normalized")?; rt::ops::eq(&c70, &c71)? }))) || (((!(rt::ops::truth(&rt::call::load(&l_email_normalized, "email_normalized")?)?)) && (rt::ops::truth(&rt::call::load(&l_email, "email")?)?) && ({ let c72 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "email")?; let c73 = rt::call::load(&l_email, "email")?; rt::ops::eq(&c72, &c73)? }))) || (((!(rt::ops::truth(&rt::call::load(&l_email_normalized, "email_normalized")?)?)) && (rt::ops::truth(&rt::call::load(&l_name, "name")?)?) && ({ let c74 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "name")?; let c75 = rt::call::load(&l_name, "name")?; rt::ops::eq(&c74, &c75)? })))) { break 'g66 rt::call::load(&l_partner, "partner")?; } } d67 }); } rt::Value::list(x57) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.partner._find_or_create_from_emails")
 }
 
 /// `res.partner._formatting_address_fields`, odoo/addons/base/models/res_partner.py:664-667
@@ -67774,7 +67877,7 @@ l_should_allow_changes = rt::Value::Bool(true);
 l_should_allow_changes = { let b8 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "su")?; if rt::ops::truth(&b8)? { b8 } else { { let b9 = rt::Value::Bool({ let c10 = rt::Value::str("allow_out_payment"); let c11 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c11, &c10)? }); if !rt::ops::truth(&b9)? { b9 } else { rt::Value::Bool({ let c12 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("allow_out_payment"))?; let c13 = rt::Value::Bool(false); rt::ops::is(&c12, &c13) }) } } } };
 }
 l_lock_fields = rt::Value::set(rt::Set::display(vec![rt::Value::str("acc_number"), rt::Value::str("sanitized_acc_number"), rt::Value::str("partner_id"), rt::Value::str("acc_type")])?);
-if ((!(rt::ops::truth(&rt::call::load(&l_should_allow_changes, "should_allow_changes")?)?)) && (rt::ops::truth(&'g14: { let mut it15 = rt::builtins::iterate(ctx, &rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::load(&l_lock_fields, "lock_fields")?, &rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?)?)?; let mut l_account = rt::Value::Unbound;
+if ((!(rt::ops::truth(&rt::call::load(&l_should_allow_changes, "should_allow_changes")?)?)) && (rt::ops::truth(&'g14: {  let mut it15 = rt::builtins::iterate(ctx, &rt::ops::binary(rt::ops::Op::BitAnd, &rt::call::load(&l_lock_fields, "lock_fields")?, &rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?)?)?; let mut l_account = rt::Value::Unbound;
 let mut l_fname = rt::Value::Unbound;
 while let Some(v16) = it15.next()? { l_fname = v16;
 let mut it17 = rt::builtins::iterate(ctx, &rt::call::load(&l_trusted_accounts, "trusted_accounts")?)?; while let Some(v18) = it17.next()? { l_account = v18;
@@ -67782,7 +67885,7 @@ if rt::ops::truth(&rt::Value::Bool({ let c19 = rt::ops::getitem(ctx, &rt::call::
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("You cannot modify the account number or partner of an account that has been trusted.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
 return Err(e);
 }
-if (({ let c21 = rt::Value::str("allow_out_payment"); let c22 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c22, &c21)? }) && (rt::ops::truth(&'g23: { let mut it24 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_bank = rt::Value::Unbound;
+if (({ let c21 = rt::Value::str("allow_out_payment"); let c22 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c22, &c21)? }) && (rt::ops::truth(&'g23: {  let mut it24 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_bank = rt::Value::Unbound;
 while let Some(v25) = it24.next()? { l_bank = v25;
 if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_bank, "bank")?, "_user_can_trust", rt::Args::new())?)?)))? { break 'g23 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.account.models.res_partner_bank", rt::Args::new().pos(rt::Value::str("You do not have the rights to trust or un-trust accounts.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -68026,7 +68129,7 @@ let mut l_action = rt::Value::Unbound;
 let mut l_action_open_website = rt::Value::Unbound;
 let mut l_user = rt::Value::Unbound;
 l_action_open_website = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "ref", rt::Args::new().pos(rt::Value::str("base.action_open_website")).kw("raise_if_not_found", rt::Value::Bool(false)))?;
-if ((rt::ops::truth(&rt::call::load(&l_action_open_website, "action_open_website")?)?) && (rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_user = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::call::load(&l_action_open_website, "action_open_website")?)?) && (rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_user = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_user = v3;
 if rt::ops::truth(&rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_user, "user")?, "action_id")?, "id")?; let c5 = rt::ops::attr(ctx, &rt::call::load(&l_action_open_website, "action_open_website")?, "id")?; rt::ops::eq(&c4, &c5)? }))? { break 'g1 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 let e = rt::call::exception("odoo.exceptions.ValidationError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.base.models.res_users", rt::Args::new().pos(rt::Value::str("The \"App Switcher\" action cannot be selected as home action.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
@@ -69219,12 +69322,12 @@ rt::ops::call_method(ctx, &rt::call::load(&l_positives, "positives")?, "append",
 }
 }
 }
-if rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_negatives, "negatives")?)?; let mut l_ext_id = rt::Value::Unbound;
+if rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_negatives, "negatives")?)?; let mut l_ext_id = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_ext_id = v7;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "has_group", rt::Args::new().pos(rt::call::load(&l_ext_id, "ext_id")?))?)? { break 'g5 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 return Ok(rt::Value::Bool(false));
 }
-if rt::ops::truth(&'g8: { let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_positives, "positives")?)?; let mut l_ext_id = rt::Value::Unbound;
+if rt::ops::truth(&'g8: {  let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_positives, "positives")?)?; let mut l_ext_id = rt::Value::Unbound;
 while let Some(v10) = it9.next()? { l_ext_id = v10;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "has_group", rt::Args::new().pos(rt::call::load(&l_ext_id, "ext_id")?))?)? { break 'g8 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 return Ok(rt::Value::Bool(true));
@@ -69286,7 +69389,7 @@ l_readable = i3;
 let i4 = u2.next().unwrap_or(rt::Value::None);
 l__ = i4;
 }
-if ((rt::ops::truth(&rt::call::load(&l_fields, "fields")?)?) && ({ let c5 = rt::call::load(&l_self, "self")?; let c6 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?; rt::ops::eq(&c5, &c6)? }) && (rt::ops::truth(&'g7: { let mut it8 = rt::builtins::iterate(ctx, &rt::call::load(&l_fields, "fields")?)?; let mut l_key = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::call::load(&l_fields, "fields")?)?) && ({ let c5 = rt::call::load(&l_self, "self")?; let c6 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?; rt::ops::eq(&c5, &c6)? }) && (rt::ops::truth(&'g7: {  let mut it8 = rt::builtins::iterate(ctx, &rt::call::load(&l_fields, "fields")?)?; let mut l_key = rt::Value::Unbound;
 while let Some(v9) = it8.next()? { l_key = v9;
 if !rt::ops::truth(&{ let b10 = rt::Value::Bool({ let c11 = rt::call::load(&l_key, "key")?; let c12 = rt::call::load(&l_readable, "readable")?; rt::ops::contains(ctx, &c12, &c11)? }); if rt::ops::truth(&b10)? { b10 } else { rt::ops::call_method(ctx, &rt::call::load(&l_key, "key")?, "startswith", rt::Args::new().pos(rt::Value::str("context_")))? } })? { break 'g7 rt::Value::Bool(false); } } rt::Value::Bool(true) })?)) {
 l_self = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "sudo", rt::Args::new())?;
@@ -69798,7 +69901,7 @@ l_groupdict = rt::ops::call_method(ctx, &rt::call::load(&l_match, "match")?, "gr
 if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_groupdict, "groupdict")?, "get", rt::Args::new().pos(rt::Value::str("year_end")))?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_groupdict, "groupdict")?, "get", rt::Args::new().pos(rt::Value::str("year")))?)?) && ((({ let c8 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_groupdict, "groupdict")?, &rt::Value::str("year"))?))?; let c9 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_groupdict, "groupdict")?, &rt::Value::str("year_end"))?))?; rt::ops::lt(&c8, &c9)? }) || ({ let c10 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_truncate_year_to_length", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Add, &rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_groupdict, "groupdict")?, &rt::Value::str("year"))?))?, &rt::Value::Int(1))?).pos(rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_groupdict, "groupdict")?, &rt::Value::str("year_end"))?))?))?; let c11 = rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_groupdict, "groupdict")?, &rt::Value::str("year_end"))?))?; !rt::ops::eq(&c10, &c11)? })))) {
 continue;
 }
-if rt::ops::truth(&'g12: { let mut it13 = rt::builtins::iterate(ctx, &rt::call::load(&l_requirements, "requirements")?)?; let mut l_req = rt::Value::Unbound;
+if rt::ops::truth(&'g12: {  let mut it13 = rt::builtins::iterate(ctx, &rt::call::load(&l_requirements, "requirements")?)?; let mut l_req = rt::Value::Unbound;
 while let Some(v14) = it13.next()? { l_req = v14;
 if !rt::ops::truth(&rt::Value::Bool({ let c15 = rt::ops::call_method(ctx, &rt::call::load(&l_groupdict, "groupdict")?, "get", rt::Args::new().pos(rt::call::load(&l_req, "req")?))?; let c16 = rt::Value::None; !rt::ops::is(&c15, &c16) }))? { break 'g12 rt::Value::Bool(false); } } rt::Value::Bool(true) })? {
 return Ok(rt::call::load(&l_ret_val, "ret_val")?);
@@ -71053,7 +71156,7 @@ let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
 while let Some(v2) = it1.next()? {
 l_wizard = v2;
 {
-let v8 = 'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "move_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("move_type")))?)?; let mut l_move_type = rt::Value::Unbound;
+let v8 = 'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "move_ids")?, "mapped", rt::Args::new().pos(rt::Value::str("move_type")))?)?; let mut l_move_type = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_move_type = v5;
 if rt::ops::truth(&rt::Value::Bool({ let c6 = rt::call::load(&l_move_type, "move_type")?; let c7 = rt::Value::str("entry"); rt::ops::eq(&c6, &c7)? }))? { break 'g3 rt::Value::Bool(true); } } rt::Value::Bool(false) };
 rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "is_entries", v8.clone())?;
@@ -71168,7 +71271,7 @@ p.finish()?;
 let mut l_field_expr = rt::Value::Unbound;
 let mut l_in_sets = rt::Value::Unbound;
 let mut l_not_in_sets = rt::Value::Unbound;
-if !(rt::ops::truth(&'g1: { let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_conditions, "conditions")?)?; let mut l_cond = rt::Value::Unbound;
+if !(rt::ops::truth(&'g1: {  let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_conditions, "conditions")?)?; let mut l_cond = rt::Value::Unbound;
 while let Some(v3) = it2.next()? { l_cond = v3;
 if !rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_cond, "cond")?, "value")?).pos(rt::class::named(ctx, "odoo.tools.misc.OrderedSet")?))?)? { break 'g1 rt::Value::Bool(false); } } rt::Value::Bool(true) })?) {
 return Err(rt::call::exception("AssertionError", &rt::Args::new().pos(rt::Value::str(""))));
@@ -71612,10 +71715,10 @@ l_operator = rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "op
 if (({ let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("not in")]); !rt::ops::contains(ctx, &c2, &c1)? }) || (!(rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(self::odoo_orm_utils__const_COLLECTION_TYPES(ctx)?))?)?))) {
 rt::ops::call_method(ctx, &rt::call::load(&l_condition, "condition")?, "_raise", rt::Args::new().pos(rt::Value::str("Cannot compare %r to %s which is not a collection of length 1")).pos(rt::ops::attr(ctx, &rt::call::load(&l_condition, "condition")?, "field_expr")?).pos(rt::builtins::call(ctx, "type", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?))?;
 }
-if !(rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
+if !(rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_v = v5;
 if !rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_v, "v")?).pos(rt::Value::Builtin("bool")))?)? { break 'g3 rt::Value::Bool(false); } } rt::Value::Bool(true) })?) {
-if rt::ops::truth(&'g6: { let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
+if rt::ops::truth(&'g6: {  let mut it7 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v8) = it7.next()? { l_v = v8;
 if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_v, "v")?).pos(rt::Value::Builtin("str")))?)? { break 'g6 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 rt::ops::call_method(ctx, &{ self::odoo_orm_domains__import(ctx)?; self::odoo_orm_domains__const__logger(ctx)? }, "debug", rt::Args::new().pos(rt::Value::str("Comparing boolean with a string in %s")).pos(rt::call::load(&l_condition, "condition")?))?;
@@ -72281,7 +72384,7 @@ Err(e22) => return Err(e22),
 l_operator = rt::Value::str("<");
 }
 }
-if (({ let c23 = rt::call::load(&l_operator, "operator")?; let c24 = rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("not in")]); rt::ops::contains(ctx, &c24, &c23)? }) && (rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(self::odoo_orm_utils__const_COLLECTION_TYPES(ctx)?))?)?) && (rt::ops::truth(&'g25: { let mut it26 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
+if (({ let c23 = rt::call::load(&l_operator, "operator")?; let c24 = rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("not in")]); rt::ops::contains(ctx, &c24, &c23)? }) && (rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(self::odoo_orm_utils__const_COLLECTION_TYPES(ctx)?))?)?) && (rt::ops::truth(&'g25: {  let mut it26 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v27) = it26.next()? { l_v = v27;
 if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_v, "v")?).pos(rt::Value::Builtin("datetime.datetime")))?)? { break 'g25 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 l_delta = rt::builtins::call(ctx, "datetime.timedelta", rt::Args::new().kw("seconds", rt::Value::Int(1)))?;
@@ -74010,7 +74113,7 @@ let mut p = rt::Params::new("is_list_of", args);
 let mut l_values = p.required("values")?;
 let mut l_type_ = p.required("type_")?;
 p.finish()?;
-return Ok({ let b1 = rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_values, "values")?).pos(rt::Value::tuple(vec![rt::Value::Builtin("list"), rt::Value::Builtin("tuple")])))?; if !rt::ops::truth(&b1)? { b1 } else { 'g2: { let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_values, "values")?)?; let mut l_item = rt::Value::Unbound;
+return Ok({ let b1 = rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_values, "values")?).pos(rt::Value::tuple(vec![rt::Value::Builtin("list"), rt::Value::Builtin("tuple")])))?; if !rt::ops::truth(&b1)? { b1 } else { 'g2: {  let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_values, "values")?)?; let mut l_item = rt::Value::Unbound;
 while let Some(v4) = it3.next()? { l_item = v4;
 if !rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_item, "item")?).pos(rt::call::load(&l_type_, "type_")?))?)? { break 'g2 rt::Value::Bool(false); } } rt::Value::Bool(true) } } });
 Ok(rt::Value::None)
@@ -74425,7 +74528,7 @@ return Ok(rt::Value::list(vec![]));
 l_valid_pairs = { let mut x21: Vec<rt::Value> = Vec::new(); let mut it22 = rt::builtins::iterate(ctx, &ctx.host.function(ctx, "email.utils.getaddresses", rt::Args::new().pos(rt::Value::list(vec![rt::call::load(&l_text, "text")?])))?)?; let mut l_addr = rt::Value::Unbound;
 while let Some(v23) = it22.next()? { l_addr = v23;
 if ((rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_addr, "addr")?, &rt::Value::Int(1))?)?) && ({ let c24 = rt::Value::str("@"); let c25 = rt::ops::getitem(ctx, &rt::call::load(&l_addr, "addr")?, &rt::Value::Int(1))?; rt::ops::contains(ctx, &c25, &c24)? })) { x21.push(rt::Value::tuple(vec![rt::ops::getitem(ctx, &rt::call::load(&l_addr, "addr")?, &rt::Value::Int(0))?, rt::ops::getitem(ctx, &rt::call::load(&l_addr, "addr")?, &rt::Value::Int(1))?])); } } rt::Value::list(x21) };
-if rt::ops::truth(&'g26: { let mut it27 = rt::builtins::iterate(ctx, &rt::call::load(&l_valid_pairs, "valid_pairs")?)?; let mut l_pair = rt::Value::Unbound;
+if rt::ops::truth(&'g26: {  let mut it27 = rt::builtins::iterate(ctx, &rt::call::load(&l_valid_pairs, "valid_pairs")?)?; let mut l_pair = rt::Value::Unbound;
 while let Some(v28) = it27.next()? { l_pair = v28;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_pair, "pair")?, &rt::Value::Int(1))?, "startswith", rt::Args::new().pos(rt::Value::str("@")))?)? { break 'g26 rt::Value::Bool(true); } } rt::Value::Bool(false) })? {
 l_filtered = { let mut x29: Vec<rt::Value> = Vec::new(); let mut it30 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &self::odoo_tools_mail__const_email_re(ctx)?, "findall", rt::Args::new().pos(rt::call::load(&l_text, "text")?))?)?; let mut l_found_email = rt::Value::Unbound;
@@ -74542,6 +74645,47 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "odoo.tools.mail.is_html_empty")
+}
+
+/// `odoo.tools.mail.parse_contact_from_email`, odoo/tools/mail.py:1033-1058
+pub fn odoo_tools_mail__parse_contact_from_email(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("parse_contact_from_email", args);
+let mut l_text = p.required("text")?;
+p.finish()?;
+let mut l_email = rt::Value::Unbound;
+let mut l_email_normalized = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+let mut l_split_results = rt::Value::Unbound;
+if ((!(rt::ops::truth(&rt::call::load(&l_text, "text")?)?)) || (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_text, "text")?, "strip", rt::Args::new())?)?))) {
+return Ok(rt::Value::tuple(vec![rt::Value::str(""), rt::Value::str("")]));
+}
+l_split_results = self::odoo_tools_mail__email_split_tuples(ctx, rt::Args::new().pos(rt::call::load(&l_text, "text")?))?;
+{
+let v1 = if rt::ops::truth(&rt::call::load(&l_split_results, "split_results")?)? { rt::ops::getitem(ctx, &rt::call::load(&l_split_results, "split_results")?, &rt::Value::Int(0))? } else { rt::Value::tuple(vec![rt::Value::str(""), rt::Value::str("")]) };
+let mut u2 = rt::ops::unpack(&v1.clone(), 2)?;
+let i3 = u2.next().unwrap_or(rt::Value::None);
+l_name = i3;
+let i4 = u2.next().unwrap_or(rt::Value::None);
+l_email = i4;
+}
+if rt::ops::truth(&rt::call::load(&l_email, "email")?)? {
+l_email_normalized = { let b5 = self::odoo_tools_mail__email_normalize(ctx, rt::Args::new().pos(rt::call::load(&l_email, "email")?).kw("strict", rt::Value::Bool(false)))?; if rt::ops::truth(&b5)? { b5 } else { rt::call::load(&l_email, "email")? } };
+} else {
+{
+let v6 = rt::Value::tuple(vec![rt::call::load(&l_text, "text")?, rt::Value::str("")]);
+let mut u7 = rt::ops::unpack(&v6.clone(), 2)?;
+let i8 = u7.next().unwrap_or(rt::Value::None);
+l_name = i8;
+let i9 = u7.next().unwrap_or(rt::Value::None);
+l_email_normalized = i9;
+}
+}
+return Ok(rt::Value::tuple(vec![rt::call::load(&l_name, "name")?, rt::call::load(&l_email_normalized, "email_normalized")?]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.mail.parse_contact_from_email")
 }
 
 /// `odoo.tools.json.json_default`, odoo/tools/json.py:62-76. Not lowered.
@@ -77384,7 +77528,7 @@ return Ok(rt::Value::Bool(true));
 if { let c3 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "record")?, "_fields")?, &rt::call::load(&l_field_name, "field_name")?)?, "type")?; let c4 = rt::Value::tuple(vec![rt::Value::str("one2many"), rt::Value::str("many2many")]); !rt::ops::contains(ctx, &c4, &c3)? } {
 return Ok(rt::Value::Bool({ let c5 = rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_field_name, "field_name")?)?; let c6 = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "record")?, &rt::call::load(&l_field_name, "field_name")?)?; !rt::ops::eq(&c5, &c6)? }));
 }
-return Ok({ let b7 = rt::Value::Bool({ let c8 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_field_name, "field_name")?)?, "keys", rt::Args::new())?; let c9 = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "record")?, &rt::call::load(&l_field_name, "field_name")?)?, "_ids")?))?; !rt::ops::eq(&c8, &c9)? }); if rt::ops::truth(&b7)? { b7 } else { 'g10: { let mut it11 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_field_name, "field_name")?)?, "values", rt::Args::new())?)?; let mut l_line_snapshot = rt::Value::Unbound;
+return Ok({ let b7 = rt::Value::Bool({ let c8 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_field_name, "field_name")?)?, "keys", rt::Args::new())?; let c9 = rt::builtins::call(ctx, "set", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "record")?, &rt::call::load(&l_field_name, "field_name")?)?, "_ids")?))?; !rt::ops::eq(&c8, &c9)? }); if rt::ops::truth(&b7)? { b7 } else { 'g10: {  let mut it11 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_field_name, "field_name")?)?, "values", rt::Args::new())?)?; let mut l_line_snapshot = rt::Value::Unbound;
 let mut l_subname = rt::Value::Unbound;
 while let Some(v12) = it11.next()? { l_line_snapshot = v12;
 let mut it13 = rt::builtins::iterate(ctx, &{ let b14 = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "fields_spec")?, &rt::call::load(&l_field_name, "field_name")?)?, "get", rt::Args::new().pos(rt::Value::str("fields")))?; if rt::ops::truth(&b14)? { b14 } else { { let mut d15 = rt::Dict::default(); rt::Value::dict(d15) } } })?; while let Some(v16) = it13.next()? { l_subname = v16;
@@ -78172,7 +78316,7 @@ l_all_predicates.set(i6);
 let i7 = u5.next().unwrap_or(rt::Value::None);
 l_predicates = i7;
 }
-return Ok('g8: { let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_predicates, "predicates")?)?; let mut l_pred = rt::Value::Unbound;
+return Ok('g8: {  let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_predicates, "predicates")?)?; let mut l_pred = rt::Value::Unbound;
 while let Some(v10) = it9.next()? { l_pred = v10;
 if !rt::ops::truth(&rt::call::call(ctx, &rt::call::load(&l_pred, "pred")?, rt::Args::new().pos(rt::call::load(&l_record, "record")?))?)? { break 'g8 rt::Value::Bool(false); } } rt::Value::Bool(true) });
 Ok(rt::Value::None)
@@ -78667,7 +78811,7 @@ l_operator = i3;
 let i4 = u2.next().unwrap_or(rt::Value::None);
 l_value = i4;
 }
-if (({ let c5 = rt::call::load(&l_operator, "operator")?; let c6 = rt::Value::tuple(vec![rt::Value::str("any"), rt::Value::str("not any"), rt::Value::str("any!"), rt::Value::str("not any!")]); rt::ops::contains(ctx, &c6, &c5)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "relational")?)?) && (rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::class::named(ctx, "odoo.orm.domains.Domain")?))?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "related")?)?)) && (rt::ops::truth(&'g7: { let mut it8 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "iter_conditions", rt::Args::new())?)?; let mut l_cond = rt::Value::Unbound;
+if (({ let c5 = rt::call::load(&l_operator, "operator")?; let c6 = rt::Value::tuple(vec![rt::Value::str("any"), rt::Value::str("not any"), rt::Value::str("any!"), rt::Value::str("not any!")]); rt::ops::contains(ctx, &c6, &c5)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "relational")?)?) && (rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::class::named(ctx, "odoo.orm.domains.Domain")?))?)?) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "related")?)?)) && (rt::ops::truth(&'g7: {  let mut it8 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "iter_conditions", rt::Args::new())?)?; let mut l_cond = rt::Value::Unbound;
 while let Some(v9) = it8.next()? { l_cond = v9;
 if rt::ops::truth(&rt::Value::Bool(!(rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_cond, "cond")?, "value")?).pos(rt::Value::tuple(vec![rt::class::named(ctx, "odoo.tools.sql.SQL")?, rt::class::named(ctx, "odoo.tools.query.Query")?])))?)?)))? { break 'g7 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 l_comodel = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_field, "field")?, "comodel_name")?)?;
@@ -79574,7 +79718,7 @@ l_all_predicates.set(i6);
 let i7 = u5.next().unwrap_or(rt::Value::None);
 l_predicates = i7;
 }
-return Ok('g8: { let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_predicates, "predicates")?)?; let mut l_pred = rt::Value::Unbound;
+return Ok('g8: {  let mut it9 = rt::builtins::iterate(ctx, &rt::call::load(&l_predicates, "predicates")?)?; let mut l_pred = rt::Value::Unbound;
 while let Some(v10) = it9.next()? { l_pred = v10;
 if rt::ops::truth(&rt::call::call(ctx, &rt::call::load(&l_pred, "pred")?, rt::Args::new().pos(rt::call::load(&l_record, "record")?))?)? { break 'g8 rt::Value::Bool(true); } } rt::Value::Bool(false) });
 Ok(rt::Value::None)
@@ -81818,7 +81962,7 @@ if { let c5 = rt::call::load(&l_operator, "operator")?; let c6 = rt::Value::tupl
 if !(rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(self::odoo_orm_utils__const_COLLECTION_TYPES(ctx)?))?)?) {
 return Err(rt::call::exception("AssertionError", &rt::Args::new().pos(rt::Value::str(""))));
 }
-if (({ let c7 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?; let c8 = rt::Value::Int(1); rt::ops::eq(&c7, &c8)? }) && (rt::ops::truth(&'g9: { let mut it10 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
+if (({ let c7 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?; let c8 = rt::Value::Int(1); rt::ops::eq(&c7, &c8)? }) && (rt::ops::truth(&'g9: {  let mut it10 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v11) = it10.next()? { l_v = v11;
 if rt::ops::truth(&rt::Value::Bool({ let c12 = rt::call::load(&l_v, "v")?; let c13 = rt::Value::Bool(true); rt::ops::is(&c12, &c13) }))? { break 'g9 rt::Value::Bool(true); } } rt::Value::Bool(false) })?)) {
 l_check_null_op_false = if { let c14 = rt::call::load(&l_operator, "operator")?; let c15 = rt::Value::str("in"); rt::ops::eq(&c14, &c15)? } { rt::Value::str("!=") } else { rt::Value::str("=") };
@@ -82306,7 +82450,7 @@ l_result = rt::Value::list(vec![]);
 let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?;
 while let Some(v2) = it1.next()? {
 l_property_definition = v2;
-if !(rt::ops::truth(&'g3: { let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "REQUIRED_KEYS")?)?; let mut l_key = rt::Value::Unbound;
+if !(rt::ops::truth(&'g3: {  let mut it4 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "REQUIRED_KEYS")?)?; let mut l_key = rt::Value::Unbound;
 while let Some(v5) = it4.next()? { l_key = v5;
 if !rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_property_definition, "property_definition")?, "get", rt::Args::new().pos(rt::call::load(&l_key, "key")?))?)? { break 'g3 rt::Value::Bool(false); } } rt::Value::Bool(true) })?) {
 continue;
@@ -82765,7 +82909,7 @@ l_left_join = { let b12 = rt::call::load(&l_bypass_access, "bypass_access")?; if
 if ((rt::ops::truth(&rt::call::load(&l_left_join, "left_join")?)?) && (!(rt::ops::truth(&rt::call::load(&l_positive, "positive")?)?))) {
 l_left_join = { let b13 = rt::Value::Bool({ let c14 = rt::builtins::call(ctx, "sum", rt::Args::new().pos({ let mut x16: Vec<rt::Value> = Vec::new(); let mut it17 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "iter_conditions", rt::Args::new())?)?; let mut l_cond = rt::Value::Unbound;
 while let Some(v18) = it17.next()? { l_cond = v18;
-x16.push(if { let c19 = rt::ops::attr(ctx, &rt::call::load(&l_cond, "cond")?, "operator")?; let c20 = rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, "NEGATIVE_OPERATORS")?; rt::ops::contains(ctx, &c20, &c19)? } { rt::ops::neg(&rt::Value::Int(1))? } else { rt::Value::Int(1) }); } rt::Value::list(x16) }))?; let c21 = rt::Value::Int(0); rt::ops::lt(&c14, &c21)? }); if rt::ops::truth(&b13)? { b13 } else { 'g22: { let mut it23 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "iter_conditions", rt::Args::new())?)?; let mut l_cond = rt::Value::Unbound;
+x16.push(if { let c19 = rt::ops::attr(ctx, &rt::call::load(&l_cond, "cond")?, "operator")?; let c20 = rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, "NEGATIVE_OPERATORS")?; rt::ops::contains(ctx, &c20, &c19)? } { rt::ops::neg(&rt::Value::Int(1))? } else { rt::Value::Int(1) }); } rt::Value::list(x16) }))?; let c21 = rt::Value::Int(0); rt::ops::lt(&c14, &c21)? }); if rt::ops::truth(&b13)? { b13 } else { 'g22: {  let mut it23 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "iter_conditions", rt::Args::new())?)?; let mut l_cond = rt::Value::Unbound;
 while let Some(v24) = it23.next()? { l_cond = v24;
 if rt::ops::truth(&{ let b25 = rt::Value::Bool({ let c26 = rt::ops::attr(ctx, &rt::call::load(&l_cond, "cond")?, "field_expr")?; let c27 = rt::Value::str("id"); rt::ops::eq(&c26, &c27)? }); if !rt::ops::truth(&b25)? { b25 } else { rt::Value::Bool({ let c28 = rt::ops::attr(ctx, &rt::call::load(&l_cond, "cond")?, "operator")?; let c29 = rt::ops::attr(ctx, &rt::class::named(ctx, "odoo.orm.domains.Domain")?, "NEGATIVE_OPERATORS")?; !rt::ops::contains(ctx, &c29, &c28)? }) } })? { break 'g22 rt::Value::Bool(true); } } rt::Value::Bool(false) } } };
 }
@@ -83511,7 +83655,7 @@ rt::func("<lambda>", move |ctx, args| {
 let mut p = rt::Params::new("<lambda>", args);
 let mut l_rec = p.required("rec")?;
 p.finish()?;
-Ok('g14: { let mut it15 = rt::builtins::iterate(ctx, &rt::call::call(ctx, &l_getter.get("getter")?, rt::Args::new().pos(rt::call::load(&l_rec, "rec")?))?)?; let mut l_id_ = rt::Value::Unbound;
+Ok('g14: {  let mut it15 = rt::builtins::iterate(ctx, &rt::call::call(ctx, &l_getter.get("getter")?, rt::Args::new().pos(rt::call::load(&l_rec, "rec")?))?)?; let mut l_id_ = rt::Value::Unbound;
 let mut l_val = rt::Value::Unbound;
 while let Some(v16) = it15.next()? { l_val = v16;
 let mut it17 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_val, "val")?, "_ids")?)?; while let Some(v18) = it17.next()? { l_id_ = v18;
@@ -84563,7 +84707,7 @@ if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "tran
 l_model = rt::ops::call_method(ctx, &rt::call::load(&l_model, "model")?, "with_context", rt::Args::new().kw("prefetch_langs", rt::Value::Bool(false)))?;
 }
 l_base_condition = rt::class::super_call(ctx, "odoo.orm.fields_textual.BaseString", &rt::call::load(&l_self, "self")?, "condition_to_sql", rt::Args::new().pos(rt::call::load(&l_field_expr, "field_expr")?).pos(rt::call::load(&l_operator, "operator")?).pos(rt::call::load(&l_value, "value")?).pos(rt::call::load(&l_model, "model")?).pos(rt::call::load(&l_alias, "alias")?).pos(rt::call::load(&l_query, "query")?))?;
-if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "translate")?)?) && (rt::ops::truth(&rt::call::load(&l_value, "value")?)?) && ({ let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("like"), rt::Value::str("ilike"), rt::Value::str("=like"), rt::Value::str("=ilike")]); rt::ops::contains(ctx, &c2, &c1)? }) && ({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "index")?; let c4 = rt::Value::str("trigram"); rt::ops::eq(&c3, &c4)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "pool")?, "has_trigram")?)?) && (((rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::Value::Builtin("str")))?)?) || (((rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(self::odoo_orm_utils__const_COLLECTION_TYPES(ctx)?))?)?) && (rt::ops::truth(&'g5: { let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "translate")?)?) && (rt::ops::truth(&rt::call::load(&l_value, "value")?)?) && ({ let c1 = rt::call::load(&l_operator, "operator")?; let c2 = rt::Value::tuple(vec![rt::Value::str("in"), rt::Value::str("like"), rt::Value::str("ilike"), rt::Value::str("=like"), rt::Value::str("=ilike")]); rt::ops::contains(ctx, &c2, &c1)? }) && ({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "index")?; let c4 = rt::Value::str("trigram"); rt::ops::eq(&c3, &c4)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_model, "model")?, "pool")?, "has_trigram")?)?) && (((rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(rt::Value::Builtin("str")))?)?) || (((rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_value, "value")?).pos(self::odoo_orm_utils__const_COLLECTION_TYPES(ctx)?))?)?) && (rt::ops::truth(&'g5: {  let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_value, "value")?)?; let mut l_v = rt::Value::Unbound;
 while let Some(v7) = it6.next()? { l_v = v7;
 if !rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_v, "v")?).pos(rt::Value::Builtin("str")))?)? { break 'g5 rt::Value::Bool(false); } } rt::Value::Bool(true) })?)))))) {
 if (({ let c8 = rt::call::load(&l_operator, "operator")?; let c9 = rt::Value::str("in"); rt::ops::eq(&c8, &c9)? }) && ({ let c10 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_value, "value")?))?; let c11 = rt::Value::Int(1); rt::ops::eq(&c10, &c11)? })) {
@@ -102340,6 +102484,7 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.tools.mail.email_split_tuples", odoo_tools_mail__email_split_tuples),
     ("odoo.tools.mail.formataddr", odoo_tools_mail__formataddr),
     ("odoo.tools.mail.is_html_empty", odoo_tools_mail__is_html_empty),
+    ("odoo.tools.mail.parse_contact_from_email", odoo_tools_mail__parse_contact_from_email),
     ("odoo.tools.json.json_default", odoo_tools_json__json_default),
     ("class_cases.attempt", class_cases__attempt),
     ("class_cases.case_commands", class_cases__case_commands),

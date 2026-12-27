@@ -1622,3 +1622,48 @@ fn the_database_says_which_addons_it_has() {
     assert!(has("docs") && has("base") && !has("tags"));
     assert_eq!(asked.since("SELECT name FROM ir_module_module").len(), 1);
 }
+
+/// A form is a record that is not stored and stands for a stored one. It reads
+/// what nobody gave it from that, and leads to others of its kind.
+#[test]
+fn a_form_stands_for_a_stored_record() {
+    let (asked, _, ctx) = open_with(od_generated::METHODS);
+    let form = |values: Value| {
+        let given = Args::new().pos(values).kw("origin", docs(&[1]));
+        ops::call_method(&ctx, &docs(&[]), "new", given).unwrap()
+    };
+    let one = form(dict("code", Value::str("new")));
+    let get = |of: &Value, name| ops::getitem(&ctx, of, &Value::str(name)).unwrap();
+    let shown = |of: &Value, name| ruff_python_polyfill::format::str(&get(of, name));
+    let ids = |of: &Value| match of {
+        Value::Records(r) => r.ids.to_vec(),
+        other => panic!("no records: {other:?}"),
+    };
+    let attr = |of: &Value, name| ops::attr(&ctx, of, name).unwrap();
+    // It has what it was given and keeps it; the stored one has its own.
+    assert_eq!(shown(&one, "code"), "new");
+    assert_eq!(shown(&docs(&[1]), "code"), "old");
+    assert_eq!(shown(&one, "name"), "Old");
+    // Its id is false, and known by what it stands for.
+    assert!(!attr(&one, "id").truthy());
+    assert!(attr(&one, "_origin").py_eq(&docs(&[1])));
+    assert!(ids(&one)[0] < 0);
+    // There is one such record for each stored one.
+    assert!(form(Value::dict(Dict::default())).py_eq(&one));
+    // Its relations lead to records like it.
+    let (tags, lines) = (get(&one, "tag_ids"), get(&one, "lines"));
+    // In the order of the stored ones, lines by their rank.
+    for (others, of) in [(&tags, [1, 2]), (&lines, [2, 1])] {
+        assert!(ids(others).iter().all(|id| *id < 0));
+        assert!(attr(others, "ids").py_eq(&Value::list(of.map(Value::Int).to_vec())));
+    }
+    let first = ops::getitem(&ctx, &lines, &Value::Int(0)).unwrap();
+    assert!(get(&first, "doc_id").py_eq(&one));
+    // A line that leaves it is not in its list any more, nor anywhere stored.
+    ops::setitem(&ctx, &first, Value::str("doc_id"), Value::Bool(false)).unwrap();
+    assert_eq!(ids(&get(&one, "lines")), ids(&lines)[1..]);
+    ops::setitem(&ctx, &first, Value::str("doc_id"), one.clone()).unwrap();
+    assert_eq!(ids(&get(&one, "lines")), [ids(&lines)[1], ids(&lines)[0]]);
+    let changes = |sql: &String| sql.starts_with("UPDATE") || sql.starts_with("INSERT");
+    assert!(!asked.statements.borrow().iter().any(changes));
+}

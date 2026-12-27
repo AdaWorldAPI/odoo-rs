@@ -99,7 +99,6 @@ BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_256
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_512
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_partner_vat_placeholder
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_tz_offset
-BODY_NOT_STRUCTURED	odoo::res.partner::_find_or_create_from_emails
 BODY_NOT_STRUCTURED	odoo::res.users.apikeys::remove
 BODY_NOT_STRUCTURED	odoo::res.users::_compute_email_domain_placeholder
 BODY_NOT_STRUCTURED	odoo::res.users::_compute_tz_offset
@@ -596,6 +595,7 @@ CALLEE_NOT_NAMED	odoo::res.partner::_compute_display_name
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_lang
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_supplier_invoice_count
 CALLEE_NOT_NAMED	odoo::res.partner::_credit_debit_get
+CALLEE_NOT_NAMED	odoo::res.partner::_find_or_create_from_emails
 CALLEE_NOT_NAMED	odoo::res.partner::_get_complete_name
 CALLEE_NOT_NAMED	odoo::res.partner::_invoice_total
 CALLEE_NOT_NAMED	odoo::res.partner::address_get
