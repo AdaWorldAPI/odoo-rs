@@ -140,13 +140,13 @@ database with 17 such moves, for 123 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,500 | 2,463 | 37 | 0 | 0 |
+| 2,500 | 2,466 | 34 | 0 | 0 |
 
-120 methods are the same on every move, those among them that open a view, a
+121 methods are the same on every move, those among them that open a view, a
 wizard or a report, and the link for paying in the portal with its signature. The
-37 calls are of three methods: the QR code of that link, which Odoo draws with
-`reportlab` (17), `_auto_init`, which Odoo refuses as well (17), and sending with
-the template of a mail (3). A
+34 calls are of two methods, and Odoo raises in both: the QR code of that link,
+for want of a library that `reportlab` draws with (17), and `_auto_init`, which
+makes the schema when a module is loaded (17). A
 PDF is refused in Odoo's words for a server without `wkhtmltopdf`.
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
@@ -214,6 +214,14 @@ With `DOCUMENT_MAILS=1` `document_parity.sh` compares them, for each move with
 what `account.move.send` asks, and then each template in each language: of 1,956
 answers for 202 moves in 93 languages 1,954 are the same, and two are those that
 neither can render. No mail is sent here.
+
+The form that sends a mail keeps its text as Odoo's cleaning leaves it. What the
+templates make is known, so nothing here reads HTML at large: `body.rs` takes a
+`<div>` with paragraphs and what the user signs with, and `body.html` renders
+that as Odoo keeps it. Any other text is an error.
+`tests/fixtures/bodies.ndjson` has Odoo's answers for the texts of the templates
+and for 3,000 that were put together by chance. Of those it takes some and
+refuses the others, and takes none for something else.
 
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are

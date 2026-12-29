@@ -12,6 +12,7 @@
 //! what is the caller's to check.
 
 pub mod behaviour;
+pub mod body;
 mod guard;
 mod host;
 mod i18n;
@@ -547,7 +548,11 @@ fn kept(model: &str, field: &str, text: &str) -> Option<String> {
     if note::is_rendered(text) {
         return Some(text.to_owned());
     }
-    ((model, field) == ("mail.message", "body")).then(|| said::cleaned(text))?
+    match (model, field) {
+        ("mail.message", "body") => said::cleaned(text),
+        ("account.move.send.wizard", "body") => body::cleaned(text),
+        _ => None,
+    }
 }
 
 /// Records of the database, for one piece of work.
