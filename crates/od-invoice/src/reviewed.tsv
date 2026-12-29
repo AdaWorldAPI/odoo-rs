@@ -1,5 +1,4 @@
 # What other addons redefine of the compiled rules and was found to make no difference here: addon, model, name, why. Any other row of harvest/lower/odoo.overrides.tsv refuses, while its addon is installed.
-account_edi_ubl_cii	res.partner	invoice_edi_format	computed another way, and read by no rule here
 account_peppol	account.journal	_compute_show_fetch_in_einvoices_button	a button
 account_peppol	account.journal	_compute_show_refresh_out_einvoices_status_button	a button
 account_peppol	account.move	_compute_display_send_button	a button
@@ -8,6 +7,7 @@ account_peppol	account.move	peppol_move_state	only for a company that sends over
 account_peppol	res.company	create	no company is made here
 account_peppol	res.company	write	no company is changed here
 account_peppol	res.partner	invoice_sending_method	more choices of a selection
+account_peppol	res.partner	peppol_eas	one more choice of a selection
 account_peppol_response	account.move	_post	answers a bill received over Peppol, which is refused
 account_peppol_response	account.move	button_cancel	answers a bill received over Peppol, which is refused
 account_qr_code_sepa	res.partner.bank	_check_for_qr_code_errors	a picture on the form of a payment
@@ -17,8 +17,6 @@ account_qr_code_sepa	res.partner.bank	_get_qr_code_generation_params	a picture o
 analytic	ir.config_parameter	write	no parameter is written here
 auth_passkey	res.users	_get_session_token_fields	says which caches are forgotten, and nothing is kept here
 auth_passkey	res.users.identitycheck	auth_method	a way to log in
-auth_signup	res.users	create	no user is created here
-auth_signup	res.users	write	asks for active, and only the groups of a user are written here
 auth_totp	res.users	_get_session_token_fields	says which caches are forgotten, and nothing is kept here
 auth_totp_mail	res.users	_notify_security_setting_update_prepare_values	what a user is told of a new password
 auth_totp_mail	res.users	write	asks for totp_secret, and only the groups of a user are written here

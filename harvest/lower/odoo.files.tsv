@@ -40,6 +40,8 @@ addons/account/wizard/account_move_send_batch_wizard.py	49d5faa317439465
 addons/account/wizard/account_move_send_wizard.py	32252fbaae101772
 addons/account/wizard/account_payment_register.py	860d3e600927adc0
 addons/account/wizard/account_validate_account_move.py	51b13b9040d1ba13
+addons/account_edi_ubl_cii/models/account_move.py	96055911f5ec4b2a
+addons/account_edi_ubl_cii/models/res_partner.py	cd800fad061a8846
 addons/account_payment/models/account_journal.py	b23bb57416dfc455
 addons/account_payment/models/account_move.py	5f13f52d4aea083a
 addons/account_payment/models/account_payment.py	0df2a330a6d6f91d
@@ -53,6 +55,9 @@ addons/analytic/models/analytic_distribution_model.py	4bcbc1a463580ba8
 addons/analytic/models/analytic_line.py	3bcbf962b024b3d0
 addons/analytic/models/analytic_mixin.py	063b7216d81807b9
 addons/analytic/models/analytic_plan.py	e1d90d2f52313224
+addons/auth_signup/models/res_partner.py	9ec1de351b746d1f
+addons/auth_signup/models/res_users.py	fa6f7b92497da954
+addons/base_import/models/base_import.py	432ade217483bfc1
 addons/html_editor/models/ir_qweb_fields.py	a6935328fd2dbc6c
 addons/http_routing/models/ir_http.py	0557691ed9eb7ac6
 addons/l10n_be/models/account_move.py	5a7fc58eddf0ad03
@@ -83,6 +88,7 @@ addons/payment/const.py	792411ecac4fc799
 addons/payment/models/payment_transaction.py	3e97a088fe559b42
 addons/payment/utils.py	1b301806b9150f23
 addons/payment/wizards/payment_link_wizard.py	c091f2a00657c074
+addons/portal/models/mail_thread.py	fcba62b90912c493
 addons/portal/models/portal_mixin.py	82c02fa93c583dea
 addons/product/models/product_catalog_mixin.py	bf662cd63f1689ef
 addons/product/models/product_category.py	8e45da18ccbc6dc9

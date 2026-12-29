@@ -3225,9 +3225,10 @@ fn with_arguments(method: &str) -> (&str, impl Iterator<Item = &str>) {
 
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
-        const OWN: [(&str, &str); 9] = [
+        const OWN: [(&str, &str); 10] = [
             (POOL, "_field_trigger_trees"),
             (CURSOR, "cache"),
+            (CURSOR, "dbname"),
             (CURSOR, "precommit"),
             (POOL, "_init_modules"),
             (POOL, "field_computed"),
@@ -3257,6 +3258,11 @@ impl Host for Store {
         if (&*record.model, name) == (CURSOR, "cache") {
             let new = || Value::dict(Dict::default());
             return Ok(self.0.cache.get_or_init(new).clone());
+        }
+        if (&*record.model, name) == (CURSOR, "dbname") {
+            let rows = self.ask("SELECT current_database()::text", &Value::None)?;
+            let name = rows.into_iter().flatten().next();
+            return name.ok_or_else(|| Exc::not_lowered("the name of the database"));
         }
         if (&*record.model, name) == (CURSOR, "precommit") {
             return self.precommit(ctx);

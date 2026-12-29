@@ -5,10 +5,12 @@ the methods that an installed addon outside the slice defines as well.
 usage: method_outcomes.py <odoo.toml> <where Odoo defines them> <what Odoo gave>
                           <what od-edit gave>
 """
+import base64
 import collections
 import json
 import re
 import sys
+import time
 import tomllib
 
 config, defined, *paths = sys.argv[1:]
@@ -21,13 +23,30 @@ methods = collections.defaultdict(collections.Counter)
 why = collections.defaultdict(collections.Counter)
 by = collections.defaultdict(set)
 # A random text is another one each time.
-UUID = re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 # When a row was written, which the database says of one that it refuses.
 NOW = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+")
 # Of a function only its own name: Odoo says where in memory it is.
 FUNCTION = re.compile(r"<function (?:[\w.]|<locals>)*?(\w+|<lambda>)(?: at 0x[0-9a-f]+)?>")
+# What lets somebody sign up has in it until when, counted from the call, and is
+# signed with that.
+TOKEN = re.compile(r"(?<=auth_signup_token=)[\w-]+")
+
+
+def signup(match):
+    token = base64.urlsafe_b64decode(match[0] + "==")
+    left = int.from_bytes(token[1:9], "little") - time.time()
+    # Six days, unless the database says otherwise: both sides were just asked.
+    return f"<token for {round(left / 86400)} days: {token[41:].decode()}>"
+
+
+# The link of a customer is signed with the token of the move. Where each side
+# drew its own, the signatures differ as well.
+SIGNED = re.compile(r"(?<=&hash=)[0-9a-f]{64}")
 for (name, ids, theirs, through, given, on), (_, _, ours) in zip(odoo, here):
-    theirs, ours = ([NOW.sub("<now>", FUNCTION.sub(r"<function \1>", UUID.sub("<uuid>", text))) for text in said] for said in (theirs, ours))
+    if UUID.findall(theirs[1]) != UUID.findall(ours[1]):
+        theirs, ours = ([SIGNED.sub("<signed>", text) for text in said] for said in (theirs, ours))
+    theirs, ours = ([NOW.sub("<now>", FUNCTION.sub(r"<function \1>", UUID.sub("<uuid>", TOKEN.sub(signup, text)))) for text in said] for said in (theirs, ours))
     # Here such an error may also be a gap, so it is called unsupported, with
     # where it was raised. It is none when Odoo raises the same.
     if ours[0] == "unsupported" and theirs[0] == "raised" and ours[1].split("\n  in ")[0].rstrip() == ": ".join(theirs[1:]).rstrip():

@@ -10,3 +10,6 @@ UPDATE res_partner SET property_account_receivable_id = pg_temp.accounts('asset_
                        property_account_payable_id = pg_temp.accounts('liability_payable')
  WHERE id = (SELECT max(p.id) FROM res_partner p JOIN account_move m ON m.partner_id = p.id
               WHERE p.property_account_receivable_id IS NULL AND p.customer_rank > 0);
+-- Every other move has a token for its customer already, so that both sign with
+-- the same.
+UPDATE account_move SET access_token = md5(id::text)::uuid WHERE id % 2 = 0;
