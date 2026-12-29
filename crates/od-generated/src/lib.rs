@@ -95815,7 +95815,41 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "collections.abc._check_methods")
 }
 
-/// `odoo_rs.lxml._escape`, vendor/python/lxml_small.py:152-153
+/// `odoo_rs.lxml._address`, vendor/python/lxml_small.py:214-223
+pub fn odoo_rs_lxml___address(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_address", args);
+let mut l_text = p.required("text")?;
+p.finish()?;
+let mut l_byte = rt::Value::Unbound;
+let mut l_char = rt::Value::Unbound;
+let mut l_out = rt::Value::Unbound;
+l_out = rt::Value::list(vec![]);
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_text, "text")?, "lstrip", rt::Args::new().pos(self::odoo_rs_lxml__const_BLANKS(ctx)?))?)?;
+while let Some(v2) = it1.next()? {
+l_char = v2;
+if ((((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_char, "char")?, "isascii", rt::Args::new())?)?) && (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_char, "char")?, "isalnum", rt::Args::new())?)?))) || ({ let c3 = rt::call::load(&l_char, "char")?; let c4 = self::odoo_rs_lxml__const_OF_ADDRESSES(ctx)?; rt::ops::contains(ctx, &c4, &c3)? })) {
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::call::load(&l_char, "char")?))?;
+continue;
+}
+{
+let mut it5 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_char, "char")?, "encode", rt::Args::new())?)?;
+while let Some(v6) = it5.next()? {
+l_byte = v6;
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Add, &rt::ops::binary(rt::ops::Op::Add, &rt::Value::str("%"), &rt::ops::getitem(ctx, &self::odoo_rs_lxml__const_HEX(ctx)?, &rt::ops::binary(rt::ops::Op::FloorDiv, &rt::call::load(&l_byte, "byte")?, &rt::Value::Int(16))?)?)?, &rt::ops::getitem(ctx, &self::odoo_rs_lxml__const_HEX(ctx)?, &rt::ops::binary(rt::ops::Op::Mod, &rt::call::load(&l_byte, "byte")?, &rt::Value::Int(16))?)?)?))?;
+}
+}
+}
+}
+return Ok(rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos(rt::call::load(&l_out, "out")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo_rs.lxml._address")
+}
+
+/// `odoo_rs.lxml._escape`, vendor/python/lxml_small.py:167-168
 pub fn odoo_rs_lxml___escape(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_escape", args);
@@ -95828,7 +95862,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._escape")
 }
 
-/// `odoo_rs.lxml._fits`, vendor/python/lxml_small.py:97-102
+/// `odoo_rs.lxml._fits`, vendor/python/lxml_small.py:107-112
 pub fn odoo_rs_lxml___fits(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_fits", args);
@@ -95849,7 +95883,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._fits")
 }
 
-/// `odoo_rs.lxml._named`, vendor/python/lxml_small.py:160-168
+/// `odoo_rs.lxml._named`, vendor/python/lxml_small.py:175-183
 pub fn odoo_rs_lxml___named(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_named", args);
@@ -95892,7 +95926,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._named")
 }
 
-/// `odoo_rs.lxml._put`, vendor/python/lxml_small.py:88-94
+/// `odoo_rs.lxml._put`, vendor/python/lxml_small.py:98-104
 pub fn odoo_rs_lxml___put(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_put", args);
@@ -95918,7 +95952,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._put")
 }
 
-/// `odoo_rs.lxml._quoted`, vendor/python/lxml_small.py:156-157
+/// `odoo_rs.lxml._quoted`, vendor/python/lxml_small.py:171-172
 pub fn odoo_rs_lxml___quoted(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_quoted", args);
@@ -95931,7 +95965,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._quoted")
 }
 
-/// `odoo_rs.lxml._said`, vendor/python/lxml_small.py:76-85
+/// `odoo_rs.lxml._said`, vendor/python/lxml_small.py:86-95
 pub fn odoo_rs_lxml___said(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_said", args);
@@ -95960,7 +95994,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._said")
 }
 
-/// `odoo_rs.lxml._write`, vendor/python/lxml_small.py:171-191
+/// `odoo_rs.lxml._write`, vendor/python/lxml_small.py:186-206
 pub fn odoo_rs_lxml___write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_write", args);
@@ -96028,7 +96062,58 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._write")
 }
 
-/// `odoo_rs.lxml.fromstring`, vendor/python/lxml_small.py:105-149
+/// `odoo_rs.lxml._write_html`, vendor/python/lxml_small.py:226-245
+pub fn odoo_rs_lxml___write_html(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_write_html", args);
+let mut l_element = p.required("element")?;
+let mut l_out = p.required("out")?;
+p.finish()?;
+let mut l_child = rt::Value::Unbound;
+let mut l_name = rt::Value::Unbound;
+let mut l_value = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Add, &rt::Value::str("<"), &rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "tag")?)?))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "attrib")?, "items", rt::Args::new())?)?;
+while let Some(v2) = it1.next()? {
+let mut u3 = rt::ops::unpack(&v2, 2)?;
+let i4 = u3.next().unwrap_or(rt::Value::None);
+l_name = i4;
+let i5 = u3.next().unwrap_or(rt::Value::None);
+l_value = i5;
+l_value = self::odoo_rs_lxml___escape(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?))?;
+if (({ let c6 = rt::call::load(&l_name, "name")?; let c7 = rt::Value::tuple(vec![rt::Value::str("href"), rt::Value::str("src"), rt::Value::str("action")]); rt::ops::contains(ctx, &c7, &c6)? }) || ((({ let c8 = rt::call::load(&l_name, "name")?; let c9 = rt::Value::str("name"); rt::ops::eq(&c8, &c9)? }) && ({ let c10 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "tag")?; let c11 = rt::Value::str("a"); rt::ops::eq(&c10, &c11)? })))) {
+l_value = self::odoo_rs_lxml___address(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?))?;
+}
+if { let c12 = rt::Value::str("\""); let c13 = rt::call::load(&l_value, "value")?; !rt::ops::contains(ctx, &c13, &c12)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str(" %s=\"%s\""), &rt::Value::tuple(vec![rt::call::load(&l_name, "name")?, rt::call::load(&l_value, "value")?]))?))?;
+} else if { let c14 = rt::Value::str("'"); let c15 = rt::call::load(&l_value, "value")?; !rt::ops::contains(ctx, &c15, &c14)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str(" %s='%s'"), &rt::Value::tuple(vec![rt::call::load(&l_name, "name")?, rt::call::load(&l_value, "value")?]))?))?;
+} else {
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str(" %s=\"%s\""), &rt::Value::tuple(vec![rt::call::load(&l_name, "name")?, rt::ops::call_method(ctx, &rt::call::load(&l_value, "value")?, "replace", rt::Args::new().pos(rt::Value::str("\"")).pos(rt::Value::str("&quot;")))?]))?))?;
+}
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::Value::str(">")))?;
+if (({ let c16 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "tag")?; let c17 = self::odoo_rs_lxml__const_EMPTY(ctx)?; !rt::ops::contains(ctx, &c17, &c16)? }) && ((({ let c18 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "tag")?; let c19 = rt::Value::str("li"); !rt::ops::eq(&c18, &c19)? }) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "text")?)?) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "children")?)?)))) {
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(self::odoo_rs_lxml___escape(ctx, rt::Args::new().pos({ let b20 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "text")?; if rt::ops::truth(&b20)? { b20 } else { rt::Value::str("") } }))?))?;
+{
+let mut it21 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "children")?)?;
+while let Some(v22) = it21.next()? {
+l_child = v22;
+self::odoo_rs_lxml___write_html(ctx, rt::Args::new().pos(rt::call::load(&l_child, "child")?).pos(rt::call::load(&l_out, "out")?))?;
+}
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("</%s>"), &rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "tag")?)?))?;
+}
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(self::odoo_rs_lxml___escape(ctx, rt::Args::new().pos({ let b23 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "tail")?; if rt::ops::truth(&b23)? { b23 } else { rt::Value::str("") } }))?))?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo_rs.lxml._write_html")
+}
+
+/// `odoo_rs.lxml.fromstring`, vendor/python/lxml_small.py:115-164
 pub fn odoo_rs_lxml__fromstring(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("fromstring", args);
@@ -96044,6 +96129,7 @@ let mut l_element = rt::Value::Unbound;
 let mut l_ends = rt::Value::Unbound;
 let mut l_found = rt::Value::Unbound;
 let mut l_implied = rt::Value::Unbound;
+let mut l_inside = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_opened = rt::Value::Unbound;
 let mut l_other = rt::Value::Unbound;
@@ -96070,32 +96156,38 @@ l_opened = i7;
 let i8 = u6.next().unwrap_or(rt::Value::None);
 l_implied = i8;
 }
+if rt::ops::truth(&{ let w9 = rt::ops::call_method(ctx, &self::odoo_rs_lxml__const_WHOLE(ctx)?, "fullmatch", rt::Args::new().pos(rt::call::load(&l_text, "text")?))?; l_inside = w9.clone();
+w9 })? {
+l_text = rt::ops::getitem(ctx, &rt::call::load(&l_inside, "inside")?, &rt::Value::Int(1))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_root, "root")?, "append", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_opened, "opened")?, "append", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?;
+}
 {
-let mut it9 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &self::odoo_rs_lxml__const_PIECE(ctx)?, "finditer", rt::Args::new().pos(rt::call::load(&l_text, "text")?))?)?;
-while let Some(v10) = it9.next()? {
-l_found = v10;
+let mut it10 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &self::odoo_rs_lxml__const_PIECE(ctx)?, "finditer", rt::Args::new().pos(rt::call::load(&l_text, "text")?))?)?;
+while let Some(v11) = it10.next()? {
+l_found = v11;
 {
-let v11 = rt::ops::call_method(ctx, &rt::call::load(&l_found, "found")?, "groups", rt::Args::new())?;
-let mut u12 = rt::ops::unpack(&v11.clone(), 6)?;
-let i13 = u12.next().unwrap_or(rt::Value::None);
-l_ends = i13;
-let i14 = u12.next().unwrap_or(rt::Value::None);
-l_tag = i14;
-let i15 = u12.next().unwrap_or(rt::Value::None);
-l_attributes = i15;
-let i16 = u12.next().unwrap_or(rt::Value::None);
-l_alone = i16;
-let i17 = u12.next().unwrap_or(rt::Value::None);
-l_words = i17;
-let i18 = u12.next().unwrap_or(rt::Value::None);
-l_other = i18;
+let v12 = rt::ops::call_method(ctx, &rt::call::load(&l_found, "found")?, "groups", rt::Args::new())?;
+let mut u13 = rt::ops::unpack(&v12.clone(), 6)?;
+let i14 = u13.next().unwrap_or(rt::Value::None);
+l_ends = i14;
+let i15 = u13.next().unwrap_or(rt::Value::None);
+l_tag = i15;
+let i16 = u13.next().unwrap_or(rt::Value::None);
+l_attributes = i16;
+let i17 = u13.next().unwrap_or(rt::Value::None);
+l_alone = i17;
+let i18 = u13.next().unwrap_or(rt::Value::None);
+l_words = i18;
+let i19 = u13.next().unwrap_or(rt::Value::None);
+l_other = i19;
 }
 if rt::ops::truth(&rt::call::load(&l_other, "other")?)? {
 ctx.host.function(ctx, "odoo_rs.refused", rt::Args::new().pos(rt::Value::str("HTML that is not tidy")))?;
 }
 if rt::ops::truth(&rt::call::load(&l_words, "words")?)? {
 l_words = self::odoo_rs_lxml___said(ctx, rt::Args::new().pos(rt::call::load(&l_words, "words")?))?;
-if { let c19 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c20 = rt::call::load(&l_root, "root")?; rt::ops::is(&c19, &c20) } {
+if { let c20 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c21 = rt::call::load(&l_root, "root")?; rt::ops::is(&c20, &c21) } {
 if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_words, "words")?, "strip", rt::Args::new().pos(self::odoo_rs_lxml__const_BLANKS(ctx)?))?)?) {
 continue;
 }
@@ -96109,50 +96201,50 @@ self::odoo_rs_lxml___put(ctx, rt::Args::new().pos(rt::ops::getitem(ctx, &rt::cal
 continue;
 }
 if rt::ops::truth(&rt::call::load(&l_ends, "ends")?)? {
-if ((rt::ops::truth(&rt::call::load(&l_attributes, "attributes")?)?) || (rt::ops::truth(&rt::call::load(&l_alone, "alone")?)?) || ({ let c21 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?, "tag")?; let c22 = rt::call::load(&l_tag, "tag")?; !rt::ops::eq(&c21, &c22)? }) || ({ let c23 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c24 = rt::call::load(&l_implied, "implied")?; rt::ops::is(&c23, &c24) }) || ({ let c25 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_opened, "opened")?))?; let c26 = rt::Value::Int(3); rt::ops::lt(&c25, &c26)? })) {
+if ((rt::ops::truth(&rt::call::load(&l_attributes, "attributes")?)?) || (rt::ops::truth(&rt::call::load(&l_alone, "alone")?)?) || ({ let c22 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?, "tag")?; let c23 = rt::call::load(&l_tag, "tag")?; !rt::ops::eq(&c22, &c23)? }) || ({ let c24 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c25 = rt::call::load(&l_implied, "implied")?; rt::ops::is(&c24, &c25) }) || ({ let c26 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_opened, "opened")?))?; let c27 = rt::Value::Int(3); rt::ops::lt(&c26, &c27)? })) {
 ctx.host.function(ctx, "odoo_rs.refused", rt::Args::new().pos(rt::Value::str("HTML that is not tidy")))?;
 }
 rt::ops::call_method(ctx, &rt::call::load(&l_opened, "opened")?, "pop", rt::Args::new())?;
 continue;
 }
-if { let c27 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c28 = rt::call::load(&l_root, "root")?; rt::ops::is(&c27, &c28) } {
+if { let c28 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c29 = rt::call::load(&l_root, "root")?; rt::ops::is(&c28, &c29) } {
 rt::ops::call_method(ctx, &rt::call::load(&l_root, "root")?, "append", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?;
 rt::ops::call_method(ctx, &rt::call::load(&l_opened, "opened")?, "append", rt::Args::new().pos(rt::call::load(&l_body, "body")?))?;
 }
-if (({ let c29 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c30 = rt::call::load(&l_implied, "implied")?; rt::ops::is(&c29, &c30) }) && ({ let c31 = rt::call::load(&l_tag, "tag")?; let c32 = self::odoo_rs_lxml__const_INLINE(ctx)?; !rt::ops::contains(ctx, &c32, &c31)? })) {
+if (({ let c30 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c31 = rt::call::load(&l_implied, "implied")?; rt::ops::is(&c30, &c31) }) && ({ let c32 = rt::call::load(&l_tag, "tag")?; let c33 = self::odoo_rs_lxml__const_INLINE(ctx)?; !rt::ops::contains(ctx, &c33, &c32)? })) {
 rt::ops::call_method(ctx, &rt::call::load(&l_opened, "opened")?, "pop", rt::Args::new())?;
 }
-if (({ let c33 = rt::call::load(&l_tag, "tag")?; let c34 = rt::ops::binary(rt::ops::Op::BitOr, &rt::ops::binary(rt::ops::Op::BitOr, &rt::ops::binary(rt::ops::Op::BitOr, &self::odoo_rs_lxml__const_INLINE(ctx)?, &self::odoo_rs_lxml__const_LINES(ctx)?)?, &self::odoo_rs_lxml__const_BLOCKS(ctx)?)?, &self::odoo_rs_lxml__const_LISTS(ctx)?)?; !rt::ops::contains(ctx, &c34, &c33)? }) || (((rt::ops::truth(&rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::call::load(&l_alone, "alone")?))?)?) && ({ let c35 = rt::call::load(&l_tag, "tag")?; let c36 = self::odoo_rs_lxml__const_EMPTY(ctx)?; !rt::ops::contains(ctx, &c36, &c35)? }))) || (!(rt::ops::truth(&self::odoo_rs_lxml___fits(ctx, rt::Args::new().pos(rt::call::load(&l_tag, "tag")?).pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?, "tag")?).pos({ let mut x37: Vec<rt::Value> = Vec::new(); let mut it38 = rt::builtins::iterate(ctx, &rt::call::load(&l_opened, "opened")?)?; let mut l_e = rt::Value::Unbound;
-while let Some(v39) = it38.next()? { l_e = v39;
-x37.push(rt::ops::attr(ctx, &rt::call::load(&l_e, "e")?, "tag")?); } rt::Value::list(x37) }))?)?))) {
+if (({ let c34 = rt::call::load(&l_tag, "tag")?; let c35 = rt::ops::binary(rt::ops::Op::BitOr, &rt::ops::binary(rt::ops::Op::BitOr, &rt::ops::binary(rt::ops::Op::BitOr, &self::odoo_rs_lxml__const_INLINE(ctx)?, &self::odoo_rs_lxml__const_LINES(ctx)?)?, &self::odoo_rs_lxml__const_BLOCKS(ctx)?)?, &self::odoo_rs_lxml__const_LISTS(ctx)?)?; !rt::ops::contains(ctx, &c35, &c34)? }) || (((rt::ops::truth(&rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::call::load(&l_alone, "alone")?))?)?) && ({ let c36 = rt::call::load(&l_tag, "tag")?; let c37 = self::odoo_rs_lxml__const_EMPTY(ctx)?; !rt::ops::contains(ctx, &c37, &c36)? }))) || (!(rt::ops::truth(&self::odoo_rs_lxml___fits(ctx, rt::Args::new().pos(rt::call::load(&l_tag, "tag")?).pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?, "tag")?).pos({ let mut x38: Vec<rt::Value> = Vec::new(); let mut it39 = rt::builtins::iterate(ctx, &rt::call::load(&l_opened, "opened")?)?; let mut l_e = rt::Value::Unbound;
+while let Some(v40) = it39.next()? { l_e = v40;
+x38.push(rt::ops::attr(ctx, &rt::call::load(&l_e, "e")?, "tag")?); } rt::Value::list(x38) }))?)?))) {
 ctx.host.function(ctx, "odoo_rs.refused", rt::Args::new().pos(rt::Value::str("HTML that is not tidy")))?;
 }
 l_element = rt::call::call(ctx, &rt::class::named(ctx, "odoo_rs.lxml.Element")?, rt::Args::new().pos(rt::call::load(&l_tag, "tag")?))?;
 {
-let mut it40 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &self::odoo_rs_lxml__const_ATTRIBUTE(ctx)?, "findall", rt::Args::new().pos(rt::call::load(&l_attributes, "attributes")?))?)?;
-while let Some(v41) = it40.next()? {
-let mut u42 = rt::ops::unpack(&v41, 4)?;
-let i43 = u42.next().unwrap_or(rt::Value::None);
-l_name = i43;
-let i44 = u42.next().unwrap_or(rt::Value::None);
-l_double = i44;
-let i45 = u42.next().unwrap_or(rt::Value::None);
-l_single = i45;
-let i46 = u42.next().unwrap_or(rt::Value::None);
-l_bare = i46;
-if { let c47 = rt::call::load(&l_name, "name")?; let c48 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "attrib")?; rt::ops::contains(ctx, &c48, &c47)? } {
+let mut it41 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &self::odoo_rs_lxml__const_ATTRIBUTE(ctx)?, "findall", rt::Args::new().pos(rt::call::load(&l_attributes, "attributes")?))?)?;
+while let Some(v42) = it41.next()? {
+let mut u43 = rt::ops::unpack(&v42, 4)?;
+let i44 = u43.next().unwrap_or(rt::Value::None);
+l_name = i44;
+let i45 = u43.next().unwrap_or(rt::Value::None);
+l_double = i45;
+let i46 = u43.next().unwrap_or(rt::Value::None);
+l_single = i46;
+let i47 = u43.next().unwrap_or(rt::Value::None);
+l_bare = i47;
+if { let c48 = rt::call::load(&l_name, "name")?; let c49 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "attrib")?; rt::ops::contains(ctx, &c49, &c48)? } {
 ctx.host.function(ctx, "odoo_rs.refused", rt::Args::new().pos(rt::Value::str("HTML that is not tidy")))?;
 }
-rt::ops::call_method(ctx, &rt::call::load(&l_element, "element")?, "set", rt::Args::new().pos(rt::call::load(&l_name, "name")?).pos(self::odoo_rs_lxml___said(ctx, rt::Args::new().pos({ let b49 = rt::call::load(&l_double, "double")?; if rt::ops::truth(&b49)? { b49 } else { let b50 = rt::call::load(&l_single, "single")?; if rt::ops::truth(&b50)? { b50 } else { rt::call::load(&l_bare, "bare")? } } }))?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_element, "element")?, "set", rt::Args::new().pos(rt::call::load(&l_name, "name")?).pos(self::odoo_rs_lxml___said(ctx, rt::Args::new().pos({ let b50 = rt::call::load(&l_double, "double")?; if rt::ops::truth(&b50)? { b50 } else { let b51 = rt::call::load(&l_single, "single")?; if rt::ops::truth(&b51)? { b51 } else { rt::call::load(&l_bare, "bare")? } } }))?))?;
 }
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?, "append", rt::Args::new().pos(rt::call::load(&l_element, "element")?))?;
-if { let c51 = rt::call::load(&l_tag, "tag")?; let c52 = self::odoo_rs_lxml__const_EMPTY(ctx)?; !rt::ops::contains(ctx, &c52, &c51)? } {
+if { let c52 = rt::call::load(&l_tag, "tag")?; let c53 = self::odoo_rs_lxml__const_EMPTY(ctx)?; !rt::ops::contains(ctx, &c53, &c52)? } {
 rt::ops::call_method(ctx, &rt::call::load(&l_opened, "opened")?, "append", rt::Args::new().pos(rt::call::load(&l_element, "element")?))?;
 }
 }
 }
-if { let c53 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_opened, "opened")?))?; let c54 = if { let c55 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c56 = rt::call::load(&l_implied, "implied")?; rt::ops::is(&c55, &c56) } { rt::Value::Int(3) } else { rt::Value::Int(2) }; rt::ops::gt(&c53, &c54)? } {
+if { let c54 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_opened, "opened")?))?; let c55 = if { let c56 = rt::ops::getitem(ctx, &rt::call::load(&l_opened, "opened")?, &rt::ops::neg(&rt::Value::Int(1))?)?; let c57 = rt::call::load(&l_implied, "implied")?; rt::ops::is(&c56, &c57) } { rt::Value::Int(3) } else { rt::Value::Int(2) }; rt::ops::gt(&c54, &c55)? } {
 ctx.host.function(ctx, "odoo_rs.refused", rt::Args::new().pos(rt::Value::str("HTML that is not tidy")))?;
 }
 return Ok(rt::call::load(&l_root, "root")?);
@@ -96162,21 +96254,29 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.fromstring")
 }
 
-/// `odoo_rs.lxml.tostring`, vendor/python/lxml_small.py:194-201
+/// `odoo_rs.lxml.tostring`, vendor/python/lxml_small.py:248-260
 pub fn odoo_rs_lxml__tostring(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("tostring", args);
 let mut l_element = p.required("element")?;
 let mut l_xml_declaration = p.optional("xml_declaration")?.unwrap_or(rt::Value::None);
 let mut l_encoding = p.optional("encoding")?.unwrap_or(rt::Value::None);
+let mut l_method = p.optional("method")?.unwrap_or(rt::Value::str("xml"));
 p.finish()?;
 let mut l_out = rt::Value::Unbound;
 l_out = rt::Value::list(vec![]);
-self::odoo_rs_lxml___write(ctx, rt::Args::new().pos(rt::call::load(&l_element, "element")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "nsmap")?).pos(rt::call::load(&l_out, "out")?))?;
-if (({ let c1 = rt::call::load(&l_encoding, "encoding")?; let c2 = rt::Value::str("unicode"); rt::ops::eq(&c1, &c2)? }) && (!(rt::ops::truth(&rt::call::load(&l_xml_declaration, "xml_declaration")?)?))) {
+if { let c1 = rt::call::load(&l_method, "method")?; let c2 = rt::Value::str("html"); rt::ops::eq(&c1, &c2)? } {
+if (({ let c3 = rt::call::load(&l_encoding, "encoding")?; let c4 = rt::Value::str("unicode"); !rt::ops::eq(&c3, &c4)? }) || (rt::ops::truth(&rt::call::load(&l_xml_declaration, "xml_declaration")?)?) || (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "nsmap")?)?)) {
+ctx.host.function(ctx, "odoo_rs.refused", rt::Args::new().pos(rt::Value::str("HTML of another kind")))?;
+}
+self::odoo_rs_lxml___write_html(ctx, rt::Args::new().pos(rt::call::load(&l_element, "element")?).pos(rt::call::load(&l_out, "out")?))?;
 return Ok(rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos(rt::call::load(&l_out, "out")?))?);
 }
-if ((!(rt::ops::truth(&rt::call::load(&l_xml_declaration, "xml_declaration")?)?)) || ({ let c3 = rt::call::load(&l_encoding, "encoding")?; let c4 = rt::Value::str("UTF-8"); !rt::ops::eq(&c3, &c4)? })) {
+self::odoo_rs_lxml___write(ctx, rt::Args::new().pos(rt::call::load(&l_element, "element")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "nsmap")?).pos(rt::call::load(&l_out, "out")?))?;
+if (({ let c5 = rt::call::load(&l_encoding, "encoding")?; let c6 = rt::Value::str("unicode"); rt::ops::eq(&c5, &c6)? }) && (!(rt::ops::truth(&rt::call::load(&l_xml_declaration, "xml_declaration")?)?))) {
+return Ok(rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos(rt::call::load(&l_out, "out")?))?);
+}
+if ((!(rt::ops::truth(&rt::call::load(&l_xml_declaration, "xml_declaration")?)?)) || ({ let c7 = rt::call::load(&l_encoding, "encoding")?; let c8 = rt::Value::str("UTF-8"); !rt::ops::eq(&c7, &c8)? })) {
 ctx.host.function(ctx, "odoo_rs.refused", rt::Args::new().pos(rt::Value::str("XML of another kind")))?;
 }
 return Ok(rt::ops::call_method(ctx, &rt::ops::binary(rt::ops::Op::Add, &rt::Value::str("<?xml version='1.0' encoding='UTF-8'?>\n"), &rt::ops::call_method(ctx, &rt::Value::str(""), "join", rt::Args::new().pos(rt::call::load(&l_out, "out")?))?)?, "encode", rt::Args::new())?);
@@ -123869,7 +123969,7 @@ pub fn odoo_addons_account_peppol_models_res_company___cc_checker(_ctx: &rt::Ctx
     rt::call::not_lowered("odoo.addons.account_peppol.models.res_company._cc_checker: name_not_resolved (stdnum.get_cc_module) at addons/account_peppol/models/res_company.py:22")
 }
 
-/// `odoo_rs.lxml.ATTRIBUTE`, vendor/python/lxml_small.py:21-21
+/// `odoo_rs.lxml.ATTRIBUTE`, vendor/python/lxml_small.py:22-22
 pub fn odoo_rs_lxml__const_ATTRIBUTE(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.lxml.ATTRIBUTE", |ctx| Ok(rt::builtins::call(ctx, "re.compile", rt::Args::new().pos(rt::Value::str("([a-z-]+)=(?:\"([^\"]*)\"|'([^']*)'|([^ \\n\"']+))")))?))
 }
@@ -123887,6 +123987,11 @@ pub fn odoo_rs_lxml__const_BLOCKS(ctx: &rt::Ctx) -> rt::R {
 /// `odoo_rs.lxml.EMPTY`, vendor/python/lxml_small.py:17-17
 pub fn odoo_rs_lxml__const_EMPTY(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.lxml.EMPTY", |ctx| Ok(rt::Value::set(rt::Set::collect(vec![rt::Value::str("br"), rt::Value::str("img")])?)))
+}
+
+/// `odoo_rs.lxml.HEX`, vendor/python/lxml_small.py:211-211
+pub fn odoo_rs_lxml__const_HEX(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo_rs.lxml.HEX", |ctx| Ok(rt::Value::str("0123456789ABCDEF")))
 }
 
 /// `odoo_rs.lxml.INLINE`, vendor/python/lxml_small.py:13-13
@@ -123909,9 +124014,19 @@ pub fn odoo_rs_lxml__const_NAMED(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.lxml.NAMED", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("&amp;"), rt::Value::str("&"))?; d1.insert(rt::Value::str("&lt;"), rt::Value::str("<"))?; d1.insert(rt::Value::str("&gt;"), rt::Value::str(">"))?; d1.insert(rt::Value::str("&quot;"), rt::Value::str("\""))?; d1.insert(rt::Value::str("&#34;"), rt::Value::str("\""))?; d1.insert(rt::Value::str("&#39;"), rt::Value::str("'"))?; d1.insert(rt::Value::str("&nbsp;"), rt::Value::str("\u{a0}"))?; d1.insert(rt::Value::str("&#160;"), rt::Value::str("\u{a0}"))?; rt::Value::dict(d1) }))
 }
 
+/// `odoo_rs.lxml.OF_ADDRESSES`, vendor/python/lxml_small.py:210-210
+pub fn odoo_rs_lxml__const_OF_ADDRESSES(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo_rs.lxml.OF_ADDRESSES", |ctx| Ok(rt::Value::str("-_.!~*'()\"#$%&+,/:;<=>?@[\\]^`{|}")))
+}
+
 /// `odoo_rs.lxml.PIECE`, vendor/python/lxml_small.py:20-20
 pub fn odoo_rs_lxml__const_PIECE(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.lxml.PIECE", |ctx| Ok(rt::builtins::call(ctx, "re.compile", rt::Args::new().pos(rt::Value::str("<(/?)([a-z][a-z0-9]*)((?:[ \\n]+[a-z][a-z-]*=(?:\"[^\"<>]*\"|'[^'<>]*'|[^ \\n\"'<>=/&]+))*) ?(/?)>|([^<>]+)|(.)")).pos(rt::builtins::constant("re.S")?))?))
+}
+
+/// `odoo_rs.lxml.WHOLE`, vendor/python/lxml_small.py:21-21
+pub fn odoo_rs_lxml__const_WHOLE(ctx: &rt::Ctx) -> rt::R {
+    ctx.global("odoo_rs.lxml.WHOLE", |ctx| Ok(rt::builtins::call(ctx, "re.compile", rt::Args::new().pos(rt::Value::str("<body>(.*)</body>")).pos(rt::builtins::constant("re.S")?))?))
 }
 
 /// `odoo.orm.domains.ANY_TYPES`, odoo/orm/domains.py:1123-1123
@@ -138214,7 +138329,21 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.tools.translate.LazyTranslate.__init__")
 }
 
-/// `odoo_rs.lxml.Element.__init__`, vendor/python/lxml_small.py:30-36
+/// `odoo_rs.lxml.Element.__getitem__`, vendor/python/lxml_small.py:51-52
+pub fn odoo_rs_lxml_Element____getitem__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("__getitem__", args);
+let mut l_self = p.required("self")?;
+let mut l_at = p.required("at")?;
+p.finish()?;
+return Ok(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "children")?, &rt::call::load(&l_at, "at")?)?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.__getitem__")
+}
+
+/// `odoo_rs.lxml.Element.__init__`, vendor/python/lxml_small.py:31-37
 pub fn odoo_rs_lxml_Element____init__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("__init__", args);
@@ -138252,7 +138381,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.__init__")
 }
 
-/// `odoo_rs.lxml.Element.__len__`, vendor/python/lxml_small.py:47-48
+/// `odoo_rs.lxml.Element.__len__`, vendor/python/lxml_small.py:48-49
 pub fn odoo_rs_lxml_Element____len__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("__len__", args);
@@ -138265,7 +138394,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.__len__")
 }
 
-/// `odoo_rs.lxml.Element.append`, vendor/python/lxml_small.py:44-45
+/// `odoo_rs.lxml.Element.append`, vendor/python/lxml_small.py:45-46
 pub fn odoo_rs_lxml_Element__append(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("append", args);
@@ -138279,7 +138408,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.append")
 }
 
-/// `odoo_rs.lxml.Element.below`, vendor/python/lxml_small.py:50-53
+/// `odoo_rs.lxml.Element.below`, vendor/python/lxml_small.py:58-61
 pub fn odoo_rs_lxml_Element__below(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("below", args);
@@ -138302,7 +138431,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.below")
 }
 
-/// `odoo_rs.lxml.Element.findall`, vendor/python/lxml_small.py:55-58
+/// `odoo_rs.lxml.Element.findall`, vendor/python/lxml_small.py:63-66
 pub fn odoo_rs_lxml_Element__findall(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("findall", args);
@@ -138321,7 +138450,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.findall")
 }
 
-/// `odoo_rs.lxml.Element.get`, vendor/python/lxml_small.py:38-39
+/// `odoo_rs.lxml.Element.get`, vendor/python/lxml_small.py:39-40
 pub fn odoo_rs_lxml_Element__get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("get", args);
@@ -138335,7 +138464,23 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.get")
 }
 
-/// `odoo_rs.lxml.Element.set`, vendor/python/lxml_small.py:41-42
+/// `odoo_rs.lxml.Element.iter`, vendor/python/lxml_small.py:54-56
+pub fn odoo_rs_lxml_Element__iter(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("iter", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::lazy::generator(ctx, move |ctx, items| {
+items.give(rt::call::load(&l_self, "self")?)?;
+items.give_all(&rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "below", rt::Args::new())?)?;
+Ok(())
+})
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.iter")
+}
+
+/// `odoo_rs.lxml.Element.set`, vendor/python/lxml_small.py:42-43
 pub fn odoo_rs_lxml_Element__set(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("set", args);
@@ -138353,7 +138498,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.set")
 }
 
-/// `odoo_rs.lxml.Element.xpath`, vendor/python/lxml_small.py:60-64
+/// `odoo_rs.lxml.Element.xpath`, vendor/python/lxml_small.py:68-72
 pub fn odoo_rs_lxml_Element__xpath(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("xpath", args);
@@ -138370,7 +138515,24 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.xpath")
 }
 
-/// `odoo_rs.lxml.QName.__init__`, vendor/python/lxml_small.py:25-26
+/// `odoo_rs.lxml.HTMLParser.__init__`, vendor/python/lxml_small.py:76-78
+pub fn odoo_rs_lxml_HTMLParser____init__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("__init__", args);
+let mut l_self = p.required("self")?;
+let mut l_encoding = p.optional("encoding")?.unwrap_or(rt::Value::None);
+p.finish()?;
+{
+let v1 = rt::call::load(&l_encoding, "encoding")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "encoding", v1.clone())?;
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo_rs.lxml.HTMLParser.__init__")
+}
+
+/// `odoo_rs.lxml.QName.__init__`, vendor/python/lxml_small.py:26-27
 pub fn odoo_rs_lxml_QName____init__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("__init__", args);
@@ -138388,7 +138550,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.QName.__init__")
 }
 
-/// `odoo_rs.lxml.XMLParser.__init__`, vendor/python/lxml_small.py:72-73
+/// `odoo_rs.lxml.XMLParser.__init__`, vendor/python/lxml_small.py:82-83
 pub fn odoo_rs_lxml_XMLParser____init__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("__init__", args);
@@ -161272,6 +161434,7 @@ pub static METHODS: &[rt::Method] = &[
 /// Every module function compiled, by qualified name.
 pub static FUNCTIONS: &[rt::Function] = &[
     ("collections.abc._check_methods", collections_abc___check_methods),
+    ("odoo_rs.lxml._address", odoo_rs_lxml___address),
     ("odoo_rs.lxml._escape", odoo_rs_lxml___escape),
     ("odoo_rs.lxml._fits", odoo_rs_lxml___fits),
     ("odoo_rs.lxml._named", odoo_rs_lxml___named),
@@ -161279,6 +161442,7 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo_rs.lxml._quoted", odoo_rs_lxml___quoted),
     ("odoo_rs.lxml._said", odoo_rs_lxml___said),
     ("odoo_rs.lxml._write", odoo_rs_lxml___write),
+    ("odoo_rs.lxml._write_html", odoo_rs_lxml___write_html),
     ("odoo_rs.lxml.fromstring", odoo_rs_lxml__fromstring),
     ("odoo_rs.lxml.tostring", odoo_rs_lxml__tostring),
     ("odoo.orm.domains._merge_set_conditions", odoo_orm_domains___merge_set_conditions),
@@ -162281,16 +162445,19 @@ pub static CLASSES: &[rt::Class] = &[
         rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_tools_translate_LazyTranslate____init__ },
     ] },
     rt::Class { name: "odoo_rs.lxml.Element", mro: &["odoo_rs.lxml.Element"], root: rt::Root::Object, missing: &[], items: &[], members: &[
+        rt::Member { name: "__getitem__", bind: rt::Bind::Method, f: odoo_rs_lxml_Element____getitem__ },
         rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_rs_lxml_Element____init__ },
         rt::Member { name: "__len__", bind: rt::Bind::Method, f: odoo_rs_lxml_Element____len__ },
         rt::Member { name: "append", bind: rt::Bind::Method, f: odoo_rs_lxml_Element__append },
         rt::Member { name: "below", bind: rt::Bind::Method, f: odoo_rs_lxml_Element__below },
         rt::Member { name: "findall", bind: rt::Bind::Method, f: odoo_rs_lxml_Element__findall },
         rt::Member { name: "get", bind: rt::Bind::Method, f: odoo_rs_lxml_Element__get },
+        rt::Member { name: "iter", bind: rt::Bind::Method, f: odoo_rs_lxml_Element__iter },
         rt::Member { name: "set", bind: rt::Bind::Method, f: odoo_rs_lxml_Element__set },
         rt::Member { name: "xpath", bind: rt::Bind::Method, f: odoo_rs_lxml_Element__xpath },
     ] },
     rt::Class { name: "odoo_rs.lxml.HTMLParser", mro: &["odoo_rs.lxml.HTMLParser"], root: rt::Root::Object, missing: &[], items: &[], members: &[
+        rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_rs_lxml_HTMLParser____init__ },
     ] },
     rt::Class { name: "odoo_rs.lxml.QName", mro: &["odoo_rs.lxml.QName"], root: rt::Root::Object, missing: &[], items: &[], members: &[
         rt::Member { name: "__init__", bind: rt::Bind::Method, f: odoo_rs_lxml_QName____init__ },

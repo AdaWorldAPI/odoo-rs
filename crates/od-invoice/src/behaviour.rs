@@ -113,7 +113,8 @@ fn by_address() -> &'static BTreeMap<u32, &'static Method> {
     })
 }
 
-/// Where the methods stand that an [`Action`](crate::Action) calls. The ledger
+/// Where the methods stand that an [`Action`](crate::Action) or a page
+/// ([`read`](crate::read)) calls. The ledger
 /// never gives an arm a second time, so these do not change.
 pub mod at {
     pub const MOVE_CREATE: u32 = 0x0202_F8B1;
@@ -122,6 +123,8 @@ pub mod at {
     pub const MOVE_POST: u32 = 0x0202_F90A;
     pub const MOVE_DRAFT: u32 = 0x0202_F912;
     pub const MOVE_CANCEL: u32 = 0x0202_F91A;
+    pub const MOVE_ELECTRONIC: u32 = 0x0202_F940;
+    pub const MOVE_SEARCH: u32 = 0x0202_FADD;
     pub const LINE_RECONCILE: u32 = 0x0201_FA32;
     pub const LINE_UNRECONCILE: u32 = 0x0201_FA33;
     pub const PAYMENT_CANCEL: u32 = 0x0205_FA69;

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>{{ name }}</title><link rel="stylesheet" href="/static/document.css"></head>
+<body class="electronic">
+<p><a href="{{ href }}?file=1">{{ name }}</a></p>
+{%- if !missing.is_empty() %}
+<h2>Es fehlt noch</h2>
+<ul>{% for one in missing %}<li>{{ one }}</li>{% endfor %}</ul>
+{%- endif %}
+<pre>{{ content }}</pre>
+</body>
+</html>

@@ -238,4 +238,4 @@ odoo/tools/translate.py	5551ecbb0cc0f67e
 odoo/tools/urls.py	ddc66b584c69a1da
 odoo/tools/xml_utils.py	3520511b1c2e7d4c
 vendor/python/_collections_abc.py	778b3756a67cc631
-vendor/python/lxml_small.py	00472db23fe0e3df
+vendor/python/lxml_small.py	9d45cac78c8a59d4

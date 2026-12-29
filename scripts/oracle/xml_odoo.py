@@ -8,6 +8,9 @@
 import json
 import os
 
+# DOCUMENT_USER is the login of who asks, for whom Odoo checks what it reads.
+if login := os.environ.get("DOCUMENT_USER"):
+    env = env(user=env["res.users"].search([("login", "=", login)]).id)
 FORMATS = ("ubl_20", "ubl_21", "ubl_bis3", "ubl_nl", "ubl_de", "ubl_a_nz", "ubl_sg", "ubl_efff", "cii")
 
 with open(os.environ["DOCUMENTS"], "w") as gave, open(os.environ["ASK"], "w") as asked:

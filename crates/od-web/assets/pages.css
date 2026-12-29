@@ -1,0 +1,66 @@
+/* The pages: how the zones of a2ui-layout look, in the colours of a2ui-theme.
+   The left half is for work, the right one for the document. */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+a { color: var(--accent); }
+h1 { margin: 0 0 12px; font-size: 20px; color: var(--h1); }
+
+.top { display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 16px; background: var(--card-bg); border-bottom: 1px solid var(--border); }
+.top-home { font-weight: 600; text-decoration: none; }
+.top-out { margin: 0 0 0 auto; }
+.top-out button { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+
+.nav { min-height: calc(100vh - 48px); padding: 12px 8px; background: var(--side-bg, var(--card-bg)); color: var(--side-fg, var(--fg)); }
+.nav h2 { margin: 12px 8px 6px; font-size: 12px; opacity: .8; }
+.nav ul { margin: 0; padding: 0; list-style: none; }
+.nav a { display: block; padding: 7px 8px; border-radius: 6px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.nav a:hover { background: var(--side-hover, var(--bg)); }
+.nav a[aria-current] { background: var(--side-active, var(--bg)); font-weight: 600; }
+
+.halves > section { height: calc(100vh - 48px); overflow: auto; }
+.work { padding: 16px; }
+.preview { border-left: 1px solid var(--border); background: var(--card-bg); }
+.preview iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.none { padding: 24px 0; text-align: center; opacity: .75; }
+
+.list { overflow-x: auto; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { padding: 8px; white-space: normal; vertical-align: bottom; }
+td a { display: block; padding: 7px 8px; color: inherit; text-decoration: none; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, var(--card-bg)); }
+tbody tr[aria-selected] { background: color-mix(in srgb, var(--accent) 14%, var(--card-bg)); }
+/* A long text gives way, and is whole in the form. */
+td a { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+.turn { display: flex; gap: 16px; min-height: 20px; }
+
+.ogar-fieldview { margin-top: 16px; padding: 12px 16px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; }
+.fieldview-title { margin: 0 0 8px; font-size: 16px; color: var(--h1); }
+.fieldview-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 24px; margin: 0; }
+.fieldview-label { font-size: 12px; opacity: .75; }
+.fieldview-value { margin: 0; min-height: 20px; overflow-wrap: anywhere; }
+
+.rail { display: flex; flex-direction: column; gap: 4px; min-height: calc(100vh - 48px); padding: 8px 4px; background: var(--card-bg); border-left: 1px solid var(--border); }
+.rail a { padding: 10px 2px; border-radius: 6px; font-size: 11px; text-align: center; text-decoration: none; overflow-wrap: anywhere; color: inherit; }
+.rail a:hover { background: var(--bg); }
+.rail a[aria-current] { background: color-mix(in srgb, var(--accent) 14%, var(--card-bg)); font-weight: 600; }
+
+/* Below the width that two halves need they stand one under the other, and on a
+   phone so do the zones. */
+@media (max-width: 1279px) {
+  .a2-duo.halves { grid-template-columns: minmax(0, 1fr); }
+  .halves > section { height: auto; }
+  .preview { border-left: 0; border-top: 1px solid var(--border); }
+  .preview iframe { height: 80vh; }
+}
+@media (max-width: 767px) {
+  .a2-body.mode-main-wide { grid-template-columns: minmax(0, 1fr); }
+  .nav, .rail { min-height: 0; }
+  .rail { flex-direction: row; }
+  /* The ways and the work come first, and the menu behind them. */
+  .a2-body > :last-child { order: -1; }
+  .a2-body > :first-child { order: 1; }
+  .rail a { flex: 1; font-size: 13px; }
+}

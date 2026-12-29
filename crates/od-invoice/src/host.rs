@@ -223,7 +223,7 @@ fn is_norwegian(number: &str) -> bool {
     let weights = [3, 2, 7, 6, 5, 4, 3, 2, 1];
     let sum = weights.iter().zip(digits.bytes());
     let sum: u32 = sum.map(|(w, b)| w * u32::from(b.wrapping_sub(b'0'))).sum();
-    digits.len() == 9 && digits.bytes().all(|b| b.is_ascii_digit()) && sum % 11 == 0
+    digits.len() == 9 && digits.bytes().all(|b| b.is_ascii_digit()) && sum.is_multiple_of(11)
 }
 
 /// The server that a request goes to, for what is said of it.
@@ -524,27 +524,42 @@ mod tests {
         }
     }
 
-    /// `html2plaintext`, which is compiled, on what stands in for lxml. The
-    /// answers are Odoo's (`scripts/oracle/lxml_small.py`).
+    /// `html2plaintext` and the converter of a field with HTML, which are
+    /// compiled, on what stands in for lxml. The answers are Odoo's (`scripts/oracle/lxml_small.py`).
     #[test]
     fn the_text_of_tidy_html() {
         let functions = functions(true);
         let store = Store::new(od_orm::Setup {
             functions,
+            registry: crate::registry().unwrap(),
             ..Default::default()
         });
         let ctx = Ctx::new(store.host(), od_generated::METHODS, 12);
         let ctx = ctx.with_classes(od_generated::CLASSES);
+        let converter = Value::records("ir.qweb.field.html", Vec::new(), store.env());
+        let field = |html: &str| {
+            let given = Args::new().pos(Value::str(html)).pos(Value::None);
+            ops::call_method(&ctx, &converter, "value_to_html", given)
+        };
         let plain = |html: &str| {
             od_generated::odoo_tools_mail__html2plaintext(&ctx, Args::new().pos(Value::str(html)))
         };
         let answers = include_str!("../tests/fixtures/plain.ndjson");
         for line in answers.lines() {
-            let (html, expected): (String, String) = serde_json::from_str(line).unwrap();
+            let (html, expected, shown): (String, String, String) =
+                serde_json::from_str(line).unwrap();
             let here = plain(&html).unwrap();
             assert!(here.py_eq(&Value::str(&*expected)), "{html:?} {here:?}");
+            let here = field(&html).unwrap();
+            assert!(here.py_eq(&Value::str(&*shown)), "{html:?} {here:?}");
         }
         assert!(answers.lines().count() > 1500);
+        // What a field with HTML gives is a text of another kind.
+        for of in ["<p>a</p>", "<body><p>a</p></body>"] {
+            let given = Args::new().pos(Value::Markup(of.into()));
+            let here = od_generated::odoo_tools_mail__html2plaintext(&ctx, given);
+            assert!(here.unwrap().py_eq(&Value::str("a")), "{of}");
+        }
         for untidy in [
             "<p>a",
             "a</p>",

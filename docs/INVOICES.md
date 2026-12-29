@@ -201,6 +201,12 @@ the same, also when `DOCUMENT_LANGUAGES=1` gives the moves customers in all 93
 languages by turns. No PDF is made of them here:
 Odoo gives the HTML to `wkhtmltopdf`.
 
+With `DOCUMENT_USER=<login>` somebody who is not the superuser asks, on both sides,
+and Odoo's rights are checked with everything that is read. So asked, the 766
+documents of the moves of 17 companies are the same, and the 2,110 answers about
+electronic invoices below. Fields with HTML, as the note of a payment term, are
+among them.
+
 So is the mail that a move is sent with: the language, the subject, the sender,
 the address for an answer, the text, and whom it goes to. Odoo keeps the text as a
 template in a field, which is compiled in the same way and is known by its sum. Of
@@ -228,11 +234,11 @@ The electronic invoice of a move is made in the nine formats of
 E-FFF and Factur-X. With it comes what Odoo finds missing in it. Odoo's methods put
 together a dictionary and write it with lxml, whose library is not here, so
 `vendor/python/lxml_small.py` stands in for the little that is used of it. That is
-Python, compiled as Odoo's own, and does two things: it writes elements, and it
-reads HTML in which every element ends where it should, for the note of an invoice
-as plain text. Any other HTML is refused. `scripts/oracle/lxml_small.py` compares it
-with lxml on HTML put together by chance: of 46,705 texts it refused 8,386, and the
-others were the same.
+Python, compiled as Odoo's own, and does two things: it writes elements, as XML and as HTML, and it
+reads HTML in which every element ends where it should, for a note as plain text and
+for a field with HTML in a document. Any other HTML is refused.
+`scripts/oracle/lxml_small.py` compares it with lxml on HTML put together by chance:
+of 93,357 texts it refused 16,815, and the others were the same.
 
 With `DOCUMENT_XML=1` `document_parity.sh` first adds invoices of 15 companies to
 customers in 25 countries (`xml_seed.py`), with and without numbers, addresses and

@@ -20,6 +20,7 @@ mod locale;
 mod mail;
 pub mod note;
 mod qweb;
+pub mod read;
 pub mod said;
 mod server;
 mod tables;
@@ -328,38 +329,61 @@ pub fn ask(
     let known = |m: &&ruff_python_polyfill::Method| m.model == model && m.name == name;
     let method = od_generated::METHODS.iter().find(known);
     let method = method.ok_or_else(|| ActionError::Unsupported(format!("no method {name}")))?;
-    let post = Action::Post(ids.to_vec());
+    // The records of another model are no moves.
+    let moves = if model == MOVE { ids } else { &[] };
+    within(
+        tx,
+        context,
+        on.map(|on| on.company),
+        ids,
+        |session, check| {
+            check(moves)?;
+            let mut args = Args::new();
+            for (name, value) in keywords {
+                args = args.kw(name, session.argument(value)?);
+            }
+            let mut moves = session.records(model, ids);
+            if let Some(on) = on {
+                let mut more = on.context.iter();
+                let more = more.try_fold(Args::new(), |args, (name, value)| {
+                    R::Ok(args.kw(name, session.argument(value)?))
+                })?;
+                moves = session.call(&moves, "with_context", more)?;
+            }
+            let given = session.call(&moves, method.name, args)?;
+            // Before anything is written, as whoever asked would see it.
+            let shown = ruff_python_polyfill::format::repr(&given);
+            session.end()?;
+            Ok(shown)
+        },
+    )
+}
+
+/// Run `program` in a session of the company, or of that of the moves `of`. It is
+/// also given what refuses moves with something that is not here. That says what
+/// they have, so it is for those only that the user may see.
+fn within<T: Send>(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    company: Option<i32>,
+    of: &[i32],
+    program: impl FnOnce(&Session, &dyn Fn(&[i32]) -> Done<()>) -> Done<T> + Send,
+) -> Done<T> {
     let program = |database: Rc<dyn Database>| {
-        let company = match on {
-            Some(on) => on.company,
-            None => company_of(&*database, context.user, &post)?,
+        let company = match company {
+            Some(company) => company,
+            None => company_of(&*database, context.user, &Action::Post(of.to_vec()))?,
         };
         let installed = guard::installed(&*database)?;
         guard::addons(&installed)?;
-        // The records of another model are no moves.
-        let moves = if model == MOVE { ids } else { &[] };
-        guard::check(&*database, &installed, company, MOVE, moves)?;
+        let check = |moves: &[i32]| guard::check(&*database, &installed, company, MOVE, moves);
+        // What the company has, before anything is done in it.
+        check(&[])?;
         let session = Session::new(context, company, &installed, &database)?;
         let why = guard::told(&guard::of_documents(&installed));
         let why = why.map_or(Value::None, Value::str);
         session.store.note(qweb::ASKED, 0, why);
-        let mut args = Args::new();
-        for (name, value) in keywords {
-            args = args.kw(name, session.argument(value)?);
-        }
-        let mut moves = session.records(model, ids);
-        if let Some(on) = on {
-            let mut more = on.context.iter();
-            let more = more.try_fold(Args::new(), |args, (name, value)| {
-                R::Ok(args.kw(name, session.argument(value)?))
-            })?;
-            moves = session.call(&moves, "with_context", more)?;
-        }
-        let given = session.call(&moves, method.name, args)?;
-        // Before anything is written, as whoever asked would see it.
-        let shown = ruff_python_polyfill::format::repr(&given);
-        session.end()?;
-        Ok(shown)
+        program(&session, &check)
     };
     let program = |database| program(database).map_err(|e: ActionError| Raised::from(e));
     let done = server::serve(tx, context.filestore, program, |_, _| {});
