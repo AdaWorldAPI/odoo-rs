@@ -16,6 +16,7 @@
 //! names two models alike (`product.template` and `product.product`) only the
 //! first is placed and the other is listed ([`Slag::ClassTaken`]).
 
+mod near;
 mod order;
 mod question;
 
@@ -26,6 +27,7 @@ use lance_graph_intake::{ColumnConfig, IntakeRefusal, ShapeConfig, Table};
 use ogar_vocab::ports::{OdooPort, PortSpec};
 use postgres::{GenericClient, SimpleQueryMessage, Transaction};
 
+pub use near::{Counts, Hot, Tiers};
 pub use order::{Order, Texts};
 pub use question::{Op, Refused, Test};
 
@@ -62,6 +64,20 @@ pub enum Slag {
         column: String,
         ty: String,
     },
+}
+
+impl Slag {
+    /// The model that this is about.
+    #[must_use]
+    pub fn model(&self) -> &str {
+        match self {
+            Self::NoClass { model }
+            | Self::ClassTaken { model, .. }
+            | Self::NoTable { model }
+            | Self::TooWide { model, .. }
+            | Self::HeldAsText { model, .. } => model,
+        }
+    }
 }
 
 /// One column: what PostgreSQL calls its type, and how its values compare.
