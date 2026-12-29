@@ -10,6 +10,7 @@ _action_send_mail	NOT_FOUND	2	-	undeclared
 _avatar_generate_svg	NOT_FOUND	1	-	undeclared
 _build_no_journal_error_msg	ORE	1	addons/account/models/account_journal_dashboard.py:923	-
 _bus_send	NOT_FOUND	7	-	undeclared
+_can_export_selfbilling	NOT_FOUND	1	-	undeclared
 _check_company_domain	BASE+ORM	3	odoo/addons/base/models/res_users.py:169,odoo/orm/models.py:4003	undeclared
 _compute_checksum	NOT_FOUND	1	-	undeclared
 _compute_field_value	MAIL+ORM	1	addons/mail/models/mail_thread.py:481,odoo/orm/models.py:4960	-
@@ -17,6 +18,8 @@ _description_selection	NOT_FOUND	10	-	-
 _description_string	ORM	1	odoo/orm/fields.py:955	-
 _detach_attachments	INSTEAD	1	addons/account/models/account_move.py:6346	the files of a move are not here
 _determine_fields_to_fetch	ORM	2	odoo/orm/models.py:3826	-
+_export_invoice	NOT_FOUND	1	-	undeclared
+_export_invoice_filename	NOT_FOUND	1	-	undeclared
 _extend_with_attachments	INSTEAD	1	addons/account/models/account_document_import_mixin.py:282,addons/account/models/account_move.py:4902	a message has no files here
 _fix_attachments_on_record_from_files_data	INSTEAD	1	addons/account/models/account_document_import_mixin.py:415	a message has no files here
 _from_account_code	NOT_FOUND	1	-	undeclared
@@ -81,14 +84,14 @@ clear_cache	NOT_FOUND	0	-	-
 commit	SQL	1	odoo/sql_db.py:207,odoo/sql_db.py:560	-
 contains	ORM	2	odoo/orm/environments.py:691	-
 convert	NOT_FOUND	1	-	undeclared
-copy	BASE+ORM	24	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549	-
+copy	BASE+ORM	25	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549	-
 copy_data	BASE+MAIL+ORM	14	odoo/addons/base/models/res_users.py:684,addons/mail/models/mail_thread.py:414,odoo/orm/models.py:5425	-
 create	BASE+MAIL+ORE+ORM	93	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
 date	NOT_FOUND	6	-	-
 default_get	ORM	22	odoo/orm/models.py:1270	-
 dictfetchall	SQL	4	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
 dumps	NOT_FOUND	1	-	undeclared
-encode	NOT_FOUND	15	-	-
+encode	NOT_FOUND	17	-	-
 env	NOT_FOUND	1	-	undeclared
 error	NOT_FOUND	4	-	undeclared
 exception	NOT_FOUND	3	-	undeclared
@@ -118,7 +121,7 @@ get_result	NOT_FOUND	1	-	undeclared
 getaddresses	NOT_FOUND	1	-	-
 getvalue	NOT_FOUND	1	-	undeclared
 guess_mimetype	NOT_FOUND	1	-	-
-hexdigest	NOT_FOUND	3	-	-
+hexdigest	NOT_FOUND	4	-	-
 invalidate_all	ORM	5	odoo/orm/environments.py:357	undeclared
 invalidate_model	ORM	5	odoo/orm/models.py:6727	-
 invalidate_recordset	ORM	16	odoo/orm/models.py:6742	-
@@ -139,7 +142,7 @@ ir.model.write	INSTEAD	49	odoo/addons/base/models/ir_model.py:393	the schema doe
 ir.qweb._generate_code	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:1036	a template is compiled already, and only whether anybody may write it is asked
 ir.qweb._get_asset_links	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:2805	the database has the bundles that Odoo made of its files
 ir.qweb._get_error_info	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:873	where a template failed is told in Python's own terms
-is_admin	ORM	4	odoo/orm/environments.py:182	undeclared
+is_admin	ORM	5	odoo/orm/environments.py:182	undeclared
 is_protected	ORM	5	odoo/orm/environments.py:392	-
 is_superuser	ORM	4	odoo/orm/environments.py:178	undeclared
 is_system	ORM	3	odoo/orm/environments.py:187	undeclared
@@ -167,7 +170,7 @@ res.currency.unlink	INSTEAD	41	odoo/addons/base/models/res_currency.py:66	invoic
 res.currency.write	INSTEAD	49	odoo/addons/base/models/res_currency.py:73	invoices change no master data
 res.partner.copy_data	INSTEAD	3	odoo/addons/base/models/res_partner.py:564	invoices change no master data
 res.partner.create	INSTEAD	32	addons/account/models/partner.py:782,odoo/addons/base/models/res_partner.py:934	invoices change no master data
-res.partner.write	INSTEAD	49	addons/account/models/partner.py:758,odoo/addons/base/models/res_partner.py:856	invoices change no master data
+res.partner.write	INSTEAD	51	addons/account/models/partner.py:758,odoo/addons/base/models/res_partner.py:856	invoices change no master data
 reset_cached_properties	NOT_FOUND	1	-	-
 rollback	SQL	2	odoo/sql_db.py:122,odoo/sql_db.py:137,odoo/sql_db.py:212,odoo/sql_db.py:570	-
 save	NOT_FOUND	1	-	undeclared
@@ -187,7 +190,7 @@ unlink	BASE+MAIL+ORM	41	odoo/addons/base/models/ir_config_parameter.py:118,addon
 uuid4	NOT_FOUND	2	-	-
 with_prefetch	ORM	9	odoo/orm/models.py:6076	-
 with_user	MAIL+ORM	4	addons/mail/models/models.py:37,odoo/orm/models.py:5999	-
-write	BASE+MAIL+ORE+ORM	87	odoo/addons/base/models/res_users.py:596,odoo/addons/base/models/res_users.py:1369,odoo/addons/base/models/ir_config_parameter.py:110,addons/mail/models/mail_thread.py:384,addons/product/models/product_supplierinfo.py:114,odoo/orm/models.py:4340,odoo/orm/fields.py:1501	-
+write	BASE+MAIL+ORE+ORM	89	odoo/addons/base/models/res_users.py:596,odoo/addons/base/models/res_users.py:1369,odoo/addons/base/models/ir_config_parameter.py:110,addons/mail/models/mail_thread.py:384,addons/product/models/product_supplierinfo.py:114,odoo/orm/models.py:4340,odoo/orm/fields.py:1501	-
 odoo.orm.fields.Field.__get__	INSTEAD	-	odoo/orm/fields.py:1643,odoo/orm/fields_misc.py:103,odoo/orm/fields_relational.py:42,odoo/orm/fields_relational.py:938	od-orm keeps the values of records
 odoo.orm.fields.Field.__set__	INSTEAD	-	odoo/orm/fields.py:1808,odoo/orm/fields_misc.py:116	od-orm keeps the values of records
 odoo.orm.fields.Field._cache_missing_ids	INSTEAD	-	odoo/orm/fields.py:1572,odoo/orm/fields_textual.py:246	od-orm keeps the values of records

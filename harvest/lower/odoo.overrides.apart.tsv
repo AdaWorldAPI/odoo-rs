@@ -28,7 +28,6 @@ account.move	_compute_eta_long_id	depends	l10n_eg_edi_eta	addons/l10n_eg_edi_eta
 account.move	_compute_eta_qr_code_str	depends	l10n_eg_edi_eta	addons/l10n_eg_edi_eta/models/account_move.py:47
 account.move	_compute_eta_response_data	depends	l10n_eg_edi_eta	addons/l10n_eg_edi_eta/models/account_move.py:58
 account.move	_compute_expected_currency_rate	depends	l10n_hu_edi	addons/l10n_hu_edi/models/account_move.py:127
-account.move	_compute_filename	depends	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/account_move.py:37
 account.move	_compute_fiscal_position_id	depends	l10n_in	addons/l10n_in/models/account_invoice.py:158
 account.move	_compute_fiscal_position_id	depends	l10n_it_edi_doi	addons/l10n_it_edi_doi/models/account_move.py:145
 account.move	_compute_from_l10n_gr_edi_document_ids	depends	l10n_gr_edi	addons/l10n_gr_edi/models/account_move.py:111

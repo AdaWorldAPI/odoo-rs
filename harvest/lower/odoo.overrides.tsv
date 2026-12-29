@@ -169,7 +169,6 @@ account.move	_compute_eta_qr_code_str	depends	l10n_eg_edi_eta	addons/l10n_eg_edi
 account.move	_compute_eta_response_data	depends	l10n_eg_edi_eta	addons/l10n_eg_edi_eta/models/account_move.py:58
 account.move	_compute_expected_currency_rate	method	l10n_hu_edi	addons/l10n_hu_edi/models/account_move.py:127
 account.move	_compute_expected_currency_rate	depends	l10n_hu_edi	addons/l10n_hu_edi/models/account_move.py:127
-account.move	_compute_filename	depends	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/account_move.py:37
 account.move	_compute_fiscal_position_id	method	l10n_in	addons/l10n_in/models/account_invoice.py:158
 account.move	_compute_fiscal_position_id	method	l10n_it_edi_doi	addons/l10n_it_edi_doi/models/account_move.py:145
 account.move	_compute_fiscal_position_id	depends	l10n_in	addons/l10n_in/models/account_invoice.py:158
@@ -1231,13 +1230,11 @@ res.partner	_check_l10n_rs_edi_registration_number	constrains	l10n_rs_edi	addons
 res.partner	_check_mojeracun_send_ubl_hr	constrains	l10n_hr_edi	addons/l10n_hr_edi/models/res_partner.py:21
 res.partner	_check_nemhandel_send_oioubl	constrains	l10n_dk_nemhandel	addons/l10n_dk_nemhandel/models/res_partner.py:95
 res.partner	_check_pdp_send_ubl_21_fr	constrains	l10n_fr_pdp	addons/l10n_fr_pdp/models/res_partner.py:60
-res.partner	_check_peppol_fields	constrains	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:154
 res.partner	_compute_application_statistics_hook	method	calendar	addons/calendar/models/res_partner.py:58
 res.partner	_compute_application_statistics_hook	method	crm	addons/crm/models/res_partner.py:41
 res.partner	_compute_application_statistics_hook	method	point_of_sale	addons/point_of_sale/models/res_partner.py:31
 res.partner	_compute_application_statistics_hook	method	purchase	addons/purchase/models/res_partner.py:48
 res.partner	_compute_application_statistics_hook	method	sale	addons/sale/models/res_partner.py:44
-res.partner	_compute_available_peppol_eas	depends	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:311
 res.partner	_compute_available_peppol_eas	depends	account_peppol	addons/account_peppol/models/res_partner.py:69
 res.partner	_compute_available_peppol_edi_formats	depends	account_peppol	addons/account_peppol/models/res_partner.py:60
 res.partner	_compute_available_peppol_sending_methods	depends	account_peppol	addons/account_peppol/models/res_partner.py:52
@@ -1267,8 +1264,6 @@ res.partner	_compute_employee	depends	hr	addons/hr/models/res_partner.py:60
 res.partner	_compute_implemented_partner_count	depends	website_crm_partner_assign	addons/website_crm_partner_assign/models/res_partner.py:40
 res.partner	_compute_invoice_emails	depends	point_of_sale	addons/point_of_sale/models/res_partner.py:99
 res.partner	_compute_is_mondialrelay	depends	delivery_mondialrelay	addons/delivery_mondialrelay/models/res_partner.py:12
-res.partner	_compute_is_peppol_edi_format	depends	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:240
-res.partner	_compute_is_ubl_format	depends	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:234
 res.partner	_compute_is_using_nemhandel	depends	l10n_dk_nemhandel	addons/l10n_dk_nemhandel/models/res_partner.py:84
 res.partner	_compute_l10n_ar_formatted_vat	depends	l10n_ar	addons/l10n_ar/models/res_partner.py:30
 res.partner	_compute_l10n_ar_vat	depends	l10n_ar	addons/l10n_ar/models/res_partner.py:44
@@ -1291,8 +1286,6 @@ res.partner	_compute_on_time_rate	depends	purchase_stock	addons/purchase_stock/m
 res.partner	_compute_partner_weight	depends	website_crm_partner_assign	addons/website_crm_partner_assign/models/res_partner.py:52
 res.partner	_compute_payment_token_count	depends	payment	addons/payment/models/res_partner.py:14
 res.partner	_compute_pdp_verification_display_state	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/res_partner.py:50
-res.partner	_compute_peppol_eas	depends	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:284
-res.partner	_compute_peppol_endpoint	depends	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:272
 res.partner	_compute_perform_vies_validation	depends	base_vat	addons/base_vat/models/res_partner.py:207
 res.partner	_compute_pos_contact_address	depends	point_of_sale	addons/point_of_sale/models/res_partner.py:26
 res.partner	_compute_product_pricelist	depends	product	addons/product/models/res_partner.py:31
@@ -1348,7 +1341,6 @@ res.partner	default_get	method	website_crm_partner_assign	addons/website_crm_par
 res.partner	employee	field	hr	addons/hr/models/res_partner.py:15
 res.partner	grade_sequence	computed	website_crm_partner_assign	addons/website_crm_partner_assign/models/res_partner.py:25
 res.partner	implemented_partner_count	computed	website_crm_partner_assign	addons/website_crm_partner_assign/models/res_partner.py:38
-res.partner	invoice_edi_format	field	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:30
 res.partner	invoice_edi_format	field	l10n_ae_ubl_pint	addons/l10n_ae_ubl_pint/models/res_partner.py:8
 res.partner	invoice_edi_format	field	l10n_anz_ubl_pint	addons/l10n_anz_ubl_pint/models/res_partner.py:8
 res.partner	invoice_edi_format	field	l10n_dk_nemhandel	addons/l10n_dk_nemhandel/models/res_partner.py:22
@@ -1380,8 +1372,7 @@ res.partner	nemhandel_identifier_value	computed	l10n_dk_nemhandel	addons/l10n_dk
 res.partner	onchange_l10n_se_default_vendor_payment_ref	onchange	l10n_se	addons/l10n_se/models/res_partner.py:14
 res.partner	onchange_vat	onchange	l10n_in	addons/l10n_in/models/res_partner.py:216
 res.partner	partner_weight	computed	website_crm_partner_assign	addons/website_crm_partner_assign/models/res_partner.py:21
-res.partner	peppol_eas	computed	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:51
-res.partner	peppol_endpoint	computed	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/res_partner.py:43
+res.partner	peppol_eas	field	account_peppol	addons/account_peppol/models/res_partner.py:27
 res.partner	street_name	computed	base_address_extended	addons/base_address_extended/models/res_partner.py:10
 res.partner	street_number	computed	base_address_extended	addons/base_address_extended/models/res_partner.py:12
 res.partner	street_number2	computed	base_address_extended	addons/base_address_extended/models/res_partner.py:14
@@ -1494,9 +1485,7 @@ res.users	_get_session_token_fields	method	auth_totp	addons/auth_totp/models/res
 res.users	_get_user_badge_level	depends	gamification	addons/gamification/models/res_users.py:47
 res.users	_notify_security_setting_update_prepare_values	method	auth_totp_mail	addons/auth_totp_mail/models/res_users.py:69
 res.users	_onchange_private_state_id	onchange	hr	addons/hr/models/res_users.py:128
-res.users	_ondelete_signup_cancel	ondelete	auth_signup	addons/auth_signup/models/res_users.py:287
 res.users	action_archive	method	sales_team	addons/sales_team/models/res_users.py:48
-res.users	create	method	auth_signup	addons/auth_signup/models/res_users.py:269
 res.users	create	method	calendar	addons/calendar/models/res_users.py:54
 res.users	create	method	digest	addons/digest/models/res_users.py:9
 res.users	create	method	gamification	addons/gamification/models/res_users.py:70
@@ -1510,7 +1499,6 @@ res.users	outgoing_mail_server_type	field	microsoft_outlook	addons/microsoft_out
 res.users	sale_team_id	computed	sales_team	addons/sales_team/models/res_users.py:14
 res.users	tour_enabled	computed	web_tour	addons/web_tour/models/res_users.py:7
 res.users	website_id	computed	website	addons/website/models/res_users.py:14
-res.users	write	method	auth_signup	addons/auth_signup/models/res_users.py:282
 res.users	write	method	auth_totp_mail	addons/auth_totp_mail/models/res_users.py:21
 res.users	write	method	calendar	addons/calendar/models/res_users.py:66
 res.users	write	method	gamification	addons/gamification/models/res_users.py:87

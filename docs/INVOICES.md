@@ -134,13 +134,13 @@ every type and state, in both, and taken back. What needs arguments gets those o
 `method_arguments.toml`, as Odoo evaluates them. Compared are what it gives, or
 the error, and the rows of all moves and their items. What that file has under
 `new` is called on no move, as a form for a new one does, for each type. On one
-database with 17 such moves, for 122 methods:
+database with 17 such moves, for 123 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,500 | 2,306 | 37 | 157 | 0 |
+| 2,500 | 2,425 | 37 | 38 | 0 |
 
-111 methods are the same on every move, those among them that open a view, a
+117 methods are the same on every move, those among them that open a view, a
 wizard or a report, and the link for paying in the portal with its signature. The
 37 calls are of three methods: the QR code of that link, which Odoo draws with
 `reportlab` (17), `_auto_init`, which Odoo refuses as well (17), and sending with
@@ -155,14 +155,20 @@ form are not stored. As in Odoo they stand for the stored ones, read what nobody
 changed from them, and have a `NewId` as their id.
 
 What a notification of a move says, whom it goes to and its links come from Odoo's
-code here too. In that database an addon adds to these methods, so that they are
-counted among the 157.
+code here too. The link of a customer is signed with the name of the database and
+the token of the move, so both sides are asked on a database of one name, where
+every other move has its token already. Where each side draws a token, the
+signature is left out of the comparison. So is that of the link by which somebody
+signs up, which has the time of the call in it; its days and what it says are
+compared.
 
-The 157 are of methods that an addon installed there, and not compiled, defines
-again. A method called this way does not get that addon's part and nothing says
-so: the check of redefinitions (`harvest/lower/odoo.overrides.tsv`) covers only
-what the actions reach. Not called are the context managers and
-`_routing_check_route`, which needs a mail as it came in.
+The 38 are of four methods that `account_peppol`, installed there and not
+compiled, defines again: sending, the two actions that open its form, and what a
+notification says of Peppol. A method called this way does not get that addon's
+part and nothing says so: the check of redefinitions
+(`harvest/lower/odoo.overrides.tsv`) covers only what the actions reach. Not
+called are the context managers and `_routing_check_route`, which needs a mail as
+it came in.
 
 The document of a move is Odoo's as well. Odoo makes Python of a QWeb template;
 `scripts/oracle/export_templates.py` writes that down (`harvest/qweb`), and it is

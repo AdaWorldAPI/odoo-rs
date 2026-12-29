@@ -862,8 +862,11 @@ modules = [
     { name = "odoo.addons.base.models.res_groups", path = "odoo/addons/base/models/res_groups.py" },
     { name = "odoo.addons.base.models.res_users", path = "odoo/addons/base/models/res_users.py" },
     { name = "odoo.addons.mail.models.res_users", path = "addons/mail/models/res_users.py" },
+    { name = "odoo.addons.auth_signup.models.res_users", path = "addons/auth_signup/models/res_users.py" },
     { name = "odoo.addons.mail.models.models", path = "addons/mail/models/models.py" },
+    { name = "odoo.addons.base_import.models.base_import", path = "addons/base_import/models/base_import.py" },
     { name = "odoo.addons.mail.models.mail_thread", path = "addons/mail/models/mail_thread.py" },
+    { name = "odoo.addons.portal.models.mail_thread", path = "addons/portal/models/mail_thread.py" },
     { name = "odoo.addons.mail.models.mail_thread_main_attachment", path = "addons/mail/models/mail_thread_main_attachment.py" },
     { name = "odoo.addons.mail.models.mail_activity_mixin", path = "addons/mail/models/mail_activity_mixin.py" },
     { name = "odoo.addons.portal.models.portal_mixin", path = "addons/portal/models/portal_mixin.py" },
@@ -872,6 +875,7 @@ modules = [
     { name = "odoo.addons.mail.models.mail_followers", path = "addons/mail/models/mail_followers.py" },
     { name = "odoo.addons.mail.models.mail_message_subtype", path = "addons/mail/models/mail_message_subtype.py" },
     { name = "odoo.addons.mail.models.res_partner", path = "addons/mail/models/res_partner.py" },
+    { name = "odoo.addons.auth_signup.models.res_partner", path = "addons/auth_signup/models/res_partner.py" },
     { name = "odoo.addons.mail.models.res_company", path = "addons/mail/models/res_company.py" },
     { name = "odoo.tools.urls", path = "odoo/tools/urls.py" },
     { name = "odoo.tools.rendering_tools", path = "odoo/tools/rendering_tools.py" },
@@ -912,6 +916,7 @@ modules = [
     { name = "odoo.addons.account.models.company", path = "addons/account/models/company.py" },
     { name = "odoo.addons.account.models.res_users", path = "addons/account/models/res_users.py" },
     { name = "odoo.addons.account.models.partner", path = "addons/account/models/partner.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.res_partner", path = "addons/account_edi_ubl_cii/models/res_partner.py" },
     { name = "odoo.addons.account.models.res_partner_bank", path = "addons/account/models/res_partner_bank.py" },
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
     { name = "odoo.addons.product.models.product_catalog_mixin", path = "addons/product/models/product_catalog_mixin.py" },
@@ -950,6 +955,7 @@ modules = [
     { name = "odoo.addons.payment.models.payment_transaction", path = "addons/payment/models/payment_transaction.py" },
     { name = "odoo.addons.account_payment.models.payment_transaction", path = "addons/account_payment/models/payment_transaction.py" },
     { name = "odoo.addons.snailmail_account.models.account_move", path = "addons/snailmail_account/models/account_move.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_move", path = "addons/account_edi_ubl_cii/models/account_move.py" },
     { name = "odoo.addons.account_payment.models.account_journal", path = "addons/account_payment/models/account_journal.py" },
     { name = "odoo.addons.account_payment.models.account_payment_method_line", path = "addons/account_payment/models/account_payment_method_line.py" },
     { name = "odoo.addons.account_payment.models.account_payment_method", path = "addons/account_payment/models/account_payment_method.py" },
@@ -1045,6 +1051,7 @@ model = "base"
 "odoo.tools.float_compare" = "odoo.tools.float_utils.float_compare"
 "odoo.tools.formataddr" = "odoo.tools.mail.formataddr"
 "odoo.tools.is_html_empty" = "odoo.tools.mail.is_html_empty"
+"odoo.tools.hash_sign" = "odoo.tools.misc.hash_sign"
 "odoo.tools.format_duration" = "odoo.tools.misc.format_duration"
 "odoo.tools.format_datetime" = "odoo.tools.misc.format_datetime"
 "odoo.tools.format_time" = "odoo.tools.misc.format_time"
@@ -1280,6 +1287,7 @@ mail = ["addons/mail/models/models.py", "addons/mail/models/mail_thread.py"]
 ore = ["addons/account/models/product.py", "addons/account/models/decimal_precision.py", "addons/account/models/account_journal_dashboard.py", "addons/analytic/models/analytic_distribution_model.py", "addons/product/models/product_supplierinfo.py"]
 
 [exceptions]
+"odoo.exceptions.AccessDenied" = "odoo.exceptions.UserError"
 "odoo.exceptions.AccessError" = "odoo.exceptions.UserError"
 "odoo.exceptions.MissingError" = "odoo.exceptions.UserError"
 "odoo.exceptions.RedirectWarning" = "Exception"
