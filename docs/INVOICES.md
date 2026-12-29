@@ -223,6 +223,25 @@ that as Odoo keeps it. Any other text is an error.
 and for 3,000 that were put together by chance. Of those it takes some and
 refuses the others, and takes none for something else.
 
+The electronic invoice of a move is made in the nine formats of
+`account_edi_ubl_cii`: UBL 2.0 and 2.1, Peppol BIS 3, NLCIUS, XRechnung, A-NZ, SG,
+E-FFF and Factur-X. With it comes what Odoo finds missing in it. Odoo's methods put
+together a dictionary and write it with lxml, whose library is not here, so
+`vendor/python/lxml_small.py` stands in for the little that is used of it. That is
+Python, compiled as Odoo's own, and does two things: it writes elements, and it
+reads HTML in which every element ends where it should, for the note of an invoice
+as plain text. Any other HTML is refused. `scripts/oracle/lxml_small.py` compares it
+with lxml on HTML put together by chance: of 46,705 texts it refused 8,386, and the
+others were the same.
+
+With `DOCUMENT_XML=1` `document_parity.sh` first adds invoices of 15 companies to
+customers in 25 countries (`xml_seed.py`), with and without numbers, addresses and
+accounts, with taxes of every category, discounts, rounding and early payment. 1,899
+electronic invoices of 211 moves are the same to the byte, and so is what is found
+missing in them, and for each move the file that a user downloads, with its name. No company of these is a German one, which Odoo's addon for Germany
+has more to say of. The PDF that Factur-X is put into is not made here, and nothing
+is sent.
+
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are
 written, 59 invoices have one at the end, one of them the copy that a reversal

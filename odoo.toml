@@ -707,6 +707,8 @@ named = [
     # The mail that a move is sent with.
     "mail.render.mixin._render_lang", "mail.render.mixin._render_field", "mail.template._compute_render_model", "res.company._compute_email_formatted",
     "account.move.send._get_default_mail_partner_ids",
+    # The electronic invoice, in the formats that Peppol takes.
+    "account.edi.xml.ubl_20._export_invoice", "account.edi.xml.cii._export_invoice", "account.tax._compute_ubl_cii_requires_exemption_reason",
     # What they read that nothing else computes.
     "mail.message._compute_record_name", "mail.thread._compute_message_partner_ids",
     "account.move._action_invoice_ready_to_be_sent", "account.move._attachment_fields_to_clear", "account.move._auto_init", "account.move._autopost_bill",
@@ -785,6 +787,7 @@ named = [
 classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.misc.Callbacks", "odoo.orm.registry.Registry", "odoo.orm.registry.TriggerTree", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
+    "odoo_rs.lxml.Element", "odoo_rs.lxml.QName", "odoo_rs.lxml.HTMLParser", "odoo_rs.lxml.XMLParser", "odoo.addons.account_edi_ubl_cii.models.account_edi_common.FloatFmt",
     "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchMany2one", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
@@ -796,6 +799,7 @@ classes = [
 modules = [
     # Python's own, for the mixins of what derives from its abstract classes.
     { name = "collections.abc", path = "vendor/python/_collections_abc.py", beside = true },
+    { name = "odoo_rs.lxml", path = "vendor/python/lxml_small.py", beside = true },
     { name = "odoo.orm.identifiers", path = "odoo/orm/identifiers.py" },
     { name = "odoo.orm.commands", path = "odoo/orm/commands.py" },
     { name = "odoo.orm.domains", path = "odoo/orm/domains.py" },
@@ -828,6 +832,7 @@ modules = [
     # What the tests compare of Odoo's own classes.
     { name = "class_cases", path = "crates/od-generated/tests/class_cases.py", beside = true },
     { name = "odoo.addons.base.models.ir_model", path = "odoo/addons/base/models/ir_model.py" },
+    { name = "odoo.addons.base.models.ir_module", path = "odoo/addons/base/models/ir_module.py" },
     { name = "odoo.addons.base.models.ir_sequence", path = "odoo/addons/base/models/ir_sequence.py" },
     # What an action that is given back is made of, and what it opens.
     { name = "odoo.addons.base.models.ir_ui_view", path = "odoo/addons/base/models/ir_ui_view.py" },
@@ -979,6 +984,7 @@ modules = [
     { name = "odoo.addons.account_payment.models.account_journal", path = "addons/account_payment/models/account_journal.py" },
     { name = "odoo.addons.account_payment.models.account_payment_method_line", path = "addons/account_payment/models/account_payment_method_line.py" },
     { name = "odoo.addons.account_payment.models.account_payment_method", path = "addons/account_payment/models/account_payment_method.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_tax", path = "addons/account_edi_ubl_cii/models/account_tax.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.account_move", path = "addons/account_edi_ubl_cii/models/account_move.py" },
     { name = "odoo.addons.account_payment.models.account_move", path = "addons/account_payment/models/account_move.py" },
     { name = "odoo.addons.snailmail_account.models.account_move", path = "addons/snailmail_account/models/account_move.py" },
@@ -993,6 +999,15 @@ modules = [
     { name = "odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user", path = "addons/account_edi_proxy_client/models/account_edi_proxy_user.py" },
     { name = "odoo.addons.account_edi_proxy_client.models.res_company", path = "addons/account_edi_proxy_client/models/res_company.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.res_company", path = "addons/account_edi_ubl_cii/models/res_company.py" },
+    { name = "odoo.tools.xml_utils", path = "odoo/tools/xml_utils.py" },
+    { name = "odoo.addons.account.tools.dict_to_xml", path = "addons/account/tools/dict_to_xml.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_extensions", path = "addons/account_edi_ubl_cii/tools/ubl_21_extensions.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_common", path = "addons/account_edi_ubl_cii/tools/ubl_21_common.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_invoice", path = "addons/account_edi_ubl_cii/tools/ubl_21_invoice.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_credit_note", path = "addons/account_edi_ubl_cii/tools/ubl_21_credit_note.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_debit_note", path = "addons/account_edi_ubl_cii/tools/ubl_21_debit_note.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.tools.cii_facturx_invoice", path = "addons/account_edi_ubl_cii/tools/cii_facturx_invoice.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.tools.ubl_20_optional_fields", path = "addons/account_edi_ubl_cii/tools/ubl_20_optional_fields.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_common", path = "addons/account_edi_ubl_cii/models/account_edi_common.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_ubl", path = "addons/account_edi_ubl_cii/models/account_edi_ubl.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_ubl_cen_en16931", path = "addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py" },
@@ -1003,6 +1018,11 @@ modules = [
     { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_bis3", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_nlcius", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_nlcius.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_xrechnung", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_xrechnung.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_a_nz", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_a_nz.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_sg", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_sg.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_efff", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_efff.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_cii", path = "addons/account_edi_ubl_cii/models/account_edi_cii.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_cii_facturx", path = "addons/account_edi_ubl_cii/models/account_edi_xml_cii_facturx.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.account_move_send", path = "addons/account_edi_ubl_cii/models/account_move_send.py" },
     { name = "odoo.addons.account_edi_ubl_cii.wizard.account_move_send_wizard", path = "addons/account_edi_ubl_cii/wizard/account_move_send_wizard.py" },
     { name = "odoo.addons.snailmail_account.models.account_move_send", path = "addons/snailmail_account/models/account_move_send.py" },
@@ -1109,6 +1129,19 @@ model = "base"
 "odoo.tools.float_compare" = "odoo.tools.float_utils.float_compare"
 "odoo.tools.formataddr" = "odoo.tools.mail.formataddr"
 "odoo.tools.is_html_empty" = "odoo.tools.mail.is_html_empty"
+"lxml.etree.Element" = "odoo_rs.lxml.Element"
+"lxml.etree.QName" = "odoo_rs.lxml.QName"
+"lxml.etree.tostring" = "odoo_rs.lxml.tostring"
+"lxml.etree.fromstring" = "odoo_rs.lxml.fromstring"
+"lxml.etree.XMLParser" = "odoo_rs.lxml.XMLParser"
+"odoo.tools.cleanup_xml_node" = "odoo.tools.xml_utils.cleanup_xml_node"
+"lxml.etree.HTMLParser" = "odoo_rs.lxml.HTMLParser"
+"odoo.addons.account_edi_ubl_cii.tools.CrossIndustryInvoice" = "odoo.addons.account_edi_ubl_cii.tools.cii_facturx_invoice.CrossIndustryInvoice"
+"odoo.addons.account.tools.dict_to_xml" = "odoo.addons.account.tools.dict_to_xml.dict_to_xml"
+"odoo.addons.account_edi_ubl_cii.tools.Invoice" = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_invoice.Invoice"
+"odoo.addons.account_edi_ubl_cii.tools.CreditNote" = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_credit_note.CreditNote"
+"odoo.addons.account_edi_ubl_cii.tools.DebitNote" = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_debit_note.DebitNote"
+"odoo.tools.single_email_re" = "odoo.tools.mail.single_email_re"
 "odoo.tools.hash_sign" = "odoo.tools.misc.hash_sign"
 "odoo.tools.format_duration" = "odoo.tools.misc.format_duration"
 "odoo.tools.format_datetime" = "odoo.tools.misc.format_datetime"
@@ -1205,7 +1238,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "odoo_rs.refused", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "stdnum.be.vat.compact", "stdnum.be.vat.is_valid", "stdnum.no.mva.is_valid", "stdnum.fr.siret.is_valid", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
@@ -1241,6 +1274,8 @@ calls = [
     "_build_no_journal_error_msg",
     # analytic lines and the columns of their plans
     "_sync_all_plan_column",
+    # views, which are not written here
+    "ir.ui.view._get_combined_arch", "ir.ui.view._get_combined_archs", "ir.ui.view._postprocess_view", "ir.ui.view._get_filter_xmlid_query",
 ]
 
 # Those of them that the slice defines, and why the host answers instead: what is
@@ -1255,10 +1290,13 @@ _should_attach_to_record = "a message has no files here"
 _group_files_data_into_groups_of_mixed_types = "a message has no files here"
 _fix_attachments_on_record_from_files_data = "a message has no files here"
 _extend_with_attachments = "a message has no files here"
+"ir.ui.view._get_combined_arch" = "no view is written or checked here"
+"ir.ui.view._get_combined_archs" = "no view is written or checked here"
+"ir.ui.view._postprocess_view" = "no view is written or checked here"
+"ir.ui.view._get_filter_xmlid_query" = "no view is written or checked here"
 "ir.qweb._generate_code" = "a template is compiled already, and only whether anybody may write it is asked"
 "ir.qweb._get_error_info" = "where a template failed is told in Python's own terms"
 "mail.thread._notify_get_classified_recipients_iterator" = "no mail is sent here, and other addons add to whom one goes"
-"odoo.tools.mail.html2plaintext" = "lxml reads the HTML, and no text message is sent here"
 "ir.model.create" = "the schema does not change here"
 "ir.model.write" = "the schema does not change here"
 "ir.model.unlink" = "the schema does not change here"

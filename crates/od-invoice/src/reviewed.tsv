@@ -1,4 +1,5 @@
 # What other addons redefine of the compiled rules and was found to make no difference here: addon, model, name, why. Any other row of harvest/lower/odoo.overrides.tsv refuses, while its addon is installed.
+account	ir.module.module	_load_module_terms	no language is installed here
 account_qr_code_sepa	res.partner.bank	_check_for_qr_code_errors	a picture on the form of a payment
 account_qr_code_sepa	res.partner.bank	_get_available_qr_methods	a picture on the form of a payment
 account_qr_code_sepa	res.partner.bank	_get_error_messages_for_qr	a picture on the form of a payment
@@ -12,6 +13,7 @@ auth_totp_mail	res.users	write	asks for totp_secret, and only the groups of a us
 base_iban	res.partner.bank	create	no bank account is written here
 base_iban	res.partner.bank	retrieve_acc_type	what follows a change of a bank account
 base_iban	res.partner.bank	write	no bank account is written here
+base_import_module	ir.module.module	_load_module_terms	no language is installed here
 base_vat	res.partner	_get_vat_required_valid	asks for a number that the European register knows, only of a company that wants it
 base_vat	res.partner	_run_vat_checks	what follows a change of a partner
 base_vat	res.partner	vat	what follows a change of a partner

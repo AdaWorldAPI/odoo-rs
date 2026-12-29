@@ -1,7 +1,7 @@
 #version 1
 #schema name	kind	callers	defined	reason
 BytesIO	NOT_FOUND	2	-	-
-HTMLParser	NOT_FOUND	0	-	-
+HTMLParser	NOT_FOUND	1	-	-
 PdfFileReader	NOT_FOUND	2	-	-
 PdfFileWriter	NOT_FOUND	2	-	-
 Store	NOT_FOUND	3	-	-
@@ -22,14 +22,12 @@ _fix_attachments_on_record_from_files_data	INSTEAD	1	addons/account/models/accou
 _from_account_code	NOT_FOUND	1	-	undeclared
 _from_files_data	INSTEAD	1	addons/account/models/account_document_import_mixin.py:469	a message has no files here
 _generate_access_token	NOT_FOUND	1	-	undeclared
-_get	NOT_FOUND	1	-	undeclared
 _get_cache	ORM	4	odoo/orm/fields.py:1525	-
 _get_pdp_module_info	NOT_FOUND	1	-	undeclared
 _get_simple_currency_table	NOT_FOUND	1	-	undeclared
 _group_files_data_into_groups_of_mixed_types	INSTEAD	1	addons/account/models/account_document_import_mixin.py:194	a message has no files here
 _increase_rank	INSTEAD	1	addons/account/models/partner.py:809	in a transaction of its own, after this one
 _insert_cache	ORM	2	odoo/orm/fields.py:1596	-
-_installed	NOT_FOUND	1	-	undeclared
 _is_remote_source	NOT_FOUND	1	-	undeclared
 _load_records	ORM	1	odoo/orm/models.py:5127	-
 _mail_template_default_values	NOT_FOUND	1	-	undeclared
@@ -45,7 +43,6 @@ _sync_all_plan_column	INSTEAD	2	addons/analytic/models/analytic_plan.py:314	chan
 _to_files_data	INSTEAD	1	addons/account/models/account_document_import_mixin.py:447	a message has no files here
 _unwrap_attachments	INSTEAD	1	addons/account/models/account_document_import_mixin.py:502	a message has no files here
 _update_inverse	ORM	1	odoo/orm/fields_numeric.py:51	-
-_update_translations	NOT_FOUND	1	-	undeclared
 account.account.copy_data	INSTEAD	3	addons/account/models/account_account.py:924	invoices change no master data
 account.account.create	INSTEAD	34	addons/account/models/account_account.py:1032	invoices change no master data
 account.account.write	INSTEAD	54	addons/account/models/account_account.py:1074	invoices change no master data
@@ -78,43 +75,44 @@ apply_to_database	NOT_FOUND	1	-	undeclared
 as_bytes	NOT_FOUND	1	-	undeclared
 astimezone	NOT_FOUND	5	-	undeclared
 b64decode	NOT_FOUND	3	-	-
-b64encode	NOT_FOUND	6	-	-
+b64encode	NOT_FOUND	7	-	-
 bus_send	NOT_FOUND	2	-	undeclared
 calc_check_digits	NOT_FOUND	1	-	-
 capitalize	NOT_FOUND	1	-	undeclared
 check_values	NOT_FOUND	1	-	-
 clear_cache	NOT_FOUND	0	-	-
 commit	SQL	3	odoo/sql_db.py:207,odoo/sql_db.py:560	-
+compact	NOT_FOUND	2	-	-
 contains	ORM	2	odoo/orm/environments.py:691	-
 convert	NOT_FOUND	1	-	undeclared
 copy	BASE+ORM	25	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549	-
 copy_data	BASE+MAIL+ORM	14	odoo/addons/base/models/res_users.py:684,addons/mail/models/mail_thread.py:414,odoo/orm/models.py:5425	-
-create	BASE+MAIL+ORE+ORM	98	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
+create	BASE+MAIL+ORE+ORM	99	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
 date	NOT_FOUND	6	-	-
 default_get	ORM	22	odoo/orm/models.py:1270	-
 dictfetchall	SQL	4	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
 dumps	NOT_FOUND	1	-	undeclared
-encode	NOT_FOUND	17	-	-
+encode	NOT_FOUND	21	-	-
 env	NOT_FOUND	1	-	undeclared
 error	NOT_FOUND	7	-	undeclared
 exception	NOT_FOUND	3	-	undeclared
-execute	SQL	52	odoo/sql_db.py:202,odoo/sql_db.py:420	-
+execute	SQL	53	odoo/sql_db.py:202,odoo/sql_db.py:420	-
 execute_query	ORM	31	odoo/orm/environments.py:527	-
 execute_query_dict	ORM	4	odoo/orm/environments.py:537	-
 execute_values	SQL	2	odoo/sql_db.py:478	-
 exists	ORM	22	odoo/orm/models.py:5563	-
 fetch	ORM	9	odoo/orm/models.py:3780	-
 fetchall	NOT_FOUND	19	-	-
-fetchone	NOT_FOUND	13	-	-
+fetchone	NOT_FOUND	14	-	-
 fields_get	BASE+ORM	18	odoo/addons/base/models/res_users.py:1321,odoo/orm/models.py:3348	-
 flush_all	ORM	6	odoo/orm/environments.py:380	undeclared
-flush_model	ORM	35	odoo/orm/models.py:6371	-
+flush_model	ORM	36	odoo/orm/models.py:6371	-
 flush_recordset	ORM	10	odoo/orm/models.py:6385	-
 format_date	NOT_FOUND	2	-	-
 format_exc	NOT_FOUND	1	-	-
 format_list	NOT_FOUND	2	-	-
 fragment_fromstring	NOT_FOUND	2	-	-
-fromstring	NOT_FOUND	1	-	-
+fromstring	NOT_FOUND	2	-	-
 generate_access_token	NOT_FOUND	1	-	undeclared
 generate_tracking_message_id	NOT_FOUND	4	-	-
 get	ORM	1	odoo/orm/environments.py:705	-
@@ -123,6 +121,8 @@ get_all	NOT_FOUND	1	-	undeclared
 get_records	ORM	1	odoo/orm/environments.py:817	undeclared
 get_result	NOT_FOUND	1	-	undeclared
 getaddresses	NOT_FOUND	1	-	-
+getchildren	NOT_FOUND	1	-	undeclared
+getparent	NOT_FOUND	1	-	undeclared
 getvalue	NOT_FOUND	3	-	undeclared
 guess_mimetype	NOT_FOUND	1	-	-
 hexdigest	NOT_FOUND	4	-	-
@@ -132,7 +132,7 @@ invalidate_recordset	ORM	16	odoo/orm/models.py:6742	-
 ir.actions.report.get_wkhtmltopdf_state	INSTEAD	1	odoo/addons/base/models/ir_actions_report.py:276	no program that makes a PDF is started here
 ir.model.create	INSTEAD	33	odoo/addons/base/models/ir_model.py:409	the schema does not change here
 ir.model.data.copy_data	INSTEAD	3	odoo/addons/base/models/ir_model.py:2336	the schema does not change here
-ir.model.data.create	INSTEAD	33	odoo/addons/base/models/ir_model.py:2343	the schema does not change here
+ir.model.data.create	INSTEAD	34	odoo/addons/base/models/ir_model.py:2343	the schema does not change here
 ir.model.data.unlink	INSTEAD	41	odoo/addons/base/models/ir_model.py:2357	the schema does not change here
 ir.model.data.write	INSTEAD	54	odoo/addons/base/models/ir_model.py:2350	the schema does not change here
 ir.model.fields.create	INSTEAD	33	odoo/addons/base/models/ir_model.py:1042	the schema does not change here
@@ -146,12 +146,17 @@ ir.model.write	INSTEAD	54	odoo/addons/base/models/ir_model.py:393	the schema doe
 ir.qweb._generate_code	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:1036	a template is compiled already, and only whether anybody may write it is asked
 ir.qweb._get_asset_links	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:2805	the database has the bundles that Odoo made of its files
 ir.qweb._get_error_info	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:873	where a template failed is told in Python's own terms
+ir.ui.view._get_combined_arch	INSTEAD	0	odoo/addons/base/models/ir_ui_view.py:1053	no view is written or checked here
+ir.ui.view._get_combined_archs	INSTEAD	0	odoo/addons/base/models/ir_ui_view.py:1057	no view is written or checked here
+ir.ui.view._get_filter_xmlid_query	INSTEAD	0	odoo/addons/base/models/ir_ui_view.py:722	no view is written or checked here
+ir.ui.view._postprocess_view	INSTEAD	0	odoo/addons/base/models/ir_ui_view.py:1451	no view is written or checked here
 is_admin	ORM	5	odoo/orm/environments.py:182	undeclared
 is_protected	ORM	5	odoo/orm/environments.py:392	-
 is_superuser	ORM	4	odoo/orm/environments.py:178	undeclared
 is_system	ORM	3	odoo/orm/environments.py:187	undeclared
+is_valid	NOT_FOUND	4	-	-
 isocalendar	NOT_FOUND	1	-	undeclared
-iter	NOT_FOUND	1	-	undeclared
+iter	NOT_FOUND	2	-	undeclared
 iter_multi_items	NOT_FOUND	1	-	-
 json	NOT_FOUND	1	-	undeclared
 localize	NOT_FOUND	4	-	undeclared
@@ -160,11 +165,11 @@ modified	ORM	2	odoo/orm/models.py:6774	-
 monotonic	NOT_FOUND	2	-	-
 new	BASE+ORM	16	odoo/addons/base/models/res_users.py:1384,odoo/orm/models.py:6458	-
 normalize	NOT_FOUND	1	-	undeclared
-odoo.tools.mail.html2plaintext	INSTEAD	8	-	lxml reads the HTML, and no text message is sent here
 odoo.tools.misc.babel_locale_parse	INSTEAD	2	-	babel's locales are data here, by their code: harvest/locales.tsv
 open	NOT_FOUND	1	-	-
 protected	ORM	1	odoo/orm/environments.py:398	undeclared
 protecting	ORM	7	odoo/orm/environments.py:402,odoo/orm/environments.py:406,odoo/orm/environments.py:410	-
+refused	NOT_FOUND	8	-	-
 remove_to_compute	ORM	1	odoo/orm/environments.py:460	-
 res.company.create	INSTEAD	34	addons/account/models/company.py:487,addons/account_peppol/models/res_company.py:356,addons/web/models/models.py:2234,odoo/addons/base/models/res_company.py:288	invoices change no master data
 res.company.write	INSTEAD	54	addons/account/models/company.py:741,addons/account_peppol/models/res_company.py:372,addons/l10n_de/models/res_company.py:20,addons/web/models/models.py:2242,odoo/addons/base/models/res_company.py:359	invoices change no master data
@@ -180,20 +185,20 @@ reset_cached_properties	NOT_FOUND	1	-	-
 rollback	SQL	2	odoo/sql_db.py:122,odoo/sql_db.py:137,odoo/sql_db.py:212,odoo/sql_db.py:570	-
 save	NOT_FOUND	1	-	undeclared
 savepoint	SQL	2	odoo/sql_db.py:217	-
-search	ORM	5	odoo/orm/models.py:1374	undeclared
+search	ORM	4	odoo/orm/models.py:1374	undeclared
 send	NOT_FOUND	2	-	undeclared
 sms_content_to_rendered_html	NOT_FOUND	1	-	-
-splitlines	NOT_FOUND	1	-	undeclared
 template_key	NOT_FOUND	1	-	-
 template_text	NOT_FOUND	16	-	-
 timetuple	NOT_FOUND	1	-	undeclared
 to_pdf_stream	NOT_FOUND	1	-	-
-tostring	NOT_FOUND	1	-	-
+tostring	NOT_FOUND	2	-	-
 unaccent	NOT_FOUND	1	-	undeclared
 unescape	NOT_FOUND	1	-	-
 unlink	BASE+MAIL+ORM	41	odoo/addons/base/models/ir_config_parameter.py:118,addons/mail/models/models.py:46,addons/mail/models/mail_thread.py:399,odoo/orm/models.py:4200	-
 uuid4	NOT_FOUND	2	-	-
 with_prefetch	ORM	9	odoo/orm/models.py:6076	-
+with_traceback	NOT_FOUND	1	-	undeclared
 with_user	MAIL+ORM	6	addons/mail/models/models.py:37,odoo/orm/models.py:5999	-
 write	BASE+MAIL+ORE+ORM	95	odoo/addons/base/models/res_users.py:596,odoo/addons/base/models/res_users.py:1369,odoo/addons/base/models/ir_config_parameter.py:110,addons/mail/models/mail_thread.py:384,addons/product/models/product_supplierinfo.py:114,odoo/orm/models.py:4340,odoo/orm/fields.py:1501	-
 odoo.orm.fields.Field.__get__	INSTEAD	-	odoo/orm/fields.py:1643,odoo/orm/fields_misc.py:103,odoo/orm/fields_relational.py:42,odoo/orm/fields_relational.py:938	od-orm keeps the values of records
