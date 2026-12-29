@@ -50,8 +50,8 @@ with open(os.environ["DOCUMENTS"], "w") as gave, open(os.environ["ASK"], "w") as
     turns = itertools.cycle(moves)
     for key in ("invoice", "credit_note", "self_billing_invoice", "self_billing_credit_note"):
         template = env.ref(f"account.email_template_edi_{key}").sudo()
-        for lang, _ in env["res.lang"].get_installed():
-            move = next(turns)
+        # Without a move for a mail there is none to compare.
+        for (lang, _), move in zip(env["res.lang"].get_installed(), turns):
             for field in ("subject", "body_html"):
                 context = {"allowed_company_ids": move.company_id.ids, "lang": lang}
                 ask(template, "_render_field", context, field=field, res_ids=move.ids, **FIELDS[field])
