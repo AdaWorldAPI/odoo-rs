@@ -25,7 +25,7 @@ odoo() { # database, further arguments
 # on its own server. `od-edit --offline` answers the same.
 offline() {
   local nowhere=http://127.0.0.1:9
-  env HTTP_PROXY=$nowhere HTTPS_PROXY=$nowhere http_proxy=$nowhere https_proxy=$nowhere "$@"
+  env -u NO_PROXY -u no_proxy HTTP_PROXY=$nowhere HTTPS_PROXY=$nowhere http_proxy=$nowhere https_proxy=$nowhere "$@"
 }
 odoo_shell() { # database, script, further arguments; its log goes to stdout
   (cd "$ODOO_SRC" && offline "$ODOO_PY" ./odoo-bin shell --addons-path=addons,odoo/addons -d "$1" \
