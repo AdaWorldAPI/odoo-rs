@@ -7,6 +7,8 @@
 #
 # usage: scripts/oracle/document_parity.sh <database with moves> <its filestore>
 # DOCUMENT_LANGUAGES=1 gives the moves customers in all languages first.
+# DOCUMENT_MAILS=1 compares the mails that the moves are sent with instead: the
+# language, the subject, the text, the sender, and whom they go to.
 source "$(dirname "$0")/lib.sh"
 # Odoo keeps the files of a database below its name, and may add to them.
 filestore="$work/data/filestore/all"
@@ -24,11 +26,13 @@ clone "$from" "${run}_odoo"
 clone "$from" "${run}_rust"
 ln -s all "$work/data/filestore/${run}_odoo"
 export DOCUMENTS="$work/odoo.ndjson" ASK="$work/asked.ndjson"
-odoo_shell "${run}_odoo" "$here/document_odoo.py" --data-dir "$work/data" >"$work/odoo.log" 2>&1
+kind="${DOCUMENT_MAILS:+mail}"
+kind="${kind:-document}"
+odoo_shell "${run}_odoo" "$here/${kind}_odoo.py" --data-dir "$work/data" >"$work/odoo.log" 2>&1
 [ -s "$DOCUMENTS" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }
 (cd "$root" && cargo build -q --release -p od-invoice)
 editor="${CARGO_TARGET_DIR:-$root/target}/release/od-edit"
 minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
 "$editor" --ask --filestore "$filestore" "$(connection "${run}_rust")" 1 "$minor" "$ASK" >"$work/rust.ndjson" ||
   [ $? -eq 1 ]
-"$ODOO_PY" "$here/document_outcomes.py" "$ASK" "$DOCUMENTS" "$work/rust.ndjson"
+"$ODOO_PY" "$here/${kind}_outcomes.py" "$ASK" "$DOCUMENTS" "$work/rust.ndjson"

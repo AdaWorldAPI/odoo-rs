@@ -328,7 +328,9 @@ pub fn ask(
         };
         let installed = guard::installed(&*database)?;
         guard::addons(&installed)?;
-        guard::check(&*database, &installed, company, MOVE, ids)?;
+        // The records of another model are no moves.
+        let moves = if model == MOVE { ids } else { &[] };
+        guard::check(&*database, &installed, company, MOVE, moves)?;
         let session = Session::new(context, company, &database)?;
         let why = guard::told(&guard::of_documents(&installed));
         let why = why.map_or(Value::None, Value::str);

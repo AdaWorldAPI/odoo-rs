@@ -850,6 +850,7 @@ ir.cron	interval_number	field	mail	addons/mail/models/ir_cron.py:11
 ir.cron	interval_type	field	mail	addons/mail/models/ir_cron.py:12
 ir.cron	priority	field	mail	addons/mail/models/ir_cron.py:13
 ir.cron	user_id	field	mail	addons/mail/models/ir_cron.py:10
+ir.http	_slug	method	website	addons/website/models/ir_http.py:64
 ir.model	_compute_is_mail_thread_sms	depends	sms	addons/sms/models/ir_model.py:16
 ir.model	_delete_linked_campaigns	ondelete	marketing_card	addons/marketing_card/models/ir_model.py:7
 ir.model	unlink	method	mail	addons/mail/models/ir_model.py:22
@@ -885,6 +886,9 @@ mail.notification	failure_type	field	sms_twilio	addons/sms_twilio/models/mail_no
 mail.notification	failure_type	field	snailmail	addons/snailmail/models/mail_notification.py:11
 mail.notification	notification_type	field	sms	addons/sms/models/mail_notification.py:10
 mail.notification	notification_type	field	snailmail	addons/snailmail/models/mail_notification.py:9
+mail.render.mixin	_render_template_postprocess	method	mass_mailing	addons/mass_mailing/models/mail_render_mixin.py:10
+mail.template	_search	method	event	addons/event/models/mail_template.py:10
+mail.template	unlink	method	event	addons/event/models/mail_template.py:23
 mail.thread	_get_message_create_ignore_field_names	method	rating	addons/rating/models/mail_thread.py:25
 mail.thread	_message_post_after_hook	method	rating	addons/rating/models/mail_thread.py:184
 mail.thread	message_mail_with_source	method	mass_mailing	addons/mass_mailing/models/mail_thread.py:31

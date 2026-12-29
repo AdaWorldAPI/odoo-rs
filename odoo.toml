@@ -662,6 +662,8 @@ roots = [
     "class_cases.case_query",
     # What Odoo keeps of a language, for the format of a number.
     "res.lang._compute_field_flag_image_url",
+    # What the text of a mail can name a record with.
+    "ir.http._slug",
     # What a session knows of its user: the language and the time zone.
     "res.users.context_get",
     "class_cases.case_sql",
@@ -671,7 +673,7 @@ roots = [
 # is theirs. No template is rendered there (od-invoice `qweb::template_key`), only
 # where a document is asked for, so an addon that changes documents changes no
 # action. Who does is in harvest/lower/odoo.overrides.apart.tsv.
-apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html"]
+apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html", "mail.render.mixin._render_field"]
 # Every other method of account.move (reports, portal, cron, EDI, sending, QR
 # codes, ...), so that each method registered in DT64 has a compiled body.
 # Nothing that od-invoice runs calls them, so who redefines them is not in
@@ -680,6 +682,9 @@ apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html"]
 # not here: the host answers it ([boundary.instead]).
 named = [
     "ir.actions.report._render_qweb_html",
+    # The mail that a move is sent with.
+    "mail.render.mixin._render_lang", "mail.render.mixin._render_field", "mail.template._compute_render_model", "res.company._compute_email_formatted",
+    "account.move.send._get_default_mail_partner_ids",
     # What they read that nothing else computes.
     "mail.message._compute_record_name", "mail.thread._compute_message_partner_ids",
     "account.move._action_invoice_ready_to_be_sent", "account.move._attachment_fields_to_clear", "account.move._auto_init", "account.move._autopost_bill",
@@ -813,17 +818,34 @@ modules = [
     { name = "odoo.addons.account.report.account_invoice_report", path = "addons/account/report/account_invoice_report.py" },
     { name = "odoo.tools.constants", path = "odoo/tools/constants.py" },
     { name = "odoo.tools.image", path = "odoo/tools/image.py" },
+    # A mail's template can name a record in an address.
+    { name = "odoo.addons.base.models.ir_http", path = "odoo/addons/base/models/ir_http.py" },
+    { name = "odoo.addons.http_routing.models.ir_http", path = "addons/http_routing/models/ir_http.py" },
     { name = "odoo.addons.base.models.ir_qweb", path = "odoo/addons/base/models/ir_qweb.py" },
     { name = "odoo.addons.base.models.ir_qweb_fields", path = "odoo/addons/base/models/ir_qweb_fields.py" },
     { name = "odoo.addons.web.models.ir_qweb_fields", path = "addons/web/models/ir_qweb_fields.py" },
     { name = "odoo.addons.html_editor.models.ir_qweb_fields", path = "addons/html_editor/models/ir_qweb_fields.py" },
-    # What Odoo makes of the templates of a move's document. The index is the last
+    { name = "odoo.addons.mail.models.ir_qweb", path = "addons/mail/models/ir_qweb.py" },
+    # What Odoo makes of the templates of a move's document and mails. The index is the last
     # that says how a template is compiled.
     { name = "odoo_rs.qweb.account_document_tax_totals", path = "harvest/qweb/account_document_tax_totals.py", beside = true },
     { name = "odoo_rs.qweb.account_document_tax_totals_company_currency_template", path = "harvest/qweb/account_document_tax_totals_company_currency_template.py", beside = true },
     { name = "odoo_rs.qweb.account_report_invoice", path = "harvest/qweb/account_report_invoice.py", beside = true },
     { name = "odoo_rs.qweb.account_report_invoice_document", path = "harvest/qweb/account_report_invoice_document.py", beside = true },
     { name = "odoo_rs.qweb.account_report_invoice_with_payments", path = "harvest/qweb/account_report_invoice_with_payments.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_credit_note", path = "harvest/qweb/account_email_template_edi_credit_note.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_credit_note_tr_TR", path = "harvest/qweb/account_email_template_edi_credit_note_tr_TR.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_credit_note_uz_UZ", path = "harvest/qweb/account_email_template_edi_credit_note_uz_UZ.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_invoice", path = "harvest/qweb/account_email_template_edi_invoice.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_invoice_tr_TR", path = "harvest/qweb/account_email_template_edi_invoice_tr_TR.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_invoice_zh_HK", path = "harvest/qweb/account_email_template_edi_invoice_zh_HK.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_self_billing_credit_note", path = "harvest/qweb/account_email_template_edi_self_billing_credit_note.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_self_billing_credit_note_tr_TR", path = "harvest/qweb/account_email_template_edi_self_billing_credit_note_tr_TR.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_self_billing_credit_note_uz_UZ", path = "harvest/qweb/account_email_template_edi_self_billing_credit_note_uz_UZ.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_self_billing_invoice", path = "harvest/qweb/account_email_template_edi_self_billing_invoice.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_self_billing_invoice_ko_KP", path = "harvest/qweb/account_email_template_edi_self_billing_invoice_ko_KP.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_self_billing_invoice_tr_TR", path = "harvest/qweb/account_email_template_edi_self_billing_invoice_tr_TR.py", beside = true },
+    { name = "odoo_rs.qweb.account_email_template_edi_self_billing_invoice_uz_UZ", path = "harvest/qweb/account_email_template_edi_self_billing_invoice_uz_UZ.py", beside = true },
     { name = "odoo_rs.qweb.base_contact", path = "harvest/qweb/base_contact.py", beside = true },
     { name = "odoo_rs.qweb.base_contact_name", path = "harvest/qweb/base_contact_name.py", beside = true },
     { name = "odoo_rs.qweb.web_address_layout", path = "harvest/qweb/web_address_layout.py", beside = true },
@@ -851,6 +873,11 @@ modules = [
     { name = "odoo.addons.mail.models.mail_message_subtype", path = "addons/mail/models/mail_message_subtype.py" },
     { name = "odoo.addons.mail.models.res_partner", path = "addons/mail/models/res_partner.py" },
     { name = "odoo.addons.mail.models.res_company", path = "addons/mail/models/res_company.py" },
+    { name = "odoo.tools.urls", path = "odoo/tools/urls.py" },
+    { name = "odoo.tools.rendering_tools", path = "odoo/tools/rendering_tools.py" },
+    { name = "odoo.addons.mail.models.mail_render_mixin", path = "addons/mail/models/mail_render_mixin.py" },
+    { name = "odoo.addons.mail.models.mail_template", path = "addons/mail/models/mail_template.py" },
+    { name = "odoo.addons.account.models.mail_template", path = "addons/account/models/mail_template.py" },
     { name = "odoo.addons.mail.models.mail_alias_domain", path = "addons/mail/models/mail_alias_domain.py" },
     { name = "odoo.addons.mail.models.mail_alias", path = "addons/mail/models/mail_alias.py" },
     { name = "odoo.addons.mail.models.mail_scheduled_message", path = "addons/mail/models/mail_scheduled_message.py" },
@@ -994,6 +1021,7 @@ model = "base"
 "odoo.tools.safe_eval.datetime" = "object"
 "odoo.addons.base.models.ir_qweb.qwebJSON" = "object"
 "odoo.addons.base.models.ir_qweb.keep_query" = "object"
+"werkzeug.urls.url_quote" = "odoo._monkeypatches.werkzeug.url_quote"
 "werkzeug.urls.url_quote_plus" = "odoo._monkeypatches.werkzeug.url_quote_plus"
 # A thread that nobody profiles: it has none of the attributes that are looked for.
 "threading.current_thread" = "object"
@@ -1017,6 +1045,9 @@ model = "base"
 "odoo.tools.float_compare" = "odoo.tools.float_utils.float_compare"
 "odoo.tools.formataddr" = "odoo.tools.mail.formataddr"
 "odoo.tools.is_html_empty" = "odoo.tools.mail.is_html_empty"
+"odoo.tools.format_duration" = "odoo.tools.misc.format_duration"
+"odoo.tools.format_datetime" = "odoo.tools.misc.format_datetime"
+"odoo.tools.format_time" = "odoo.tools.misc.format_time"
 "odoo.tools.html2plaintext" = "odoo.tools.mail.html2plaintext"
 "odoo.tools.email_normalize_all" = "odoo.tools.mail.email_normalize_all"
 "odoo.tools.email_normalize" = "odoo.tools.mail.email_normalize"
@@ -1109,7 +1140,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
@@ -1123,7 +1154,7 @@ calls = [
     # the files of a message, which are read for a bill and which the EDI addons
     # add kinds of
     "_to_files_data", "_unwrap_attachments", "_from_files_data", "_should_attach_to_record", "_group_files_data_into_groups_of_mixed_types", "_fix_attachments_on_record_from_files_data", "_extend_with_attachments",
-    "mail.thread._notify_get_classified_recipients_iterator", "ir.qweb._get_asset_links", "ir.qweb._get_error_info", "ir.actions.report.get_wkhtmltopdf_state",
+    "mail.thread._notify_get_classified_recipients_iterator", "ir.qweb._get_asset_links", "ir.qweb._get_error_info", "ir.qweb._generate_code", "ir.actions.report.get_wkhtmltopdf_state",
     "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
     "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
     # master data
@@ -1159,6 +1190,7 @@ _should_attach_to_record = "a message has no files here"
 _group_files_data_into_groups_of_mixed_types = "a message has no files here"
 _fix_attachments_on_record_from_files_data = "a message has no files here"
 _extend_with_attachments = "a message has no files here"
+"ir.qweb._generate_code" = "a template is compiled already, and only whether anybody may write it is asked"
 "ir.qweb._get_error_info" = "where a template failed is told in Python's own terms"
 "mail.thread._notify_get_classified_recipients_iterator" = "no mail is sent here, and other addons add to whom one goes"
 "odoo.tools.mail.html2plaintext" = "lxml reads the HTML, and no text message is sent here"
@@ -1257,6 +1289,7 @@ ore = ["addons/account/models/product.py", "addons/account/models/decimal_precis
 "odoo.addons.base.models.ir_qweb.QWebError" = "Exception"
 "psycopg2.extensions.TransactionRollbackError" = "Exception"
 "zlib.error" = "Exception"
+"babel.core.UnknownLocaleError" = "Exception"
 "odoo.tools.pdf.PdfReadError" = "Exception"
 "odoo.tools.pdf.DependencyError" = "Exception"
 "psycopg2.errors.ReadOnlySqlTransaction" = "Exception"

@@ -1,6 +1,7 @@
 # Gives the moves of a database customers in every language that Odoo has, for
-# document_parity.sh: a copy of the customer of the move, by turns. Both sides
-# get the database so.
+# document_parity.sh: a copy of the customer of the move, by turns. Whoever sells
+# gets a signature with addresses on this server, which a mail makes whole ones.
+# Both sides get the database so.
 #
 # Run through `odoo-bin shell`.
 import os
@@ -9,6 +10,7 @@ languages = env["res.lang"].with_context(active_test=False).search([])
 languages.active = True
 languages = sorted(languages.mapped("code"))
 env["ir.module.module"].search([])._update_translations(languages)
+env["res.users"].search([]).signature = '<p>Regards, <a href="/contact//us?from=mail#top">us</a> <img src="/web/image/1"></p>'
 env.flush_all()
 moves = env["account.move"].search([("partner_id", "!=", False)], order="id")
 for number, move in enumerate(moves):

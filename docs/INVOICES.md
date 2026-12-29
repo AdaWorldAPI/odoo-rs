@@ -187,6 +187,20 @@ the same, also when `DOCUMENT_LANGUAGES=1` gives the moves customers in all 93
 languages by turns. No PDF is made of them here:
 Odoo gives the HTML to `wkhtmltopdf`.
 
+So is the mail that a move is sent with: the language, the subject, the sender,
+the address for an answer, the text, and whom it goes to. Odoo keeps the text as a
+template in a field, which is compiled in the same way and is known by its sum. Of
+the four templates for moves nine translations have other conditions or another
+order than the English one, and are templates of their own. Two of a self-billing
+credit note have a word of Python translated, the Croatian an `or` and the Polish
+the name of a field: Odoo cannot render them, and they are refused here. So is a
+text that somebody has changed. The placeholders of the subject and the addresses
+are read as they stand, so that these can be changed.
+With `DOCUMENT_MAILS=1` `document_parity.sh` compares them, for each move with
+what `account.move.send` asks, and then each template in each language: of 1,956
+answers for 202 moves in 93 languages 1,954 are the same, and two are those that
+neither can render. No mail is sent here.
+
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are
 written, 59 invoices have one at the end, one of them the copy that a reversal

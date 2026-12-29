@@ -140,6 +140,7 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         ("_detach_attachments", no_files),
         ("_get_asset_links", crate::qweb::asset_links),
         ("_get_error_info", crate::qweb::failed),
+        ("_generate_code", crate::qweb::forbidden),
         // Not installed, as far as this goes: what Odoo says then is its own.
         ("get_wkhtmltopdf_state", |_, _, _, _| {
             Ok(Value::str("install"))
@@ -284,6 +285,9 @@ pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
         ("email.utils.getaddresses", crate::mail::addresses),
         ("html.unescape", crate::mail::unescape),
+        // Where it failed, for a log that nobody keeps here.
+        ("traceback.format_exc", |_, _, _| Ok(Value::str(""))),
+        ("lxml.html.fragment_fromstring", crate::qweb::fragment),
         ("odoo.tools.mail.html2plaintext", crate::mail::plain_text),
         ("idna.encode", crate::mail::idna),
         (
