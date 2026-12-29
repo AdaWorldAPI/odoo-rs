@@ -751,7 +751,6 @@ account.tax	_compute_tax_label	method	l10n_account_withholding_tax	addons/l10n_a
 account.tax	_compute_tax_label	depends	l10n_account_withholding_tax	addons/l10n_account_withholding_tax/models/account_tax.py:53
 account.tax	_compute_ubl_cii_available_tax_category_codes	depends	l10n_ae_ubl_pint	addons/l10n_ae_ubl_pint/models/account_tax.py:26
 account.tax	_compute_ubl_cii_available_tax_exemption_reason_codes	depends	l10n_ae_ubl_pint	addons/l10n_ae_ubl_pint/models/account_tax.py:32
-account.tax	_compute_ubl_cii_requires_exemption_reason	depends	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/account_tax.py:132
 account.tax	_eval_tax_amount_fixed_amount	method	account_tax_python	addons/account_tax_python/models/account_tax.py:116
 account.tax	_eval_taxes_computation_prepare_product_fields	method	account_tax_python	addons/account_tax_python/models/account_tax.py:36
 account.tax	_eval_taxes_computation_prepare_product_uom_fields	method	account_tax_python	addons/account_tax_python/models/account_tax.py:43
@@ -764,7 +763,6 @@ account.tax	_onchange_is_withholding_tax_on_payment	onchange	l10n_account_withho
 account.tax	_onchange_l10n_it_withholding_type	onchange	l10n_it_edi	addons/l10n_it_edi/models/account_tax.py:102
 account.tax	_onchange_l10n_ke_item_code_id	onchange	l10n_ke	addons/l10n_ke/models/account_tax.py:14
 account.tax	_onchange_l10n_tw_edi_tax_type	onchange	l10n_tw_edi_ecpay	addons/l10n_tw_edi_ecpay/models/account_tax.py:48
-account.tax	_onchange_ubl_cii_tax_category_code	onchange	account_edi_ubl_cii	addons/account_edi_ubl_cii/models/account_tax.py:137
 account.tax	_prepare_base_line_for_taxes_computation	method	hr_expense	addons/hr_expense/models/account_tax.py:24
 account.tax	_prepare_base_line_for_taxes_computation	method	l10n_in	addons/l10n_in/models/account_tax.py:61
 account.tax	_prepare_base_line_grouping_key	method	hr_expense	addons/hr_expense/models/account_tax.py:36
@@ -780,6 +778,9 @@ account.tax	l10n_my_tax_type	computed	l10n_my_edi	addons/l10n_my_edi/models/acco
 account.tax	l10n_tw_edi_tax_type	computed	l10n_tw_edi_ecpay	addons/l10n_tw_edi_ecpay/models/account_tax.py:10
 account.tax	onchange_amount	onchange	l10n_sa_edi	addons/l10n_sa_edi/models/account_tax.py:33
 account.tax	tax_scope	field	l10n_be	addons/l10n_be/models/account_tax.py:7
+account.tax	ubl_cii_tax_category_code	field	l10n_ae_ubl_pint	addons/l10n_ae_ubl_pint/models/account_tax.py:17
+account.tax	ubl_cii_tax_category_code	field	l10n_sg_ubl_pint	addons/l10n_sg_ubl_pint/models/account_tax.py:10
+account.tax	ubl_cii_tax_exemption_reason_code	field	l10n_ae_ubl_pint	addons/l10n_ae_ubl_pint/models/account_tax.py:21
 account.tax	write	method	point_of_sale	addons/point_of_sale/models/account_tax.py:27
 account.tax.group	check_uninstall_required	ondelete	l10n_ar	addons/l10n_ar/models/account_tax_group.py:34
 account_edi_proxy_client.user	_call_peppol_proxy	method	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_edi_proxy_user.py:129
@@ -855,6 +856,13 @@ ir.model	unlink	method	mail	addons/mail/models/ir_model.py:22
 ir.model.fields	_check_if_used_in_website_form	ondelete	website	addons/website/models/website_form.py:152
 ir.model.fields	ttype	field	base_sparse_field	addons/base_sparse_field/models/models.py:19
 ir.model.fields	unlink	method	mail	addons/mail/models/ir_model_fields.py:35
+ir.module.module	_compute_account_templates	depends	account	addons/account/models/ir_module.py:29
+ir.module.module	_get_icon_image	depends	base_import_module	addons/base_import_module/models/ir_module.py:91
+ir.module.module	_get_latest_version	depends	base_import_module	addons/base_import_module/models/ir_module.py:84
+ir.module.module	_load_module_terms	method	account	addons/account/models/ir_module.py:86
+ir.module.module	_load_module_terms	method	base_import_module	addons/base_import_module/models/ir_module.py:54
+ir.module.module	_load_module_terms	method	website	addons/website/models/ir_module_module.py:493
+ir.module.module	_load_module_terms	method	website_sale	addons/website_sale/models/ir_module_module.py:10
 ir.rule	_eval_context	method	website	addons/website/models/ir_rule.py:9
 ir.sequence	_unlink_sequence	ondelete	point_of_sale	addons/point_of_sale/models/ir_sequence.py:8
 ir.ui.view	_compute_display_name	method	website	addons/website/models/ir_ui_view.py:91

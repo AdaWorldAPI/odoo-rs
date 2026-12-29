@@ -9,6 +9,8 @@
 # DOCUMENT_LANGUAGES=1 gives the moves customers in all languages first.
 # DOCUMENT_MAILS=1 compares the mails that the moves are sent with instead: the
 # language, the subject, the text, the sender, and whom they go to.
+# DOCUMENT_XML=1 adds invoices of companies and customers of many countries and
+# compares the electronic invoice of each move in every format, to the byte.
 source "$(dirname "$0")/lib.sh"
 # Odoo keeps the files of a database below its name, and may add to them.
 filestore="$work/data/filestore/all"
@@ -22,17 +24,25 @@ if [ -n "${DOCUMENT_LANGUAGES:-}" ]; then
   odoo_shell "$from" "$here/document_languages.py" --data-dir "$work/data" >"$work/languages.log" 2>&1
   tail -1 "$work/languages.log"
 fi
+if [ -n "${DOCUMENT_XML:-}" ]; then
+  clone "$from" "${run}_xml"
+  from="${run}_xml"
+  odoo_shell "$from" "$here/xml_seed.py" >"$work/seed.log" 2>&1
+  # Some invoices may be refused, but not all of them.
+  grep -E 'SEEDED [1-9]' "$work/seed.log" || { tail -20 "$work/seed.log" >&2; exit 1; }
+fi
 clone "$from" "${run}_odoo"
 clone "$from" "${run}_rust"
 ln -s all "$work/data/filestore/${run}_odoo"
 export DOCUMENTS="$work/odoo.ndjson" ASK="$work/asked.ndjson"
-kind="${DOCUMENT_MAILS:+mail}"
-kind="${kind:-document}"
+kind=document outcomes=document
+[ -z "${DOCUMENT_MAILS:-}" ] || kind=mail outcomes=mail
+[ -z "${DOCUMENT_XML:-}" ] || kind=xml outcomes=mail
 odoo_shell "${run}_odoo" "$here/${kind}_odoo.py" --data-dir "$work/data" >"$work/odoo.log" 2>&1
 [ -s "$DOCUMENTS" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }
 (cd "$root" && cargo build -q --release -p od-invoice)
 editor="${CARGO_TARGET_DIR:-$root/target}/release/od-edit"
 minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
-"$editor" --ask --filestore "$filestore" "$(connection "${run}_rust")" 1 "$minor" "$ASK" >"$work/rust.ndjson" ||
+"$editor" --ask --offline --filestore "$filestore" "$(connection "${run}_rust")" 1 "$minor" "$ASK" >"$work/rust.ndjson" ||
   [ $? -eq 1 ]
-"$ODOO_PY" "$here/${kind}_outcomes.py" "$ASK" "$DOCUMENTS" "$work/rust.ndjson"
+"$ODOO_PY" "$here/${outcomes}_outcomes.py" "$ASK" "$DOCUMENTS" "$work/rust.ndjson"

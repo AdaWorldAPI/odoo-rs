@@ -67,17 +67,6 @@ pub(crate) fn addresses(_: &Store, _: &Ctx, args: Args) -> R {
     Ok(Value::list(all))
 }
 
-/// `html2plaintext(html)`, for what [`crate::said::plain`] knows the text of.
-pub(crate) fn plain_text(_: &Store, _: &Ctx, args: Args) -> R {
-    let known = match args.pos.first() {
-        Some(Value::None | Value::Bool(false)) => Some(String::new()),
-        Some(Value::Str(html) | Value::Markup(html)) => crate::said::plain(html),
-        _ => None,
-    };
-    let known = known.ok_or_else(|| Exc::not_lowered("the text of this HTML"))?;
-    Ok(Value::str(known))
-}
-
 /// The references that `html.unescape` is asked to read here, of the 2231
 /// that HTML names.
 const NAMED: [(&str, &str); 7] = [

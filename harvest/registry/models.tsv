@@ -51,6 +51,7 @@ ir.model.access	model_id,group_id,name,id	name	active			ir_model_access			base
 ir.model.data	module, model, name	name				ir_model_data			base	
 ir.model.fields	name, id	field_description				ir_model_fields			base	{"compute":["_onchange_compute"],"related":["_onchange_related"],"relation":["_onchange_relation","_onchange_ttype"],"relation_table":["_onchange_relation_table"],"ttype":["_onchange_ttype"],"model_id":["_onchange_ttype"]}
 ir.model.fields.selection	sequence, id	name				ir_model_fields_selection			base	
+ir.module.module	application desc,sequence,name	shortdesc				ir_module_module			base	
 ir.rule	model_id DESC,id	name	active			ir_rule			base	
 ir.sequence	name, id	name	active			ir_sequence			base	
 ir.sequence.date_range	id	sequence_id				ir_sequence_date_range			base	

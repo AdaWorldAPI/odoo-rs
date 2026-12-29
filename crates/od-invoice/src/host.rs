@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use od_orm::{Answer, Function, Store};
-use ruff_python_polyfill::{iter, ops, Args, Ctx, Exc, Records, Value, R};
+use ruff_python_polyfill::{format, iter, ops, Args, Ctx, Exc, Records, Value, R};
 
 /// The note, by partner, of how often its rank rises.
 pub(crate) const RANKS: [&str; 2] = ["customer_rank", "supplier_rank"];
@@ -153,6 +153,77 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         }),
     ]
     .into()
+}
+
+/// The number that `python-stdnum` is asked of, `None` for what is no text. It
+/// takes many other characters for one of ASCII.
+fn number(args: &Args) -> R<Option<String>> {
+    match args.pos.first() {
+        Some(Value::Str(number)) if number.is_ascii() => Ok(Some(number.to_string())),
+        Some(Value::Bool(_) | Value::None) => Ok(None),
+        other => Err(Exc::not_lowered(format!("stdnum of {other:?}"))),
+    }
+}
+
+/// `stdnum.be.vat.compact(number)`: the ten digits of a Belgian enterprise.
+fn belgian(number: &str) -> String {
+    let kept = number.chars().filter(|c| !" -./".contains(*c));
+    let kept = kept.collect::<String>().to_uppercase();
+    let kept = kept.trim();
+    let kept = kept.strip_prefix("BE").unwrap_or(kept);
+    let kept = match kept.strip_prefix("(0)") {
+        Some(rest) => format!("0{rest}"),
+        None => kept.to_owned(),
+    };
+    // It had nine once.
+    let nought = if kept.len() == 9 { "0" } else { "" };
+    format!("{nought}{kept}")
+}
+
+fn is_belgian(number: &str) -> bool {
+    let number = belgian(number);
+    let digits = number.len() == 10 && number.bytes().all(|b| b.is_ascii_digit());
+    let value = |text: &str| text.parse::<u64>().unwrap_or(1);
+    digits && value(&number) > 0 && (value(&number[..8]) + value(&number[8..])) % 97 == 0
+}
+
+/// Whether the last of these digits checks the others, by Luhn.
+fn luhn(digits: &str) -> bool {
+    let of = |(at, digit): (usize, u8)| match (u32::from(digit - b'0'), at % 2) {
+        (digit, 0) => digit,
+        (digit, _) => digit * 2 / 10 + digit * 2 % 10,
+    };
+    digits.bytes().rev().enumerate().map(of).sum::<u32>() % 10 == 0
+}
+
+/// `stdnum.fr.siret.is_valid(number)`: the fourteen digits of a French
+/// establishment, of which nine are those of its enterprise.
+fn is_french(number: &str) -> bool {
+    let kept = number.replace([' ', '.'], "");
+    let kept = kept.trim();
+    if kept.len() != 14 || !kept.bytes().all(|b| b.is_ascii_digit()) {
+        return false;
+    }
+    // Those of the post office but its head office have a rule of their own.
+    let post = kept.starts_with("356000000") && kept != "35600000000048";
+    let sum = || kept.bytes().map(|b| u32::from(b - b'0')).sum::<u32>();
+    let whole = if post { sum() % 5 == 0 } else { luhn(kept) };
+    whole && luhn(&kept[..9])
+}
+
+/// `stdnum.no.mva.is_valid(number)`: nine digits, of which the last checks the
+/// others, and `MVA`.
+fn is_norwegian(number: &str) -> bool {
+    let kept = number.replace(' ', "").to_uppercase();
+    let kept = kept.trim();
+    let kept = kept.strip_prefix("NO").unwrap_or(kept);
+    let Some(digits) = kept.strip_suffix("MVA").map(str::trim) else {
+        return false;
+    };
+    let weights = [3, 2, 7, 6, 5, 4, 3, 2, 1];
+    let sum = weights.iter().zip(digits.bytes());
+    let sum: u32 = sum.map(|(w, b)| w * u32::from(b.wrapping_sub(b'0'))).sum();
+    digits.len() == 9 && digits.bytes().all(|b| b.is_ascii_digit()) && sum % 11 == 0
 }
 
 /// The server that a request goes to, for what is said of it.
@@ -304,18 +375,38 @@ pub(crate) fn functions(offline: bool) -> BTreeMap<&'static str, Function> {
         ("odoo.tools.format_list", format_list),
         ("odoo_rs.template_key", crate::qweb::template_key),
         ("odoo_rs.template_text", crate::qweb::template_text),
+        // What the Python that stands in for a library does not know.
+        ("odoo_rs.refused", |_, _, args| {
+            let what = args.pos.first().map(format::str);
+            Err(Exc::not_lowered(what.unwrap_or_default()))
+        }),
         // It raises for a module among the values, which no value here is.
         ("odoo.tools.safe_eval.check_values", |_, _, args| {
             Ok(args.pos.into_iter().next().unwrap_or(Value::None))
         }),
         ("werkzeug.datastructures.iter_multi_items", multi_items),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
+        ("stdnum.be.vat.compact", |_, _, args| {
+            let number = number(&args)?;
+            let number = number.ok_or_else(|| Exc::not_lowered("compact() of no text"))?;
+            Ok(Value::str(belgian(&number)))
+        }),
+        ("stdnum.be.vat.is_valid", |_, _, args| {
+            Ok(Value::Bool(number(&args)?.is_some_and(|n| is_belgian(&n))))
+        }),
+        ("stdnum.fr.siret.is_valid", |_, _, args| {
+            Ok(Value::Bool(number(&args)?.is_some_and(|n| is_french(&n))))
+        }),
+        ("stdnum.no.mva.is_valid", |_, _, args| {
+            Ok(Value::Bool(
+                number(&args)?.is_some_and(|n| is_norwegian(&n)),
+            ))
+        }),
         ("email.utils.getaddresses", crate::mail::addresses),
         ("html.unescape", crate::mail::unescape),
         // Where it failed, for a log that nobody keeps here.
         ("traceback.format_exc", |_, _, _| Ok(Value::str(""))),
         ("lxml.html.fragment_fromstring", crate::qweb::fragment),
-        ("odoo.tools.mail.html2plaintext", crate::mail::plain_text),
         ("idna.encode", crate::mail::idna),
         (
             "odoo.tools.generate_tracking_message_id",
@@ -332,6 +423,94 @@ mod tests {
 
     /// The answers are those of python-stdnum.
     #[test]
+    fn numbers_of_establishments() {
+        for (text, valid) in [
+            ("73282932000074", true),
+            ("732 829 320 00074", true),
+            ("732.829.320.00079", false),
+            ("", false),
+            ("x", false),
+            ("7328293200007", false),
+            ("35600000000048", true),
+            ("35600000049837", true),
+            ("35600000000001", true),
+            ("356000000 49838", false),
+            ("11000201100044", true),
+            ("33417522101010", true),
+            ("14000000000000", false),
+            ("39825979619074", true),
+            ("39825979700015", false),
+            ("48337887362325", true),
+            ("48337887400018", false),
+            ("86012904804798", true),
+            ("86012904900018", false),
+            ("66697251802736", true),
+            ("66697251900019", false),
+            ("46468695589692", true),
+            ("46468695600010", false),
+            ("35049258399134", true),
+            ("35049258400015", false),
+        ] {
+            assert_eq!(is_french(text), valid, "{text}");
+        }
+    }
+
+    /// What python-stdnum has for a number: as a Belgian one, whether it is one,
+    /// and whether it is a Norwegian one.
+    #[test]
+    fn numbers_of_enterprises() {
+        for (text, compact, of_belgium, of_norway) in [
+            ("BE403019261", "0403019261", true, false),
+            ("(0)403019261", "0403019261", true, false),
+            ("be 0428.759-497/", "0428759497", true, false),
+            ("BE 428759497", "0428759497", true, false),
+            ("BE431150351", "0431150351", false, false),
+            ("x", "X", false, false),
+            ("", "", false, false),
+            ("0000000000", "0000000000", false, false),
+            ("NO 995 525 828 MVA", "NO995525828MVA", false, true),
+            ("995525829MVA", "995525829MVA", false, false),
+            ("NO179728982MVA", "NO179728982MVA", false, true),
+            ("no995525828mva", "NO995525828MVA", false, true),
+            ("995525828", "0995525828", false, false),
+            ("MVA", "MVA", false, false),
+            ("NO99552582 8MVA", "NO995525828MVA", false, true),
+            ("BE3193907122", "3193907122", true, false),
+            ("NO982597919MVA", "NO982597919MVA", false, true),
+            ("BE8128219324", "8128219324", true, false),
+            ("NO074833780MVA", "NO074833780MVA", false, true),
+            ("BE7377024600", "7377024600", true, false),
+            ("NO762328607MVA", "NO762328607MVA", false, true),
+            ("BE9011532206", "9011532206", true, false),
+            ("NO129040475MVA", "NO129040475MVA", false, true),
+            ("BE7982592828", "7982592828", true, false),
+            ("NO666972511MVA", "NO666972511MVA", false, true),
+            ("BE0481662210", "0481662210", true, false),
+            ("NO273464689MVA", "NO273464689MVA", false, true),
+            ("BE5179009251", "5179009251", true, false),
+            ("NO9589693510MVA", "NO9589693510MVA", false, false),
+            ("BE9153409255", "9153409255", true, false),
+            ("NO049258992MVA", "NO049258992MVA", false, true),
+            ("BE1396881855", "1396881855", true, false),
+            ("NO394411779MVA", "NO394411779MVA", false, true),
+            ("BE1188069757", "1188069757", true, false),
+            ("NO516204664MVA", "NO516204664MVA", false, true),
+            ("BE1596080065", "1596080065", true, false),
+            ("NO099069589MVA", "NO099069589MVA", false, true),
+            ("BE3745661037", "3745661037", true, false),
+            ("NO830401199MVA", "NO830401199MVA", false, true),
+            ("BE7188408593", "7188408593", true, false),
+            ("NO036494204MVA", "NO036494204MVA", false, true),
+        ] {
+            let here = (belgian(text), is_belgian(text), is_norwegian(text));
+            assert_eq!(here, (compact.to_owned(), of_belgium, of_norway), "{text}");
+        }
+        let other = Args::new().pos(Value::str("BE\u{2013}1"));
+        assert!(number(&other).is_err());
+    }
+
+    /// The answers are those of python-stdnum.
+    #[test]
     fn check_digits_of_iso_7064() {
         let store = Store::new(od_orm::Setup::default());
         let ctx = Ctx::new(store.host(), &[], 12);
@@ -342,6 +521,40 @@ mod tests {
         ] {
             let digits = check_digits(&store, &ctx, Args::new().pos(Value::str(text)));
             assert!(digits.unwrap().py_eq(&Value::str(expected)), "{text}");
+        }
+    }
+
+    /// `html2plaintext`, which is compiled, on what stands in for lxml. The
+    /// answers are Odoo's (`scripts/oracle/lxml_small.py`).
+    #[test]
+    fn the_text_of_tidy_html() {
+        let functions = functions(true);
+        let store = Store::new(od_orm::Setup {
+            functions,
+            ..Default::default()
+        });
+        let ctx = Ctx::new(store.host(), od_generated::METHODS, 12);
+        let ctx = ctx.with_classes(od_generated::CLASSES);
+        let plain = |html: &str| {
+            od_generated::odoo_tools_mail__html2plaintext(&ctx, Args::new().pos(Value::str(html)))
+        };
+        let answers = include_str!("../tests/fixtures/plain.ndjson");
+        for line in answers.lines() {
+            let (html, expected): (String, String) = serde_json::from_str(line).unwrap();
+            let here = plain(&html).unwrap();
+            assert!(here.py_eq(&Value::str(&*expected)), "{html:?} {here:?}");
+        }
+        assert!(answers.lines().count() > 1500);
+        for untidy in [
+            "<p>a",
+            "a</p>",
+            "<p><div>a</div></p>",
+            "<a><a>b</a></a>",
+            "&euro;",
+            "<x>a</x>",
+        ] {
+            let refused = plain(untidy).unwrap_err();
+            assert_eq!(&*refused.kind, "NotLoweredError", "{untidy}");
         }
     }
 }

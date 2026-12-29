@@ -47,11 +47,3 @@ with open(os.environ["SAID_OUT"], "w", encoding="utf-8") as out:
         kept = str(field.convert_to_column(Markup(given), none) or "")
         out.write(json.dumps([given, kept], ensure_ascii=False) + "\n")
 print("SAID", len(seen))
-
-# What `html2plaintext` makes of the same messages: tests/fixtures/said_plain.ndjson.
-if os.environ.get("SAID_PLAIN_OUT"):
-    from odoo.tools import html2plaintext
-
-    with open(os.environ["SAID_PLAIN_OUT"], "w", encoding="utf-8") as out:
-        for given in sorted(seen):
-            out.write(json.dumps([given, html2plaintext(Markup(given))], ensure_ascii=False) + "\n")

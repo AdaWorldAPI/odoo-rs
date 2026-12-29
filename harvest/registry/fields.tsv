@@ -1606,6 +1606,45 @@ ir.model.fields.selection	create_uid	many2one	res.users					1											1	set nu
 ir.model.fields.selection	create_date	datetime						1											1		1		fields_temporal.Datetime	
 ir.model.fields.selection	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 ir.model.fields.selection	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.module.module	display_name	char					_compute_display_name								lang	shortdesc					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+ir.module.module	name	char						1											1		1		fields_textual.Char	{"required":true}
+ir.module.module	category_id	many2one	ir.module.category					1											1	set null	1		fields_relational.Many2one	{"index":true}
+ir.module.module	shortdesc	char						1											1		1		fields_textual.Char	{"translate":true}
+ir.module.module	summary	char						1											1		1		fields_textual.Char	{"translate":true}
+ir.module.module	description	text						1											1		1		fields_textual.Text	{"translate":true}
+ir.module.module	description_html	html					_get_desc									name,description					1		fields_textual.Html	{"prefetch":false}
+ir.module.module	author	char						1											1		1		fields_textual.Char	
+ir.module.module	maintainer	char						1											1		1		fields_textual.Char	
+ir.module.module	contributors	text						1											1		1		fields_textual.Text	
+ir.module.module	website	char						1											1		1		fields_textual.Char	
+ir.module.module	installed_version	char					_get_latest_version									name,name					1		fields_textual.Char	{"prefetch":false}
+ir.module.module	latest_version	char						1											1		1		fields_textual.Char	
+ir.module.module	published_version	char						1											1		1		fields_textual.Char	
+ir.module.module	url	char						1											1		1		fields_textual.Char	
+ir.module.module	sequence	integer						1					100						1				fields_numeric.Integer	{"aggregator":null}
+ir.module.module	dependencies_id	one2many	ir.module.module.dependency	module_id				1													1		fields_relational.One2many	{"prefetch":false}
+ir.module.module	country_ids	many2many	res.country					1									module_country:module_id:country_id		1				fields_relational.Many2many	{"prefetch":false}
+ir.module.module	exclusion_ids	one2many	ir.module.module.exclusion	module_id				1													1		fields_relational.One2many	{"prefetch":false}
+ir.module.module	auto_install	boolean						1											1				fields_misc.Boolean	
+ir.module.module	state	selection						1					"uninstallable"								1		fields_selection.Selection	{"_selection":{"uninstallable":"Uninstallable","uninstalled":"Not Installed","installed":"Installed","to upgrade":"To be upgraded","to remove":"To be removed","to install":"To be installed"},"index":true,"selection":[["uninstallable","Uninstallable"],["uninstalled","Not Installed"],["installed","Installed"],["to upgrade","To be upgraded"],["to remove","To be removed"],["to install","To be installed"]]}
+ir.module.module	demo	boolean						1					false						1		1		fields_misc.Boolean	
+ir.module.module	license	selection						1					"LGPL-3"						1		1		fields_selection.Selection	{"_selection":{"GPL-2":"GPL Version 2","GPL-2 or any later version":"GPL-2 or later version","GPL-3":"GPL Version 3","GPL-3 or any later version":"GPL-3 or later version","AGPL-3":"Affero GPL-3","LGPL-3":"LGPL Version 3","Other OSI approved licence":"Other OSI Approved License","OEEL-1":"Odoo Enterprise Edition License v1.0","OPL-1":"Odoo Proprietary License v1.0","Other proprietary":"Other Proprietary"},"selection":[["GPL-2","GPL Version 2"],["GPL-2 or any later version","GPL-2 or later version"],["GPL-3","GPL Version 3"],["GPL-3 or any later version","GPL-3 or later version"],["AGPL-3","Affero GPL-3"],["LGPL-3","LGPL Version 3"],["Other OSI approved licence","Other OSI Approved License"],["OEEL-1","Odoo Enterprise Edition License v1.0"],["OPL-1","Odoo Proprietary License v1.0"],["Other proprietary","Other Proprietary"]]}
+ir.module.module	menus_by_module	text					_get_views	1								name,state					1		fields_textual.Text	{"compute_sudo":true}
+ir.module.module	reports_by_module	text					_get_views	1								name,state					1		fields_textual.Text	{"compute_sudo":true}
+ir.module.module	views_by_module	text					_get_views	1								name,state					1		fields_textual.Text	{"compute_sudo":true}
+ir.module.module	application	boolean						1											1		1		fields_misc.Boolean	
+ir.module.module	icon	char						1											1				fields_textual.Char	
+ir.module.module	icon_image	binary					_get_icon_image								bin_size	icon,icon					1		fields_binary.Binary	{"attachment":false}
+ir.module.module	icon_flag	char					_get_icon_image									icon,icon					1		fields_textual.Char	{"prefetch":false}
+ir.module.module	to_buy	boolean						1					false						1				fields_misc.Boolean	
+ir.module.module	has_iap	boolean					_compute_has_iap														1		fields_misc.Boolean	{"prefetch":false}
+ir.module.module	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.module.module	create_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.module.module	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+ir.module.module	write_date	datetime						1											1		1		fields_temporal.Datetime	
+ir.module.module	imported	boolean						1											1				fields_misc.Boolean	
+ir.module.module	module_type	selection						1					"official"						1				fields_selection.Selection	{"_selection":{"official":"Official Apps","industries":"Industries"},"selection":[["official","Official Apps"],["industries","Industries"]]}
+ir.module.module	account_templates	binary					_compute_account_templates								bin_size	state					1		fields_binary.Binary	{"attachment":false,"exportable":false}
 ir.rule	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 ir.rule	name	char						1											1				fields_textual.Char	
 ir.rule	active	boolean						1					true						1				fields_misc.Boolean	

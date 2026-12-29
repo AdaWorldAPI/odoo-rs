@@ -169,20 +169,6 @@ pub fn cleaned(text: &str) -> Option<String> {
     (Said { frame, parts }).render().ok()
 }
 
-/// The text of a message without its markup, as `html2plaintext` gives it,
-/// for a message that is only words with one blank between them. Of any other
-/// it joins blanks and lines and numbers links by rules that are lxml's and
-/// its own, so `None` is all that is known here.
-pub fn plain(text: &str) -> Option<String> {
-    let framed = text
-        .strip_prefix(OPEN)
-        .and_then(|rest| rest.strip_suffix(CLOSE));
-    let said = unescaped(framed.unwrap_or(text))?;
-    let odd = |c: char| c.is_whitespace() && c != ' ';
-    let apart = said.starts_with(' ') || said.ends_with(' ') || said.contains("  ");
-    (!said.contains(odd) && !apart).then_some(said)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
