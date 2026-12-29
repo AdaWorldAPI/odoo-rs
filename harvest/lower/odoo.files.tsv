@@ -46,6 +46,7 @@ addons/account_payment/models/account_payment_method.py	7d64638d3e5c560a
 addons/account_payment/models/account_payment_method_line.py	04348e46a6752495
 addons/account_payment/models/payment_transaction.py	94e3bc1610f4b3d1
 addons/account_payment/wizards/account_payment_register.py	c689210cf5222769
+addons/account_payment/wizards/payment_link_wizard.py	d4e5074370fa4458
 addons/analytic/models/analytic_account.py	6e3b5a7a0465fb1b
 addons/analytic/models/analytic_distribution_model.py	4bcbc1a463580ba8
 addons/analytic/models/analytic_line.py	3bcbf962b024b3d0
@@ -73,7 +74,10 @@ addons/mail/models/models.py	0cdf50b9a6cde938
 addons/mail/models/res_company.py	51c2e9329321700f
 addons/mail/models/res_partner.py	a5eb1625c7b0970c
 addons/mail/models/res_users.py	90b5a8f52e12bd52
+addons/payment/const.py	792411ecac4fc799
 addons/payment/models/payment_transaction.py	3e97a088fe559b42
+addons/payment/utils.py	1b301806b9150f23
+addons/payment/wizards/payment_link_wizard.py	c091f2a00657c074
 addons/portal/models/portal_mixin.py	82c02fa93c583dea
 addons/product/models/product_catalog_mixin.py	bf662cd63f1689ef
 addons/product/models/product_category.py	8e45da18ccbc6dc9

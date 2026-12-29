@@ -890,6 +890,8 @@
 {"s":"odoo:mass_mailing/mail_thread.message_post_with_source","p":"virtually_overrides","o":"odoo:mail_thread.message_post_with_source","f":0.95,"c":0.9}
 {"s":"odoo:rating/mail_thread.unlink","p":"virtually_overrides","o":"odoo:mail_thread.unlink","f":0.95,"c":0.9}
 {"s":"odoo:mail_tracking_value","p":"has_callback","o":"ondelete:odoo:account/mail_tracking_value._except_audit_log","f":0.95,"c":0.9}
+{"s":"odoo:payment_link_wizard","p":"has_callback","o":"depends:odoo:sale/payment_link_wizard._compute_confirmation_message","f":0.95,"c":0.9}
+{"s":"odoo:payment_link_wizard","p":"has_callback","o":"depends:odoo:sale/payment_link_wizard._compute_warning_message","f":0.95,"c":0.9}
 {"s":"odoo:payment_aps/payment_transaction._compute_reference","p":"virtually_overrides","o":"odoo:payment_transaction._compute_reference","f":0.95,"c":0.9}
 {"s":"odoo:payment_asiapay/payment_transaction._compute_reference","p":"virtually_overrides","o":"odoo:payment_transaction._compute_reference","f":0.95,"c":0.9}
 {"s":"odoo:payment_ecpay/payment_transaction._compute_reference","p":"virtually_overrides","o":"odoo:payment_transaction._compute_reference","f":0.95,"c":0.9}

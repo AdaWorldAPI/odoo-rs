@@ -63,7 +63,7 @@ account.journal.create	INSTEAD	33	addons/account/models/account_journal.py:1021	
 account.journal.unlink	INSTEAD	40	addons/account/models/account_journal.py:717	invoices change no master data
 account.journal.write	INSTEAD	48	addons/account/models/account_journal.py:760	invoices change no master data
 account.move.line.invalidate_model	INSTEAD	1	addons/account/models/account_move_line.py:1668	od-orm forgets the moves too
-account.move.line.invalidate_recordset	INSTEAD	12	addons/account/models/account_move_line.py:1678	od-orm forgets the moves too
+account.move.line.invalidate_recordset	INSTEAD	13	addons/account/models/account_move_line.py:1678	od-orm forgets the moves too
 account.payment.term.copy_data	INSTEAD	3	addons/account/models/account_payment_term.py:275	invoices change no master data
 account.tax._message_log_repartition_lines	INSTEAD	1	addons/account/models/account_tax.py:427	nothing is said in the chatter here
 account.tax.copy_data	INSTEAD	3	addons/account/models/account_tax.py:696	invoices change no master data
@@ -87,12 +87,12 @@ contains	ORM	2	odoo/orm/environments.py:691	-
 convert	NOT_FOUND	1	-	undeclared
 copy	BASE+ORM	23	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549	-
 copy_data	BASE+MAIL+ORM	13	odoo/addons/base/models/res_users.py:684,addons/mail/models/mail_thread.py:414,odoo/orm/models.py:5425	-
-create	BASE+MAIL+ORE+ORM	91	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
+create	BASE+MAIL+ORE+ORM	92	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
 date	NOT_FOUND	6	-	-
-default_get	ORM	20	odoo/orm/models.py:1270	-
+default_get	ORM	21	odoo/orm/models.py:1270	-
 dictfetchall	SQL	4	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
 dumps	NOT_FOUND	1	-	undeclared
-encode	NOT_FOUND	14	-	-
+encode	NOT_FOUND	15	-	-
 env	NOT_FOUND	1	-	undeclared
 error	NOT_FOUND	3	-	undeclared
 exception	NOT_FOUND	2	-	undeclared
@@ -120,10 +120,10 @@ get_result	NOT_FOUND	1	-	undeclared
 getaddresses	NOT_FOUND	1	-	-
 getvalue	NOT_FOUND	1	-	undeclared
 guess_mimetype	NOT_FOUND	1	-	-
-hexdigest	NOT_FOUND	2	-	-
+hexdigest	NOT_FOUND	3	-	-
 invalidate_all	ORM	5	odoo/orm/environments.py:357	undeclared
 invalidate_model	ORM	5	odoo/orm/models.py:6727	-
-invalidate_recordset	ORM	15	odoo/orm/models.py:6742	-
+invalidate_recordset	ORM	16	odoo/orm/models.py:6742	-
 ir.actions.report.get_wkhtmltopdf_state	INSTEAD	1	odoo/addons/base/models/ir_actions_report.py:276	no program that makes a PDF is started here
 ir.model.create	INSTEAD	32	odoo/addons/base/models/ir_model.py:409	the schema does not change here
 ir.model.data.copy_data	INSTEAD	3	odoo/addons/base/models/ir_model.py:2336	the schema does not change here
@@ -211,6 +211,7 @@ odoo.orm.fields.Field.recompute	INSTEAD	-	odoo/orm/fields.py:1851	od-orm compute
 odoo.orm.fields.Field.write	INSTEAD	-	odoo/orm/fields.py:1501,odoo/orm/fields_binary.py:183,odoo/orm/fields_binary.py:284,odoo/orm/fields_properties.py:284,odoo/orm/fields_relational.py:400,odoo/orm/fields_relational.py:739,odoo/orm/fields_textual.py:301	od-orm writes the database
 odoo.orm.fields_textual.Html._convert	INSTEAD	-	odoo/orm/fields_textual.py:634	Odoo has lxml parse a text and write it anew without what is not safe
 odoo.addons.base.models.ir_qweb.keep_query	BY_HAND	-	odoo/addons/base/models/ir_qweb.py:507	object
+odoo.api.Environment	BY_HAND	-	odoo/orm/environments.py:40	odoo.Environment
 odoo.models.BaseModel	BY_HAND	-	odoo/orm/models.py:334	odoo.Model
 odoo.models.Model	BY_HAND	-	odoo/orm/models.py:7068	odoo.Model
 odoo.orm.models.BaseModel	BY_HAND	-	odoo/orm/models.py:334	odoo.Model

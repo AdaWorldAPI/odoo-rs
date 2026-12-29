@@ -22,6 +22,10 @@ for language in sorted(env["res.lang"].with_context(active_test=False).search([]
         known = code_translations.get_python_translations(module, language)
         for term in terms & known.keys():
             rows[module, term, known[term]].append(language)
+# One that no language has is said to be so: what is not here was not looked for.
+for module, terms in wanted.items():
+    for term in terms - {term for of, term, _ in rows if of == module}:
+        rows[module, term, term] = []
 with open(f"{harvest}/i18n.tsv", "w") as out:
     out.write(f"# Odoo {release.version} at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, the texts of odoo.terms.tsv in other languages. By scripts/oracle/export_terms.py.\n")
     out.write("module\tterm\tlanguages\ttranslation\n")
