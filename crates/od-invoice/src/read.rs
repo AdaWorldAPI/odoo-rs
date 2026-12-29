@@ -88,7 +88,7 @@ pub fn list(
     fields: &[&str],
     (offset, limit): (u32, u32),
 ) -> Done<Listed> {
-    within(tx, context, Some(company), &[], &[], |session| {
+    within(tx, context, Some(company), &[], |session, _| {
         let found = Args::new()
             .pos(session.argument(domain)?)
             .kw("offset", Value::Int(offset.into()))
@@ -121,7 +121,7 @@ pub fn document(
     if rows.get::<_, i64>(0) == 0 {
         return Ok(None);
     }
-    within(tx, context, Some(company), &[], &[id], |session| {
+    within(tx, context, Some(company), &[], |session, check| {
         let only = Value::tuple(vec![
             Value::str("id"),
             Value::str("="),
@@ -132,12 +132,13 @@ pub fn document(
         if session.ids(&found)?.is_empty() {
             return Ok(None);
         }
+        check(&[id])?;
         if kind == Kind::Electronic {
             let asked = Args::new()
                 .kw("filetype", Value::str("ubl"))
                 .kw("allow_fallback", Value::Bool(true));
             let given = session.act_at(&found, at::MOVE_ELECTRONIC, asked)?;
-            return electronic(&given);
+            return Ok(electronic(&given)?);
         }
         let mut data = Dict::default();
         let proforma = Value::Bool(kind == Kind::Proforma);
@@ -149,7 +150,7 @@ pub fn document(
         let reports = session.records("ir.actions.report", &[]);
         let given = session.call(&reports, "_render_qweb_html", asked)?;
         let Value::Tuple(parts) = &given else {
-            return Err(unexpected("a report", &given));
+            return Err(unexpected("a report", &given).into());
         };
         let html = parts.first().unwrap_or(&Value::None);
         Ok(Some(Document {

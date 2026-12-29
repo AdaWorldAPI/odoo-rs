@@ -127,7 +127,13 @@ impl Site {
     }
 
     pub async fn get(&self, uri: &str, cookie: &str) -> Answer {
+        self.get_for(uri, cookie, "document").await
+    }
+
+    /// Ask as a browser does for a page of its own, or for one in a frame.
+    pub async fn get_for(&self, uri: &str, cookie: &str, to: &str) -> Answer {
         let asked = Request::builder().uri(uri).header(header::COOKIE, cookie);
+        let asked = asked.header("sec-fetch-dest", to);
         let asked = asked.body(Body::empty()).unwrap();
         let answer = self.app.clone().oneshot(asked).await.unwrap();
         let (parts, body) = answer.into_parts();

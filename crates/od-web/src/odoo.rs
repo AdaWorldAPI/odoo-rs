@@ -17,6 +17,10 @@ use tokio::sync::Semaphore;
 const AT_ONCE: usize = 4;
 /// How long one waits for a turn, the connection and the answer.
 const PATIENCE: Duration = Duration::from_secs(30);
+/// How long the database works on one statement, and how long it waits for what
+/// somebody else holds. Who asked may be gone by then, but the turn is taken until
+/// the statement ends.
+const DEADLINES: &str = "SET LOCAL statement_timeout = '15s'; SET LOCAL lock_timeout = '5s'";
 /// Python of the Odoo that writes this database: 3.12.
 const PYTHON_MINOR: u8 = 12;
 
@@ -45,6 +49,11 @@ impl From<ActionError> for Failed {
     fn from(e: ActionError) -> Self {
         match e {
             ActionError::Refused(e) => Self::Refused(e.message),
+            // The database's own words, as that a statement took too long.
+            ActionError::Unsupported(what) if what.starts_with("psycopg2.") => {
+                eprintln!("od-web: the database: {what}");
+                Self::Away
+            }
             ActionError::Unsupported(what) => Self::Unsupported(what),
         }
     }
@@ -111,6 +120,7 @@ impl Odoo {
                 let tx = client.build_transaction();
                 let tx = tx.isolation_level(IsolationLevel::RepeatableRead).start();
                 let mut tx = tx.map_err(|e| away(&e))?;
+                tx.batch_execute(DEADLINES).map_err(|e| away(&e))?;
                 let done = ask(&mut tx);
                 // What was done to make a page is taken back.
                 tx.rollback().map_err(|e| away(&e))?;

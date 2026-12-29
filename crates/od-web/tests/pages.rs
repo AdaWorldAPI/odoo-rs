@@ -27,6 +27,11 @@ async fn nobody_sees_a_page_without_a_sign_in() {
             assert_eq!(answer.header(header::CACHE_CONTROL), "no-store");
         }
     }
+    // The sign-in is not for a frame.
+    let framed = site.get_for(PAGES[2], "", "iframe").await;
+    assert_eq!(framed.status, StatusCode::UNAUTHORIZED);
+    let policy = framed.header(header::CONTENT_SECURITY_POLICY);
+    assert!(policy.contains("frame-ancestors 'self'"), "{policy}");
     let health = site.get("/health", "").await;
     assert_eq!((health.status, &*health.body), (StatusCode::OK, "ok\n"));
     for sheet in ["themes", "zones", "pages", "document"] {

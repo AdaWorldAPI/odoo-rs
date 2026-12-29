@@ -336,8 +336,8 @@ pub fn ask(
         context,
         on.map(|on| on.company),
         ids,
-        moves,
-        |session| {
+        |session, check| {
+            check(moves)?;
             let mut args = Args::new();
             for (name, value) in keywords {
                 args = args.kw(name, session.argument(value)?);
@@ -359,15 +359,15 @@ pub fn ask(
     )
 }
 
-/// Run `program` in a session of the company, or of that of the moves `of`. The
-/// moves `checked` have nothing that is not here.
+/// Run `program` in a session of the company, or of that of the moves `of`. It is
+/// also given what refuses moves with something that is not here. That says what
+/// they have, so it is for those only that the user may see.
 fn within<T: Send>(
     tx: &mut Transaction<'_>,
     context: Context,
     company: Option<i32>,
     of: &[i32],
-    checked: &[i32],
-    program: impl FnOnce(&Session) -> R<T> + Send,
+    program: impl FnOnce(&Session, &dyn Fn(&[i32]) -> Done<()>) -> Done<T> + Send,
 ) -> Done<T> {
     let program = |database: Rc<dyn Database>| {
         let company = match company {
@@ -376,12 +376,14 @@ fn within<T: Send>(
         };
         let installed = guard::installed(&*database)?;
         guard::addons(&installed)?;
-        guard::check(&*database, &installed, company, MOVE, checked)?;
+        let check = |moves: &[i32]| guard::check(&*database, &installed, company, MOVE, moves);
+        // What the company has, before anything is done in it.
+        check(&[])?;
         let session = Session::new(context, company, &installed, &database)?;
         let why = guard::told(&guard::of_documents(&installed));
         let why = why.map_or(Value::None, Value::str);
         session.store.note(qweb::ASKED, 0, why);
-        Ok(program(&session)?)
+        program(&session, &check)
     };
     let program = |database| program(database).map_err(|e: ActionError| Raised::from(e));
     let done = server::serve(tx, context.filestore, program, |_, _| {});

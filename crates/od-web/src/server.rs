@@ -248,7 +248,7 @@ async fn moves(
     let found = site.odoo.moves(reader.user, wanted).await;
     let mut found = found.map_err(|e| failed(&e))?.ok_or_else(nothing)?;
     let lines = LINES as usize;
-    let more = found.listed.rows.len() > lines;
+    let more = found.listed.rows.len() > lines && place.page < PAGES;
     found.listed.rows.truncate(lines);
     let shown = pages::Moves {
         place: &place,
@@ -267,6 +267,12 @@ struct AsFile {
     file: Option<u8>,
 }
 
+/// Whether the browser asks for what a frame shows.
+fn in_a_frame(headers: &HeaderMap) -> bool {
+    let to = headers.get("sec-fetch-dest");
+    to.is_some_and(|to| to.as_bytes() == b"iframe")
+}
+
 async fn document(
     State(site): Shared,
     Path((company, id, word)): Path<(i32, i32, String)>,
@@ -281,7 +287,18 @@ async fn document(
             .insert(header::CONTENT_SECURITY_POLICY, policy);
         response
     };
-    let reader = reader(&site, &headers, &uri).await?;
+    let reader = match reader(&site, &headers, &uri).await {
+        Ok(reader) => reader,
+        // The provider's sign-in cannot stand in the half on the right.
+        Err(response) if response.status().is_redirection() && in_a_frame(&headers) => {
+            return Err(framed(notice(
+                StatusCode::UNAUTHORIZED,
+                "Nicht angemeldet",
+                "Bitte laden Sie die ganze Seite neu, um sich wieder anzumelden.",
+            )))
+        }
+        Err(response) => return Err(framed(response)),
+    };
     let way = pages::way(&word).filter(|way| site.rights.may(&reader.who, way.needs()));
     let way = way.ok_or_else(|| framed(nothing()))?;
     let found = site.odoo.document(reader.user, company, id, way.kind).await;

@@ -122,12 +122,12 @@ impl Rights {
             .visible_fields()
     }
 
-    /// Whether a page has the way to `what`, and its address answers.
+    /// Whether a page has the way to `what`, and its address answers: on one graph
+    /// of a move at least, as `visible` shows the fields of either.
     #[must_use]
     pub fn may(&self, who: &AuthenticatedUser, what: Operation<'_>) -> bool {
-        // The class of moves is the first of its graphs.
-        let (_, class) = ACCOUNT_MOVE_GRAPHS[0];
-        self.decide(who, class, what) != WideFieldMask::EMPTY
+        let mut graphs = ACCOUNT_MOVE_GRAPHS.iter();
+        graphs.any(|&(_, class)| self.decide(who, class, what.clone()) != WideFieldMask::EMPTY)
     }
 
     /// Of `fields` those that `who` may see, in their order.
@@ -205,6 +205,22 @@ mod tests {
         let write = Operation::Write { predicate: "name" };
         assert!(!rights.may(&somebody(&["1/b"]), write));
         assert!(!rights.may(&somebody(&["1/c"]), READ));
+    }
+
+    /// `name` stands on the second graph, and nothing here on the first.
+    #[test]
+    fn fields_of_one_graph_are_enough_for_a_way() {
+        let role = Role {
+            key: "a".to_owned(),
+            user: 5,
+        };
+        let shown = names(&["name"]);
+        let rights = Rights::new(vec![role], &shown).expect("it is known");
+        let who = somebody(&["1/a"]);
+        let seen = rights.visible(&who, &shown);
+        assert_eq!((seen.len(), seen[0].class), (1, 0x020E));
+        assert!(rights.may(&who, READ));
+        assert!(!rights.may(&who, Operation::Act { action: "post" }));
     }
 
     #[test]
