@@ -68,6 +68,7 @@ mail.notification	id	res_partner_id				mail_notification			base
 mail.scheduled.message	id					mail_scheduled_message			base	
 mail.template	user_id, name, id	name	active			mail_template			base mail.render.mixin template.reset.mixin	{"model":["_onchange_model"]}
 mail.tracking.value	id DESC	field_id				mail_tracking_value			base	
+payment.link.wizard	id			1		payment_link_wizard			base	
 payment.provider	module_state, state desc, sequence, name	name				payment_provider			base	{"company_id":["_onchange_company_block_if_existing_transactions"],"state":["_onchange_state_switch_is_published","_onchange_state_warn_before_disabling_tokens"]}
 payment.token	partner_id, id desc		active			payment_token			base	
 product.attribute	sequence, id	name	active			product_attribute			base	{"display_type":["_onchange_display_type"]}

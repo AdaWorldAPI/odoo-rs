@@ -713,6 +713,15 @@ named = [
     "account.move.onchange", "account.move.open_adjusting_entries", "account.move.open_adjusting_entry_origin_moves", "account.move.open_created_caba_entries",
     "account.move.open_payments", "account.move.open_reconcile_view", "account.move.preview_invoice", "account.move.refresh_invoice_currency_rate",
     "account.move.set_moves_checked",
+    # The link to pay an invoice: what `_get_portal_payment_link` creates and reads.
+    "payment.link.wizard._compute_company_id",
+    "payment.link.wizard._compute_display_open_installments",
+    "payment.link.wizard._compute_epd_info",
+    "payment.link.wizard._compute_invoice_amount_due",
+    "payment.link.wizard._compute_link",
+    "payment.link.wizard._compute_open_installments_preview",
+    "payment.link.wizard._compute_warning_message",
+    "payment.link.wizard.default_get",
     # What the registry names of the models that an action gives back or opens.
     "account.move.send.batch.wizard._check_move_ids_constraints", "account.move.send.batch.wizard._compute_alerts",
    
@@ -919,6 +928,10 @@ modules = [
     { name = "odoo.addons.account_payment.models.account_payment_method", path = "addons/account_payment/models/account_payment_method.py" },
     { name = "odoo.addons.account_payment.models.account_move", path = "addons/account_payment/models/account_move.py" },
     { name = "odoo.addons.account_payment.models.account_payment", path = "addons/account_payment/models/account_payment.py" },
+    { name = "odoo.addons.payment.utils", path = "addons/payment/utils.py" },
+    { name = "odoo.addons.payment.const", path = "addons/payment/const.py" },
+    { name = "odoo.addons.payment.wizards.payment_link_wizard", path = "addons/payment/wizards/payment_link_wizard.py" },
+    { name = "odoo.addons.account_payment.wizards.payment_link_wizard", path = "addons/account_payment/wizards/payment_link_wizard.py" },
     { name = "odoo.addons.account_payment.wizards.account_payment_register", path = "addons/account_payment/wizards/account_payment_register.py" },
     { name = "odoo.addons.account.models.account_partial_reconcile", path = "addons/account/models/account_partial_reconcile.py" },
 ]
@@ -968,6 +981,7 @@ model = "base"
 "odoo.tools.DEFAULT_SERVER_DATETIME_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATETIME_FORMAT"
 "odoo.fields.Command" = "odoo.orm.commands.Command"
 "odoo.api.NewId" = "odoo.orm.identifiers.NewId"
+"odoo.api.Environment" = "odoo.Environment"
 "odoo.fields.Domain" = "odoo.orm.domains.Domain"
 "odoo.orm.decorators" = "odoo.api"
 # No attachment here is a message of Python's email package.

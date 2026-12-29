@@ -892,6 +892,8 @@ mail.thread	message_post	method	rating	addons/rating/models/mail_thread.py:165
 mail.thread	message_post_with_source	method	mass_mailing	addons/mass_mailing/models/mail_thread.py:39
 mail.thread	unlink	method	rating	addons/rating/models/mail_thread.py:18
 mail.tracking.value	_except_audit_log	ondelete	account	addons/account/models/mail_tracking_value.py:9
+payment.link.wizard	_compute_confirmation_message	depends	sale	addons/sale/wizard/payment_link_wizard.py:16
+payment.link.wizard	_compute_warning_message	depends	sale	addons/sale/wizard/payment_link_wizard.py:24
 payment.transaction	_compute_reference	method	payment_aps	addons/payment_aps/models/payment_transaction.py:19
 payment.transaction	_compute_reference	method	payment_asiapay	addons/payment_asiapay/models/payment_transaction.py:19
 payment.transaction	_compute_reference	method	payment_ecpay	addons/payment_ecpay/models/payment_transaction.py:15

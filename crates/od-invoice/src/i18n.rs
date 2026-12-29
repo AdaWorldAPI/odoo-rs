@@ -45,6 +45,25 @@ pub(crate) fn text(module: &str, language: &str, term: &str) -> Option<&'static 
 mod tests {
     use super::*;
 
+    /// Without its row a text would stay English and nobody would know, so
+    /// `scripts/oracle/export_terms.py` runs after the slice has got another.
+    #[test]
+    fn every_term_was_looked_for() {
+        let terms = include_str!("../../../harvest/lower/odoo.terms.tsv");
+        let known: std::collections::HashSet<_> =
+            rows().flatten().map(|(of, term, ..)| (of, term)).collect();
+        let terms = terms.lines().filter(|line| !line.starts_with('#'));
+        let missing: Vec<_> = terms
+            .filter(|line| {
+                let (module, term) = line.split_once('\t').unwrap();
+                let addon = module.strip_prefix("odoo.addons.");
+                let addon = addon.map_or("base", |rest| rest.split('.').next().unwrap());
+                !known.contains(&(addon, serde_json::from_str(term).unwrap()))
+            })
+            .collect();
+        assert!(missing.is_empty(), "{missing:#?}");
+    }
+
     #[test]
     fn a_term_has_a_text_in_each_language_that_odoo_has() {
         assert!(rows().all(|row| row.is_some()));
@@ -58,7 +77,7 @@ mod tests {
         assert_eq!(text("base", "fr_FR", term), None);
         assert_eq!(text("account", "fr_FR", "No such term"), None);
         let label = |language| text("web.external_layout_standard", language, "Tax ID");
-        assert_eq!(label("fr_FR"), Some("Numéro de TVA"));
+        assert_eq!(label("fr_FR"), Some("N° TVA"));
         assert_eq!(label("en_US"), None);
     }
 }

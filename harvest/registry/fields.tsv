@@ -2019,6 +2019,28 @@ mail.tracking.value	create_uid	many2one	res.users					1											1	set null	1		
 mail.tracking.value	create_date	datetime						1											1		1		fields_temporal.Datetime	
 mail.tracking.value	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 mail.tracking.value	write_date	datetime						1											1		1		fields_temporal.Datetime	
+payment.link.wizard	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
+payment.link.wizard	res_model	char						1											1				fields_textual.Char	{"required":true}
+payment.link.wizard	res_id	integer						1											1				fields_numeric.Integer	{"required":true}
+payment.link.wizard	amount	monetary						1			currency_id								1				fields_numeric.Monetary	{"required":true}
+payment.link.wizard	amount_max	monetary						1			currency_id								1				fields_numeric.Monetary	
+payment.link.wizard	currency_id	many2one	res.currency					1											1	set null			fields_relational.Many2one	
+payment.link.wizard	partner_id	many2one	res.partner					1											1	set null			fields_relational.Many2one	
+payment.link.wizard	partner_email	char				partner_id.email										partner_id.email					1	?	fields_textual.Char	{"compute_sudo":true,"prefetch":false}
+payment.link.wizard	link	char					_compute_link									amount,currency_id,partner_id,company_id					1		fields_textual.Char	{"prefetch":false}
+payment.link.wizard	company_id	many2one	res.company				_compute_company_id									res_model,res_id					1		fields_relational.Many2one	{"prefetch":false}
+payment.link.wizard	warning_message	char					_compute_warning_message									amount,amount_max					1		fields_textual.Char	{"prefetch":false}
+payment.link.wizard	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+payment.link.wizard	create_date	datetime						1											1		1		fields_temporal.Datetime	
+payment.link.wizard	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+payment.link.wizard	write_date	datetime						1											1		1		fields_temporal.Datetime	
+payment.link.wizard	invoice_amount_due	monetary					_compute_invoice_amount_due				currency_id					amount_max					1		fields_numeric.Monetary	{"prefetch":false}
+payment.link.wizard	open_installments	json						1											1				fields_misc.Json	{"export_string_translation":false}
+payment.link.wizard	open_installments_preview	html					_compute_open_installments_preview									open_installments					1		fields_textual.Html	{"export_string_translation":false,"prefetch":false}
+payment.link.wizard	display_open_installments	boolean					_compute_display_open_installments									open_installments					1		fields_misc.Boolean	{"prefetch":false}
+payment.link.wizard	has_eligible_epd	boolean						1											1				fields_misc.Boolean	
+payment.link.wizard	discount_date	date						1											1				fields_temporal.Date	
+payment.link.wizard	epd_info	char					_compute_epd_info									amount					1		fields_textual.Char	{"prefetch":false}
 payment.provider	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 payment.provider	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
 payment.provider	sequence	integer						1											1				fields_numeric.Integer	{"aggregator":null}

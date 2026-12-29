@@ -155,6 +155,10 @@
 //! - `addons/account_payment/models/account_payment_method.py`
 //! - `addons/account_payment/models/account_move.py`
 //! - `addons/account_payment/models/account_payment.py`
+//! - `addons/payment/utils.py`
+//! - `addons/payment/const.py`
+//! - `addons/payment/wizards/payment_link_wizard.py`
+//! - `addons/account_payment/wizards/payment_link_wizard.py`
 //! - `addons/account_payment/wizards/account_payment_register.py`
 //! - `addons/account/models/account_partial_reconcile.py`
 #![cfg_attr(rustfmt, rustfmt_skip)]
@@ -11919,6 +11923,47 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "account.move._get_default_currency_rate_date")
+}
+
+/// `account.move._get_default_payment_link_values`, addons/account_payment/models/account_move.py:137-169
+pub fn account_move___get_default_payment_link_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_default_payment_link_values", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_additional_info = rt::Value::Unbound;
+let mut l_amount_max = rt::Value::Unbound;
+let mut l_data = rt::Value::Unbound;
+let mut l_installment = rt::Value::Unbound;
+let mut l_installment_state = rt::Value::Unbound;
+let mut l_next_amount_to_pay = rt::Value::Unbound;
+let mut l_next_payment_values = rt::Value::Unbound;
+let mut l_open_installments = rt::Value::Unbound;
+l_next_payment_values = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_invoice_next_payment_values", rt::Args::new())?;
+l_amount_max = rt::ops::call_method(ctx, &rt::call::load(&l_next_payment_values, "next_payment_values")?, "get", rt::Args::new().pos(rt::Value::str("amount_due")))?;
+l_additional_info = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
+l_open_installments = rt::Value::list(vec![]);
+l_installment_state = rt::ops::call_method(ctx, &rt::call::load(&l_next_payment_values, "next_payment_values")?, "get", rt::Args::new().pos(rt::Value::str("installment_state")))?;
+l_next_amount_to_pay = rt::ops::call_method(ctx, &rt::call::load(&l_next_payment_values, "next_payment_values")?, "get", rt::Args::new().pos(rt::Value::str("next_amount_to_pay")))?;
+if { let c2 = rt::call::load(&l_installment_state, "installment_state")?; let c3 = rt::Value::tuple(vec![rt::Value::str("next"), rt::Value::str("overdue")]); rt::ops::contains(ctx, &c3, &c2)? } {
+l_open_installments = rt::Value::list(vec![]);
+{
+let mut it4 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_next_payment_values, "next_payment_values")?, "get", rt::Args::new().pos(rt::Value::str("not_reconciled_installments")))?)?;
+while let Some(v5) = it4.next()? {
+l_installment = v5;
+l_data = { let mut d6 = rt::Dict::default(); d6.insert(rt::Value::str("type"), rt::ops::getitem(ctx, &rt::call::load(&l_installment, "installment")?, &rt::Value::str("type"))?)?; d6.insert(rt::Value::str("number"), rt::ops::getitem(ctx, &rt::call::load(&l_installment, "installment")?, &rt::Value::str("number"))?)?; d6.insert(rt::Value::str("amount"), rt::ops::getitem(ctx, &rt::call::load(&l_installment, "installment")?, &rt::Value::str("amount_residual_currency_unsigned"))?)?; d6.insert(rt::Value::str("date_maturity"), self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_installment, "installment")?, &rt::Value::str("date_maturity"))?))?)?; rt::Value::dict(d6) };
+rt::ops::call_method(ctx, &rt::call::load(&l_open_installments, "open_installments")?, "append", rt::Args::new().pos(rt::call::load(&l_data, "data")?))?;
+}
+}
+} else if { let c7 = rt::call::load(&l_installment_state, "installment_state")?; let c8 = rt::Value::str("epd"); rt::ops::eq(&c7, &c8)? } {
+l_amount_max = rt::call::load(&l_next_amount_to_pay, "next_amount_to_pay")?;
+rt::ops::call_method(ctx, &rt::call::load(&l_additional_info, "additional_info")?, "update", rt::Args::new().pos({ let mut d9 = rt::Dict::default(); d9.insert(rt::Value::str("has_eligible_epd"), rt::Value::Bool(true))?; d9.insert(rt::Value::str("discount_date"), rt::ops::call_method(ctx, &rt::call::load(&l_next_payment_values, "next_payment_values")?, "get", rt::Args::new().pos(rt::Value::str("discount_date")))?)?; rt::Value::dict(d9) }))?;
+}
+return Ok({ let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "id")?)?; d10.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "id")?)?; d10.insert(rt::Value::str("open_installments"), rt::call::load(&l_open_installments, "open_installments")?)?; d10.insert(rt::Value::str("amount"), rt::call::load(&l_next_amount_to_pay, "next_amount_to_pay")?)?; d10.insert(rt::Value::str("amount_max"), rt::call::load(&l_amount_max, "amount_max")?)?; rt::ops::update(&mut d10, &rt::call::load(&l_additional_info, "additional_info")?)?; rt::Value::dict(d10) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "account.move._get_default_payment_link_values")
 }
 
 /// `account.move._get_default_read_fields`, addons/account/models/account_move.py:3820-3823
@@ -30624,7 +30669,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._description`, addons/account/models/account_partial_reconcile.py:12-12
 pub fn account_partial_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._description#155.332", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._description#159.332", |ctx| {
 Ok(rt::Value::str("Partial Reconcile"))
 })?, args)
 }
@@ -30797,7 +30842,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._name`, addons/account/models/account_partial_reconcile.py:11-11
 pub fn account_partial_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._name#155.292", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._name#159.292", |ctx| {
 Ok(rt::Value::str("account.partial.reconcile"))
 })?, args)
 }
@@ -57200,7 +57245,7 @@ Ok(rt::Value::str("Email Thread"))
 
 /// `mail.thread._encode_link`, addons/mail/models/mail_thread.py:4507-4512. Not lowered.
 pub fn mail_thread___encode_link(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("mail.thread._encode_link: name_not_resolved (hmac.new) at addons/mail/models/mail_thread.py:4511")
+    rt::call::not_lowered("mail.thread._encode_link: name_not_resolved (hashlib.sha1) at addons/mail/models/mail_thread.py:4511")
 }
 
 /// `mail.thread._fallback_lang`, addons/mail/models/mail_thread.py:506-509
@@ -61193,6 +61238,438 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "mail.tracking.value._tracking_value_format_model")
 }
 
+/// `payment.link.wizard._compute_company_id`, addons/payment/wizards/payment_link_wizard.py:48-52
+pub fn payment_link_wizard___compute_company_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_company_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_link = rt::Value::Unbound;
+let mut l_record = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_link = v2;
+l_record = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_link, "link")?, "res_model")?)?, "browse", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_link, "link")?, "res_id")?))?;
+{
+let v5 = if { let c3 = rt::Value::str("company_id"); let c4 = rt::call::load(&l_record, "record")?; rt::ops::contains(ctx, &c4, &c3)? } { rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, "company_id")? } else { rt::Value::Bool(false) };
+rt::ops::setattr(ctx, &rt::call::load(&l_link, "link")?, "company_id", v5.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._compute_company_id")
+}
+
+/// `payment.link.wizard._compute_display_open_installments`, addons/account_payment/wizards/payment_link_wizard.py:68-73
+pub fn payment_link_wizard___compute_display_open_installments(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_display_open_installments", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_installments = rt::Value::Unbound;
+let mut l_wizard = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_wizard = v2;
+l_installments = { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "open_installments")?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::list(vec![]) } };
+{
+let v6 = rt::Value::Bool({ let c4 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_installments, "installments")?))?; let c5 = rt::Value::Int(1); rt::ops::gt(&c4, &c5)? });
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "display_open_installments", v6.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._compute_display_open_installments")
+}
+
+/// `payment.link.wizard._compute_epd_info`, addons/account_payment/wizards/payment_link_wizard.py:60-66
+pub fn payment_link_wizard___compute_epd_info(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_epd_info", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_msg = rt::Value::Unbound;
+let mut l_wizard = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_wizard = v2;
+{
+let v3 = rt::Value::str("");
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "epd_info", v3.clone())?;
+}
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "has_eligible_epd")?)?) && ({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "amount")?; let c5 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "invoice_amount_due")?; rt::ops::eq(&c4, &c5)? })) {
+l_msg = rt::translate::told(ctx, "odoo.addons.account_payment.wizards.payment_link_wizard", rt::Args::new().pos(rt::Value::str("A discount will be applied if the customer pays before %s included.")).pos(self::odoo_tools_misc__format_date(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "env")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "discount_date")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+{
+let v6 = rt::call::load(&l_msg, "msg")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "epd_info", v6.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._compute_epd_info")
+}
+
+/// `payment.link.wizard._compute_invoice_amount_due`, addons/account_payment/wizards/payment_link_wizard.py:35-38
+pub fn payment_link_wizard___compute_invoice_amount_due(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_invoice_amount_due", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_wizard = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_wizard = v2;
+{
+let v3 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "amount_max")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "invoice_amount_due", v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._compute_invoice_amount_due")
+}
+
+/// `payment.link.wizard._compute_link`, addons/payment/wizards/payment_link_wizard.py:54-65
+pub fn payment_link_wizard___compute_link(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_link", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_anchor = rt::Value::Unbound;
+let mut l_base_url = rt::Value::Unbound;
+let mut l_payment_link = rt::Value::Unbound;
+let mut l_query_params = rt::Value::Unbound;
+let mut l_related_document = rt::Value::Unbound;
+let mut l_url = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_payment_link = v2;
+l_related_document = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::ops::attr(ctx, &rt::call::load(&l_payment_link, "payment_link")?, "res_model")?)?, "browse", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_payment_link, "payment_link")?, "res_id")?))?;
+l_base_url = rt::ops::call_method(ctx, &rt::call::load(&l_related_document, "related_document")?, "get_base_url", rt::Args::new())?;
+l_url = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_prepare_url", rt::Args::new().pos(rt::call::load(&l_base_url, "base_url")?).pos(rt::call::load(&l_related_document, "related_document")?))?;
+l_query_params = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_prepare_query_params", rt::Args::new().pos(rt::call::load(&l_related_document, "related_document")?))?;
+l_anchor = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_prepare_anchor", rt::Args::new())?;
+if { let c3 = rt::Value::str("?"); let c4 = rt::call::load(&l_url, "url")?; rt::ops::contains(ctx, &c4, &c3)? } {
+{
+let v5 = rt::Value::str([rt::format::text(&rt::call::load(&l_url, "url")?)?, "&".to_string(), rt::format::text(&self::odoo__monkeypatches_werkzeug__url_encode(ctx, rt::Args::new().pos(rt::call::load(&l_query_params, "query_params")?))?)?, rt::format::text(&rt::call::load(&l_anchor, "anchor")?)?].concat());
+rt::ops::setattr(ctx, &rt::call::load(&l_payment_link, "payment_link")?, "link", v5.clone())?;
+}
+} else {
+{
+let v6 = rt::Value::str([rt::format::text(&rt::call::load(&l_url, "url")?)?, "?".to_string(), rt::format::text(&self::odoo__monkeypatches_werkzeug__url_encode(ctx, rt::Args::new().pos(rt::call::load(&l_query_params, "query_params")?))?)?, rt::format::text(&rt::call::load(&l_anchor, "anchor")?)?].concat());
+rt::ops::setattr(ctx, &rt::call::load(&l_payment_link, "payment_link")?, "link", v6.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._compute_link")
+}
+
+/// `payment.link.wizard._compute_open_installments_preview`, addons/account_payment/wizards/payment_link_wizard.py:40-58
+pub fn payment_link_wizard___compute_open_installments_preview(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_open_installments_preview", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_installment = rt::Value::Unbound;
+let mut l_preview = rt::Value::Unbound;
+let mut l_wizard = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_wizard = v2;
+l_preview = rt::Value::str("");
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "display_open_installments")?)? {
+{
+let mut it3 = rt::builtins::iterate(ctx, &{ let b4 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "open_installments")?; if rt::ops::truth(&b4)? { b4 } else { rt::Value::list(vec![]) } })?;
+while let Some(v5) = it3.next()? {
+l_installment = v5;
+l_preview = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_preview, "preview")?, &rt::Value::str("<div>"))?;
+l_preview = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_preview, "preview")?, &rt::translate::told(ctx, "odoo.addons.account_payment.wizards.payment_link_wizard", rt::Args::new().pos(rt::Value::str("#%(number)s - Installment of <strong>%(amount)s</strong> due on <strong class=\"text-primary\">%(date)s</strong>")).kw("number", rt::ops::getitem(ctx, &rt::call::load(&l_installment, "installment")?, &rt::Value::str("number"))?).kw("amount", self::odoo_tools_misc__formatLang(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?).pos(rt::ops::getitem(ctx, &rt::call::load(&l_installment, "installment")?, &rt::Value::str("amount"))?).kw("currency_obj", rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "currency_id")?))?).kw("date", rt::ops::getitem(ctx, &rt::call::load(&l_installment, "installment")?, &rt::Value::str("date_maturity"))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?)?;
+l_preview = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_preview, "preview")?, &rt::Value::str("</div>"))?;
+}
+}
+}
+{
+let v6 = rt::call::load(&l_preview, "preview")?;
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "open_installments_preview", v6.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._compute_open_installments_preview")
+}
+
+/// `payment.link.wizard._compute_warning_message`, addons/payment/wizards/payment_link_wizard.py:37-46
+pub fn payment_link_wizard___compute_warning_message__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_warning_message", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_wizard = rt::Value::Unbound;
+{
+let v1 = rt::Value::str("");
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, "warning_message", v1.clone())?;
+}
+{
+let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v3) = it2.next()? {
+l_wizard = v3;
+if { let c4 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "amount_max")?; let c5 = rt::Value::Int(0); rt::ops::le(&c4, &c5)? } {
+{
+let v6 = rt::translate::told(ctx, "odoo.addons.payment.wizards.payment_link_wizard", rt::Args::new().pos(rt::Value::str("There is nothing to be paid.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "warning_message", v6.clone())?;
+}
+} else if { let c7 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "amount")?; let c8 = rt::Value::Int(0); rt::ops::le(&c7, &c8)? } {
+{
+let v9 = rt::translate::told(ctx, "odoo.addons.payment.wizards.payment_link_wizard", rt::Args::new().pos(rt::Value::str("Please set a positive amount.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "warning_message", v9.clone())?;
+}
+} else if { let c10 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "amount")?; let c11 = rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "amount_max")?; rt::ops::gt(&c10, &c11)? } {
+{
+let v12 = rt::translate::told(ctx, "odoo.addons.payment.wizards.payment_link_wizard", rt::Args::new().pos(rt::Value::str("Please set an amount lower than %s.")).pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "currency_id")?, "format", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "amount_max")?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "warning_message", v12.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._compute_warning_message")
+}
+
+/// `payment.link.wizard._compute_warning_message`, addons/account_payment/wizards/payment_link_wizard.py:29-33
+pub fn payment_link_wizard___compute_warning_message(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::payment_link_wizard___compute_warning_message__0(ctx, args);
+    }
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_warning_message", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_wizard = rt::Value::Unbound;
+self::payment_link_wizard___compute_warning_message__0(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_wizard = v2;
+if ((!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_wizard, "wizard")?, "warning_message")?)?)) && (!(rt::ops::truth(&self::odoo_tools_misc__str2bool(ctx, rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("ir.config_parameter"))?, "sudo", rt::Args::new())?, "get_param", rt::Args::new().pos(rt::Value::str("account_payment.enable_portal_payment")))?))?)?))) {
+{
+let v3 = rt::translate::told(ctx, "odoo.addons.account_payment.wizards.payment_link_wizard", rt::Args::new().pos(rt::Value::str("Online payment option is not enabled in Configuration.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_wizard, "wizard")?, "warning_message", v3.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._compute_warning_message")
+}
+
+/// `payment.link.wizard._description`, addons/payment/wizards/payment_link_wizard.py:12-12
+pub fn payment_link_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("payment.link.wizard._description#156.287", |ctx| {
+Ok(rt::Value::str("Generate Payment Link"))
+})?, args)
+}
+
+/// `payment.link.wizard._name`, addons/payment/wizards/payment_link_wizard.py:11-11
+pub fn payment_link_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("payment.link.wizard._name#156.253", |ctx| {
+Ok(rt::Value::str("payment.link.wizard"))
+})?, args)
+}
+
+/// `payment.link.wizard._prepare_access_token`, addons/payment/wizards/payment_link_wizard.py:94-98
+pub fn payment_link_wizard___prepare_access_token__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_access_token", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+return Ok(self::odoo_addons_payment_utils__generate_access_token(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "id")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "id")?).kw("env", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._prepare_access_token")
+}
+
+/// `payment.link.wizard._prepare_access_token`, addons/account_payment/wizards/payment_link_wizard.py:96-102
+pub fn payment_link_wizard___prepare_access_token(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::payment_link_wizard___prepare_access_token__0(ctx, args);
+    }
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_access_token", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+l_res = self::payment_link_wizard___prepare_access_token__0(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?;
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "res_model")?; let c2 = rt::Value::str("account.move"); !rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::call::load(&l_res, "res")?);
+}
+return Ok(self::odoo_addons_payment_utils__generate_access_token(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "res_id")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?).kw("env", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._prepare_access_token")
+}
+
+/// `payment.link.wizard._prepare_anchor`, addons/payment/wizards/payment_link_wizard.py:100-109
+pub fn payment_link_wizard___prepare_anchor__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_anchor", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+return Ok(rt::Value::str(""));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._prepare_anchor")
+}
+
+/// `payment.link.wizard._prepare_anchor`, addons/account_payment/wizards/payment_link_wizard.py:104-110
+pub fn payment_link_wizard___prepare_anchor(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::payment_link_wizard___prepare_anchor__0(ctx, args);
+    }
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_anchor", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+l_res = self::payment_link_wizard___prepare_anchor__0(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?;
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "res_model")?; let c2 = rt::Value::str("account.move"); !rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::call::load(&l_res, "res")?);
+}
+return Ok(rt::Value::str("#portal_pay"));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._prepare_anchor")
+}
+
+/// `payment.link.wizard._prepare_query_params`, addons/payment/wizards/payment_link_wizard.py:76-92
+pub fn payment_link_wizard___prepare_query_params__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_query_params", args);
+let mut l_self = p.required("self")?;
+let mut l_related_document = p.required("related_document")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "ensure_one", rt::Args::new())?;
+return Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("amount"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?)?; d1.insert(rt::Value::str("access_token"), rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_prepare_access_token", rt::Args::new())?)?; d1.insert(rt::Value::str("currency_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "currency_id")?, "id")?)?; d1.insert(rt::Value::str("partner_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "partner_id")?, "id")?)?; d1.insert(rt::Value::str("company_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "company_id")?, "id")?)?; rt::Value::dict(d1) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._prepare_query_params")
+}
+
+/// `payment.link.wizard._prepare_query_params`, addons/account_payment/wizards/payment_link_wizard.py:83-94
+pub fn payment_link_wizard___prepare_query_params(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::payment_link_wizard___prepare_query_params__0(ctx, args);
+    }
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_query_params", args);
+let mut l_self = p.required("self")?;
+let mut l_related_document = p.required("related_document")?;
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+l_res = self::payment_link_wizard___prepare_query_params__0(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_related_document, "related_document")?))?;
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "res_model")?; let c2 = rt::Value::str("account.move"); !rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::call::load(&l_res, "res")?);
+}
+return Ok({ let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("move_id"), rt::ops::attr(ctx, &rt::call::load(&l_related_document, "related_document")?, "id")?)?; d3.insert(rt::Value::str("amount"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "amount")?)?; d3.insert(rt::Value::str("payment_token"), rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_prepare_access_token", rt::Args::new())?)?; d3.insert(rt::Value::str("payment"), rt::Value::Bool(true))?; rt::Value::dict(d3) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._prepare_query_params")
+}
+
+/// `payment.link.wizard._prepare_url`, addons/payment/wizards/payment_link_wizard.py:67-74
+pub fn payment_link_wizard___prepare_url__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_url", args);
+let mut l_self = p.required("self")?;
+let mut l_base_url = p.required("base_url")?;
+let mut l_related_document = p.required("related_document")?;
+p.finish()?;
+return Ok(rt::Value::str([rt::format::text(&rt::call::load(&l_base_url, "base_url")?)?, "/payment/pay".to_string()].concat()));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._prepare_url")
+}
+
+/// `payment.link.wizard._prepare_url`, addons/account_payment/wizards/payment_link_wizard.py:75-81
+pub fn payment_link_wizard___prepare_url(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "account_payment")? {
+        return self::payment_link_wizard___prepare_url__0(ctx, args);
+    }
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_url", args);
+let mut l_self = p.required("self")?;
+let mut l_base_url = p.required("base_url")?;
+let mut l_related_document = p.required("related_document")?;
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+l_res = self::payment_link_wizard___prepare_url__0(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_base_url, "base_url")?).pos(rt::call::load(&l_related_document, "related_document")?))?;
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "res_model")?; let c2 = rt::Value::str("account.move"); !rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::call::load(&l_res, "res")?);
+}
+return Ok(rt::Value::str([rt::format::text(&rt::call::load(&l_base_url, "base_url")?)?, "/".to_string(), rt::format::text(&rt::ops::call_method(ctx, &rt::call::load(&l_related_document, "related_document")?, "get_portal_url", rt::Args::new())?)?].concat()));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard._prepare_url")
+}
+
+/// `payment.link.wizard.default_get`, addons/payment/wizards/payment_link_wizard.py:14-24
+pub fn payment_link_wizard__default_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("default_get", args);
+let mut l_self = p.required("self")?;
+let mut l_fields = p.required("fields")?;
+p.finish()?;
+let mut l_res = rt::Value::Unbound;
+let mut l_res_id = rt::Value::Unbound;
+let mut l_res_model = rt::Value::Unbound;
+l_res = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "default_get", rt::Args::new().pos(rt::call::load(&l_fields, "fields")?))?;
+l_res_id = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("active_id")))?;
+l_res_model = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("active_model")))?;
+if ((rt::ops::truth(&rt::call::load(&l_res_id, "res_id")?)?) && (rt::ops::truth(&rt::call::load(&l_res_model, "res_model")?)?)) {
+rt::ops::call_method(ctx, &rt::call::load(&l_res, "res")?, "update", rt::Args::new().pos({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("res_model"), rt::call::load(&l_res_model, "res_model")?)?; d1.insert(rt::Value::str("res_id"), rt::call::load(&l_res_id, "res_id")?)?; rt::Value::dict(d1) }))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_res, "res")?, "update", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::call::load(&l_res_model, "res_model")?)?, "browse", rt::Args::new().pos(rt::call::load(&l_res_id, "res_id")?))?, "_get_default_payment_link_values", rt::Args::new())?))?;
+}
+return Ok(rt::call::load(&l_res, "res")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.link.wizard.default_get")
+}
+
 /// `payment.transaction._charge_with_token`, addons/payment/models/payment_transaction.py:561-574
 pub fn payment_transaction___charge_with_token(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -61470,6 +61947,21 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "payment.transaction._get_sent_message")
+}
+
+/// `payment.transaction._get_specific_create_values`, addons/payment/models/payment_transaction.py:223-236
+pub fn payment_transaction___get_specific_create_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_specific_create_values", args);
+let mut l_self = p.required("self")?;
+let mut l_provider_code = p.required("provider_code")?;
+let mut l_values = p.required("values")?;
+p.finish()?;
+return Ok(rt::builtins::call(ctx, "dict", rt::Args::new())?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "payment.transaction._get_specific_create_values")
 }
 
 /// `payment.transaction._log_message_on_linked_documents`, addons/payment/models/payment_transaction.py:1180-1191
@@ -61818,9 +62310,46 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "payment.transaction._update_state")
 }
 
-/// `payment.transaction.create`, addons/payment/models/payment_transaction.py:178-221. Not lowered.
-pub fn payment_transaction__create(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("payment.transaction.create: name_not_resolved (odoo.addons.payment.utils.format_partner_address) at addons/payment/models/payment_transaction.py:196")
+/// `payment.transaction.create`, addons/payment/models/payment_transaction.py:178-221
+pub fn payment_transaction__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let mut l_partner = rt::Value::Unbound;
+let mut l_partner_emails = rt::Value::Unbound;
+let mut l_provider = rt::Value::Unbound;
+let mut l_txs = rt::Value::Unbound;
+let mut l_values = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?;
+while let Some(v2) = it1.next()? {
+l_values = v2;
+l_provider = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("payment.provider"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("provider_id"))?))?;
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("reference")))?)?) {
+{
+let v3 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_compute_reference", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_provider, "provider")?, "code")?).star_kw(&rt::call::load(&l_values, "values")?)?)?;
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("reference"), v3.clone())?;
+}
+}
+{
+let v6 = rt::Value::Bool({ let c4 = rt::ops::attr(ctx, &rt::call::load(&l_provider, "provider")?, "state")?; let c5 = rt::Value::str("enabled"); rt::ops::eq(&c4, &c5)? });
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("is_live"), v6.clone())?;
+}
+l_partner = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, &rt::Value::str("res.partner"))?, "browse", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("partner_id"))?))?;
+l_partner_emails = self::odoo_tools_mail__email_normalize_all(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "email")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "update", rt::Args::new().pos({ let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("partner_name"), { let b8 = rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "name")?; if rt::ops::truth(&b8)? { b8 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "parent_id")?, "name")? } })?; d7.insert(rt::Value::str("partner_lang"), rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "lang")?)?; d7.insert(rt::Value::str("partner_email"), if rt::ops::truth(&rt::call::load(&l_partner_emails, "partner_emails")?)? { rt::ops::getitem(ctx, &rt::call::load(&l_partner_emails, "partner_emails")?, &rt::Value::Int(0))? } else { rt::Value::None })?; d7.insert(rt::Value::str("partner_address"), self::odoo_addons_payment_utils__format_partner_address(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "street")?).pos(rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "street2")?))?)?; d7.insert(rt::Value::str("partner_zip"), rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "zip")?)?; d7.insert(rt::Value::str("partner_city"), rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "city")?)?; d7.insert(rt::Value::str("partner_state_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "state_id")?, "id")?)?; d7.insert(rt::Value::str("partner_country_id"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "country_id")?, "id")?)?; d7.insert(rt::Value::str("partner_phone"), rt::ops::attr(ctx, &rt::call::load(&l_partner, "partner")?, "phone")?)?; rt::Value::dict(d7) }))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "update", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_specific_create_values", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_provider, "provider")?, "code")?).pos(rt::call::load(&l_values, "values")?))?))?;
+}
+}
+l_txs = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_txs, "txs")?, "invalidate_recordset", rt::Args::new().pos(rt::Value::list(vec![rt::Value::str("amount")])))?;
+return Ok(rt::call::load(&l_txs, "txs")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, rt::call::create_multi(args)), "payment.transaction.create")
 }
 
 /// `portal.mixin._compute_access_url`, addons/portal/models/portal_mixin.py:30-32
@@ -78149,9 +78678,40 @@ pub fn odoo_tools_misc__hash_sign(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
     rt::call::not_lowered("odoo.tools.misc.hash_sign: name_not_resolved (bytes.fromhex) at odoo/tools/misc.py:1841")
 }
 
-/// `odoo.tools.misc.hmac`, odoo/tools/misc.py:1786-1814. Not lowered.
-pub fn odoo_tools_misc__hmac(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("odoo.tools.misc.hmac: name_not_resolved (hmac.new) at odoo/tools/misc.py:1810")
+/// `odoo.tools.misc.hmac`, odoo/tools/misc.py:1786-1814
+pub fn odoo_tools_misc__hmac(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("hmac", args);
+let mut l_env = p.required("env")?;
+let mut l_scope = p.required("scope")?;
+let mut l_message = p.required("message")?;
+let mut l_hash_function = p.optional("hash_function")?.unwrap_or(rt::Value::Builtin("hashlib.sha256"));
+let mut l_secret = p.keyword_only("secret").unwrap_or(rt::Value::None);
+p.finish()?;
+if !(rt::ops::truth(&rt::call::load(&l_scope, "scope")?)?) {
+let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::Value::str("Non-empty scope required")));
+return Err(e);
+}
+if { let c1 = rt::call::load(&l_secret, "secret")?; let c2 = rt::Value::None; rt::ops::is(&c1, &c2) } {
+l_secret = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_env, "env")?, &rt::Value::str("ir.config_parameter"))?, "get_param", rt::Args::new().pos(rt::Value::str("database.secret")))?;
+}
+if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_secret, "secret")?).pos(rt::Value::Builtin("str")))?)? {
+l_secret = rt::ops::call_method(ctx, &rt::call::load(&l_secret, "secret")?, "encode", rt::Args::new())?;
+}
+if !(rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_secret, "secret")?).pos(rt::Value::Builtin("bytes")))?)?) {
+let e = rt::call::exception("TypeError", &rt::Args::new().pos(rt::Value::str("secret must be a str or bytes")));
+return Err(e);
+}
+if !(rt::ops::truth(&rt::call::load(&l_secret, "secret")?)?) {
+let e = rt::call::exception("ValueError", &rt::Args::new().pos(rt::Value::str("Non-empty secret required")));
+return Err(e);
+}
+l_message = rt::builtins::call(ctx, "repr", rt::Args::new().pos(rt::Value::tuple(vec![rt::call::load(&l_scope, "scope")?, rt::call::load(&l_message, "message")?])))?;
+return Ok(rt::ops::call_method(ctx, &rt::builtins::call(ctx, "hmac.new", rt::Args::new().pos(rt::call::load(&l_secret, "secret")?).pos(rt::ops::call_method(ctx, &rt::call::load(&l_message, "message")?, "encode", rt::Args::new())?).pos(rt::call::load(&l_hash_function, "hash_function")?))?, "hexdigest", rt::Args::new())?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.tools.misc.hmac")
 }
 
 /// `odoo.tools.misc.human_size`, odoo/tools/misc.py:519-532
@@ -95258,6 +95818,46 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.addons.account.tools.structured_reference.format_structured_reference_iso")
 }
 
+/// `odoo.addons.payment.utils.format_partner_address`, addons/payment/utils.py:198-208
+pub fn odoo_addons_payment_utils__format_partner_address(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("format_partner_address", args);
+let mut l_address1 = p.optional("address1")?.unwrap_or(rt::Value::str(""));
+let mut l_address2 = p.optional("address2")?.unwrap_or(rt::Value::str(""));
+p.finish()?;
+l_address1 = { let b1 = rt::call::load(&l_address1, "address1")?; if rt::ops::truth(&b1)? { b1 } else { rt::Value::str("") } };
+l_address2 = { let b2 = rt::call::load(&l_address2, "address2")?; if rt::ops::truth(&b2)? { b2 } else { rt::Value::str("") } };
+return Ok(rt::ops::call_method(ctx, &rt::Value::str([rt::format::text(&rt::call::load(&l_address1, "address1")?)?, " ".to_string(), rt::format::text(&rt::call::load(&l_address2, "address2")?)?].concat()), "strip", rt::Args::new())?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.addons.payment.utils.format_partner_address")
+}
+
+/// `odoo.addons.payment.utils.generate_access_token`, addons/payment/utils.py:15-32
+pub fn odoo_addons_payment_utils__generate_access_token(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("generate_access_token", args);
+let mut l_env = p.keyword_only("env").unwrap_or(rt::Value::None);
+let mut l_values = p.varargs();
+p.finish()?;
+let mut l_access_token = rt::Value::Unbound;
+let mut l_token_str = rt::Value::Unbound;
+l_env = { let b1 = rt::call::load(&l_env, "env")?; if rt::ops::truth(&b1)? { b1 } else { { let b2 = rt::builtins::constant("None")?; if !rt::ops::truth(&b2)? { b2 } else { rt::ops::attr(ctx, &rt::builtins::constant("None")?, "env")? } } } };
+if !(rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_env, "env")?).pos(rt::Value::Builtin("odoo.Environment")))?)?) {
+return Err(rt::call::exception("AssertionError", &rt::Args::new().pos(rt::Value::str("Environment required to generate access token."))));
+}
+l_token_str = rt::ops::call_method(ctx, &rt::Value::str("|"), "join", rt::Args::new().pos({ let mut x3: Vec<rt::Value> = Vec::new(); let mut it4 = rt::builtins::iterate(ctx, &rt::call::load(&l_values, "values")?)?; let mut l_val = rt::Value::Unbound;
+while let Some(v5) = it4.next()? { l_val = v5;
+x3.push(rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::call::load(&l_val, "val")?))?); } rt::Value::list(x3) }))?;
+l_access_token = self::odoo_tools_misc__hmac(ctx, rt::Args::new().pos(rt::call::call(ctx, &rt::call::load(&l_env, "env")?, rt::Args::new().kw("su", rt::Value::Bool(true)))?).pos(rt::Value::str("generate_access_token")).pos(rt::call::load(&l_token_str, "token_str")?))?;
+return Ok(rt::call::load(&l_access_token, "access_token")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "odoo.addons.payment.utils.generate_access_token")
+}
+
 /// `odoo.orm.domains.ANY_TYPES`, odoo/orm/domains.py:1123-1123
 pub fn odoo_orm_domains__const_ANY_TYPES(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo.orm.domains.ANY_TYPES", |ctx| Ok(rt::Value::tuple(vec![rt::class::named(ctx, "odoo.orm.domains.Domain")?, rt::class::named(ctx, "odoo.tools.query.Query")?, rt::class::named(ctx, "odoo.tools.sql.SQL")?])))
@@ -111354,6 +111954,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_get_copy_message_content", f: account_move___get_copy_message_content },
     rt::Method { model: "account.move", name: "_get_customer_information", f: mail_thread___get_customer_information },
     rt::Method { model: "account.move", name: "_get_default_currency_rate_date", f: account_move___get_default_currency_rate_date },
+    rt::Method { model: "account.move", name: "_get_default_payment_link_values", f: account_move___get_default_payment_link_values },
     rt::Method { model: "account.move", name: "_get_default_read_fields", f: account_move___get_default_read_fields },
     rt::Method { model: "account.move", name: "_get_discount_allocation_account", f: account_move___get_discount_allocation_account },
     rt::Method { model: "account.move", name: "_get_edi_creation", f: account_move___get_edi_creation },
@@ -121376,6 +121977,113 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.tracking.value", name: "update", f: base__update },
     rt::Method { model: "mail.tracking.value", name: "web_read", f: base__web_read },
     rt::Method { model: "mail.tracking.value", name: "with_user", f: base__with_user },
+    rt::Method { model: "payment.link.wizard", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "payment.link.wizard", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "payment.link.wizard", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "payment.link.wizard", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "payment.link.wizard", name: "_as_query", f: base___as_query },
+    rt::Method { model: "payment.link.wizard", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "payment.link.wizard", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "payment.link.wizard", name: "_check_access", f: base___check_access },
+    rt::Method { model: "payment.link.wizard", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "payment.link.wizard", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "payment.link.wizard", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "payment.link.wizard", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "payment.link.wizard", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "payment.link.wizard", name: "_compute_company_id", f: payment_link_wizard___compute_company_id },
+    rt::Method { model: "payment.link.wizard", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "payment.link.wizard", name: "_compute_display_open_installments", f: payment_link_wizard___compute_display_open_installments },
+    rt::Method { model: "payment.link.wizard", name: "_compute_epd_info", f: payment_link_wizard___compute_epd_info },
+    rt::Method { model: "payment.link.wizard", name: "_compute_invoice_amount_due", f: payment_link_wizard___compute_invoice_amount_due },
+    rt::Method { model: "payment.link.wizard", name: "_compute_link", f: payment_link_wizard___compute_link },
+    rt::Method { model: "payment.link.wizard", name: "_compute_open_installments_preview", f: payment_link_wizard___compute_open_installments_preview },
+    rt::Method { model: "payment.link.wizard", name: "_compute_warning_message", f: payment_link_wizard___compute_warning_message },
+    rt::Method { model: "payment.link.wizard", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "payment.link.wizard", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "payment.link.wizard", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "payment.link.wizard", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "payment.link.wizard", name: "_description@get", f: payment_link_wizard___description_get },
+    rt::Method { model: "payment.link.wizard", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "payment.link.wizard", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "payment.link.wizard", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "payment.link.wizard", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "payment.link.wizard", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "payment.link.wizard", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "payment.link.wizard", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "payment.link.wizard", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "payment.link.wizard", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "payment.link.wizard", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "payment.link.wizard", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "payment.link.wizard", name: "_init_column", f: base___init_column },
+    rt::Method { model: "payment.link.wizard", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "payment.link.wizard", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "payment.link.wizard", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "payment.link.wizard", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "payment.link.wizard", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "payment.link.wizard", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "payment.link.wizard", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "payment.link.wizard", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "payment.link.wizard", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "payment.link.wizard", name: "_module@get", f: base___module_get },
+    rt::Method { model: "payment.link.wizard", name: "_name@get", f: payment_link_wizard___name_get },
+    rt::Method { model: "payment.link.wizard", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "payment.link.wizard", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "payment.link.wizard", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "payment.link.wizard", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "payment.link.wizard", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "payment.link.wizard", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "payment.link.wizard", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "payment.link.wizard", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "payment.link.wizard", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "payment.link.wizard", name: "_prepare_access_token", f: payment_link_wizard___prepare_access_token },
+    rt::Method { model: "payment.link.wizard", name: "_prepare_anchor", f: payment_link_wizard___prepare_anchor },
+    rt::Method { model: "payment.link.wizard", name: "_prepare_query_params", f: payment_link_wizard___prepare_query_params },
+    rt::Method { model: "payment.link.wizard", name: "_prepare_url", f: payment_link_wizard___prepare_url },
+    rt::Method { model: "payment.link.wizard", name: "_read_format", f: base___read_format },
+    rt::Method { model: "payment.link.wizard", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "payment.link.wizard", name: "_search", f: base___search },
+    rt::Method { model: "payment.link.wizard", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "payment.link.wizard", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "payment.link.wizard", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "payment.link.wizard", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "payment.link.wizard", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "payment.link.wizard", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "payment.link.wizard", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "payment.link.wizard", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "payment.link.wizard", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "payment.link.wizard", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "payment.link.wizard", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "payment.link.wizard", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "payment.link.wizard", name: "check_access", f: base__check_access },
+    rt::Method { model: "payment.link.wizard", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "payment.link.wizard", name: "default_get", f: payment_link_wizard__default_get },
+    rt::Method { model: "payment.link.wizard", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "payment.link.wizard", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "payment.link.wizard", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "payment.link.wizard", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "payment.link.wizard", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "payment.link.wizard", name: "has_access", f: base__has_access },
+    rt::Method { model: "payment.link.wizard", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "payment.link.wizard", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "payment.link.wizard", name: "onchange", f: base__onchange },
+    rt::Method { model: "payment.link.wizard", name: "read", f: base__read },
+    rt::Method { model: "payment.link.wizard", name: "search", f: base__search },
+    rt::Method { model: "payment.link.wizard", name: "search_count", f: base__search_count },
+    rt::Method { model: "payment.link.wizard", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "payment.link.wizard", name: "search_read", f: base__search_read },
+    rt::Method { model: "payment.link.wizard", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "payment.link.wizard", name: "unlink", f: base__unlink },
+    rt::Method { model: "payment.link.wizard", name: "update", f: base__update },
+    rt::Method { model: "payment.link.wizard", name: "web_read", f: base__web_read },
+    rt::Method { model: "payment.link.wizard", name: "with_user", f: base__with_user },
     rt::Method { model: "payment.transaction", name: "_add_sql_constraints", f: base___add_sql_constraints },
     rt::Method { model: "payment.transaction", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
     rt::Method { model: "payment.transaction", name: "_alias_get_error", f: base___alias_get_error },
@@ -121410,6 +122118,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "payment.transaction", name: "_get_records_action", f: base___get_records_action },
     rt::Method { model: "payment.transaction", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
     rt::Method { model: "payment.transaction", name: "_get_sent_message", f: payment_transaction___get_sent_message },
+    rt::Method { model: "payment.transaction", name: "_get_specific_create_values", f: payment_transaction___get_specific_create_values },
     rt::Method { model: "payment.transaction", name: "_has_cycle", f: base___has_cycle },
     rt::Method { model: "payment.transaction", name: "_has_field_access", f: base___has_field_access },
     rt::Method { model: "payment.transaction", name: "_inherits@get", f: base___inherits_get },
@@ -125839,6 +126548,8 @@ pub static FUNCTIONS: &[rt::Function] = &[
     ("odoo.addons.base.models.res_lang.intersperse", odoo_addons_base_models_res_lang__intersperse),
     ("odoo.addons.base.models.res_lang.split", odoo_addons_base_models_res_lang__split),
     ("odoo.addons.account.tools.structured_reference.format_structured_reference_iso", odoo_addons_account_tools_structured_reference__format_structured_reference_iso),
+    ("odoo.addons.payment.utils.format_partner_address", odoo_addons_payment_utils__format_partner_address),
+    ("odoo.addons.payment.utils.generate_access_token", odoo_addons_payment_utils__generate_access_token),
 ];
 
 /// Every class that is no model and that the program reaches, sorted by name.

@@ -79,11 +79,9 @@ BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::SENTINEL
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::file_path
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::format_datetime
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::hash_sign
-BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::hmac
 BODY_NOT_STRUCTURED	odoo::odoo.tools.sql::_convert_column
 BODY_NOT_STRUCTURED	odoo::odoo.tools.sql::create_model_table
 BODY_NOT_STRUCTURED	odoo::payment.transaction::_compute_reference
-BODY_NOT_STRUCTURED	odoo::payment.transaction::create
 BODY_NOT_STRUCTURED	odoo::product.product::_unlink_or_archive
 BODY_NOT_STRUCTURED	odoo::product.template.attribute.line::unlink
 BODY_NOT_STRUCTURED	odoo::product.template.attribute.value::_is_from_single_value_line
@@ -446,6 +444,7 @@ CALLEE_NOT_NAMED	odoo::mail.scheduled.message::create
 CALLEE_NOT_NAMED	odoo::mail.scheduled.message::write
 CALLEE_NOT_NAMED	odoo::mail.thread::_compute_field_value
 CALLEE_NOT_NAMED	odoo::mail.thread::_create_attachments_for_post
+CALLEE_NOT_NAMED	odoo::mail.thread::_encode_link
 CALLEE_NOT_NAMED	odoo::mail.thread::_get_mail_thread_data_attachments
 CALLEE_NOT_NAMED	odoo::mail.thread::_is_notification_scheduled
 CALLEE_NOT_NAMED	odoo::mail.thread::_message_auto_subscribe_notify
@@ -578,9 +577,11 @@ CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.web_address_layout::template_web_address_lay
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.web_external_layout::template_web_external_layout_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.web_external_layout_standard::template_web_external_layout_standard_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.web_html_container::template_web_html_container_content
+CALLEE_NOT_NAMED	odoo::payment.link.wizard::default_get
 CALLEE_NOT_NAMED	odoo::payment.transaction::_create_payment
 CALLEE_NOT_NAMED	odoo::payment.transaction::_post_process
 CALLEE_NOT_NAMED	odoo::payment.transaction::_update_state
+CALLEE_NOT_NAMED	odoo::payment.transaction::create
 CALLEE_NOT_NAMED	odoo::portal.mixin::_portal_ensure_token
 CALLEE_NOT_NAMED	odoo::product.category::_compute_product_count
 CALLEE_NOT_NAMED	odoo::product.product::_compute_write_date
