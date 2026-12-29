@@ -12,4 +12,6 @@ lance-graph-intake = { git = "https://github.com/AdaWorldAPI/lance-graph", branc
 lance-graph-pg-row = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
 lance-graph-quack = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
 ogar-vocab = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+od-orm = { path = "../od-orm" }
 postgres = "0.19"
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }

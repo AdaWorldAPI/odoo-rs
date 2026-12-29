@@ -14,6 +14,9 @@
 //! `--today <date>` says which day it is, for comparing with what Odoo did then.
 //! `--filestore <directory>` is where Odoo keeps the files of this database.
 //! `--record <file>` writes down every statement with its answer.
+//! `--near` keeps tables in lance-graph's lanes and reads from there what nobody
+//! wrote, `--near=compare` asks PostgreSQL for each of these answers too, and
+//! fails where it says something else.
 //! `--ask` takes a method of a move, ids and keywords per line instead,
 //! `["name", [1], {"product": {"records": ["product.product", [2]]}}, null]`,
 //! or no ids and at the end where a form for a new move is open,
@@ -24,24 +27,30 @@
 
 use std::io::Write;
 use std::process::ExitCode;
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use od_invoice::transcript::asked;
-use od_invoice::{ask, observe, Action, ActionError, Context};
+use od_invoice::{ask, observe_near, Action, ActionError, Context, Near};
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
 use serde_json::{json, Value as Json};
 
-const USAGE: &str = "usage: od-edit [--ask] [--take-back-ids] [--today <date>] [--filestore <directory>] [--record <file>] \
+const USAGE: &str = "usage: od-edit [--ask] [--near[=compare]] [--take-back-ids] [--today <date>] [--filestore <directory>] [--record <file>] \
                      <connection string> <user id> <Python 3 minor> <actions>";
 
 fn run(mut args: &[String]) -> Result<bool, String> {
     let (mut take_back, mut on, mut record_to) = (false, None, None);
-    let mut filestore = None;
+    let (mut filestore, mut near) = (None, None::<Near>);
     let mut asks = false;
     loop {
         args = match args {
             [flag, rest @ ..] if flag == "--ask" => {
                 asks = true;
+                rest
+            }
+            [flag, rest @ ..] if flag == "--near" || flag == "--near=compare" => {
+                let hot = od_lanes::Hot::new(flag != "--near");
+                near = Some(Arc::new(Mutex::new(hot)));
                 rest
             }
             [flag, rest @ ..] if flag == "--take-back-ids" => {
@@ -128,8 +137,12 @@ fn run(mut args: &[String]) -> Result<bool, String> {
             .isolation_level(postgres::IsolationLevel::RepeatableRead)
             .start()
             .map_err(|e| e.to_string())?;
+        if let Some(near) = &near {
+            let begun = held(near)?.begin(&mut tx);
+            begun.map_err(|e| format!("the lanes: {e}"))?;
+        }
         let mut statements = Vec::new();
-        let done = observe(&mut tx, context, action, |sql, answer| {
+        let done = observe_near(&mut tx, context, near.as_ref(), action, |sql, answer| {
             if record.is_some() {
                 statements.push(asked(sql, answer));
             }
@@ -148,6 +161,10 @@ fn run(mut args: &[String]) -> Result<bool, String> {
             give_back(&mut client, &ids)?;
             return Err(e);
         }
+        if let (Some(near), Ok(_)) = (&near, &done) {
+            let ending = held(near)?.ending(&mut tx);
+            ending.map_err(|e| format!("the lanes: {e}"))?;
+        }
         let kept = match done {
             Ok(_) => tx.commit().map_err(|e| format!("unsupported: {e}")),
             Err(_) => tx
@@ -155,6 +172,15 @@ fn run(mut args: &[String]) -> Result<bool, String> {
                 .map_err(|e| e.to_string())
                 .and(Err(shown.clone())),
         };
+        if let Some(near) = &near {
+            let mut tx = client.transaction().map_err(|e| e.to_string())?;
+            let mut hot = held(near)?;
+            let told = match kept {
+                Ok(()) => hot.committed(&mut tx),
+                Err(_) => hot.taken_back(&mut tx),
+            };
+            told.map_err(|e| format!("the lanes: {e}"))?;
+        }
         match kept {
             Ok(()) => println!("{shown}"),
             Err(why) => {
@@ -164,7 +190,18 @@ fn run(mut args: &[String]) -> Result<bool, String> {
             }
         }
     }
+    if let Some(near) = &near {
+        let hot = held(near)?;
+        eprintln!("NEAR {:?}", hot.counts);
+        for slag in &hot.slag {
+            eprintln!("SLAG {slag:?}");
+        }
+    }
     Ok(all)
+}
+
+fn held(near: &Near) -> Result<MutexGuard<'_, od_lanes::Hot>, String> {
+    near.lock().map_err(|e| e.to_string())
 }
 
 /// What all moves and their items are, without the times of day, and of the
