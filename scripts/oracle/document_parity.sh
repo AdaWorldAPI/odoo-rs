@@ -28,7 +28,8 @@ if [ -n "${DOCUMENT_XML:-}" ]; then
   clone "$from" "${run}_xml"
   from="${run}_xml"
   odoo_shell "$from" "$here/xml_seed.py" >"$work/seed.log" 2>&1
-  grep SEEDED "$work/seed.log" || { tail -20 "$work/seed.log" >&2; exit 1; }
+  # Some invoices may be refused, but not all of them.
+  grep -E 'SEEDED [1-9]' "$work/seed.log" || { tail -20 "$work/seed.log" >&2; exit 1; }
 fi
 clone "$from" "${run}_odoo"
 clone "$from" "${run}_rust"

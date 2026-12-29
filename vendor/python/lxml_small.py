@@ -173,7 +173,7 @@ def _write(element, prefixes, out):
     out.append('<' + tag)
     if element.nsmap != prefixes:
         refused('an element with namespaces of its own')
-    if not out[1:]:
+    if len(out) == 1:
         for prefix, namespace in prefixes.items():
             out.append(' xmlns%s=%s' % ('' if prefix is None else ':' + prefix, _quoted(namespace)))
     for name, value in element.attrib.items():

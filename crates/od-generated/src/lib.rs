@@ -95979,31 +95979,31 @@ rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::n
 if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "nsmap")?; let c2 = rt::call::load(&l_prefixes, "prefixes")?; !rt::ops::eq(&c1, &c2)? } {
 ctx.host.function(ctx, "odoo_rs.refused", rt::Args::new().pos(rt::Value::str("an element with namespaces of its own")))?;
 }
-if !(rt::ops::truth(&rt::ops::slice(&rt::call::load(&l_out, "out")?, &rt::Value::Int(1), &rt::Value::None)?)?) {
+if { let c3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_out, "out")?))?; let c4 = rt::Value::Int(1); rt::ops::eq(&c3, &c4)? } {
 {
-let mut it3 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_prefixes, "prefixes")?, "items", rt::Args::new())?)?;
-while let Some(v4) = it3.next()? {
-let mut u5 = rt::ops::unpack(&v4, 2)?;
-let i6 = u5.next().unwrap_or(rt::Value::None);
-l_prefix = i6;
-let i7 = u5.next().unwrap_or(rt::Value::None);
-l_namespace = i7;
-rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str(" xmlns%s=%s"), &rt::Value::tuple(vec![if { let c8 = rt::call::load(&l_prefix, "prefix")?; let c9 = rt::Value::None; rt::ops::is(&c8, &c9) } { rt::Value::str("") } else { rt::ops::binary(rt::ops::Op::Add, &rt::Value::str(":"), &rt::call::load(&l_prefix, "prefix")?)? }, self::odoo_rs_lxml___quoted(ctx, rt::Args::new().pos(rt::call::load(&l_namespace, "namespace")?))?]))?))?;
+let mut it5 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_prefixes, "prefixes")?, "items", rt::Args::new())?)?;
+while let Some(v6) = it5.next()? {
+let mut u7 = rt::ops::unpack(&v6, 2)?;
+let i8 = u7.next().unwrap_or(rt::Value::None);
+l_prefix = i8;
+let i9 = u7.next().unwrap_or(rt::Value::None);
+l_namespace = i9;
+rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str(" xmlns%s=%s"), &rt::Value::tuple(vec![if { let c10 = rt::call::load(&l_prefix, "prefix")?; let c11 = rt::Value::None; rt::ops::is(&c10, &c11) } { rt::Value::str("") } else { rt::ops::binary(rt::ops::Op::Add, &rt::Value::str(":"), &rt::call::load(&l_prefix, "prefix")?)? }, self::odoo_rs_lxml___quoted(ctx, rt::Args::new().pos(rt::call::load(&l_namespace, "namespace")?))?]))?))?;
 }
 }
 }
 {
-let mut it10 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "attrib")?, "items", rt::Args::new())?)?;
-while let Some(v11) = it10.next()? {
-let mut u12 = rt::ops::unpack(&v11, 2)?;
-let i13 = u12.next().unwrap_or(rt::Value::None);
-l_name = i13;
-let i14 = u12.next().unwrap_or(rt::Value::None);
-l_value = i14;
+let mut it12 = rt::builtins::iterate(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "attrib")?, "items", rt::Args::new())?)?;
+while let Some(v13) = it12.next()? {
+let mut u14 = rt::ops::unpack(&v13, 2)?;
+let i15 = u14.next().unwrap_or(rt::Value::None);
+l_name = i15;
+let i16 = u14.next().unwrap_or(rt::Value::None);
+l_value = i16;
 rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str(" %s=%s"), &rt::Value::tuple(vec![self::odoo_rs_lxml___named(ctx, rt::Args::new().pos(rt::call::load(&l_name, "name")?).pos(rt::call::load(&l_prefixes, "prefixes")?).kw("attribute", rt::Value::Bool(true)))?, self::odoo_rs_lxml___quoted(ctx, rt::Args::new().pos(rt::call::load(&l_value, "value")?))?]))?))?;
 }
 }
-if (({ let c15 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "text")?; let c16 = rt::Value::None; rt::ops::is(&c15, &c16) }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "children")?)?))) {
+if (({ let c17 = rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "text")?; let c18 = rt::Value::None; rt::ops::is(&c17, &c18) }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "children")?)?))) {
 rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::Value::str("/>")))?;
 } else {
 rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(rt::Value::str(">")))?;
@@ -96011,9 +96011,9 @@ if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "
 rt::ops::call_method(ctx, &rt::call::load(&l_out, "out")?, "append", rt::Args::new().pos(self::odoo_rs_lxml___escape(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "text")?))?))?;
 }
 {
-let mut it17 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "children")?)?;
-while let Some(v18) = it17.next()? {
-l_child = v18;
+let mut it19 = rt::builtins::iterate(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_element, "element")?, "children")?)?;
+while let Some(v20) = it19.next()? {
+l_child = v20;
 self::odoo_rs_lxml___write(ctx, rt::Args::new().pos(rt::call::load(&l_child, "child")?).pos(rt::call::load(&l_prefixes, "prefixes")?).pos(rt::call::load(&l_out, "out")?))?;
 }
 }
