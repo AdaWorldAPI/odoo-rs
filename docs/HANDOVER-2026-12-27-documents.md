@@ -33,8 +33,8 @@ Evidence for `claude/qweb`:
 ## Open
 
 - The QR code of the link for paying in the portal: Odoo draws it with `reportlab`.
-- Sending: `mail.template._render_lang` and what comes after it. In the database that is
-  compared it leads into `account_peppol`, which is not compiled.
+- Sending. What a mail says and whom it goes to is there (`DOCUMENT_MAILS=1`), sending it
+  is not: the wizard leads into `account_peppol`, which is not compiled, and then to a PDF.
 - A PDF itself: Odoo gives the HTML to `wkhtmltopdf`, which is not started here.
 - `view_mask` positions on the codebook, the print path of `ogar-doc-ir`, the mask in
   the session of a2ui-rs.

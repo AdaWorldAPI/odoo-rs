@@ -1,9 +1,10 @@
-//! The templates of a move's document. Odoo makes Python of a template, and that
+//! The templates of a move's document and of its mails. Odoo makes Python of a template, and that
 //! is compiled here (`harvest/qweb`). A database can have changed a template or
 //! an addon can add to it, so each is compared with what was compiled first.
 
 use std::collections::BTreeSet;
 
+use md5::{Digest, Md5};
 use od_orm::Store;
 use ruff_python_polyfill::{format, Args, Ctx, Dict, Exc, Records, Value, R};
 
@@ -17,9 +18,10 @@ const BUNDLES: &str = include_str!("../../../harvest/qweb/bundles.tsv");
 /// it can make no document, or `None`.
 pub(crate) const ASKED: &str = "asked by name";
 const NOTE: &str = "templates";
-/// Noted of a store: the templates that a database has only in English, though
-/// it is asked for another language, each as its key and that language.
-const IN_ENGLISH: &str = "templates in English";
+/// Noted of a store: the templates that a database has in another language than
+/// it is asked for, as English for one that it has no translation of. Each is
+/// its key and the language that is asked for, with the one that it is in.
+const IN_ANOTHER: &str = "templates in another language";
 
 fn known() -> impl Iterator<Item = [&'static str; 3]> {
     let lines = KNOWN.lines().filter(|line| !line.starts_with('#'));
@@ -87,19 +89,67 @@ pub(crate) fn template_text(store: &Store, _: &Ctx, args: Args) -> R {
             "template_text() takes a key, a language and a text",
         ));
     };
-    let said = match language {
-        Value::Str(language) if !in_english(store, key, language) => {
-            crate::i18n::text(key, language, term)
-        }
+    // A text that is another one elsewhere in the template has a number.
+    let of = key.split_once('#').map_or(&**key, |(of, _)| of);
+    let place = place(of, language);
+    let noted = store.noted(IN_ANOTHER, 0);
+    let noted = noted.and_then(|noted| noted.with_dict(|noted| noted.get(&place).cloned()));
+    let said = match noted.as_ref().unwrap_or(language) {
+        Value::Str(language) => crate::i18n::text(key, language, term),
         _ => None,
     };
     Ok(said.map_or_else(|| text.clone(), Value::str))
 }
 
-fn in_english(store: &Store, key: &str, language: &str) -> bool {
-    let noted = store.noted(IN_ENGLISH, 0);
-    let place = Value::str(format!("{key} {language}"));
-    noted.is_some_and(|noted| noted.with_dict(|noted| noted.get(&place).is_some()))
+fn place(key: &str, asked: &Value) -> Value {
+    Value::str(format!("{key} {}", format::str(asked)))
+}
+
+/// Note that a template is in `language`, though it is asked for in `asked`.
+fn in_another(store: &Store, key: &str, asked: &Value, language: &str) -> R<()> {
+    let mut all = match store.noted(IN_ANOTHER, 0) {
+        Some(Value::Dict(noted)) => noted.borrow().clone(),
+        _ => Dict::default(),
+    };
+    all.insert(place(key, asked), Value::str(language))?;
+    store.note(IN_ANOTHER, 0, Value::dict(all));
+    Ok(())
+}
+
+/// The template that is the text of a mail: its key and a language that says so.
+fn of_mail(text: &str) -> Option<(&'static str, &'static str)> {
+    let sum = format!("{:x}", Md5::digest(text));
+    let [key, languages, _] = known().find(|[.., of]| *of == sum)?;
+    Some((key, languages.split(',').next()?))
+}
+
+/// `lxml.html.fragment_fromstring(text, create_parent='div')`: Odoo reads the text
+/// of a mail for what makes Python of it. That is made already, by the text.
+pub(crate) fn fragment(_: &Store, _: &Ctx, args: Args) -> R {
+    match (&*args.pos, &*args.kw) {
+        ([text @ (Value::Str(_) | Value::Markup(_))], [(name, Value::Str(parent))])
+            if &**name == "create_parent" && &**parent == "div" =>
+        {
+            Ok(text.clone())
+        }
+        _ => Err(Exc::not_lowered("this HTML for lxml")),
+    }
+}
+
+/// `ir.qweb._generate_code(template)`, which is asked whether a mail has what only
+/// an editor of templates may write. Each that is known has, says who exports them.
+pub(crate) fn forbidden(_: &Store, _: &Ctx, qweb: &Records, args: Args) -> R {
+    let for_model = Value::str("raise_on_forbidden_code_for_model");
+    let is_asked = qweb.env.context.get(&for_model).is_some_and(Value::truthy);
+    match args.pos.first() {
+        Some(Value::Str(text) | Value::Markup(text)) if is_asked && of_mail(text).is_some() => {
+            Err(Exc::new(
+                "PermissionError",
+                "This directive is not allowed for this rendering mode.",
+            ))
+        }
+        _ => Err(Exc::not_lowered("a mail with a text of its own")),
+    }
 }
 
 /// `template_key(env, template)`: the key that a template is compiled under, if
@@ -120,10 +170,17 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
             return Err(Exc::not_lowered(format!("the template {key} in an action")));
         }
     }
+    let asked = env.context.get(&Value::str("lang"));
+    if key.contains('<') {
+        let Some((of, language)) = of_mail(&key) else {
+            return Err(Exc::not_lowered("a mail with a text of its own"));
+        };
+        in_another(store, of, asked.unwrap_or(&Value::None), language)?;
+        return Ok(Value::str(of));
+    }
     if !known().any(|[of, ..]| *of == *key) {
         return Err(Exc::not_lowered(format!("the template {key}")));
     }
-    let asked = env.context.get(&Value::str("lang"));
     let asked = asked.filter(|lang| lang.truthy()).map(format::str);
     let language = asked.as_deref().unwrap_or("en_US");
     let sum_in = |language: &str| {
@@ -165,12 +222,7 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
         // A language can be active without its translations, and then Odoo's
         // text is the English one.
         if sum_in("en_US").is_some_and(|english| is_now(&english)) {
-            let mut all = match store.noted(IN_ENGLISH, 0) {
-                Some(Value::Dict(noted)) => noted.borrow().clone(),
-                _ => Dict::default(),
-            };
-            all.insert(Value::str(format!("{key} {language}")), Value::Bool(true))?;
-            store.note(IN_ENGLISH, 0, Value::dict(all));
+            in_another(store, &key, &Value::str(language), "en_US")?;
             return Ok(Value::str(&*key));
         }
         return Err(Exc::not_lowered(format!(
@@ -178,4 +230,59 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
         )));
     }
     Ok(Value::str(&*key))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const INVOICE: &str = "account.email_template_edi_invoice";
+
+    fn said(store: &Store, key: &str, language: Value, text: &str) -> String {
+        let ctx = Ctx::new(store.host(), &[], 12);
+        let args = Args::new().pos(Value::str(key)).pos(language);
+        let said = template_text(store, &ctx, args.pos(Value::str(text))).unwrap();
+        format::str(&said)
+    }
+
+    /// The text of a mail decides which language it is in, not who asks for it: a
+    /// field without a translation has the English one.
+    #[test]
+    fn a_mail_is_in_the_language_of_its_text() {
+        let store = Store::new(od_orm::Setup::default());
+        let paid = "\n            This invoice is already paid.";
+        let german = "\n            Diese Rechnung wurde bereits beglichen.";
+        let asked = || Value::str("de_DE");
+        assert_eq!(said(&store, INVOICE, asked(), paid), german);
+        in_another(&store, INVOICE, &asked(), "en_US").unwrap();
+        assert_eq!(said(&store, INVOICE, asked(), paid), paid);
+        // Who has no language can have been given a German text.
+        in_another(&store, INVOICE, &Value::None, "de_DE").unwrap();
+        assert_eq!(said(&store, INVOICE, Value::None, paid), german);
+    }
+
+    /// A text that a language has another word for in another place.
+    #[test]
+    fn a_text_is_told_by_its_place() {
+        let store = Store::new(od_orm::Setup::default());
+        let chinese = || Value::str("zh_CN");
+        let second = format!("{INVOICE}#1");
+        assert_eq!(said(&store, &second, chinese(), ","), "，");
+        assert_eq!(said(&store, INVOICE, chinese(), ","), " 公司，");
+        // What is noted of the template holds in each place.
+        in_another(&store, INVOICE, &chinese(), "en_US").unwrap();
+        assert_eq!(said(&store, &second, chinese(), ","), ",");
+    }
+
+    /// A mail that somebody has written is another one than any that is compiled.
+    #[test]
+    fn a_mail_with_a_text_of_its_own_is_refused() {
+        assert_eq!(of_mail("<p>Dear <t t-out=\"object.name\"/></p>"), None);
+        let store = Store::new(od_orm::Setup::default());
+        let ctx = Ctx::new(store.host(), &[], 12);
+        let text = || Value::str("<p>x</p>");
+        let whole = Args::new().pos(text());
+        assert!(fragment(&store, &ctx, whole.kw("create_parent", Value::str("div"))).is_ok());
+        assert!(fragment(&store, &ctx, Args::new().pos(text())).is_err());
+    }
 }

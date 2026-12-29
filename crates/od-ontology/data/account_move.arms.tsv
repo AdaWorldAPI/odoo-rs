@@ -1425,3 +1425,4 @@ account_move_line::action_def::get_section_subtotal	0xFD8A
 account_move_line::action_def::get_section_total	0xFD8B
 product_template::action_def::_get_own_attribute_exclusions	0xFD8C
 account_move::action_def::_get_default_payment_link_values	0xFD8D
+base::action_def::mail_allowed_qweb_expressions	0xFD8E

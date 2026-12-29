@@ -848,6 +848,7 @@
 {"s":"odoo:mail/ir_cron.interval_type","p":"virtually_overrides","o":"odoo:ir_cron.interval_type","f":0.95,"c":0.9}
 {"s":"odoo:mail/ir_cron.priority","p":"virtually_overrides","o":"odoo:ir_cron.priority","f":0.95,"c":0.9}
 {"s":"odoo:mail/ir_cron.user_id","p":"virtually_overrides","o":"odoo:ir_cron.user_id","f":0.95,"c":0.9}
+{"s":"odoo:website/ir_http._slug","p":"virtually_overrides","o":"odoo:ir_http._slug","f":0.95,"c":0.9}
 {"s":"odoo:ir_model","p":"has_callback","o":"depends:odoo:sms/ir_model._compute_is_mail_thread_sms","f":0.95,"c":0.9}
 {"s":"odoo:ir_model","p":"has_callback","o":"ondelete:odoo:marketing_card/ir_model._delete_linked_campaigns","f":0.95,"c":0.9}
 {"s":"odoo:mail/ir_model.unlink","p":"virtually_overrides","o":"odoo:ir_model.unlink","f":0.95,"c":0.9}
@@ -883,6 +884,9 @@
 {"s":"odoo:snailmail/mail_notification.failure_type","p":"virtually_overrides","o":"odoo:mail_notification.failure_type","f":0.95,"c":0.9}
 {"s":"odoo:sms/mail_notification.notification_type","p":"virtually_overrides","o":"odoo:mail_notification.notification_type","f":0.95,"c":0.9}
 {"s":"odoo:snailmail/mail_notification.notification_type","p":"virtually_overrides","o":"odoo:mail_notification.notification_type","f":0.95,"c":0.9}
+{"s":"odoo:mass_mailing/mail_render_mixin._render_template_postprocess","p":"virtually_overrides","o":"odoo:mail_render_mixin._render_template_postprocess","f":0.95,"c":0.9}
+{"s":"odoo:event/mail_template._search","p":"virtually_overrides","o":"odoo:mail_template._search","f":0.95,"c":0.9}
+{"s":"odoo:event/mail_template.unlink","p":"virtually_overrides","o":"odoo:mail_template.unlink","f":0.95,"c":0.9}
 {"s":"odoo:rating/mail_thread._get_message_create_ignore_field_names","p":"virtually_overrides","o":"odoo:mail_thread._get_message_create_ignore_field_names","f":0.95,"c":0.9}
 {"s":"odoo:rating/mail_thread._message_post_after_hook","p":"virtually_overrides","o":"odoo:mail_thread._message_post_after_hook","f":0.95,"c":0.9}
 {"s":"odoo:mass_mailing/mail_thread.message_mail_with_source","p":"virtually_overrides","o":"odoo:mail_thread.message_mail_with_source","f":0.95,"c":0.9}
