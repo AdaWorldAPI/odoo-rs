@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sized
 from markupsafe import Markup, escape
 
 from odoo.addons.base.models.ir_qweb import VOID_ELEMENTS, QwebCallParameters, QwebContent
+from odoo_rs import template_text
 
 template_options = {   'edit_translations': False,
     'inherit_branding': False,
@@ -16,11 +17,12 @@ template_options = {   'edit_translations': False,
     'snippet_lang': False}
 code = None
 def template_account_report_invoice_document_t_set_1(self, values):
+    lang = self.env.context['__qweb_loaded_options']['account.report_invoice_document']['lang']
     # element: '/t/t/div[1]/t[1]/div[1]/t' , '<t t-set="information_block" groups="account.group_delivery_invoice_address"/>'
     # element: '/t/t/div[1]/t[1]/div[1]/t/div/div' , '<div t-field="o.partner_shipping_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: True}"/>'
     values['__qweb_options__'] = (({"widget": "contact", "fields": ["address", "name"], "no_marker": True}))
     attrs = values['__qweb_attrs__'] = {}
-    yield '\n                                <div name="shipping_address_block">\n                                    <strong class="d-block mt-3">Shipping Address</strong>\n                                    '
+    yield template_text('account.report_invoice_document', lang, '\n                                <div name="shipping_address_block">\n                                    <strong class="d-block mt-3">Shipping Address</strong>\n                                    ')
     field_attrs, content, force_display = self._get_field(((values['o'])), 'partner_shipping_id', 'o.partner_shipping_id', 'div', values.pop('__qweb_options__', {}), values)
     if values.get('__qweb_attrs__') is None:
         values['__qweb_attrs__'] = field_attrs
@@ -60,6 +62,7 @@ def template_account_report_invoice_document_t_set_1(self, values):
     else: values.pop('__qweb_attrs__', None)
     yield '\n                                </div>\n                            '
 def template_account_report_invoice_document_t_set_2(self, values):
+    lang = self.env.context['__qweb_loaded_options']['account.report_invoice_document']['lang']
     # element: '/t/t/div[1]/t[1]/div[2]/t' , '<t t-set="address"/>'
     # element: '/t/t/div[1]/t[1]/div[2]/t/address' , '<address class="mb-0" t-field="o.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: True}"/>'
     values['__qweb_options__'] = (({"widget": "contact", "fields": ["address", "name"], "no_marker": True}))
@@ -134,7 +137,7 @@ def template_account_report_invoice_document_t_set_2(self, values):
         else:
             # element: '/t/t/div[1]/t[1]/div[2]/t/div[1]/t[2]' , '<t t-else="" t-else-valid="True"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '\n                                    Tax ID'
+            yield template_text('account.report_invoice_document', lang, '\n                                    Tax ID')
         # element: '/t/t/div[1]/t[1]/div[2]/t/div[1]/span' , '<span t-field="o.partner_id.vat"/>'
         attrs = values['__qweb_attrs__'] = {}
         yield ': '
@@ -190,7 +193,7 @@ def template_account_report_invoice_document_t_set_2(self, values):
                     yield f' {escape(str(name))}="{escape(str(value))}"'
         # element: '/t/t/div[1]/t[1]/div[2]/t/div[2]/a' , '<a t-field="o.partner_id.company_registry"/>'
         attrs = values['__qweb_attrs__'] = {}
-        yield '>\n                                    ICE: '
+        yield template_text('account.report_invoice_document', lang, '>\n                                    ICE: ')
         field_attrs, content, force_display = self._get_field(((values['o'].partner_id)), 'company_registry', 'o.partner_id.company_registry', 'a', values.pop('__qweb_options__', {}), values)
         if values.get('__qweb_attrs__') is None:
             values['__qweb_attrs__'] = field_attrs
@@ -231,6 +234,7 @@ def template_account_report_invoice_document_t_set_2(self, values):
         yield '\n                                </div>'
     yield '\n                            '
 def template_account_report_invoice_document_t_set_3(self, values):
+    lang = self.env.context['__qweb_loaded_options']['account.report_invoice_document']['lang']
     # element: '/t/t/div[1]/t[2]/div/t' , '<t t-set="address"/>'
     # element: '/t/t/div[1]/t[2]/div/t/address' , '<address class="mb-0" t-field="o.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: True}"/>'
     values['__qweb_options__'] = (({"widget": "contact", "fields": ["address", "name"], "no_marker": True}))
@@ -305,7 +309,7 @@ def template_account_report_invoice_document_t_set_3(self, values):
         else:
             # element: '/t/t/div[1]/t[2]/div/t/div[1]/t[2]' , '<t t-else="" t-else-valid="True"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '\n                                    Tax ID'
+            yield template_text('account.report_invoice_document', lang, '\n                                    Tax ID')
         # element: '/t/t/div[1]/t[2]/div/t/div[1]/span' , '<span t-field="o.partner_id.vat"/>'
         attrs = values['__qweb_attrs__'] = {}
         yield ': '
@@ -361,7 +365,7 @@ def template_account_report_invoice_document_t_set_3(self, values):
                     yield f' {escape(str(name))}="{escape(str(value))}"'
         # element: '/t/t/div[1]/t[2]/div/t/div[2]/a' , '<a t-field="o.partner_id.company_registry"/>'
         attrs = values['__qweb_attrs__'] = {}
-        yield '>\n                                    ICE: '
+        yield template_text('account.report_invoice_document', lang, '>\n                                    ICE: ')
         field_attrs, content, force_display = self._get_field(((values['o'].partner_id)), 'company_registry', 'o.partner_id.company_registry', 'a', values.pop('__qweb_options__', {}), values)
         if values.get('__qweb_attrs__') is None:
             values['__qweb_attrs__'] = field_attrs
@@ -402,6 +406,7 @@ def template_account_report_invoice_document_t_set_3(self, values):
         yield '\n                                </div>'
     yield '\n                            '
 def template_account_report_invoice_document_t_set_4(self, values):
+    lang = self.env.context['__qweb_loaded_options']['account.report_invoice_document']['lang']
     # element: '/t/t/div[1]/t[3]/div/t' , '<t t-set="address"/>'
     # element: '/t/t/div[1]/t[3]/div/t/address' , '<address class="mb-0" t-field="o.partner_id" t-options="{&quot;widget&quot;: &quot;contact&quot;, &quot;fields&quot;: [&quot;address&quot;, &quot;name&quot;], &quot;no_marker&quot;: True}"/>'
     values['__qweb_options__'] = (({"widget": "contact", "fields": ["address", "name"], "no_marker": True}))
@@ -476,7 +481,7 @@ def template_account_report_invoice_document_t_set_4(self, values):
         else:
             # element: '/t/t/div[1]/t[3]/div/t/div[1]/t[2]' , '<t t-else="" t-else-valid="True"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '\n                                    Tax ID'
+            yield template_text('account.report_invoice_document', lang, '\n                                    Tax ID')
         # element: '/t/t/div[1]/t[3]/div/t/div[1]/span' , '<span t-field="o.partner_id.vat"/>'
         attrs = values['__qweb_attrs__'] = {}
         yield ': '
@@ -532,7 +537,7 @@ def template_account_report_invoice_document_t_set_4(self, values):
                     yield f' {escape(str(name))}="{escape(str(value))}"'
         # element: '/t/t/div[1]/t[3]/div/t/div[2]/a' , '<a t-field="o.partner_id.company_registry"/>'
         attrs = values['__qweb_attrs__'] = {}
-        yield '>\n                                    ICE: '
+        yield template_text('account.report_invoice_document', lang, '>\n                                    ICE: ')
         field_attrs, content, force_display = self._get_field(((values['o'].partner_id)), 'company_registry', 'o.partner_id.company_registry', 'a', values.pop('__qweb_options__', {}), values)
         if values.get('__qweb_attrs__') is None:
             values['__qweb_attrs__'] = field_attrs
@@ -573,6 +578,7 @@ def template_account_report_invoice_document_t_set_4(self, values):
         yield '\n                                </div>'
     yield '\n                            '
 def template_account_report_invoice_document_t_set_5(self, values):
+    lang = self.env.context['__qweb_loaded_options']['account.report_invoice_document']['lang']
     # element: '/t/t/div[2]/div/t[1]' , '<t t-set="layout_document_title"/>'
     # element: '/t/t/div[2]/div/t[1]/t[1]' , '<t t-if="not proforma"/>'
     yield ''
@@ -593,7 +599,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
             # element: '/t/t/div[2]/div/t[1]/t[1]/span[1]/t' , '<t name="invoice_title"/>'
             attrs = values['__qweb_attrs__'] = {}
             attrs['name'] = 'invoice_title'
-            yield '>\n                                    Invoice\n                                </span>'
+            yield template_text('account.report_invoice_document', lang, '>\n                                    Invoice\n                                </span>')
         else:
             # element: '/t/t/div[2]/div/t[1]/t[1]/span[2]' , '<span t-elif="o.move_type == \'out_invoice\' and o.state == \'draft\'" t-else-valid="True"/>'
             yield ''
@@ -610,7 +616,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                 # element: '/t/t/div[2]/div/t[1]/t[1]/span[2]/t' , '<t name="draft_invoice_title"/>'
                 attrs = values['__qweb_attrs__'] = {}
                 attrs['name'] = 'draft_invoice_title'
-                yield '>\n                                    Draft Invoice\n                                </span>'
+                yield template_text('account.report_invoice_document', lang, '>\n                                    Draft Invoice\n                                </span>')
             else:
                 # element: '/t/t/div[2]/div/t[1]/t[1]/span[3]' , '<span t-elif="o.move_type == \'out_invoice\' and o.state == \'cancel\'" t-else-valid="True"/>'
                 yield ''
@@ -627,7 +633,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                     # element: '/t/t/div[2]/div/t[1]/t[1]/span[3]/t' , '<t name="cancelled_invoice_title"/>'
                     attrs = values['__qweb_attrs__'] = {}
                     attrs['name'] = 'cancelled_invoice_title'
-                    yield '>\n                                    Cancelled Invoice\n                                </span>'
+                    yield template_text('account.report_invoice_document', lang, '>\n                                    Cancelled Invoice\n                                </span>')
                 else:
                     # element: '/t/t/div[2]/div/t[1]/t[1]/span[4]' , '<span t-elif="o.move_type == \'out_refund\' and o.state == \'posted\'" t-else-valid="True"/>'
                     yield ''
@@ -644,7 +650,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                         # element: '/t/t/div[2]/div/t[1]/t[1]/span[4]/t' , '<t name="credit_note_title"/>'
                         attrs = values['__qweb_attrs__'] = {}
                         attrs['name'] = 'credit_note_title'
-                        yield '>\n                                    Credit Note\n                                </span>'
+                        yield template_text('account.report_invoice_document', lang, '>\n                                    Credit Note\n                                </span>')
                     else:
                         # element: '/t/t/div[2]/div/t[1]/t[1]/span[5]' , '<span t-elif="o.move_type == \'out_refund\' and o.state == \'draft\'" t-else-valid="True"/>'
                         yield ''
@@ -661,7 +667,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                             # element: '/t/t/div[2]/div/t[1]/t[1]/span[5]/t' , '<t name="draft_credit_note_title"/>'
                             attrs = values['__qweb_attrs__'] = {}
                             attrs['name'] = 'draft_credit_note_title'
-                            yield '>\n                                    Draft Credit Note\n                                </span>'
+                            yield template_text('account.report_invoice_document', lang, '>\n                                    Draft Credit Note\n                                </span>')
                         else:
                             # element: '/t/t/div[2]/div/t[1]/t[1]/span[6]' , '<span t-elif="o.move_type == \'out_refund\' and o.state == \'cancel\'" t-else-valid="True"/>'
                             yield ''
@@ -678,7 +684,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                                 # element: '/t/t/div[2]/div/t[1]/t[1]/span[6]/t' , '<t name="cancelled_credit_note_title"/>'
                                 attrs = values['__qweb_attrs__'] = {}
                                 attrs['name'] = 'cancelled_credit_note_title'
-                                yield '>\n                                    Cancelled Credit Note\n                                </span>'
+                                yield template_text('account.report_invoice_document', lang, '>\n                                    Cancelled Credit Note\n                                </span>')
                             else:
                                 # element: '/t/t/div[2]/div/t[1]/t[1]/span[7]' , '<span t-elif="o.move_type == \'in_refund\' and not o.journal_id.is_self_billing" t-else-valid="True"/>'
                                 yield ''
@@ -695,7 +701,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                                     # element: '/t/t/div[2]/div/t[1]/t[1]/span[7]/t' , '<t name="vendor_credit_note_title"/>'
                                     attrs = values['__qweb_attrs__'] = {}
                                     attrs['name'] = 'vendor_credit_note_title'
-                                    yield '>\n                                    Vendor Credit Note\n                                </span>'
+                                    yield template_text('account.report_invoice_document', lang, '>\n                                    Vendor Credit Note\n                                </span>')
                                 else:
                                     # element: '/t/t/div[2]/div/t[1]/t[1]/span[8]' , '<span t-elif="o.move_type == \'in_refund\' and o.journal_id.is_self_billing" t-else-valid="True"/>'
                                     yield ''
@@ -712,7 +718,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                                         # element: '/t/t/div[2]/div/t[1]/t[1]/span[8]/t' , '<t name="self_billing_credit_note_title"/>'
                                         attrs = values['__qweb_attrs__'] = {}
                                         attrs['name'] = 'self_billing_credit_note_title'
-                                        yield '>\n                                    Self Billing Credit Note\n                                </span>'
+                                        yield template_text('account.report_invoice_document', lang, '>\n                                    Self Billing Credit Note\n                                </span>')
                                     else:
                                         # element: '/t/t/div[2]/div/t[1]/t[1]/span[9]' , '<span t-elif="o.move_type == \'in_invoice\' and not o.journal_id.is_self_billing" t-else-valid="True"/>'
                                         yield ''
@@ -729,7 +735,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                                             # element: '/t/t/div[2]/div/t[1]/t[1]/span[9]/t' , '<t name="vendor_bill_title"/>'
                                             attrs = values['__qweb_attrs__'] = {}
                                             attrs['name'] = 'vendor_bill_title'
-                                            yield '>\n                                    Vendor Bill\n                                </span>'
+                                            yield template_text('account.report_invoice_document', lang, '>\n                                    Vendor Bill\n                                </span>')
                                         else:
                                             # element: '/t/t/div[2]/div/t[1]/t[1]/span[10]' , '<span t-elif="o.move_type == \'in_invoice\' and o.journal_id.is_self_billing" t-else-valid="True"/>'
                                             yield ''
@@ -746,7 +752,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                                                 # element: '/t/t/div[2]/div/t[1]/t[1]/span[10]/t' , '<t name="self_billing_invoice_title"/>'
                                                 attrs = values['__qweb_attrs__'] = {}
                                                 attrs['name'] = 'self_billing_invoice_title'
-                                                yield '>\n                                    Self Billing\n                                </span>'
+                                                yield template_text('account.report_invoice_document', lang, '>\n                                    Self Billing\n                                </span>')
         yield ''
     else:
         # element: '/t/t/div[2]/div/t[1]/t[2]' , '<t t-else="" t-else-valid="True"/>'
@@ -766,7 +772,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
             # element: '/t/t/div[2]/div/t[1]/t[2]/span[1]/t' , '<t name="proforma_invoice_title"/>'
             attrs = values['__qweb_attrs__'] = {}
             attrs['name'] = 'proforma_invoice_title'
-            yield '>\n                                    Proforma Invoice\n                                </span>'
+            yield template_text('account.report_invoice_document', lang, '>\n                                    Proforma Invoice\n                                </span>')
         else:
             # element: '/t/t/div[2]/div/t[1]/t[2]/span[2]' , '<span t-elif="o.move_type == \'out_invoice\' and o.state == \'draft\'" t-else-valid="True"/>'
             yield ''
@@ -783,7 +789,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                 # element: '/t/t/div[2]/div/t[1]/t[2]/span[2]/t' , '<t name="draft_proforma_invoice_title"/>'
                 attrs = values['__qweb_attrs__'] = {}
                 attrs['name'] = 'draft_proforma_invoice_title'
-                yield '>\n                                    Draft Proforma Invoice\n                                </span>'
+                yield template_text('account.report_invoice_document', lang, '>\n                                    Draft Proforma Invoice\n                                </span>')
             else:
                 # element: '/t/t/div[2]/div/t[1]/t[2]/span[3]' , '<span t-elif="o.move_type == \'out_invoice\' and o.state == \'cancel\'" t-else-valid="True"/>'
                 yield ''
@@ -800,7 +806,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                     # element: '/t/t/div[2]/div/t[1]/t[2]/span[3]/t' , '<t name="cancelled_proforma_invoice_title"/>'
                     attrs = values['__qweb_attrs__'] = {}
                     attrs['name'] = 'cancelled_proforma_invoice_title'
-                    yield '>\n                                    Cancelled Proforma Invoice\n                                </span>'
+                    yield template_text('account.report_invoice_document', lang, '>\n                                    Cancelled Proforma Invoice\n                                </span>')
                 else:
                     # element: '/t/t/div[2]/div/t[1]/t[2]/span[4]' , '<span t-elif="o.move_type == \'out_refund\' and o.state == \'posted\'" t-else-valid="True"/>'
                     yield ''
@@ -817,7 +823,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                         # element: '/t/t/div[2]/div/t[1]/t[2]/span[4]/t' , '<t name="proforma_credit_note_title"/>'
                         attrs = values['__qweb_attrs__'] = {}
                         attrs['name'] = 'proforma_credit_note_title'
-                        yield '>\n                                    Proforma Credit Note\n                                </span>'
+                        yield template_text('account.report_invoice_document', lang, '>\n                                    Proforma Credit Note\n                                </span>')
                     else:
                         # element: '/t/t/div[2]/div/t[1]/t[2]/span[5]' , '<span t-elif="o.move_type == \'out_refund\' and o.state == \'draft\'" t-else-valid="True"/>'
                         yield ''
@@ -834,7 +840,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                             # element: '/t/t/div[2]/div/t[1]/t[2]/span[5]/t' , '<t name="draft_proforma_credit_note_title"/>'
                             attrs = values['__qweb_attrs__'] = {}
                             attrs['name'] = 'draft_proforma_credit_note_title'
-                            yield '>\n                                    Draft Proforma Credit Note\n                                </span>'
+                            yield template_text('account.report_invoice_document', lang, '>\n                                    Draft Proforma Credit Note\n                                </span>')
                         else:
                             # element: '/t/t/div[2]/div/t[1]/t[2]/span[6]' , '<span t-elif="o.move_type == \'out_refund\' and o.state == \'cancel\'" t-else-valid="True"/>'
                             yield ''
@@ -851,7 +857,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                                 # element: '/t/t/div[2]/div/t[1]/t[2]/span[6]/t' , '<t name="cancelled_proforma_credit_note_title"/>'
                                 attrs = values['__qweb_attrs__'] = {}
                                 attrs['name'] = 'cancelled_proforma_credit_note_title'
-                                yield '>\n                                    Cancelled Proforma Credit Note\n                                </span>'
+                                yield template_text('account.report_invoice_document', lang, '>\n                                    Cancelled Proforma Credit Note\n                                </span>')
                             else:
                                 # element: '/t/t/div[2]/div/t[1]/t[2]/span[7]' , '<span t-elif="o.move_type == \'in_refund\'" t-else-valid="True"/>'
                                 yield ''
@@ -868,7 +874,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                                     # element: '/t/t/div[2]/div/t[1]/t[2]/span[7]/t' , '<t name="proforma_vendor_credit_note_title"/>'
                                     attrs = values['__qweb_attrs__'] = {}
                                     attrs['name'] = 'proforma_vendor_credit_note_title'
-                                    yield '>\n                                    Proforma Vendor Credit Note\n                                </span>'
+                                    yield template_text('account.report_invoice_document', lang, '>\n                                    Proforma Vendor Credit Note\n                                </span>')
                                 else:
                                     # element: '/t/t/div[2]/div/t[1]/t[2]/span[8]' , '<span t-elif="o.move_type == \'in_invoice\'" t-else-valid="True"/>'
                                     yield ''
@@ -885,7 +891,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                                         # element: '/t/t/div[2]/div/t[1]/t[2]/span[8]/t' , '<t name="proforma_vendor_bill_title"/>'
                                         attrs = values['__qweb_attrs__'] = {}
                                         attrs['name'] = 'proforma_vendor_bill_title'
-                                        yield '>\n                                    Proforma Vendor Bill\n                                </span>'
+                                        yield template_text('account.report_invoice_document', lang, '>\n                                    Proforma Vendor Bill\n                                </span>')
         yield ''
     # element: '/t/t/div[2]/div/t[1]/span' , '<span t-if="o.name and o.name != \'/\'" t-field="o.name"/>'
     yield ''
@@ -927,7 +933,7 @@ def template_account_report_invoice_document_t_set_5(self, values):
                     if value or isinstance(value, str):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             yield '>'
-            yield 'INV/2023/0001'
+            yield template_text('account.report_invoice_document', lang, 'INV/2023/0001')
             yield '</span>'
     yield '\n                        '
 def template_account_report_invoice_document_t_call_12(self, values):
@@ -942,6 +948,7 @@ def template_account_report_invoice_document_t_call_12(self, values):
     values['currency'] = ((values['o'].currency_id))
     yield '\n                                            '
 def template_account_report_invoice_document_t_call_0(self, values):
+    lang = self.env.context['__qweb_loaded_options']['account.report_invoice_document']['lang']
     # element: '/t/t' , '<t t-call="web.external_layout"/>'
     # element: '/t/t/t[1]' , '<t t-set="o" t-value="o.with_context(lang=lang)"/>'
     attrs = values['__qweb_attrs__'] = {}
@@ -1018,23 +1025,23 @@ def template_account_report_invoice_document_t_call_0(self, values):
             yield '>'
             if ((values['o'].move_type == 'out_invoice')):
                 attrs = values['__qweb_attrs__'] = {}
-                yield '\n                                <strong>Invoice Date</strong>'
+                yield template_text('account.report_invoice_document', lang, '\n                                <strong>Invoice Date</strong>')
             else:
                 # element: '/t/t/div[2]/div/div[2]/div[1]/t[2]' , '<t t-elif="o.move_type == \'out_refund\'" t-else-valid="True"/>'
                 yield ''
                 if ((values['o'].move_type == 'out_refund')):
                     attrs = values['__qweb_attrs__'] = {}
-                    yield '\n                                <strong>Credit Note Date</strong>'
+                    yield template_text('account.report_invoice_document', lang, '\n                                <strong>Credit Note Date</strong>')
                 else:
                     # element: '/t/t/div[2]/div/div[2]/div[1]/t[3]' , '<t t-elif="o.move_type == \'out_receipt\'" t-else-valid="True"/>'
                     yield ''
                     if ((values['o'].move_type == 'out_receipt')):
                         attrs = values['__qweb_attrs__'] = {}
-                        yield '\n                                <strong>Receipt Date</strong>'
+                        yield template_text('account.report_invoice_document', lang, '\n                                <strong>Receipt Date</strong>')
                     else:
                         # element: '/t/t/div[2]/div/div[2]/div[1]/t[4]' , '<t t-else="" t-else-valid="True"/>'
                         attrs = values['__qweb_attrs__'] = {}
-                        yield '\n                                <strong>Date</strong>'
+                        yield template_text('account.report_invoice_document', lang, '\n                                <strong>Date</strong>')
             # element: '/t/t/div[2]/div/div[2]/div[1]/div' , '<div t-field="o.invoice_date"/>'
             attrs = values['__qweb_attrs__'] = {}
             yield '\n                                '
@@ -1092,7 +1099,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             # element: '/t/t/div[2]/div/div[2]/div[2]/div' , '<div t-field="o.invoice_date_due"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '>\n                                <strong>Due Date</strong>\n                                '
+            yield template_text('account.report_invoice_document', lang, '>\n                                <strong>Due Date</strong>\n                                ')
             field_attrs, content, force_display = self._get_field(((values['o'])), 'invoice_date_due', 'o.invoice_date_due', 'div', values.pop('__qweb_options__', {}), values)
             if values.get('__qweb_attrs__') is None:
                 values['__qweb_attrs__'] = field_attrs
@@ -1147,7 +1154,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             # element: '/t/t/div[2]/div/div[2]/div[3]/div' , '<div t-field="o.taxable_supply_date"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '>\n                                <strong>Taxable Supply</strong>\n                                '
+            yield template_text('account.report_invoice_document', lang, '>\n                                <strong>Taxable Supply</strong>\n                                ')
             field_attrs, content, force_display = self._get_field(((values['o'])), 'taxable_supply_date', 'o.taxable_supply_date', 'div', values.pop('__qweb_options__', {}), values)
             if values.get('__qweb_attrs__') is None:
                 values['__qweb_attrs__'] = field_attrs
@@ -1202,7 +1209,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             # element: '/t/t/div[2]/div/div[2]/div[4]/div' , '<div t-field="o.delivery_date"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '>\n                                <strong>Delivery Date</strong>\n                                '
+            yield template_text('account.report_invoice_document', lang, '>\n                                <strong>Delivery Date</strong>\n                                ')
             field_attrs, content, force_display = self._get_field(((values['o'])), 'delivery_date', 'o.delivery_date', 'div', values.pop('__qweb_options__', {}), values)
             if values.get('__qweb_attrs__') is None:
                 values['__qweb_attrs__'] = field_attrs
@@ -1257,7 +1264,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             # element: '/t/t/div[2]/div/div[2]/div[5]/div' , '<div t-field="o.invoice_origin"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '>\n                                <strong>Source</strong>\n                                '
+            yield template_text('account.report_invoice_document', lang, '>\n                                <strong>Source</strong>\n                                ')
             field_attrs, content, force_display = self._get_field(((values['o'])), 'invoice_origin', 'o.invoice_origin', 'div', values.pop('__qweb_options__', {}), values)
             if values.get('__qweb_attrs__') is None:
                 values['__qweb_attrs__'] = field_attrs
@@ -1293,7 +1300,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                         if value or isinstance(value, str):
                             yield f' {escape(str(name))}="{escape(str(value))}"'
                 yield '>'
-                yield 'SO123'
+                yield template_text('account.report_invoice_document', lang, 'SO123')
                 yield '</div>'
             yield '\n                            </div>'
         # element: '/t/t/div[2]/div/div[2]/div[6]' , '<div class="col" t-if="o.partner_id.ref" name="customer_code"/>'
@@ -1312,7 +1319,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             # element: '/t/t/div[2]/div/div[2]/div[6]/div' , '<div t-field="o.partner_id.ref"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '>\n                                <strong>Customer Code</strong>\n                                '
+            yield template_text('account.report_invoice_document', lang, '>\n                                <strong>Customer Code</strong>\n                                ')
             field_attrs, content, force_display = self._get_field(((values['o'].partner_id)), 'ref', 'o.partner_id.ref', 'div', values.pop('__qweb_options__', {}), values)
             if values.get('__qweb_attrs__') is None:
                 values['__qweb_attrs__'] = field_attrs
@@ -1367,7 +1374,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             # element: '/t/t/div[2]/div/div[2]/div[7]/div' , '<div t-field="o.ref"/>'
             attrs = values['__qweb_attrs__'] = {}
-            yield '>\n                                <strong>Reference</strong>\n                                '
+            yield template_text('account.report_invoice_document', lang, '>\n                                <strong>Reference</strong>\n                                ')
             field_attrs, content, force_display = self._get_field(((values['o'])), 'ref', 'o.ref', 'div', values.pop('__qweb_options__', {}), values)
             if values.get('__qweb_attrs__') is None:
                 values['__qweb_attrs__'] = field_attrs
@@ -1403,7 +1410,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                         if value or isinstance(value, str):
                             yield f' {escape(str(name))}="{escape(str(value))}"'
                 yield '>'
-                yield 'INV/2023/00001'
+                yield template_text('account.report_invoice_document', lang, 'INV/2023/00001')
                 yield '</div>'
             yield '\n                            </div>'
         # element: '/t/t/div[2]/div/div[2]/div[8]' , '<div class="col" t-if="o.invoice_incoterm_id" name="incoterm_id"/>'
@@ -1421,7 +1428,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     if value or isinstance(value, str):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             # element: '/t/t/div[2]/div/div[2]/div[8]/div[1]' , '<div t-if="o.incoterm_location"/>'
-            yield '>\n                                <strong>Incoterm</strong>'
+            yield template_text('account.report_invoice_document', lang, '>\n                                <strong>Incoterm</strong>')
             if ((values['o'].incoterm_location)):
                 attrs = values['__qweb_attrs__'] = {}
                 yield '\n                                <div'
@@ -1588,7 +1595,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
     attrs = values['__qweb_attrs__'] = {}
     attrs['name'] = 'th_priceunit'
     attrs['class'] = 'text-end text-nowrap %s' % (self._compile_to_str((('d-none d-md-table-cell' if values.get('report_type') == 'html' else ''))),)
-    yield '>\n                                <tr>\n                                    <th name="th_description" class="text-start"><span>Description</span></th>\n                                    <th name="th_quantity" class="text-end"><span>Quantity</span></th>\n                                    <th'
+    yield template_text('account.report_invoice_document', lang, '>\n                                <tr>\n                                    <th name="th_description" class="text-start"><span>Description</span></th>\n                                    <th name="th_quantity" class="text-end"><span>Quantity</span></th>\n                                    <th')
     attrs = values.pop('__qweb_attrs__', None)
     if attrs:
         tagName = 'th'
@@ -1597,7 +1604,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
             if value or isinstance(value, str):
                 yield f' {escape(str(name))}="{escape(str(value))}"'
     # element: '/t/t/div[2]/div/table/thead/tr/th[4]' , '<th name="th_discount" t-if="display_discount" t-attf-class="text-end {{ \'d-none d-md-table-cell\' if report_type == \'html\' else \'\' }}"/>'
-    yield '><span>Unit Price</span></th>'
+    yield template_text('account.report_invoice_document', lang, '><span>Unit Price</span></th>')
     if ((values.get('display_discount'))):
         attrs = values['__qweb_attrs__'] = {}
         attrs['name'] = 'th_discount'
@@ -1610,7 +1617,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
             for name, value in attrs.items():
                 if value or isinstance(value, str):
                     yield f' {escape(str(name))}="{escape(str(value))}"'
-        yield '>\n                                        <span>Disc.%</span>\n                                    </th>'
+        yield template_text('account.report_invoice_document', lang, '>\n                                        <span>Disc.%</span>\n                                    </th>')
     # element: '/t/t/div[2]/div/table/thead/tr/th[5]' , '<th name="th_taxes" t-if="display_taxes" t-attf-class="text-end {{ \'d-none d-md-table-cell\' if report_type == \'html\' else \'\' }}"/>'
     yield ''
     if ((values.get('display_taxes'))):
@@ -1625,10 +1632,10 @@ def template_account_report_invoice_document_t_call_0(self, values):
             for name, value in attrs.items():
                 if value or isinstance(value, str):
                     yield f' {escape(str(name))}="{escape(str(value))}"'
-        yield '><span>Taxes</span></th>'
+        yield template_text('account.report_invoice_document', lang, '><span>Taxes</span></th>')
     # element: '/t/t/div[2]/div/table/tbody/t[1]' , '<t t-set="lines" t-value="o.invoice_line_ids.sorted(key=lambda l: (-l.sequence, l.date, l.move_name, -l.id), reverse=True)"/>'
     attrs = values['__qweb_attrs__'] = {}
-    yield '\n                                    <th name="th_subtotal" class="text-end">\n                                        <span>Amount</span>\n                                    </th>\n                                </tr>\n                            </thead>\n                            <tbody class="invoice_tbody">'
+    yield template_text('account.report_invoice_document', lang, '\n                                    <th name="th_subtotal" class="text-end">\n                                        <span>Amount</span>\n                                    </th>\n                                </tr>\n                            </thead>\n                            <tbody class="invoice_tbody">')
     values['lines'] = ((values['o'].invoice_line_ids.sorted(key=lambda _arg_l__: (-_arg_l__.sequence, _arg_l__.date, _arg_l__.move_name, -_arg_l__.id), reverse=True)))
     # element: '/t/t/div[2]/div/table/tbody/t[2]' , '<t t-set="current_section" t-value="None"/>'
     attrs = values['__qweb_attrs__'] = {}
@@ -1809,7 +1816,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                 if value or isinstance(value, str):
                                     yield f' {escape(str(name))}="{escape(str(value))}"'
                         yield '>'
-                        yield 'Bacon Burger'
+                        yield template_text('account.report_invoice_document', lang, 'Bacon Burger')
                         yield '</span>'
                 # element: '/t/t/div[2]/div/table/tbody/t[4]/t[11]/tr/t[2]/td[2]/span[1]' , '<span t-field="line.quantity" class="text-nowrap"/>'
                 attrs = values['__qweb_attrs__'] = {}
@@ -1892,7 +1899,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                 if value or isinstance(value, str):
                                     yield f' {escape(str(name))}="{escape(str(value))}"'
                         yield '>'
-                        yield 'units'
+                        yield template_text('account.report_invoice_document', lang, 'units')
                         yield '</span>'
                 # element: '/t/t/div[2]/div/table/tbody/t[4]/t[11]/tr/t[2]/td[2]/span[3]' , '<span t-if="line.product_uom_id != line.product_id.uom_id" groups="uom.group_uom" class="text-muted small"/>'
                 yield ''
@@ -2161,7 +2168,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                     if value or isinstance(value, str):
                                         yield f' {escape(str(name))}="{escape(str(value))}"'
                             yield '>'
-                            yield 'Tax 15%'
+                            yield template_text('account.report_invoice_document', lang, 'Tax 15%')
                             yield '</span>'
                     yield '\n                                                </td>'
                 # element: '/t/t/div[2]/div/table/tbody/t[4]/t[11]/tr/t[2]/td[6]/span[1]' , '<span t-if="not hide_prices and o.company_price_include == \'tax_excluded\'" class="text-nowrap" t-field="line.price_subtotal"/>'
@@ -2323,7 +2330,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                     if value or isinstance(value, str):
                                         yield f' {escape(str(name))}="{escape(str(value))}"'
                             yield '>'
-                            yield 'A section title'
+                            yield template_text('account.report_invoice_document', lang, 'A section title')
                             yield '</span>'
                     # element: '/t/t/div[2]/div/table/tbody/t[4]/t[11]/tr/t[3]/td[2]' , '<td colspan="2" t-attf-class="{{\'d-md-none d-table-cell\' if report_type == \'html\' else \'d-none\'}} {{padding_class}}"/>'
                     attrs = values['__qweb_attrs__'] = {}
@@ -2379,7 +2386,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                     if value or isinstance(value, str):
                                         yield f' {escape(str(name))}="{escape(str(value))}"'
                             yield '>'
-                            yield 'A section title'
+                            yield template_text('account.report_invoice_document', lang, 'A section title')
                             yield '</span>'
                     # element: '/t/t/div[2]/div/table/tbody/t[4]/t[11]/tr/t[3]/td[3]/span' , '<span t-out="section_subtotal" class="text-nowrap" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.currency_id}"/>'
                     values['__qweb_options__'] = (({"widget": "monetary", "display_currency": values['o'].currency_id}))
@@ -2470,7 +2477,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                         if value or isinstance(value, str):
                                             yield f' {escape(str(name))}="{escape(str(value))}"'
                                 yield '>'
-                                yield 'A note, whose content usually applies to the section or product above.'
+                                yield template_text('account.report_invoice_document', lang, 'A note, whose content usually applies to the section or product above.')
                                 yield '</span>'
                         yield '\n                                                </td>'
             yield '\n                                        </tr>'
@@ -2623,7 +2630,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                             if value or isinstance(value, str):
                                 yield f' {escape(str(name))}="{escape(str(value))}"'
                     yield '>'
-                    yield 'Group 1'
+                    yield template_text('account.report_invoice_document', lang, 'Group 1')
                     yield '</span>'
                 # element: '/t/t/div[2]/div/table/tbody/t[4]/t[12]/t[2]/tr/td[2]' , '<td name="account_invoice_line_name_grouped" t-att-colspan="2 if grouped_line[\'display_type\'] != \'product\' else 1" t-attf-class="{{\'d-md-none d-table-cell\' if report_type == \'html\' else \'d-none\'}} {{padding_class}}"/>'
                 attrs = values['__qweb_attrs__'] = {}
@@ -2677,7 +2684,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                             if value or isinstance(value, str):
                                 yield f' {escape(str(name))}="{escape(str(value))}"'
                     yield '>'
-                    yield 'Group 1'
+                    yield template_text('account.report_invoice_document', lang, 'Group 1')
                     yield '</span>'
                 # element: '/t/t/div[2]/div/table/tbody/t[4]/t[12]/t[2]/tr/td[3]' , '<td name="td_quantity_grouped" colspan="1" t-if="hide_details or (hide_prices and grouped_line[\'display_type\'] not in (\'line_section\', \'line_subsection\', \'line_note\'))" class="o_td_quantity text-end"/>'
                 yield '\n                                                </td>'
@@ -2707,7 +2714,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                 if value or isinstance(value, str):
                                     yield f' {escape(str(name))}="{escape(str(value))}"'
                         # element: '/t/t/div[2]/div/table/tbody/t[4]/t[12]/t[2]/tr/td[3]/div[1]/span[2]' , '<span groups="uom.group_uom"/>'
-                        yield '>\n                                                        <span>1.00</span>'
+                        yield template_text('account.report_invoice_document', lang, '>\n                                                        <span>1.00</span>')
                         if self.env.user.has_groups('uom.group_uom'):
                             attrs = values['__qweb_attrs__'] = {}
                             yield '\n                                                        <span'
@@ -2718,7 +2725,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                 for name, value in attrs.items():
                                     if value or isinstance(value, str):
                                         yield f' {escape(str(name))}="{escape(str(value))}"'
-                            yield '>Units</span>'
+                            yield template_text('account.report_invoice_document', lang, '>Units</span>')
                         yield '\n                                                    </div>'
                     # element: '/t/t/div[2]/div/table/tbody/t[4]/t[12]/t[2]/tr/td[3]/div[2]' , '<div t-if="hide_prices and grouped_line[\'display_type\'] not in (\'line_section\', \'line_subsection\')"/>'
                     yield '\n                                                    '
@@ -2811,7 +2818,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                             if value or isinstance(value, str):
                                                 yield f' {escape(str(name))}="{escape(str(value))}"'
                                     yield '>'
-                                    yield 'Unit'
+                                    yield template_text('account.report_invoice_document', lang, 'Unit')
                                     yield '</span>'
                             # element: '/t/t/div[2]/div/table/tbody/t[4]/t[12]/t[2]/tr/td[3]/div[2]/t/span[2]' , '<span t-if="grouped_line.get(\'product_uom\') != grouped_line[\'line_uom\']" groups="uom.group_uom" class="text-muted small"/>'
                             yield ''
@@ -3027,7 +3034,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                                     if value or isinstance(value, str):
                                         yield f' {escape(str(name))}="{escape(str(value))}"'
                             yield '>'
-                            yield 'Tax 15%'
+                            yield template_text('account.report_invoice_document', lang, 'Tax 15%')
                             yield '</span>'
                     yield '\n                                                </td>'
                 # element: '/t/t/div[2]/div/table/tbody/t[4]/t[12]/t[2]/tr/td[7]/span[1]' , '<span t-if="(grouped_line.get(\'display_type\') == \'line_section\' or (not hide_prices and grouped_line.get(\'display_type\') == \'line_subsection\') or hide_details) and o.company_price_include == \'tax_excluded\'" class="text-nowrap" t-out="grouped_line[\'price_subtotal\']" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: o.currency_id}"/>'
@@ -3201,11 +3208,11 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     yield '>\n                                                            <td>\n                                                                <i class="oe_form_field text-end oe_payment_label">'
                     if ((values['payment_vals']['is_refund'])):
                         attrs = values['__qweb_attrs__'] = {}
-                        yield '\n                                                                    Reversed on '
+                        yield template_text('account.report_invoice_document', lang, '\n                                                                    Reversed on ')
                     else:
                         # element: '/t/t/div[2]/div/div[4]/div[1]/div[1]/div/table/t[2]/t/t[2]/tr/td[1]/i/t[2]' , '<t t-else="" t-else-valid="True"/>'
                         attrs = values['__qweb_attrs__'] = {}
-                        yield '\n                                                                    Paid on '
+                        yield template_text('account.report_invoice_document', lang, '\n                                                                    Paid on ')
                     # element: '/t/t/div[2]/div/div[4]/div[1]/div[1]/div/table/t[2]/t/t[2]/tr/td[1]/i/t[3]' , '<t t-out="payment_vals[\'date\']" t-options="{&quot;widget&quot;: &quot;date&quot;}"/>'
                     values['__qweb_options__'] = (({"widget": "date"}))
                     attrs = values['__qweb_attrs__'] = {}
@@ -3276,7 +3283,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                 attrs = values['__qweb_attrs__'] = {}
                 # element: '/t/t/div[2]/div/div[4]/div[1]/div[1]/div/table/t[2]/t/t[3]/tr/td[2]/span' , '<span t-field="o.amount_residual"/>'
                 attrs = values['__qweb_attrs__'] = {}
-                yield '\n                                                        <tr class="fw-bold">\n                                                            <td>Amount Due</td>\n                                                            <td class="text-end">\n                                                                '
+                yield template_text('account.report_invoice_document', lang, '\n                                                        <tr class="fw-bold">\n                                                            <td>Amount Due</td>\n                                                            <td class="text-end">\n                                                                ')
                 field_attrs, content, force_display = self._get_field(((values['o'])), 'amount_residual', 'o.amount_residual', 'span', values.pop('__qweb_options__', {}), values)
                 if values.get('__qweb_attrs__') is None:
                     values['__qweb_attrs__'] = field_attrs
@@ -3332,7 +3339,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     yield f' {escape(str(name))}="{escape(str(value))}"'
         # element: '/t/t/div[2]/div/div[4]/div[1]/div[2]/p/small/span' , '<span t-field="o.amount_total_words"/>'
         attrs = values['__qweb_attrs__'] = {}
-        yield '>\n                                        Total amount in words: <br/>\n                                        <small class="text-muted lh-sm">'
+        yield template_text('account.report_invoice_document', lang, '>\n                                        Total amount in words: <br/>\n                                        <small class="text-muted lh-sm">')
         field_attrs, content, force_display = self._get_field(((values['o'])), 'amount_total_words', 'o.amount_total_words', 'span', values.pop('__qweb_options__', {}), values)
         if values.get('__qweb_attrs__') is None:
             values['__qweb_attrs__'] = field_attrs
@@ -3368,7 +3375,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     if value or isinstance(value, str):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             yield '>'
-            yield 'Thirty one dollar and Five cents'
+            yield template_text('account.report_invoice_document', lang, 'Thirty one dollar and Five cents')
             yield '</span>'
         yield '</small>\n                                    </p>'
     # element: '/t/t/div[2]/div/div[4]/div[1]/t[1]' , '<t t-if="o.tax_totals and o.tax_totals.get(\'display_in_company_currency\')"/>'
@@ -3547,7 +3554,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     if value or isinstance(value, str):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             yield '>'
-            yield 'Payment within 30 calendar day'
+            yield template_text('account.report_invoice_document', lang, 'Payment within 30 calendar day')
             yield '</span>'
     # element: '/t/t/div[2]/div/div[4]/div[2]/div[3]/t' , '<t t-if="o.invoice_payment_term_id.display_on_invoice and payment_term_details"/>'
     yield '<br/>'
@@ -3625,7 +3632,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     yield '</span>'
                 # element: '/t/t/div[2]/div/div[4]/div[2]/div[3]/t/div/div/t[1]/div/span[2]' , '<span t-out="o.invoice_payment_term_id._get_last_discount_date_formatted(o.invoice_date)"/>'
                 attrs = values['__qweb_attrs__'] = {}
-                yield ' due if paid before\n                                                        '
+                yield template_text('account.report_invoice_document', lang, ' due if paid before\n                                                        ')
                 content = ((values['o'].invoice_payment_term_id._get_last_discount_date_formatted(values['o'].invoice_date)))
                 if content is not None and content is not False:
                     yield '<span'
@@ -3724,7 +3731,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     values['__qweb_options__'] = (({"widget": "monetary", "display_currency": values['o'].currency_id}))
                     attrs = values['__qweb_attrs__'] = {}
                     attrs['class'] = 'text-end'
-                    yield ' - Installment of\n                                                        '
+                    yield template_text('account.report_invoice_document', lang, ' - Installment of\n                                                        ')
                     content = ((values['term'].get('amount')))
                     widget_attrs, content, force_display = self._get_widget(content, "term.get('amount')", 't', values.pop('__qweb_options__', {}), values)
                     if values.get('__qweb_attrs__') is None:
@@ -3745,7 +3752,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     # element: '/t/t/div[2]/div/div[4]/div[2]/div[3]/t/div/div/t[2]/div/t[2]' , '<t t-out="term.get(\'date\')" class="text-start"/>'
                     attrs = values['__qweb_attrs__'] = {}
                     attrs['class'] = 'text-start'
-                    yield '\n                                                        <span> due on </span>\n                                                        '
+                    yield template_text('account.report_invoice_document', lang, '\n                                                        <span> due on </span>\n                                                        ')
                     content = ((values['term'].get('date')))
                     if content is not None and content is not False:
                         if isinstance(content, QwebContent):
@@ -3776,7 +3783,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
         # element: '/t/t/div[2]/div/div[4]/div[2]/div[4]/p/span' , '<span class="fw-bold" t-field="o.payment_reference"/>'
         attrs = values['__qweb_attrs__'] = {}
         attrs['class'] = 'fw-bold'
-        yield '>\n                                    <p name="payment_communication">\n                                        Payment Communication: '
+        yield template_text('account.report_invoice_document', lang, '>\n                                    <p name="payment_communication">\n                                        Payment Communication: ')
         field_attrs, content, force_display = self._get_field(((values['o'])), 'payment_reference', 'o.payment_reference', 'span', values.pop('__qweb_options__', {}), values)
         if values.get('__qweb_attrs__') is None:
             values['__qweb_attrs__'] = field_attrs
@@ -3812,7 +3819,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                     if value or isinstance(value, str):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
             yield '>'
-            yield 'INV/2023/00001'
+            yield template_text('account.report_invoice_document', lang, 'INV/2023/00001')
             yield '</span>'
         # element: '/t/t/div[2]/div/div[4]/div[2]/div[4]/p/t' , '<t t-if="o.partner_bank_id"/>'
         yield ''
@@ -3821,7 +3828,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
             # element: '/t/t/div[2]/div/div[4]/div[2]/div[4]/p/t/span' , '<span t-field="o.partner_bank_id" class="fw-bold"/>'
             attrs = values['__qweb_attrs__'] = {}
             attrs['class'] = 'fw-bold'
-            yield '\n                                            <br/> on this account: '
+            yield template_text('account.report_invoice_document', lang, '\n                                            <br/> on this account: ')
             field_attrs, content, force_display = self._get_field(((values['o'])), 'partner_bank_id', 'o.partner_bank_id', 'span', values.pop('__qweb_options__', {}), values)
             if values.get('__qweb_attrs__') is None:
                 values['__qweb_attrs__'] = field_attrs
@@ -3936,7 +3943,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                 for name, value in attrs.items():
                     if value or isinstance(value, str):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
-            yield '>\n                                        <p>Scan this QR Code with<br/>your banking application</p>\n                                    </div>'
+            yield template_text('account.report_invoice_document', lang, '>\n                                        <p>Scan this QR Code with<br/>your banking application</p>\n                                    </div>')
         yield '\n                                </div>'
     # element: '/t/t/div[2]/div/div[4]/div[2]/t[3]' , '<t t-set="show_link_qr" t-value="o.display_link_qr_code and o.amount_residual"/>'
     attrs = values['__qweb_attrs__'] = {}
@@ -3998,7 +4005,7 @@ def template_account_report_invoice_document_t_call_0(self, values):
                 for name, value in attrs.items():
                     if value or isinstance(value, str):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
-            yield '>\n                                        <p class="fw-bold mb-0">PAY IN A FLASH!</p>\n                                        <p class="text-muted fst-italic">Scan the QR code<br/>or click to pay online</p>\n                                    </div>'
+            yield template_text('account.report_invoice_document', lang, '>\n                                        <p class="fw-bold mb-0">PAY IN A FLASH!</p>\n                                        <p class="text-muted fst-italic">Scan the QR code<br/>or click to pay online</p>\n                                    </div>')
         yield '\n                                </div>'
     # element: '/t/t/div[2]/div/div[4]/div[2]/div[8]' , '<div class="text-muted mb-3" t-attf-style="#{\'text-align:justify;text-justify:inter-word;\' if o.company_id.terms_type != \'html\' else \'\'}" t-if="not is_html_empty(o.narration)" name="comment"/>'
     yield '\n                                '
@@ -4078,7 +4085,7 @@ def template_account_report_invoice_document(self, values):
         values['xmlid'] = 'account.report_invoice_document'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['account.report_invoice_document'] = template_options
+    self.env.context['__qweb_loaded_options']['account.report_invoice_document'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['account.report_invoice_document'] = code
     yield from template_account_report_invoice_document_content(self, values)
 template_functions = {

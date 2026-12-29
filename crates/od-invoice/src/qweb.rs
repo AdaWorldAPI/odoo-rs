@@ -2,10 +2,12 @@
 //! is compiled here (`harvest/qweb`). A database can have changed a template or
 //! an addon can add to it, so each is compared with what was compiled first.
 
+use std::collections::BTreeSet;
+
 use od_orm::Store;
 use ruff_python_polyfill::{format, Args, Ctx, Dict, Exc, Records, Value, R};
 
-/// Each template by its key: the language and the sum of its views.
+/// Each template by its key: languages and the sum of its views in them.
 const KNOWN: &str = include_str!("../../../harvest/qweb/templates.tsv");
 /// How the sums are made, as the exporter does.
 const SUMS: &str = include_str!("../../../scripts/oracle/templates.sql");
@@ -73,6 +75,21 @@ fn made(store: &Store, file: &str) -> R<Option<Value>> {
     Ok(rows.into_iter().flatten().next())
 }
 
+/// `template_text(key, language, text)`: what a template says in the language that
+/// it was loaded in. A text that a language does not have stays as it is.
+pub(crate) fn template_text(_: &Store, _: &Ctx, args: Args) -> R {
+    let [Value::Str(key), language, text @ Value::Str(term)] = &*args.pos else {
+        return Err(Exc::type_error(
+            "template_text() takes a key, a language and a text",
+        ));
+    };
+    let said = match language {
+        Value::Str(language) => crate::i18n::text(key, language, term),
+        _ => None,
+    };
+    Ok(said.map_or_else(|| text.clone(), Value::str))
+}
+
 /// `template_key(env, template)`: the key that a template is compiled under, if
 /// the database has it as it was when it was compiled.
 pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
@@ -91,19 +108,29 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
             return Err(Exc::not_lowered(format!("the template {key} in an action")));
         }
     }
-    let Some([_, language, sum]) = known().find(|[of, ..]| *of == &*key) else {
+    if !known().any(|[of, ..]| *of == *key) {
         return Err(Exc::not_lowered(format!("the template {key}")));
-    };
+    }
     let asked = env.context.get(&Value::str("lang"));
     let asked = asked.filter(|lang| lang.truthy()).map(format::str);
-    if asked.as_ref().is_some_and(|asked| **asked != *language) {
-        let asked = asked.unwrap_or_default();
-        return Err(Exc::not_lowered(format!("the template {key} in {asked}")));
-    }
-    let sums = match store.noted(NOTE, 0) {
+    let language = asked.as_deref().unwrap_or("en_US");
+    let has = |languages: &str| languages.split(',').any(|known| known == language);
+    let of_key = known().find(|[of, languages, _]| *of == &*key && has(languages));
+    let Some([.., sum]) = of_key else {
+        return Err(Exc::not_lowered(format!(
+            "the template {key} in {language}"
+        )));
+    };
+    // By language, since a document may be in two.
+    let mut by_language = match store.noted(NOTE, 0) {
+        Some(Value::Dict(noted)) => noted.borrow().clone(),
+        _ => Dict::default(),
+    };
+    let sums = match by_language.get(&Value::str(language)).cloned() {
         Some(sums) => sums,
         None => {
-            let keys = known().map(|[key, ..]| Value::str(key)).collect();
+            let keys: BTreeSet<_> = known().map(|[key, ..]| key).collect();
+            let keys = keys.into_iter().map(Value::str).collect();
             let given = Value::list(vec![Value::list(keys), Value::str(language)]);
             let mut sums = Dict::default();
             for row in store.ask(SUMS, &given)? {
@@ -112,7 +139,8 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
                 }
             }
             let sums = Value::dict(sums);
-            store.note(NOTE, 0, sums.clone());
+            by_language.insert(Value::str(language), sums.clone())?;
+            store.note(NOTE, 0, Value::dict(by_language));
             sums
         }
     };

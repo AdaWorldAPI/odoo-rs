@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sized
 from markupsafe import Markup, escape
 
 from odoo.addons.base.models.ir_qweb import VOID_ELEMENTS, QwebCallParameters, QwebContent
+from odoo_rs import template_text
 
 template_options = {   'edit_translations': False,
     'inherit_branding': False,
@@ -16,6 +17,7 @@ template_options = {   'edit_translations': False,
     'snippet_lang': False}
 code = None
 def template_account_document_tax_totals_content(self, values):
+        lang = self.env.context['__qweb_loaded_options']['account.document_tax_totals']['lang']
         # element: '/t' , '<t/>'
         attrs = values['__qweb_attrs__'] = {}
         # element: '/t/t[1]' , '<t t-set="same_tax_base" t-value="tax_totals[\'same_tax_base\']"/>'
@@ -94,7 +96,7 @@ def template_account_document_tax_totals_content(self, values):
                             if value or isinstance(value, str):
                                 yield f' {escape(str(name))}="{escape(str(value))}"'
                     yield '>'
-                    yield 'Untaxed Amount'
+                    yield template_text('account.document_tax_totals', lang, 'Untaxed Amount')
                     yield '</span>'
                 # element: '/t/t[2]/tr/td[2]/span' , '<span t-att-class="oe_subtotal_footer_separator" t-out="subtotal[\'base_amount_currency\']" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: currency}"/>'
                 values['__qweb_options__'] = (({"widget": "monetary", "display_currency": values.get('currency')}))
@@ -202,7 +204,7 @@ def template_account_document_tax_totals_content(self, values):
                                 if value or isinstance(value, str):
                                     yield f' {escape(str(name))}="{escape(str(value))}"'
                         yield '>'
-                        yield 'Tax 15%'
+                        yield template_text('account.document_tax_totals', lang, 'Tax 15%')
                         yield '</span>'
                     # element: '/t/t[2]/t/tr/t[1]/td[2]/span' , '<span class="text-nowrap" t-out="tax_group[\'tax_amount_currency\']" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: currency}"/>'
                     values['__qweb_options__'] = (({"widget": "monetary", "display_currency": values.get('currency')}))
@@ -282,13 +284,13 @@ def template_account_document_tax_totals_content(self, values):
                                 if value or isinstance(value, str):
                                     yield f' {escape(str(name))}="{escape(str(value))}"'
                         yield '>'
-                        yield 'Tax 15%'
+                        yield template_text('account.document_tax_totals', lang, 'Tax 15%')
                         yield '</span>'
                     # element: '/t/t[2]/t/tr/t[2]/td[1]/span[3]' , '<span class="text-nowrap" t-out="tax_group[\'display_base_amount_currency\']" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: currency}"/>'
                     values['__qweb_options__'] = (({"widget": "monetary", "display_currency": values.get('currency')}))
                     attrs = values['__qweb_attrs__'] = {}
                     attrs['class'] = 'text-nowrap'
-                    yield '\n                                <span> on </span>\n                                '
+                    yield template_text('account.document_tax_totals', lang, '\n                                <span> on </span>\n                                ')
                     content = ((values['tax_group']['display_base_amount_currency']))
                     widget_attrs, content, force_display = self._get_widget(content, "tax_group['display_base_amount_currency']", 'span', values.pop('__qweb_options__', {}), values)
                     if values.get('__qweb_attrs__') is None:
@@ -386,7 +388,7 @@ def template_account_document_tax_totals_content(self, values):
             # element: '/t/tr[1]/td[2]/span' , '<span t-out="tax_totals[\'cash_rounding_base_amount_currency\']" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: currency}"/>'
             values['__qweb_options__'] = (({"widget": "monetary", "display_currency": values.get('currency')}))
             attrs = values['__qweb_attrs__'] = {}
-            yield '>\n                <td>Rounding</td>\n                <td class="text-end">\n                    '
+            yield template_text('account.document_tax_totals', lang, '>\n                <td>Rounding</td>\n                <td class="text-end">\n                    ')
             content = ((values['tax_totals']['cash_rounding_base_amount_currency']))
             widget_attrs, content, force_display = self._get_widget(content, "tax_totals['cash_rounding_base_amount_currency']", 'span', values.pop('__qweb_options__', {}), values)
             if values.get('__qweb_attrs__') is None:
@@ -428,7 +430,7 @@ def template_account_document_tax_totals_content(self, values):
         # element: '/t/tr[2]/td[2]/strong' , '<strong t-out="tax_totals[\'total_amount_currency\']" t-options="{&quot;widget&quot;: &quot;monetary&quot;, &quot;display_currency&quot;: currency}"/>'
         values['__qweb_options__'] = (({"widget": "monetary", "display_currency": values.get('currency')}))
         attrs = values['__qweb_attrs__'] = {}
-        yield '\n\n            \n            <tr class="o_total">\n                <td><strong>Total</strong></td>\n                <td class="text-end">\n                    '
+        yield template_text('account.document_tax_totals', lang, '\n\n            \n            <tr class="o_total">\n                <td><strong>Total</strong></td>\n                <td class="text-end">\n                    ')
         content = ((values['tax_totals']['total_amount_currency']))
         widget_attrs, content, force_display = self._get_widget(content, "tax_totals['total_amount_currency']", 'strong', values.pop('__qweb_options__', {}), values)
         if values.get('__qweb_attrs__') is None:
@@ -472,7 +474,7 @@ def template_account_document_tax_totals(self, values):
         values['xmlid'] = 'account.document_tax_totals'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['account.document_tax_totals'] = template_options
+    self.env.context['__qweb_loaded_options']['account.document_tax_totals'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['account.document_tax_totals'] = code
     yield from template_account_document_tax_totals_content(self, values)
 template_functions = {

@@ -98,7 +98,7 @@ def template_web_external_layout(self, values):
         values['xmlid'] = 'web.external_layout'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['web.external_layout'] = template_options
+    self.env.context['__qweb_loaded_options']['web.external_layout'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['web.external_layout'] = code
     yield from template_web_external_layout_content(self, values)
 template_functions = {
