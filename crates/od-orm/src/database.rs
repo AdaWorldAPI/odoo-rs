@@ -40,10 +40,40 @@ impl fmt::Display for Failure {
     }
 }
 
+/// A row by its id, with the columns that were asked for, as `row_to_json` has
+/// them.
+pub type NearRow = (i64, Vec<serde_json::Value>);
+
 /// One transaction of a database.
 pub trait Database {
     /// Run one statement, which has no parameters left.
     fn query(&self, sql: &str) -> Result<Rows, Failure>;
+
+    /// Run a statement that writes these rows of a table and nothing else.
+    fn write(&self, _table: &str, _ids: &[i64], sql: &str) -> Result<Rows, Failure> {
+        self.query(sql)
+    }
+
+    /// The rows with these ids that there are, in the order of their ids, from
+    /// a tier that is nearer than the database. `None`: ask the database.
+    fn near_rows(
+        &self,
+        _table: &str,
+        _ids: &[i64],
+        _columns: &[&str],
+    ) -> Result<Option<Vec<NearRow>>, Failure> {
+        Ok(None)
+    }
+
+    /// The ids of the rows whose `column` is `owner`, in their order, likewise.
+    fn near_ids(
+        &self,
+        _table: &str,
+        _column: &str,
+        _owner: i64,
+    ) -> Result<Option<Vec<i64>>, Failure> {
+        Ok(None)
+    }
 
     /// The contents of a file of Odoo's filestore by the name that an
     /// attachment has for it, in base64 as Odoo gives them. `None` where no

@@ -12,6 +12,11 @@ PostgreSQL ◄── COPY text ◄── selection ◄── Quack filter ◄─
 
 - **Class.** A model stands under the classid that OGAR's `OdooPort` has for it:
   the concept on the left, Odoo's `0x0002` on the right. Nothing is minted.
+- **Two graphs of a move.** `account.move` has 70 columns and two classids:
+  `commercial_document` and `commercial_document_ext`. The codebook
+  (`data/codebook.tsv`) says which field belongs to which, and so its table is two
+  residents, each with the ids. A column that the codebook does not have is in
+  the second.
 - **Shape.** The type of a column is what PostgreSQL's catalog says. No table of
   types is written here.
 - **Snapshot.** The lanes hold what the caller's transaction sees. It has to be
@@ -66,11 +71,10 @@ On the databases that Odoo made for the 28 seeds of [INVOICES.md](INVOICES.md):
 
 The program lists it (`Slag`):
 
-- `account_move` (70 columns) and `res_partner` (68). The intake takes up to 255
-  columns, but reserves 64 fields for every class. This is with the owner of
-  lance-graph (EXO-657).
+- `res_partner` (68 columns). The intake takes up to 255 columns, but reserves 64
+  fields for every class. This is with the owner of lance-graph (EXO-657).
 - `product.product`: OGAR's port has one classid for it and `product.template`,
   and a classid has one basis.
 - Models without a classid in OGAR's port.
 
-Odoo's own code does not read from the lanes yet: `od-orm` asks PostgreSQL.
+`od-edit --near` reads from the lanes ([STORAGE.md](STORAGE.md)).

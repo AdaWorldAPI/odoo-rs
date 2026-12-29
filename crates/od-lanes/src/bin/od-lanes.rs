@@ -16,7 +16,9 @@ use std::io::Write;
 use std::process::ExitCode;
 
 use lance_graph_intake::pg::{write_selection, CopyText};
-use od_lanes::{ident, literal, models, rows, table_of, Lanes, Op, Order, Refused, Resident, Test};
+use od_lanes::{
+    ident, listed, literal, models, rows, table_of, Lanes, Op, Order, Refused, Resident, Test,
+};
 use postgres::{Client, IsolationLevel, NoTls, Transaction};
 
 type Row = Vec<Option<String>>;
@@ -159,22 +161,23 @@ fn write_out(
     ids: &[u64],
     tally: &mut Tally,
 ) -> Result<(), String> {
-    let table = ident(&table_of(&r.model));
+    let (table, columns) = (ident(&table_of(&r.model)), listed(&r.columns, ""));
     let kept = r.select(ids).map_err(|e| format!("{e:?}"))?;
     let mut sink = CopyText::new();
     write_selection(&r.table, &kept, &mut sink).map_err(|e| format!("{e:?}"))?;
     let run = |tx: &mut Transaction<'_>| -> Result<Vec<Row>, postgres::Error> {
-        tx.batch_execute(&format!("CREATE TEMP TABLE od_lanes_out (LIKE {table})"))?;
+        let empty = format!("SELECT {columns} FROM {table} WHERE false");
+        tx.batch_execute(&format!("CREATE TEMP TABLE od_lanes_out AS {empty}"))?;
         let mut copy = tx.copy_in("COPY od_lanes_out FROM STDIN")?;
         copy.write_all(&sink.out).expect("the connection takes it");
         copy.finish()?;
-        // The columns go by their order, which `LIKE` keeps.
         let found = rows(tx, "SELECT o::text FROM od_lanes_out o ORDER BY id")?;
         tx.batch_execute("DROP TABLE od_lanes_out")?;
         Ok(found)
     };
     let found = run(tx).map_err(|e| format!("{table}: {e}"))?;
-    let wanted = rows(tx, &format!("SELECT o::text FROM {table} o ORDER BY id"));
+    let of = format!("SELECT {columns} FROM {table}");
+    let wanted = rows(tx, &format!("SELECT o::text FROM ({of}) o ORDER BY id"));
     let wanted = wanted.map_err(|e| e.to_string())?;
     tally.compare(&format!("{table} written out"), &found, &wanted);
     Ok(())
@@ -201,13 +204,21 @@ fn run(url: &str) -> Result<bool, String> {
         let table = table_of(&r.model);
         let wanted = rows(
             &mut tx,
-            &format!("SELECT * FROM {} ORDER BY id", ident(&table)),
+            &format!(
+                "SELECT {} FROM {} ORDER BY id",
+                listed(&r.columns, ""),
+                ident(&table)
+            ),
         );
         let wanted = wanted.map_err(|e| e.to_string())?;
         let found = r.table.select_all().map_err(|e| format!("{e:?}"))?;
         whole.compare(&table, &found.rows, &wanted);
         ask(&mut tx, r, &wanted, &mut asked)?;
         for (column, to) in foreign(&mut tx, &table)? {
+            if !r.columns.iter().any(|c| c.name == column) {
+                // It is in the other part of the table.
+                continue;
+            }
             let Some(right) = lanes.residents.iter().find(|r| table_of(&r.model) == to) else {
                 continue;
             };
@@ -216,7 +227,9 @@ fn run(url: &str) -> Result<bool, String> {
                 .left_join(&column, &right.table)
                 .map_err(|e| format!("{e:?}"))?;
             let sql = format!(
-                "SELECT l.*, r.* FROM {} l LEFT JOIN {} r ON r.id = l.{} ORDER BY l.id",
+                "SELECT {}, {} FROM {} l LEFT JOIN {} r ON r.id = l.{} ORDER BY l.id",
+                listed(&r.columns, "l."),
+                listed(&right.columns, "r."),
                 ident(&table),
                 ident(&to),
                 ident(&column),

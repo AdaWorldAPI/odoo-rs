@@ -13,7 +13,7 @@ use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Records, Va
 use serde_json::{json, Map, Value as Json};
 
 use super::{plain, single, Held, Place, Row, Slot, State, Store};
-use crate::database::{bound, decode_json, quoted, Cell, Database, Rows};
+use crate::database::{bound, decode_json, quoted, Cell, Database, NearRow, Rows};
 use crate::registry::{Dependent, Field};
 
 /// Kinds of fields that no compiled rule reads. One that does is an error.
@@ -104,6 +104,28 @@ impl Live {
             return Err(failed);
         }
         Ok(self.database.query(sql)?)
+    }
+
+    /// Run a statement that writes one row of a table.
+    fn write(&self, table: &str, id: i64, sql: &str) -> R<Rows> {
+        if let Some(failed) = self.failed.borrow().clone() {
+            return Err(failed);
+        }
+        Ok(self.database.write(table, &[id], sql)?)
+    }
+
+    fn near_rows(&self, table: &str, ids: &[i64], columns: &[&str]) -> R<Option<Vec<NearRow>>> {
+        if let Some(failed) = self.failed.borrow().clone() {
+            return Err(failed);
+        }
+        Ok(self.database.near_rows(table, ids, columns)?)
+    }
+
+    fn near_ids(&self, table: &str, column: &str, owner: i64) -> R<Option<Vec<i64>>> {
+        if let Some(failed) = self.failed.borrow().clone() {
+            return Err(failed);
+        }
+        Ok(self.database.near_ids(table, column, owner)?)
     }
 
     /// A file of Odoo's filestore, as [`Database::file`] gives it.
@@ -311,11 +333,17 @@ pub(super) fn in_english(
     name: &str,
     field: &Field,
 ) -> String {
-    let is_text = matches!(field.kind.as_str(), "char" | "text" | "html");
-    match columns.get(name) {
-        Some(kind) if kind == "jsonb" && is_text => format!("({alias}.\"{name}\" ->> 'en_US')"),
-        _ => format!("{alias}.\"{name}\""),
+    if is_translated(columns, name, field) {
+        format!("({alias}.\"{name}\" ->> 'en_US')")
+    } else {
+        format!("{alias}.\"{name}\"")
     }
+}
+
+/// Whether a column has a text for each language.
+fn is_translated(columns: &BTreeMap<String, String>, name: &str, field: &Field) -> bool {
+    let is_text = matches!(field.kind.as_str(), "char" | "text" | "html");
+    is_text && columns.get(name).is_some_and(|kind| kind == "jsonb")
 }
 
 impl Store {
@@ -368,19 +396,54 @@ impl Store {
         if ids.is_empty() || live.columns(model)?.is_none() {
             return Ok(());
         }
-        let columns: String = fields
-            .iter()
-            .map(|(name, _, sql)| format!(", {sql} AS \"{name}\""))
-            .collect();
-        let rows = live.run(&format!(
-            "SELECT row_to_json(q) FROM (SELECT t.id{columns} FROM {} t WHERE t.id = ANY({}) ORDER BY t.id) q",
-            self.0.registry.table(model),
-            list(ids)
-        ))?;
-        for row in rows.rows {
-            let [Cell::Json(row)] = &*row else {
-                return Err(Exc::type_error("a row of the database"));
+        let read = |fields: &mut dyn Iterator<Item = &(&str, &Field, String)>| -> R<Vec<Json>> {
+            let columns = fields.map(|(name, _, sql)| format!(", {sql} AS \"{name}\""));
+            let rows = live.run(&format!(
+                "SELECT row_to_json(q) FROM (SELECT t.id{} FROM {} t WHERE t.id = ANY({}) ORDER BY t.id) q",
+                columns.collect::<String>(),
+                self.0.registry.table(model),
+                list(ids)
+            ))?;
+            let row = |mut row: Vec<Cell>| match (row.pop(), row.is_empty()) {
+                (Some(Cell::Json(row)), true) => Ok(row),
+                _ => Err(Exc::type_error("a row of the database")),
             };
+            rows.rows.into_iter().map(row).collect()
+        };
+        let is_list = |(_, field, _): &&(&str, &Field, String)| field.relation.is_some();
+        let own: Vec<&(&str, &Field, String)> = fields.iter().filter(|f| !is_list(f)).collect();
+        let names: Vec<&str> = own.iter().map(|(name, ..)| *name).collect();
+        let rows = match live.near_rows(&self.0.registry.table(model), ids, &names)? {
+            None => read(&mut fields.iter())?,
+            Some(near) => {
+                // The lists are no columns.
+                let mut lists = if near.is_empty() || own.len() == fields.len() {
+                    Vec::new()
+                } else {
+                    read(&mut fields.iter().filter(is_list))?
+                }
+                .into_iter();
+                let columns = live.columns(model)?;
+                let row = |(id, cells): (i64, Vec<Json>)| {
+                    let mut row = lists.next().unwrap_or_else(|| json!({ "id": id }));
+                    if row["id"] != id {
+                        return Err(Exc::type_error("two answers for other rows"));
+                    }
+                    for ((name, field, _), cell) in own.iter().zip(cells) {
+                        let translated = columns.is_some_and(|c| is_translated(c, name, field));
+                        row[*name] = match cell {
+                            Json::Object(texts) if translated => {
+                                texts.get("en_US").cloned().unwrap_or(Json::Null)
+                            }
+                            cell => cell,
+                        };
+                    }
+                    Ok(row)
+                };
+                near.into_iter().map(row).collect::<R<_>>()?
+            }
+        };
+        for row in rows {
             let id = row["id"].as_i64().unwrap_or_default();
             let mut kept = live.kept.borrow_mut();
             let kept = kept.entry(model.to_owned()).or_default().entry(id);
@@ -675,10 +738,13 @@ impl Store {
                 "the records of {model} by {name}, which has no column"
             )));
         }
-        let ids = ids_of(live.run(&format!(
-            "SELECT id FROM {} WHERE \"{name}\" = {owner}",
-            self.0.registry.table(model)
-        ))?)?;
+        let table = self.0.registry.table(model);
+        let ids = match live.near_ids(&table, name, owner)? {
+            Some(ids) => ids,
+            None => ids_of(live.run(&format!(
+                "SELECT id FROM {table} WHERE \"{name}\" = {owner}"
+            ))?)?,
+        };
         let unknown: Vec<i64> = {
             let rows = self.0.rows.borrow();
             let rows = rows.get(model);
@@ -1127,7 +1193,7 @@ impl Store {
             row.insert("create_uid".into(), user.into());
             row.insert("write_uid".into(), user.into());
             let row = quoted(&Json::Object(row).to_string())?;
-            live.run(&format!(
+            live.write(&table, id, &format!(
                 "INSERT INTO {table} SELECT (jsonb_populate_record(NULL::{table}, {row}::jsonb || jsonb_build_object('create_date', now() AT TIME ZONE 'UTC', 'write_date', now() AT TIME ZONE 'UTC'))).*"
             ))?;
         } else if let (true, Some(user)) = (row.is_empty(), by) {
@@ -1135,7 +1201,7 @@ impl Store {
                 .columns(model)?
                 .is_some_and(|c| c.contains_key("write_uid"))
             {
-                live.run(&format!(
+                live.write(&table, id, &format!(
                     "UPDATE {table} SET write_uid = {user}, write_date = now() AT TIME ZONE 'UTC' WHERE id = {id}"
                 ))?;
             }
@@ -1151,7 +1217,7 @@ impl Store {
                 ),
             };
             let user = by.unwrap_or(user);
-            live.run(&format!(
+            live.write(&table, id, &format!(
                 "UPDATE {table} t SET ({names}, write_uid, write_date) =
                    (SELECT {names}, {user}::int, now() AT TIME ZONE 'UTC' FROM jsonb_populate_record(t, {row}::jsonb))
                   WHERE t.id = {id}{changed}"

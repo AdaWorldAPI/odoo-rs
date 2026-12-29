@@ -16,9 +16,9 @@ mod guard;
 mod host;
 mod i18n;
 mod locale;
-mod qweb;
 mod mail;
 pub mod note;
+mod qweb;
 pub mod said;
 mod server;
 pub mod transcript;
@@ -266,10 +266,34 @@ pub fn observe(
     action: &Action,
     watch: impl FnMut(&str, &Result<od_orm::database::Rows, Failure>),
 ) -> Done<Vec<i32>> {
-    let program = |database| run(&database, context, action).map_err(Raised::from);
+    observe_near(tx, context, None, action, watch)
+}
+
+/// The tables in the lanes, for the sessions of a process.
+pub type Near = std::sync::Arc<std::sync::Mutex<od_lanes::Hot>>;
+
+/// The same with the hot tier `near` in front of the database: of rows that
+/// nobody wrote it answers ([`od_lanes::Hot`]). It is the caller's to begin it
+/// with the transaction, and to say when that ends and when it is committed.
+pub fn observe_near(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    near: Option<&Near>,
+    action: &Action,
+    watch: impl FnMut(&str, &Result<od_orm::database::Rows, Failure>),
+) -> Done<Vec<i32>> {
+    let near = near.cloned();
+    let program = |database| run(&tiers(near, database), context, action).map_err(Raised::from);
     let done = server::serve(tx, context.filestore, program, watch);
     let done = done.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
     done.map_err(ActionError::from)
+}
+
+fn tiers(near: Option<Near>, database: Rc<dyn Database>) -> Rc<dyn Database> {
+    match near {
+        Some(near) => Rc::new(od_lanes::Tiers::new(near, database)),
+        None => database,
+    }
 }
 
 /// Where a form for a new move is open.

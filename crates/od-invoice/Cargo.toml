@@ -8,6 +8,7 @@ repository.workspace = true
 
 [dependencies]
 od-generated = { path = "../od-generated" }
+od-lanes = { path = "../od-lanes" }
 od-orm = { path = "../od-orm" }
 # Behaviours: the classids of Odoo's models, and where what is done on them is
 # registered.
