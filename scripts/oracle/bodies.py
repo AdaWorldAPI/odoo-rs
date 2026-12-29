@@ -43,6 +43,10 @@ OPEN = ["<p>", '<p style="margin: 0px">', "<div>", "<span>", '<span style="color
 ALONE = ["<br/>", "<br>", '<img src="http://x.example/web/image/1">', '<img src="http://x.example/1"/>', "<hr/>", "<!-- c -->"]
 
 
+# Links that read otherwise when they are decoded.
+LINKS = ["?q=data%3A1", "?q=data:1", "?q=DATA%3a1", "?q=da+ta%3A1", "?q=da%20t%0Aa%3A1", "?q=da%C2%A0ta%3A1", "?q=java%C5%BFcript%3A1", "?q=l%C4%B1vescript%3A1", "?q=jscript%3A", "?q=vbscript%3A", "?q=about%3A", "?q=mocha%3A", "?q=data%253A1", "?next=https%3A%2F%2Fy.example%2F", "?q=data%3", "?q=a%3A1", "?q=database", ":8069/web?debug=1"]
+
+
 def some(most):
     """Pieces that mostly end where they should."""
     out, ends = "", []
@@ -64,6 +68,9 @@ def some(most):
     return out
 
 
+for link in LINKS:
+    for tag in ('<a href="https://x.example%s">a</a>', '<img src="https://x.example%s"/>'):
+        write('<div style="margin: 0px; padding: 0px;"><p style="margin: 0px;">' + tag % (link if link[0] == ":" else "/" + link) + "</p></div>")
 for _ in range(3000):
     text = '<div style="margin: 0px; padding: 0px;">' + draw.choice(["", "\n    "]) + '<p style="margin: 0px;">' + some(5)
     if draw.random() < 0.6:

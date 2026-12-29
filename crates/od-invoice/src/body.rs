@@ -8,6 +8,7 @@
 //! Odoo's own answers.
 
 use askama::Template;
+use percent_encoding::percent_decode_str;
 
 use crate::note::filters;
 
@@ -81,6 +82,34 @@ fn said(written: &str) -> Option<String> {
     (!text.split(['\n', '\r']).any(quotes)).then_some(text)
 }
 
+/// Whether the cleaning may see a scheme in this that runs something, wherever it
+/// stands. It looks for one in a link after decoding it and leaving the blanks
+/// out, a plus among them, and takes no notice of case.
+fn runs(value: &str) -> bool {
+    const SCHEMES: [&str; 7] = [
+        "javascript:",
+        "jscript:",
+        "livescript:",
+        "vbscript:",
+        "data:",
+        "about:",
+        "mocha:",
+    ];
+    let spaced = value.replace('+', " ");
+    let decoded = percent_decode_str(&spaced).decode_utf8_lossy();
+    let kept = decoded
+        .chars()
+        .filter(|c| !c.is_whitespace() && !c.is_control());
+    // Python takes these for an s and an i where case does not count.
+    let letters = kept.map(|c| match c {
+        'ſ' => 's',
+        'ı' | 'İ' => 'i',
+        c => c.to_ascii_lowercase(),
+    });
+    let letters: String = letters.collect();
+    SCHEMES.iter().any(|scheme| letters.contains(scheme))
+}
+
 /// An attribute that the cleaning has nothing to say about.
 fn attribute(tag: &str, name: &str, written: &str) -> Option<String> {
     let value = unescaped(written)?;
@@ -98,7 +127,7 @@ fn attribute(tag: &str, name: &str, written: &str) -> Option<String> {
         }
         _ => false,
     };
-    (fits && !value.is_empty()).then_some(value)
+    (fits && !value.is_empty() && !runs(&value)).then_some(value)
 }
 
 /// `name="value"` after `name="value"`.
