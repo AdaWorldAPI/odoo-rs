@@ -621,6 +621,7 @@ roots = [
     "account.payment.register._compute_writeoff_is_exchange_account",
     "account.payment.register.action_create_payments",
     "account.payment.register.default_get",
+    "payment.link.wizard.default_get",
     "account.payment.unlink",
     "account.payment.unmark_as_sent",
     "account.payment.write",
@@ -721,7 +722,6 @@ named = [
     "payment.link.wizard._compute_link",
     "payment.link.wizard._compute_open_installments_preview",
     "payment.link.wizard._compute_warning_message",
-    "payment.link.wizard.default_get",
     # What the registry names of the models that an action gives back or opens.
     "account.move.send.batch.wizard._check_move_ids_constraints", "account.move.send.batch.wizard._compute_alerts",
    
