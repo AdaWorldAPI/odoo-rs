@@ -138,12 +138,13 @@ database with 17 such moves, for 122 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,483 | 2,272 | 54 | 157 | 0 |
+| 2,500 | 2,306 | 37 | 157 | 0 |
 
-109 methods are the same on every move, those among them that open a view, a
-wizard or a report. The 54 calls are of four methods: the link and the code for
-paying in the portal (34), whose wizard belongs to another addon, `_auto_init`,
-which Odoo refuses as well (17), and sending with the template of a mail (3). A
+111 methods are the same on every move, those among them that open a view, a
+wizard or a report, and the link for paying in the portal with its signature. The
+37 calls are of three methods: the QR code of that link, which Odoo draws with
+`reportlab` (17), `_auto_init`, which Odoo refuses as well (17), and sending with
+the template of a mail (3). A
 PDF is refused in Odoo's words for a server without `wkhtmltopdf`.
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
