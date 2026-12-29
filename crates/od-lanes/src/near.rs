@@ -62,9 +62,19 @@ impl Written {
 }
 
 struct Placed {
-    resident: Resident,
+    /// One for each graph that the table has.
+    parts: Vec<Resident>,
     /// The id at each position.
     ids: Vec<i64>,
+}
+
+impl Placed {
+    /// Where a column is: its part, and its place there.
+    fn at(&self, name: &str) -> Option<(usize, usize)> {
+        let in_part = |part: &Resident| part.columns.iter().position(|c| c.name == name);
+        let mut parts = self.parts.iter().enumerate();
+        parts.find_map(|(n, part)| Some((n, in_part(part)?)))
+    }
 }
 
 /// What was answered here, and what was not.
@@ -147,11 +157,16 @@ impl Hot {
         }
         for resident in lanes.residents {
             let table = table_of(&resident.model);
+            if let Some(placed) = self.tables.get_mut(&table) {
+                placed.parts.push(resident);
+                continue;
+            }
             let sql = format!("SELECT id FROM {} ORDER BY id", ident(&table));
             let ids = rows(tx, &sql)?.into_iter().flatten().flatten();
             let ids: Vec<i64> = ids.filter_map(|id| id.parse().ok()).collect();
             self.counts.read += 1;
-            self.tables.insert(table, Placed { resident, ids });
+            let parts = vec![resident];
+            self.tables.insert(table, Placed { parts, ids });
         }
         Ok(())
     }
@@ -185,18 +200,31 @@ impl Hot {
 
     fn rows(&self, table: &str, ids: &[i64], columns: &[&str]) -> Option<Vec<NearRow>> {
         let placed = self.table(table, |written| ids.iter().any(|id| written.has(*id)))?;
-        let resident = &placed.resident;
-        let at = |name: &&str| resident.columns.iter().position(|c| c.name == **name);
-        let at: Vec<usize> = columns.iter().map(at).collect::<Option<_>>()?;
+        let at = |name: &&str| placed.at(name);
+        let at: Vec<(usize, usize)> = columns.iter().map(at).collect::<Option<_>>()?;
         let there = |id: &&i64| placed.ids.binary_search(id).is_ok();
         let ids: BTreeSet<i64> = ids.iter().filter(there).copied().collect();
         let keys: Option<Vec<u64>> = ids.iter().map(|id| u64::try_from(*id).ok()).collect();
-        let texts = resident.table.rows_for_keys(&keys?).ok()?.rows;
-        let row = |(id, texts): (i64, Vec<Option<String>>)| {
-            let cell = |at: &usize| as_json(&resident.columns[*at].ty, texts[*at].as_deref());
+        let keys = keys?;
+        let needed: BTreeSet<usize> = at.iter().map(|(part, _)| *part).collect();
+        let read = |(n, part): (usize, &Resident)| match needed.contains(&n) {
+            true => Some(part.table.rows_for_keys(&keys).ok()?.rows),
+            false => Some(Vec::new()),
+        };
+        let texts: Vec<_> = placed
+            .parts
+            .iter()
+            .enumerate()
+            .map(read)
+            .collect::<Option<_>>()?;
+        let row = |(n, id): (usize, i64)| {
+            let cell = |(part, at): &(usize, usize)| {
+                let ty = &placed.parts[*part].columns[*at].ty;
+                as_json(ty, texts[*part][n][*at].as_deref())
+            };
             Some((id, at.iter().map(cell).collect::<Option<Vec<Json>>>()?))
         };
-        ids.into_iter().zip(texts).map(row).collect()
+        ids.into_iter().enumerate().map(row).collect()
     }
 
     fn ids(&self, table: &str, column: &str, owner: i64) -> Option<Vec<i64>> {
@@ -204,7 +232,8 @@ impl Hot {
         let any = |written: &Written| *written != Written::default();
         let placed = self.table(table, any)?;
         let test = Test::Is(column.to_owned(), Op::Eq, owner.to_string());
-        let kept = placed.resident.keep(&test).ok()?;
+        let (part, _) = placed.at(column)?;
+        let kept = placed.parts[part].keep(&test).ok()?;
         let is_kept = |at: usize| {
             kept.get(at / 64)
                 .is_some_and(|word| word >> (at % 64) & 1 == 1)
@@ -382,7 +411,7 @@ impl Tiers {
     }
 }
 
-fn listed(ids: &[i64]) -> String {
+fn numbers(ids: &[i64]) -> String {
     let ids: Vec<String> = ids.iter().map(ToString::to_string).collect();
     ids.join(",")
 }
@@ -419,7 +448,7 @@ impl Database for Tiers {
             "SELECT row_to_json(q) FROM (SELECT id AS \"?id\"{} FROM {} WHERE id = ANY('{{{}}}'::int[]) ORDER BY id) q",
             names.iter().map(|name| format!(", {name}")).collect::<String>(),
             ident(table),
-            listed(ids)
+            numbers(ids)
         );
         let read = |rows: Rows| {
             let row = |cells: Vec<od_orm::database::Cell>| match &*cells {

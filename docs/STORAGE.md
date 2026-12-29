@@ -40,8 +40,11 @@ after it.
 - SQL that Odoo's methods write themselves, and searches.
 - Many2many lists. They have no class of their own; as relations their place
   would be a cube of `lance-graph-xlog`.
-- Models without a classid in OGAR's port, and tables with more than 64 columns,
-  `account_move` and `res_partner` among them (see [LANES.md](LANES.md); with the
+- Models without a classid in OGAR's port. Among the recorded actions of
+  `crates/od-invoice/tests` a third of what PostgreSQL is asked is
+  about four of them: `res.groups`, `ir.model.data`, `ir.model.fields` and
+  `ir.rule`, which hardly ever change.
+- `res_partner`, which has more than 64 columns (see [LANES.md](LANES.md); with the
   owner of lance-graph, EXO-657).
 
 ## What comes next

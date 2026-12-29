@@ -15,15 +15,20 @@
 //! listed ([`Slag::NoClass`]). One classid has one basis, so where the port
 //! names two models alike (`product.template` and `product.product`) only the
 //! first is placed and the other is listed ([`Slag::ClassTaken`]).
+//!
+//! `account.move` has two classids, a graph of fields each, and so stands in two
+//! residents ([`graphs`]). Which column belongs to which says the codebook.
 
 mod near;
 mod order;
 mod question;
 
+use std::collections::BTreeSet;
 use std::fmt;
 
 use lance_graph_contract::pg_row::PgType;
 use lance_graph_intake::{ColumnConfig, IntakeRefusal, ShapeConfig, Table};
+use ogar_vocab::class_ids::COMMERCIAL_DOCUMENT_EXT;
 use ogar_vocab::ports::{OdooPort, PortSpec};
 use postgres::{GenericClient, SimpleQueryMessage, Transaction};
 
@@ -39,6 +44,30 @@ const WIDEST: usize = 64;
 #[must_use]
 pub fn classid_of(model: &str) -> Option<u32> {
     OdooPort::class_id(model).map(|on| u32::from(on) << 16 | u32::from(OdooPort::APP_PREFIX))
+}
+
+/// The codebook, which has the fields of a second graph in a group of its own.
+const CODEBOOK: &str = include_str!("../../../data/codebook.tsv");
+
+/// The columns of a table by the classid that each stands under. One that the
+/// codebook does not have is with the last graph, where there is room.
+fn graphs(model: &str, class: u32, columns: Vec<Column>) -> Vec<(u32, Vec<Column>)> {
+    if model != "account.move" {
+        return vec![(class, columns)];
+    }
+    let first: BTreeSet<&str> = CODEBOOK
+        .lines()
+        .filter_map(|line| line.strip_prefix("account_move.field\t"))
+        .filter_map(|line| line.split_once("\todoo:account_move."))
+        .map(|(_, name)| name)
+        .collect();
+    let second = u32::from(COMMERCIAL_DOCUMENT_EXT) << 16 | class & 0xFFFF;
+    let is_id = |column: &Column| column.name == "id";
+    let of = |own: bool| {
+        let here = |c: &&Column| is_id(c) || first.contains(c.name.as_str()) == own;
+        columns.iter().filter(here).cloned().collect()
+    };
+    vec![(class, of(true)), (second, of(false))]
 }
 
 /// The models that Odoo's port has a classid for, in the port's order.
@@ -88,9 +117,11 @@ pub struct Column {
     pub order: Order,
 }
 
-/// One table in its lanes.
+/// One table in its lanes, or the part of one that is a graph of its own, each
+/// with the ids.
 pub struct Resident {
     pub model: String,
+    pub class: u32,
     pub table: Table,
     pub columns: Vec<Column>,
 }
@@ -183,29 +214,42 @@ impl Lanes {
                 lanes.slag.push(Slag::ClassTaken { model, by });
                 continue;
             }
-            if columns.len() > WIDEST {
-                let (model, columns) = (model.to_owned(), columns.len());
+            let all = graphs(model, class, columns);
+            if let Some((_, wide)) = all.iter().find(|(_, columns)| columns.len() > WIDEST) {
+                let (model, columns) = (model.to_owned(), wide.len());
                 lanes.slag.push(Slag::TooWide { model, columns });
                 continue;
             }
-            let sql = format!("SELECT * FROM {} ORDER BY id", ident(&table_of(model)));
-            let texts = rows(tx, &sql)?;
-            let texts: Vec<Vec<Option<&str>>> = texts
-                .iter()
-                .map(|row| row.iter().map(Option::as_deref).collect())
-                .collect();
-            let resident = Resident::place(model, class, columns, &texts)?;
-            lanes.slag.extend(resident.held_as_text());
-            lanes.residents.push(resident);
+            for (class, columns) in all {
+                let sql = format!(
+                    "SELECT {} FROM {} ORDER BY id",
+                    listed(&columns, ""),
+                    ident(&table_of(model))
+                );
+                let texts = rows(tx, &sql)?;
+                let texts: Vec<Vec<Option<&str>>> = texts
+                    .iter()
+                    .map(|row| row.iter().map(Option::as_deref).collect())
+                    .collect();
+                let resident = Resident::place(model, class, columns, &texts)?;
+                lanes.slag.extend(resident.held_as_text());
+                lanes.residents.push(resident);
+            }
         }
         Ok(lanes)
     }
 
-    /// The table of `model`, if it is placed.
-    #[must_use]
-    pub fn get(&self, model: &str) -> Option<&Resident> {
-        self.residents.iter().find(|r| r.model == model)
+    /// The table of `model`, if it is placed: a resident for each graph.
+    pub fn get<'a>(&'a self, model: &'a str) -> impl Iterator<Item = &'a Resident> {
+        self.residents.iter().filter(move |r| r.model == model)
     }
+}
+
+/// Columns as SQL lists them, those of `alias.` with that before each.
+#[must_use]
+pub fn listed(columns: &[Column], alias: &str) -> String {
+    let names = columns.iter().map(|c| format!("{alias}{}", ident(&c.name)));
+    names.collect::<Vec<_>>().join(", ")
 }
 
 /// The table of a model that says nothing else, as all that are placed do.
@@ -275,6 +319,7 @@ impl Resident {
         let model = model.to_owned();
         Ok(Resident {
             model,
+            class,
             table,
             columns,
         })
@@ -296,4 +341,32 @@ impl Resident {
 
 fn has_fraction(cell: Option<&str>) -> bool {
     cell.is_some_and(|text| text.contains('.'))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_move_stands_in_two_graphs() {
+        let column = |name: &str| Column {
+            name: name.to_owned(),
+            ty: "integer".to_owned(),
+            order: Order::None,
+        };
+        let names = |columns: &[Column]| -> Vec<String> {
+            columns.iter().map(|c| c.name.clone()).collect()
+        };
+        let given = ["id", "journal_id", "partner_id", "not_in_the_codebook"].map(column);
+        let class = classid_of("account.move").unwrap();
+        let of_a_move = graphs("account.move", class, given.to_vec());
+        let [(first, own), (second, other)] = &*of_a_move else {
+            panic!("{of_a_move:?}");
+        };
+        assert_eq!((*first, *second), (0x0202_0002, 0x020E_0002));
+        assert_eq!(names(own), ["id", "journal_id"]);
+        assert_eq!(names(other), ["id", "partner_id", "not_in_the_codebook"]);
+        let of_a_line = graphs("account.move.line", 7, given.to_vec());
+        assert_eq!(of_a_line, [(7, given.to_vec())]);
+    }
 }
