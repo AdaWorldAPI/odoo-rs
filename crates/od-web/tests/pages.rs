@@ -1,0 +1,80 @@
+//! The pages from outside: the sign-in, who may see what, and with
+//! `OD_WEB_TEST_DATABASE` what is in them.
+
+mod support;
+
+use axum::http::{header, StatusCode};
+use support::Site;
+
+/// Nobody listens there.
+const NOWHERE: &str = "host=127.0.0.1 port=1 user=odoo dbname=none connect_timeout=1";
+const PAGES: [&str; 4] = [
+    "/",
+    "/moves/1/customers?page=2&open=3",
+    "/documents/1/3/invoice",
+    "/documents/1/3/electronic?file=1",
+];
+
+#[tokio::test]
+async fn nobody_sees_a_page_without_a_sign_in() {
+    let site = Site::new(NOWHERE, "books=2");
+    for uri in PAGES {
+        for cookie in ["", "__Host-odoo_web_sid=v1.nonsense"] {
+            let answer = site.get(uri, cookie).await;
+            assert_eq!(answer.status, StatusCode::SEE_OTHER, "{uri}");
+            let to = format!("/auth/login?return_to={}", web_login::urlencode(uri));
+            assert_eq!(answer.header(header::LOCATION), to);
+            assert_eq!(answer.header(header::CACHE_CONTROL), "no-store");
+        }
+    }
+    let health = site.get("/health", "").await;
+    assert_eq!((health.status, &*health.body), (StatusCode::OK, "ok\n"));
+    for sheet in ["themes", "zones", "pages", "document"] {
+        let answer = site.get(&format!("/static/{sheet}.css"), "").await;
+        assert_eq!(answer.status, StatusCode::OK);
+        assert!(answer.header(header::CONTENT_TYPE).starts_with("text/css"));
+    }
+    let none = site.get("/static/..%2FCargo.toml", "").await;
+    assert_eq!(none.status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_role_that_is_not_named_gets_no_session() {
+    let site = Site::new(NOWHERE, "books=2, 88/audit=3");
+    // The provider has the roles for organization 77.
+    for roles in [&[][..], &["other"], &["audit"]] {
+        let done = site.sign_in(roles, "/").await;
+        assert_eq!(done.status, StatusCode::FORBIDDEN, "{roles:?}");
+        let set = done.headers.get_all(header::SET_COOKIE).iter();
+        assert!(!set
+            .map(|v| v.to_str().unwrap())
+            .any(|v| v.contains("_sid=v1")));
+    }
+}
+
+#[tokio::test]
+async fn whoever_signed_in_is_back_where_they_were_going() {
+    let site = Site::new(NOWHERE, "books=2");
+    let to = "/moves/1/customers?page=2&open=3";
+    let done = site.sign_in(&["books"], to).await;
+    assert_eq!(done.status, StatusCode::SEE_OTHER);
+    assert_eq!(done.header(header::LOCATION), to);
+
+    let session = site.session(&["books"]).await;
+    // They are let in, and only then the database is asked.
+    for uri in PAGES {
+        let answer = site.get(uri, &session).await;
+        assert_eq!(answer.status, StatusCode::SERVICE_UNAVAILABLE, "{uri}");
+        assert!(!answer.body.contains("127.0.0.1"), "{}", answer.body);
+    }
+    for uri in ["/moves/1/nonsense", "/documents/1/3/post"] {
+        let answer = site.get(uri, &session).await;
+        assert_eq!(answer.status, StatusCode::NOT_FOUND, "{uri}");
+    }
+    let page = site.get(PAGES[1], &session).await;
+    let policy = page.header(header::CONTENT_SECURITY_POLICY);
+    assert!(policy.contains("default-src 'none'") && policy.contains("frame-ancestors 'none'"));
+    let document = site.get(PAGES[2], &session).await;
+    let policy = document.header(header::CONTENT_SECURITY_POLICY);
+    assert!(policy.contains("sandbox") && !policy.contains("allow-scripts"));
+}

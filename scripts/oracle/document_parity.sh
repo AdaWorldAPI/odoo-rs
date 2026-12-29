@@ -11,6 +11,8 @@
 # language, the subject, the text, the sender, and whom they go to.
 # DOCUMENT_XML=1 adds invoices of companies and customers of many countries and
 # compares the electronic invoice of each move in every format, to the byte.
+# DOCUMENT_USER is the login of who asks for documents or electronic invoices, of
+# whom Odoo then checks what may be read. The user is let into every company.
 source "$(dirname "$0")/lib.sh"
 # Odoo keeps the files of a database below its name, and may add to them.
 filestore="$work/data/filestore/all"
@@ -31,6 +33,15 @@ if [ -n "${DOCUMENT_XML:-}" ]; then
   # Some invoices may be refused, but not all of them.
   grep -E 'SEEDED [1-9]' "$work/seed.log" || { tail -20 "$work/seed.log" >&2; exit 1; }
 fi
+acts=1
+if [ -n "${DOCUMENT_USER:-}" ]; then
+  [ "$from" != "$1" ] || { clone "$1" "${run}_users"; from="${run}_users"; }
+  acts="$(psql -d "$from" -XAtq -v login="$DOCUMENT_USER" <<<"
+    INSERT INTO res_company_users_rel (cid, user_id) SELECT c.id, u.id FROM res_company c, res_users u
+      WHERE u.login = :'login' ON CONFLICT DO NOTHING;
+    SELECT id FROM res_users WHERE login = :'login' AND active")"
+  : "${acts:?no such user}"
+fi
 clone "$from" "${run}_odoo"
 clone "$from" "${run}_rust"
 ln -s all "$work/data/filestore/${run}_odoo"
@@ -43,6 +54,6 @@ odoo_shell "${run}_odoo" "$here/${kind}_odoo.py" --data-dir "$work/data" >"$work
 (cd "$root" && cargo build -q --release -p od-invoice)
 editor="${CARGO_TARGET_DIR:-$root/target}/release/od-edit"
 minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
-"$editor" --ask --offline --filestore "$filestore" "$(connection "${run}_rust")" 1 "$minor" "$ASK" >"$work/rust.ndjson" ||
+"$editor" --ask --offline --filestore "$filestore" "$(connection "${run}_rust")" "$acts" "$minor" "$ASK" >"$work/rust.ndjson" ||
   [ $? -eq 1 ]
 "$ODOO_PY" "$here/${outcomes}_outcomes.py" "$ASK" "$DOCUMENTS" "$work/rust.ndjson"

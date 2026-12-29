@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+# od-web: the pages of an Odoo database behind a sign-in (docs/WEB.md). It is an
+# image and a service of its own, so that it holds no variable but its own.
+FROM rust:1.99.0-bookworm AS builder
+WORKDIR /build
+COPY . .
+# The compiled methods are one large crate: a lower level and many units keep the
+# build within the memory of a small builder.
+ENV CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+RUN cargo build --release -p od-web --bin od-web
+
+FROM debian:bookworm-slim AS runtime
+RUN useradd --system --no-create-home odoo-web
+COPY --from=builder /build/target/release/od-web /usr/local/bin/od-web
+USER odoo-web
+ENV PORT=8080
+EXPOSE 8080
+CMD ["od-web"]

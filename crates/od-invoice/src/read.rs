@@ -1,0 +1,292 @@
+//! What a page shows of moves: a list of them, the fields of one, and its
+//! document. Nothing is written, and all of it is read as the user of the
+//! [`Context`], with Odoo's access rights and record rules.
+//!
+//! What is asked of moves is asked by address ([`behaviour`](crate::behaviour)):
+//! ON is the class with the records of it that were found, DO the arm. When a
+//! page is asked for is the caller's business.
+
+use postgres::Transaction;
+use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Value, R};
+use serde_json::Value as Json;
+
+use crate::behaviour::at;
+use crate::{within, ActionError, Context, Done, Session, MOVE};
+
+/// Odoo's report of an invoice.
+const REPORT: &str = "account.account_invoices";
+
+/// A company that the user may work in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Company {
+    pub id: i32,
+    pub name: String,
+}
+
+/// A field, as the language of the user names it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Label {
+    pub name: String,
+    pub text: String,
+    pub kind: String,
+}
+
+/// A record: its id and what each field that was asked for shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Row {
+    pub id: i32,
+    pub values: Vec<String>,
+}
+
+/// Moves, in Odoo's order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Listed {
+    pub labels: Vec<Label>,
+    pub rows: Vec<Row>,
+}
+
+/// What stands for a move on paper.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Kind {
+    Invoice,
+    Proforma,
+    /// The electronic invoice in the format of the customer.
+    Electronic,
+}
+
+/// A document, with the name that Odoo gives the file of an electronic one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Document {
+    pub name: String,
+    pub content: String,
+    /// What Odoo finds missing in an electronic one.
+    pub missing: Vec<String>,
+}
+
+/// The companies of the user, the user's own one first.
+pub fn companies(tx: &mut Transaction<'_>, user: i32) -> Result<Vec<Company>, postgres::Error> {
+    let rows = tx.query(
+        "SELECT c.id, c.name::text FROM res_company c
+           JOIN res_company_users_rel r ON r.cid = c.id JOIN res_users u ON u.id = r.user_id
+          WHERE u.id = $1 AND u.active AND c.active
+          ORDER BY c.id <> u.company_id, c.sequence, c.name, c.id",
+        &[&user],
+    )?;
+    let company = |row: &postgres::Row| Company {
+        id: row.get(0),
+        name: row.get(1),
+    };
+    Ok(rows.iter().map(company).collect())
+}
+
+/// The moves of a company that `domain` finds, and of each what `fields` show.
+pub fn list(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    company: i32,
+    domain: &Json,
+    fields: &[&str],
+    (offset, limit): (u32, u32),
+) -> Done<Listed> {
+    within(tx, context, Some(company), &[], &[], |session| {
+        let found = Args::new()
+            .pos(session.argument(domain)?)
+            .kw("offset", Value::Int(offset.into()))
+            .kw("limit", Value::Int(limit.into()));
+        let found = session.act_at(&session.records(MOVE, &[]), at::MOVE_SEARCH, found)?;
+        let fields = labels(session, fields)?;
+        let ids = session.ids(&found)?;
+        let row = |id: &i32| shown(session, *id, &fields);
+        let rows = ids.iter().map(row).collect::<R<_>>()?;
+        let labels = fields.into_iter().map(|of| of.label).collect();
+        Ok(Listed { labels, rows })
+    })
+}
+
+/// The document of a move of the company, and [`None`] where the user may see no
+/// such move, or where it has no electronic one.
+pub fn document(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    company: i32,
+    id: i32,
+    kind: Kind,
+) -> Done<Option<Document>> {
+    // Another company's moves may be the user's to see, but in its session.
+    let rows = tx.query_one(
+        "SELECT count(*) FROM account_move WHERE id = $1 AND company_id = $2",
+        &[&id, &company],
+    );
+    let rows = rows.map_err(|e| ActionError::Unsupported(e.to_string()))?;
+    if rows.get::<_, i64>(0) == 0 {
+        return Ok(None);
+    }
+    within(tx, context, Some(company), &[], &[id], |session| {
+        let only = Value::tuple(vec![
+            Value::str("id"),
+            Value::str("="),
+            Value::Int(id.into()),
+        ]);
+        let only = Args::new().pos(Value::list(vec![only]));
+        let found = session.act_at(&session.records(MOVE, &[]), at::MOVE_SEARCH, only)?;
+        if session.ids(&found)?.is_empty() {
+            return Ok(None);
+        }
+        if kind == Kind::Electronic {
+            let asked = Args::new()
+                .kw("filetype", Value::str("ubl"))
+                .kw("allow_fallback", Value::Bool(true));
+            let given = session.act_at(&found, at::MOVE_ELECTRONIC, asked)?;
+            return electronic(&given);
+        }
+        let mut data = Dict::default();
+        let proforma = Value::Bool(kind == Kind::Proforma);
+        data.insert(Value::str("proforma"), proforma)?;
+        let asked = Args::new()
+            .kw("report_ref", Value::str(REPORT))
+            .kw("docids", Value::list(vec![Value::Int(id.into())]))
+            .kw("data", Value::dict(data));
+        let reports = session.records("ir.actions.report", &[]);
+        let given = session.call(&reports, "_render_qweb_html", asked)?;
+        let Value::Tuple(parts) = &given else {
+            return Err(unexpected("a report", &given));
+        };
+        let html = parts.first().unwrap_or(&Value::None);
+        Ok(Some(Document {
+            name: String::new(),
+            content: text(html)?,
+            missing: Vec::new(),
+        }))
+    })
+}
+
+/// What Odoo's `fields_get` says of the fields, in the language of the user.
+fn labels(session: &Session, fields: &[&str]) -> R<Vec<Named>> {
+    let all = |of: &[&str]| Value::list(of.iter().map(|name| Value::str(*name)).collect());
+    let asked =
+        Args::new()
+            .pos(all(fields))
+            .pos(all(&["type", "string", "selection", "currency_field"]));
+    let said = session.call(&session.records(MOVE, &[]), "fields_get", asked)?;
+    let Value::Dict(said) = &said else {
+        return Err(unexpected("a description", &said));
+    };
+    let said = said.borrow();
+    let one = |name: &&str| {
+        let Some(Value::Dict(of)) = said.get(&Value::str(*name)) else {
+            // A field whose groups the user is not in is not described.
+            return Err(Exc::not_lowered(format!("the field {name}")));
+        };
+        let of = of.borrow();
+        let part = |what| match of.get(&Value::str(what)) {
+            Some(value) if !value.is_none() => text(value),
+            _ => Ok(String::new()),
+        };
+        let label = Label {
+            name: (*name).to_owned(),
+            text: part("string")?,
+            kind: part("type")?,
+        };
+        let mut choices = Vec::new();
+        if let Some(all) = of.get(&Value::str("selection")).filter(|v| !v.is_none()) {
+            for choice in iter(all)?.collect()? {
+                let Value::Tuple(pair) = &choice else {
+                    return Err(unexpected("a choice", &choice));
+                };
+                if let [key, label] = &pair[..] {
+                    choices.push((text(key)?, text(label)?));
+                }
+            }
+        }
+        Ok(Named {
+            label,
+            choices,
+            currency: part("currency_field")?,
+        })
+    };
+    fields.iter().map(one).collect()
+}
+
+/// A field with what it can be and the field that has its currency.
+struct Named {
+    label: Label,
+    choices: Vec<(String, String)>,
+    currency: String,
+}
+
+fn shown(session: &Session, id: i32, fields: &[Named]) -> R<Row> {
+    let record = session.records(MOVE, &[id]);
+    let show = |of: &Named| {
+        let value = ops::getitem(&session.ctx, &record, &Value::str(&*of.label.name))?;
+        Ok(match &value {
+            Value::None | Value::Bool(false) => String::new(),
+            Value::Bool(true) => "✓".to_owned(),
+            Value::Records(of) if of.ids.is_empty() => String::new(),
+            Value::Records(of) => {
+                let one = |id: &i64| {
+                    let one = Value::records(&of.model, vec![*id], std::rc::Rc::clone(&of.env));
+                    text(&ops::attr(&session.ctx, &one, "display_name")?)
+                };
+                of.ids.iter().map(one).collect::<R<Vec<_>>>()?.join(", ")
+            }
+            Value::Float(_) if of.label.kind == "monetary" => {
+                let currency = ops::getitem(&session.ctx, &record, &Value::str(&*of.currency))?;
+                match ops::truth(&currency)? {
+                    true => {
+                        let amount = Args::new().pos(value.clone());
+                        text(&session.call(&currency, "format", amount)?)?
+                    }
+                    false => ruff_python_polyfill::format::str(&value),
+                }
+            }
+            Value::Str(key) if !of.choices.is_empty() => {
+                let chosen = of.choices.iter().find(|(known, _)| **known == **key);
+                chosen.map_or_else(|| key.to_string(), |(_, label)| label.clone())
+            }
+            value => ruff_python_polyfill::format::str(value),
+        })
+    };
+    Ok(Row {
+        id,
+        values: fields.iter().map(show).collect::<R<_>>()?,
+    })
+}
+
+fn electronic(given: &Value) -> R<Option<Document>> {
+    if given.is_none() {
+        return Ok(None);
+    }
+    let Value::Dict(given) = given else {
+        return Err(unexpected("a file", given));
+    };
+    let given = given.borrow();
+    let of = |name| given.get(&Value::str(name)).cloned().unwrap_or(Value::None);
+    let (name, content, errors) = (of("filename"), of("content"), of("errors"));
+    let missing = match &errors {
+        Value::None => Vec::new(),
+        errors => {
+            let mut all = iter(errors)?.collect()?;
+            all.retain(|e| !e.is_none());
+            all.iter().map(text).collect::<R<_>>()?
+        }
+    };
+    Ok(Some(Document {
+        name: text(&name)?,
+        content: text(&content)?,
+        missing,
+    }))
+}
+
+fn unexpected(what: &str, given: &Value) -> Exc {
+    Exc::not_lowered(format!("{what} that is {given:?}"))
+}
+
+/// A text or the UTF-8 of a file.
+fn text(value: &Value) -> R<String> {
+    match value {
+        Value::Str(text) | Value::Markup(text) => Ok(text.to_string()),
+        Value::Bytes(bytes) => String::from_utf8(bytes.to_vec())
+            .map_err(|e| Exc::not_lowered(format!("a document that is no UTF-8: {e}"))),
+        other => Err(unexpected("a text", other)),
+    }
+}

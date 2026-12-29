@@ -92,7 +92,7 @@ date	NOT_FOUND	6	-	-
 default_get	ORM	22	odoo/orm/models.py:1270	-
 dictfetchall	SQL	4	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
 dumps	NOT_FOUND	1	-	undeclared
-encode	NOT_FOUND	21	-	-
+encode	NOT_FOUND	22	-	-
 env	NOT_FOUND	1	-	undeclared
 error	NOT_FOUND	7	-	undeclared
 exception	NOT_FOUND	3	-	undeclared
@@ -156,7 +156,6 @@ is_superuser	ORM	4	odoo/orm/environments.py:178	undeclared
 is_system	ORM	3	odoo/orm/environments.py:187	undeclared
 is_valid	NOT_FOUND	4	-	-
 isocalendar	NOT_FOUND	1	-	undeclared
-iter	NOT_FOUND	2	-	undeclared
 iter_multi_items	NOT_FOUND	1	-	-
 json	NOT_FOUND	1	-	undeclared
 localize	NOT_FOUND	4	-	undeclared

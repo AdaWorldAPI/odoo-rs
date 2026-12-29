@@ -1,0 +1,416 @@
+//! The pages: templates in the zones of a2ui-layout, and what is in them.
+
+use a2ui_layout::{frame, LayoutMode, Region};
+use askama::Template;
+use lance_graph_contract::rbac::Operation;
+use od_invoice::behaviour::at;
+use od_invoice::read::{Company, Document, Kind, Label, Listed};
+use ogar_render_askama::field_view::{render_field_view, FieldView};
+
+use crate::rights::{Placed, READ};
+
+const CONF: &str = include_str!("../data/pages.conf");
+
+/// A list of moves of some types.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Shelf {
+    pub key: String,
+    pub caption: String,
+    pub types: Vec<String>,
+}
+
+/// `data/pages.conf`.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Conf {
+    pub list: Vec<String>,
+    pub form: Vec<String>,
+    pub shelves: Vec<Shelf>,
+}
+
+impl Conf {
+    /// # Errors
+    ///
+    /// When a line says nothing.
+    pub fn read() -> Result<Self, String> {
+        let mut conf = Self::default();
+        let lines = CONF.lines().map(str::trim);
+        for line in lines.filter(|line| !line.is_empty() && !line.starts_with('#')) {
+            let wrong = || format!("pages.conf: {line}");
+            match line.split_once('=').ok_or_else(wrong)? {
+                ("list", field) => conf.list.push(field.to_owned()),
+                ("form", field) => conf.form.push(field.to_owned()),
+                ("shelf", shelf) => {
+                    let parts: Vec<&str> = shelf.split('|').collect();
+                    let [key, caption, types] = parts[..] else {
+                        return Err(wrong());
+                    };
+                    conf.shelves.push(Shelf {
+                        key: key.to_owned(),
+                        caption: caption.to_owned(),
+                        types: types.split(',').map(str::to_owned).collect(),
+                    });
+                }
+                _ => return Err(wrong()),
+            }
+        }
+        Ok(conf)
+    }
+}
+
+/// A way from the move that is open: a word of the address, its caption, and what
+/// it leads to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Way {
+    pub word: &'static str,
+    pub caption: &'static str,
+    pub kind: Kind,
+    /// Where it stands, `ON :: DO`. A report has no class yet, and so no address.
+    pub address: Option<u32>,
+}
+
+impl Way {
+    /// What somebody has to be allowed for it. All of them read.
+    #[must_use]
+    pub fn needs(self) -> Operation<'static> {
+        match self.kind {
+            Kind::Invoice | Kind::Proforma | Kind::Electronic => READ,
+        }
+    }
+}
+
+pub const WAYS: [Way; 3] = [
+    Way {
+        word: "invoice",
+        caption: "Rechnung",
+        kind: Kind::Invoice,
+        address: None,
+    },
+    Way {
+        word: "proforma",
+        caption: "Proforma",
+        kind: Kind::Proforma,
+        address: None,
+    },
+    Way {
+        word: "electronic",
+        caption: "E-Rechnung",
+        kind: Kind::Electronic,
+        address: Some(at::MOVE_ELECTRONIC),
+    },
+];
+
+#[must_use]
+pub fn way(word: &str) -> Option<Way> {
+    WAYS.into_iter().find(|way| way.word == word)
+}
+
+/// Where a page is: the address of what it shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Place {
+    pub company: i32,
+    pub shelf: String,
+    /// From 1.
+    pub page: u32,
+    pub open: Option<i32>,
+    pub way: Way,
+}
+
+impl Place {
+    #[must_use]
+    pub fn href(&self) -> String {
+        let mut href = format!("/moves/{}/{}?page={}", self.company, self.shelf, self.page);
+        if let Some(open) = self.open {
+            href += &format!("&open={open}&show={}", self.way.word);
+        }
+        href
+    }
+
+    /// The document itself, as the half on the right has it.
+    #[must_use]
+    pub fn document(&self) -> Option<String> {
+        let open = self.open?;
+        Some(format!(
+            "/documents/{}/{open}/{}",
+            self.company, self.way.word
+        ))
+    }
+}
+
+/// A link, and whether it leads to where the page is.
+struct Link {
+    href: String,
+    caption: String,
+    here: bool,
+    address: String,
+}
+
+struct Line {
+    href: String,
+    here: bool,
+    cells: Vec<Shown>,
+}
+
+struct Shown {
+    text: String,
+    number: bool,
+}
+
+#[derive(Template)]
+#[template(path = "page.html")]
+struct Page<'a> {
+    title: &'a str,
+    theme: &'a str,
+    /// The zones, whose parts are templates too.
+    body: &'a str,
+}
+
+#[derive(Template)]
+#[template(path = "top.html")]
+struct Top<'a> {
+    company: &'a str,
+}
+
+#[derive(Template)]
+#[template(path = "nav.html")]
+struct Nav {
+    shelves: Vec<Link>,
+    companies: Vec<Link>,
+}
+
+#[derive(Template)]
+#[template(path = "halves.html")]
+struct Halves<'a> {
+    caption: &'a str,
+    columns: Vec<Shown>,
+    lines: Vec<Line>,
+    before: Option<String>,
+    after: Option<String>,
+    /// The form, of ogar-render-askama.
+    form: &'a str,
+    document: Option<String>,
+}
+
+#[derive(Template)]
+#[template(path = "rail.html")]
+struct Rail {
+    ways: Vec<Link>,
+}
+
+#[derive(Template)]
+#[template(path = "electronic.html")]
+struct Electronic<'a> {
+    name: &'a str,
+    missing: &'a [String],
+    content: &'a str,
+    href: &'a str,
+}
+
+#[derive(Template)]
+#[template(path = "notice.html")]
+struct Notice<'a> {
+    title: &'a str,
+    text: &'a str,
+}
+
+type Rendered = Result<String, askama::Error>;
+
+fn is_number(label: &Label) -> bool {
+    matches!(&*label.kind, "monetary" | "float" | "integer")
+}
+
+/// What a page of moves shows.
+pub struct Moves<'a> {
+    pub place: &'a Place,
+    pub shelves: &'a [Shelf],
+    pub companies: &'a [Company],
+    pub listed: &'a Listed,
+    /// Whether the list goes on after this page.
+    pub more: bool,
+    /// The move that is open, with the places of its fields.
+    pub open: Option<(&'a Listed, &'a [Placed])>,
+    pub ways: &'a [Way],
+}
+
+/// The page with its two halves.
+///
+/// # Errors
+///
+/// When a template cannot be written.
+pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
+    let place = of.place;
+    let link = |place: Place, caption: &str, here| Link {
+        href: place.href(),
+        caption: caption.to_owned(),
+        here,
+        address: String::new(),
+    };
+    let closed = Place {
+        page: 1,
+        open: None,
+        ..place.clone()
+    };
+    let shelves = of.shelves.iter().map(|shelf| {
+        let to = Place {
+            shelf: shelf.key.clone(),
+            ..closed.clone()
+        };
+        link(to, &shelf.caption, shelf.key == place.shelf)
+    });
+    let companies = of.companies.iter().map(|company| {
+        let to = Place {
+            company: company.id,
+            ..closed.clone()
+        };
+        link(to, &company.name, company.id == place.company)
+    });
+    let nav = Nav {
+        shelves: shelves.collect(),
+        companies: companies.collect(),
+    };
+    let company = of.companies.iter().find(|c| c.id == place.company);
+    let caption = of.shelves.iter().find(|s| s.key == place.shelf);
+    let caption = caption.map_or("", |shelf| &shelf.caption);
+    let numbers: Vec<bool> = of.listed.labels.iter().map(is_number).collect();
+    let lines = of.listed.rows.iter().map(|row| {
+        let to = Place {
+            open: Some(row.id),
+            ..place.clone()
+        };
+        let cells = row.values.iter().zip(&numbers);
+        Line {
+            href: to.href(),
+            here: place.open == Some(row.id),
+            cells: cells
+                .map(|(text, number)| Shown {
+                    text: text.clone(),
+                    number: *number,
+                })
+                .collect(),
+        }
+    });
+    let turned = |page: u32| {
+        Place {
+            page,
+            ..place.clone()
+        }
+        .href()
+    };
+    let columns = of.listed.labels.iter().map(|label| Shown {
+        text: label.text.clone(),
+        number: is_number(label),
+    });
+    let form = match of.open {
+        Some((one, placed)) => form(one, placed)?,
+        None => String::new(),
+    };
+    let halves = Halves {
+        caption,
+        columns: columns.collect(),
+        lines: lines.collect(),
+        before: (place.page > 1).then(|| turned(place.page - 1)),
+        after: of.more.then(|| turned(place.page + 1)),
+        form: &form,
+        document: of.open.and_then(|_| place.document()),
+    };
+    let ways = of.ways.iter().filter(|_| of.open.is_some()).map(|way| {
+        let to = Place {
+            way: *way,
+            ..place.clone()
+        };
+        let mut link = link(to, way.caption, *way == place.way);
+        link.address = way.address.map_or(String::new(), |a| format!("{a:#010X}"));
+        link
+    });
+    let rail = Rail {
+        ways: ways.collect(),
+    };
+    let top = Top {
+        company: company.map_or("", |c| &c.name),
+    };
+    let body = frame(
+        LayoutMode::MainWide,
+        &[
+            (Region::TopBar, &top.render()?),
+            (Region::LeftNav, &nav.render()?),
+            (Region::Center, &halves.render()?),
+            (Region::RightPanel, &rail.render()?),
+        ],
+    );
+    Page {
+        title: caption,
+        theme,
+        body: &body,
+    }
+    .render()
+}
+
+/// The fields of a move at their places, for each of its graphs.
+fn form(one: &Listed, placed: &[Placed]) -> Rendered {
+    let Some(row) = one.rows.first() else {
+        return Ok(String::new());
+    };
+    let of = |name: &str| one.labels.iter().position(|label| label.name == name);
+    let shown = |name: &str| of(name).map_or("", |at| &*row.values[at]);
+    let mut classes: Vec<u16> = Vec::new();
+    for place in placed {
+        if !classes.contains(&place.class) {
+            classes.push(place.class);
+        }
+    }
+    let mut html = String::new();
+    for class in classes {
+        let here = placed.iter().filter(|place| place.class == class);
+        let fields: Vec<FieldView> = here
+            .filter_map(|place| {
+                let at = of(&place.name)?;
+                Some(FieldView {
+                    position: place.position,
+                    label: one.labels[at].text.clone(),
+                    predicate: format!("odoo:account_move.{}", place.name),
+                    value: row.values[at].clone(),
+                })
+            })
+            .collect();
+        let concept = od_ontology::class_ids::ALL
+            .iter()
+            .find(|(_, c)| *c == class);
+        let title = match html.is_empty() {
+            true => shown("name"),
+            false => "Weitere Angaben",
+        };
+        let key = row.id.to_string();
+        html += &render_field_view(
+            class,
+            concept.map_or("", |(name, _)| name),
+            &key,
+            title,
+            &fields,
+            &[],
+        )?;
+    }
+    Ok(html)
+}
+
+/// An electronic invoice, to be read in the half on the right.
+///
+/// # Errors
+///
+/// When the template cannot be written.
+pub fn electronic(document: &Document, href: &str) -> Rendered {
+    Electronic {
+        name: &document.name,
+        missing: &document.missing,
+        content: &document.content,
+        href,
+    }
+    .render()
+}
+
+/// A page that says why there is no other.
+///
+/// # Errors
+///
+/// When the template cannot be written.
+pub fn notice(title: &str, text: &str) -> Rendered {
+    Notice { title, text }.render()
+}

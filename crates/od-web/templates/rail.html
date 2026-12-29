@@ -1,0 +1,5 @@
+<nav class="rail" aria-label="Voransicht">
+{%- for way in ways %}
+<a href="{{ way.href }}"{% if way.here %} aria-current="page"{% endif %}{% if !way.address.is_empty() %} data-do="{{ way.address }}"{% endif %}>{{ way.caption }}</a>
+{%- endfor %}
+</nav>

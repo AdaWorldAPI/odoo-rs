@@ -1,0 +1,41 @@
+[package]
+name = "od-web"
+version = "0.1.0"
+edition = "2021"
+# web-login is AGPL-3.0-only, od-invoice LGPL-3.0-only.
+license = "AGPL-3.0-only"
+description = "Pages of an Odoo database behind a sign-in: the invoices to work with on the one side, their document on the other. Read only."
+repository.workspace = true
+
+[dependencies]
+od-invoice = { path = "../od-invoice" }
+# Where a field stands in the codebook, which is how rights and pages name it.
+od-ontology = { path = "../od-ontology", features = ["fieldmask"] }
+
+# The sign-in: OpenID Connect with PKCE and a sealed session, on ogar-oidc and
+# ogar-auth. What somebody may see is ogar-rbac's to say, and then Odoo's.
+web-login = { git = "https://github.com/AdaWorldAPI/openproject-nexgen-rs", branch = "main", features = ["reqwest", "axum"] }
+ogar-auth = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+ogar-rbac = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
+
+# The zones of a page, its colours, and the fields of a record.
+a2ui-layout = { git = "https://github.com/AdaWorldAPI/a2ui-rs", branch = "main" }
+a2ui-theme = { git = "https://github.com/AdaWorldAPI/a2ui-rs", branch = "main" }
+ogar-render-askama = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+askama = "0.12"
+# Not used here; see od-invoice.
+askama_axum = "0.4"
+
+axum = "0.7"
+postgres = "0.19"
+ruff_python_polyfill = { git = "https://github.com/AdaWorldAPI/ruff", branch = "main" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+
+[dev-dependencies]
+base64 = "0.22"
+http-body-util = "0.1"
+p256 = { git = "https://github.com/AdaWorldAPI/elliptic-curves", branch = "master", default-features = false, features = ["ecdsa", "alloc"] }
+tower = { version = "0.5", features = ["util"] }

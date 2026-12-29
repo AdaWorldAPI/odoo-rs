@@ -3248,6 +3248,17 @@ impl Host for Store {
         if name == "_onchange_methods" {
             return self.onchange_methods(model).ok();
         }
+        // The class says it, and a field that leads to such a record knows it.
+        if name == "_inherits" && self.0.registry.attribute(model, "_derives").is_some() {
+            let mut all = Dict::default();
+            for (by, field) in self.0.registry.fields(model) {
+                if field.is_delegate() {
+                    let to = Value::str(field.comodel.as_str());
+                    all.insert(to, Value::str(by)).ok()?;
+                }
+            }
+            return Some(Value::dict(all));
+        }
         Some(match self.0.registry.attribute(model, name)? {
             "" => Value::None,
             text => Value::str(text),

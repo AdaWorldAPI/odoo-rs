@@ -1,5 +1,5 @@
 """What Odoo uses of `lxml.etree`, as far as it is known here: tidy HTML is read,
-and elements that are made and filled are written.
+and elements that are made and filled are written, as XML or as HTML.
 
 It is compiled like Odoo's own code, in place of lxml, whose C library is not
 here. HTML is tidy when every element in it ends where it should and none ends
@@ -18,6 +18,7 @@ EMPTY = {'br', 'img'}
 BLANKS = ' \t\n'
 NAMED = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#34;': '"', '&#39;': "'", '&nbsp;': '\xa0', '&#160;': '\xa0'}
 PIECE = re.compile(r"""<(/?)([a-z][a-z0-9]*)((?:[ \n]+[a-z][a-z-]*=(?:"[^"<>]*"|'[^'<>]*'|[^ \n"'<>=/&]+))*) ?(/?)>|([^<>]+)|(.)""", re.S)
+WHOLE = re.compile('<body>(.*)</body>', re.S)
 ATTRIBUTE = re.compile(r"""([a-z-]+)=(?:"([^"]*)"|'([^']*)'|([^ \n"']+))""")
 
 
@@ -47,6 +48,13 @@ class Element:
     def __len__(self):
         return len(self.children)
 
+    def __getitem__(self, at):
+        return self.children[at]
+
+    def iter(self):
+        yield self
+        yield from self.below()
+
     def below(self):
         for child in self.children:
             yield child
@@ -65,7 +73,9 @@ class Element:
 
 
 class HTMLParser:
-    pass
+    def __init__(self, encoding=None):
+        # Of bytes. What is read here is text.
+        self.encoding = encoding
 
 
 class XMLParser:
@@ -108,6 +118,11 @@ def fromstring(text, parser=None):
     root, body = Element('html'), Element('body')
     # A paragraph that nobody wrote, around the text that a document begins with.
     opened, implied = [root], False
+    if inside := WHOLE.fullmatch(text):
+        # Somebody wrote where the body begins, and in it nothing is implied.
+        text = inside[1]
+        root.append(body)
+        opened.append(body)
     for found in PIECE.finditer(text):
         ends, tag, attributes, alone, words, other = found.groups()
         if other:
@@ -191,8 +206,52 @@ def _write(element, prefixes, out):
         out.append(_escape(element.tail))
 
 
-def tostring(element, xml_declaration=None, encoding=None):
+# What an address may have as it stands, besides letters and digits.
+OF_ADDRESSES = "-_.!~*'()\"#$%&+,/:;<=>?@[\\]^`{|}"
+HEX = '0123456789ABCDEF'
+
+
+def _address(text):
+    """An address as libxml2 writes it, in which its `;` and `&` stay what they are."""
     out = []
+    for char in text.lstrip(BLANKS):
+        if char.isascii() and char.isalnum() or char in OF_ADDRESSES:
+            out.append(char)
+            continue
+        for byte in char.encode():
+            out.append('%' + HEX[byte // 16] + HEX[byte % 16])
+    return ''.join(out)
+
+
+def _write_html(element, out):
+    out.append('<' + element.tag)
+    for name, value in element.attrib.items():
+        value = _escape(value)
+        if name in ('href', 'src', 'action') or name == 'name' and element.tag == 'a':
+            value = _address(value)
+        if '"' not in value:
+            out.append(' %s="%s"' % (name, value))
+        elif "'" not in value:
+            out.append(" %s='%s'" % (name, value))
+        else:
+            out.append(' %s="%s"' % (name, value.replace('"', '&quot;')))
+    out.append('>')
+    # An empty item is not ended, for it need not be.
+    if element.tag not in EMPTY and (element.tag != 'li' or element.text or element.children):
+        out.append(_escape(element.text or ''))
+        for child in element.children:
+            _write_html(child, out)
+        out.append('</%s>' % element.tag)
+    out.append(_escape(element.tail or ''))
+
+
+def tostring(element, xml_declaration=None, encoding=None, method='xml'):
+    out = []
+    if method == 'html':
+        if encoding != 'unicode' or xml_declaration or element.nsmap:
+            refused('HTML of another kind')
+        _write_html(element, out)
+        return ''.join(out)
     _write(element, element.nsmap, out)
     if encoding == 'unicode' and not xml_declaration:
         return ''.join(out)

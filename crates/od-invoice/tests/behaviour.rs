@@ -62,6 +62,12 @@ fn the_actions_stand_where_the_ledger_has_them() {
         (at::MOVE_POST, "account.move", "action_post"),
         (at::MOVE_DRAFT, "account.move", "button_draft"),
         (at::MOVE_CANCEL, "account.move", "button_cancel"),
+        (
+            at::MOVE_ELECTRONIC,
+            "account.move",
+            "_get_invoice_legal_documents",
+        ),
+        (at::MOVE_SEARCH, "account.move", "search"),
         (at::LINE_RECONCILE, "account.move.line", "reconcile"),
         (
             at::LINE_UNRECONCILE,

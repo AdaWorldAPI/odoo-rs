@@ -7,10 +7,14 @@
 import json
 import os
 
+# DOCUMENT_USER is the login of who asks, for whom Odoo checks what it reads.
+every = env["account.move"].search([], order="id").ids
+if login := os.environ.get("DOCUMENT_USER"):
+    env = env(user=env["res.users"].search([("login", "=", login)]).id)
 RENDER = "ir.actions.report._render_qweb_html"
 REPORT = "account.account_invoices"
 with open(os.environ["DOCUMENTS"], "w") as documents, open(os.environ["ASK"], "w") as asked:
-    for move in env["account.move"].search([], order="id"):
+    for move in env["account.move"].sudo().browse(every):
         company = move.company_id.id
         report = env["ir.actions.report"].with_context(allowed_company_ids=[company])
         for proforma in (False, True):

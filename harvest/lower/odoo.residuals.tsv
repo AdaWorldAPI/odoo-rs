@@ -412,7 +412,6 @@ CALLEE_NOT_NAMED	odoo::ir.qweb.field.date::attributes
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.datetime::attributes
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.datetime::value_to_html
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.duration::value_to_html
-CALLEE_NOT_NAMED	odoo::ir.qweb.field.html::value_to_html
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.image::_get_src_data_b64
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.many2one::attributes
 CALLEE_NOT_NAMED	odoo::ir.qweb.field.relative::value_to_html
@@ -624,6 +623,7 @@ CALLEE_NOT_NAMED	odoo::odoo.tools.xml_utils::remove_control_characters
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml.Element::findall
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml.Element::xpath
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml.XMLParser::__init__
+CALLEE_NOT_NAMED	odoo::odoo_rs.lxml::_address
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml::_named
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml::_said
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml::_write

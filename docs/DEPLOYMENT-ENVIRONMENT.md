@@ -14,6 +14,8 @@ main `ca4133c`. No value is recorded here or anywhere else.
 | `OD_CODEGEN` | `main.rs` (`codegen_bin`) | optional path to `od-codegen`; the image puts it on `PATH` |
 | `PATH` | `main.rs` (`run_codegen_with`) | the only variable passed to the codegen subprocess (#70) |
 
+`od-web` is a service of its own with its own variables ([WEB.md](WEB.md)).
+
 The server reads no other variable. Railway-managed variables (`RAILWAY_*`)
 are injected by the platform; the server does not read them. The image ships
 two binaries, `od-server` and `od-codegen`. `od-ore-harvest` reads `ODOO_SRC`,
