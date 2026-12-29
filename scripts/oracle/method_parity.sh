@@ -38,7 +38,7 @@ minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
 for line in sys.stdin:
     name, ids, _, _, given, on = json.loads(line)
     print(json.dumps([name, ids, given, on]))' <"$work/odoo.ndjson" >"$work/asked.ndjson"
-"$editor" --ask "$(connection "${run}_moves")" 1 "$minor" "$work/asked.ndjson" >"$work/rust.ndjson" ||
+"$editor" --ask --offline "$(connection "${run}_moves")" 1 "$minor" "$work/asked.ndjson" >"$work/rust.ndjson" ||
   [ $? -eq 1 ]
 "$ODOO_PY" "$here/method_outcomes.py" "$root/odoo.toml" "$work/defined.json" \
   "$work/odoo.ndjson" "$work/rust.ndjson"

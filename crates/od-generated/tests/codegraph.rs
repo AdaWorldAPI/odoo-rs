@@ -97,12 +97,9 @@ fn the_store_reaches_exactly_what_was_compiled() {
     };
     // The classes and the methods of the renderer are set apart with it.
     let renderer = ["ir_qweb", "ir_actions_report"].map(|m| format!("odoo.addons.base.models.{m}"));
-    // What an addon redefines stands under its module as well, and is one of the
-    // named when the method is.
-    let redefined = |unit: &str| {
-        let of = |name: &String| unit.ends_with(name.trim_start_matches("odoo"));
-        named.iter().any(of)
-    };
+    // What an addon redefines stands under its module, model and name. Only the
+    // definition above it comes there, by `super()`.
+    let redefined = |unit: &str| unit.split("::").count() > 3;
     let acts = starts.iter().filter(|unit| {
         let owner = owner(unit);
         !renderer.iter().any(|r| owner.starts_with(r.as_str())) && !redefined(unit)
@@ -123,7 +120,7 @@ fn the_store_reaches_exactly_what_was_compiled() {
         run.is_subset(&all) && named.len() < only_named,
         "{only_named}"
     );
-    assert_eq!((named.len(), only_named), (198, 592));
+    assert_eq!((named.len(), only_named), (198, 995));
     // Not every function is a root, and no single root reaches them all.
     let one = reached(&mut graph, &roots[..1], &[]);
     assert!(

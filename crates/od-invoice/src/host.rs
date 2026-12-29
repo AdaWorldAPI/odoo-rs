@@ -155,6 +155,29 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     .into()
 }
 
+/// The server that a request goes to, for what is said of it.
+fn server_of(args: &Args) -> String {
+    let Some(Value::Str(url)) = args.pos.first() else {
+        return "another server".to_owned();
+    };
+    let host = url.split_once("://").map_or(&**url, |(_, rest)| rest);
+    host.split(['/', '?']).next().unwrap_or(host).to_owned()
+}
+
+/// `requests.get(url)`, which nothing here sends.
+fn no_request(_: &Store, _: &Ctx, args: Args) -> R {
+    Err(Exc::not_lowered(format!(
+        "a request to {}",
+        server_of(&args)
+    )))
+}
+
+/// `requests.get(url)` where there is no network.
+fn unreachable(_: &Store, _: &Ctx, args: Args) -> R {
+    let why = format!("no network to reach {}", server_of(&args));
+    Err(Exc::new("requests.exceptions.RequestException", why))
+}
+
 /// `babel_locale_parse(lang_code)`: the locale is its code here, and
 /// `harvest/locales.tsv` has what babel knows of it.
 fn locale_of(_: &Store, _: &Ctx, args: Args) -> R {
@@ -270,9 +293,13 @@ fn multi_items(_: &Store, _: &Ctx, args: Args) -> R {
 }
 
 /// The functions of Odoo that are not compiled, by name.
-pub(crate) fn functions() -> BTreeMap<&'static str, Function> {
+pub(crate) fn functions(offline: bool) -> BTreeMap<&'static str, Function> {
     [
-        ("babel.dates.format_date", format_date as Function),
+        (
+            "requests.get",
+            if offline { unreachable } else { no_request } as Function,
+        ),
+        ("babel.dates.format_date", format_date),
         ("odoo.tools.misc.babel_locale_parse", locale_of),
         ("odoo.tools.format_list", format_list),
         ("odoo_rs.template_key", crate::qweb::template_key),

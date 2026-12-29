@@ -142,11 +142,7 @@ account.move	_compute_pdp_is_sent	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/
 account.move	_compute_pdp_lifecycle_residual	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:130
 account.move	_compute_pdp_ppf_state	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:160
 account.move	_compute_pdp_uses_pdp	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:187
-account.move	_compute_peppol_can_send_response	depends	account_peppol_response	addons/account_peppol_response/models/account_move.py:29
 account.move	_compute_peppol_can_send_response	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:177
-account.move	_compute_peppol_is_sent	depends	account_peppol	addons/account_peppol/models/account_move.py:74
-account.move	_compute_peppol_move_state	depends	account_peppol	addons/account_peppol/models/account_move.py:54
-account.move	_compute_peppol_move_state	depends	account_peppol_response	addons/account_peppol_response/models/account_move.py:15
 account.move	_compute_peppol_move_state	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:152
 account.move	_compute_preferred_payment_method_line_id	depends	l10n_jo_edi	addons/l10n_jo_edi/models/account_move.py:114
 account.move	_compute_purchase_order_name	depends	purchase	addons/purchase/models/account_invoice.py:115
@@ -159,7 +155,6 @@ account.move	_compute_show_delivery_date	depends	l10n_hu	addons/l10n_hu/models/a
 account.move	_compute_show_delivery_date	depends	l10n_rs_edi	addons/l10n_rs_edi/models/account_move.py:75
 account.move	_compute_show_delivery_date	depends	l10n_sa	addons/l10n_sa/models/account_move.py:49
 account.move	_compute_show_reset_to_draft_button	depends	account_edi	addons/account_edi/models/account_move.py:113
-account.move	_compute_show_reset_to_draft_button	depends	account_peppol	addons/account_peppol/models/account_move.py:79
 account.move	_compute_show_reset_to_draft_button	depends	l10n_es_edi_tbai	addons/l10n_es_edi_tbai/models/account_move.py:112
 account.move	_compute_show_reset_to_draft_button	depends	l10n_es_edi_verifactu	addons/l10n_es_edi_verifactu/models/account_move.py:225
 account.move	_compute_show_reset_to_draft_button	depends	l10n_gr_edi	addons/l10n_gr_edi/models/account_move.py:127
@@ -280,7 +275,7 @@ account.move	nemhandel_move_state	computed	l10n_dk_nemhandel	addons/l10n_dk_nemh
 account.move	pdp_lifecycle_residual	computed	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:48
 account.move	pdp_ppf_lifecycle_state	computed	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:55
 account.move	pdp_ppf_move_state	computed	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:36
-account.move	peppol_move_state	computed	account_peppol	addons/account_peppol/models/account_move.py:16
+account.move	peppol_move_state	field	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_move.py:29
 account.move	reversed_entry_id	field	l10n_ae_ubl_pint	addons/l10n_ae_ubl_pint/models/account_move.py:40
 account.move	reversed_entry_id	field	l10n_jo_edi	addons/l10n_jo_edi/models/account_move.py:51
 account.move	team_id	computed	sale	addons/sale/models/account_move.py:10

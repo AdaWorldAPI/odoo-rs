@@ -341,6 +341,28 @@ roots = [
     "account.move._compute_show_journal",
     "account.move._compute_show_payment_term_details",
     "account.move._compute_show_reset_to_draft_button",
+    # With account_peppol, harvest/registry/account_peppol.diff.
+    "account.journal._check_type_for_peppol_journal",
+    "account.move._compute_peppol_can_send_response",
+    "account.move._compute_peppol_is_sent",
+    "account.move._compute_peppol_move_state",
+    "res.company._check_account_peppol_phone_number",
+    "res.company._check_peppol_endpoint",
+    "res.company._check_peppol_purchase_journal_id",
+    "res.company._compute_account_peppol_contact_email",
+    "res.company._compute_account_peppol_edi_user",
+    "res.company._compute_account_peppol_phone_number",
+    "res.company._compute_peppol_can_send",
+    "res.company._compute_peppol_parent_company_id",
+    "res.company._compute_peppol_purchase_journal_id",
+    "res.company._compute_peppol_self_billing_reception_journal_id",
+    "res.company._inverse_peppol_purchase_journal_id",
+    "res.company._inverse_peppol_self_billing_reception_journal_id",
+    "res.partner._compute_available_peppol_eas",
+    "res.partner._compute_available_peppol_edi_formats",
+    "res.partner._compute_available_peppol_sending_methods",
+    "res.partner._compute_peppol_eas",
+    "res.partner._compute_response_support",
     "account.move._compute_show_taxable_supply_date",
     "account.move._compute_status_in_payment",
     "account.move._compute_suitable_journal_ids",
@@ -954,12 +976,12 @@ modules = [
     { name = "odoo.addons.account.models.account_full_reconcile", path = "addons/account/models/account_full_reconcile.py" },
     { name = "odoo.addons.payment.models.payment_transaction", path = "addons/payment/models/payment_transaction.py" },
     { name = "odoo.addons.account_payment.models.payment_transaction", path = "addons/account_payment/models/payment_transaction.py" },
-    { name = "odoo.addons.snailmail_account.models.account_move", path = "addons/snailmail_account/models/account_move.py" },
-    { name = "odoo.addons.account_edi_ubl_cii.models.account_move", path = "addons/account_edi_ubl_cii/models/account_move.py" },
     { name = "odoo.addons.account_payment.models.account_journal", path = "addons/account_payment/models/account_journal.py" },
     { name = "odoo.addons.account_payment.models.account_payment_method_line", path = "addons/account_payment/models/account_payment_method_line.py" },
     { name = "odoo.addons.account_payment.models.account_payment_method", path = "addons/account_payment/models/account_payment_method.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_move", path = "addons/account_edi_ubl_cii/models/account_move.py" },
     { name = "odoo.addons.account_payment.models.account_move", path = "addons/account_payment/models/account_move.py" },
+    { name = "odoo.addons.snailmail_account.models.account_move", path = "addons/snailmail_account/models/account_move.py" },
     { name = "odoo.addons.account_payment.models.account_payment", path = "addons/account_payment/models/account_payment.py" },
     { name = "odoo.addons.payment.utils", path = "addons/payment/utils.py" },
     { name = "odoo.addons.payment.const", path = "addons/payment/const.py" },
@@ -967,6 +989,42 @@ modules = [
     { name = "odoo.addons.account_payment.wizards.payment_link_wizard", path = "addons/account_payment/wizards/payment_link_wizard.py" },
     { name = "odoo.addons.account_payment.wizards.account_payment_register", path = "addons/account_payment/wizards/account_payment_register.py" },
     { name = "odoo.addons.account.models.account_partial_reconcile", path = "addons/account/models/account_partial_reconcile.py" },
+    # What an invoice is sent as, and over what.
+    { name = "odoo.addons.account_edi_proxy_client.models.account_edi_proxy_user", path = "addons/account_edi_proxy_client/models/account_edi_proxy_user.py" },
+    { name = "odoo.addons.account_edi_proxy_client.models.res_company", path = "addons/account_edi_proxy_client/models/res_company.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.res_company", path = "addons/account_edi_ubl_cii/models/res_company.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_common", path = "addons/account_edi_ubl_cii/models/account_edi_common.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_ubl", path = "addons/account_edi_ubl_cii/models/account_edi_ubl.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_ubl_cen_en16931", path = "addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_ubl_pint", path = "addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_ubl_pint_eu", path = "addons/account_edi_ubl_cii/models/account_edi_ubl_pint_eu.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_20", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_20.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_21", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_21.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_bis3", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_nlcius", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_nlcius.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_xrechnung", path = "addons/account_edi_ubl_cii/models/account_edi_xml_ubl_xrechnung.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.models.account_move_send", path = "addons/account_edi_ubl_cii/models/account_move_send.py" },
+    { name = "odoo.addons.account_edi_ubl_cii.wizard.account_move_send_wizard", path = "addons/account_edi_ubl_cii/wizard/account_move_send_wizard.py" },
+    { name = "odoo.addons.snailmail_account.models.account_move_send", path = "addons/snailmail_account/models/account_move_send.py" },
+    { name = "odoo.addons.snailmail_account.wizard.account_move_send_batch_wizard", path = "addons/snailmail_account/wizard/account_move_send_batch_wizard.py" },
+    { name = "odoo.addons.account_peppol.tools.peppol_iap_connector", path = "addons/account_peppol/tools/peppol_iap_connector.py" },
+    { name = "odoo.addons.account_peppol.models.account_edi_common", path = "addons/account_peppol/models/account_edi_common.py" },
+    { name = "odoo.addons.account_peppol.models.account_edi_ubl_xml", path = "addons/account_peppol/models/account_edi_ubl_xml.py" },
+    { name = "odoo.addons.account_peppol.models.account_edi_xml_ubl_bis3", path = "addons/account_peppol/models/account_edi_xml_ubl_bis3.py" },
+    { name = "odoo.addons.account_peppol.models.account_edi_proxy_user", path = "addons/account_peppol/models/account_edi_proxy_user.py" },
+    { name = "odoo.addons.account_peppol.models.res_company", path = "addons/account_peppol/models/res_company.py" },
+    { name = "odoo.addons.account_peppol.models.res_partner", path = "addons/account_peppol/models/res_partner.py" },
+    { name = "odoo.addons.account_peppol.models.account_journal", path = "addons/account_peppol/models/account_journal.py" },
+    { name = "odoo.addons.account_peppol.models.account_move", path = "addons/account_peppol/models/account_move.py" },
+    { name = "odoo.addons.account_peppol.models.account_move_send", path = "addons/account_peppol/models/account_move_send.py" },
+    { name = "odoo.addons.account_peppol.wizard.peppol_registration", path = "addons/account_peppol/wizard/peppol_registration.py" },
+    { name = "odoo.addons.account_peppol.wizard.account_move_send_wizard", path = "addons/account_peppol/wizard/account_move_send_wizard.py" },
+    { name = "odoo.addons.account_peppol.wizard.account_move_send_batch_wizard", path = "addons/account_peppol/wizard/account_move_send_batch_wizard.py" },
+    { name = "odoo.addons.account_peppol_response.models.account_edi_proxy_user", path = "addons/account_peppol_response/models/account_edi_proxy_user.py" },
+    { name = "odoo.addons.account_peppol_response.models.account_peppol_response", path = "addons/account_peppol_response/models/account_peppol_response.py" },
+    { name = "odoo.addons.account_peppol_response.models.res_company", path = "addons/account_peppol_response/models/res_company.py" },
+    { name = "odoo.addons.account_peppol_response.models.res_partner", path = "addons/account_peppol_response/models/res_partner.py" },
+    { name = "odoo.addons.account_peppol_response.models.account_move", path = "addons/account_peppol_response/models/account_move.py" },
 ]
 
 # What every model derives from. The boundary and the runtime still have a part
@@ -1147,7 +1205,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
@@ -1287,6 +1345,7 @@ mail = ["addons/mail/models/models.py", "addons/mail/models/mail_thread.py"]
 ore = ["addons/account/models/product.py", "addons/account/models/decimal_precision.py", "addons/account/models/account_journal_dashboard.py", "addons/analytic/models/analytic_distribution_model.py", "addons/product/models/product_supplierinfo.py"]
 
 [exceptions]
+"requests.exceptions.RequestException" = "Exception"
 "odoo.exceptions.AccessDenied" = "odoo.exceptions.UserError"
 "odoo.exceptions.AccessError" = "odoo.exceptions.UserError"
 "odoo.exceptions.MissingError" = "odoo.exceptions.UserError"

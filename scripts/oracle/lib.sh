@@ -21,8 +21,14 @@ odoo() { # database, further arguments
   (cd "$ODOO_SRC" && "$ODOO_PY" ./odoo-bin "$@" --addons-path=addons,odoo/addons -d "$db" \
     --db_host "$PGHOST" --db_port "$PGPORT" --db_user "$PGUSER" --log-level=error)
 }
+# Nobody is asked but this machine: with account_peppol Odoo looks a partner up
+# on its own server. `od-edit --offline` answers the same.
+offline() {
+  local nowhere=http://127.0.0.1:9
+  env HTTP_PROXY=$nowhere HTTPS_PROXY=$nowhere http_proxy=$nowhere https_proxy=$nowhere "$@"
+}
 odoo_shell() { # database, script, further arguments; its log goes to stdout
-  (cd "$ODOO_SRC" && "$ODOO_PY" ./odoo-bin shell --addons-path=addons,odoo/addons -d "$1" \
+  (cd "$ODOO_SRC" && offline "$ODOO_PY" ./odoo-bin shell --addons-path=addons,odoo/addons -d "$1" \
     --db_host "$PGHOST" --db_port "$PGPORT" --db_user "$PGUSER" --no-http --log-level=error "${@:3}" <"$2")
 }
 clone() { createdb -T "$1" "$2"; }

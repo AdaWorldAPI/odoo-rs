@@ -1,15 +1,4 @@
 # What other addons redefine of the compiled rules and was found to make no difference here: addon, model, name, why. Any other row of harvest/lower/odoo.overrides.tsv refuses, while its addon is installed.
-account_peppol	account.journal	_compute_show_fetch_in_einvoices_button	a button
-account_peppol	account.journal	_compute_show_refresh_out_einvoices_status_button	a button
-account_peppol	account.move	_compute_display_send_button	a button
-account_peppol	account.move	_compute_show_reset_to_draft_button	a button
-account_peppol	account.move	peppol_move_state	only for a company that sends over Peppol, which is refused
-account_peppol	res.company	create	no company is made here
-account_peppol	res.company	write	no company is changed here
-account_peppol	res.partner	invoice_sending_method	more choices of a selection
-account_peppol	res.partner	peppol_eas	one more choice of a selection
-account_peppol_response	account.move	_post	answers a bill received over Peppol, which is refused
-account_peppol_response	account.move	button_cancel	answers a bill received over Peppol, which is refused
 account_qr_code_sepa	res.partner.bank	_check_for_qr_code_errors	a picture on the form of a payment
 account_qr_code_sepa	res.partner.bank	_get_available_qr_methods	a picture on the form of a payment
 account_qr_code_sepa	res.partner.bank	_get_error_messages_for_qr	a picture on the form of a payment
