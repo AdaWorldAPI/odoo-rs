@@ -167,8 +167,13 @@ The document of a move is Odoo's as well. Odoo makes Python of a QWeb template;
 `scripts/oracle/export_templates.py` writes that down (`harvest/qweb`), and it is
 compiled with the renderer and the converters of the fields. A template that a
 database has changed, or that an addon adds to, has another sum than the one in
-`harvest/qweb/templates.tsv` and is refused, and so is one in a language that was
-not exported. Who else has a say in the methods behind a document is in
+`harvest/qweb/templates.tsv` and is refused. In another language Odoo's Python of a
+template is the same but for its texts, which the exporter checks for all 93, so
+those are a table (`harvest/qweb/texts.tsv`) that the compiled template asks. A
+language can be active without its translations: then a template has the sum of
+the English one, and is rendered in English, as Odoo does.
+
+Who else has a say in the methods behind a document is in
 `harvest/lower/odoo.overrides.apart.tsv`: an addon there that nobody has reviewed
 keeps a database from making documents, not from posting.
 
@@ -176,8 +181,9 @@ keeps a database from making documents, not from posting.
 as an invoice and as a proforma in both and compares every character of the HTML.
 Only the part of the address of a stylesheet or script that says when the files
 of Odoo's server were changed is left out: `od-edit` takes the address that the
-database has, or asks for any version. Of 404 documents of 202 moves 402 are the
-same and 2 are refused, whose customer reads French. No PDF is made of them here:
+database has, or asks for any version. The 404 documents of 202 moves are
+the same, also when `DOCUMENT_LANGUAGES=1` gives the moves customers in all 93
+languages by turns. No PDF is made of them here:
 Odoo gives the HTML to `wkhtmltopdf`.
 
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of

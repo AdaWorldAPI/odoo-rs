@@ -6,13 +6,23 @@
 # od-edit refuses is counted with its reason. Exits 1 on a difference.
 #
 # usage: scripts/oracle/document_parity.sh <database with moves> <its filestore>
+# DOCUMENT_LANGUAGES=1 gives the moves customers in all languages first.
 source "$(dirname "$0")/lib.sh"
-filestore="$(cd "$2" && pwd)"
-clone "$1" "${run}_odoo"
-clone "$1" "${run}_rust"
-# Odoo keeps the files of a database below its name.
-mkdir -p "$work/data/filestore"
-ln -s "$filestore" "$work/data/filestore/${run}_odoo"
+# Odoo keeps the files of a database below its name, and may add to them.
+filestore="$work/data/filestore/all"
+mkdir -p "${filestore%/*}"
+cp -r "$(cd "$2" && pwd -P)" "$filestore"
+from="$1"
+if [ -n "${DOCUMENT_LANGUAGES:-}" ]; then
+  from="${run}_base"
+  clone "$1" "$from"
+  ln -s all "$work/data/filestore/$from"
+  odoo_shell "$from" "$here/document_languages.py" --data-dir "$work/data" >"$work/languages.log" 2>&1
+  tail -1 "$work/languages.log"
+fi
+clone "$from" "${run}_odoo"
+clone "$from" "${run}_rust"
+ln -s all "$work/data/filestore/${run}_odoo"
 export DOCUMENTS="$work/odoo.ndjson" ASK="$work/asked.ndjson"
 odoo_shell "${run}_odoo" "$here/document_odoo.py" --data-dir "$work/data" >"$work/odoo.log" 2>&1
 [ -s "$DOCUMENTS" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }

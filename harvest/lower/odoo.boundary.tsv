@@ -179,6 +179,7 @@ send_mail	NOT_FOUND	1	-	undeclared
 sms_content_to_rendered_html	NOT_FOUND	1	-	-
 splitlines	NOT_FOUND	1	-	undeclared
 template_key	NOT_FOUND	1	-	-
+template_text	NOT_FOUND	12	-	-
 timetuple	NOT_FOUND	1	-	undeclared
 to_pdf_stream	NOT_FOUND	1	-	-
 tostring	NOT_FOUND	1	-	-

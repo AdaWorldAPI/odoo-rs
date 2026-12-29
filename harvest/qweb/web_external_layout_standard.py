@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sized
 from markupsafe import Markup, escape
 
 from odoo.addons.base.models.ir_qweb import VOID_ELEMENTS, QwebCallParameters, QwebContent
+from odoo_rs import template_text
 
 template_options = {   'edit_translations': False,
     'inherit_branding': False,
@@ -16,6 +17,7 @@ template_options = {   'edit_translations': False,
     'snippet_lang': False}
 code = None
 def template_web_external_layout_standard_content(self, values):
+        lang = self.env.context['__qweb_loaded_options']['web.external_layout_standard']['lang']
         # element: '/t' , '<t/>'
         attrs = values['__qweb_attrs__'] = {}
         # element: '/t/div[1]' , '<div t-attf-class="header o_company_#{company.id}_layout"/>'
@@ -34,7 +36,7 @@ def template_web_external_layout_standard_content(self, values):
         if ((values['company'].logo)):
             attrs = values['__qweb_attrs__'] = {}
             attrs['class'] = 'o_company_logo_small'
-            attrs['alt'] = 'Logo'
+            attrs['alt'] = template_text('web.external_layout_standard', lang, 'Logo')
             attrs['src'] = ((values['image_data_uri'](values['company'].logo)))
             yield '\n                <img'
             attrs = values.pop('__qweb_attrs__', None)
@@ -86,7 +88,7 @@ def template_web_external_layout_standard_content(self, values):
                         if value or isinstance(value, str):
                             yield f' {escape(str(name))}="{escape(str(value))}"'
                 yield '>'
-                yield 'Company tagline'
+                yield template_text('web.external_layout_standard', lang, 'Company tagline')
                 yield '</div>'
         # element: '/t/div[1]/div[2]/div/ul/li[1]' , '<li t-if="company.is_company_details_empty"/>'
         yield '\n            </div>\n            <div class="row">\n                <div class="col-6" name="company_address">\n                    <ul class="list-unstyled" name="company_address_list">'
@@ -139,7 +141,7 @@ def template_web_external_layout_standard_content(self, values):
                         if value or isinstance(value, str):
                             yield f' {escape(str(name))}="{escape(str(value))}"'
                 yield '>'
-                yield '\n                            <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">\n                                <strong>Company address block</strong>\n                                <div>Contains the company address.</div>\n                            </div>\n                        '
+                yield template_text('web.external_layout_standard', lang, '\n                            <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">\n                                <strong>Company address block</strong>\n                                <div>Contains the company address.</div>\n                            </div>\n                        ')
                 yield '</span>'
             yield '</li>'
         else:
@@ -191,7 +193,7 @@ def template_web_external_layout_standard_content(self, values):
                         if value or isinstance(value, str):
                             yield f' {escape(str(name))}="{escape(str(value))}"'
                 yield '>'
-                yield '\n                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">\n                                    <strong>Company details block</strong>\n                                    <div>Contains the company details.</div>\n                                </div>\n                            '
+                yield template_text('web.external_layout_standard', lang, '\n                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">\n                                    <strong>Company details block</strong>\n                                    <div>Contains the company details.</div>\n                                </div>\n                            ')
                 yield '</span>'
             yield '\n                        </li>'
         # element: '/t/div[1]/div[2]/div/ul/li[3]' , '<li t-if="not forced_vat"/>'
@@ -223,7 +225,7 @@ def template_web_external_layout_standard_content(self, values):
                     else:
                         yield str(escape(content))
                 else:
-                    yield 'Tax ID'
+                    yield template_text('web.external_layout_standard', lang, 'Tax ID')
                 # element: '/t/div[1]/div[2]/div/ul/li[3]/t/span' , '<span t-esc="company.vat"/>'
                 attrs = values['__qweb_attrs__'] = {}
                 yield ':\n                                '
@@ -256,7 +258,7 @@ def template_web_external_layout_standard_content(self, values):
                             if value or isinstance(value, str):
                                 yield f' {escape(str(name))}="{escape(str(value))}"'
                     yield '>'
-                    yield 'US12345671'
+                    yield template_text('web.external_layout_standard', lang, 'US12345671')
                     yield '</span>'
                 yield ''
             yield '\n                        </li>'
@@ -284,7 +286,7 @@ def template_web_external_layout_standard_content(self, values):
                 else:
                     yield str(escape(content))
             else:
-                yield 'Tax ID'
+                yield template_text('web.external_layout_standard', lang, 'Tax ID')
             # element: '/t/div[1]/div[2]/div/ul/li[4]/span' , '<span t-esc="forced_vat"/>'
             attrs = values['__qweb_attrs__'] = {}
             yield ':\n                            '
@@ -317,7 +319,7 @@ def template_web_external_layout_standard_content(self, values):
                         if value or isinstance(value, str):
                             yield f' {escape(str(name))}="{escape(str(value))}"'
                 yield '>'
-                yield 'US12345671'
+                yield template_text('web.external_layout_standard', lang, 'US12345671')
                 yield '</span>'
             yield '\n                        </li>'
         # element: '/t/t' , '<t t-set="layout_background_url" t-value="\'data:image/png;base64,%s\' % company.layout_background_image.decode(\'utf-8\') if company.layout_background_image and company.layout_background == \'Custom\' else                 \'/base/static/img/demo_logo_report.png\' if company.layout_background == \'Demo logo\' else \'\'"/>'
@@ -459,7 +461,7 @@ def template_web_external_layout_standard_content(self, values):
                         if value or isinstance(value, str):
                             yield f' {escape(str(name))}="{escape(str(value))}"'
                 yield '>'
-                yield '(document name)'
+                yield template_text('web.external_layout_standard', lang, '(document name)')
                 yield '</div>'
         # element: '/t/div[3]/div/div[2]/div[2]' , '<div t-if="report_type == \'pdf\'" class="text-nowrap"/>'
         yield ''
@@ -474,14 +476,14 @@ def template_web_external_layout_standard_content(self, values):
                 for name, value in attrs.items():
                     if value or isinstance(value, str):
                         yield f' {escape(str(name))}="{escape(str(value))}"'
-            yield '>Page <span class="page"></span> / <span class="topage"></span></div>'
+            yield template_text('web.external_layout_standard', lang, '>Page <span class="page"></span> / <span class="topage"></span></div>')
         yield '\n                </div>\n            </div>\n        </div>'
 def template_web_external_layout_standard(self, values):
     if 'xmlid' not in values:
         values['xmlid'] = 'web.external_layout_standard'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['web.external_layout_standard'] = template_options
+    self.env.context['__qweb_loaded_options']['web.external_layout_standard'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['web.external_layout_standard'] = code
     yield from template_web_external_layout_standard_content(self, values)
 template_functions = {

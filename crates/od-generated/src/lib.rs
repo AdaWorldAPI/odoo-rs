@@ -79386,7 +79386,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo.addons.base.models.ir_qweb_fields.nl2br")
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals`, harvest/qweb/account_document_tax_totals.py:470-477
+/// `odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals`, harvest/qweb/account_document_tax_totals.py:472-479
 pub fn odoo_rs_qweb_account_document_tax_totals__template_account_document_tax_totals(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_document_tax_totals", args);
@@ -79406,12 +79406,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_account_document_tax_totals__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_account_document_tax_totals__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.document_tax_totals"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_account_document_tax_totals__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.document_tax_totals"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_account_document_tax_totals__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.document_tax_totals"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_account_document_tax_totals__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.document_tax_totals"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_account_document_tax_totals__template_account_document_tax_totals_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -79421,7 +79421,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals")
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals_content`, harvest/qweb/account_document_tax_totals.py:18-469
+/// `odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals_content`, harvest/qweb/account_document_tax_totals.py:19-471
 pub fn odoo_rs_qweb_account_document_tax_totals__template_account_document_tax_totals_content(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_document_tax_totals_content", args);
@@ -79433,6 +79433,7 @@ let mut l_content = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
 let mut l_index = rt::Value::Unbound;
 let mut l_item = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_template_account_document_tax_totals_has_value_2 = rt::Value::Unbound;
@@ -79444,6 +79445,7 @@ let mut l_template_account_document_tax_totals_t_foreach_3 = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 let mut l_widget_attrs = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("account.document_tax_totals"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
 l_attrs = v2.clone();
@@ -79634,7 +79636,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Untaxed Amount"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Untaxed Amount")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 {
@@ -79888,7 +79890,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Tax 15%"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Tax 15%")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 {
@@ -80062,7 +80064,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Tax 15%"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Tax 15%")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 {
@@ -80078,7 +80080,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v201 = rt::Value::str("text-nowrap");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("class"), v201.clone())?;
 }
-items.give(rt::Value::str("\n                                <span> on </span>\n                                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                <span> on </span>\n                                ")))?)?;
 l_content = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("tax_group"))?, &rt::Value::str("display_base_amount_currency"))?;
 {
 let v203 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_widget", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::Value::str("tax_group['display_base_amount_currency']")).pos(rt::Value::str("span")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d202 = rt::Dict::default(); rt::Value::dict(d202) }))?).pos(rt::call::load(&l_values, "values")?))?;
@@ -80302,7 +80304,7 @@ let v271 = { let mut d270 = rt::Dict::default(); rt::Value::dict(d270) };
 l_attrs = v271.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v271.clone())?;
 }
-items.give(rt::Value::str(">\n                <td>Rounding</td>\n                <td class=\"text-end\">\n                    "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                <td>Rounding</td>\n                <td class=\"text-end\">\n                    ")))?)?;
 l_content = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("tax_totals"))?, &rt::Value::str("cash_rounding_base_amount_currency"))?;
 {
 let v273 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_widget", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::Value::str("tax_totals['cash_rounding_base_amount_currency']")).pos(rt::Value::str("span")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d272 = rt::Dict::default(); rt::Value::dict(d272) }))?).pos(rt::call::load(&l_values, "values")?))?;
@@ -80397,7 +80399,7 @@ let v301 = { let mut d300 = rt::Dict::default(); rt::Value::dict(d300) };
 l_attrs = v301.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v301.clone())?;
 }
-items.give(rt::Value::str("\n\n            \n            <tr class=\"o_total\">\n                <td><strong>Total</strong></td>\n                <td class=\"text-end\">\n                    "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n\n            \n            <tr class=\"o_total\">\n                <td><strong>Total</strong></td>\n                <td class=\"text-end\">\n                    ")))?)?;
 l_content = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("tax_totals"))?, &rt::Value::str("total_amount_currency"))?;
 {
 let v303 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_widget", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::Value::str("tax_totals['total_amount_currency']")).pos(rt::Value::str("strong")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d302 = rt::Dict::default(); rt::Value::dict(d302) }))?).pos(rt::call::load(&l_values, "values")?))?;
@@ -80489,7 +80491,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals_content")
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template`, harvest/qweb/account_document_tax_totals_company_currency_template.py:434-441
+/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template`, harvest/qweb/account_document_tax_totals_company_currency_template.py:436-443
 pub fn odoo_rs_qweb_account_document_tax_totals_company_currency_template__template_account_document_tax_totals_company_currency_template(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_document_tax_totals_company_currency_template", args);
@@ -80509,12 +80511,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_account_document_tax_totals_company_currency_template__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_account_document_tax_totals_company_currency_template__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.document_tax_totals_company_currency_template"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_account_document_tax_totals_company_currency_template__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.document_tax_totals_company_currency_template"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_account_document_tax_totals_company_currency_template__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.document_tax_totals_company_currency_template"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_account_document_tax_totals_company_currency_template__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.document_tax_totals_company_currency_template"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_account_document_tax_totals_company_currency_template__template_account_document_tax_totals_company_currency_template_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -80524,7 +80526,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template")
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template_content`, harvest/qweb/account_document_tax_totals_company_currency_template.py:18-433
+/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template_content`, harvest/qweb/account_document_tax_totals_company_currency_template.py:19-435
 pub fn odoo_rs_qweb_account_document_tax_totals_company_currency_template__template_account_document_tax_totals_company_currency_template_content(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_document_tax_totals_company_currency_template_content", args);
@@ -80537,6 +80539,7 @@ let mut l_field_attrs = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
 let mut l_index = rt::Value::Unbound;
 let mut l_item = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_template_account_document_tax_totals_company_currency_template_has_value_2 = rt::Value::Unbound;
@@ -80548,6 +80551,7 @@ let mut l_template_account_document_tax_totals_company_currency_template_t_forea
 let mut l_value = rt::Value::Unbound;
 let mut l_widget_attrs = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("account.document_tax_totals_company_currency_template"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
 l_attrs = v2.clone();
@@ -80578,7 +80582,7 @@ let v10 = { let mut d9 = rt::Dict::default(); rt::Value::dict(d9) };
 l_attrs = v10.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v10.clone())?;
 }
-items.give(rt::Value::str("\n            <div class=\"mb-2 mt-3 border p-2 avoid-page-break-inside totals_taxes_company_currency\">\n                <table class=\"o_total_table table table-borderless mb-0\">\n                    <p class=\"tax_computation_company_currency\">\n                        Taxes "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals_company_currency_template")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n            <div class=\"mb-2 mt-3 border p-2 avoid-page-break-inside totals_taxes_company_currency\">\n                <table class=\"o_total_table table table-borderless mb-0\">\n                    <p class=\"tax_computation_company_currency\">\n                        Taxes ")))?)?;
 {
 let v12 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("company_currency_id")).pos(rt::Value::str("o.company_currency_id")).pos(rt::Value::str("span")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d11 = rt::Dict::default(); rt::Value::dict(d11) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u13 = rt::ops::unpack(&v12.clone(), 3)?;
@@ -80809,7 +80813,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Untaxed amount"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals_company_currency_template")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Untaxed amount")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 {
@@ -81212,7 +81216,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Tax 15%"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals_company_currency_template")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Tax 15%")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 {
@@ -81228,7 +81232,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v223 = rt::Value::str("text-nowrap");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("class"), v223.clone())?;
 }
-items.give(rt::Value::str("\n                                        <span> on </span>\n                                        "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals_company_currency_template")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                        <span> on </span>\n                                        ")))?)?;
 l_content = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("tax_group"))?, &rt::Value::str("display_base_amount"))?;
 {
 let v225 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_widget", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::Value::str("tax_group['display_base_amount']")).pos(rt::Value::str("span")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d224 = rt::Dict::default(); rt::Value::dict(d224) }))?).pos(rt::call::load(&l_values, "values")?))?;
@@ -81426,7 +81430,7 @@ let v284 = { let mut d283 = rt::Dict::default(); rt::Value::dict(d283) };
 l_attrs = v284.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v284.clone())?;
 }
-items.give(rt::Value::str("\n                    \n                    <tr class=\"o_total\">\n                        <td><strong>Total</strong></td>\n                        <td class=\"text-end\">\n                            "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.document_tax_totals_company_currency_template")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                    \n                    <tr class=\"o_total\">\n                        <td><strong>Total</strong></td>\n                        <td class=\"text-end\">\n                            ")))?)?;
 l_content = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("tax_totals"))?, &rt::Value::str("total_amount"))?;
 {
 let v286 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_widget", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::Value::str("tax_totals['total_amount']")).pos(rt::Value::str("strong")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d285 = rt::Dict::default(); rt::Value::dict(d285) }))?).pos(rt::call::load(&l_values, "values")?))?;
@@ -81538,12 +81542,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_account_report_invoice__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_account_report_invoice__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.report_invoice"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_account_report_invoice__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.report_invoice"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_account_report_invoice__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.report_invoice"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_account_report_invoice__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.report_invoice"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_account_report_invoice__template_account_report_invoice_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -81730,7 +81734,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice.template_account_report_invoice_t_call_0")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document`, harvest/qweb/account_report_invoice_document.py:4076-4083
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document`, harvest/qweb/account_report_invoice_document.py:4083-4090
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document", args);
@@ -81750,12 +81754,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_account_report_invoice_document__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_account_report_invoice_document__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.report_invoice_document"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_account_report_invoice_document__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.report_invoice_document"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_account_report_invoice_document__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.report_invoice_document"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_account_report_invoice_document__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.report_invoice_document"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -81765,7 +81769,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_content`, harvest/qweb/account_report_invoice_document.py:4060-4075
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_content`, harvest/qweb/account_report_invoice_document.py:4067-4082
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_content(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document_content", args);
@@ -81815,7 +81819,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_content")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_0`, harvest/qweb/account_report_invoice_document.py:944-4059
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_0`, harvest/qweb/account_report_invoice_document.py:950-4066
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_call_0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document_t_call_0", args);
@@ -81828,6 +81832,7 @@ let mut l_field_attrs = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
 let mut l_index = rt::Value::Unbound;
 let mut l_item = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_new_values = rt::Value::Unbound;
 let mut l_qwebContent = rt::Value::Unbound;
@@ -81851,6 +81856,7 @@ let mut l_template_account_report_invoice_document_t_foreach_9 = rt::Value::Unbo
 let mut l_value = rt::Value::Unbound;
 let mut l_widget_attrs = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("account.report_invoice_document"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
 l_attrs = v2.clone();
@@ -82023,7 +82029,7 @@ let v57 = { let mut d56 = rt::Dict::default(); rt::Value::dict(d56) };
 l_attrs = v57.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v57.clone())?;
 }
-items.give(rt::Value::str("\n                                <strong>Invoice Date</strong>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                <strong>Invoice Date</strong>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if { let c58 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c59 = rt::Value::str("out_refund"); rt::ops::eq(&c58, &c59)? } {
@@ -82032,7 +82038,7 @@ let v61 = { let mut d60 = rt::Dict::default(); rt::Value::dict(d60) };
 l_attrs = v61.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v61.clone())?;
 }
-items.give(rt::Value::str("\n                                <strong>Credit Note Date</strong>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                <strong>Credit Note Date</strong>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if { let c62 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c63 = rt::Value::str("out_receipt"); rt::ops::eq(&c62, &c63)? } {
@@ -82041,14 +82047,14 @@ let v65 = { let mut d64 = rt::Dict::default(); rt::Value::dict(d64) };
 l_attrs = v65.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v65.clone())?;
 }
-items.give(rt::Value::str("\n                                <strong>Receipt Date</strong>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                <strong>Receipt Date</strong>")))?)?;
 } else {
 {
 let v67 = { let mut d66 = rt::Dict::default(); rt::Value::dict(d66) };
 l_attrs = v67.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v67.clone())?;
 }
-items.give(rt::Value::str("\n                                <strong>Date</strong>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                <strong>Date</strong>")))?)?;
 }
 }
 }
@@ -82183,7 +82189,7 @@ let v114 = { let mut d113 = rt::Dict::default(); rt::Value::dict(d113) };
 l_attrs = v114.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v114.clone())?;
 }
-items.give(rt::Value::str(">\n                                <strong>Due Date</strong>\n                                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                <strong>Due Date</strong>\n                                ")))?)?;
 {
 let v116 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("invoice_date_due")).pos(rt::Value::str("o.invoice_date_due")).pos(rt::Value::str("div")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d115 = rt::Dict::default(); rt::Value::dict(d115) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u117 = rt::ops::unpack(&v116.clone(), 3)?;
@@ -82309,7 +82315,7 @@ let v155 = { let mut d154 = rt::Dict::default(); rt::Value::dict(d154) };
 l_attrs = v155.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v155.clone())?;
 }
-items.give(rt::Value::str(">\n                                <strong>Taxable Supply</strong>\n                                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                <strong>Taxable Supply</strong>\n                                ")))?)?;
 {
 let v157 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("taxable_supply_date")).pos(rt::Value::str("o.taxable_supply_date")).pos(rt::Value::str("div")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d156 = rt::Dict::default(); rt::Value::dict(d156) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u158 = rt::ops::unpack(&v157.clone(), 3)?;
@@ -82435,7 +82441,7 @@ let v196 = { let mut d195 = rt::Dict::default(); rt::Value::dict(d195) };
 l_attrs = v196.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v196.clone())?;
 }
-items.give(rt::Value::str(">\n                                <strong>Delivery Date</strong>\n                                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                <strong>Delivery Date</strong>\n                                ")))?)?;
 {
 let v198 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("delivery_date")).pos(rt::Value::str("o.delivery_date")).pos(rt::Value::str("div")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d197 = rt::Dict::default(); rt::Value::dict(d197) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u199 = rt::ops::unpack(&v198.clone(), 3)?;
@@ -82561,7 +82567,7 @@ let v237 = { let mut d236 = rt::Dict::default(); rt::Value::dict(d236) };
 l_attrs = v237.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v237.clone())?;
 }
-items.give(rt::Value::str(">\n                                <strong>Source</strong>\n                                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                <strong>Source</strong>\n                                ")))?)?;
 {
 let v239 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("invoice_origin")).pos(rt::Value::str("o.invoice_origin")).pos(rt::Value::str("div")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d238 = rt::Dict::default(); rt::Value::dict(d238) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u240 = rt::ops::unpack(&v239.clone(), 3)?;
@@ -82643,7 +82649,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("SO123"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("SO123")))?)?;
 items.give(rt::Value::str("</div>"))?;
 }
 items.give(rt::Value::str("\n                            </div>"))?;
@@ -82687,7 +82693,7 @@ let v278 = { let mut d277 = rt::Dict::default(); rt::Value::dict(d277) };
 l_attrs = v278.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v278.clone())?;
 }
-items.give(rt::Value::str(">\n                                <strong>Customer Code</strong>\n                                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                <strong>Customer Code</strong>\n                                ")))?)?;
 {
 let v280 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "partner_id")?).pos(rt::Value::str("ref")).pos(rt::Value::str("o.partner_id.ref")).pos(rt::Value::str("div")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d279 = rt::Dict::default(); rt::Value::dict(d279) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u281 = rt::ops::unpack(&v280.clone(), 3)?;
@@ -82814,7 +82820,7 @@ let v319 = { let mut d318 = rt::Dict::default(); rt::Value::dict(d318) };
 l_attrs = v319.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v319.clone())?;
 }
-items.give(rt::Value::str(">\n                                <strong>Reference</strong>\n                                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                <strong>Reference</strong>\n                                ")))?)?;
 {
 let v321 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("ref")).pos(rt::Value::str("o.ref")).pos(rt::Value::str("div")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d320 = rt::Dict::default(); rt::Value::dict(d320) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u322 = rt::ops::unpack(&v321.clone(), 3)?;
@@ -82896,7 +82902,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("INV/2023/00001"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("INV/2023/00001")))?)?;
 items.give(rt::Value::str("</div>"))?;
 }
 items.give(rt::Value::str("\n                            </div>"))?;
@@ -82935,7 +82941,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str(">\n                                <strong>Incoterm</strong>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                <strong>Incoterm</strong>")))?)?;
 if rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "incoterm_location")?)? {
 {
 let v360 = { let mut d359 = rt::Dict::default(); rt::Value::dict(d359) };
@@ -83332,7 +83338,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"
 let v502 = rt::ops::binary(rt::ops::Op::Mod, &rt::Value::str("text-end text-nowrap %s"), &rt::Value::tuple(vec![rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_compile_to_str", rt::Args::new().pos(if { let c500 = rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("report_type")))?; let c501 = rt::Value::str("html"); rt::ops::eq(&c500, &c501)? } { rt::Value::str("d-none d-md-table-cell") } else { rt::Value::str("") }))?]))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("class"), v502.clone())?;
 }
-items.give(rt::Value::str(">\n                                <tr>\n                                    <th name=\"th_description\" class=\"text-start\"><span>Description</span></th>\n                                    <th name=\"th_quantity\" class=\"text-end\"><span>Quantity</span></th>\n                                    <th"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                <tr>\n                                    <th name=\"th_description\" class=\"text-start\"><span>Description</span></th>\n                                    <th name=\"th_quantity\" class=\"text-end\"><span>Quantity</span></th>\n                                    <th")))?)?;
 l_attrs = rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_attrs__")).pos(rt::Value::None))?;
 if rt::ops::truth(&rt::call::load(&l_attrs, "attrs")?)? {
 l_tagName = rt::Value::str("th");
@@ -83351,7 +83357,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str("><span>Unit Price</span></th>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("><span>Unit Price</span></th>")))?)?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("display_discount")))?)? {
 {
 let v509 = { let mut d508 = rt::Dict::default(); rt::Value::dict(d508) };
@@ -83385,7 +83391,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str(">\n                                        <span>Disc.%</span>\n                                    </th>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                        <span>Disc.%</span>\n                                    </th>")))?)?;
 }
 items.give(rt::Value::str(""))?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("display_taxes")))?)? {
@@ -83421,14 +83427,14 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str("><span>Taxes</span></th>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("><span>Taxes</span></th>")))?)?;
 }
 {
 let v531 = { let mut d530 = rt::Dict::default(); rt::Value::dict(d530) };
 l_attrs = v531.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v531.clone())?;
 }
-items.give(rt::Value::str("\n                                    <th name=\"th_subtotal\" class=\"text-end\">\n                                        <span>Amount</span>\n                                    </th>\n                                </tr>\n                            </thead>\n                            <tbody class=\"invoice_tbody\">"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                    <th name=\"th_subtotal\" class=\"text-end\">\n                                        <span>Amount</span>\n                                    </th>\n                                </tr>\n                            </thead>\n                            <tbody class=\"invoice_tbody\">")))?)?;
 {
 let v532 = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "invoice_line_ids")?, "sorted", rt::Args::new().kw("key", {
 rt::func("<lambda>", move |ctx, args| {
@@ -83878,7 +83884,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Bacon Burger"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Bacon Burger")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -84065,7 +84071,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("units"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("units")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -84685,7 +84691,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Tax 15%"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Tax 15%")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -85055,7 +85061,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("A section title"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("A section title")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -85188,7 +85194,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("A section title"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("A section title")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -85395,7 +85401,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("A note, whose content usually applies to the section or product above."))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("A note, whose content usually applies to the section or product above.")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -85765,7 +85771,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Group 1"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Group 1")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 {
@@ -85894,7 +85900,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Group 1"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Group 1")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 items.give(rt::Value::str("\n                                                </td>"))?;
@@ -85961,7 +85967,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str(">\n                                                        <span>1.00</span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                                        <span>1.00</span>")))?)?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "user")?, "has_groups", rt::Args::new().pos(rt::Value::str("uom.group_uom")))?)? {
 {
 let v1394 = { let mut d1393 = rt::Dict::default(); rt::Value::dict(d1393) };
@@ -85987,7 +85993,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str(">Units</span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">Units</span>")))?)?;
 }
 items.give(rt::Value::str("\n                                                    </div>"))?;
 }
@@ -86186,7 +86192,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Unit"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Unit")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -86681,7 +86687,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Tax 15%"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Tax 15%")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -87086,14 +87092,14 @@ let v1763 = { let mut d1762 = rt::Dict::default(); rt::Value::dict(d1762) };
 l_attrs = v1763.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v1763.clone())?;
 }
-items.give(rt::Value::str("\n                                                                    Reversed on "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                                                    Reversed on ")))?)?;
 } else {
 {
 let v1765 = { let mut d1764 = rt::Dict::default(); rt::Value::dict(d1764) };
 l_attrs = v1765.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v1765.clone())?;
 }
-items.give(rt::Value::str("\n                                                                    Paid on "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                                                    Paid on ")))?)?;
 }
 {
 let v1767 = { let mut d1766 = rt::Dict::default(); d1766.insert(rt::Value::str("widget"), rt::Value::str("date"))?; rt::Value::dict(d1766) };
@@ -87256,7 +87262,7 @@ let v1821 = { let mut d1820 = rt::Dict::default(); rt::Value::dict(d1820) };
 l_attrs = v1821.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v1821.clone())?;
 }
-items.give(rt::Value::str("\n                                                        <tr class=\"fw-bold\">\n                                                            <td>Amount Due</td>\n                                                            <td class=\"text-end\">\n                                                                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                                        <tr class=\"fw-bold\">\n                                                            <td>Amount Due</td>\n                                                            <td class=\"text-end\">\n                                                                ")))?)?;
 {
 let v1823 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("amount_residual")).pos(rt::Value::str("o.amount_residual")).pos(rt::Value::str("span")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d1822 = rt::Dict::default(); rt::Value::dict(d1822) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u1824 = rt::ops::unpack(&v1823.clone(), 3)?;
@@ -87382,7 +87388,7 @@ let v1861 = { let mut d1860 = rt::Dict::default(); rt::Value::dict(d1860) };
 l_attrs = v1861.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v1861.clone())?;
 }
-items.give(rt::Value::str(">\n                                        Total amount in words: <br/>\n                                        <small class=\"text-muted lh-sm\">"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                        Total amount in words: <br/>\n                                        <small class=\"text-muted lh-sm\">")))?)?;
 {
 let v1863 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("amount_total_words")).pos(rt::Value::str("o.amount_total_words")).pos(rt::Value::str("span")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d1862 = rt::Dict::default(); rt::Value::dict(d1862) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u1864 = rt::ops::unpack(&v1863.clone(), 3)?;
@@ -87464,7 +87470,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Thirty one dollar and Five cents"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Thirty one dollar and Five cents")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 items.give(rt::Value::str("</small>\n                                    </p>"))?;
@@ -87866,7 +87872,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Payment within 30 calendar day"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Payment within 30 calendar day")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -88044,7 +88050,7 @@ let v2076 = { let mut d2075 = rt::Dict::default(); rt::Value::dict(d2075) };
 l_attrs = v2076.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v2076.clone())?;
 }
-items.give(rt::Value::str(" due if paid before\n                                                        "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(" due if paid before\n                                                        ")))?)?;
 l_content = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "invoice_payment_term_id")?, "_get_last_discount_date_formatted", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "invoice_date")?))?;
 if (({ let c2077 = rt::call::load(&l_content, "content")?; let c2078 = rt::Value::None; !rt::ops::is(&c2077, &c2078) }) && ({ let c2079 = rt::call::load(&l_content, "content")?; let c2080 = rt::Value::Bool(false); !rt::ops::is(&c2079, &c2080) })) {
 items.give(rt::Value::str("<span"))?;
@@ -88273,7 +88279,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v2148 = rt::Value::str("text-end");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("class"), v2148.clone())?;
 }
-items.give(rt::Value::str(" - Installment of\n                                                        "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(" - Installment of\n                                                        ")))?)?;
 l_content = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("term"))?, "get", rt::Args::new().pos(rt::Value::str("amount")))?;
 {
 let v2150 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_widget", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::Value::str("term.get('amount')")).pos(rt::Value::str("t")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d2149 = rt::Dict::default(); rt::Value::dict(d2149) }))?).pos(rt::call::load(&l_values, "values")?))?;
@@ -88324,7 +88330,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v2167 = rt::Value::str("text-start");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("class"), v2167.clone())?;
 }
-items.give(rt::Value::str("\n                                                        <span> due on </span>\n                                                        "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                                        <span> due on </span>\n                                                        ")))?)?;
 l_content = rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("term"))?, "get", rt::Args::new().pos(rt::Value::str("date")))?;
 if (({ let c2168 = rt::call::load(&l_content, "content")?; let c2169 = rt::Value::None; !rt::ops::is(&c2168, &c2169) }) && ({ let c2170 = rt::call::load(&l_content, "content")?; let c2171 = rt::Value::Bool(false); !rt::ops::is(&c2170, &c2171) })) {
 if rt::ops::truth(&rt::builtins::call(ctx, "isinstance", rt::Args::new().pos(rt::call::load(&l_content, "content")?).pos(rt::class::named(ctx, "odoo.addons.base.models.ir_qweb.QwebContent")?))?)? {
@@ -88394,7 +88400,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v2187 = rt::Value::str("fw-bold");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("class"), v2187.clone())?;
 }
-items.give(rt::Value::str(">\n                                    <p name=\"payment_communication\">\n                                        Payment Communication: "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    <p name=\"payment_communication\">\n                                        Payment Communication: ")))?)?;
 {
 let v2189 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("payment_reference")).pos(rt::Value::str("o.payment_reference")).pos(rt::Value::str("span")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d2188 = rt::Dict::default(); rt::Value::dict(d2188) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u2190 = rt::ops::unpack(&v2189.clone(), 3)?;
@@ -88476,7 +88482,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("INV/2023/00001"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("INV/2023/00001")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 items.give(rt::Value::str(""))?;
@@ -88495,7 +88501,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v2222 = rt::Value::str("fw-bold");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("class"), v2222.clone())?;
 }
-items.give(rt::Value::str("\n                                            <br/> on this account: "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                            <br/> on this account: ")))?)?;
 {
 let v2224 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("partner_bank_id")).pos(rt::Value::str("o.partner_bank_id")).pos(rt::Value::str("span")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d2223 = rt::Dict::default(); rt::Value::dict(d2223) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u2225 = rt::ops::unpack(&v2224.clone(), 3)?;
@@ -88767,7 +88773,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str(">\n                                        <p>Scan this QR Code with<br/>your banking application</p>\n                                    </div>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                        <p>Scan this QR Code with<br/>your banking application</p>\n                                    </div>")))?)?;
 }
 items.give(rt::Value::str("\n                                </div>"))?;
 }
@@ -88923,7 +88929,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str(">\n                                        <p class=\"fw-bold mb-0\">PAY IN A FLASH!</p>\n                                        <p class=\"text-muted fst-italic\">Scan the QR code<br/>or click to pay online</p>\n                                    </div>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                        <p class=\"fw-bold mb-0\">PAY IN A FLASH!</p>\n                                        <p class=\"text-muted fst-italic\">Scan the QR code<br/>or click to pay online</p>\n                                    </div>")))?)?;
 }
 items.give(rt::Value::str("\n                                </div>"))?;
 }
@@ -89066,7 +89072,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_0")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_12`, harvest/qweb/account_report_invoice_document.py:933-943
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_12`, harvest/qweb/account_report_invoice_document.py:939-949
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_call_12(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document_t_call_12", args);
@@ -89103,7 +89109,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_12")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_1`, harvest/qweb/account_report_invoice_document.py:18-61
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_1`, harvest/qweb/account_report_invoice_document.py:19-63
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_1(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document_t_set_1", args);
@@ -89114,10 +89120,12 @@ let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
 let mut l_field_attrs = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("account.report_invoice_document"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("widget"), rt::Value::str("contact"))?; d1.insert(rt::Value::str("fields"), rt::Value::list(vec![rt::Value::str("address"), rt::Value::str("name")]))?; d1.insert(rt::Value::str("no_marker"), rt::Value::Bool(true))?; rt::Value::dict(d1) };
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_options__"), v2.clone())?;
@@ -89127,7 +89135,7 @@ let v4 = { let mut d3 = rt::Dict::default(); rt::Value::dict(d3) };
 l_attrs = v4.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v4.clone())?;
 }
-items.give(rt::Value::str("\n                                <div name=\"shipping_address_block\">\n                                    <strong class=\"d-block mt-3\">Shipping Address</strong>\n                                    "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                <div name=\"shipping_address_block\">\n                                    <strong class=\"d-block mt-3\">Shipping Address</strong>\n                                    ")))?)?;
 {
 let v6 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?).pos(rt::Value::str("partner_shipping_id")).pos(rt::Value::str("o.partner_shipping_id")).pos(rt::Value::str("div")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d5 = rt::Dict::default(); rt::Value::dict(d5) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u7 = rt::ops::unpack(&v6.clone(), 3)?;
@@ -89221,7 +89229,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_1")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_2`, harvest/qweb/account_report_invoice_document.py:62-232
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_2`, harvest/qweb/account_report_invoice_document.py:64-235
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_2(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document_t_set_2", args);
@@ -89232,10 +89240,12 @@ let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
 let mut l_field_attrs = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("account.report_invoice_document"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("widget"), rt::Value::str("contact"))?; d1.insert(rt::Value::str("fields"), rt::Value::list(vec![rt::Value::str("address"), rt::Value::str("name")]))?; d1.insert(rt::Value::str("no_marker"), rt::Value::Bool(true))?; rt::Value::dict(d1) };
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_options__"), v2.clone())?;
@@ -89403,7 +89413,7 @@ let v55 = { let mut d54 = rt::Dict::default(); rt::Value::dict(d54) };
 l_attrs = v55.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v55.clone())?;
 }
-items.give(rt::Value::str("\n                                    Tax ID"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                    Tax ID")))?)?;
 }
 {
 let v57 = { let mut d56 = rt::Dict::default(); rt::Value::dict(d56) };
@@ -89529,7 +89539,7 @@ let v98 = { let mut d97 = rt::Dict::default(); rt::Value::dict(d97) };
 l_attrs = v98.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v98.clone())?;
 }
-items.give(rt::Value::str(">\n                                    ICE: "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    ICE: ")))?)?;
 {
 let v100 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "partner_id")?).pos(rt::Value::str("company_registry")).pos(rt::Value::str("o.partner_id.company_registry")).pos(rt::Value::str("a")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d99 = rt::Dict::default(); rt::Value::dict(d99) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u101 = rt::ops::unpack(&v100.clone(), 3)?;
@@ -89625,7 +89635,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_2")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_3`, harvest/qweb/account_report_invoice_document.py:233-403
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_3`, harvest/qweb/account_report_invoice_document.py:236-407
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_3(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document_t_set_3", args);
@@ -89636,10 +89646,12 @@ let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
 let mut l_field_attrs = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("account.report_invoice_document"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("widget"), rt::Value::str("contact"))?; d1.insert(rt::Value::str("fields"), rt::Value::list(vec![rt::Value::str("address"), rt::Value::str("name")]))?; d1.insert(rt::Value::str("no_marker"), rt::Value::Bool(true))?; rt::Value::dict(d1) };
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_options__"), v2.clone())?;
@@ -89807,7 +89819,7 @@ let v55 = { let mut d54 = rt::Dict::default(); rt::Value::dict(d54) };
 l_attrs = v55.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v55.clone())?;
 }
-items.give(rt::Value::str("\n                                    Tax ID"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                    Tax ID")))?)?;
 }
 {
 let v57 = { let mut d56 = rt::Dict::default(); rt::Value::dict(d56) };
@@ -89933,7 +89945,7 @@ let v98 = { let mut d97 = rt::Dict::default(); rt::Value::dict(d97) };
 l_attrs = v98.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v98.clone())?;
 }
-items.give(rt::Value::str(">\n                                    ICE: "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    ICE: ")))?)?;
 {
 let v100 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "partner_id")?).pos(rt::Value::str("company_registry")).pos(rt::Value::str("o.partner_id.company_registry")).pos(rt::Value::str("a")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d99 = rt::Dict::default(); rt::Value::dict(d99) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u101 = rt::ops::unpack(&v100.clone(), 3)?;
@@ -90029,7 +90041,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_3")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_4`, harvest/qweb/account_report_invoice_document.py:404-574
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_4`, harvest/qweb/account_report_invoice_document.py:408-579
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_4(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document_t_set_4", args);
@@ -90040,10 +90052,12 @@ let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
 let mut l_field_attrs = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("account.report_invoice_document"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("widget"), rt::Value::str("contact"))?; d1.insert(rt::Value::str("fields"), rt::Value::list(vec![rt::Value::str("address"), rt::Value::str("name")]))?; d1.insert(rt::Value::str("no_marker"), rt::Value::Bool(true))?; rt::Value::dict(d1) };
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_options__"), v2.clone())?;
@@ -90211,7 +90225,7 @@ let v55 = { let mut d54 = rt::Dict::default(); rt::Value::dict(d54) };
 l_attrs = v55.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v55.clone())?;
 }
-items.give(rt::Value::str("\n                                    Tax ID"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                    Tax ID")))?)?;
 }
 {
 let v57 = { let mut d56 = rt::Dict::default(); rt::Value::dict(d56) };
@@ -90337,7 +90351,7 @@ let v98 = { let mut d97 = rt::Dict::default(); rt::Value::dict(d97) };
 l_attrs = v98.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v98.clone())?;
 }
-items.give(rt::Value::str(">\n                                    ICE: "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    ICE: ")))?)?;
 {
 let v100 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, "_get_field", rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "partner_id")?).pos(rt::Value::str("company_registry")).pos(rt::Value::str("o.partner_id.company_registry")).pos(rt::Value::str("a")).pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "pop", rt::Args::new().pos(rt::Value::str("__qweb_options__")).pos({ let mut d99 = rt::Dict::default(); rt::Value::dict(d99) }))?).pos(rt::call::load(&l_values, "values")?))?;
 let mut u101 = rt::ops::unpack(&v100.clone(), 3)?;
@@ -90433,7 +90447,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_4")
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_5`, harvest/qweb/account_report_invoice_document.py:575-932
+/// `odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_5`, harvest/qweb/account_report_invoice_document.py:580-938
 pub fn odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_5(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_account_report_invoice_document_t_set_5", args);
@@ -90444,10 +90458,12 @@ let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
 let mut l_field_attrs = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("account.report_invoice_document"))?, &rt::Value::str("lang"))?;
 items.give(rt::Value::str(""))?;
 if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("proforma")))?)?) {
 {
@@ -90490,7 +90506,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v16 = rt::Value::str("invoice_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v16.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Invoice\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Invoice\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c17 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c18 = rt::Value::str("out_invoice"); rt::ops::eq(&c17, &c18)? }) && ({ let c19 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c20 = rt::Value::str("draft"); rt::ops::eq(&c19, &c20)? })) {
@@ -90527,7 +90543,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v30 = rt::Value::str("draft_invoice_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v30.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Draft Invoice\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Draft Invoice\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c31 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c32 = rt::Value::str("out_invoice"); rt::ops::eq(&c31, &c32)? }) && ({ let c33 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c34 = rt::Value::str("cancel"); rt::ops::eq(&c33, &c34)? })) {
@@ -90564,7 +90580,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v44 = rt::Value::str("cancelled_invoice_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v44.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Cancelled Invoice\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Cancelled Invoice\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c45 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c46 = rt::Value::str("out_refund"); rt::ops::eq(&c45, &c46)? }) && ({ let c47 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c48 = rt::Value::str("posted"); rt::ops::eq(&c47, &c48)? })) {
@@ -90601,7 +90617,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v58 = rt::Value::str("credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v58.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c59 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c60 = rt::Value::str("out_refund"); rt::ops::eq(&c59, &c60)? }) && ({ let c61 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c62 = rt::Value::str("draft"); rt::ops::eq(&c61, &c62)? })) {
@@ -90638,7 +90654,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v72 = rt::Value::str("draft_credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v72.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Draft Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Draft Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c73 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c74 = rt::Value::str("out_refund"); rt::ops::eq(&c73, &c74)? }) && ({ let c75 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c76 = rt::Value::str("cancel"); rt::ops::eq(&c75, &c76)? })) {
@@ -90675,7 +90691,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v86 = rt::Value::str("cancelled_credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v86.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Cancelled Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Cancelled Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c87 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c88 = rt::Value::str("in_refund"); rt::ops::eq(&c87, &c88)? }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "journal_id")?, "is_self_billing")?)?))) {
@@ -90712,7 +90728,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v98 = rt::Value::str("vendor_credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v98.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Vendor Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Vendor Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c99 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c100 = rt::Value::str("in_refund"); rt::ops::eq(&c99, &c100)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "journal_id")?, "is_self_billing")?)?)) {
@@ -90749,7 +90765,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v110 = rt::Value::str("self_billing_credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v110.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Self Billing Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Self Billing Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c111 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c112 = rt::Value::str("in_invoice"); rt::ops::eq(&c111, &c112)? }) && (!(rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "journal_id")?, "is_self_billing")?)?))) {
@@ -90786,7 +90802,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v122 = rt::Value::str("vendor_bill_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v122.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Vendor Bill\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Vendor Bill\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c123 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c124 = rt::Value::str("in_invoice"); rt::ops::eq(&c123, &c124)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "journal_id")?, "is_self_billing")?)?)) {
@@ -90823,7 +90839,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v134 = rt::Value::str("self_billing_invoice_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v134.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Self Billing\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Self Billing\n                                </span>")))?)?;
 }
 }
 }
@@ -90876,7 +90892,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v150 = rt::Value::str("proforma_invoice_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v150.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Proforma Invoice\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Proforma Invoice\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c151 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c152 = rt::Value::str("out_invoice"); rt::ops::eq(&c151, &c152)? }) && ({ let c153 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c154 = rt::Value::str("draft"); rt::ops::eq(&c153, &c154)? })) {
@@ -90913,7 +90929,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v164 = rt::Value::str("draft_proforma_invoice_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v164.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Draft Proforma Invoice\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Draft Proforma Invoice\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c165 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c166 = rt::Value::str("out_invoice"); rt::ops::eq(&c165, &c166)? }) && ({ let c167 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c168 = rt::Value::str("cancel"); rt::ops::eq(&c167, &c168)? })) {
@@ -90950,7 +90966,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v178 = rt::Value::str("cancelled_proforma_invoice_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v178.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Cancelled Proforma Invoice\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Cancelled Proforma Invoice\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c179 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c180 = rt::Value::str("out_refund"); rt::ops::eq(&c179, &c180)? }) && ({ let c181 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c182 = rt::Value::str("posted"); rt::ops::eq(&c181, &c182)? })) {
@@ -90987,7 +91003,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v192 = rt::Value::str("proforma_credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v192.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Proforma Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Proforma Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c193 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c194 = rt::Value::str("out_refund"); rt::ops::eq(&c193, &c194)? }) && ({ let c195 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c196 = rt::Value::str("draft"); rt::ops::eq(&c195, &c196)? })) {
@@ -91024,7 +91040,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v206 = rt::Value::str("draft_proforma_credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v206.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Draft Proforma Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Draft Proforma Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if (({ let c207 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c208 = rt::Value::str("out_refund"); rt::ops::eq(&c207, &c208)? }) && ({ let c209 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "state")?; let c210 = rt::Value::str("cancel"); rt::ops::eq(&c209, &c210)? })) {
@@ -91061,7 +91077,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v220 = rt::Value::str("cancelled_proforma_credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v220.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Cancelled Proforma Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Cancelled Proforma Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if { let c221 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c222 = rt::Value::str("in_refund"); rt::ops::eq(&c221, &c222)? } {
@@ -91098,7 +91114,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v232 = rt::Value::str("proforma_vendor_credit_note_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v232.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Proforma Vendor Credit Note\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Proforma Vendor Credit Note\n                                </span>")))?)?;
 } else {
 items.give(rt::Value::str(""))?;
 if { let c233 = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("o"))?, "move_type")?; let c234 = rt::Value::str("in_invoice"); rt::ops::eq(&c233, &c234)? } {
@@ -91135,7 +91151,7 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__q
 let v244 = rt::Value::str("proforma_vendor_bill_title");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("name"), v244.clone())?;
 }
-items.give(rt::Value::str(">\n                                    Proforma Vendor Bill\n                                </span>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">\n                                    Proforma Vendor Bill\n                                </span>")))?)?;
 }
 }
 }
@@ -91235,7 +91251,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("INV/2023/0001"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("account.report_invoice_document")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("INV/2023/0001")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 }
@@ -91267,12 +91283,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_account_report_invoice_with_payments__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_account_report_invoice_with_payments__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.report_invoice_with_payments"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_account_report_invoice_with_payments__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("account.report_invoice_with_payments"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_account_report_invoice_with_payments__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.report_invoice_with_payments"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_account_report_invoice_with_payments__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("account.report_invoice_with_payments"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_account_report_invoice_with_payments__template_account_report_invoice_with_payments_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -91359,7 +91375,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.account_report_invoice_with_payments.template_account_report_invoice_with_payments_t_call_0")
 }
 
-/// `odoo_rs.qweb.base_contact.template_base_contact`, harvest/qweb/base_contact.py:588-595
+/// `odoo_rs.qweb.base_contact.template_base_contact`, harvest/qweb/base_contact.py:590-597
 pub fn odoo_rs_qweb_base_contact__template_base_contact(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_base_contact", args);
@@ -91379,12 +91395,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_base_contact__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_base_contact__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("base.contact"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_base_contact__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("base.contact"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_base_contact__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("base.contact"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_base_contact__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("base.contact"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_base_contact__template_base_contact_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -91394,7 +91410,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.base_contact.template_base_contact")
 }
 
-/// `odoo_rs.qweb.base_contact.template_base_contact_content`, harvest/qweb/base_contact.py:18-587
+/// `odoo_rs.qweb.base_contact.template_base_contact_content`, harvest/qweb/base_contact.py:19-589
 pub fn odoo_rs_qweb_base_contact__template_base_contact_content(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_base_contact_content", args);
@@ -91403,6 +91419,7 @@ let mut l_values = p.required("values")?;
 p.finish()?;
 let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_t_call_options = rt::Value::Unbound;
 let mut l_t_call_values = rt::Value::Unbound;
@@ -91410,6 +91427,7 @@ let mut l_tagName = rt::Value::Unbound;
 let mut l_template = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("base.contact"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
 l_attrs = v2.clone();
@@ -91631,11 +91649,11 @@ let v79 = rt::Value::str("img");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("role"), v79.clone())?;
 }
 {
-let v80 = rt::Value::str("Address");
+let v80 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Address")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("aria-label"), v80.clone())?;
 }
 {
-let v81 = rt::Value::str("Address");
+let v81 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Address")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("title"), v81.clone())?;
 }
 items.give(rt::Value::str("\n                <i"))?;
@@ -91782,11 +91800,11 @@ let v126 = rt::Value::str("img");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("role"), v126.clone())?;
 }
 {
-let v127 = rt::Value::str("Address");
+let v127 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Address")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("aria-label"), v127.clone())?;
 }
 {
-let v128 = rt::Value::str("Address");
+let v128 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Address")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("title"), v128.clone())?;
 }
 items.give(rt::Value::str("\n                <i"))?;
@@ -92037,11 +92055,11 @@ let v198 = rt::Value::str("img");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("role"), v198.clone())?;
 }
 {
-let v199 = rt::Value::str("Phone");
+let v199 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Phone")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("aria-label"), v199.clone())?;
 }
 {
-let v200 = rt::Value::str("Phone");
+let v200 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Phone")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("title"), v200.clone())?;
 }
 items.give(rt::Value::str("\n                <i"))?;
@@ -92168,11 +92186,11 @@ let v235 = rt::Value::str("img");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("role"), v235.clone())?;
 }
 {
-let v236 = rt::Value::str("Mobile");
+let v236 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Mobile")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("aria-label"), v236.clone())?;
 }
 {
-let v237 = rt::Value::str("Mobile");
+let v237 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Mobile")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("title"), v237.clone())?;
 }
 items.give(rt::Value::str("\n                <i"))?;
@@ -92331,11 +92349,11 @@ let v284 = rt::Value::str("img");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("role"), v284.clone())?;
 }
 {
-let v285 = rt::Value::str("Website");
+let v285 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Website")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("aria-label"), v285.clone())?;
 }
 {
-let v286 = rt::Value::str("Website");
+let v286 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Website")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("title"), v286.clone())?;
 }
 items.give(rt::Value::str("\n                <i"))?;
@@ -92490,11 +92508,11 @@ let v332 = rt::Value::str("img");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("role"), v332.clone())?;
 }
 {
-let v333 = rt::Value::str("Email");
+let v333 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Email")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("aria-label"), v333.clone())?;
 }
 {
-let v334 = rt::Value::str("Email");
+let v334 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("base.contact")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Email")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("title"), v334.clone())?;
 }
 items.give(rt::Value::str("<i"))?;
@@ -92748,12 +92766,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_base_contact_name__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_base_contact_name__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("base.contact_name"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_base_contact_name__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("base.contact_name"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_base_contact_name__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("base.contact_name"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_base_contact_name__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("base.contact_name"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_base_contact_name__template_base_contact_name_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -93043,7 +93061,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.base_contact_name.template_base_contact_name_content")
 }
 
-/// `odoo_rs.qweb.web_address_layout.template_web_address_layout`, harvest/qweb/web_address_layout.py:150-157
+/// `odoo_rs.qweb.web_address_layout.template_web_address_layout`, harvest/qweb/web_address_layout.py:153-160
 pub fn odoo_rs_qweb_web_address_layout__template_web_address_layout(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_web_address_layout", args);
@@ -93063,12 +93081,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_web_address_layout__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_web_address_layout__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.address_layout"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_web_address_layout__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.address_layout"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_web_address_layout__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.address_layout"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_web_address_layout__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.address_layout"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_web_address_layout__template_web_address_layout_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -93078,7 +93096,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.web_address_layout.template_web_address_layout")
 }
 
-/// `odoo_rs.qweb.web_address_layout.template_web_address_layout_content`, harvest/qweb/web_address_layout.py:47-149
+/// `odoo_rs.qweb.web_address_layout.template_web_address_layout_content`, harvest/qweb/web_address_layout.py:49-152
 pub fn odoo_rs_qweb_web_address_layout__template_web_address_layout_content(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_web_address_layout_content", args);
@@ -93087,10 +93105,12 @@ let mut l_values = p.required("values")?;
 p.finish()?;
 let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("web.address_layout"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
 l_attrs = v2.clone();
@@ -93114,7 +93134,7 @@ l_attrs = v9.clone();
 rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("__qweb_attrs__"), v9.clone())?;
 }
 {
-let v10 = rt::Value::str("This block is not always present depending on the printed document.");
+let v10 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.address_layout")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("This block is not always present depending on the printed document.")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("title"), v10.clone())?;
 }
 {
@@ -93256,7 +93276,7 @@ items.give(rt::call::load(&l_content, "content")?)?;
 items.give(rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::call::load(&l_content, "content")?))?))?)?;
 }
 } else {
-items.give(rt::Value::str("\n                    <div class=\"bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 opacity-75 text-muted text-center\">\n                        <strong>Address block</strong>\n                        <div>Usually contains the address of the document's recipient.</div>\n                    </div>\n                "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.address_layout")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                    <div class=\"bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 opacity-75 text-muted text-center\">\n                        <strong>Address block</strong>\n                        <div>Usually contains the address of the document's recipient.</div>\n                    </div>\n                ")))?)?;
 }
 items.give(rt::Value::str("\n            </div>\n"))?;
 if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, "get", rt::Args::new().pos(rt::Value::str("custom_layout_address")))?)? {
@@ -93327,7 +93347,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.web_address_layout.template_web_address_layout_content")
 }
 
-/// `odoo_rs.qweb.web_address_layout.template_web_address_layout_t_set_0`, harvest/qweb/web_address_layout.py:18-46
+/// `odoo_rs.qweb.web_address_layout.template_web_address_layout_t_set_0`, harvest/qweb/web_address_layout.py:19-48
 pub fn odoo_rs_qweb_web_address_layout__template_web_address_layout_t_set_0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_web_address_layout_t_set_0", args);
@@ -93336,10 +93356,12 @@ let mut l_values = p.required("values")?;
 p.finish()?;
 let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_tagName = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("web.address_layout"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
 l_attrs = v2.clone();
@@ -93398,7 +93420,7 @@ items.give(rt::call::load(&l_content, "content")?)?;
 items.give(rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::call::load(&l_content, "content")?))?))?)?;
 }
 } else {
-items.give(rt::Value::str("\n                            <div class=\"bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 opacity-75 text-muted text-center\">\n                                <strong>Information block</strong>\n                                <div>Usually contains a source address or a complementary address.</div>\n                            </div>\n                        "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.address_layout")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                            <div class=\"bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 opacity-75 text-muted text-center\">\n                                <strong>Information block</strong>\n                                <div>Usually contains a source address or a complementary address.</div>\n                            </div>\n                        ")))?)?;
 }
 items.give(rt::Value::str("\n                    </div>\n                "))?;
 Ok(())
@@ -93428,12 +93450,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_web_external_layout__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_web_external_layout__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.external_layout"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_web_external_layout__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.external_layout"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_web_external_layout__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.external_layout"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_web_external_layout__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.external_layout"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_web_external_layout__template_web_external_layout_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -93628,7 +93650,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.web_external_layout.template_web_external_layout_t_call_1")
 }
 
-/// `odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard`, harvest/qweb/web_external_layout_standard.py:479-486
+/// `odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard`, harvest/qweb/web_external_layout_standard.py:481-488
 pub fn odoo_rs_qweb_web_external_layout_standard__template_web_external_layout_standard(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_web_external_layout_standard", args);
@@ -93648,12 +93670,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_web_external_layout_standard__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_web_external_layout_standard__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.external_layout_standard"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_web_external_layout_standard__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.external_layout_standard"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_web_external_layout_standard__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.external_layout_standard"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_web_external_layout_standard__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.external_layout_standard"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_web_external_layout_standard__template_web_external_layout_standard_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -93663,7 +93685,7 @@ Ok(())
     rt::call::left(run(ctx, args), "odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard")
 }
 
-/// `odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard_content`, harvest/qweb/web_external_layout_standard.py:18-478
+/// `odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard_content`, harvest/qweb/web_external_layout_standard.py:19-480
 pub fn odoo_rs_qweb_web_external_layout_standard__template_web_external_layout_standard_content(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("template_web_external_layout_standard_content", args);
@@ -93674,6 +93696,7 @@ let mut l_attrs = rt::Value::Unbound;
 let mut l_content = rt::Value::Unbound;
 let mut l_field_attrs = rt::Value::Unbound;
 let mut l_force_display = rt::Value::Unbound;
+let mut l_lang = rt::Value::Unbound;
 let mut l_name = rt::Value::Unbound;
 let mut l_t_call_options = rt::Value::Unbound;
 let mut l_t_call_values = rt::Value::Unbound;
@@ -93681,6 +93704,7 @@ let mut l_tagName = rt::Value::Unbound;
 let mut l_template = rt::Value::Unbound;
 let mut l_value = rt::Value::Unbound;
 rt::lazy::generator(ctx, move |ctx, items| {
+l_lang = rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, &rt::Value::str("web.external_layout_standard"))?, &rt::Value::str("lang"))?;
 {
 let v2 = { let mut d1 = rt::Dict::default(); rt::Value::dict(d1) };
 l_attrs = v2.clone();
@@ -93726,7 +93750,7 @@ let v13 = rt::Value::str("o_company_logo_small");
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("class"), v13.clone())?;
 }
 {
-let v14 = rt::Value::str("Logo");
+let v14 = ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Logo")))?;
 rt::ops::setitem(ctx, &rt::call::load(&l_attrs, "attrs")?, rt::Value::str("alt"), v14.clone())?;
 }
 {
@@ -93847,7 +93871,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("Company tagline"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Company tagline")))?)?;
 items.give(rt::Value::str("</div>"))?;
 }
 }
@@ -93968,7 +93992,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("\n                            <div class=\"bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center\">\n                                <strong>Company address block</strong>\n                                <div>Contains the company address.</div>\n                            </div>\n                        "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                            <div class=\"bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center\">\n                                <strong>Company address block</strong>\n                                <div>Contains the company address.</div>\n                            </div>\n                        ")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 items.give(rt::Value::str("</li>"))?;
@@ -94084,7 +94108,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("\n                                <div class=\"bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center\">\n                                    <strong>Company details block</strong>\n                                    <div>Contains the company details.</div>\n                                </div>\n                            "))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("\n                                <div class=\"bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center\">\n                                    <strong>Company details block</strong>\n                                    <div>Contains the company details.</div>\n                                </div>\n                            ")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 items.give(rt::Value::str("\n                        </li>"))?;
@@ -94148,7 +94172,7 @@ items.give(rt::call::load(&l_content, "content")?)?;
 items.give(rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::call::load(&l_content, "content")?))?))?)?;
 }
 } else {
-items.give(rt::Value::str("Tax ID"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Tax ID")))?)?;
 }
 {
 let v154 = { let mut d153 = rt::Dict::default(); rt::Value::dict(d153) };
@@ -94217,7 +94241,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("US12345671"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("US12345671")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 items.give(rt::Value::str(""))?;
@@ -94274,7 +94298,7 @@ items.give(rt::call::load(&l_content, "content")?)?;
 items.give(rt::builtins::call(ctx, "str", rt::Args::new().pos(rt::builtins::call(ctx, "markupsafe.escape", rt::Args::new().pos(rt::call::load(&l_content, "content")?))?))?)?;
 }
 } else {
-items.give(rt::Value::str("Tax ID"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("Tax ID")))?)?;
 }
 {
 let v190 = { let mut d189 = rt::Dict::default(); rt::Value::dict(d189) };
@@ -94343,7 +94367,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("US12345671"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("US12345671")))?)?;
 items.give(rt::Value::str("</span>"))?;
 }
 items.give(rt::Value::str("\n                        </li>"))?;
@@ -94660,7 +94684,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 items.give(rt::Value::str(">"))?;
-items.give(rt::Value::str("(document name)"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str("(document name)")))?)?;
 items.give(rt::Value::str("</div>"))?;
 }
 }
@@ -94694,7 +94718,7 @@ items.give(rt::Value::str([" ".to_string(), rt::format::text(&rt::builtins::call
 }
 }
 }
-items.give(rt::Value::str(">Page <span class=\"page\"></span> / <span class=\"topage\"></span></div>"))?;
+items.give(ctx.host.function(ctx, "odoo_rs.template_text", rt::Args::new().pos(rt::Value::str("web.external_layout_standard")).pos(rt::call::load(&l_lang, "lang")?).pos(rt::Value::str(">Page <span class=\"page\"></span> / <span class=\"topage\"></span></div>")))?)?;
 }
 items.give(rt::Value::str("\n                </div>\n            </div>\n        </div>"))?;
 Ok(())
@@ -94724,12 +94748,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_web_html_container__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_web_html_container__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.html_container"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_web_html_container__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.html_container"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_web_html_container__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.html_container"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_web_html_container__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.html_container"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_web_html_container__template_web_html_container_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -94834,12 +94858,12 @@ rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("vie
 }
 rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_functions"))?, "update", rt::Args::new().pos(self::odoo_rs_qweb_web_report_layout__const_template_functions(ctx)?))?;
 {
-let v5 = self::odoo_rs_qweb_web_report_layout__const_template_options(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.report_layout"), v5.clone())?;
+let v6 = { let mut d5 = rt::Dict::default(); rt::ops::update(&mut d5, &self::odoo_rs_qweb_web_report_layout__const_template_options(ctx)?)?; d5.insert(rt::Value::str("lang"), rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, "get", rt::Args::new().pos(rt::Value::str("lang")))?)?; rt::Value::dict(d5) };
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_options"))?, rt::Value::str("web.report_layout"), v6.clone())?;
 }
 {
-let v6 = self::odoo_rs_qweb_web_report_layout__const_code(ctx)?;
-rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.report_layout"), v6.clone())?;
+let v7 = self::odoo_rs_qweb_web_report_layout__const_code(ctx)?;
+rt::ops::setitem(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, "env")?, "context")?, &rt::Value::str("__qweb_loaded_codes"))?, rt::Value::str("web.report_layout"), v7.clone())?;
 }
 items.give_all(&self::odoo_rs_qweb_web_report_layout__template_web_report_layout_content(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?).pos(rt::call::load(&l_values, "values")?))?)?;
 Ok(())
@@ -95664,32 +95688,32 @@ pub fn odoo_addons_base_models_ir_qweb_fields__const__lt(ctx: &rt::Ctx) -> rt::R
     ctx.global("odoo.addons.base.models.ir_qweb_fields._lt", |ctx| Ok(rt::call::call(ctx, &rt::class::named(ctx, "odoo.tools.translate.LazyTranslate")?, rt::Args::new().pos(rt::Value::str("odoo.addons.base.models.ir_qweb_fields")))?))
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals.code`, harvest/qweb/account_document_tax_totals.py:17-17
+/// `odoo_rs.qweb.account_document_tax_totals.code`, harvest/qweb/account_document_tax_totals.py:18-18
 pub fn odoo_rs_qweb_account_document_tax_totals__const_code(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_document_tax_totals.code", |ctx| Ok(rt::Value::None))
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals.template_functions`, harvest/qweb/account_document_tax_totals.py:478-481
+/// `odoo_rs.qweb.account_document_tax_totals.template_functions`, harvest/qweb/account_document_tax_totals.py:480-483
 pub fn odoo_rs_qweb_account_document_tax_totals__const_template_functions(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_document_tax_totals.template_functions", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("template_account_document_tax_totals_content"), ctx.global("odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals_content", |_| Ok(rt::func("odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals_content", self::odoo_rs_qweb_account_document_tax_totals__template_account_document_tax_totals_content)))?)?; d1.insert(rt::Value::str("template_account_document_tax_totals"), ctx.global("odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals", |_| Ok(rt::func("odoo_rs.qweb.account_document_tax_totals.template_account_document_tax_totals", self::odoo_rs_qweb_account_document_tax_totals__template_account_document_tax_totals)))?)?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals.template_options`, harvest/qweb/account_document_tax_totals.py:8-16
+/// `odoo_rs.qweb.account_document_tax_totals.template_options`, harvest/qweb/account_document_tax_totals.py:9-17
 pub fn odoo_rs_qweb_account_document_tax_totals__const_template_options(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_document_tax_totals.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("account.document_tax_totals"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("account.document_tax_totals"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.code`, harvest/qweb/account_document_tax_totals_company_currency_template.py:17-17
+/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.code`, harvest/qweb/account_document_tax_totals_company_currency_template.py:18-18
 pub fn odoo_rs_qweb_account_document_tax_totals_company_currency_template__const_code(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_document_tax_totals_company_currency_template.code", |ctx| Ok(rt::Value::None))
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_functions`, harvest/qweb/account_document_tax_totals_company_currency_template.py:442-445
+/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_functions`, harvest/qweb/account_document_tax_totals_company_currency_template.py:444-447
 pub fn odoo_rs_qweb_account_document_tax_totals_company_currency_template__const_template_functions(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_functions", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("template_account_document_tax_totals_company_currency_template_content"), ctx.global("odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template_content", |_| Ok(rt::func("odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template_content", self::odoo_rs_qweb_account_document_tax_totals_company_currency_template__template_account_document_tax_totals_company_currency_template_content)))?)?; d1.insert(rt::Value::str("template_account_document_tax_totals_company_currency_template"), ctx.global("odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template", |_| Ok(rt::func("odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_account_document_tax_totals_company_currency_template", self::odoo_rs_qweb_account_document_tax_totals_company_currency_template__template_account_document_tax_totals_company_currency_template)))?)?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_options`, harvest/qweb/account_document_tax_totals_company_currency_template.py:8-16
+/// `odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_options`, harvest/qweb/account_document_tax_totals_company_currency_template.py:9-17
 pub fn odoo_rs_qweb_account_document_tax_totals_company_currency_template__const_template_options(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_document_tax_totals_company_currency_template.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("account.document_tax_totals_company_currency_template"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("account.document_tax_totals_company_currency_template"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
@@ -95709,17 +95733,17 @@ pub fn odoo_rs_qweb_account_report_invoice__const_template_options(ctx: &rt::Ctx
     ctx.global("odoo_rs.qweb.account_report_invoice.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("account.report_invoice"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("account.report_invoice"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.code`, harvest/qweb/account_report_invoice_document.py:17-17
+/// `odoo_rs.qweb.account_report_invoice_document.code`, harvest/qweb/account_report_invoice_document.py:18-18
 pub fn odoo_rs_qweb_account_report_invoice_document__const_code(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_report_invoice_document.code", |ctx| Ok(rt::Value::None))
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_functions`, harvest/qweb/account_report_invoice_document.py:4084-4094
+/// `odoo_rs.qweb.account_report_invoice_document.template_functions`, harvest/qweb/account_report_invoice_document.py:4091-4101
 pub fn odoo_rs_qweb_account_report_invoice_document__const_template_functions(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_report_invoice_document.template_functions", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("template_account_report_invoice_document_t_set_1"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_1", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_1", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_1)))?)?; d1.insert(rt::Value::str("template_account_report_invoice_document_t_set_2"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_2", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_2", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_2)))?)?; d1.insert(rt::Value::str("template_account_report_invoice_document_t_set_3"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_3", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_3", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_3)))?)?; d1.insert(rt::Value::str("template_account_report_invoice_document_t_set_4"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_4", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_4", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_4)))?)?; d1.insert(rt::Value::str("template_account_report_invoice_document_t_set_5"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_5", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_set_5", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_set_5)))?)?; d1.insert(rt::Value::str("template_account_report_invoice_document_t_call_12"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_12", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_12", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_call_12)))?)?; d1.insert(rt::Value::str("template_account_report_invoice_document_t_call_0"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_0", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_t_call_0", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_t_call_0)))?)?; d1.insert(rt::Value::str("template_account_report_invoice_document_content"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_content", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document_content", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document_content)))?)?; d1.insert(rt::Value::str("template_account_report_invoice_document"), ctx.global("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document", |_| Ok(rt::func("odoo_rs.qweb.account_report_invoice_document.template_account_report_invoice_document", self::odoo_rs_qweb_account_report_invoice_document__template_account_report_invoice_document)))?)?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.account_report_invoice_document.template_options`, harvest/qweb/account_report_invoice_document.py:8-16
+/// `odoo_rs.qweb.account_report_invoice_document.template_options`, harvest/qweb/account_report_invoice_document.py:9-17
 pub fn odoo_rs_qweb_account_report_invoice_document__const_template_options(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.account_report_invoice_document.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("account.report_invoice_document"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("account.report_invoice_document"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
@@ -95739,17 +95763,17 @@ pub fn odoo_rs_qweb_account_report_invoice_with_payments__const_template_options
     ctx.global("odoo_rs.qweb.account_report_invoice_with_payments.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("account.report_invoice_with_payments"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("account.report_invoice_with_payments"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.base_contact.code`, harvest/qweb/base_contact.py:17-17
+/// `odoo_rs.qweb.base_contact.code`, harvest/qweb/base_contact.py:18-18
 pub fn odoo_rs_qweb_base_contact__const_code(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.base_contact.code", |ctx| Ok(rt::Value::None))
 }
 
-/// `odoo_rs.qweb.base_contact.template_functions`, harvest/qweb/base_contact.py:596-599
+/// `odoo_rs.qweb.base_contact.template_functions`, harvest/qweb/base_contact.py:598-601
 pub fn odoo_rs_qweb_base_contact__const_template_functions(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.base_contact.template_functions", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("template_base_contact_content"), ctx.global("odoo_rs.qweb.base_contact.template_base_contact_content", |_| Ok(rt::func("odoo_rs.qweb.base_contact.template_base_contact_content", self::odoo_rs_qweb_base_contact__template_base_contact_content)))?)?; d1.insert(rt::Value::str("template_base_contact"), ctx.global("odoo_rs.qweb.base_contact.template_base_contact", |_| Ok(rt::func("odoo_rs.qweb.base_contact.template_base_contact", self::odoo_rs_qweb_base_contact__template_base_contact)))?)?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.base_contact.template_options`, harvest/qweb/base_contact.py:8-16
+/// `odoo_rs.qweb.base_contact.template_options`, harvest/qweb/base_contact.py:9-17
 pub fn odoo_rs_qweb_base_contact__const_template_options(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.base_contact.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("base.contact"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("base.contact"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
@@ -95769,17 +95793,17 @@ pub fn odoo_rs_qweb_base_contact_name__const_template_options(ctx: &rt::Ctx) -> 
     ctx.global("odoo_rs.qweb.base_contact_name.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("base.contact_name"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("base.contact_name"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.web_address_layout.code`, harvest/qweb/web_address_layout.py:17-17
+/// `odoo_rs.qweb.web_address_layout.code`, harvest/qweb/web_address_layout.py:18-18
 pub fn odoo_rs_qweb_web_address_layout__const_code(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.web_address_layout.code", |ctx| Ok(rt::Value::None))
 }
 
-/// `odoo_rs.qweb.web_address_layout.template_functions`, harvest/qweb/web_address_layout.py:158-162
+/// `odoo_rs.qweb.web_address_layout.template_functions`, harvest/qweb/web_address_layout.py:161-165
 pub fn odoo_rs_qweb_web_address_layout__const_template_functions(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.web_address_layout.template_functions", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("template_web_address_layout_t_set_0"), ctx.global("odoo_rs.qweb.web_address_layout.template_web_address_layout_t_set_0", |_| Ok(rt::func("odoo_rs.qweb.web_address_layout.template_web_address_layout_t_set_0", self::odoo_rs_qweb_web_address_layout__template_web_address_layout_t_set_0)))?)?; d1.insert(rt::Value::str("template_web_address_layout_content"), ctx.global("odoo_rs.qweb.web_address_layout.template_web_address_layout_content", |_| Ok(rt::func("odoo_rs.qweb.web_address_layout.template_web_address_layout_content", self::odoo_rs_qweb_web_address_layout__template_web_address_layout_content)))?)?; d1.insert(rt::Value::str("template_web_address_layout"), ctx.global("odoo_rs.qweb.web_address_layout.template_web_address_layout", |_| Ok(rt::func("odoo_rs.qweb.web_address_layout.template_web_address_layout", self::odoo_rs_qweb_web_address_layout__template_web_address_layout)))?)?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.web_address_layout.template_options`, harvest/qweb/web_address_layout.py:8-16
+/// `odoo_rs.qweb.web_address_layout.template_options`, harvest/qweb/web_address_layout.py:9-17
 pub fn odoo_rs_qweb_web_address_layout__const_template_options(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.web_address_layout.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("web.address_layout"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("web.address_layout"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
@@ -95799,17 +95823,17 @@ pub fn odoo_rs_qweb_web_external_layout__const_template_options(ctx: &rt::Ctx) -
     ctx.global("odoo_rs.qweb.web_external_layout.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("web.external_layout"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("web.external_layout"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.web_external_layout_standard.code`, harvest/qweb/web_external_layout_standard.py:17-17
+/// `odoo_rs.qweb.web_external_layout_standard.code`, harvest/qweb/web_external_layout_standard.py:18-18
 pub fn odoo_rs_qweb_web_external_layout_standard__const_code(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.web_external_layout_standard.code", |ctx| Ok(rt::Value::None))
 }
 
-/// `odoo_rs.qweb.web_external_layout_standard.template_functions`, harvest/qweb/web_external_layout_standard.py:487-490
+/// `odoo_rs.qweb.web_external_layout_standard.template_functions`, harvest/qweb/web_external_layout_standard.py:489-492
 pub fn odoo_rs_qweb_web_external_layout_standard__const_template_functions(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.web_external_layout_standard.template_functions", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("template_web_external_layout_standard_content"), ctx.global("odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard_content", |_| Ok(rt::func("odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard_content", self::odoo_rs_qweb_web_external_layout_standard__template_web_external_layout_standard_content)))?)?; d1.insert(rt::Value::str("template_web_external_layout_standard"), ctx.global("odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard", |_| Ok(rt::func("odoo_rs.qweb.web_external_layout_standard.template_web_external_layout_standard", self::odoo_rs_qweb_web_external_layout_standard__template_web_external_layout_standard)))?)?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.qweb.web_external_layout_standard.template_options`, harvest/qweb/web_external_layout_standard.py:8-16
+/// `odoo_rs.qweb.web_external_layout_standard.template_options`, harvest/qweb/web_external_layout_standard.py:9-17
 pub fn odoo_rs_qweb_web_external_layout_standard__const_template_options(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.qweb.web_external_layout_standard.template_options", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("edit_translations"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("inherit_branding_auto"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("lang"), rt::Value::str("en_US"))?; d1.insert(rt::Value::str("profile"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("raise_on_forbidden_code_for_model"), rt::Value::Bool(false))?; d1.insert(rt::Value::str("ref"), rt::Value::str("web.external_layout_standard"))?; d1.insert(rt::Value::str("ref_name"), rt::Value::str("web.external_layout_standard"))?; d1.insert(rt::Value::str("snippet_lang"), rt::Value::Bool(false))?; rt::Value::dict(d1) }))
 }

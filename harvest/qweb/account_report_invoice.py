@@ -80,7 +80,7 @@ def template_account_report_invoice(self, values):
         values['xmlid'] = 'account.report_invoice'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['account.report_invoice'] = template_options
+    self.env.context['__qweb_loaded_options']['account.report_invoice'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['account.report_invoice'] = code
     yield from template_account_report_invoice_content(self, values)
 template_functions = {

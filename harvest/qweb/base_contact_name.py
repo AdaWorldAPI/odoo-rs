@@ -139,7 +139,7 @@ def template_base_contact_name(self, values):
         values['xmlid'] = 'base.contact_name'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['base.contact_name'] = template_options
+    self.env.context['__qweb_loaded_options']['base.contact_name'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['base.contact_name'] = code
     yield from template_base_contact_name_content(self, values)
 template_functions = {

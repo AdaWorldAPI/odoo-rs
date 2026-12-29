@@ -134,7 +134,7 @@ def template_web_report_layout(self, values):
         values['xmlid'] = 'web.report_layout'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['web.report_layout'] = template_options
+    self.env.context['__qweb_loaded_options']['web.report_layout'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['web.report_layout'] = code
     yield from template_web_report_layout_content(self, values)
 template_functions = {

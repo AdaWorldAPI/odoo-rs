@@ -45,7 +45,7 @@ def template_web_html_container(self, values):
         values['xmlid'] = 'web.html_container'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['web.html_container'] = template_options
+    self.env.context['__qweb_loaded_options']['web.html_container'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['web.html_container'] = code
     yield from template_web_html_container_content(self, values)
 template_functions = {

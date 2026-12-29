@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sized
 from markupsafe import Markup, escape
 
 from odoo.addons.base.models.ir_qweb import VOID_ELEMENTS, QwebCallParameters, QwebContent
+from odoo_rs import template_text
 
 template_options = {   'edit_translations': False,
     'inherit_branding': False,
@@ -16,6 +17,7 @@ template_options = {   'edit_translations': False,
     'snippet_lang': False}
 code = None
 def template_base_contact_content(self, values):
+        lang = self.env.context['__qweb_loaded_options']['base.contact']['lang']
         # element: '/t' , '<t/>'
         attrs = values['__qweb_attrs__'] = {}
         # element: '/t/address' , '<address t-ignore="true" class="o_portal_address mb-0"/>'
@@ -111,8 +113,8 @@ def template_base_contact_content(self, values):
                 attrs = values['__qweb_attrs__'] = {}
                 attrs['class'] = 'fa fa-map-marker fa-fw'
                 attrs['role'] = 'img'
-                attrs['aria-label'] = 'Address'
-                attrs['title'] = 'Address'
+                attrs['aria-label'] = template_text('base.contact', lang, 'Address')
+                attrs['title'] = template_text('base.contact', lang, 'Address')
                 yield '\n                <i'
                 attrs = values.pop('__qweb_attrs__', None)
                 if attrs:
@@ -174,8 +176,8 @@ def template_base_contact_content(self, values):
                 attrs = values['__qweb_attrs__'] = {}
                 attrs['class'] = 'fa fa-map-marker fa-fw'
                 attrs['role'] = 'img'
-                attrs['aria-label'] = 'Address'
-                attrs['title'] = 'Address'
+                attrs['aria-label'] = template_text('base.contact', lang, 'Address')
+                attrs['title'] = template_text('base.contact', lang, 'Address')
                 yield '\n                <i'
                 attrs = values.pop('__qweb_attrs__', None)
                 if attrs:
@@ -288,8 +290,8 @@ def template_base_contact_content(self, values):
                 attrs = values['__qweb_attrs__'] = {}
                 attrs['class'] = 'fa fa-phone fa-fw'
                 attrs['role'] = 'img'
-                attrs['aria-label'] = 'Phone'
-                attrs['title'] = 'Phone'
+                attrs['aria-label'] = template_text('base.contact', lang, 'Phone')
+                attrs['title'] = template_text('base.contact', lang, 'Phone')
                 yield '\n                <i'
                 attrs = values.pop('__qweb_attrs__', None)
                 if attrs:
@@ -343,8 +345,8 @@ def template_base_contact_content(self, values):
                 attrs = values['__qweb_attrs__'] = {}
                 attrs['class'] = 'fa fa-mobile fa-fw'
                 attrs['role'] = 'img'
-                attrs['aria-label'] = 'Mobile'
-                attrs['title'] = 'Mobile'
+                attrs['aria-label'] = template_text('base.contact', lang, 'Mobile')
+                attrs['title'] = template_text('base.contact', lang, 'Mobile')
                 yield '\n                <i'
                 attrs = values.pop('__qweb_attrs__', None)
                 if attrs:
@@ -412,8 +414,8 @@ def template_base_contact_content(self, values):
                 attrs = values['__qweb_attrs__'] = {}
                 attrs['class'] = 'fa fa-globe fa-fw'
                 attrs['role'] = 'img'
-                attrs['aria-label'] = 'Website'
-                attrs['title'] = 'Website'
+                attrs['aria-label'] = template_text('base.contact', lang, 'Website')
+                attrs['title'] = template_text('base.contact', lang, 'Website')
                 yield '\n                <i'
                 attrs = values.pop('__qweb_attrs__', None)
                 if attrs:
@@ -478,8 +480,8 @@ def template_base_contact_content(self, values):
                 attrs = values['__qweb_attrs__'] = {}
                 attrs['class'] = 'fa fa-envelope fa-fw'
                 attrs['role'] = 'img'
-                attrs['aria-label'] = 'Email'
-                attrs['title'] = 'Email'
+                attrs['aria-label'] = template_text('base.contact', lang, 'Email')
+                attrs['title'] = template_text('base.contact', lang, 'Email')
                 yield '<i'
                 attrs = values.pop('__qweb_attrs__', None)
                 if attrs:
@@ -590,7 +592,7 @@ def template_base_contact(self, values):
         values['xmlid'] = 'base.contact'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['base.contact'] = template_options
+    self.env.context['__qweb_loaded_options']['base.contact'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['base.contact'] = code
     yield from template_base_contact_content(self, values)
 template_functions = {

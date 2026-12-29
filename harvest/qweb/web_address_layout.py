@@ -4,6 +4,7 @@ from collections.abc import Mapping, Sized
 from markupsafe import Markup, escape
 
 from odoo.addons.base.models.ir_qweb import VOID_ELEMENTS, QwebCallParameters, QwebContent
+from odoo_rs import template_text
 
 template_options = {   'edit_translations': False,
     'inherit_branding': False,
@@ -16,6 +17,7 @@ template_options = {   'edit_translations': False,
     'snippet_lang': False}
 code = None
 def template_web_address_layout_t_set_0(self, values):
+    lang = self.env.context['__qweb_loaded_options']['web.address_layout']['lang']
     # element: '/t/div[1]/t[1]/t[2]' , '<t t-set="information_block_content"/>'
     # element: '/t/div[1]/t[1]/t[2]/div' , '<div name="information_block" t-att-class="\'col-6\' + (\' offset-1\' if custom_layout_address else \'\')"/>'
     attrs = values['__qweb_attrs__'] = {}
@@ -42,9 +44,10 @@ def template_web_address_layout_t_set_0(self, values):
         else:
             yield str(escape(content))
     else:
-        yield '\n                            <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 opacity-75 text-muted text-center">\n                                <strong>Information block</strong>\n                                <div>Usually contains a source address or a complementary address.</div>\n                            </div>\n                        '
+        yield template_text('web.address_layout', lang, '\n                            <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 opacity-75 text-muted text-center">\n                                <strong>Information block</strong>\n                                <div>Usually contains a source address or a complementary address.</div>\n                            </div>\n                        ')
     yield '\n                    </div>\n                '
 def template_web_address_layout_content(self, values):
+        lang = self.env.context['__qweb_loaded_options']['web.address_layout']['lang']
         # element: '/t' , '<t/>'
         attrs = values['__qweb_attrs__'] = {}
         # element: '/t/t' , '<t t-set="colclass" t-value="(\'col-sm-5\' if report_type == \'html\' else \'col-5\') + \' ms-auto\'"/>'
@@ -55,7 +58,7 @@ def template_web_address_layout_content(self, values):
         yield ''
         if ((values.get('address'))):
             attrs = values['__qweb_attrs__'] = {}
-            attrs['title'] = 'This block is not always present depending on the printed document.'
+            attrs['title'] = template_text('web.address_layout', lang, 'This block is not always present depending on the printed document.')
             attrs['class'] = 'address row mb-4'
             yield '\n        <div'
             attrs = values.pop('__qweb_attrs__', None)
@@ -117,7 +120,7 @@ def template_web_address_layout_content(self, values):
                 else:
                     yield str(escape(content))
             else:
-                yield '\n                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 opacity-75 text-muted text-center">\n                        <strong>Address block</strong>\n                        <div>Usually contains the address of the document\'s recipient.</div>\n                    </div>\n                '
+                yield template_text('web.address_layout', lang, '\n                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 opacity-75 text-muted text-center">\n                        <strong>Address block</strong>\n                        <div>Usually contains the address of the document\'s recipient.</div>\n                    </div>\n                ')
             # element: '/t/div[1]/t[3]' , '<t t-if="custom_layout_address" t-out="information_block_content"/>'
             yield '\n            </div>\n'
             if ((values.get('custom_layout_address'))):
@@ -152,7 +155,7 @@ def template_web_address_layout(self, values):
         values['xmlid'] = 'web.address_layout'
         values['viewid'] = None
     self.env.context['__qweb_loaded_functions'].update(template_functions)
-    self.env.context['__qweb_loaded_options']['web.address_layout'] = template_options
+    self.env.context['__qweb_loaded_options']['web.address_layout'] = {**template_options, 'lang': self.env.context.get('lang')}
     self.env.context['__qweb_loaded_codes']['web.address_layout'] = code
     yield from template_web_address_layout_content(self, values)
 template_functions = {
