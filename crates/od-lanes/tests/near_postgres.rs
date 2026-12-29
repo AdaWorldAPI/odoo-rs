@@ -1,0 +1,91 @@
+//! What the lanes know of others who write. Needs a PostgreSQL in which
+//! databases may be made: `OD_LANES_PG="host=... port=... user=..."`. Without it
+//! nothing is tested, and the test says so.
+
+use od_lanes::Hot;
+use postgres::{Client, IsolationLevel, NoTls, Transaction};
+
+fn session(client: &mut Client) -> Transaction<'_> {
+    let one = client.build_transaction();
+    let one = one.isolation_level(IsolationLevel::RepeatableRead);
+    one.start().unwrap()
+}
+
+/// How many tables a session of its own reads, which does `sql`; `meanwhile` is
+/// what somebody else does before it is over.
+fn read(hot: &mut Hot, us: &mut Client, sql: &str, meanwhile: impl FnOnce()) -> u64 {
+    let before = hot.counts.read;
+    let mut tx = session(us);
+    hot.begin(&mut tx).unwrap();
+    for part in sql.split(';') {
+        if part.trim_start().starts_with("RELEASE") {
+            hot.ending(&mut tx).unwrap();
+        }
+        tx.batch_execute(part).unwrap();
+    }
+    meanwhile();
+    hot.ending(&mut tx).unwrap();
+    tx.commit().unwrap();
+    let mut tx = us.transaction().unwrap();
+    hot.committed(&mut tx).unwrap();
+    hot.counts.read - before
+}
+
+#[test]
+fn the_tables_are_read_again_when_somebody_else_wrote() {
+    let Ok(url) = std::env::var("OD_LANES_PG") else {
+        eprintln!("SKIP: OD_LANES_PG is not set");
+        return;
+    };
+    let name = format!("od_lanes_test_{}", std::process::id());
+    let mut server = Client::connect(&format!("{url} dbname=postgres"), NoTls).unwrap();
+    server
+        .batch_execute(&format!("CREATE DATABASE {name}"))
+        .unwrap();
+    let connect = || Client::connect(&format!("{url} dbname={name}"), NoTls).unwrap();
+    let (mut us, mut they) = (connect(), connect());
+    us.batch_execute("CREATE TABLE account_tax (id int PRIMARY KEY, name text); INSERT INTO account_tax VALUES (1, 'a')")
+        .unwrap();
+    let mut hot = Hot::new(false);
+    let nothing = "SELECT 1";
+    let ours = "UPDATE account_tax SET name = 'b'; SAVEPOINT s; UPDATE account_tax SET name = 'c'; RELEASE s;
+                SAVEPOINT t; UPDATE account_tax SET name = 'd'; ROLLBACK TO t";
+    let theirs = "INSERT INTO account_tax VALUES ((SELECT max(id) + 1 FROM account_tax), 'x')";
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 1);
+    // What a session writes itself, in parts and with one that is taken back.
+    assert_eq!(read(&mut hot, &mut us, ours, || ()), 0);
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 0);
+    // Somebody else writes while a session writes: the next one reads again.
+    let meanwhile = || they.batch_execute(theirs).unwrap();
+    assert_eq!(read(&mut hot, &mut us, ours, meanwhile), 0);
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 1);
+    // And between two sessions.
+    they.batch_execute(theirs).unwrap();
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 1);
+    // One that began before a session and ends after it: until then nothing is
+    // different.
+    let mut other = they.transaction().unwrap();
+    other.batch_execute(theirs).unwrap();
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 0);
+    assert_eq!(read(&mut hot, &mut us, ours, || ()), 0);
+    other.commit().unwrap();
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 1);
+    // One that ends while a session is open.
+    let mut other = they.transaction().unwrap();
+    other.batch_execute(theirs).unwrap();
+    let meanwhile = || other.commit().unwrap();
+    assert_eq!(read(&mut hot, &mut us, ours, meanwhile), 0);
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 1);
+    // One that is taken back wrote nothing.
+    let meanwhile = || {
+        let mut other = they.transaction().unwrap();
+        other.batch_execute(theirs).unwrap();
+        other.rollback().unwrap();
+    };
+    assert_eq!(read(&mut hot, &mut us, nothing, meanwhile), 0);
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 0);
+    drop((us, they));
+    server
+        .batch_execute(&format!("DROP DATABASE {name}"))
+        .unwrap();
+}

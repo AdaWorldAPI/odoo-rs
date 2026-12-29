@@ -16,8 +16,7 @@
 //! `--record <file>` writes down every statement with its answer.
 //! `--near` keeps tables in lance-graph's lanes and reads from there what nobody
 //! wrote, `--near=compare` asks PostgreSQL for each of these answers too, and
-//! fails where it says something else. Nobody else may write to the database
-//! while an action is done.
+//! fails where it says something else.
 //! `--ask` takes a method of a move, ids and keywords per line instead,
 //! `["name", [1], {"product": {"records": ["product.product", [2]]}}, null]`,
 //! or no ids and at the end where a form for a new move is open,
@@ -161,6 +160,10 @@ fn run(mut args: &[String]) -> Result<bool, String> {
             tx.rollback().map_err(|e| e.to_string())?;
             give_back(&mut client, &ids)?;
             return Err(e);
+        }
+        if let (Some(near), Ok(_)) = (&near, &done) {
+            let ending = held(near)?.ending(&mut tx);
+            ending.map_err(|e| format!("the lanes: {e}"))?;
         }
         let kept = match done {
             Ok(_) => tx.commit().map_err(|e| format!("unsupported: {e}")),

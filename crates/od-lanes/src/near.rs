@@ -9,8 +9,8 @@
 //! the session, and so does each question that no lane answers. A row of the
 //! lanes is an answer as long as it is what the transaction sees. So
 //!
-//! - the lanes hold what a snapshot saw, and are read again where the next
-//!   session has another one ([`Hot::begin`]);
+//! - the lanes hold what a snapshot saw, and are read again when somebody else
+//!   committed anything since ([`Hot::begin`], [`Hot::committed`]);
 //! - a row that a session writes is no answer any more, and a statement that
 //!   says not which rows it writes makes none of its table one;
 //! - a table that a foreign key changes along with another one counts as
@@ -23,7 +23,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use od_orm::database::{Database, Failure, NearRow, Rows};
+use od_orm::database::{Cell, Database, Failure, NearRow, Rows};
 use postgres::Transaction;
 use serde_json::Value as Json;
 
@@ -31,6 +31,11 @@ use crate::{ident, models, rows, table_of, Error, Lanes, Op, Resident, Slag, Tes
 
 /// So many rows of a table are asked of PostgreSQL before it is read again.
 const ASIDE: usize = 64;
+
+/// The numbers of a transaction and of its open parts, each of which has a lock
+/// on its number until it ends. One that was taken back wrote nothing.
+const OWN: &str = "SELECT transactionid::text FROM pg_locks
+  WHERE pid = pg_backend_pid() AND locktype = 'transactionid' AND mode = 'ExclusiveLock' AND granted";
 
 /// The rows of a table that are no answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -102,6 +107,8 @@ pub struct Hot {
     follow: BTreeMap<String, BTreeSet<String>>,
     /// What the transactions saw, as PostgreSQL names it.
     snapshot: Option<String>,
+    /// The numbers of the session's transaction and its parts.
+    own: BTreeSet<String>,
     /// Whether each answer is compared with PostgreSQL's.
     compare: bool,
     pub counts: Counts,
@@ -123,6 +130,7 @@ impl Hot {
     /// lanes do not have as this transaction sees it.
     pub fn begin(&mut self, tx: &mut Transaction<'_>) -> Result<(), Error> {
         self.now.clear();
+        self.own.clear();
         let snapshot = rows(tx, "SELECT pg_current_snapshot()::text")?;
         let snapshot = snapshot.into_iter().flatten().flatten().next();
         if self.snapshot.is_none() || self.snapshot != snapshot {
@@ -171,21 +179,55 @@ impl Hot {
         Ok(())
     }
 
-    /// The session's transaction is committed, and `tx` is one that began right
-    /// after it: what was written stays so for those that follow.
+    /// The session's transaction, or a part of it, is about to end: which numbers
+    /// they have. What a number that is not known here wrote is another's.
+    pub fn ending(&mut self, tx: &mut Transaction<'_>) -> Result<(), Error> {
+        self.own
+            .extend(rows(tx, OWN)?.into_iter().flatten().flatten());
+        Ok(())
+    }
+
+    /// The session's transaction is committed, and `tx` is one that began after
+    /// it: what was written stays so for those that follow. Where somebody else
+    /// committed anything since the session began, nothing of the lanes is kept.
     pub fn committed(&mut self, tx: &mut Transaction<'_>) -> Result<(), Error> {
         for (table, written) in std::mem::take(&mut self.now) {
             self.before.entry(table).or_default().add(&written);
         }
-        let snapshot = rows(tx, "SELECT pg_current_snapshot()::text")?;
-        self.snapshot = snapshot.into_iter().flatten().flatten().next();
+        let own = std::mem::take(&mut self.own);
+        let Some(began) = self.snapshot.take() else {
+            return Ok(());
+        };
+        let own: Vec<String> = own.iter().map(|xid| crate::literal(xid)).collect();
+        let own = match own.is_empty() {
+            true => "NULL".to_owned(),
+            false => own.join(", "),
+        };
+        // Whoever is not done yet is in the new snapshot, which the next session's
+        // is compared with.
+        let sql = format!(
+            "WITH began AS (SELECT {}::pg_snapshot AS s), now AS (SELECT pg_current_snapshot() AS s),
+                  since AS (
+                SELECT x::text::xid8 AS id FROM began, now,
+                       generate_series(pg_snapshot_xmax(began.s)::text::bigint, pg_snapshot_xmax(now.s)::text::bigint - 1) x
+                 UNION SELECT pg_snapshot_xip(s) FROM began)
+             SELECT now.s::text, EXISTS (
+                SELECT 1 FROM since WHERE (id::xid::text IN ({own})) IS NOT TRUE AND pg_xact_status(id) = 'committed')
+               FROM now",
+            crate::literal(&began)
+        );
+        let said = rows(tx, &sql)?;
+        if let Some([Some(now), Some(others)]) = said.first().map(Vec::as_slice) {
+            self.snapshot = (others == "f").then(|| now.clone());
+        }
         Ok(())
     }
 
     /// The session's transaction was taken back, and `tx` is one that began
-    /// right after it.
+    /// after it.
     pub fn taken_back(&mut self, tx: &mut Transaction<'_>) -> Result<(), Error> {
         self.now.clear();
+        self.own.clear();
         self.committed(tx)
     }
 
@@ -225,6 +267,14 @@ impl Hot {
             Some((id, at.iter().map(cell).collect::<Option<Vec<Json>>>()?))
         };
         ids.into_iter().enumerate().map(row).collect()
+    }
+
+    /// Which of these ids there are, in their order.
+    fn there(&self, table: &str, ids: &[i64]) -> Option<Vec<i64>> {
+        let placed = self.table(table, |written| ids.iter().any(|id| written.has(*id)))?;
+        let there = |id: &&i64| placed.ids.binary_search(id).is_ok();
+        let ids: BTreeSet<i64> = ids.iter().filter(there).copied().collect();
+        Some(ids.into_iter().collect())
     }
 
     fn ids(&self, table: &str, column: &str, owner: i64) -> Option<Vec<i64>> {
@@ -347,6 +397,22 @@ fn writes(sql: &str) -> Writes {
     }
 }
 
+/// The table and the ids of a search for nothing but ids, as Odoo writes it:
+/// `SELECT "t"."id" FROM "t" WHERE "t"."id" IN (1, 2) ORDER BY "t"."id"`.
+/// Any other statement is none.
+fn asks_for_ids(sql: &str) -> Option<(&str, Vec<i64>)> {
+    let (table, rest) = sql.strip_prefix("SELECT \"")?.split_once('"')?;
+    let id = format!("\"{table}\".\"id\"");
+    let rest = rest.strip_prefix(".\"id\" FROM ")?;
+    let rest = rest.strip_prefix(&format!("\"{table}\" WHERE {id} IN ("))?;
+    let (ids, rest) = rest.split_once(')')?;
+    if rest.trim_end() != format!(" ORDER BY {id}") {
+        return None;
+    }
+    let ids = ids.split(',').map(|n| n.trim().parse().ok());
+    Some((table, ids.collect::<Option<_>>()?))
+}
+
 /// A cell as `row_to_json` has it, from the text that PostgreSQL prints.
 /// `None`: for a type that is not known here.
 fn as_json(ty: &str, text: Option<&str>) -> Option<Json> {
@@ -416,8 +482,36 @@ fn numbers(ids: &[i64]) -> String {
     ids.join(",")
 }
 
+fn ids_of(rows: Rows) -> Option<Vec<i64>> {
+    let id = |cells: Vec<Cell>| match &*cells {
+        [Cell::Int(id)] => Some(*id),
+        _ => None,
+    };
+    rows.rows.into_iter().map(id).collect()
+}
+
 impl Database for Tiers {
     fn query(&self, sql: &str) -> Result<Rows, Failure> {
+        if let Some((table, ids)) = asks_for_ids(sql) {
+            let there = self.hot()?.there(table, &ids);
+            if let Some(found) = there {
+                self.hot()?.counts.near += 1;
+                self.compared(table, &found, sql, ids_of)?;
+                let names = found.first().map(|_| "id".to_owned());
+                return Ok(Rows {
+                    names: names.into_iter().collect(),
+                    rows: found.into_iter().map(|id| vec![Cell::Int(id)]).collect(),
+                });
+            }
+        }
+        if sql.starts_with("RELEASE ") {
+            let own = self.cold.query(OWN)?.rows.into_iter().flatten();
+            let own = own.filter_map(|cell| match cell {
+                Cell::Text(id) => Some(id),
+                _ => None,
+            });
+            self.hot()?.own.extend(own);
+        }
         let mut hot = self.hot()?;
         hot.note(sql);
         hot.counts.far += 1;
@@ -451,8 +545,8 @@ impl Database for Tiers {
             numbers(ids)
         );
         let read = |rows: Rows| {
-            let row = |cells: Vec<od_orm::database::Cell>| match &*cells {
-                [od_orm::database::Cell::Json(row)] => {
+            let row = |cells: Vec<Cell>| match &*cells {
+                [Cell::Json(row)] => {
                     let cells = columns.iter().map(|name| row.get(name).cloned());
                     Some((row["?id"].as_i64()?, cells.collect::<Option<Vec<_>>>()?))
                 }
@@ -471,14 +565,7 @@ impl Database for Tiers {
         self.hot()?.counts.near += 1;
         let (from, by) = (ident(table), ident(column));
         let sql = format!("SELECT id FROM {from} WHERE {by} = {owner} ORDER BY id");
-        let read = |rows: Rows| {
-            let id = |cells: Vec<od_orm::database::Cell>| match &*cells {
-                [od_orm::database::Cell::Int(id)] => Some(*id),
-                _ => None,
-            };
-            rows.rows.into_iter().map(id).collect()
-        };
-        self.compared(&format!("{table}.{column}"), &found, &sql, read)?;
+        self.compared(&format!("{table}.{column}"), &found, &sql, ids_of)?;
         Ok(Some(found))
     }
 
@@ -528,6 +615,24 @@ mod tests {
             ("TRUNCATE t", Writes::Any),
         ] {
             assert_eq!(writes(sql), said, "{sql}");
+        }
+    }
+
+    #[test]
+    fn a_search_for_nothing_but_ids() {
+        let said = asks_for_ids(
+            "SELECT \"t\".\"id\" FROM \"t\" WHERE \"t\".\"id\" IN (3, 1) ORDER BY \"t\".\"id\"  ",
+        );
+        assert_eq!(said, Some(("t", vec![3, 1])));
+        for other in [
+            "SELECT \"t\".\"id\" FROM \"t\" WHERE \"t\".\"id\" IN (3) ORDER BY \"t\".\"id\" LIMIT 1",
+            "SELECT \"t\".\"id\" FROM \"t\" WHERE \"t\".\"id\" IN (3) ORDER BY \"t\".\"id\" DESC",
+            "SELECT \"t\".\"id\" FROM \"t\" WHERE \"t\".\"id\" IN (3)",
+            "SELECT \"t\".\"id\" FROM \"t\" WHERE \"t\".\"id\" IN (SELECT 1) ORDER BY \"t\".\"id\"",
+            "SELECT \"t\".\"id\" FROM \"t\" WHERE \"t\".\"a\" IN (3) ORDER BY \"t\".\"id\"",
+            "SELECT \"t\".\"id\" FROM \"t\" WHERE (\"t\".\"id\" IN (3) AND \"t\".\"a\" = 1) ORDER BY \"t\".\"id\"",
+        ] {
+            assert_eq!(asks_for_ids(other), None, "{other}");
         }
     }
 

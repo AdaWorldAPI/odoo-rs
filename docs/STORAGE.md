@@ -23,17 +23,17 @@ od-orm ── rows by id ───►│ od-lanes: one lane per  │   │      
 
 As long as it is what the transaction sees (`crates/od-lanes/src/near.rs`):
 
-- The lanes hold what a snapshot saw. The next session compares its own snapshot
-  with the one after the last session, and reads the tables again where they are
-  not the same: then somebody else wrote.
+- The lanes hold what a snapshot saw. When a session ends, PostgreSQL says which
+  transactions committed since it began. If one of them is not the session's own,
+  or one commits before the next session begins, the tables are read again.
 - A row that a session wrote is asked of PostgreSQL from then on. A statement
   that does not say which rows it writes makes that so for its whole table, and
   one that is not understood for all.
 - A deletion counts for each table that a foreign key changes along with it.
 - After 64 rows a table is read again.
 
-Nobody else may write while a session runs: that is seen only by the session
-after it.
+A session itself reads what its snapshot saw, whoever writes meanwhile, as Odoo
+does in its `REPEATABLE READ`.
 
 ## What is asked of PostgreSQL all the same
 

@@ -274,7 +274,7 @@ pub type Near = std::sync::Arc<std::sync::Mutex<od_lanes::Hot>>;
 
 /// The same with the hot tier `near` in front of the database: of rows that
 /// nobody wrote it answers ([`od_lanes::Hot`]). It is the caller's to begin it
-/// with the transaction, and to say when that is committed.
+/// with the transaction, and to say when that ends and when it is committed.
 pub fn observe_near(
     tx: &mut Transaction<'_>,
     context: Context,
