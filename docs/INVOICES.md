@@ -170,7 +170,11 @@ compiled with the renderer and the converters of the fields. A template that a
 database has changed, or that an addon adds to, has another sum than the one in
 `harvest/qweb/templates.tsv` and is refused. In another language Odoo's Python of a
 template is the same but for its texts, which the exporter checks for all 93, so
-those are a table (`harvest/qweb/texts.tsv`) that the compiled template asks. Who else has a say in the methods behind a document is in
+those are a table (`harvest/qweb/texts.tsv`) that the compiled template asks. A
+language can be active without its translations: then a template has the sum of
+the English one, and is rendered in English, as Odoo does.
+
+Who else has a say in the methods behind a document is in
 `harvest/lower/odoo.overrides.apart.tsv`: an addon there that nobody has reviewed
 keeps a database from making documents, not from posting.
 
