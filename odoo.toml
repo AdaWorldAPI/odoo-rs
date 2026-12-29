@@ -840,7 +840,6 @@ modules = [
     { name = "odoo_rs.qweb.account_email_template_edi_invoice_tr_TR", path = "harvest/qweb/account_email_template_edi_invoice_tr_TR.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_invoice_zh_HK", path = "harvest/qweb/account_email_template_edi_invoice_zh_HK.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_self_billing_credit_note", path = "harvest/qweb/account_email_template_edi_self_billing_credit_note.py", beside = true },
-    { name = "odoo_rs.qweb.account_email_template_edi_self_billing_credit_note_pl_PL", path = "harvest/qweb/account_email_template_edi_self_billing_credit_note_pl_PL.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_self_billing_credit_note_tr_TR", path = "harvest/qweb/account_email_template_edi_self_billing_credit_note_tr_TR.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_self_billing_credit_note_uz_UZ", path = "harvest/qweb/account_email_template_edi_self_billing_credit_note_uz_UZ.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_self_billing_invoice", path = "harvest/qweb/account_email_template_edi_self_billing_invoice.py", beside = true },
@@ -874,6 +873,7 @@ modules = [
     { name = "odoo.addons.mail.models.mail_message_subtype", path = "addons/mail/models/mail_message_subtype.py" },
     { name = "odoo.addons.mail.models.res_partner", path = "addons/mail/models/res_partner.py" },
     { name = "odoo.addons.mail.models.res_company", path = "addons/mail/models/res_company.py" },
+    { name = "odoo.tools.urls", path = "odoo/tools/urls.py" },
     { name = "odoo.tools.rendering_tools", path = "odoo/tools/rendering_tools.py" },
     { name = "odoo.addons.mail.models.mail_render_mixin", path = "addons/mail/models/mail_render_mixin.py" },
     { name = "odoo.addons.mail.models.mail_template", path = "addons/mail/models/mail_template.py" },
@@ -1140,7 +1140,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "lxml.html.fragment_fromstring", "odoo.tools.urls.urljoin", "traceback.format_exc", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mail.html2plaintext", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]

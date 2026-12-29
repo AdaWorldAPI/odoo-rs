@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 use md5::{Digest, Md5};
 use od_orm::Store;
-use ruff_python_polyfill::{format, Args, Ctx, Dict, Exc, Records, Value, R};
+use ruff_python_polyfill::{format, Args, Ctx, Dict, Env, Exc, Records, Value, R};
 
 /// Each template by its key: languages and the sum of its views in them.
 const KNOWN: &str = include_str!("../../../harvest/qweb/templates.tsv");
@@ -136,17 +136,25 @@ pub(crate) fn fragment(_: &Store, _: &Ctx, args: Args) -> R {
     }
 }
 
+/// Whether a template may only have what is allowed to everybody for a model.
+fn for_a_model(env: &Env) -> bool {
+    let for_model = Value::str("raise_on_forbidden_code_for_model");
+    env.context.get(&for_model).is_some_and(Value::truthy)
+}
+
+fn not_allowed() -> Exc {
+    let why = "This directive is not allowed for this rendering mode.";
+    Exc::new("PermissionError", why)
+}
+
 /// `ir.qweb._generate_code(template)`, which is asked whether a mail has what only
 /// an editor of templates may write. Each that is known has, says who exports them.
 pub(crate) fn forbidden(_: &Store, _: &Ctx, qweb: &Records, args: Args) -> R {
-    let for_model = Value::str("raise_on_forbidden_code_for_model");
-    let is_asked = qweb.env.context.get(&for_model).is_some_and(Value::truthy);
     match args.pos.first() {
-        Some(Value::Str(text) | Value::Markup(text)) if is_asked && of_mail(text).is_some() => {
-            Err(Exc::new(
-                "PermissionError",
-                "This directive is not allowed for this rendering mode.",
-            ))
+        Some(Value::Str(text) | Value::Markup(text))
+            if for_a_model(&qweb.env) && of_mail(text).is_some() =>
+        {
+            Err(not_allowed())
         }
         _ => Err(Exc::not_lowered("a mail with a text of its own")),
     }
@@ -175,6 +183,9 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
         let Some((of, language)) = of_mail(&key) else {
             return Err(Exc::not_lowered("a mail with a text of its own"));
         };
+        if for_a_model(env) {
+            return Err(not_allowed());
+        }
         in_another(store, of, asked.unwrap_or(&Value::None), language)?;
         return Ok(Value::str(of));
     }

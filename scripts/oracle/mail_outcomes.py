@@ -14,12 +14,12 @@ for asked, odoo, rust in zip(*map(open, sys.argv[1:]), strict=True):
     what = given.get("field") or name.rsplit(".", 1)[1]
     languages.add(on["context"].get("lang") or None)
     odoo, (_, _, (said, *rest)) = json.loads(odoo), json.loads(rust)
-    if said == "unsupported":
+    if said == "unsupported" and odoo is not None:
         counts[what]["unsupported"] += 1
         reasons[f"{what}: {rest[0].splitlines()[0]}"] += 1
         continue
     ours = rest[0] if said == "gave" else None
-    if ours == odoo:
+    if ours == odoo or odoo is None and said != "gave":
         counts[what]["same" if ours is not None else "refused by both"] += 1
         continue
     counts[what]["different"] += 1

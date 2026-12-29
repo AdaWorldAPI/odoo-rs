@@ -109,7 +109,6 @@ harvest/qweb/account_email_template_edi_invoice.py	623ee474cb8a1288
 harvest/qweb/account_email_template_edi_invoice_tr_TR.py	5eb343276c43cf56
 harvest/qweb/account_email_template_edi_invoice_zh_HK.py	a0f41ed245ff65eb
 harvest/qweb/account_email_template_edi_self_billing_credit_note.py	ef4f955f0176600b
-harvest/qweb/account_email_template_edi_self_billing_credit_note_pl_PL.py	00f8a5827e6a3ebd
 harvest/qweb/account_email_template_edi_self_billing_credit_note_tr_TR.py	6491953c4ca5cf98
 harvest/qweb/account_email_template_edi_self_billing_credit_note_uz_UZ.py	3e153ece50c81a22
 harvest/qweb/account_email_template_edi_self_billing_invoice.py	019b04b384c351af
@@ -121,7 +120,7 @@ harvest/qweb/account_report_invoice_document.py	f48567bd232665e3
 harvest/qweb/account_report_invoice_with_payments.py	de1debac5ba94143
 harvest/qweb/base_contact.py	e0e0d83ab8ff3a55
 harvest/qweb/base_contact_name.py	06a287abcf827f83
-harvest/qweb/index.py	4ca6366ec88ca360
+harvest/qweb/index.py	6cf7a928b21e194e
 harvest/qweb/web_address_layout.py	69b80d424a73b5a7
 harvest/qweb/web_external_layout.py	d70421a07463d278
 harvest/qweb/web_external_layout_standard.py	b98276c6f309007b
@@ -180,4 +179,5 @@ odoo/tools/rendering_tools.py	b38cf555fe1b2d20
 odoo/tools/set_expression.py	00b83459ea73b5cb
 odoo/tools/sql.py	440d039029b0f208
 odoo/tools/translate.py	5551ecbb0cc0f67e
+odoo/tools/urls.py	ddc66b584c69a1da
 vendor/python/_collections_abc.py	778b3756a67cc631

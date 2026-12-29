@@ -2423,7 +2423,6 @@
 {"s":"odoo:any.unlink","p":"answered_by","o":"layer:base","f":0.95,"c":0.9}
 {"s":"odoo:any.unlink","p":"answered_by","o":"layer:mail","f":0.95,"c":0.9}
 {"s":"odoo:any.unlink","p":"answered_by","o":"layer:orm","f":0.95,"c":0.9}
-{"s":"odoo:mail_render_mixin._replace_local_links","p":"crosses_to","o":"odoo:any.urljoin","f":0.95,"c":0.9}
 {"s":"odoo:ir_ui_view.copy_data","p":"crosses_to","o":"odoo:any.uuid4","f":0.95,"c":0.9}
 {"s":"odoo:portal_mixin._portal_ensure_token","p":"crosses_to","o":"odoo:any.uuid4","f":0.95,"c":0.9}
 {"s":"odoo:account_move._update_sequence_made_gap","p":"crosses_to","o":"odoo:any.with_prefetch","f":0.95,"c":0.9}

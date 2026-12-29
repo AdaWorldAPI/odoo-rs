@@ -157,7 +157,6 @@ CALLEE_NOT_NAMED	odoo::account.group::_constraint_prefix_overlap
 CALLEE_NOT_NAMED	odoo::account.invoice.report::_from
 CALLEE_NOT_NAMED	odoo::account.journal::_compute_accounting_date
 CALLEE_NOT_NAMED	odoo::account.journal::_get_journals_payment_method_information
-CALLEE_NOT_NAMED	odoo::account.journal::_notify_invoice_subscribers
 CALLEE_NOT_NAMED	odoo::account.lock_exception::_invalidate_affected_user_lock_dates
 CALLEE_NOT_NAMED	odoo::account.lock_exception::create
 CALLEE_NOT_NAMED	odoo::account.move.line::_compute_account_id
@@ -449,7 +448,6 @@ CALLEE_NOT_NAMED	odoo::mail.render.mixin::_render_encapsulate
 CALLEE_NOT_NAMED	odoo::mail.render.mixin::_render_field
 CALLEE_NOT_NAMED	odoo::mail.render.mixin::_render_template_postprocess
 CALLEE_NOT_NAMED	odoo::mail.render.mixin::_render_template_qweb
-CALLEE_NOT_NAMED	odoo::mail.render.mixin::_replace_local_links
 CALLEE_NOT_NAMED	odoo::mail.render.mixin::create
 CALLEE_NOT_NAMED	odoo::mail.render.mixin::write
 CALLEE_NOT_NAMED	odoo::mail.scheduled.message::_check

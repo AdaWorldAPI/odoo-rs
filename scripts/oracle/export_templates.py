@@ -104,6 +104,7 @@ for move, in env.cr.fetchall():
         except Exception as e:
             print("NOT RENDERED", move, e)
 out = os.environ["TEMPLATES_OUT"]
+Qweb._generate_code = real
 
 # The text of a mail is a template in a field, which Odoo compiles anew each time.
 # It knows it by no name, and numbers what it makes.
@@ -142,8 +143,21 @@ for key in mails:
             continue
         shape = re.sub(rf"\b{there[2]}(?=_|\b)", "", texts(there[0])[0])
         of_shape.setdefault((key, shape), []).append(language)
+def read(key, language):
+    """ The names of what a template reads. """
+    return {node.attr for node in ast.walk(ast.parse(compiled(key, language)[0])) if isinstance(node, ast.Attribute)}
+
+
+# A translation can have a field translated, which only shows when it is rendered.
+some_move = env["account.move"].search([("state", "=", "posted")], limit=1)
 of_key = {}
 for (key, _), of in of_shape.items():
+    try:
+        env.ref(key).with_context(lang=of[0])._render_field("body_html", some_move.ids)
+        assert read(key, of[0]) <= read(key, LANGUAGE), "it reads what the English one does not"
+    except Exception as e:
+        print("NOT RENDERED", key, of, repr(e)[-300:])
+        continue
     of_key[key if of[0] == LANGUAGE else f"{key}@{of[0]}"] = sorted(of)
 for key, of in of_key.items():
     code, options, name = compiled(key, key.partition("@")[2] or LANGUAGE)

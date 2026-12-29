@@ -184,7 +184,6 @@ tostring	NOT_FOUND	1	-	-
 unaccent	NOT_FOUND	1	-	undeclared
 unescape	NOT_FOUND	1	-	-
 unlink	BASE+MAIL+ORM	41	odoo/addons/base/models/ir_config_parameter.py:118,addons/mail/models/models.py:46,addons/mail/models/mail_thread.py:399,odoo/orm/models.py:4200	-
-urljoin	NOT_FOUND	1	-	-
 uuid4	NOT_FOUND	2	-	-
 with_prefetch	ORM	9	odoo/orm/models.py:6076	-
 with_user	MAIL+ORM	4	addons/mail/models/models.py:37,odoo/orm/models.py:5999	-

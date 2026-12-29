@@ -6,6 +6,7 @@
 # Run through `odoo-bin shell`. The calls are those of `account.move.send`: what is
 # asked of the template is asked as `_get_mail_default_field_value_from_template`
 # does.
+import itertools
 import json
 import os
 
@@ -44,3 +45,13 @@ with open(os.environ["DOCUMENTS"], "w") as gave, open(os.environ["ASK"], "w") as
         for field, options in FIELDS.items():
             ask(template, "_render_field", {**context, "lang": lang}, field=field, res_ids=move.ids, **options)
         ask(env["account.move.send"], "_get_default_mail_partner_ids", context, move=move, mail_template=template, mail_lang=lang)
+    # Each template in each language, whatever the moves of this database are.
+    moves = env["account.move"].search([("move_type", "!=", "entry")], order="id")
+    turns = itertools.cycle(moves)
+    for key in ("invoice", "credit_note", "self_billing_invoice", "self_billing_credit_note"):
+        template = env.ref(f"account.email_template_edi_{key}").sudo()
+        for lang, _ in env["res.lang"].get_installed():
+            move = next(turns)
+            for field in ("subject", "body_html"):
+                context = {"allowed_company_ids": move.company_id.ids, "lang": lang}
+                ask(template, "_render_field", context, field=field, res_ids=move.ids, **FIELDS[field])
