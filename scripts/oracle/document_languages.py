@@ -3,6 +3,8 @@
 # get the database so.
 #
 # Run through `odoo-bin shell`.
+import os
+
 languages = env["res.lang"].with_context(active_test=False).search([])
 languages.active = True
 languages = sorted(languages.mapped("code"))
@@ -14,5 +16,11 @@ for number, move in enumerate(moves):
     env.flush_all()
     # Odoo keeps a posted move from another customer.
     env.cr.execute("UPDATE account_move SET partner_id = %s WHERE id = %s", [partner.id, move.id])
+# The flag of a language is a file, and the filestore that was given may be
+# that of another copy of the database. No document has one in it.
+env.cr.execute("SELECT id, store_fname FROM ir_attachment WHERE res_model = 'res.lang' AND store_fname IS NOT NULL")
+files = env["ir.attachment"]
+lost = [number for number, name in env.cr.fetchall() if not os.path.exists(files._full_path(name))]
+env.cr.execute("DELETE FROM ir_attachment WHERE id = ANY(%s)", [lost])
 env.cr.commit()
-print("LANGUAGES", len(languages), "MOVES", len(moves))
+print("LANGUAGES", len(languages), "MOVES", len(moves), "FLAGS WITHOUT A FILE", len(lost))

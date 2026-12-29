@@ -58,7 +58,7 @@ mod tests {
         assert_eq!(text("base", "fr_FR", term), None);
         assert_eq!(text("account", "fr_FR", "No such term"), None);
         let label = |language| text("web.external_layout_standard", language, "Tax ID");
-        assert_eq!(label("fr_FR"), Some("Numéro de TVA"));
+        assert_eq!(label("fr_FR"), Some("N° TVA"));
         assert_eq!(label("en_US"), None);
     }
 }

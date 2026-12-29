@@ -35,7 +35,6 @@ Evidence for `claude/qweb`:
 - The link for paying in the portal: `payment.link.wizard` (payment, account_payment,
   sale) needs its fields in the registry, which is exported from a database with
   `account` only, and `hmac.new` in the polyfill. The code besides needs `reportlab`.
-- Templates in other languages: `export_templates.py` writes `en_US` only.
 - Sending: `mail.template._render_lang` and what comes after it. In the database that is
   compared it leads into `account_peppol`, which is not compiled.
 - A PDF itself: Odoo gives the HTML to `wkhtmltopdf`, which is not started here.
