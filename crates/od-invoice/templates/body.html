@@ -1,0 +1,21 @@
+{%- macro pieces(pieces, quoted) -%}
+{%- for piece in pieces -%}
+{%- match piece -%}
+{%- when Piece::Text with (text) -%}{{ text|text|safe }}
+{%- when Piece::Open with { tag, attributes, void } -%}
+<{{ tag }}{% for (name, value) in attributes %} {{ name }}="{{ value|text|safe }}"{% endfor %}{% if quoted %} data-o-mail-quote="1"{% endif %}{% if void %}/{% endif %}>
+{%- when Piece::Close with (tag) -%}</{{ tag }}>
+{%- endmatch -%}
+{%- endfor -%}
+{%- endmacro -%}
+<div style="{{ style|text|safe }}"
+{%- if let Some((dashes, signature)) = signature -%}
+{%- if !dashes.starts_with(char::is_whitespace) %} data-o-mail-quote-container="1"{% endif %}>
+{%- call pieces(before, false) -%}
+<div data-o-mail-quote="1">{{ dashes }}<br data-o-mail-quote="1"/>
+{%- call pieces(signature, true) -%}
+</div>{{ after[0]|text|safe }}{{ after[1]|text|safe }}
+{%- else -%}>
+{%- call pieces(before, false) -%}
+{%- endif -%}
+</div>{{ end|text|safe }}
