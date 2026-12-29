@@ -193,7 +193,7 @@ mod tests {
         assert!(timesheets.iter().any(|w| w == own), "{timesheets:?}");
         // A check of journals that are not written here.
         assert!(rows::<5>(HARVEST).any(|[model, _, kind, addon, _]| {
-            (model, kind, addon) == ("account.journal", "constrains", "account_peppol")
+            (model, kind, addon) == ("account.journal", "constrains", "point_of_sale")
         }));
         assert_eq!(of(&["account_peppol"]), [""; 0]);
     }

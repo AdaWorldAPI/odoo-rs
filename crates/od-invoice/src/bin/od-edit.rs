@@ -35,13 +35,13 @@ use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
 use serde_json::{json, Value as Json};
 
-const USAGE: &str = "usage: od-edit [--ask] [--near[=compare]] [--take-back-ids] [--today <date>] [--filestore <directory>] [--record <file>] \
+const USAGE: &str = "usage: od-edit [--ask] [--near[=compare]] [--take-back-ids] [--today <date>] [--filestore <directory>] [--offline] [--record <file>] \
                      <connection string> <user id> <Python 3 minor> <actions>";
 
 fn run(mut args: &[String]) -> Result<bool, String> {
     let (mut take_back, mut on, mut record_to) = (false, None, None);
     let (mut filestore, mut near) = (None, None::<Near>);
-    let mut asks = false;
+    let (mut asks, mut offline) = (false, false);
     loop {
         args = match args {
             [flag, rest @ ..] if flag == "--ask" => {
@@ -51,6 +51,10 @@ fn run(mut args: &[String]) -> Result<bool, String> {
             [flag, rest @ ..] if flag == "--near" || flag == "--near=compare" => {
                 let hot = od_lanes::Hot::new(flag != "--near");
                 near = Some(Arc::new(Mutex::new(hot)));
+                rest
+            }
+            [flag, rest @ ..] if flag == "--offline" => {
+                offline = true;
                 rest
             }
             [flag, rest @ ..] if flag == "--take-back-ids" => {
@@ -121,6 +125,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         today: Date::parse(today).map_err(|e| e.to_string())?,
         python_minor,
         filestore,
+        offline,
     };
     if asks {
         return answer(&mut client, context, &text);

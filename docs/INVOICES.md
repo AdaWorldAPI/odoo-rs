@@ -16,7 +16,9 @@ from `account.move.action_post` down to what every model inherits from
   models' own. A search is Odoo's own code down to the SQL that it asks. Which
   fields exist, what they depend on, which method checks them and in which order
   a change makes them due is data, exported from Odoo's running registry into
-  `harvest/registry`.
+  `harvest/registry`. What an addon adds that Odoo installs in some countries only
+  is there as a difference, and applied where the database has it
+  (`account_peppol.diff`).
 - `od-invoice` runs an action: which Odoo method it is, by its address
   `class :: F###` ([DT64-ON-WHEN-DO-REGISTRY.md](DT64-ON-WHEN-DO-REGISTRY.md)),
   in a transaction of its own, and what is refused beforehand. `harvest/i18n.tsv` has Odoo's
@@ -138,9 +140,9 @@ database with 17 such moves, for 123 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,500 | 2,425 | 37 | 38 | 0 |
+| 2,500 | 2,463 | 37 | 0 | 0 |
 
-117 methods are the same on every move, those among them that open a view, a
+120 methods are the same on every move, those among them that open a view, a
 wizard or a report, and the link for paying in the portal with its signature. The
 37 calls are of three methods: the QR code of that link, which Odoo draws with
 `reportlab` (17), `_auto_init`, which Odoo refuses as well (17), and sending with
@@ -162,13 +164,19 @@ signature is left out of the comparison. So is that of the link by which somebod
 signs up, which has the time of the call in it; its days and what it says are
 compared.
 
-The 38 are of four methods that `account_peppol`, installed there and not
-compiled, defines again: sending, the two actions that open its form, and what a
-notification says of Peppol. A method called this way does not get that addon's
-part and nothing says so: the check of redefinitions
+No addon that this database has defines any of them again without being compiled.
+Of one that did, a method called this way would not get its part, and nothing
+would say so but this comparison: the check of redefinitions
 (`harvest/lower/odoo.overrides.tsv`) covers only what the actions reach. Not
 called are the context managers and `_routing_check_route`, which needs a mail as
 it came in.
+
+`account_peppol` asks a server of Odoo whether a partner is on the network, when
+an invoice is about to be sent. `od-edit` asks nobody: it stops with the name of
+the server, or with `--offline` goes on as Odoo does where there is no network,
+which then takes the partner for one that is not on it. The comparisons run that
+way on both sides. What is not compared is an answer of that server, and a
+company that is registered there is refused (`refused.tsv`).
 
 The document of a move is Odoo's as well. Odoo makes Python of a QWeb template;
 `scripts/oracle/export_templates.py` writes that down (`harvest/qweb`), and it is

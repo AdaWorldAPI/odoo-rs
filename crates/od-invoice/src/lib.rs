@@ -21,15 +21,16 @@ pub mod note;
 mod qweb;
 pub mod said;
 mod server;
+mod tables;
 pub mod transcript;
 pub mod when;
 
+use std::collections::BTreeSet;
 use std::fmt;
 use std::rc::Rc;
-use std::sync::OnceLock;
 
 use od_orm::database::{decode_json, Cell, Database, Failure};
-use od_orm::{Field, Registry, Setup, Store, Triggers};
+use od_orm::{Field, Registry, Setup, Store};
 use postgres::Transaction;
 use ruff_python_polyfill::{ops, Args, Ctx, Date, Dict, Env, Exc, Value, R};
 use serde_json::Value as Json;
@@ -59,8 +60,11 @@ const CHECKS: &str = include_str!("../../../harvest/registry/constraints.tsv");
 const DELETIONS: &str = include_str!("../../../harvest/registry/ondelete.tsv");
 /// What a change makes due, in Odoo's order.
 const TRIGGERS: &str = include_str!("../../../harvest/registry/triggers.tsv");
+/// And how all of these differ with Peppol, as `diff -U0` says it.
+const PEPPOL: &str = include_str!("../../../harvest/registry/account_peppol.diff");
 
-/// Odoo's registry of the models in use.
+/// Odoo's registry of the models in use, without the addons that Odoo installs
+/// in some countries only.
 pub fn registry() -> Result<Registry, String> {
     Registry::parse(FIELDS, MODELS, CHECKS, DELETIONS)
 }
@@ -178,6 +182,9 @@ pub struct Context {
     pub python_minor: u8,
     /// Where Odoo keeps the files of this database, when they may be read.
     pub filestore: Option<&'static std::path::Path>,
+    /// Answer what Odoo asks another server as where there is no network.
+    /// Otherwise such a question is an error that names the server.
+    pub offline: bool,
 }
 
 /// Why nothing was done.
@@ -331,7 +338,7 @@ pub fn ask(
         // The records of another model are no moves.
         let moves = if model == MOVE { ids } else { &[] };
         guard::check(&*database, &installed, company, MOVE, moves)?;
-        let session = Session::new(context, company, &database)?;
+        let session = Session::new(context, company, &installed, &database)?;
         let why = guard::told(&guard::of_documents(&installed));
         let why = why.map_or(Value::None, Value::str);
         session.store.note(qweb::ASKED, 0, why);
@@ -372,7 +379,7 @@ pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Do
     let installed = guard::installed(&**database)?;
     guard::addons(&installed)?;
     guard::check(&**database, &installed, company, model, ids)?;
-    let session = Session::new(context, company, database)?;
+    let session = Session::new(context, company, &installed, database)?;
     let done = session.act(action)?;
     session.end()?;
     // What was changed or made may now be what is not here.
@@ -550,24 +557,27 @@ struct Session {
 }
 
 impl Session {
-    fn new(context: Context, company: i32, database: &Rc<dyn Database>) -> Done<Self> {
+    fn new(
+        context: Context,
+        company: i32,
+        installed: &BTreeSet<String>,
+        database: &Rc<dyn Database>,
+    ) -> Done<Self> {
         let mut quiet = Dict::default();
         let companies = Value::list(vec![Value::Int(company.into())]);
         quiet.insert(Value::str("allowed_company_ids"), companies)?;
-        let mut registry = registry().map_err(ActionError::Unsupported)?;
+        let tables = tables::of(installed).map_err(ActionError::Unsupported)?;
+        let mut registry = tables.registry().map_err(ActionError::Unsupported)?;
         registry.extend(own_fields(&**database)?);
-        static KNOWN: OnceLock<Result<Triggers, String>> = OnceLock::new();
-        let triggers = KNOWN.get_or_init(|| Triggers::parse(TRIGGERS)).as_ref();
-        let triggers = triggers.map_err(|e| ActionError::Unsupported(e.clone()))?;
         let store = Store::new(Setup {
             registry,
-            triggers: Some(triggers),
+            triggers: Some(&tables.triggers),
             company: company.into(),
             user: context.user.into(),
             today: Some(context.today),
             context: quiet,
             answers: host::answers(),
-            functions: host::functions(),
+            functions: host::functions(context.offline),
             texts: Some(i18n::text),
             clean: Some(kept),
             database: Some(Rc::clone(database)),

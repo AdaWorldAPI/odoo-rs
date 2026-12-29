@@ -26,7 +26,7 @@ grep "^EDITED" "$work/odoo.log" || { tail -20 "$work/odoo.log" >&2; exit 1; }
 sed -n 's/^EDIT //p' "$work/odoo.log" >"$work/edits.ndjson"
 build_editor
 status=0
-edit "${run}_rust" "$work/edits.ndjson" --take-back-ids ${EDIT_NEAR:+"--near=$EDIT_NEAR"} ${EDIT_RECORD:+--record "$EDIT_RECORD"} >"$work/rust.log"
+edit "${run}_rust" "$work/edits.ndjson" --take-back-ids --offline ${EDIT_NEAR:+"--near=$EDIT_NEAR"} ${EDIT_RECORD:+--record "$EDIT_RECORD"} >"$work/rust.log"
 "$ODOO_PY" "$here/edit_outcomes.py" "$work/edits.ndjson" "$work/rust.log" || status=1
 "$ODOO_PY" "$here/tables.py" "${run}_odoo" "${run}_rust" || status=1
 exit "$status"
