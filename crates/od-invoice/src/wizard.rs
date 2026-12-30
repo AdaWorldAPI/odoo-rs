@@ -577,8 +577,13 @@ impl<'a> Form<'a> {
                     let html = read::text(&self.of(name))?;
                     (plain(&html), Some(Input::Press(amount(&self.of(SWITCH)))))
                 }
-                // A picture, and what only other addons say.
-                ("qr_code" | "actionable_errors", _) => continue,
+                // Warnings, each with what it leads to, which is not here.
+                ("actionable_errors", _) => {
+                    entries.extend(messages(&self.of(name))?.into_iter().map(Entry::Said));
+                    continue;
+                }
+                // A picture.
+                ("qr_code", _) => continue,
                 (_, true) => (read::show(session, &record, of)?, None),
                 (_, false) => (String::new(), Some(self.input(of)?)),
             };
@@ -611,6 +616,22 @@ impl<'a> Form<'a> {
         };
         Ok((window, back))
     }
+}
+
+/// What warnings say, as Odoo has them: by a name of their own.
+fn messages(of: &Value) -> R<Vec<String>> {
+    let Value::Dict(all) = of else {
+        return Ok(Vec::new());
+    };
+    let all = all.borrow();
+    let one = |warning: &Value| match warning {
+        Value::Dict(warning) => {
+            let said = warning.borrow().get(&Value::str("message")).cloned();
+            read::text(&said.ok_or_else(|| wrong("a warning without a text"))?)
+        }
+        _ => Err(wrong("a warning")),
+    };
+    all.map.values().map(one).collect()
 }
 
 fn amount(of: &Value) -> String {
@@ -843,6 +864,31 @@ mod tests {
                 assert!(name.is_null() || known.contains(&name.as_str().unwrap()));
             }
         }
+    }
+
+    #[test]
+    fn a_warning_says_its_message() {
+        assert_eq!(messages(&Value::Bool(false)).unwrap(), [""; 0]);
+        let said = json!({ "paid": { "message": "Do not pay twice.", "level": "danger" } });
+        let warnings = |of: &Json| {
+            let Json::Object(of) = of else { unreachable!() };
+            let dict = |of: &serde_json::Map<String, Json>| {
+                let mut all = Dict::default();
+                for (name, value) in of {
+                    all.insert(Value::str(name.as_str()), decode_json(value))
+                        .unwrap();
+                }
+                Value::dict(all)
+            };
+            let mut all = Dict::default();
+            for (name, value) in of {
+                let warning = dict(value.as_object().unwrap());
+                all.insert(Value::str(name.as_str()), warning).unwrap();
+            }
+            messages(&Value::dict(all))
+        };
+        assert_eq!(warnings(&said).unwrap(), ["Do not pay twice."]);
+        assert!(warnings(&json!({ "paid": { "level": "danger" } })).is_err());
     }
 
     #[test]
