@@ -31,6 +31,9 @@ type Kept = BTreeMap<String, Option<Value>>;
 /// Defaults as JSON, by model and field.
 type Defaults = BTreeMap<(String, String), Json>;
 
+/// Of each record those that were found with it.
+type Beside = HashMap<i64, Rc<[i64]>>;
+
 pub(super) struct Live {
     database: RefCell<Rc<dyn Database>>,
     /// The table of each model that the registry has.
@@ -50,7 +53,7 @@ pub(super) struct Live {
     seen: RefCell<HashSet<Place>>,
     /// By model, the records that were found with each: Odoo reads them together
     /// when it reads one.
-    beside: RefCell<HashMap<String, HashMap<i64, Rc<[i64]>>>>,
+    beside: RefCell<HashMap<String, Beside>>,
     /// Records that came along with another one, and that nobody read yet: whether
     /// the user may is still to be asked.
     unasked: RefCell<HashSet<(String, i64)>>,

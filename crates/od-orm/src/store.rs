@@ -301,6 +301,9 @@ type Places = HashMap<Id, usize>;
 /// What a change of a field of a model makes due.
 type Ways = HashMap<(String, String), Rc<Vec<Dependent>>>;
 
+/// How often each of two things changed.
+type Changes = (u64, u64);
+
 #[derive(Default)]
 struct Inner {
     registry: Arc<Registry>,
@@ -311,7 +314,7 @@ struct Inner {
     /// Fields whose value the running write gives, which no change recomputes.
     protected: Holding,
     /// Both of these as they were after so many changes of each.
-    held_now: RefCell<Option<((u64, u64), Rc<HashSet<Place>>)>>,
+    held_now: RefCell<Option<(Changes, Rc<HashSet<Place>>)>>,
     answers: BTreeMap<&'static str, Answer>,
     functions: BTreeMap<&'static str, Function>,
     texts: Option<Texts>,

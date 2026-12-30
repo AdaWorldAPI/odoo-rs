@@ -26,6 +26,7 @@ pub mod read;
 pub mod said;
 mod server;
 mod tables;
+pub mod spog;
 pub mod transcript;
 pub mod warm;
 pub mod when;

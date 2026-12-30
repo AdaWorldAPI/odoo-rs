@@ -426,28 +426,50 @@ admitted.
 `od-invoice` runs Odoo's methods as they were compiled (`od-generated`). Each
 one of a model with a classid now has an address, `class :: F###`:
 
-- **DO.** `crates/od-invoice/src/behaviour.rs` places 1,091 methods of 11 models
-  at 1,061 addresses, with arms from the one ledger of this repository
-  (`data/account_move.arms.tsv`, now 901 lines, all of them appended after the
-  361 that were there). A method that a model has from `BaseModel` has one arm
+- **DO.** `crates/od-invoice/src/behaviour.rs` places 9,806 methods of 98 models
+  at 9,733 addresses, with arms from the one ledger of this repository
+  (`data/account_move.arms.tsv`, now 2,970 behaviours, all of them appended after
+  the 361 that were there). An arm is unique on its class, not in the ledger, and
+  never goes without its class: alone it would be one of `0xFFFF`. A method that a model has from `BaseModel` has one arm
   for all models and stands on each class that does not override it. What a user
   does (`Action`) is called by its address: `account.move`'s `action_post` is
-  `0x0202_F90A`. The two wizards have no classid and are called by their names.
-- **ON, WHEN.** `crates/od-invoice/src/when.rs` registers the 262 of them that
+  `0x0202_F90A`.
+- **ON, WHEN.** `crates/od-invoice/src/when.rs` registers the 567 of them that
   compute fields in a `BindStore`, each with the mask of the fields that
   `@api.depends` names. The basis is the model's fields as they are declared (at
   most 185, so one basis is enough). A change calls what its mask meets.
 
 The masks are compared with the trigger trees that Odoo's registry builds
-(`harvest/registry/triggers.tsv`), for each of the 894 fields: which stored
+(`harvest/registry/triggers.tsv`), for each field: which stored
 fields of the same record are computed after its change.
 
 | fields | |
 |---|---|
-| 875 | the same as Odoo |
-| 13 | less, for want of 8 methods that are not compiled (`_compute_phone_sanitized`, images, Peppol) |
+| 2,986 | the same as Odoo |
+| 38 | less, for want of methods that are not compiled |
 | 6 | less: these change the lines of a move, and those the move again |
 
 No field has more than Odoo. What goes through a relation is not in a mask of one
-class; `od_orm::Triggers` has it from Odoo's registry, and the running store
-still takes all of its order from there.
+class; the graph below has it. The running store still takes all of its order from
+`od_orm::Triggers`.
+
+### The graph in the cube
+
+`crates/od-invoice/src/spog.rs` loads what the registry declares into a
+lance-graph `Cube`. PostgreSQL has none of it.
+Each model with a class has a tile of 256 positions, a field is at its place in it,
+and after the tiles are the addresses of what is done. Three relations lead from a
+field: to those due after its change, to the method that computes it, and to the
+methods that check it. A question is one reach over a relation; the answer is a mask.
+
+`tests/spog.rs` asks it for each field that something depends on in the trigger trees
+of a running Odoo, through any number of steps. 275 of the 286 fields are of a model
+with a class, and for each the same stored fields are due as in Odoo, 2,044 in all.
+
+- Eight models have fields here and no class: `account.code.mapping`, `mail.mail`,
+  `mail.message.schedule`, `payment.provider`, `payment.token`, `product.attribute`,
+  `product.attribute.value`, `report.paperformat`. The graph names them
+  (`without_class`), and what leads to them is not in it.
+- `ir.actions.server` is not harvested, so what Odoo reaches over it is missing.
+- The graph says which fields are due, not on which records. The store does not ask it
+  yet; access rules, buttons and lists come next.

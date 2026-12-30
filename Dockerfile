@@ -12,7 +12,8 @@
 FROM rust:1.99.0-bookworm AS builder
 WORKDIR /build
 
-# Copy the whole workspace (Cargo.lock + all crates) so both binaries build
+# Copy the whole workspace (all crates; no lock is kept, so lance-graph, OGAR and
+# ndarray are those of their branches) so both binaries build
 # against one resolved graph.
 COPY . .
 
