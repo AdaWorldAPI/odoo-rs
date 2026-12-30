@@ -4,7 +4,8 @@
 //! and Odoo cleans it with lxml when it is written, which is not here. What
 //! the compiled methods make is of few shapes: a text, links to records as
 //! `_get_html_link` writes them, a line break, and the one frame around a
-//! message that a record is created with. Those are read here into a composed document of
+//! message that a record is created with. What the window of a payment says of
+//! instalments is made the same way. Those are read here into a composed document of
 //! `ogar-doc-ir` and rendered by `said.html` as Odoo's cleaning leaves them.
 //! `tests/fixtures/said.ndjson` holds Odoo's own answers.
 
@@ -35,6 +36,8 @@ enum Part {
     },
     /// `<br/>`, which Odoo keeps as `<br>`.
     Break,
+    /// What somebody presses in the window of a payment to pay another amount.
+    Switch(String),
 }
 
 #[derive(Template)]
@@ -50,6 +53,7 @@ mod filters {
 
 const OPEN: &str = "<div summary=\"o_mail_notification\"><p>";
 const CLOSE: &str = "</p></div>";
+const SWITCH: &str = "<span class=\"installments_switch_button btn btn-link p-0 align-baseline\">";
 
 /// The text that `markupsafe.escape` wrote `written` of, when it wrote it.
 fn unescaped(written: &str) -> Option<String> {
@@ -128,6 +132,18 @@ fn parts(mut text: &str) -> Option<Vec<Part>> {
         }
         if let Some(rest) = text.strip_prefix("<br/>") {
             parts.push(Part::Break);
+            text = rest;
+            continue;
+        }
+        if let Some(rest) = text.strip_prefix(SWITCH) {
+            // In Hindi Odoo's text ends it before it begins. lxml leaves the end out
+            // and closes at the end of the text what is still open.
+            let (caption, rest) = rest.split_once("</span>").unwrap_or((rest, ""));
+            parts.push(Part::Switch(unescaped(caption)?));
+            text = rest;
+            continue;
+        }
+        if let Some(rest) = text.strip_prefix("</span>") {
             text = rest;
             continue;
         }

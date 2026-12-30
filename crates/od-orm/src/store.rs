@@ -2362,9 +2362,12 @@ impl Store {
             )));
         }
         let before = self.slot(model, id, name);
-        // An amount that only needs rounding to be the new one is kept as it is.
+        // An amount that only needs rounding to be the new one is kept as it is,
+        // unless it was forgotten: what is not stored Odoo does not keep until it is
+        // computed again.
         if let (Some(slot), "monetary") = (&before, field.kind.as_str()) {
             if slot.value.truthy()
+                && (field.stored || !slot.stale())
                 && self
                     .convert_field(ctx, field, &record, &slot.value)?
                     .py_eq(&value)
@@ -3317,7 +3320,8 @@ impl Host for Store {
             match self.read(ctx, &record.model, id, name, &record.env)? {
                 // A relation is read in the environment of its record.
                 Value::Records(r) => {
-                    Value::records(&r.model, r.ids.to_vec(), Rc::clone(&record.env))
+                    let ids = self.active(ctx, &record.model, name, &r, &record.env)?;
+                    Value::records(&r.model, ids, Rc::clone(&record.env))
                 }
                 value => value,
             },
@@ -3552,8 +3556,10 @@ impl Host for Store {
             }
             // Only of an empty text is it known what is left of it, and of one
             // that is clean.
-            ("_convert", [Value::Str(text) | Value::Markup(text), ..]) if text.is_empty() => {
-                Ok(Value::str(""))
+            ("_convert", [value @ (Value::Str(text) | Value::Markup(text)), ..])
+                if text.is_empty() =>
+            {
+                Ok(value.clone())
             }
             ("_convert", [value @ (Value::Str(text) | Value::Markup(text)), ..])
                 if let Some(kept) = self.0.clean.and_then(|clean| clean(model, name, text)) =>
@@ -4921,6 +4927,44 @@ impl Store {
             }
         }
         flush(waiting)
+    }
+
+    /// What a method sees of the records that a field has: of several none that is
+    /// archived, unless the context of the field or that of the record says so.
+    fn active(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        name: &str,
+        of: &Records,
+        env: &Rc<Env>,
+    ) -> R<Vec<i64>> {
+        let all = of.ids.to_vec();
+        let archived = self.0.registry.attribute(&of.model, "_active_name");
+        let archived = archived.filter(|archived| !archived.is_empty());
+        let field = self.0.registry.field(model, name);
+        let field = field.filter(|f| matches!(&*f.kind, "one2many" | "many2many"));
+        let (Some(archived), Some(field)) = (archived, field) else {
+            return Ok(all);
+        };
+        let own = field.own.get("context").and_then(|c| c.get("active_test"));
+        let sees_all = match own {
+            Some(own) => own.as_bool() == Some(false),
+            None => {
+                let given = env.context.get(&Value::str("active_test"));
+                given.is_some_and(|given| !given.truthy())
+            }
+        };
+        if sees_all {
+            return Ok(all);
+        }
+        let mut seen = Vec::with_capacity(all.len());
+        for id in all {
+            if self.read(ctx, &of.model, id, archived, env)?.truthy() {
+                seen.push(id);
+            }
+        }
+        Ok(seen)
     }
 
     /// The ids in a one2many of a record.

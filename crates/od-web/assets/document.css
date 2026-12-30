@@ -69,5 +69,15 @@ table { border-collapse: collapse; }
 .answers { margin-top: 24px; }
 .answers button { margin-right: 16px; padding: 8px 14px; border: 1px solid #212529; border-radius: 6px; background: #212529; color: #fff; font: inherit; cursor: pointer; }
 
+.answers .other, .answers a { color: #212529; } .answers .other { background: #fff; }
+.payment form { max-width: 560px; margin: 24px auto; text-align: left; }
+.payment .field { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: center; margin-bottom: 12px; }
+.payment .field > input:not([type=checkbox]), .payment select { width: 100%; padding: 6px 8px; border: 1px solid #adb5bd; border-radius: 6px; background: #fff; font: inherit; }
+.payment .field > input[type=checkbox] { justify-self: start; }
+.payment label { white-space: normal; }
+.payment .link { padding: 0; border: 0; background: none; color: #0b5ed7; font: inherit; text-decoration: underline; cursor: pointer; }
+.payment .first { position: absolute; left: -9999px; }
+.told { max-width: 560px; margin: 12px auto; padding: 10px 14px; border: 1px solid #ffe69c; border-radius: 6px; background: #fff3cd; text-align: left; }
+
 @media print { body { max-width: none; padding: 0; } }
-@media (max-width: 600px) { body { padding: 16px; } }
+@media (max-width: 600px) { .payment .field { grid-template-columns: 1fr; gap: 4px; } body { padding: 16px; } }

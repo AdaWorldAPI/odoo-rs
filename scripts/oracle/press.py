@@ -1,11 +1,13 @@
 # Read by edit_odoo.py with EDIT_BUTTONS: presses the buttons of the form, with the
 # context that the form gives them, with which Odoo checks analytic plans too. After enough bills of a vendor, one with an
 # unusual amount is not posted: Odoo asks first. That window is left alone, or
-# confirmed with some of the boxes that it has.
+# confirmed with some of the boxes that it has. The window of a payment is filled in
+# and the payment made.
 from odoo import fields
 
 exec(open(os.path.join(os.environ["ORACLE"], "form_buttons.py")).read())
-PRESSED = ("action_post", "button_draft", "button_cancel", "button_hash", "button_set_checked")
+exec(open(os.path.join(os.environ["ORACLE"], "pay_form.py")).read())
+PRESSED = ("action_register_payment", "action_post", "button_draft", "button_cancel", "button_hash", "button_set_checked")
 opened = collections.Counter()
 QUESTION = "validate.account.move"
 # The boxes of that window, each with the moves that it has it for.
@@ -25,6 +27,17 @@ def press(move, among=PRESSED):
         return
     name, context = rng.choice(known)
 
+    if name == "action_register_payment":
+        steps = []
+
+        def paid():
+            window = getattr(own.with_context(**context), name)()
+            fill_in(Register.with_context(**own.env.context, **context, **window["context"]), steps)
+            opened[name, len(steps)] += 1
+            return True
+
+        attempt(paid, "pressed", ["press", move.id, name, steps])
+        return
     asks = name == "action_post" and (own.abnormal_amount_warning or own.abnormal_date_warning)
     boxes = [box for box, has in BOXES.items() if asks and has(own)]
     answer = {box: True for box in boxes if rng.random() < 0.3} if asks and rng.random() < 0.7 else None

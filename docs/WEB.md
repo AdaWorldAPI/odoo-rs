@@ -15,8 +15,9 @@ button writes: each page is asked for in a transaction that is rolled back.
 Which there are is what Odoo's form has at that moment: `harvest/views` has the
 condition of each button, its groups, its context and its captions, taken from
 Odoo's view by `scripts/oracle/export_buttons.py` and compiled. `do=` in
-`pages.conf` names those that the pages offer: posting, back to draft, cancelling,
-locking and marking as reviewed. The others open a window of Odoo's client.
+`pages.conf` names those that the pages offer: posting, paying, back to draft,
+cancelling, locking and marking as reviewed. The others open a window of Odoo's
+client.
 
 A button is a form that is sent (`POST /moves/<company>/<list>/<id>/<method>`), and
 does its method at its address, `ON :: DO`, as `0x0202_F90A` posts: ON is the class
@@ -32,6 +33,14 @@ it asks, and so does the page: with the words of Odoo's window in the user's lan
 and its boxes. Until somebody confirms nothing is kept, and the move stays a draft.
 A ticked box is Odoo's to keep, as that this partner's amounts are never asked about
 again.
+
+The window of a payment is Odoo's too (`harvest/views/account_payment_register.*`,
+by `scripts/oracle/export_payment.py`): which fields there are, when, which can be
+changed, and what each can be. A page keeps nothing but the changes that somebody
+made, one after the other. The server opens the window anew, makes them again as
+Odoo's client does, with an `onchange` for each, and refuses what the window does not
+offer. "Neu berechnen" shows what follows from a change. When Odoo changes more than
+what somebody changed, the page shows that before anything is paid.
 
 A form is taken only when the browser says that it is from a page of this server
 (`Sec-Fetch-Site: same-origin`). One that does not say so may only read.
@@ -101,4 +110,6 @@ On this machine, without a provider:
   `assets/document.css` has the classes that they use: the HTML is Odoo's to the
   character, the look is not.
 - A PDF is what the browser prints.
+- The window of a payment has no QR code, and it does not lead to the bank accounts or
+  partners of a warning.
 - `od-web` is AGPL-3.0-only, because `web-login` is. `od-server` does not link it.

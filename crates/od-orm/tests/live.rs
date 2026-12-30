@@ -40,7 +40,7 @@ tag\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\twrite_uid\tinteger\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
 const MODELS: &str =
-    "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\t";
+    "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\tactive";
 
 /// The records 1 and 2, each with the tags 1 and 2.
 #[derive(Default)]
@@ -51,6 +51,8 @@ struct Asked {
     broken: Flag<bool>,
     /// What the company has of its own.
     account: RefCell<String>,
+    /// The line 2 is archived.
+    archived: Flag<bool>,
     /// Whether Odoo's filestore is at hand.
     files: Flag<bool>,
 }
@@ -126,7 +128,7 @@ impl Database for Asked {
         } else if sql.starts_with("SELECT id FROM line WHERE \"doc_id\"") {
             vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
         } else if sql.starts_with("SELECT row_to_json") && sql.contains("FROM line") {
-            let line = |id: i64| json!({ "id": id, "active": true, "doc_id": 1, "kind": "shown", "area": "x", "rank": format!("{}", 9 - id) });
+            let line = |id: i64| json!({ "id": id, "active": id != 2 || !self.archived.get(), "doc_id": 1, "kind": "shown", "area": "x", "rank": format!("{}", 9 - id) });
             there().map(|id| vec![Cell::Json(line(id))]).collect()
         } else if sql.starts_with("SELECT row_to_json") {
             there().map(|id| vec![Cell::Json(row(id))]).collect()
@@ -226,6 +228,17 @@ fn open_in_order(
 
 fn docs(ids: &[i64]) -> Value {
     Value::records("doc", ids.to_vec(), common::root())
+}
+
+/// The environment in which what is archived is seen too.
+fn seeing_all(store: &Store) -> Rc<Env> {
+    let mut context = Dict::default();
+    let seen = context.insert(Value::str("active_test"), Value::Bool(false));
+    seen.unwrap();
+    Rc::new(Env {
+        context: Rc::new(context),
+        ..(*store.env()).clone()
+    })
 }
 
 fn dict(name: &str, value: Value) -> Value {
@@ -491,6 +504,23 @@ fn what_each_company_has_its_own_of_is_read_again() {
     let names = Args::new().pos(Value::list(vec![Value::str("account")]));
     ops::call_method(&ctx, &docs(&[1]), "invalidate_recordset", names).unwrap();
     assert!(account().py_eq(&Value::str("second")));
+}
+
+/// Who asks for a relation does not see what is archived, unless the context says so.
+#[test]
+fn what_is_archived_is_not_seen_in_a_relation() {
+    let (asked, store, ctx) = open();
+    asked.archived.set(true);
+    let seen = |env: &Rc<Env>| {
+        let doc = Value::records("doc", vec![1], Rc::clone(env));
+        let lines = ops::getitem(&ctx, &doc, &Value::str("line_ids")).unwrap();
+        match lines {
+            Value::Records(lines) => lines.ids.to_vec(),
+            other => panic!("{other:?}"),
+        }
+    };
+    assert_eq!(seen(&store.env()), [1]);
+    assert_eq!(seen(&seeing_all(&store)), [2, 1]);
 }
 
 /// The others keep theirs, and one whose value is the default is left out.
@@ -1281,7 +1311,8 @@ fn what_is_due_is_computed_in_its_turn() {
     assert_eq!(ran_after(trees, &["kind"]), ["area", "rank"]);
 
     let (_, store, ctx) = open_with(METHODS);
-    let lines = || match ops::getitem(&ctx, &docs(&[1]), &Value::str("lines")).unwrap() {
+    let doc = Value::records("doc", vec![1], seeing_all(&store));
+    let lines = || match ops::getitem(&ctx, &doc, &Value::str("lines")).unwrap() {
         Value::Records(lines) => lines.ids.to_vec(),
         other => panic!("{other:?}"),
     };

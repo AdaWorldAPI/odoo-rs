@@ -1,12 +1,14 @@
 //! The database: what the pages ask of it, each in a transaction of its own. Only
 //! that of a button is ever committed.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use od_invoice::buttons::{self, Button};
+use od_invoice::buttons::{self, Answer, Asks, Button};
+use od_invoice::pay::{Entry, Steps, Window as Payment};
 use od_invoice::question::Question;
 use od_invoice::read::{self, Company, Document, Kind, Listed};
 use od_invoice::{ActionError, Context, Given};
@@ -92,6 +94,72 @@ fn begun(client: &mut Client) -> Result<Transaction<'_>, Failed> {
     Ok(tx)
 }
 
+/// What somebody sent from a page.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Sent {
+    /// The answer to a question, with the boxes that are ticked.
+    Boxes(Given),
+    /// The window of a payment, by the names of its fields: to look at what follows,
+    /// or to pay.
+    Payment {
+        fields: BTreeMap<String, String>,
+        pay: bool,
+    },
+}
+
+/// What a window of a payment came to.
+enum Filled {
+    /// To be looked at, with what there is to say about it.
+    Shown(Box<Payment>, Option<String>),
+    /// To be paid with these changes.
+    Pay(Steps),
+}
+
+/// Take over what somebody sent of the window of a payment. When Odoo changes more
+/// than that, they see it before anything is paid.
+fn filled(
+    fields: &BTreeMap<String, String>,
+    pay: bool,
+    mut open: impl FnMut(Steps) -> Result<Option<Payment>, Failed>,
+) -> Result<Option<Filled>, Failed> {
+    let before = fields.get("steps").map(|steps| serde_json::from_str(steps));
+    let Some(Ok(before)) = before else {
+        return Ok(None);
+    };
+    let Some(known) = open(before)? else {
+        return Ok(None);
+    };
+    let steps = match known.changes(fields) {
+        Ok(steps) => steps,
+        Err(field) => {
+            let told = format!("Das geht hier nicht: {field}");
+            return Ok(Some(Filled::Shown(Box::new(known), Some(told))));
+        }
+    };
+    if pay && known.has_steps(&steps) {
+        return Ok(Some(Filled::Pay(steps)));
+    }
+    let Some(now) = open(steps.clone())? else {
+        return Ok(None);
+    };
+    let changed = steps.iter().flatten().map(|(name, _)| name.as_str());
+    let changed: BTreeSet<&str> = changed.collect();
+    let others = |of: &Payment| -> Vec<Entry> {
+        let mut all = of.entries.clone();
+        all.retain(|entry| !matches!(entry, Entry::Field(field) if changed.contains(&*field.name)));
+        all
+    };
+    let same = now.warning.is_none() && others(&known) == others(&now);
+    Ok(Some(match (pay, same) {
+        (true, true) => Filled::Pay(steps),
+        (true, false) => {
+            let told = "Odoo hat danach noch etwas angepasst. Es ist noch nichts gezahlt.";
+            Filled::Shown(Box::new(now), Some(told.to_owned()))
+        }
+        (false, _) => Filled::Shown(Box::new(now), None),
+    }))
+}
+
 fn press_once(
     client: &mut Client,
     filestore: Option<&'static Path>,
@@ -99,7 +167,7 @@ fn press_once(
     company: i32,
     id: i32,
     name: &str,
-    answer: Option<&Given>,
+    sent: Option<&Sent>,
 ) -> Result<Option<Pressed>, Failed> {
     let mut tx = begun(client)?;
     let companies = read::companies(&mut tx, user).map_err(|e| away(&e))?;
@@ -112,13 +180,38 @@ fn press_once(
         return Ok(Some(Pressed::Gone));
     }
     // Without the commit below the transaction is taken back.
-    let window = buttons::press_on(&mut tx, context, id, name, answer.cloned())?;
+    let answer = match sent {
+        None => None,
+        Some(Sent::Boxes(boxes)) => Some(Answer::Boxes(boxes.clone())),
+        Some(Sent::Payment { fields, pay }) => {
+            let open = |steps| {
+                let change = Some(Answer::Change(steps));
+                let window = buttons::press_on(&mut tx, context, id, name, change)?;
+                Ok(match window.and_then(|window| window.asks) {
+                    Some(Asks::Payment(window)) => Some(window),
+                    _ => None,
+                })
+            };
+            match filled(fields, *pay, open)? {
+                None => return Ok(Some(Pressed::Gone)),
+                Some(Filled::Shown(window, told)) => {
+                    return Ok(Some(Pressed::Pays(window, told)));
+                }
+                Some(Filled::Pay(steps)) => Some(Answer::Pay(steps)),
+            }
+        }
+    };
+    let window = buttons::press_on(&mut tx, context, id, name, answer)?;
     let window = match window {
         // Nothing but the record of the window was made, and the answer makes its own.
-        Some(window) if window.question.is_some() => {
-            return Ok(window.question.map(Pressed::Asks));
-        }
-        window => window.map(|window| window.title),
+        Some(window) => match window.asks {
+            Some(Asks::Question(question)) => return Ok(Some(Pressed::Asks(question))),
+            Some(Asks::Payment(window)) => {
+                return Ok(Some(Pressed::Pays(Box::new(window), None)));
+            }
+            None => Some(window.title),
+        },
+        None => None,
     };
     match tx.commit() {
         Ok(()) => Ok(Some(Pressed::Done(window))),
@@ -161,6 +254,8 @@ pub enum Pressed {
     Done(Option<String>),
     /// Nothing was done: Odoo asks this first.
     Asks(Question),
+    /// Nothing was done: this is to be filled in, and what there is to say about it.
+    Pays(Box<Payment>, Option<String>),
     /// The move does not have it now.
     Gone,
 }
@@ -231,31 +326,22 @@ impl Odoo {
     }
 
     /// Press the button `name` on a move of the company, if `user` has it there now.
-    /// What Odoo does then is kept, or nothing of it. With `answer` the question that
-    /// it asks first is confirmed, with these boxes. There is no answer when the
-    /// company is not the user's.
+    /// What Odoo does then is kept, or nothing of it. `sent` is for the window that it
+    /// opens. There is no answer when the company is not the user's.
     pub async fn press(
         &self,
         user: i32,
         company: i32,
         id: i32,
         name: String,
-        answer: Option<Given>,
+        sent: Option<Sent>,
     ) -> Result<Option<Pressed>, Failed> {
         let filestore = self.filestore;
         let method = name.clone();
         let done = self.connected(Failed::Unsure, move |client| {
             let mut tries = 1;
             loop {
-                match press_once(
-                    client,
-                    filestore,
-                    user,
-                    company,
-                    id,
-                    &method,
-                    answer.as_ref(),
-                ) {
+                match press_once(client, filestore, user, company, id, &method, sent.as_ref()) {
                     Err(Failed::Busy) if tries < TRIES => tries += 1,
                     done => return done,
                 }
@@ -266,7 +352,7 @@ impl Odoo {
         let what = match &done {
             Ok(Some(Pressed::Done(None))) => "done",
             Ok(Some(Pressed::Done(Some(_)))) => "done, and Odoo asks something",
-            Ok(Some(Pressed::Asks(_))) => "not done, and Odoo asks first",
+            Ok(Some(Pressed::Asks(_) | Pressed::Pays(..))) => "not done, and Odoo asks first",
             Ok(_) => "not there",
             Err(Failed::Refused(_)) => "refused",
             Err(Failed::Unsupported(_)) => "unsupported",
