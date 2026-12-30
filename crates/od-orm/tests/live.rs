@@ -100,7 +100,7 @@ impl Database for Asked {
         let is_there = |id: &i64| (1..=2).contains(id) && !deleted(id);
         let there = || ids(sql).into_iter().filter(is_there);
         let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2], "doc_ids": [1, 2], "line_ids": [1, 2] });
-        let rows = if sql.starts_with("SELECT table_name") {
+        let rows = if sql.starts_with("SELECT c.relname::text") {
             vec![
                 column("doc", "account", "jsonb"),
                 column("doc", "code", "varchar"),
@@ -1557,6 +1557,61 @@ fn a_list_with_a_domain_is_ordered_when_it_is_read() {
     let lines = ops::getitem(&ctx, &docs(&[1]), &Value::str("lines")).unwrap();
     assert_eq!(ruff_python_polyfill::format::repr(&lines), "line(1, 2)");
     assert_eq!(RAN.get(), 2);
+}
+
+/// What came along with a record is read by nobody who may not: they are asked when
+/// they read it, as if it were not there yet.
+#[test]
+fn what_came_along_is_not_everybodys_to_read() {
+    thread_local! {
+        static ASKED: RefCell<Vec<i64>> = const { RefCell::new(Vec::new()) };
+    }
+    const METHODS: &[Method] = &[Method {
+        model: "",
+        name: "check_access",
+        f: |_, args| {
+            let Value::Records(of) = &args.pos[0] else {
+                panic!("{:?}", args.pos);
+            };
+            if &*of.model == "tag" {
+                ASKED.with(|all| all.borrow_mut().extend(of.ids.iter()));
+            }
+            match &*of.model == "tag" && of.ids.contains(&2) {
+                true => Err(Exc::new("odoo.exceptions.AccessError", "not this one")),
+                false => Ok(Value::None),
+            }
+        },
+    }];
+    let (database, _store, ctx) = open_with(METHODS);
+    let asked = || ASKED.with(|all| std::mem::take(&mut *all.borrow_mut()));
+    let user = Rc::new(Env::default());
+    let of = |model: &str, id, env: &Rc<Env>, name: &str| {
+        let one = Value::records(model, vec![id], Rc::clone(env));
+        ops::getitem(&ctx, &one, &Value::str(name))
+    };
+    of("doc", 1, &user, "tag_ids").unwrap();
+    of("tag", 1, &user, "code").unwrap();
+    // Both came with one statement.
+    let read = |sql: &String| sql.starts_with("SELECT row_to_json") && sql.contains("FROM tag");
+    let statements = || {
+        database
+            .statements
+            .borrow()
+            .iter()
+            .filter(|s| read(s))
+            .count()
+    };
+    assert_eq!((asked(), statements()), (vec![1], 1));
+    // It stays so when somebody asks again.
+    for _ in 0..2 {
+        let refused = of("tag", 2, &user, "code").unwrap_err();
+        assert_eq!(&*refused.kind, "odoo.exceptions.AccessError");
+        assert_eq!(asked(), [2]);
+    }
+    of("tag", 1, &user, "code").unwrap();
+    assert!(asked().is_empty());
+    of("tag", 2, &common::root(), "code").unwrap();
+    assert_eq!((asked(), statements()), (Vec::new(), 1));
 }
 
 /// Who is no superuser is asked whether they may, where Odoo asks: before a

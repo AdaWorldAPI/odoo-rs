@@ -51,6 +51,9 @@ pub(super) struct Live {
     /// By model, the records that were found with each: Odoo reads them together
     /// when it reads one.
     beside: RefCell<HashMap<String, HashMap<i64, Rc<[i64]>>>>,
+    /// Records that came along with another one, and that nobody read yet: whether
+    /// the user may is still to be asked.
+    unasked: RefCell<HashSet<(String, i64)>>,
     /// Records that may differ from their row.
     touched: RefCell<BTreeSet<(String, i64)>>,
     /// Records that `write` was called on, and the user who called it: Odoo
@@ -92,6 +95,7 @@ impl Live {
             whole: RefCell::default(),
             seen: RefCell::default(),
             beside: RefCell::default(),
+            unasked: RefCell::default(),
             touched: RefCell::default(),
             written: RefCell::default(),
             defaults: RefCell::default(),
@@ -130,6 +134,20 @@ impl Live {
         let mut beside = self.beside.borrow_mut();
         let of = beside.entry(model.to_owned()).or_default();
         of.extend(ids.iter().map(|id| (*id, Rc::clone(&all))));
+    }
+
+    /// Whether a record only came along with another one so far.
+    pub(super) fn came_along(&self, model: &str, id: i64) -> bool {
+        let unasked = self.unasked.borrow();
+        !unasked.is_empty() && unasked.contains(&(model.to_owned(), id))
+    }
+
+    /// Somebody reads this record who may.
+    pub(super) fn may_be_read(&self, model: &str, id: i64) {
+        let mut unasked = self.unasked.borrow_mut();
+        if !unasked.is_empty() {
+            unasked.remove(&(model.to_owned(), id));
+        }
     }
 
     /// One record and those that were found with it, as far as nobody read them.
@@ -216,6 +234,7 @@ impl Live {
         self.kept.borrow_mut().clear();
         self.whole.borrow_mut().clear();
         self.beside.borrow_mut().clear();
+        self.unasked.borrow_mut().clear();
         self.seen.borrow_mut().clear();
         self.touched.borrow_mut().clear();
         self.written.borrow_mut().clear();
@@ -458,7 +477,16 @@ impl Store {
             return Ok(());
         }
         let ids = &match ids {
-            [id] => live.with_others(model, *id),
+            [id] => {
+                let all = live.with_others(model, *id);
+                let rows = self.0.rows.borrow();
+                let rows = rows.get(model);
+                let is_known = |id: &i64| rows.is_some_and(|rows| rows.contains_key(id));
+                let others = all[1..].iter().filter(|id| !is_known(id));
+                let others = others.map(|id| (model.to_owned(), *id));
+                live.unasked.borrow_mut().extend(others);
+                all
+            }
             ids => ids.to_vec(),
         };
         let read = |fields: &mut dyn Iterator<Item = &(&str, &Field, String)>| -> R<Vec<Json>> {
@@ -777,9 +805,13 @@ impl Store {
             let default = decode(field, default.unwrap_or(&Json::Null))?;
             let default = default.unwrap_or(Value::Bool(false));
             let default = self.encode(ctx, model, id, field, &default)?;
-            let same = match (value.as_f64(), default.as_f64()) {
-                (Some(a), Some(b)) => a.total_cmp(&b).is_eq(),
-                _ => value == default,
+            let same = match (value.as_i64(), default.as_i64()) {
+                // A float has not every whole number.
+                (Some(a), Some(b)) => a == b,
+                _ => match (value.as_f64(), default.as_f64()) {
+                    (Some(a), Some(b)) => a.total_cmp(&b).is_eq(),
+                    _ => value == default,
+                },
             };
             if !same {
                 kept.insert(company.to_string(), value);

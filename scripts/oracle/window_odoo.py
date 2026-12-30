@@ -28,6 +28,10 @@ def fill(model, company, context):
         if gave is None:
             return
         held = window.applied(held, gave.get("value", {}))
+    # What need not be there can be taken away.
+    if held.get("partner_bank_id"):
+        held["partner_bank_id"] = False
+        asked_one(f"{model}.onchange", form, {"values": window.sent(held), "field_names": ["partner_bank_id"], "fields_spec": window.spec}, on)
 
 
 posted = env["account.move"].search([("state", "=", "posted")], order="id")

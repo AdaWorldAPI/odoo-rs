@@ -754,10 +754,14 @@ impl Store {
                 let rows = store.0.rows.borrow();
                 rows.get(model).is_some_and(|rows| rows.contains_key(&id))
             };
-            if !env.su && id > 0 && field.stored && !known(self) {
+            // One that only came along with another is as good as not there.
+            if !env.su && id > 0 && field.stored && (!known(self) || live.came_along(model, id)) {
                 let record = Value::records(model, vec![id], Rc::clone(env));
                 let read = Args::new().pos(Value::str("read"));
                 ops::call_method(ctx, &record, "check_access", read)?;
+            }
+            if field.stored {
+                live.may_be_read(model, id);
             }
             if !self.is_there(model, id)? {
                 let what = format!(

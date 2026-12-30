@@ -39,9 +39,11 @@ impl Action {
     ///   items `reconcile` and `unreconcile`.
     /// - `["press", id, "action_post"]`: a button of the form of a move, and with
     ///   `{"ignore_abnormal_amount": true}` or `{}` after it the window that asks
-    ///   first is confirmed, with this box ticked or none. A list, as
-    ///   `[{"amount": 5.0}]`, is what somebody changes in the window of a payment,
-    ///   one after the other, before it is made.
+    ///   first is confirmed, with this box ticked or none. With
+    ///   `{"steps": [{"amount": 5.0}], "does": "action_create_payments"}` the window of
+    ///   a payment or of a credit note is filled in: what somebody changes there, one
+    ///   after the other, and the method of the button that is pressed at the end, or
+    ///   `null` where Odoo refused a change.
     /// - `["reverse", [ids], {values}, anew]` and `["pay", [ids], {values}]`,
     ///   with the values of the wizard.
     /// - `["payment", {"company": id}, {values}]`: a new payment;

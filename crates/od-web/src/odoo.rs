@@ -125,7 +125,9 @@ fn filled(
 ) -> Result<Option<Filled>, Failed> {
     let before = fields.get("steps").map(|steps| serde_json::from_str(steps));
     let before: Option<Result<Steps, _>> = before;
-    let Some(Ok(before)) = before else {
+    // Each is made again, which takes its time.
+    let few = |steps: &Steps| steps.len() <= STEPS && steps.iter().all(|step| !step.is_empty());
+    let Some(before) = before.and_then(Result::ok).filter(few) else {
         return Ok(None);
     };
     let earlier = before.len();
@@ -294,6 +296,8 @@ impl Lanes {
     }
 }
 
+/// How many changes a window takes before somebody has to open it anew.
+const STEPS: usize = 100;
 /// How long a connection is kept for the next page.
 const KEPT: Duration = Duration::from_secs(60);
 /// How long it may take to say that it is there.
@@ -599,6 +603,21 @@ mod tests {
         assert!(!pays(earlier, "119", "2"));
         // Odoo makes something else of what was asked for.
         assert!(!pays("[]", "2000", "1"));
+    }
+
+    #[test]
+    fn what_came_before_has_an_end() {
+        let ask = |steps: &str| {
+            let sent = [("steps", steps), ("amount", "50"), ("currency_id", "1")];
+            let sent = sent.map(|(name, value)| (name.to_owned(), value.to_owned()));
+            let done = filled(&BTreeMap::from(sent), None, open).unwrap();
+            done.is_some()
+        };
+        let many = |n| format!("[{}]", vec![r#"[["amount",7.0]]"#; n].join(","));
+        assert!(ask(&many(STEPS)));
+        assert!(!ask(&many(STEPS + 1)));
+        assert!(!ask("[[]]"));
+        assert!(!ask("{}"));
     }
 
     #[test]

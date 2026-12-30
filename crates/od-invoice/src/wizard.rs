@@ -438,8 +438,9 @@ impl<'a> Form<'a> {
             .unwrap_or(Value::None)
     }
 
-    /// The records of a relation, by id and name, of which one can be chosen.
-    fn choices(&self, field: &Named) -> R<Vec<(String, String, bool)>> {
+    /// The records of a relation, by id and name, of which one can be chosen, or none
+    /// where it is not `required`.
+    fn choices(&self, field: &Named, required: bool) -> R<Vec<(String, String, bool)>> {
         let session = self.session;
         let within = |ids: &Value| {
             let is = [Value::str("id"), Value::str("in"), ids.clone()];
@@ -475,13 +476,13 @@ impl<'a> Form<'a> {
             Ok((id.to_string(), said, now.py_eq(&Value::Int(*id))))
         };
         let mut all = found.ids.iter().map(one).collect::<R<Vec<_>>>()?;
-        if !now.truthy() {
-            all.insert(0, (String::new(), String::new(), true));
+        if !required || !now.truthy() {
+            all.insert(0, (String::new(), String::new(), !now.truthy()));
         }
         Ok(all)
     }
 
-    fn input(&self, field: &Named) -> R<Input> {
+    fn input(&self, field: &Named, required: bool) -> R<Input> {
         let now = self.of(&field.label.name);
         let said = || match &now {
             Value::None | Value::Bool(false) => String::new(),
@@ -492,7 +493,7 @@ impl<'a> Form<'a> {
             "monetary" | "float" => Input::Number(said()),
             "date" => Input::Day(said()),
             "boolean" => Input::Tick(now.truthy()),
-            "many2one" => Input::One(self.choices(field)?),
+            "many2one" => Input::One(self.choices(field, required)?),
             "selection" => {
                 let one = |(key, said): &(String, String)| {
                     let is = matches!(&now, Value::Str(now) if **now == **key);
@@ -572,6 +573,7 @@ impl<'a> Form<'a> {
                 Json::Null => of.label.text.clone(),
                 caption => say(caption)?,
             };
+            let required = holds(&entry[5])?;
             let (text, input) = match (&**name, fixed) {
                 ("installments_switch_html", _) => {
                     let html = read::text(&self.of(name))?;
@@ -585,13 +587,13 @@ impl<'a> Form<'a> {
                 // A picture.
                 ("qr_code", _) => continue,
                 (_, true) => (read::show(session, &record, of)?, None),
-                (_, false) => (String::new(), Some(self.input(of)?)),
+                (_, false) => (String::new(), Some(self.input(of, required)?)),
             };
             entries.push(Entry::Field(Field {
                 name: name.clone(),
                 caption,
                 text,
-                required: holds(&entry[5])?,
+                required,
                 input,
             }));
         }
