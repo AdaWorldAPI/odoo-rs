@@ -12,6 +12,8 @@ use od_orm::{Registry, Triggers};
 
 /// The addons whose fields [`crate::PEPPOL`] has. Odoo installs both together.
 const PEPPOL: [&str; 2] = ["account_peppol", "account_peppol_response"];
+/// The addon that [`crate::DIN5008`] is of.
+const DIN5008: &str = "l10n_din5008";
 
 pub(crate) struct Tables {
     fields: String,
@@ -22,8 +24,8 @@ pub(crate) struct Tables {
 }
 
 impl Tables {
-    fn new(diff: &str) -> Result<Self, String> {
-        let table = |name, text| patched(name, text, diff);
+    fn new(diffs: &[&str]) -> Result<Self, String> {
+        let table = |name, text| patched(name, text, diffs);
         Ok(Self {
             fields: table("fields.tsv", crate::FIELDS)?,
             models: table("models.tsv", crate::MODELS)?,
@@ -40,26 +42,36 @@ impl Tables {
 
 /// The tables for these addons, which are read once.
 pub(crate) fn of(installed: &BTreeSet<String>) -> Result<&'static Tables, String> {
-    static WITHOUT: OnceLock<Result<Tables, String>> = OnceLock::new();
-    static WITH: OnceLock<Result<Tables, String>> = OnceLock::new();
-    let tables = match PEPPOL.map(|addon| installed.contains(addon)) {
-        [false, _] => WITHOUT.get_or_init(|| Tables::new("")),
-        [true, true] => WITH.get_or_init(|| Tables::new(crate::PEPPOL)),
+    static WITH: [OnceLock<Result<Tables, String>>; 4] = [const { OnceLock::new() }; 4];
+    let peppol = match PEPPOL.map(|addon| installed.contains(addon)) {
         [true, false] => return Err("account_peppol without account_peppol_response".to_owned()),
+        [peppol, _] => peppol,
     };
+    let din = installed.contains(DIN5008);
+    let diffs = [(peppol, crate::PEPPOL), (din, crate::DIN5008)];
+    let diffs = diffs
+        .into_iter()
+        .filter(|(has, _)| *has)
+        .map(|(_, diff)| diff);
+    let tables = &WITH[usize::from(peppol) + 2 * usize::from(din)];
+    let tables = tables.get_or_init(|| Tables::new(&diffs.collect::<Vec<_>>()));
     tables.as_ref().map_err(Clone::clone)
 }
 
-/// A table with its part of a `diff -U0`, whose headers name the tables.
-fn patched(name: &str, text: &str, diff: &str) -> Result<String, String> {
-    let mut old = text.lines();
-    let (mut out, mut at, mut ours) = (String::with_capacity(text.len()), 0, false);
-    let mut add = |line: &str| {
-        out.push_str(line);
-        out.push('\n');
-    };
+/// What a `diff -U0` has in one place: how many lines stay before it, those that
+/// go and those that come.
+#[derive(Default)]
+struct Hunk<'a> {
+    before: usize,
+    gone: Vec<&'a str>,
+    new: Vec<&'a str>,
+}
+
+/// The part of a difference that is of one table. Its headers name the tables.
+fn hunks<'a>(name: &str, diff: &'a str) -> Result<Vec<Hunk<'a>>, String> {
+    let (mut hunks, mut ours) = (Vec::<Hunk>::new(), false);
     for line in diff.lines() {
-        let wrong = || format!("{name} is no longer what the difference is to: {line}");
+        let wrong = || format!("no difference of {name}: {line}");
         if let Some(table) = line.strip_prefix("--- ") {
             ours = table == name;
         } else if !ours || line.starts_with("+++ ") {
@@ -67,23 +79,47 @@ fn patched(name: &str, text: &str, diff: &str) -> Result<String, String> {
             let from = hunk.split(' ').next().ok_or_else(wrong)?;
             let (first, count) = from.split_once(',').unwrap_or((from, "1"));
             let first: usize = first.parse().map_err(|_| wrong())?;
-            // With nothing taken away it is the line before.
-            let before = if count == "0" { first } else { first - 1 };
-            while at < before {
-                add(old.next().ok_or_else(wrong)?);
-                at += 1;
+            hunks.push(Hunk {
+                // With nothing taken away it is the line before.
+                before: if count == "0" { first } else { first - 1 },
+                ..Hunk::default()
+            });
+        } else {
+            let hunk = hunks.last_mut().ok_or_else(wrong)?;
+            if let Some(gone) = line.strip_prefix('-') {
+                hunk.gone.push(gone);
+            } else if let Some(new) = line.strip_prefix('+') {
+                hunk.new.push(new);
             }
-        } else if let Some(gone) = line.strip_prefix('-') {
-            if old.next() != Some(gone) {
-                return Err(wrong());
-            }
-            at += 1;
-        } else if let Some(new) = line.strip_prefix('+') {
-            add(new);
         }
     }
-    old.for_each(add);
-    Ok(out)
+    Ok(hunks)
+}
+
+/// A table with its part of each difference, which are all to the table as it is.
+fn patched(name: &str, text: &str, diffs: &[&str]) -> Result<String, String> {
+    let of_each = diffs.iter().map(|diff| hunks(name, diff));
+    let of_each: Vec<_> = of_each.collect::<Result<_, _>>()?;
+    let mut all: Vec<_> = of_each.into_iter().flatten().collect();
+    // What only comes goes before a line that another one takes away.
+    all.sort_by_key(|hunk| (hunk.before, !hunk.gone.is_empty()));
+    let old: Vec<&str> = text.lines().collect();
+    let (mut out, mut at) = (Vec::with_capacity(old.len()), 0);
+    for Hunk { before, gone, new } in all {
+        let end = before + gone.len();
+        // Two that change the same line do not go together.
+        if before < at || old.get(before..end) != Some(&gone[..]) {
+            let line = before + 1;
+            return Err(format!(
+                "{name} is no longer what the difference is to: line {line}"
+            ));
+        }
+        out.extend_from_slice(&old[at..before]);
+        out.extend(new);
+        at = end;
+    }
+    out.extend_from_slice(&old[at..]);
+    Ok(out.into_iter().flat_map(|line| [line, "\n"]).collect())
 }
 
 #[cfg(test)]
@@ -105,8 +141,17 @@ mod tests {
             field.expect("a field").depends.len()
         };
         assert_eq!(button(&both), button(&without) + 1);
+        // A German database has another one, and can have both.
+        let german = with(&[DIN5008]).unwrap();
+        let all = with(&[PEPPOL[0], PEPPOL[1], DIN5008]).unwrap();
+        let position = |r: &Registry| r.field("res.company", "has_position_column").is_some();
+        assert_eq!(
+            [&without, &both, &german, &all].map(position),
+            [false, false, true, true]
+        );
+        assert_eq!((sent(&german), sent(&all)), (false, true));
         // What stood behind the difference still does.
-        for registry in [&without, &both] {
+        for registry in [&without, &both, &german, &all] {
             assert!(registry
                 .field("validate.account.move", "move_ids")
                 .is_some());
@@ -117,12 +162,19 @@ mod tests {
     #[test]
     fn a_difference_to_another_table_is_an_error() {
         let diff = "--- t.tsv\n+++ t.tsv\n@@ -1,0 +2 @@\n+x\n@@ -3 +4 @@\n-c\n+d\n";
-        assert_eq!(
-            patched("t.tsv", "a\nb\nc\ne\n", diff).unwrap(),
-            "a\nx\nb\nd\ne\n"
-        );
-        assert_eq!(patched("u.tsv", "a\n", diff).unwrap(), "a\n");
-        assert!(patched("t.tsv", "a\nb\ne\nc\n", diff).is_err());
-        assert!(patched("t.tsv", "a\n", diff).is_err());
+        let table = "a\nb\nc\ne\n";
+        assert_eq!(patched("t.tsv", table, &[diff]).unwrap(), "a\nx\nb\nd\ne\n");
+        assert_eq!(patched("u.tsv", "a\n", &[diff]).unwrap(), "a\n");
+        assert!(patched("t.tsv", "a\nb\ne\nc\n", &[diff]).is_err());
+        assert!(patched("t.tsv", "a\n", &[diff]).is_err());
+        // Another one is to the same table, not to what the first makes of it.
+        let other = "--- t.tsv\n+++ t.tsv\n@@ -2,0 +3 @@\n+y\n";
+        for both in [[diff, other], [other, diff]] {
+            assert_eq!(
+                patched("t.tsv", table, &both).unwrap(),
+                "a\nx\nb\ny\nd\ne\n"
+            );
+        }
+        assert!(patched("t.tsv", table, &[diff, diff]).is_err());
     }
 }

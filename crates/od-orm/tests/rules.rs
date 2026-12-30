@@ -732,8 +732,13 @@ fn a_constraint_is_checked_after_a_change_of_its_fields() {
     // A computed value is checked where it is computed.
     write("box", 1, "total", Value::Float(1.0)).unwrap();
     write("item", 1, "qty", Value::Float(200.0)).unwrap();
-    let read = boxes.read("total").unwrap_err();
-    assert!(read.to_string().contains("too large"), "{read}");
+    // Whoever catches that and reads again is told again: it stays due.
+    for _ in 0..2 {
+        let read = boxes.read("total").unwrap_err();
+        assert!(read.to_string().contains("too large"), "{read}");
+    }
+    write("item", 1, "qty", Value::Float(1.0)).unwrap();
+    boxes.read("total").unwrap();
 }
 
 #[test]

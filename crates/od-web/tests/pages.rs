@@ -83,3 +83,46 @@ async fn whoever_signed_in_is_back_where_they_were_going() {
     let policy = document.header(header::CONTENT_SECURITY_POLICY);
     assert!(policy.contains("sandbox") && !policy.contains("allow-scripts"));
 }
+
+/// Only who may act gets as far as the database, and only from a page of here.
+#[tokio::test]
+async fn a_button_is_for_those_who_may_act() {
+    const POST: &str = "/moves/1/customers/3/action_post?page=2&show=proforma";
+    let site = Site::new(NOWHERE, "books=2+act, audit=2");
+    let (acts, reads) = (
+        site.session(&["books"]).await,
+        site.session(&["audit"]).await,
+    );
+    let status = |uri: &'static str, cookie: String, from: &'static str| {
+        let site = &site;
+        async move { site.post(uri, &cookie, from).await.status }
+    };
+    let away = StatusCode::SERVICE_UNAVAILABLE;
+    assert_eq!(status(POST, acts.clone(), "same-origin").await, away);
+    for from in ["cross-site", "same-site", "none", ""] {
+        assert_eq!(
+            status(POST, acts.clone(), from).await,
+            StatusCode::FORBIDDEN
+        );
+    }
+    assert_eq!(
+        status(POST, reads, "same-origin").await,
+        StatusCode::NOT_FOUND
+    );
+    for uri in [
+        "/moves/1/customers/3/unlink",
+        "/moves/1/customers/3/_post",
+        "/moves/1/nonsense/3/action_post",
+    ] {
+        let answer = status(uri, acts.clone(), "same-origin").await;
+        assert_eq!(answer, StatusCode::NOT_FOUND, "{uri}");
+    }
+    let asked = site.get(POST, &acts).await;
+    assert_eq!(asked.status, StatusCode::METHOD_NOT_ALLOWED);
+    // Without a session nothing is done, and the way back is a link: a form must
+    // not lead to the provider.
+    let answer = site.post(POST, "", "same-origin").await;
+    assert_eq!(answer.status, StatusCode::UNAUTHORIZED);
+    let back = "/moves/1/customers?page=2&amp;open=3&amp;show=proforma#m3";
+    assert!(answer.body.contains(back), "{}", answer.body);
+}

@@ -1151,9 +1151,21 @@ impl Store {
         for place in places() {
             self.0.computing.borrow_mut().remove(&place);
         }
-        done?;
-        for id in &batch {
-            self.computed(ctx, model, *id, field, &group, env)?;
+        let settled = done.and_then(|_| {
+            let mut all = batch.iter();
+            all.try_for_each(|id| self.computed(ctx, model, *id, field, &group, env))
+        });
+        if let Err(e) = settled {
+            // It is due as before: whoever catches this and goes on meets it
+            // again at the next reading, or when everything is written.
+            for name in &group {
+                if self.known(model, name)?.stored {
+                    for id in &batch {
+                        self.add_to_compute(model, *id, name);
+                    }
+                }
+            }
+            return Err(e);
         }
         let slot = self
             .slot(model, id, name)
@@ -3554,17 +3566,18 @@ impl Host for Store {
                     false => Value::Markup(kept.into()),
                 })
             }
-            ("_description_string", [_]) if self.live().is_some() => {
-                let sql = "SELECT field_description ->> 'en_US' FROM ir_model_fields WHERE model = %s AND name = %s";
-                let label =
-                    self.ask(sql, &Value::list(vec![Value::str(model), Value::str(name)]))?;
+            ("_description_string", [env]) if self.live().is_some() => {
+                let sql = "SELECT COALESCE(NULLIF(field_description ->> %s, ''), field_description ->> 'en_US')
+                    FROM ir_model_fields WHERE model = %s AND name = %s";
+                let label = self.ask(sql, &labelled(env, model, name))?;
                 let label = label.into_iter().flatten().next();
                 label.ok_or_else(|| Exc::new("KeyError", format!("'{name}'")))
             }
-            ("_description_selection", [_]) if self.live().is_some() => {
-                let sql = "SELECT s.value, s.name ->> 'en_US' FROM ir_model_fields_selection s
-                    JOIN ir_model_fields f ON f.id = s.field_id WHERE f.model = %s AND f.name = %s ORDER BY s.sequence, s.id";
-                let all = self.ask(sql, &Value::list(vec![Value::str(model), Value::str(name)]))?;
+            ("_description_selection", [env]) if self.live().is_some() => {
+                let sql = "SELECT s.value, COALESCE(NULLIF(s.name ->> %s, ''), s.name ->> 'en_US')
+                    FROM ir_model_fields_selection s JOIN ir_model_fields f ON f.id = s.field_id
+                    WHERE f.model = %s AND f.name = %s ORDER BY s.sequence, s.id";
+                let all = self.ask(sql, &labelled(env, model, name))?;
                 Ok(Value::list(all.into_iter().map(Value::tuple).collect()))
             }
             _ => Err(Exc::not_lowered(format!(
@@ -3980,6 +3993,16 @@ fn model_of(records: &Value) -> &str {
         Value::Records(records) => &records.model,
         _ => "",
     }
+}
+
+/// The language of an environment and a field, to ask for its label.
+fn labelled(env: &Value, model: &str, name: &str) -> Value {
+    let language = match env {
+        Value::Env(env) => env.context.get(&Value::str("lang")).cloned(),
+        _ => None,
+    };
+    let language = language.filter(Value::truthy).unwrap_or(Value::None);
+    Value::list(vec![language, Value::str(model), Value::str(name)])
 }
 
 fn by_name<'a>(args: &'a Args, name: &str) -> Option<&'a Value> {

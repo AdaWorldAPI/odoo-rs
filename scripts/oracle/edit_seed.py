@@ -5,6 +5,7 @@
 # are due on payment; with EDIT_POSITIONS, there are fiscal positions that give
 # other taxes and accounts; with EDIT_LANGUAGES, partners read others than English.
 # With EDIT_BANK, bank transactions and statements are entered too.
+# With EDIT_BUTTONS, the buttons of the form are pressed at the end.
 # With EDIT_QUICK, the company checks the total that a user expects of an invoice.
 # EDIT_READS is the language of the user who acts, with EDIT_LANGUAGES.
 # EDIT_USER is the groups of a user who acts in the place of the superuser, by
@@ -205,10 +206,18 @@ position = env["account.fiscal.position"].create({"name": "Elsewhere", "company_
 env["account.move"].create({"move_type": "entry", "date": datetime.date(2024, 5, 1), "journal_id": env["account.journal"].create({"name": "Misc", "code": "OMIS", "type": "general", "company_id": company.id}).id})
 another(fiscal_position_id=position.id)
 
+if os.environ.get("EDIT_BUTTONS"):
+    # What only the button checks: such a line of a bill needs all of its analytic
+    # distribution.
+    env["account.analytic.applicability"].create({"analytic_plan_id": analytic[0].plan_id.id, "business_domain": "bill", "applicability": "mandatory", "account_prefix": expense[:1].code, "company_id": company.id})
+
 # What invoice_moves.py calls by name, for the process that edits.
 known = {
     "company": acting, "partner": partner, "product": product, "cash": cash, "terms": terms, "analytic": analytic, "income": income, "expense": expense,
 }
+if os.environ.get("EDIT_BUTTONS"):
+    # Whose bills are all alike.
+    known["vendor"] = env["res.partner"].create({"name": "Landlord"})
 user = None
 if os.environ.get("EDIT_USER"):
     groups = [env.ref(xml_id).id for xml_id in ["base.group_user", *os.environ["EDIT_USER"].split(",")]]

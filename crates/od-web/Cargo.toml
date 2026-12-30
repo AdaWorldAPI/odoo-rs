@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 # web-login is AGPL-3.0-only, od-invoice LGPL-3.0-only.
 license = "AGPL-3.0-only"
-description = "Pages of an Odoo database behind a sign-in: the invoices to work with on the one side, their document on the other. Read only."
+description = "Pages of an Odoo database behind a sign-in: the invoices to work with on the one side, their document on the other. With the buttons of a move for those who may act."
 repository.workspace = true
 
 [dependencies]

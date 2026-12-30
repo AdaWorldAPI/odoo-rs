@@ -94,6 +94,7 @@ product.template	_check_sale_combo_ids	combo_ids,sale_ok,type
 product.template	_check_uom_not_in_invoice	uom_id
 product.template.attribute.line	_check_valid_values	active,attribute_id,value_ids
 product.template.attribute.value	_check_valid_values	attribute_line_id,product_attribute_value_id
+report.paperformat	_check_format_or_page	format
 res.company	_check_active	active
 res.company	_check_audit_trail_restriction	restrictive_audit_trail
 res.company	_check_fiscalyear_last_day	account_opening_move_id,fiscalyear_last_day,fiscalyear_last_month

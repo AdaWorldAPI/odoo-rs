@@ -11,7 +11,7 @@ use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Value, R};
 use serde_json::Value as Json;
 
 use crate::behaviour::at;
-use crate::{within, ActionError, Context, Done, Session, MOVE};
+use crate::{within, Context, Done, Session, MOVE};
 
 /// Odoo's report of an invoice.
 const REPORT: &str = "account.account_invoices";
@@ -112,23 +112,8 @@ pub fn document(
     id: i32,
     kind: Kind,
 ) -> Done<Option<Document>> {
-    // Another company's moves may be the user's to see, but in its session.
-    let rows = tx.query_one(
-        "SELECT count(*) FROM account_move WHERE id = $1 AND company_id = $2",
-        &[&id, &company],
-    );
-    let rows = rows.map_err(|e| ActionError::Unsupported(e.to_string()))?;
-    if rows.get::<_, i64>(0) == 0 {
-        return Ok(None);
-    }
     within(tx, context, Some(company), &[], |session, check| {
-        let only = Value::tuple(vec![
-            Value::str("id"),
-            Value::str("="),
-            Value::Int(id.into()),
-        ]);
-        let only = Args::new().pos(Value::list(vec![only]));
-        let found = session.act_at(&session.records(MOVE, &[]), at::MOVE_SEARCH, only)?;
+        let found = session.found(company, id)?;
         if session.ids(&found)?.is_empty() {
             return Ok(None);
         }

@@ -7,7 +7,29 @@ there: the invoice, the proforma, the electronic invoice as a file. The zones an
 their widths are those of `a2ui-layout` (210 px, two halves, 70 px), the colours
 those of `a2ui-theme`. The address says what a page shows, so there is no script.
 
-Nothing is written. Each page is asked for in a transaction that is rolled back.
+Below the list are the buttons of the move, for whoever may press them. Only a
+button writes: each page is asked for in a transaction that is rolled back.
+
+## Buttons
+
+Which there are is what Odoo's form has at that moment: `harvest/views` has the
+condition of each button, its groups, its context and its captions, taken from
+Odoo's view by `scripts/oracle/export_buttons.py` and compiled. `do=` in
+`pages.conf` names those that the pages offer: posting, back to draft, cancelling,
+locking and marking as reviewed. The others open a window of Odoo's client.
+
+A button is a form that is sent (`POST /moves/<company>/<list>/<id>/<method>`), and
+does its method at its address, `ON :: DO`, as `0x0202_F90A` posts: ON is the class
+with this move, DO the arm, and WHEN is that somebody presses. The server asks
+once more whether the move has the button, so an old page does nothing. What Odoo
+does then is kept as a whole or not at all, and its refusal is shown in its own words.
+When others write at the same time it is tried up to five times, as Odoo does.
+When nobody says in time whether it was kept, the page says that this is not known.
+
+A form is taken only when the browser says that it is from a page of this server
+(`Sec-Fetch-Site: same-origin`). One that does not say so may only read.
+
+The log has who pressed what on which move and how that ended, by numbers only.
 
 ## Who sees what
 
@@ -16,7 +38,9 @@ Nothing is written. Each page is asked for in a transaction that is rolled back.
    `openproject-nexgen-rs`, on `ogar-oidc` and `ogar-auth`. Without a sign-in only
    `/health` and the style sheets answer.
 2. **What of a class** says `ogar-rbac`: a role that `ODOO_WEB_ROLES` names may
-   read moves, with the fields of `crates/od-web/data/pages.conf`. The mask of
+   read moves, with the fields of `crates/od-web/data/pages.conf`. With `+act` it
+   may also press buttons (`Act` on the class of a move), and without it there are
+   none and their addresses answer as if there were nothing. The mask of
    fields is over their places in the codebook, for each of the two graphs of a
    move. It decides what the template shows, which ways the rail has, and whether
    their addresses answer.
@@ -36,7 +60,7 @@ taken up. Whatever is missing stops the start and is named; no value is said.
 | Variable | |
 |---|---|
 | `ODOO_WEB_DATABASE` | connection string of the database; there is no TLS, so in a private network |
-| `ODOO_WEB_ROLES` | `<role>=<user id>`, with commas; a role is a key of the provider's project, or `<organization id>/<key>` |
+| `ODOO_WEB_ROLES` | `<role>=<user id>`, with commas, or `<role>=<user id>+act` for one that may press buttons; a role is a key of the provider's project, or `<organization id>/<key>` |
 | `ODOO_WEB_OIDC_ISSUER` | the provider, `https://…` |
 | `ODOO_WEB_OIDC_CLIENT_ID` | the client there |
 | `ODOO_WEB_OIDC_REDIRECT_URL` | `https://<host>/auth/callback`, as the client has it |
@@ -49,14 +73,22 @@ taken up. Whatever is missing stops the start and is named; no value is said.
 A document with a logo that is in Odoo's filestore needs that directory. Odoo can
 keep its files in the database instead (`ir_attachment.location` = `db`).
 
-On Railway it is a service of its own with `railway.web.toml`, so that it holds
-no variable of another one.
+On Railway it is a service of its own, so that it holds no variable of another
+one, with the Dockerfile path `Dockerfile.web`. The rest is in `railway.toml`,
+which holds for od-server too. `deploy/odoo-test` makes a database with made-up
+invoices to try it with.
 
 On this machine, without a provider:
 `cargo run -p od-web --example local -- "<connection string>" <user id> [<filestore>]`.
 
 ## Limits
 
+- Odoo asks before it posts a bill with an unusual amount or date, in a window that
+  is not here yet. The page then says so, and the bill stays a draft.
+- Everybody with a role is the same user in Odoo, also in the chatter.
+- With `account_peppol` Odoo can ask its server about a partner. That is not here,
+  and the page names it.
+- Which buttons there are is Odoo's view with the addons that this repository knows.
 - What the database has and is not here yet is said on the page, and where in the log.
 - Odoo makes the styles of its documents of the sources of all addons. Here
   `assets/document.css` has the classes that they use: the HTML is Odoo's to the

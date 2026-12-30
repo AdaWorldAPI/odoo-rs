@@ -11,7 +11,8 @@
 # language, the subject, the text, the sender, and whom they go to.
 # DOCUMENT_XML=1 adds invoices of companies and customers of many countries and
 # compares the electronic invoice of each move in every format, to the byte.
-# DOCUMENT_USER is the login of who asks for documents or electronic invoices, of
+# DOCUMENT_BUTTONS=1 compares which buttons the form of each move has instead.
+# DOCUMENT_USER is the login of who asks, but not for mails, of
 # whom Odoo then checks what may be read. The user is let into every company.
 source "$(dirname "$0")/lib.sh"
 # Odoo keeps the files of a database below its name, and may add to them.
@@ -49,6 +50,8 @@ export DOCUMENTS="$work/odoo.ndjson" ASK="$work/asked.ndjson"
 kind=document outcomes=document
 [ -z "${DOCUMENT_MAILS:-}" ] || kind=mail outcomes=mail
 [ -z "${DOCUMENT_XML:-}" ] || kind=xml outcomes=mail
+[ -z "${DOCUMENT_BUTTONS:-}" ] || kind=buttons outcomes=mail
+export ORACLE="$here"
 odoo_shell "${run}_odoo" "$here/${kind}_odoo.py" --data-dir "$work/data" >"$work/odoo.log" 2>&1
 [ -s "$DOCUMENTS" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }
 (cd "$root" && cargo build -q --release -p od-invoice)

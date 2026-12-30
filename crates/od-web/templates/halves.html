@@ -4,12 +4,12 @@
 {%- if lines.is_empty() %}
 <p class="none">Hier ist kein Beleg.</p>
 {%- else %}
-<div class="list">
+<div class="list{% if !form.is_empty() %} short{% endif %}">
 <table>
 <thead><tr>{% for column in columns %}<th{% if column.number %} class="number"{% endif %}>{{ column.text }}</th>{% endfor %}</tr></thead>
 <tbody>
 {%- for line in lines %}
-<tr{% if line.here %} aria-selected="true"{% endif %}>
+<tr id="m{{ line.id }}"{% if line.here %} aria-selected="true"{% endif %}>
 {%- for cell in line.cells -%}
 <td{% if cell.number %} class="number"{% endif %}><a href="{{ line.href }}"{% if !loop.first %} tabindex="-1"{% endif %}>{% if cell.text.is_empty() && loop.first %}Entwurf{% else %}{{ cell.text }}{% endif %}</a></td>
 {%- endfor -%}
@@ -23,6 +23,13 @@
 {%- match before %}{% when Some with (href) %}<a href="{{ href }}" rel="prev">Zurück</a>{% when None %}{% endmatch %}
 {%- match after %}{% when Some with (href) %}<a href="{{ href }}" rel="next">Weiter</a>{% when None %}{% endmatch -%}
 </p>
+{%- if !deeds.is_empty() %}
+<div class="deeds">
+{%- for deed in deeds %}
+<form method="post" action="{{ deed.href }}"><button type="submit" data-do="{{ deed.address }}">{{ deed.caption }}</button></form>
+{%- endfor %}
+</div>
+{%- endif %}
 {{ form|safe }}
 </section>
 <section class="preview" aria-label="Voransicht">

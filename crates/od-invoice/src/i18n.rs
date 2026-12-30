@@ -3,13 +3,14 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-/// Those of its code by module, and those of its templates by their key.
-const TEXTS: [&str; 2] = [
+/// Those of its code by module, and those of its templates and views by their key.
+const TEXTS: [&str; 3] = [
     include_str!("../../../harvest/i18n.tsv"),
     include_str!("../../../harvest/qweb/texts.tsv"),
+    include_str!("../../../harvest/views/account_move_buttons.tsv"),
 ];
 
-/// The rows of the tables: module or template, term, languages, translation.
+/// The rows of the tables: module, template or view, term, languages, translation.
 fn rows() -> impl Iterator<Item = Option<(&'static str, String, &'static str, String)>> {
     let rows = |table: &'static str| table.lines().filter(|line| !line.starts_with('#')).skip(1);
     TEXTS.into_iter().flat_map(rows).map(|line| {

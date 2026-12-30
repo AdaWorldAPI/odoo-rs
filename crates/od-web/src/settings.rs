@@ -35,11 +35,13 @@ fn wrong(name: &str, why: &str) -> SettingsError {
 }
 
 /// A role of the identity provider and the user of Odoo that whoever has it
-/// reads as. The role is a key, or an organization and a key, `<org>/<key>`.
+/// is here. The role is a key, or an organization and a key, `<org>/<key>`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Role {
     pub key: String,
     pub user: i32,
+    /// Whether it may press the buttons of a move, and not only read.
+    pub acts: bool,
 }
 
 impl Role {
@@ -89,12 +91,20 @@ impl Settings {
     }
 }
 
-/// `<role>=<user id>`, with commas between them.
+/// What a role has behind its user that may also act.
+const ACTS: &str = "+act";
+
+/// `<role>=<user id>` or `<role>=<user id>+act`, with commas between them.
 fn roles(text: &str) -> Result<Vec<Role>, SettingsError> {
     let role = |item: &str| {
         let (key, user) = item
             .split_once('=')
             .ok_or_else(|| wrong(ROLES, "has an item without `=`"))?;
+        let user = user.trim();
+        let (user, acts) = match user.strip_suffix(ACTS) {
+            Some(user) => (user, true),
+            None => (user, false),
+        };
         let (key, user) = (key.trim(), user.trim().parse());
         let user = user.map_err(|_| wrong(ROLES, "has a user that is no id"))?;
         let plain = |part: &str| !part.is_empty() && !part.contains(['*', ' ', '\t']);
@@ -107,6 +117,7 @@ fn roles(text: &str) -> Result<Vec<Role>, SettingsError> {
         Ok(Role {
             key: key.to_owned(),
             user,
+            acts,
         })
     };
     text.split(',').map(role).collect()
@@ -152,6 +163,8 @@ mod tests {
             (ROLES, "secret"),
             (ROLES, "secret=x"),
             (ROLES, "=2"),
+            (ROLES, "books=2+secret"),
+            (ROLES, "books=2+act+act"),
             (ROLES, "*=2"),
             (ROLES, "a/b/secret=2"),
             (ROLES, "books=2,"),
@@ -165,6 +178,14 @@ mod tests {
     fn nobody_reads_as_the_superuser() {
         assert!(with(ROLES, Some("books=1")).is_err());
         assert!(with(ROLES, Some("books=0")).is_err());
+        assert!(with(ROLES, Some("books=1+act")).is_err());
+    }
+
+    #[test]
+    fn a_role_only_reads_unless_it_is_said() {
+        let settings = with(ROLES, Some("books=2+act, audit=2")).expect("it is complete");
+        let acts: Vec<bool> = settings.roles.iter().map(|role| role.acts).collect();
+        assert_eq!(acts, [true, false]);
     }
 
     #[test]

@@ -59,6 +59,7 @@ fn every_action_asks_and_answers_as_it_did() {
         "pay",
         "payment",
         "post",
+        "press",
         "reconcile",
         "reset",
         "reverse",

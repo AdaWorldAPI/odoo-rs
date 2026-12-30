@@ -13,6 +13,7 @@
 
 pub mod behaviour;
 pub mod body;
+pub mod buttons;
 mod guard;
 mod host;
 mod i18n;
@@ -64,6 +65,8 @@ const DELETIONS: &str = include_str!("../../../harvest/registry/ondelete.tsv");
 const TRIGGERS: &str = include_str!("../../../harvest/registry/triggers.tsv");
 /// And how all of these differ with Peppol, as `diff -U0` says it.
 const PEPPOL: &str = include_str!("../../../harvest/registry/account_peppol.diff");
+/// And with the layout of a German or Swiss document.
+const DIN5008: &str = include_str!("../../../harvest/registry/l10n_din5008.diff");
 
 /// Odoo's registry of the models in use, without the addons that Odoo installs
 /// in some countries only.
@@ -131,6 +134,12 @@ pub enum Action {
     /// `button_cancel`.
     Cancel(Vec<i32>),
     Unlink(Vec<i32>),
+    /// A button of the form of a move, by the method that it calls, with the
+    /// context that the form gives it ([`buttons`]). It must have the button.
+    Button {
+        id: i32,
+        name: String,
+    },
     /// `account.move.line.reconcile`, of journal items with each other.
     Reconcile(Vec<i32>),
     /// `account.move.line.remove_move_reconcile`.
@@ -291,11 +300,37 @@ pub fn observe_near(
     action: &Action,
     watch: impl FnMut(&str, &Result<od_orm::database::Rows, Failure>),
 ) -> Done<Vec<i32>> {
+    did(tx, context, near, action, watch).map(|did| did.ids)
+}
+
+/// The same, with the name of what Odoo's client opens then.
+fn perform_and(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    action: &Action,
+) -> Done<Option<String>> {
+    did(tx, context, None, action, |_, _| {}).map(|did| did.window)
+}
+
+fn did(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    near: Option<&Near>,
+    action: &Action,
+    watch: impl FnMut(&str, &Result<od_orm::database::Rows, Failure>),
+) -> Done<Did> {
     let near = near.cloned();
-    let program = |database| run(&tiers(near, database), context, action).map_err(Raised::from);
-    let done = server::serve(tx, context.filestore, program, watch);
-    let done = done.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
-    done.map_err(ActionError::from)
+    let program = |database| done(&tiers(near, database), context, action).map_err(Raised::from);
+    let did = server::serve(tx, context.filestore, program, watch);
+    let did = did.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
+    did.map_err(ActionError::from)
+}
+
+/// What an action came to.
+struct Did {
+    ids: Vec<i32>,
+    /// What Odoo's client opens after a button, by its name.
+    window: Option<String>,
 }
 
 fn tiers(near: Option<Near>, database: Rc<dyn Database>) -> Rc<dyn Database> {
@@ -380,7 +415,7 @@ fn within<T: Send>(
         // What the company has, before anything is done in it.
         check(&[])?;
         let session = Session::new(context, company, &installed, &database)?;
-        let why = guard::told(&guard::of_documents(&installed));
+        let why = guard::documents(&*database, &installed, company)?;
         let why = why.map_or(Value::None, Value::str);
         session.store.note(qweb::ASKED, 0, why);
         program(&session, &check)
@@ -394,6 +429,10 @@ fn within<T: Send>(
 /// Do an action on a database that is asked here. Compiled methods call each
 /// other deeply: this needs the stack of [`with_stack`].
 pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<Vec<i32>> {
+    done(database, context, action).map(|did| did.ids)
+}
+
+fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<Did> {
     let company = match action {
         Action::Create { company, .. }
         | Action::CreatePayment { company, .. }
@@ -436,6 +475,7 @@ impl Action {
             Self::Reset(_) => at::MOVE_DRAFT,
             Self::Cancel(_) => at::MOVE_CANCEL,
             Self::Unlink(_) => at::MOVE_UNLINK,
+            Self::Button { name, .. } => return behaviour::address(MOVE, name),
             Self::Reconcile(_) => at::LINE_RECONCILE,
             Self::Unreconcile(_) => at::LINE_UNRECONCILE,
             Self::CreatePayment { .. } => at::PAYMENT_CREATE,
@@ -461,7 +501,7 @@ impl Action {
     fn records(&self) -> (&'static str, &[i32]) {
         match self {
             Self::Create { .. } => (MOVE, &[]),
-            Self::Write { id, .. } => (MOVE, std::slice::from_ref(id)),
+            Self::Write { id, .. } | Self::Button { id, .. } => (MOVE, std::slice::from_ref(id)),
             Self::Post(ids)
             | Self::Reset(ids)
             | Self::Cancel(ids)
@@ -661,7 +701,13 @@ impl Session {
         self.store.commit(&self.ctx, &env)
     }
 
-    fn act(&self, action: &Action) -> R<Vec<i32>> {
+    fn act(&self, action: &Action) -> R<Did> {
+        let mut window = None;
+        let ids = self.act_and(action, &mut window)?;
+        Ok(Did { ids, window })
+    }
+
+    fn act_and(&self, action: &Action, window: &mut Option<String>) -> R<Vec<i32>> {
         let (model, ids) = action.records();
         let records = self.records(model, ids);
         let act = |args| {
@@ -718,6 +764,10 @@ impl Session {
                 act(all)?;
                 Ok(ids.to_vec())
             }
+            Action::Button { name, .. } => {
+                *window = buttons::press(self, &records, name)?;
+                Ok(ids.to_vec())
+            }
             Action::Post(_)
             | Action::Reset(_)
             | Action::Cancel(_)
@@ -762,6 +812,18 @@ impl Session {
         });
         let given = Args::new().pos(Value::dict(self.dict(values)?));
         self.call(&Value::records(model, Vec::new(), env), "create", given)
+    }
+
+    /// The move `id` of the company, if the user may see it.
+    fn found(&self, company: i32, id: i32) -> R {
+        let is = |field: &str, value: i32| {
+            let is = [Value::str(field), Value::str("="), Value::Int(value.into())];
+            Value::tuple(is.to_vec())
+        };
+        // Another company's moves may be the user's to see, but in its session.
+        let only = Value::list(vec![is("id", id), is("company_id", company)]);
+        let moves = self.records(MOVE, &[]);
+        self.act_at(&moves, behaviour::at::MOVE_SEARCH, Args::new().pos(only))
     }
 
     fn records(&self, model: &str, ids: &[i32]) -> Value {

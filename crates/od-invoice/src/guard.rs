@@ -78,7 +78,7 @@ pub(crate) fn unreviewed(installed: &BTreeSet<String>) -> Vec<String> {
 }
 
 /// The same for a document, which writes nothing.
-pub(crate) fn of_documents(installed: &BTreeSet<String>) -> Vec<String> {
+fn of_documents(installed: &BTreeSet<String>) -> Vec<String> {
     among(OF_DOCUMENTS, installed, |_, kind| {
         matches!(kind, "method" | "field")
     })
@@ -124,10 +124,40 @@ pub(crate) fn addons(installed: &BTreeSet<String>) -> Done<()> {
 }
 
 /// What is said of rules that nobody has reviewed, if there are any.
-pub(crate) fn told(unreviewed: &[String]) -> Option<String> {
+fn told(unreviewed: &[String]) -> Option<String> {
     let some = unreviewed[..unreviewed.len().min(3)].join(", ");
     let all = unreviewed.len();
     (all > 0).then(|| format!("{all} rules of other addons, as {some}"))
+}
+
+/// Whether a row of `refused.tsv` is for these addons. The rules of an addon that
+/// is compiled here apply without it too.
+fn applies(addon: &str, installed: &BTreeSet<String>) -> bool {
+    match addon.strip_prefix('!') {
+        Some(missing) => !installed.contains(missing),
+        None => addon.is_empty() || installed.contains(addon),
+    }
+}
+
+/// Why no document of this company is made here, if there is a reason.
+pub(crate) fn documents(
+    database: &dyn Database,
+    installed: &BTreeSet<String>,
+    company: i32,
+) -> Done<Option<String>> {
+    if let Some(why) = told(&of_documents(installed)) {
+        return Ok(Some(why));
+    }
+    for [of, addon, what, condition] in rows(REFUSED) {
+        if of != "document" || !applies(addon, installed) {
+            continue;
+        }
+        let sql = format!("SELECT 1 FROM res_company c WHERE c.id = {company} AND ({condition})");
+        if !database.query(&sql)?.rows.is_empty() {
+            return Ok(Some(format!("a document {what}")));
+        }
+    }
+    Ok(None)
 }
 
 /// Refuse records that need a rule which is not here.
@@ -140,13 +170,12 @@ pub(crate) fn check(
 ) -> Done<()> {
     let ids = array(ids);
     for [of, addon, what, condition] in rows(REFUSED) {
-        // The rules of an addon that is compiled here apply without it too.
-        let applies = match addon.strip_prefix('!') {
-            Some(missing) => !installed.contains(missing),
-            None => addon.is_empty() || installed.contains(addon),
+        let of_these = match of {
+            "company" => true,
+            "document" => false,
+            _ => (of == "payment") == (model == PAYMENT),
         };
-        let of_these = of == "company" || (of == "payment") == (model == PAYMENT);
-        if !applies || !of_these {
+        if !applies(addon, installed) || !of_these {
             continue;
         }
         let rows = match of {
@@ -205,7 +234,8 @@ mod tests {
         assert_eq!(rows::<5>(HARVEST).count(), lines(HARVEST));
         assert_eq!(rows::<4>(REVIEWED).count(), lines(REVIEWED));
         assert_eq!(rows::<4>(REFUSED).count(), lines(REFUSED));
-        assert!(rows::<4>(REFUSED).all(|[of, ..]| matches!(of, "company" | "move" | "payment")));
+        assert!(rows::<4>(REFUSED)
+            .all(|[of, ..]| matches!(of, "company" | "document" | "move" | "payment")));
         // What Odoo no longer redefines needs no review.
         for [addon, model, name, _] in rows::<4>(REVIEWED) {
             let mut all = rows::<5>(HARVEST).chain(rows::<5>(OF_DOCUMENTS));

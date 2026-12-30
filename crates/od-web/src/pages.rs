@@ -4,6 +4,7 @@ use a2ui_layout::{frame, LayoutMode, Region};
 use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
+use od_invoice::buttons::Button;
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
 
@@ -24,6 +25,8 @@ pub struct Shelf {
 pub struct Conf {
     pub list: Vec<String>,
     pub form: Vec<String>,
+    /// The buttons, by the methods that they call.
+    pub deeds: Vec<String>,
     pub shelves: Vec<Shelf>,
 }
 
@@ -39,6 +42,7 @@ impl Conf {
             match line.split_once('=').ok_or_else(wrong)? {
                 ("list", field) => conf.list.push(field.to_owned()),
                 ("form", field) => conf.form.push(field.to_owned()),
+                ("do", method) => conf.deeds.push(method.to_owned()),
                 ("shelf", shelf) => {
                     let parts: Vec<&str> = shelf.split('|').collect();
                     let [key, caption, types] = parts[..] else {
@@ -54,6 +58,14 @@ impl Conf {
             }
         }
         Ok(conf)
+    }
+
+    /// Whether the pages have this button. One that asks something before is not
+    /// here, nor one whose method is not compiled.
+    #[must_use]
+    pub fn has(&self, button: &Button) -> bool {
+        let known = self.deeds.contains(&button.name);
+        known && button.address.is_some() && button.confirm.is_empty()
     }
 }
 
@@ -120,9 +132,20 @@ impl Place {
     pub fn href(&self) -> String {
         let mut href = format!("/moves/{}/{}?page={}", self.company, self.shelf, self.page);
         if let Some(open) = self.open {
-            href += &format!("&open={open}&show={}", self.way.word);
+            // The line of the list, which is then in sight.
+            href += &format!("&open={open}&show={}#m{open}", self.way.word);
         }
         href
+    }
+
+    /// Where a button of the move that is open sends its form.
+    #[must_use]
+    pub fn deed(&self, name: &str) -> Option<String> {
+        let (open, way) = (self.open?, self.way.word);
+        let (company, shelf, page) = (self.company, &self.shelf, self.page);
+        Some(format!(
+            "/moves/{company}/{shelf}/{open}/{name}?page={page}&show={way}"
+        ))
     }
 
     /// The document itself, as the half on the right has it.
@@ -145,6 +168,7 @@ struct Link {
 }
 
 struct Line {
+    id: i32,
     href: String,
     here: bool,
     cells: Vec<Shown>,
@@ -185,6 +209,8 @@ struct Halves<'a> {
     lines: Vec<Line>,
     before: Option<String>,
     after: Option<String>,
+    /// The buttons, whose links are where their forms go.
+    deeds: Vec<Link>,
     /// The form, of ogar-render-askama.
     form: &'a str,
     document: Option<String>,
@@ -210,6 +236,7 @@ struct Electronic<'a> {
 struct Notice<'a> {
     title: &'a str,
     text: &'a str,
+    back: Option<&'a str>,
 }
 
 type Rendered = Result<String, askama::Error>;
@@ -228,7 +255,13 @@ pub struct Moves<'a> {
     pub more: bool,
     /// The move that is open, with the places of its fields.
     pub open: Option<(&'a Listed, &'a [Placed])>,
+    /// Those of its buttons that somebody may press here.
+    pub buttons: &'a [Button],
     pub ways: &'a [Way],
+}
+
+fn shown_address(address: Option<u32>) -> String {
+    address.map_or(String::new(), |a| format!("{a:#010X}"))
 }
 
 /// The page with its two halves.
@@ -278,6 +311,7 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         };
         let cells = row.values.iter().zip(&numbers);
         Line {
+            id: row.id,
             href: to.href(),
             here: place.open == Some(row.id),
             cells: cells
@@ -303,12 +337,21 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         Some((one, placed)) => form(one, placed)?,
         None => String::new(),
     };
+    let deeds = of.buttons.iter().filter_map(|button| {
+        Some(Link {
+            href: place.deed(&button.name)?,
+            caption: button.caption.clone(),
+            here: false,
+            address: shown_address(button.address),
+        })
+    });
     let halves = Halves {
         caption,
         columns: columns.collect(),
         lines: lines.collect(),
         before: (place.page > 1).then(|| turned(place.page - 1)),
         after: of.more.then(|| turned(place.page + 1)),
+        deeds: deeds.collect(),
         form: &form,
         document: of.open.and_then(|_| place.document()),
     };
@@ -318,7 +361,7 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
             ..place.clone()
         };
         let mut link = link(to, way.caption, *way == place.way);
-        link.address = way.address.map_or(String::new(), |a| format!("{a:#010X}"));
+        link.address = shown_address(way.address);
         link
     });
     let rail = Rail {
@@ -406,11 +449,11 @@ pub fn electronic(document: &Document, href: &str) -> Rendered {
     .render()
 }
 
-/// A page that says why there is no other.
+/// A page that says why there is no other, with a way back where there is one.
 ///
 /// # Errors
 ///
 /// When the template cannot be written.
-pub fn notice(title: &str, text: &str) -> Rendered {
-    Notice { title, text }.render()
+pub fn notice(title: &str, text: &str, back: Option<&str>) -> Rendered {
+    Notice { title, text, back }.render()
 }

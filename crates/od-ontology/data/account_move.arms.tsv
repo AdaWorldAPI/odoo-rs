@@ -1486,3 +1486,4 @@ res_partner::action_def::_peppol_fill_participant_supported_documents	0xFDC7
 res_partner::action_def::_peppol_lookup_participant_formats_accepted	0xFDC8
 res_partner::action_def::button_account_peppol_check_partner_endpoint	0xFDC9
 account_tax::action_def::_compute_ubl_cii_requires_exemption_reason	0xFDCA
+account_move::action_def::_compute_authorized_transaction_ids	0xFDCB

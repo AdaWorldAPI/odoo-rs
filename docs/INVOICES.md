@@ -18,7 +18,7 @@ from `account.move.action_post` down to what every model inherits from
   a change makes them due is data, exported from Odoo's running registry into
   `harvest/registry`. What an addon adds that Odoo installs in some countries only
   is there as a difference, and applied where the database has it
-  (`account_peppol.diff`).
+  (`account_peppol.diff`, and `l10n_din5008.diff` for a German or Swiss company).
 - `od-invoice` runs an action: which Odoo method it is, by its address
   `class :: F###` ([DT64-ON-WHEN-DO-REGISTRY.md](DT64-ON-WHEN-DO-REGISTRY.md)),
   in a transaction of its own, and what is refused beforehand. `harvest/i18n.tsv` has Odoo's
@@ -81,8 +81,9 @@ same actions in two copies of a database and compares what was refused, word for
 word, and every row of every table with every id, the chatter among them, less
 the times of writing and, of a message, its id among mail servers and the time
 it was said at. Numbers have the same value; their trailing zeros can differ.
-Of entries that share a number, as drafts can, it is not compared which are
-marked as the end of a gap, and each that differs is listed: Odoo asks for the
+Of entries that share a number, as drafts can, it is not compared which are marked
+as the end of a gap, nor of the one after them where some of them are posted and
+some are not, and each that differs is listed: Odoo asks for the
 neighbours of an entry `ORDER BY sequence_number LIMIT 2`, which of them that
 gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 
@@ -90,10 +91,11 @@ gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 |---|---|---|---|---|---|
 | 45 | 32,323 | 24,614 | 7,709 | 1,862,200 | 0 |
 | 7 more (2026-12-27) | 3,843 | 2,903 | 940 | 282,315 | 0 |
+| 7 with buttons (2026-12-30) | 5,403 | 4,182 | 1,221 | 285,991 | 0 |
 
-The seven are of today's code, with the actions below compiled; three of them are
-of a user who is no superuser, and two of a company with branches. What follows
-describes the 45.
+In the last seven 1,215 of what was done is a button of the form that was pressed.
+In each seven three seeds are of a user who is no superuser, and two of a company
+with branches. What follows describes the 45.
 
 The longest has 3,100 actions, and each comparison is of 382 tables. 1,982 of the
 actions are on payments, with the wizard or on a payment itself, and 850 on bank
@@ -148,6 +150,13 @@ wizard or a report, and the link for paying in the portal with its signature. Th
 for want of a library that `reportlab` draws with (17), and `_auto_init`, which
 makes the schema when a module is loaded (17). A
 PDF is refused in Odoo's words for a server without `wkhtmltopdf`.
+
+Which buttons the head of a move's form has is Odoo's view:
+`scripts/oracle/export_buttons.py` writes its conditions, groups, contexts and
+captions to `harvest/views`, and they are compiled as `_move_buttons`. The action
+`["press", 7, "action_post"]` presses one that is there, with the context that the
+form gives it. With `DOCUMENT_BUTTONS=1` `document_parity.sh` compares which ones
+each move has, and with `EDIT_BUTTONS=1` `edit_parity.sh` presses some.
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,
@@ -206,6 +215,14 @@ and Odoo's rights are checked with everything that is read. So asked, the 766
 documents of the moves of 17 companies are the same, and the 2,110 answers about
 electronic invoices below. Fields with HTML, as the note of a payment term, are
 among them.
+
+A German company has the layout DIN 5008, which `l10n_din5008` brings along. It adds
+a template and makes another one of the invoice: that one is kept beside the other
+as `<key>@l10n_din5008`, and the sum of its views tells which of them a database has
+(`TEMPLATES_ADDON` of the exporter). The 124 documents of 62 moves of a German
+company are the same. With that layout, but without `l10n_de`, no document is made
+(`refused.tsv`). Any other addon that changes one of the templates gives it a sum
+that is not known, and the document is refused.
 
 So is the mail that a move is sent with: the language, the subject, the sender,
 the address for an answer, the text, and whom it goes to. Odoo keeps the text as a
