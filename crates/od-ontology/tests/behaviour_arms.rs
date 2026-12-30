@@ -24,17 +24,18 @@ fn the_committed_arm_ledger_is_current() {
     assert_eq!(LEDGER_TSV, text, "run with OD_ARMS_WRITE=1 to append");
 }
 
-/// OGAR accepts the ledger: unique in both columns, every arm in the consumer
-/// range, with no gap. The first line is the hot-plug table's `action_post` at
+/// OGAR accepts the ledger: each identity once, every arm in the consumer range
+/// and once on its class. The lines until 2026-12-30 have each the next arm, with
+/// no gap; those after them the first that is free on their class. The first line is the hot-plug table's `action_post` at
 /// `0xF800`, then the 360 lifted `account_move` defs in source order, then the
 /// methods that `od-invoice` has compiled (`tests/behaviour.rs` there).
 #[test]
-fn the_ledger_is_valid_and_dense() {
+fn the_ledger_is_valid() {
     behaviour_arms::arms()
         .validate()
         .expect("OGAR accepts the ledger");
     let entries = behaviour_arms::entries();
-    assert_eq!(entries.len(), 1484);
+    assert_eq!(entries.len(), 2970);
     assert_eq!(
         entries[0],
         (
@@ -42,7 +43,7 @@ fn the_ledger_is_valid_and_dense() {
             0xF800
         )
     );
-    for (i, (_, arm)) in entries.iter().enumerate() {
+    for (i, (_, arm)) in entries[..1484].iter().enumerate() {
         assert_eq!(usize::from(*arm), usize::from(CONSUMER_ARM_FIRST) + i);
     }
     let lifted: BTreeSet<String> = behaviour_arms::lift_identities().into_iter().collect();
@@ -69,7 +70,7 @@ fn a_method_leaving_the_lift_keeps_its_arm() {
         out.last().unwrap(),
         &(
             "account_move::action_def::_a_new_method".to_string(),
-            0xFDCC
+            0xF969
         )
     );
 }

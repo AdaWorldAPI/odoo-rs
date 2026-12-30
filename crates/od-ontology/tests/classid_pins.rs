@@ -95,20 +95,20 @@ fn render_classid_stamps_odoo_lens_over_concept() {
 
 #[test]
 fn uncodified_model_resolves_none() {
-    // `ir_cron` is deliberately outside the canonical-identity codebook.
+    // `ir_autovacuum` is deliberately outside the canonical-identity codebook.
     // Structural lowering used to have a DDL projection covering such a
     // table; that projection is gone (`SurrealQL` fork deleted), but the
     // canonical-identity pull remains codebook-gated, and that gating must
     // stay observable — resolving to Some(...) here would silently hide a
     // codebook expansion that hasn't been reviewed.
     assert_eq!(
-        concept_classid("ir_cron"),
+        concept_classid("ir_autovacuum"),
         None,
-        "ir_cron must NOT resolve to a concept classid; it is not in the OGAR codebook",
+        "ir_autovacuum must NOT resolve to a concept classid; it is not in the OGAR codebook",
     );
     assert_eq!(
-        render_classid("ir_cron"),
+        render_classid("ir_autovacuum"),
         None,
-        "ir_cron must NOT resolve to a render classid; it is not in the OGAR codebook",
+        "ir_autovacuum must NOT resolve to a render classid; it is not in the OGAR codebook",
     );
 }

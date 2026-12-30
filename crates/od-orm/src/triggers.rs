@@ -56,7 +56,7 @@ fn flatten<'a>(trees: &[&'a Tree], out: &mut Vec<&'a Id>) {
 
 /// A field that a change makes due, and the relations that lead back from
 /// what changed to the records it is due on, the nearest first.
-pub(crate) type Branch = (Id, Vec<Id>);
+pub type Branch = (Id, Vec<Id>);
 
 /// As [`flatten`], with the way to each field, and each field as often as
 /// `_modified_triggers` comes to it.
@@ -99,12 +99,17 @@ impl Triggers {
 
     /// What a change of these fields of one model makes due, in the order in
     /// which Odoo comes to it when they change together.
-    pub(crate) fn branches(&self, model: &str, names: &[&str]) -> Vec<Branch> {
+    pub fn branches(&self, model: &str, names: &[&str]) -> Vec<Branch> {
         let field = |name: &&str| self.0.get(&(model.to_owned(), (*name).to_owned()));
         let trees: Vec<&Tree> = names.iter().filter_map(field).collect();
         let mut out = Vec::new();
         branches(&trees, &mut Vec::new(), &mut out);
         out
+    }
+
+    /// The fields that something is due after a change of.
+    pub fn fields(&self) -> impl Iterator<Item = &Id> {
+        self.0.keys()
     }
 
     /// What a change of a field makes due, on any record.

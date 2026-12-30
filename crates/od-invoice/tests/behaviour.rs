@@ -47,7 +47,7 @@ fn an_address_is_the_method_that_the_name_is() {
     }
     assert_eq!(
         (behaviour::placed().count(), of_all, seen.len()),
-        (2223, 837, 2150)
+        (9806, 6934, 9733)
     );
 }
 
@@ -93,8 +93,11 @@ fn the_actions_stand_where_the_ledger_has_them() {
 
 #[test]
 fn what_has_no_class_or_no_arm_has_no_address() {
+    // It is part of other models and has no records, so no class.
+    let mut compiled = od_generated::METHODS.iter();
+    assert!(compiled.any(|m| (m.model, m.name) == ("sequence.mixin", "_set_next_sequence")));
     assert_eq!(
-        behaviour::address("account.move.reversal", "reverse_moves"),
+        behaviour::address("sequence.mixin", "_set_next_sequence"),
         None
     );
     assert_eq!(behaviour::address("account.move", "no_such_method"), None);

@@ -457,7 +457,7 @@ impl Registry {
             .map(|(method, _)| method.as_str())
     }
 
-    pub(crate) fn models(&self) -> impl Iterator<Item = &str> {
+    pub fn models(&self) -> impl Iterator<Item = &str> {
         self.models.keys().map(String::as_str)
     }
 
@@ -473,6 +473,31 @@ impl Registry {
             .flatten()
             .filter(move |(_, f)| f.compute == compute)
             .map(|(n, f)| (n.as_str(), f))
+    }
+
+    /// Each field with one that is computed from it, as the paths of `@api.depends` say.
+    /// Several paths can lead from one to the other.
+    pub fn changes(&self) -> impl Iterator<Item = (Id, (&str, &str))> {
+        let direct = self.dependents.iter();
+        let direct = direct.flat_map(|(of, list)| list.iter().map(move |on| (of.clone(), on)));
+        // A line that comes to a record or leaves it changes the list there.
+        let by_lists = self.lists.iter().flat_map(move |(model, of)| {
+            of.iter().flat_map(move |(back, lists)| {
+                let on = lists.iter().flat_map(|(m, name)| self.dependents(m, name));
+                on.map(move |on| ((model.clone(), back.clone()), on))
+            })
+        });
+        let all = direct.chain(by_lists);
+        all.map(|(of, on)| (of, (on.model.as_str(), on.field.as_str())))
+    }
+
+    /// The methods that check the records of a model, each with the fields after whose
+    /// change it does.
+    pub fn checked(&self) -> impl Iterator<Item = (&str, &str, &[String])> {
+        self.checks.iter().flat_map(|(model, list)| {
+            let list = list.iter();
+            list.map(move |(method, fields)| (model.as_str(), method.as_str(), &fields[..]))
+        })
     }
 
     pub(crate) fn all_dependents(&self) -> &BTreeMap<Id, Vec<Dependent>> {

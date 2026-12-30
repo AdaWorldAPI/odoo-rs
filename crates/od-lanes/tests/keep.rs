@@ -183,5 +183,6 @@ fn what_has_no_answer_is_refused() {
 fn a_model_has_the_classid_that_odoos_port_gives_it() {
     assert_eq!(classid_of("account.move"), Some(0x0202_0002));
     assert_eq!(classid_of("account.analytic.line"), Some(0x0103_0002));
-    assert_eq!(classid_of("res.users"), None);
+    assert_eq!(classid_of("res.users"), Some(0x0B0C_0002));
+    assert_eq!(classid_of("mail.mail"), None);
 }

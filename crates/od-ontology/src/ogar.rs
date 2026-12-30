@@ -155,7 +155,7 @@ mod tests {
 
     #[test]
     fn concept_classid_is_none_outside_the_codebook() {
-        assert_eq!(concept_classid("ir_cron"), None);
+        assert_eq!(concept_classid("ir_autovacuum"), None);
         assert_eq!(concept_classid(""), None);
     }
 
@@ -165,7 +165,8 @@ mod tests {
         assert_eq!(render_classid("account_move"), Some(0x0202_0002));
         assert_eq!(render_classid("account_analytic_line"), Some(0x0103_0002));
         assert_eq!(render_classid("res_partner"), Some(0x0204_0002));
-        assert_eq!(render_classid("ir_cron"), None);
+        assert_eq!(render_classid("ir_cron"), Some(0x02C8_0002));
+        assert_eq!(render_classid("ir_autovacuum"), None);
         assert_eq!(ODOO_APP_PREFIX, 0x0002);
     }
 

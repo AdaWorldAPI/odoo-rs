@@ -338,7 +338,7 @@ fn reads_what_is_kept(sql: &str) -> bool {
     let mut tables = 0;
     // For each parenthesis whether a table stands for what is in it.
     let mut open: Vec<bool> = Vec::new();
-    for at in 0..words.len() {
+    for (at, word) in words.iter().enumerate() {
         let after_from = at > 0 && is(at - 1, &["FROM", "JOIN"]);
         if is(at, &["("]) {
             open.push(after_from);
@@ -347,7 +347,7 @@ fn reads_what_is_kept(sql: &str) -> bool {
                 return false;
             }
         } else if after_from {
-            if !is_kept(words[at]) || is(at + 1, &[".", "("]) || goes_on(at + 1) {
+            if !is_kept(word) || is(at + 1, &[".", "("]) || goes_on(at + 1) {
                 return false;
             }
             tables += 1;
