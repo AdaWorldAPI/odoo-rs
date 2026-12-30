@@ -72,6 +72,9 @@ impl Written {
     }
 }
 
+/// The rank of each code of a column, if its texts have an order that is known.
+type Ranks = Option<Arc<Vec<u32>>>;
+
 struct Placed {
     /// One for each graph that the table has.
     parts: Vec<Resident>,
@@ -79,7 +82,7 @@ struct Placed {
     ids: Vec<i64>,
     /// By part and column, the rank of each code in the order of its texts, where that is
     /// known. It is worked out when somebody sorts by the column first.
-    ranks: RefCell<BTreeMap<(usize, usize), Option<Arc<Vec<u32>>>>>,
+    ranks: RefCell<BTreeMap<(usize, usize), Ranks>>,
 }
 
 impl Placed {

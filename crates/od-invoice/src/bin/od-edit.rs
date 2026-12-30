@@ -25,7 +25,8 @@
 //! `{"company": 1, "context": {"default_move_type": "out_invoice"}}`.
 //! It calls it, says what it gave and what the moves and their items are then,
 //! and takes everything back. That is for comparing with
-//! Odoo (`scripts/oracle/method_parity.sh`), on a database nobody else uses.
+//! Odoo (`scripts/oracle/method_parity.sh`, `rules_parity.sh`), on a database nobody
+//! else uses. With `--near` what it reads comes from the lanes too.
 
 use std::io::Write;
 use std::process::ExitCode;
@@ -137,7 +138,13 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         offline,
     };
     if asks {
-        return answer(&mut client, context, &text);
+        // It is there for as long as this runs.
+        let near = near.map(|near| &*Box::leak(Box::new(near)));
+        let all = answer(&mut client, Context { near, ..context }, &text)?;
+        if let Some(near) = near {
+            eprintln!("NEAR {:?}", held(near)?.counts);
+        }
+        return Ok(all);
     }
     let mut all = true;
     for (given, action) in &actions {
@@ -244,6 +251,14 @@ fn answer(client: &mut Client, context: Context, text: &str) -> Result<bool, Str
             .isolation_level(postgres::IsolationLevel::RepeatableRead)
             .start()
             .map_err(|e| e.to_string())?;
+        if let Some(near) = context.near {
+            let mut hot = held(near)?;
+            // The question is asked once, and its table is in the lanes for it.
+            if let Some((model, _)) = name.rsplit_once('.') {
+                hot.wants(&od_lanes::table_of(model));
+            }
+            hot.begin(&mut tx).map_err(|e| format!("the lanes: {e}"))?;
+        }
         let said = match ask(&mut tx, context, &ids, &name, &keywords, on.as_ref()) {
             Ok(gave) => {
                 let state = tx.query_one(STATE, &[]).map_err(|e| e.to_string())?;
