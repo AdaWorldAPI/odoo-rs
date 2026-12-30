@@ -8,6 +8,7 @@ usage: method_outcomes.py <odoo.toml> <where Odoo defines them> <what Odoo gave>
 import base64
 import collections
 import json
+import os
 import re
 import sys
 import time
@@ -63,7 +64,10 @@ for (name, ids, theirs, through, given, on), (_, _, ours) in zip(odoo, here):
         methods[name]["same"] += 1
     else:
         methods[name]["different"] += 1
-        print(f"DIFFERENT {name}{tuple(ids) or on} {json.dumps(given)[:300] if given else ''}\n  Odoo {json.dumps(theirs, ensure_ascii=False)[:600]}\n  here {json.dumps(ours, ensure_ascii=False)[:600]}")
+        both = [json.dumps(said, ensure_ascii=False) for said in (theirs, ours)]
+        # From a little before where they part.
+        at = max(0, len(os.path.commonprefix(both)) - 200)
+        print(f"DIFFERENT {name}{tuple(ids) or on} {json.dumps(given)[:300] if given else ''}\n  Odoo {both[0][at : at + 600]}\n  here {both[1][at : at + 600]}")
 total = sum(methods.values(), collections.Counter())
 for name, reasons in sorted(why.items()):
     print(f"UNSUPPORTED {name} {sum(reasons.values())}: {reasons.most_common(1)[0][0]}")

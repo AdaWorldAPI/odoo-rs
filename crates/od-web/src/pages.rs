@@ -5,7 +5,9 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
+use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
+use od_invoice::wizard::{Entry, Input, Window as Wizard};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
 
 use crate::rights::{Placed, READ};
@@ -239,6 +241,23 @@ struct Notice<'a> {
     back: Option<&'a str>,
 }
 
+#[derive(Template)]
+#[template(path = "question.html")]
+struct Asks<'a> {
+    question: &'a Question,
+    href: &'a str,
+    back: &'a str,
+}
+
+#[derive(Template)]
+#[template(path = "wizard.html")]
+struct Fills<'a> {
+    window: &'a Wizard,
+    told: Option<&'a str>,
+    href: &'a str,
+    back: &'a str,
+}
+
 type Rendered = Result<String, askama::Error>;
 
 fn is_number(label: &Label) -> bool {
@@ -445,6 +464,35 @@ pub fn electronic(document: &Document, href: &str) -> Rendered {
         missing: &document.missing,
         content: &document.content,
         href,
+    }
+    .render()
+}
+
+/// What Odoo asks before a button does something. The answer goes to `href`.
+///
+/// # Errors
+///
+/// When the template cannot be written.
+pub fn question(question: &Question, href: &str, back: &str) -> Rendered {
+    Asks {
+        question,
+        href,
+        back,
+    }
+    .render()
+}
+
+/// A window that is filled in, with what there is to say about it. It is sent to `href`.
+///
+/// # Errors
+///
+/// When the template cannot be written.
+pub fn wizard(window: &Wizard, told: Option<&str>, href: &str, back: &str) -> Rendered {
+    Fills {
+        window,
+        told,
+        href,
+        back,
     }
     .render()
 }

@@ -14,6 +14,7 @@ const DATABASE: &str = "ODOO_WEB_DATABASE";
 const ROLES: &str = "ODOO_WEB_ROLES";
 const FILESTORE: &str = "ODOO_WEB_FILESTORE";
 const THEME: &str = "ODOO_WEB_THEME";
+const STORAGE: &str = "ODOO_WEB_STORAGE";
 
 /// The superuser of Odoo, whom no rule holds.
 const SUPERUSER: i32 = 1;
@@ -57,12 +58,38 @@ impl Role {
     }
 }
 
+/// Where the pages read from. PostgreSQL is what is true in each case, and what the
+/// buttons write.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Storage {
+    #[default]
+    PostgreSql,
+    /// The resident lanes of lance-graph, and PostgreSQL for what they do not have.
+    LanceGraph {
+        /// Ask PostgreSQL too, and show no page where it says something else.
+        compare: bool,
+    },
+}
+
+fn storage(text: Option<&str>) -> Result<Storage, SettingsError> {
+    match text.map(str::trim) {
+        None | Some("postgresql") => Ok(Storage::PostgreSql),
+        Some("lance-graph") => Ok(Storage::LanceGraph { compare: false }),
+        Some("lance-graph=compare") => Ok(Storage::LanceGraph { compare: true }),
+        Some(_) => Err(wrong(
+            STORAGE,
+            "is none of postgresql, lance-graph and lance-graph=compare",
+        )),
+    }
+}
+
 pub struct Settings {
     pub login: web_login::Config,
     pub database: postgres::Config,
     pub roles: Vec<Role>,
     pub filestore: Option<PathBuf>,
     pub theme: ThemeInfo,
+    pub storage: Storage,
 }
 
 impl Settings {
@@ -87,6 +114,7 @@ impl Settings {
             roles: roles(&needed(ROLES)?)?,
             filestore: present(FILESTORE).map(PathBuf::from),
             theme,
+            storage: storage(present(STORAGE).as_deref())?,
         })
     }
 }
@@ -196,5 +224,16 @@ mod tests {
         };
         assert!(any.is("1/books") && any.is("77/books") && !any.is("77/audit"));
         assert!(one.is("77/audit") && !one.is("1/audit") && !one.is("audit"));
+    }
+
+    #[test]
+    fn the_storage_is_postgresql_unless_somebody_says_so() {
+        let of = |value| with(STORAGE, value).map(|settings| settings.storage);
+        assert_eq!(of(None), Ok(Storage::PostgreSql));
+        assert_eq!(of(Some("postgresql")), Ok(Storage::PostgreSql));
+        let lanes = |compare| Ok(Storage::LanceGraph { compare });
+        assert_eq!(of(Some("lance-graph")), lanes(false));
+        assert_eq!(of(Some("lance-graph=compare")), lanes(true));
+        assert!(of(Some("redis")).is_err());
     }
 }

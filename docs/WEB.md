@@ -15,8 +15,9 @@ button writes: each page is asked for in a transaction that is rolled back.
 Which there are is what Odoo's form has at that moment: `harvest/views` has the
 condition of each button, its groups, its context and its captions, taken from
 Odoo's view by `scripts/oracle/export_buttons.py` and compiled. `do=` in
-`pages.conf` names those that the pages offer: posting, back to draft, cancelling,
-locking and marking as reviewed. The others open a window of Odoo's client.
+`pages.conf` names those that the pages offer: posting, paying, a credit note, back to
+draft, cancelling, locking and marking as reviewed. The others open a window of Odoo's
+client.
 
 A button is a form that is sent (`POST /moves/<company>/<list>/<id>/<method>`), and
 does its method at its address, `ON :: DO`, as `0x0202_F90A` posts: ON is the class
@@ -25,6 +26,23 @@ once more whether the move has the button, so an old page does nothing. What Odo
 does then is kept as a whole or not at all, and its refusal is shown in its own words.
 When others write at the same time it is tried up to five times, as Odoo does.
 When nobody says in time whether it was kept, the page says that this is not known.
+
+Before Odoo posts a move whose amount or date is not what the partner's others have
+it asks, and so does the page: with the words of Odoo's window in the user's language
+(`harvest/views/validate_account_move.tsv`, by `scripts/oracle/export_question.py`)
+and its boxes. Until somebody confirms nothing is kept, and the move stays a draft.
+A ticked box is Odoo's to keep, as that this partner's amounts are never asked about
+again.
+
+The windows of a payment and of a credit note are Odoo's too
+(`harvest/views/account_payment_register.*` and `account_move_reversal.*`, by
+`scripts/oracle/export_windows.py`): which fields there are, when, which can be
+changed, what each can be, and which buttons there are at the end. A page keeps nothing but the changes that somebody
+made, one after the other. The server opens the window anew, makes them again as
+Odoo's client does, with an `onchange` for each, and refuses what the window does not
+offer. "Neu berechnen" shows what follows from a change. When Odoo changes more than
+what somebody changed, the page shows that before anything is done. After a credit
+note the page shows the move that was made, as Odoo does.
 
 A form is taken only when the browser says that it is from a page of this server
 (`Sec-Fetch-Site: same-origin`). One that does not say so may only read.
@@ -68,6 +86,7 @@ taken up. Whatever is missing stops the start and is named; no value is said.
 | `ODOO_WEB_SESSION_KEY` | 32 bytes, as base64 or hex; without it sessions end at a restart |
 | `ODOO_WEB_FILESTORE` | directory with Odoo's files of the database |
 | `ODOO_WEB_THEME` | a theme of `a2ui-theme`; `brand` without it |
+| `ODOO_WEB_STORAGE` | where pages are read from: `postgresql`, also without it, or `lance-graph` for the lanes in front of it ([STORAGE.md](STORAGE.md)); `lance-graph=compare` asks both and shows no page where they differ |
 | `PORT` | 8080 without it |
 
 A document with a logo that is in Odoo's filestore needs that directory. Odoo can
@@ -81,10 +100,23 @@ invoices to try it with.
 On this machine, without a provider:
 `cargo run -p od-web --example local -- "<connection string>" <user id> [<filestore>]`.
 
+## How long a page takes
+
+A page is one session of Odoo's compiled methods in a transaction: the list, the open
+move and its buttons together. What is the same for every session is read once for the
+process: Odoo's fields and what depends on them, and the patterns of `re`. Records that
+were found together are read together, as Odoo reads them, and each statement goes to
+the database and back once.
+
+Measured on 2026-12-30 with 32 invoices on a machine with the database on it: a list
+with an open invoice asks 69 statements and takes 0.1 s, and 0.6 s before that. Each
+statement is a way to the database and back, so it takes longer where that is far. The
+lanes make no difference there: two of the 69 are rows that they can answer.
+
 ## Limits
 
-- Odoo asks before it posts a bill with an unusual amount or date, in a window that
-  is not here yet. The page then says so, and the bill stays a draft.
+- Where Odoo opens another window after a button, as the one that offers to post the
+  bills of a vendor without asking, the page only says so.
 - Everybody with a role is the same user in Odoo, also in the chatter.
 - With `account_peppol` Odoo can ask its server about a partner. That is not here,
   and the page names it.
@@ -94,4 +126,6 @@ On this machine, without a provider:
   `assets/document.css` has the classes that they use: the HTML is Odoo's to the
   character, the look is not.
 - A PDF is what the browser prints.
+- The window of a payment has no QR code, and it does not lead to the bank accounts or
+  partners of a warning.
 - `od-web` is AGPL-3.0-only, because `web-login` is. `od-server` does not link it.

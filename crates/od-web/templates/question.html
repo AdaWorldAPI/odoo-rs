@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>{{ question.title }}</title><link rel="stylesheet" href="/static/document.css"></head>
+<body class="notice"><h1>{{ question.title }}</h1>
+<form method="post" action="{{ href }}">
+{%- for paragraph in question.paragraphs %}
+<p>
+{%- for part in paragraph %}
+{%- match part %}
+{%- when Part::Text with (text) %} {{ text }}
+{%- when Part::Names with (names) %} <strong>{{ names|join(", ") }}</strong>
+{%- when Part::Box with { name, caption } %} <label><input type="checkbox" name="{{ name }}"> {{ caption }}</label>
+{%- endmatch %}
+{%- endfor %}
+</p>
+{%- endfor %}
+<p class="answers"><button type="submit" name="answer">{{ question.confirm }}</button> <a href="{{ back }}">{{ question.cancel }}</a></p>
+</form></body>
+</html>

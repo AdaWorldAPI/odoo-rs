@@ -17,6 +17,7 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use ruff_python_polyfill::{
     builtins, context, func, iter, ops, Args, Ctx, Date, DateTime, Dict, Env, Exc, FieldType, Host,
@@ -302,7 +303,7 @@ type Ways = HashMap<(String, String), Rc<Vec<Dependent>>>;
 
 #[derive(Default)]
 struct Inner {
-    registry: Registry,
+    registry: Arc<Registry>,
     rows: RefCell<Rows>,
     next_id: Cell<i64>,
     /// `(model, id, compute method)` running now.
@@ -340,6 +341,8 @@ struct Inner {
     trigger_trees: OnceCell<Value>,
     field_inverses: OnceCell<Value>,
     not_null_fields: OnceCell<Value>,
+    /// What a selection offers, by what the database was asked with.
+    choices: RefCell<HashMap<String, Rc<Vec<Vec<Value>>>>>,
     /// By model, the names of its fields.
     field_names: RefCell<BTreeMap<String, Rc<[Rc<str>]>>>,
     triggers: Option<&'static Triggers>,
@@ -394,7 +397,8 @@ pub struct Store(Rc<Inner>);
 /// What a [`Store`] needs besides the registry.
 #[derive(Default)]
 pub struct Setup {
-    pub registry: Registry,
+    /// Many stores can share it.
+    pub registry: Arc<Registry>,
     /// Without them, what is due is computed as the fields are declared.
     pub triggers: Option<&'static Triggers>,
     /// The company of an environment that names none.
@@ -750,10 +754,14 @@ impl Store {
                 let rows = store.0.rows.borrow();
                 rows.get(model).is_some_and(|rows| rows.contains_key(&id))
             };
-            if !env.su && id > 0 && field.stored && !known(self) {
+            // One that only came along with another is as good as not there.
+            if !env.su && id > 0 && field.stored && (!known(self) || live.came_along(model, id)) {
                 let record = Value::records(model, vec![id], Rc::clone(env));
                 let read = Args::new().pos(Value::str("read"));
                 ops::call_method(ctx, &record, "check_access", read)?;
+            }
+            if field.stored {
+                live.may_be_read(model, id);
             }
             if !self.is_there(model, id)? {
                 let what = format!(
@@ -2343,13 +2351,11 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let field = self.known(model, name)?;
-        if field.company_dependent && id > 0 && self.live().is_some() {
-            return Err(Exc::not_lowered(format!(
-                "writing {model}.{name}, which each company has its own of"
-            )));
-        }
         // A value has no place in a row that was not loaded.
         self.must_be_there(model, id)?;
+        if let Some(live) = self.live().filter(|_| field.company_dependent && id > 0) {
+            return self.assign_of_company(ctx, live, model, id, field, value, env);
+        }
         let record = single(model, id, env);
         let value = self.convert(ctx, &record, name, value)?;
         // A new record is made after what it adds to, and with the same values.
@@ -2364,9 +2370,12 @@ impl Store {
             )));
         }
         let before = self.slot(model, id, name);
-        // An amount that only needs rounding to be the new one is kept as it is.
+        // An amount that only needs rounding to be the new one is kept as it is,
+        // unless it was forgotten: what is not stored Odoo does not keep until it is
+        // computed again.
         if let (Some(slot), "monetary") = (&before, field.kind.as_str()) {
             if slot.value.truthy()
+                && (field.stored || !slot.stale())
                 && self
                     .convert_field(ctx, field, &record, &slot.value)?
                     .py_eq(&value)
@@ -3319,7 +3328,8 @@ impl Host for Store {
             match self.read(ctx, &record.model, id, name, &record.env)? {
                 // A relation is read in the environment of its record.
                 Value::Records(r) => {
-                    Value::records(&r.model, r.ids.to_vec(), Rc::clone(&record.env))
+                    let ids = self.active(ctx, &record.model, name, &r, &record.env)?;
+                    Value::records(&r.model, ids, Rc::clone(&record.env))
                 }
                 value => value,
             },
@@ -3554,8 +3564,10 @@ impl Host for Store {
             }
             // Only of an empty text is it known what is left of it, and of one
             // that is clean.
-            ("_convert", [Value::Str(text) | Value::Markup(text), ..]) if text.is_empty() => {
-                Ok(Value::str(""))
+            ("_convert", [value @ (Value::Str(text) | Value::Markup(text)), ..])
+                if text.is_empty() =>
+            {
+                Ok(value.clone())
             }
             ("_convert", [value @ (Value::Str(text) | Value::Markup(text)), ..])
                 if let Some(kept) = self.0.clean.and_then(|clean| clean(model, name, text)) =>
@@ -3577,8 +3589,19 @@ impl Host for Store {
                 let sql = "SELECT s.value, COALESCE(NULLIF(s.name ->> %s, ''), s.name ->> 'en_US')
                     FROM ir_model_fields_selection s JOIN ir_model_fields f ON f.id = s.field_id
                     WHERE f.model = %s AND f.name = %s ORDER BY s.sequence, s.id";
-                let all = self.ask(sql, &labelled(env, model, name))?;
-                Ok(Value::list(all.into_iter().map(Value::tuple).collect()))
+                let asked = labelled(env, model, name);
+                // Each row of a list has it, and Odoo keeps it too.
+                let key = format!("{asked:?}");
+                let known = self.0.choices.borrow().get(&key).cloned();
+                let all = match known {
+                    Some(all) => all,
+                    None => {
+                        let all = Rc::new(self.ask(sql, &asked)?);
+                        self.0.choices.borrow_mut().insert(key, Rc::clone(&all));
+                        all
+                    }
+                };
+                Ok(Value::list(all.iter().cloned().map(Value::tuple).collect()))
             }
             _ => Err(Exc::not_lowered(format!(
                 "{model}.{name}'s field.{method}()"
@@ -4923,6 +4946,44 @@ impl Store {
             }
         }
         flush(waiting)
+    }
+
+    /// What a method sees of the records that a field has: of several none that is
+    /// archived, unless the context of the field or that of the record says so.
+    fn active(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        name: &str,
+        of: &Records,
+        env: &Rc<Env>,
+    ) -> R<Vec<i64>> {
+        let all = of.ids.to_vec();
+        let archived = self.0.registry.attribute(&of.model, "_active_name");
+        let archived = archived.filter(|archived| !archived.is_empty());
+        let field = self.0.registry.field(model, name);
+        let field = field.filter(|f| matches!(&*f.kind, "one2many" | "many2many"));
+        let (Some(archived), Some(field)) = (archived, field) else {
+            return Ok(all);
+        };
+        let own = field.own.get("context").and_then(|c| c.get("active_test"));
+        let sees_all = match own {
+            Some(own) => own.as_bool() == Some(false),
+            None => {
+                let given = env.context.get(&Value::str("active_test"));
+                given.is_some_and(|given| !given.truthy())
+            }
+        };
+        if sees_all {
+            return Ok(all);
+        }
+        let mut seen = Vec::with_capacity(all.len());
+        for id in all {
+            if self.read(ctx, &of.model, id, archived, env)?.truthy() {
+                seen.push(id);
+            }
+        }
+        Ok(seen)
     }
 
     /// The ids in a one2many of a record.

@@ -10,6 +10,7 @@ import os
 import random
 
 from markupsafe import Markup, escape
+from odoo.tools.translate import code_translations
 
 random.seed(int(os.environ.get("SAID_SEED", "7")))
 field = env["mail.message"]._fields["body"]
@@ -46,4 +47,23 @@ with open(os.environ["SAID_OUT"], "w", encoding="utf-8") as out:
         seen.add(given)
         kept = str(field.convert_to_column(Markup(given), none) or "")
         out.write(json.dumps([given, kept], ensure_ascii=False) + "\n")
+    # What the window of a payment says of instalments, in every language.
+    hint = env["account.payment.register"]._fields["installments_switch_html"]
+    button = {"btn_start": Markup('<span class="installments_switch_button btn btn-link p-0 align-baseline">'), "btn_end": Markup("</span>")}
+    full = "Consider paying the %(btn_start)sfull amount%(btn_end)s."
+    for lines in [
+        ("This is the full amount.", "Consider paying the amount with %(btn_start)searly payment discount%(btn_end)s instead."),
+        ("This is the full amount.", "Consider paying in %(btn_start)sinstallments%(btn_end)s instead."),
+        ("This is the overdue amount.", full),
+        ("This is the next unreconciled installment.", full),
+        ("Total for the installments before %(date)s.", full),
+    ]:
+        for language in sorted(env["res.lang"].with_context(active_test=False).search([]).mapped("code")):
+            known = code_translations.get_python_translations("account", language)
+            given = str(Markup("<br/>").join(known.get(line, line).replace("%(date)s", "02/01/2027") for line in lines) % button)
+            kept = str(hint.convert_to_column(Markup(given), env["account.payment.register"].browse()) or "")
+            assert kept == str(field.convert_to_column(Markup(given), none))
+            if given not in seen:
+                seen.add(given)
+                out.write(json.dumps([given, kept], ensure_ascii=False) + "\n")
 print("SAID", len(seen))

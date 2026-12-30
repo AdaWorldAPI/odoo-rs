@@ -40,7 +40,7 @@ tag\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\timage\tbinary\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t
 doc\twrite_uid\tinteger\t\t\t\t\t\t1\t\t\t\t\t\t\t\t\t\t\t\t\t\t";
 const MODELS: &str =
-    "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\t";
+    "model\torder\trec_name\tactive_name\ndoc\tshown, id\t\t\ntag\tid\t\t\nline\trank, id\t\tactive";
 
 /// The records 1 and 2, each with the tags 1 and 2.
 #[derive(Default)]
@@ -51,6 +51,8 @@ struct Asked {
     broken: Flag<bool>,
     /// What the company has of its own.
     account: RefCell<String>,
+    /// The line 2 is archived.
+    archived: Flag<bool>,
     /// Whether Odoo's filestore is at hand.
     files: Flag<bool>,
 }
@@ -98,7 +100,7 @@ impl Database for Asked {
         let is_there = |id: &i64| (1..=2).contains(id) && !deleted(id);
         let there = || ids(sql).into_iter().filter(is_there);
         let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": [1, 2], "doc_ids": [1, 2], "line_ids": [1, 2] });
-        let rows = if sql.starts_with("SELECT table_name") {
+        let rows = if sql.starts_with("SELECT c.relname::text") {
             vec![
                 column("doc", "account", "jsonb"),
                 column("doc", "code", "varchar"),
@@ -126,7 +128,7 @@ impl Database for Asked {
         } else if sql.starts_with("SELECT id FROM line WHERE \"doc_id\"") {
             vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
         } else if sql.starts_with("SELECT row_to_json") && sql.contains("FROM line") {
-            let line = |id: i64| json!({ "id": id, "active": true, "doc_id": 1, "kind": "shown", "area": "x", "rank": format!("{}", 9 - id) });
+            let line = |id: i64| json!({ "id": id, "active": id != 2 || !self.archived.get(), "doc_id": 1, "kind": "shown", "area": "x", "rank": format!("{}", 9 - id) });
             there().map(|id| vec![Cell::Json(line(id))]).collect()
         } else if sql.starts_with("SELECT row_to_json") {
             there().map(|id| vec![Cell::Json(row(id))]).collect()
@@ -147,6 +149,13 @@ impl Database for Asked {
             } else {
                 Vec::new()
             }
+        } else if sql.starts_with("SELECT id FROM res_company") {
+            vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
+        } else if sql.starts_with(r#"SELECT "account" FROM doc"#) {
+            // The company 9 is gone.
+            vec![vec![Cell::Json(
+                json!({ "1": "first", "2": "other", "9": "gone" }),
+            )]]
         } else if sql.starts_with("SELECT id FROM") {
             there().map(|id| vec![Cell::Int(id)]).collect()
         } else if sql.starts_with("SELECT DISTINCT ON") {
@@ -207,7 +216,7 @@ fn open_in_order(
 ) -> (Rc<Asked>, Store, Ctx) {
     let asked = Rc::new(Asked::default());
     let store = Store::new(Setup {
-        registry: Registry::parse(&fields(), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&fields(), MODELS, "", "").unwrap().into(),
         triggers,
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
@@ -219,6 +228,17 @@ fn open_in_order(
 
 fn docs(ids: &[i64]) -> Value {
     Value::records("doc", ids.to_vec(), common::root())
+}
+
+/// The environment in which what is archived is seen too.
+fn seeing_all(store: &Store) -> Rc<Env> {
+    let mut context = Dict::default();
+    let seen = context.insert(Value::str("active_test"), Value::Bool(false));
+    seen.unwrap();
+    Rc::new(Env {
+        context: Rc::new(context),
+        ..(*store.env()).clone()
+    })
 }
 
 fn dict(name: &str, value: Value) -> Value {
@@ -474,7 +494,7 @@ fn a_default_that_somebody_set_goes_before_that_of_the_field() {
 }
 
 #[test]
-fn what_each_company_has_its_own_of_is_read_again_and_not_written() {
+fn what_each_company_has_its_own_of_is_read_again() {
     let (asked, _, ctx) = open();
     let account = || ops::getitem(&ctx, &docs(&[1]), &Value::str("account")).unwrap();
     asked.account.replace("first".into());
@@ -484,8 +504,55 @@ fn what_each_company_has_its_own_of_is_read_again_and_not_written() {
     let names = Args::new().pos(Value::list(vec![Value::str("account")]));
     ops::call_method(&ctx, &docs(&[1]), "invalidate_recordset", names).unwrap();
     assert!(account().py_eq(&Value::str("second")));
-    let refused = write(&ctx, &[1], "account", Value::str("x")).unwrap_err();
-    assert_eq!(&*refused.kind, "NotLoweredError");
+}
+
+/// Who asks for a relation does not see what is archived, unless the context says so.
+#[test]
+fn what_is_archived_is_not_seen_in_a_relation() {
+    let (asked, store, ctx) = open();
+    asked.archived.set(true);
+    let seen = |env: &Rc<Env>| {
+        let doc = Value::records("doc", vec![1], Rc::clone(env));
+        let lines = ops::getitem(&ctx, &doc, &Value::str("line_ids")).unwrap();
+        match lines {
+            Value::Records(lines) => lines.ids.to_vec(),
+            other => panic!("{other:?}"),
+        }
+    };
+    assert_eq!(seen(&store.env()), [1]);
+    assert_eq!(seen(&seeing_all(&store)), [2, 1]);
+}
+
+/// The others keep theirs, and one whose value is the default is left out.
+#[test]
+fn what_each_company_has_its_own_of_is_written_for_its_company() {
+    for (new, expected) in [
+        ("x", json!({ "1": "x", "2": "other" })),
+        ("set", json!({ "2": "other" })),
+    ] {
+        let (asked, store, ctx) = open();
+        asked.account.replace("first".into());
+        write(&ctx, &[1], "account", Value::str(new)).unwrap();
+        let account = ops::getitem(&ctx, &docs(&[1]), &Value::str("account")).unwrap();
+        assert!(account.py_eq(&Value::str(new)));
+        store.flush_all(&ctx, &store.env()).unwrap();
+        let written = asked.since("UPDATE doc");
+        assert!(written[0].contains(&expected.to_string()), "{written:?}");
+    }
+}
+
+/// What it has already is not written.
+#[test]
+fn the_same_value_for_a_company_is_not_written() {
+    let (asked, store, ctx) = open();
+    asked.account.replace("first".into());
+    write(&ctx, &[1], "account", Value::str("first")).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let written = asked.since("UPDATE doc");
+    assert!(
+        !written.iter().any(|sql| sql.contains("account")),
+        "{written:?}"
+    );
 }
 
 /// What the store says of a field that a class answers for.
@@ -671,7 +738,7 @@ fn a_changed_relation_is_searched_for_before_anything_is_due() {
     let triggers: &Triggers = Box::leak(Box::new(Triggers::parse(&trees).unwrap()));
     let ran = |name: &str, value: Value| {
         let store = Store::new(Setup {
-            registry: Registry::parse(&all, MODELS, "", "").unwrap(),
+            registry: Registry::parse(&all, MODELS, "", "").unwrap().into(),
             triggers: Some(triggers),
             company: 1,
             database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
@@ -1054,7 +1121,8 @@ fn what_was_held_stays_so_beyond_the_first_step() {
     let asked = Rc::new(Asked::default());
     let store = Store::new(Setup {
         registry: Registry::parse(&with_classes(&format!("{FIELDS}\n{grand}")), MODELS, "", "")
-            .unwrap(),
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
@@ -1244,7 +1312,8 @@ fn what_is_due_is_computed_in_its_turn() {
     assert_eq!(ran_after(trees, &["kind"]), ["area", "rank"]);
 
     let (_, store, ctx) = open_with(METHODS);
-    let lines = || match ops::getitem(&ctx, &docs(&[1]), &Value::str("lines")).unwrap() {
+    let doc = Value::records("doc", vec![1], seeing_all(&store));
+    let lines = || match ops::getitem(&ctx, &doc, &Value::str("lines")).unwrap() {
         Value::Records(lines) => lines.ids.to_vec(),
         other => panic!("{other:?}"),
     };
@@ -1269,7 +1338,8 @@ fn conditions_on_inherited_fields_are_optimized_as_one() {
     let more = inherited("code", "char\t") + &inherited("sized", "many2one\ttag");
     let store = Store::new(Setup {
         registry: Registry::parse(&with_classes(&(FIELDS.to_owned() + &more)), MODELS, "", "")
-            .unwrap(),
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::new(Asked::default())),
         ..Setup::default()
@@ -1319,7 +1389,9 @@ fn what_a_record_adds_to_is_made_and_written_with_it() {
     let fields = fields.join("\n") + &code + "{\"inherited\":true}";
     let asked = Rc::new(Asked::default());
     let store = Store::new(Setup {
-        registry: Registry::parse(&with_classes(&fields), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&with_classes(&fields), MODELS, "", "")
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
@@ -1392,7 +1464,7 @@ fn a_session_learns_of_its_user() {
     let mut given = Dict::default();
     given.insert(Value::str("tz"), Value::str("UTC")).unwrap();
     let store = Store::new(Setup {
-        registry: Registry::parse(&fields(), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&fields(), MODELS, "", "").unwrap().into(),
         company: 1,
         context: given,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
@@ -1472,7 +1544,9 @@ fn a_list_with_a_domain_is_ordered_when_it_is_read() {
     assert!(FIELDS.contains(rank));
     let fields = FIELDS.replace(rank, &format!("{rank},doc_id.code"));
     let store = Store::new(Setup {
-        registry: Registry::parse(&with_classes(&fields), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&with_classes(&fields), MODELS, "", "")
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::new(Asked::default())),
         ..Setup::default()
@@ -1483,6 +1557,61 @@ fn a_list_with_a_domain_is_ordered_when_it_is_read() {
     let lines = ops::getitem(&ctx, &docs(&[1]), &Value::str("lines")).unwrap();
     assert_eq!(ruff_python_polyfill::format::repr(&lines), "line(1, 2)");
     assert_eq!(RAN.get(), 2);
+}
+
+/// What came along with a record is read by nobody who may not: they are asked when
+/// they read it, as if it were not there yet.
+#[test]
+fn what_came_along_is_not_everybodys_to_read() {
+    thread_local! {
+        static ASKED: RefCell<Vec<i64>> = const { RefCell::new(Vec::new()) };
+    }
+    const METHODS: &[Method] = &[Method {
+        model: "",
+        name: "check_access",
+        f: |_, args| {
+            let Value::Records(of) = &args.pos[0] else {
+                panic!("{:?}", args.pos);
+            };
+            if &*of.model == "tag" {
+                ASKED.with(|all| all.borrow_mut().extend(of.ids.iter()));
+            }
+            match &*of.model == "tag" && of.ids.contains(&2) {
+                true => Err(Exc::new("odoo.exceptions.AccessError", "not this one")),
+                false => Ok(Value::None),
+            }
+        },
+    }];
+    let (database, _store, ctx) = open_with(METHODS);
+    let asked = || ASKED.with(|all| std::mem::take(&mut *all.borrow_mut()));
+    let user = Rc::new(Env::default());
+    let of = |model: &str, id, env: &Rc<Env>, name: &str| {
+        let one = Value::records(model, vec![id], Rc::clone(env));
+        ops::getitem(&ctx, &one, &Value::str(name))
+    };
+    of("doc", 1, &user, "tag_ids").unwrap();
+    of("tag", 1, &user, "code").unwrap();
+    // Both came with one statement.
+    let read = |sql: &String| sql.starts_with("SELECT row_to_json") && sql.contains("FROM tag");
+    let statements = || {
+        database
+            .statements
+            .borrow()
+            .iter()
+            .filter(|s| read(s))
+            .count()
+    };
+    assert_eq!((asked(), statements()), (vec![1], 1));
+    // It stays so when somebody asks again.
+    for _ in 0..2 {
+        let refused = of("tag", 2, &user, "code").unwrap_err();
+        assert_eq!(&*refused.kind, "odoo.exceptions.AccessError");
+        assert_eq!(asked(), [2]);
+    }
+    of("tag", 1, &user, "code").unwrap();
+    assert!(asked().is_empty());
+    of("tag", 2, &common::root(), "code").unwrap();
+    assert_eq!((asked(), statements()), (Vec::new(), 1));
 }
 
 /// Who is no superuser is asked whether they may, where Odoo asks: before a
@@ -1700,7 +1829,7 @@ fn the_store_goes_with_what_it_keeps() {
     let registry = |models: &str| Registry::parse(&fields(), models, "", "").unwrap();
     let models = "model\torder\trec_name\tactive_name\tonchange\ndoc\tid\t\t\t{\"code\": [\"\"]}";
     let store = Store::new(Setup {
-        registry: registry(models),
+        registry: registry(models).into(),
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
@@ -1722,7 +1851,8 @@ fn a_computed_list_of_a_form_is_computed_again() {
     let picked = "\ndoc\tpicked\tone2many\tline\tdoc_id\t\t\t_picked\t\t\t\t\t\t\t\t\tkind";
     let store = Store::new(Setup {
         registry: Registry::parse(&with_classes(&(FIELDS.to_owned() + picked)), MODELS, "", "")
-            .unwrap(),
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
         ..Setup::default()
@@ -1755,7 +1885,9 @@ fn a_computed_list_of_a_form_is_computed_again() {
 fn a_document_of_the_database_is_markup() {
     let html = FIELDS.replace("doc\tcode\tchar\t", "doc\tcode\thtml\t");
     let store = Store::new(Setup {
-        registry: Registry::parse(&with_classes(&html), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&with_classes(&html), MODELS, "", "")
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
         ..Setup::default()

@@ -1,20 +1,21 @@
 //! The addresses, and who may ask for them.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use axum::extract::{Path, Query, State};
+use axum::extract::{OriginalUri, Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode, Uri};
 use axum::middleware::map_response;
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::Router;
 use lance_graph_contract::rbac::Operation;
-use od_invoice::read::Kind;
+use od_invoice::read::{Kind, Wanted};
 use ogar_auth::user::AuthenticatedUser;
 use serde::Deserialize;
 use web_login::{routes_with, urlencode, Admit, Login, OidcHttp};
 
-use crate::odoo::{Failed, Odoo, Pressed, Wanted};
+use crate::odoo::{Failed, Odoo, Pressed, Sent};
 use crate::pages::{self, Conf, Place, Shelf, Way, WAYS};
 use crate::rights::{Rights, READ};
 use crate::settings::Settings;
@@ -56,7 +57,7 @@ pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String
     let login = Login::new(settings.login, http).map_err(|e| e.to_string())?;
     let login = Arc::new(login);
     let site = Arc::new(Site {
-        odoo: Odoo::new(settings.database, settings.filestore),
+        odoo: Odoo::new(settings.database, settings.filestore, settings.storage),
         login: Arc::clone(&login),
         rights,
         conf,
@@ -271,15 +272,14 @@ async fn moves(
         company,
         domain: serde_json::json!([{ "tuple": ["move_type", "in", types] }]),
         columns: names(&columns),
-        offset: (place.page - 1) * LINES,
         // One more says whether there is another page.
-        limit: LINES + 1,
+        range: ((place.page - 1) * LINES, LINES + 1),
         open: place.open,
         form: names(&form),
         buttons: deeds.any(|deed| site.may_press(&reader.who, deed)),
     };
     let found = site.odoo.moves(reader.user, wanted).await;
-    let mut found = found.map_err(|e| failed(&e))?.ok_or_else(nothing)?;
+    let (companies, mut found) = found.map_err(|e| failed(&e))?.ok_or_else(nothing)?;
     let lines = LINES as usize;
     let more = found.listed.rows.len() > lines && place.page < PAGES;
     found.listed.rows.truncate(lines);
@@ -290,7 +290,7 @@ async fn moves(
     let shown = pages::Moves {
         place: &place,
         shelves: &site.conf.shelves,
-        companies: &found.companies,
+        companies: &companies,
         listed: &found.listed,
         more,
         open: found.open.as_ref().map(|one| (one, &form[..])),
@@ -308,13 +308,31 @@ fn from_here(headers: &HeaderMap) -> bool {
     from.is_some_and(|from| from.as_bytes() == b"same-origin")
 }
 
+/// What a form says of the window that a button opened, and nothing if the form is that
+/// of a button.
+fn sent(form: &str) -> Option<Sent> {
+    let form = format!("/?{form}").parse().ok()?;
+    let Query(mut fields) = Query::<BTreeMap<String, String>>::try_from_uri(&form).ok()?;
+    let answer = fields.remove("answer");
+    if fields.contains_key("steps") {
+        fields.remove("again");
+        let does = answer;
+        return Some(Sent::Wizard { fields, does });
+    }
+    // Only the boxes that are ticked are sent.
+    let boxes = fields.into_keys().map(|name| (name, true.into()));
+    answer.map(|_| Sent::Boxes(boxes.collect()))
+}
+
 /// A button of a move. Whoever may not press it learns no more than that there is
 /// nothing; whether the move has it is Odoo's to say.
 async fn press(
     State(site): Shared,
     Path((company, shelf, id, deed)): Path<(i32, String, i32, String)>,
     Query(asked): Query<Asked>,
+    OriginalUri(uri): OriginalUri,
     headers: HeaderMap,
+    form: String,
 ) -> Result<Response, Response> {
     if !from_here(&headers) {
         return Err(notice(
@@ -347,7 +365,8 @@ async fn press(
     let known = site.conf.deeds.iter().find(|known| **known == deed);
     let known = known.filter(|deed| site.may_press(&reader.who, deed));
     let deed = known.ok_or_else(nothing)?.clone();
-    let done = site.odoo.press(reader.user, company, id, deed).await;
+    let done = site.odoo.press(reader.user, company, id, deed, sent(&form));
+    let done = done.await;
     let done = done.map_err(|e| failed_at(&e, Some(&back)))?;
     let told =
         |status, title, text: &str| Ok(page(status, pages::notice(title, text, Some(&back))));
@@ -359,6 +378,25 @@ async fn press(
                  Ob der Beleg gebucht ist, zeigt sein Status."
             );
             told(StatusCode::OK, "Odoo fragt nach", &text)
+        }
+        Pressed::Asks(question) => {
+            let html = pages::question(&question, &uri.to_string(), &back);
+            Ok(page(StatusCode::OK, html))
+        }
+        // Where the lists have it.
+        Pressed::Shows(id, kind) => {
+            let has = |shelf: &&Shelf| shelf.types.contains(&kind);
+            let to = site.conf.shelves.iter().find(has).map(|shelf| Place {
+                shelf: shelf.key.clone(),
+                page: 1,
+                open: Some(id),
+                ..place.clone()
+            });
+            Ok(see(&to.map_or(back, |to| to.href())))
+        }
+        Pressed::Fills(window, said) => {
+            let html = pages::wizard(&window, said.as_deref(), &uri.to_string(), &back);
+            Ok(page(StatusCode::OK, html))
         }
         Pressed::Gone => told(
             StatusCode::CONFLICT,
@@ -464,5 +502,40 @@ async fn asset(Path(path): Path<String>) -> Response {
     match path.ends_with(".css") {
         true => ([(header::CONTENT_TYPE, CSS)], PAPER).into_response(),
         false => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A button sends nothing, and an answer says that it is one.
+    #[test]
+    fn an_answer_is_told_from_a_button() {
+        assert_eq!(sent(""), None);
+        assert_eq!(sent("force_post=on"), None);
+        assert_eq!(sent("answer="), Some(Sent::Boxes(Vec::new())));
+        let ticked = vec![("ignore_abnormal_amount".to_owned(), true.into())];
+        let ticked = Some(Sent::Boxes(ticked));
+        assert_eq!(sent("ignore_abnormal_amount=on&answer="), ticked);
+    }
+
+    #[test]
+    fn a_window_that_is_filled_in_is_sent_as_a_whole() {
+        let fields = [("steps", "[]"), ("communication", "R\u{e4}te & mehr")];
+        let fields = fields.map(|(name, value)| (name.to_owned(), value.to_owned()));
+        let fields = BTreeMap::from(fields);
+        let form = "steps=%5B%5D&communication=R%C3%A4te+%26+mehr";
+        for (button, does) in [
+            ("answer=refund_moves", Some("refund_moves")),
+            ("again=", None),
+        ] {
+            let fields = fields.clone();
+            let expected = Some(Sent::Wizard {
+                fields,
+                does: does.map(str::to_owned),
+            });
+            assert_eq!(sent(&format!("{form}&{button}")), expected);
+        }
     }
 }

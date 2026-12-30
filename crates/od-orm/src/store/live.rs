@@ -6,7 +6,7 @@
 //! and after an error it is of no more use, as in Odoo.
 
 use std::cell::{Cell as Flag, OnceCell, RefCell};
-use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
 use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Records, Value, R};
@@ -48,6 +48,12 @@ pub(super) struct Live {
     whole: RefCell<HashSet<Place>>,
     /// The lists that were read, by the record that has them.
     seen: RefCell<HashSet<Place>>,
+    /// By model, the records that were found with each: Odoo reads them together
+    /// when it reads one.
+    beside: RefCell<HashMap<String, HashMap<i64, Rc<[i64]>>>>,
+    /// Records that came along with another one, and that nobody read yet: whether
+    /// the user may is still to be asked.
+    unasked: RefCell<HashSet<(String, i64)>>,
     /// Records that may differ from their row.
     touched: RefCell<BTreeSet<(String, i64)>>,
     /// Records that `write` was called on, and the user who called it: Odoo
@@ -88,6 +94,8 @@ impl Live {
             kept: RefCell::default(),
             whole: RefCell::default(),
             seen: RefCell::default(),
+            beside: RefCell::default(),
+            unasked: RefCell::default(),
             touched: RefCell::default(),
             written: RefCell::default(),
             defaults: RefCell::default(),
@@ -103,7 +111,61 @@ impl Live {
         if let Some(failed) = self.failed.borrow().clone() {
             return Err(failed);
         }
-        Ok(self.database.query(sql)?)
+        let rows = self.database.query(sql)?;
+        if let Some(table) = finds_records(sql) {
+            let ids = rows.rows.iter().map(|row| match &**row {
+                [Cell::Int(id)] => Some(*id),
+                _ => None,
+            });
+            if let Some(ids) = ids.collect::<Option<Vec<_>>>() {
+                let of = self.models.iter().filter(|(_, known)| *known == table);
+                of.for_each(|(model, _)| self.together(model, &ids));
+            }
+        }
+        Ok(rows)
+    }
+
+    /// Say that these records of a model were found together.
+    fn together(&self, model: &str, ids: &[i64]) {
+        if ids.len() < 2 {
+            return;
+        }
+        let all: Rc<[i64]> = ids.into();
+        let mut beside = self.beside.borrow_mut();
+        let of = beside.entry(model.to_owned()).or_default();
+        of.extend(ids.iter().map(|id| (*id, Rc::clone(&all))));
+    }
+
+    /// Whether a record only came along with another one so far.
+    pub(super) fn came_along(&self, model: &str, id: i64) -> bool {
+        let unasked = self.unasked.borrow();
+        !unasked.is_empty() && unasked.contains(&(model.to_owned(), id))
+    }
+
+    /// Somebody reads this record who may.
+    pub(super) fn may_be_read(&self, model: &str, id: i64) {
+        let mut unasked = self.unasked.borrow_mut();
+        if !unasked.is_empty() {
+            unasked.remove(&(model.to_owned(), id));
+        }
+    }
+
+    /// One record and those that were found with it, as far as nobody read them.
+    fn with_others(&self, model: &str, id: i64) -> Vec<i64> {
+        let beside = self.beside.borrow();
+        let all = beside.get(model).and_then(|of| of.get(&id));
+        let kept = self.kept.borrow();
+        let kept = kept.get(model);
+        let is_new = |other: &&i64| {
+            **other > 0 && **other != id && !kept.is_some_and(|kept| kept.contains_key(other))
+        };
+        let all = all.into_iter().flat_map(|all| {
+            // Those that come after it first.
+            let at = all.iter().position(|other| *other == id).unwrap_or(0);
+            all[at..].iter().chain(&all[..at])
+        });
+        let others = all.filter(is_new).copied().take(AT_ONCE - 1);
+        std::iter::once(id).chain(others).collect()
     }
 
     /// Run a statement that writes one row of a table.
@@ -171,6 +233,8 @@ impl Live {
         self.failed.borrow_mut().take();
         self.kept.borrow_mut().clear();
         self.whole.borrow_mut().clear();
+        self.beside.borrow_mut().clear();
+        self.unasked.borrow_mut().clear();
         self.seen.borrow_mut().clear();
         self.touched.borrow_mut().clear();
         self.written.borrow_mut().clear();
@@ -209,8 +273,10 @@ impl Live {
                 .map(|table| format!("'{table}'"))
                 .collect();
             let rows = self.run(&format!(
-                "SELECT table_name::text, column_name::text, udt_name::text FROM information_schema.columns
-                  WHERE table_schema = current_schema() AND table_name IN ({}) ORDER BY table_name, column_name",
+                "SELECT c.relname::text, a.attname::text, t.typname::text
+                   FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid JOIN pg_type t ON t.oid = a.atttypid
+                  WHERE c.relnamespace = current_schema::regnamespace AND c.relkind IN ('r', 'v', 'm', 'f', 'p')
+                    AND a.attnum > 0 AND NOT a.attisdropped AND c.relname IN ({})",
                 tables.join(", ")
             ))?;
             let mut tables: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
@@ -229,6 +295,20 @@ impl Live {
             .get()
             .and_then(|known| known.get(table?.as_str())))
     }
+}
+
+/// How many records Odoo reads at once.
+const AT_ONCE: usize = 1000;
+
+/// The table of a search for records as Odoo writes it, `SELECT "t"."id" FROM "t"`
+/// and what follows.
+fn finds_records(sql: &str) -> Option<&str> {
+    let (table, rest) = sql
+        .trim_start()
+        .strip_prefix("SELECT \"")?
+        .split_once('"')?;
+    let rest = rest.strip_prefix(".\"id\" FROM \"")?.strip_prefix(table)?;
+    rest.starts_with('"').then_some(table)
 }
 
 /// Whether a many2many field has a domain that is asked for when it is read. One
@@ -396,6 +476,19 @@ impl Store {
         if ids.is_empty() || live.columns(model)?.is_none() {
             return Ok(());
         }
+        let ids = &match ids {
+            [id] => {
+                let all = live.with_others(model, *id);
+                let rows = self.0.rows.borrow();
+                let rows = rows.get(model);
+                let is_known = |id: &i64| rows.is_some_and(|rows| rows.contains_key(id));
+                let others = all[1..].iter().filter(|id| !is_known(id));
+                let others = others.map(|id| (model.to_owned(), *id));
+                live.unasked.borrow_mut().extend(others);
+                all
+            }
+            ids => ids.to_vec(),
+        };
         let read = |fields: &mut dyn Iterator<Item = &(&str, &Field, String)>| -> R<Vec<Json>> {
             let columns = fields.map(|(name, _, sql)| format!(", {sql} AS \"{name}\""));
             let rows = live.run(&format!(
@@ -450,6 +543,9 @@ impl Store {
             let kept = kept.or_default();
             for (name, field, _) in &fields {
                 let value = decode(field, &row[*name])?;
+                if let Some(Value::Records(all)) = &value {
+                    live.together(&all.model, &all.ids);
+                }
                 kept.insert((*name).to_owned(), value.clone());
                 self.take(model, id, name, value);
             }
@@ -647,6 +743,84 @@ impl Store {
         self.take(model, id, &own, decode(field, &value)?);
         let slot = self.slot(model, id, &own);
         Ok(slot.map_or_else(|| Self::empty(field, env), |slot| slot.shown(field, env)))
+    }
+
+    /// Set a company dependent field for the company of `env`.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn assign_of_company(
+        &self,
+        ctx: &Ctx,
+        live: &Live,
+        model: &str,
+        id: i64,
+        field: &Field,
+        value: &Value,
+        env: &Rc<Env>,
+    ) -> R<()> {
+        let name = &field.name;
+        // What leads to a record is followed from its other side too.
+        if !field.comodel.is_empty() {
+            return Err(Exc::not_lowered(format!(
+                "writing {model}.{name}, a record that each company has its own of"
+            )));
+        }
+        let value = self.convert(ctx, &single(model, id, env), name, value)?;
+        if self.of_company(live, model, id, field, env)?.py_eq(&value) {
+            return Ok(());
+        }
+        let own = of_company(name, env.company.unwrap_or(self.0.company));
+        self.put_slot(model, id, &own, Slot::of(Some(field), value));
+        self.mark_after(model, id, name);
+        Ok(())
+    }
+
+    /// What the column of a company dependent field has when these companies have
+    /// new values. It says nothing of a company whose value is the default, as
+    /// Odoo's `_write_multi` leaves it out, nor of one that is gone.
+    fn of_companies(
+        &self,
+        ctx: &Ctx,
+        live: &Live,
+        model: &str,
+        id: i64,
+        field: &Field,
+        new: Map<String, Json>,
+    ) -> R<Json> {
+        let table = self.0.registry.table(model);
+        let sql = format!("SELECT \"{}\" FROM {table} WHERE id = {id}", field.name);
+        let rows = live.run(&sql)?;
+        let mut all = match rows.rows.first().and_then(|row| row.first()) {
+            Some(Cell::Json(Json::Object(all))) => all.clone(),
+            _ => Map::new(),
+        };
+        all.extend(new);
+        let companies = ids_of(live.run("SELECT id FROM res_company ORDER BY id")?)?;
+        let mut kept = Map::new();
+        for company in companies {
+            let Some(value) = all.remove(&company.to_string()) else {
+                continue;
+            };
+            let defaults = self.defaults_of(live, company, SUPERUSER)?;
+            let default = defaults.get(&(model.to_owned(), field.name.clone()));
+            let default = decode(field, default.unwrap_or(&Json::Null))?;
+            let default = default.unwrap_or(Value::Bool(false));
+            let default = self.encode(ctx, model, id, field, &default)?;
+            let same = match (value.as_i64(), default.as_i64()) {
+                // A float has not every whole number.
+                (Some(a), Some(b)) => a == b,
+                _ => match (value.as_f64(), default.as_f64()) {
+                    (Some(a), Some(b)) => a.total_cmp(&b).is_eq(),
+                    _ => value == default,
+                },
+            };
+            if !same {
+                kept.insert(company.to_string(), value);
+            }
+        }
+        Ok(match kept.is_empty() {
+            true => Json::Null,
+            false => Json::Object(kept),
+        })
     }
 
     /// The language of an environment, for a stored text that English is not the
@@ -1088,16 +1262,22 @@ impl Store {
         let kept = kept.get(model).and_then(|kept| kept.get(&id));
         let mut out = Vec::new();
         for (name, slot) in &row.slots {
-            let Some(field) = self.0.registry.field(model, name) else {
+            let (of, company) = match name.split_once('@') {
+                Some((of, company)) => (of, Some(company)),
+                None => (&**name, None),
+            };
+            let Some(field) = self.0.registry.field(model, of) else {
                 continue;
             };
-            let has_place =
-                field.relation.is_some() || columns.is_some_and(|c| c.contains_key(name));
+            let has_place = field.relation.is_some() || columns.is_some_and(|c| c.contains_key(of));
+            // A text in another language is only read.
+            let elsewhere = company.is_some() != field.company_dependent;
             if !row.present
                 || slot.state != State::Current
                 || !field.stored
                 || !has_place
-                || field.company_dependent
+                || elsewhere
+                || company.is_some() && slot.loaded
                 || LOG.contains(&name.as_str())
             {
                 continue;
@@ -1150,8 +1330,16 @@ impl Store {
     fn store_row(&self, ctx: &Ctx, live: &Live, model: &str, id: i64, new: bool) -> R<()> {
         let table = self.0.registry.table(model);
         let (mut row, mut relations) = (Map::new(), Vec::new());
+        let mut of_companies: BTreeMap<&str, Map<String, Json>> = BTreeMap::new();
         let unwritten = self.unwritten(live, model, id)?;
         for (name, value) in &unwritten {
+            if let Some((of, company)) = name.split_once('@') {
+                let value = value.as_ref().unwrap_or(&Value::None);
+                let value = self.encode(ctx, model, id, self.known(model, of)?, value)?;
+                let all = of_companies.entry(of).or_default();
+                all.insert(company.to_owned(), value);
+                continue;
+            }
             let field = self.known(model, name)?;
             if NOT_READ.contains(&field.kind.as_str()) {
                 return Err(Exc::not_lowered(format!("writing {model}.{name}")));
@@ -1181,6 +1369,11 @@ impl Store {
                 value => value,
             };
             row.insert(name.clone(), value);
+        }
+        for (name, new) in of_companies {
+            let field = self.known(model, name)?;
+            let all = self.of_companies(ctx, live, model, id, field, new)?;
+            row.insert(name.to_owned(), all);
         }
         // Whoever called `write` on it wrote it, and the session what it computed.
         // It stays noted until the row is written, for a write that fails and
@@ -1329,9 +1522,11 @@ impl Store {
         };
         for id in touched {
             let unwritten = self.unwritten(live, model, id)?;
+            // Of each company, when the field has a value for each.
+            let of = |name: &str| name.split('@').next().map(str::to_owned);
             if unwritten
                 .iter()
-                .any(|(name, _)| names.iter().any(|n| **n == **name))
+                .any(|(name, _)| names.iter().any(|n| of(name).as_deref() == Some(&**n)))
             {
                 return Ok(true);
             }

@@ -10,6 +10,7 @@
 {%- when Part::Link with { slot, title } -%}
 <a href="#" data-oe-model="{{ slot.target.class }}" data-oe-id="{{ slot.target.id }}">{{ title|text|safe }}</a>
 {%- when Part::Break -%}<br>
+{%- when Part::Switch with (caption) -%}<span class="installments_switch_button btn btn-link p-0 align-baseline">{{ caption|text|safe }}</span>
 {%- endmatch -%}
 {%- endfor -%}
 {%- match frame -%}

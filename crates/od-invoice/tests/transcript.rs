@@ -32,6 +32,7 @@ fn again(step: &Json) -> (String, usize) {
         today: Date::parse(step["today"].as_str().unwrap()).unwrap(),
         python_minor: u8::try_from(step["python"].as_u64().unwrap()).unwrap(),
         filestore: None,
+        near: None,
         offline: false,
     };
     let replay = Rc::new(Replay::new(step["asked"].as_array().unwrap()).unwrap());

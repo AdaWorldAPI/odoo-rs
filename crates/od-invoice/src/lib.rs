@@ -20,6 +20,7 @@ mod i18n;
 mod locale;
 mod mail;
 pub mod note;
+pub mod question;
 mod qweb;
 pub mod read;
 pub mod said;
@@ -27,10 +28,12 @@ mod server;
 mod tables;
 pub mod transcript;
 pub mod when;
+pub mod wizard;
 
 use std::collections::BTreeSet;
 use std::fmt;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use od_orm::database::{decode_json, Cell, Database, Failure};
 use od_orm::{Field, Registry, Setup, Store};
@@ -135,10 +138,12 @@ pub enum Action {
     Cancel(Vec<i32>),
     Unlink(Vec<i32>),
     /// A button of the form of a move, by the method that it calls, with the
-    /// context that the form gives it ([`buttons`]). It must have the button.
+    /// context that the form gives it ([`buttons`]). It must have the button. An
+    /// `answer` is for the window that it opens ([`question`], [`wizard`]).
     Button {
         id: i32,
         name: String,
+        answer: Option<buttons::Answer>,
     },
     /// `account.move.line.reconcile`, of journal items with each other.
     Reconcile(Vec<i32>),
@@ -196,6 +201,9 @@ pub struct Context {
     /// Answer what Odoo asks another server as where there is no network.
     /// Otherwise such a question is an error that names the server.
     pub offline: bool,
+    /// The hot tier that is asked before the database, for what is only read. It is
+    /// the caller's to begin it with the transaction.
+    pub near: Option<&'static Near>,
 }
 
 /// Why nothing was done.
@@ -287,8 +295,10 @@ pub fn observe(
     observe_near(tx, context, None, action, watch)
 }
 
+pub use od_lanes::Hot;
+
 /// The tables in the lanes, for the sessions of a process.
-pub type Near = std::sync::Arc<std::sync::Mutex<od_lanes::Hot>>;
+pub type Near = std::sync::Arc<std::sync::Mutex<Hot>>;
 
 /// The same with the hot tier `near` in front of the database: of rows that
 /// nobody wrote it answers ([`od_lanes::Hot`]). It is the caller's to begin it
@@ -303,12 +313,12 @@ pub fn observe_near(
     did(tx, context, near, action, watch).map(|did| did.ids)
 }
 
-/// The same, with the name of what Odoo's client opens then.
+/// The same, with what Odoo's client opens then.
 fn perform_and(
     tx: &mut Transaction<'_>,
     context: Context,
     action: &Action,
-) -> Done<Option<String>> {
+) -> Done<Option<buttons::Window>> {
     did(tx, context, None, action, |_, _| {}).map(|did| did.window)
 }
 
@@ -319,7 +329,7 @@ fn did(
     action: &Action,
     watch: impl FnMut(&str, &Result<od_orm::database::Rows, Failure>),
 ) -> Done<Did> {
-    let near = near.cloned();
+    let near = near.or(context.near).cloned();
     let program = |database| done(&tiers(near, database), context, action).map_err(Raised::from);
     let did = server::serve(tx, context.filestore, program, watch);
     let did = did.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
@@ -329,8 +339,8 @@ fn did(
 /// What an action came to.
 struct Did {
     ids: Vec<i32>,
-    /// What Odoo's client opens after a button, by its name.
-    window: Option<String>,
+    /// What Odoo's client opens after a button.
+    window: Option<buttons::Window>,
 }
 
 fn tiers(near: Option<Near>, database: Rc<dyn Database>) -> Rc<dyn Database> {
@@ -404,7 +414,9 @@ fn within<T: Send>(
     of: &[i32],
     program: impl FnOnce(&Session, &dyn Fn(&[i32]) -> Done<()>) -> Done<T> + Send,
 ) -> Done<T> {
+    let near = context.near.cloned();
     let program = |database: Rc<dyn Database>| {
+        let database = tiers(near, database);
         let company = match company {
             Some(company) => company,
             None => company_of(&*database, context.user, &Action::Post(of.to_vec()))?,
@@ -613,7 +625,7 @@ fn kept(model: &str, field: &str, text: &str) -> Option<String> {
         return Some(text.to_owned());
     }
     match (model, field) {
-        ("mail.message", "body") => said::cleaned(text),
+        ("mail.message", "body") | (REGISTER, "installments_switch_html") => said::cleaned(text),
         ("account.move.send.wizard", "body") => body::cleaned(text),
         _ => None,
     }
@@ -636,8 +648,11 @@ impl Session {
         let companies = Value::list(vec![Value::Int(company.into())]);
         quiet.insert(Value::str("allowed_company_ids"), companies)?;
         let tables = tables::of(installed).map_err(ActionError::Unsupported)?;
-        let mut registry = tables.registry().map_err(ActionError::Unsupported)?;
-        registry.extend(own_fields(&**database)?);
+        let mut registry = tables.registry();
+        let own = own_fields(&**database)?;
+        if !own.is_empty() {
+            Arc::make_mut(&mut registry).extend(own);
+        }
         let store = Store::new(Setup {
             registry,
             triggers: Some(&tables.triggers),
@@ -707,7 +722,7 @@ impl Session {
         Ok(Did { ids, window })
     }
 
-    fn act_and(&self, action: &Action, window: &mut Option<String>) -> R<Vec<i32>> {
+    fn act_and(&self, action: &Action, window: &mut Option<buttons::Window>) -> R<Vec<i32>> {
         let (model, ids) = action.records();
         let records = self.records(model, ids);
         let act = |args| {
@@ -764,8 +779,8 @@ impl Session {
                 act(all)?;
                 Ok(ids.to_vec())
             }
-            Action::Button { name, .. } => {
-                *window = buttons::press(self, &records, name)?;
+            Action::Button { name, answer, .. } => {
+                *window = buttons::press(self, &records, name, answer.as_ref())?;
                 Ok(ids.to_vec())
             }
             Action::Post(_)
@@ -891,6 +906,30 @@ impl Session {
 
     fn call(&self, of: &Value, method: &'static str, args: Args) -> R {
         ops::call_method(&self.ctx, of, method, args)
+    }
+
+    /// The same records with more context.
+    fn with_context(&self, records: &Value, more: &Value) -> R {
+        let Value::Dict(more) = more else {
+            return Err(Exc::type_error("a context"));
+        };
+        let more = more.borrow();
+        let mut args = Args::new();
+        for (name, value) in &more.map {
+            let Value::Str(name) = &name.0 else {
+                return Err(Exc::type_error("a context"));
+            };
+            args = args.kw(name, value.clone());
+        }
+        self.call(records, "with_context", args)
+    }
+
+    /// The language of the user, or nothing.
+    fn language(&self) -> String {
+        match self.store.env().context.get(&Value::str("lang")) {
+            Some(Value::Str(language)) => language.to_string(),
+            _ => String::new(),
+        }
     }
 
     fn ids(&self, records: &Value) -> R<Vec<i32>> {

@@ -133,7 +133,7 @@ pub(crate) struct Dependent {
 type Id = (String, String);
 
 /// The fields of every model, and what depends on each.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Registry {
     models: BTreeMap<String, BTreeMap<String, Field>>,
     dependents: BTreeMap<Id, Vec<Dependent>>,

@@ -545,7 +545,7 @@ mod tests {
         let functions = functions(true);
         let store = Store::new(od_orm::Setup {
             functions,
-            registry: crate::registry().unwrap(),
+            registry: crate::registry().unwrap().into(),
             ..Default::default()
         });
         let ctx = Ctx::new(store.host(), od_generated::METHODS, 12);

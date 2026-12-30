@@ -7,6 +7,7 @@ use std::collections::VecDeque;
 use od_orm::database::{Cell, Database, Failure, Rows};
 use serde_json::{json, Value as Json};
 
+use crate::buttons::Answer;
 use crate::{Action, Bank, Given, Line, Press};
 
 fn id(of: &Json) -> Option<i32> {
@@ -36,7 +37,13 @@ impl Action {
     ///   `["delete", id]`.
     /// - `["post", [ids]]`, and so `reset`, `cancel`, `unlink`, and of journal
     ///   items `reconcile` and `unreconcile`.
-    /// - `["press", id, "action_post"]`: a button of the form of a move.
+    /// - `["press", id, "action_post"]`: a button of the form of a move, and with
+    ///   `{"ignore_abnormal_amount": true}` or `{}` after it the window that asks
+    ///   first is confirmed, with this box ticked or none. With
+    ///   `{"steps": [{"amount": 5.0}], "does": "action_create_payments"}` the window of
+    ///   a payment or of a credit note is filled in: what somebody changes there, one
+    ///   after the other, and the method of the button that is pressed at the end, or
+    ///   `null` where Odoo refused a change.
     /// - `["reverse", [ids], {values}, anew]` and `["pay", [ids], {values}]`,
     ///   with the values of the wizard.
     /// - `["payment", {"company": id}, {values}]`: a new payment;
@@ -61,6 +68,20 @@ impl Action {
             return Some(Self::Button {
                 id: id(of.get(1)?)?,
                 name: of.get(2)?.as_str()?.to_owned(),
+                answer: match of.get(3) {
+                    Some(Json::Object(of)) if of.contains_key("steps") => {
+                        let steps = of["steps"].as_array()?.iter().map(given);
+                        let steps = steps.collect::<Option<_>>()?;
+                        // Without a method Odoo refused one of the changes.
+                        Some(match of.get("does")?.as_str() {
+                            Some(does) => Answer::Do(steps, does.to_owned()),
+                            None => Answer::Change(steps),
+                        })
+                    }
+                    Some(boxes @ Json::Object(_)) => Some(Answer::Boxes(given(boxes)?)),
+                    // Odoo's refusal can stand there too.
+                    _ => None,
+                },
             });
         }
         if first.as_str() == Some("payment") {

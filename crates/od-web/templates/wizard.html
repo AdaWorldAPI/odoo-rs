@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ window.title }}</title><link rel="stylesheet" href="/static/document.css"></head>
+<body class="notice wizard"><h1>{{ window.title }}</h1>
+{%- if let Some(told) = told %}
+<p class="told" role="alert">{{ told }}</p>
+{%- endif %}
+{%- if let Some(warning) = window.warning %}
+<p class="told" role="alert">{{ warning }}</p>
+{%- endif %}
+<form method="post" action="{{ href }}">
+<input type="hidden" name="steps" value="{{ window.steps }}">
+{#- What Enter presses. -#}
+<button type="submit" name="again" class="first" tabindex="-1" aria-hidden="true"></button>
+{%- for entry in window.entries %}
+{%- match entry %}
+{%- when Entry::Said with (said) %}
+<p class="told">{{ said }}</p>
+{%- when Entry::Field with (field) %}
+<div class="field">
+{%- match field.input %}
+{%- when None %}
+<span class="caption">{{ field.caption }}</span> <span>{{ field.text }}</span>
+{%- when Some(Input::Press(_)) %}
+<span></span> <span>{{ field.text }} <button type="submit" name="{{ field.name }}" class="link">Betrag übernehmen</button></span>
+{%- when Some(input) %}
+<label for="{{ field.name }}">{{ field.caption }}</label>
+{%- match input %}
+{%- when Input::Text with (value) %}
+<input id="{{ field.name }}" name="{{ field.name }}" value="{{ value }}"{% if field.required %} required{% endif %}>
+{%- when Input::Number with (value) %}
+<input id="{{ field.name }}" name="{{ field.name }}" value="{{ value }}" type="number" step="any" required>
+{%- when Input::Day with (value) %}
+<input id="{{ field.name }}" name="{{ field.name }}" value="{{ value }}" type="date" required>
+{%- when Input::Tick with (ticked) %}
+<input id="{{ field.name }}" name="{{ field.name }}" type="checkbox"{% if ticked %} checked{% endif %}>
+{%- when Input::One with (all) %}
+<select id="{{ field.name }}" name="{{ field.name }}"{% if field.required %} required{% endif %}>
+{%- for (key, said, now) in all %}<option value="{{ key }}"{% if now %} selected{% endif %}>{{ said }}</option>{% endfor -%}
+</select>
+{%- when Input::Press(_) %}
+{%- endmatch %}
+{%- endmatch %}
+</div>
+{%- endmatch %}
+{%- endfor %}
+<p class="answers">{%- for (method, caption) in window.does %}<button type="submit" name="answer" value="{{ method }}"{% if !loop.first %} class="other"{% endif %}>{{ caption }}</button> {% endfor -%}<button type="submit" name="again" class="other" formnovalidate>Neu berechnen</button> <a href="{{ back }}">{{ window.cancel }}</a></p>
+</form></body>
+</html>
