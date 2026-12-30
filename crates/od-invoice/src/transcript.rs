@@ -36,7 +36,9 @@ impl Action {
     ///   `["delete", id]`.
     /// - `["post", [ids]]`, and so `reset`, `cancel`, `unlink`, and of journal
     ///   items `reconcile` and `unreconcile`.
-    /// - `["press", id, "action_post"]`: a button of the form of a move.
+    /// - `["press", id, "action_post"]`: a button of the form of a move, and with
+    ///   `{"ignore_abnormal_amount": true}` or `{}` after it the window that asks
+    ///   first is confirmed, with this box ticked or none.
     /// - `["reverse", [ids], {values}, anew]` and `["pay", [ids], {values}]`,
     ///   with the values of the wizard.
     /// - `["payment", {"company": id}, {values}]`: a new payment;
@@ -61,6 +63,11 @@ impl Action {
             return Some(Self::Button {
                 id: id(of.get(1)?)?,
                 name: of.get(2)?.as_str()?.to_owned(),
+                // Odoo's refusal can stand there too.
+                answer: match of.get(3).filter(|answer| answer.is_object()) {
+                    Some(answer) => Some(given(answer)?),
+                    None => None,
+                },
             });
         }
         if first.as_str() == Some("payment") {

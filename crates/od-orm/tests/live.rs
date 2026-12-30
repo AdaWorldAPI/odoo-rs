@@ -147,6 +147,13 @@ impl Database for Asked {
             } else {
                 Vec::new()
             }
+        } else if sql.starts_with("SELECT id FROM res_company") {
+            vec![vec![Cell::Int(1)], vec![Cell::Int(2)]]
+        } else if sql.starts_with(r#"SELECT "account" FROM doc"#) {
+            // The company 9 is gone.
+            vec![vec![Cell::Json(
+                json!({ "1": "first", "2": "other", "9": "gone" }),
+            )]]
         } else if sql.starts_with("SELECT id FROM") {
             there().map(|id| vec![Cell::Int(id)]).collect()
         } else if sql.starts_with("SELECT DISTINCT ON") {
@@ -474,7 +481,7 @@ fn a_default_that_somebody_set_goes_before_that_of_the_field() {
 }
 
 #[test]
-fn what_each_company_has_its_own_of_is_read_again_and_not_written() {
+fn what_each_company_has_its_own_of_is_read_again() {
     let (asked, _, ctx) = open();
     let account = || ops::getitem(&ctx, &docs(&[1]), &Value::str("account")).unwrap();
     asked.account.replace("first".into());
@@ -484,8 +491,38 @@ fn what_each_company_has_its_own_of_is_read_again_and_not_written() {
     let names = Args::new().pos(Value::list(vec![Value::str("account")]));
     ops::call_method(&ctx, &docs(&[1]), "invalidate_recordset", names).unwrap();
     assert!(account().py_eq(&Value::str("second")));
-    let refused = write(&ctx, &[1], "account", Value::str("x")).unwrap_err();
-    assert_eq!(&*refused.kind, "NotLoweredError");
+}
+
+/// The others keep theirs, and one whose value is the default is left out.
+#[test]
+fn what_each_company_has_its_own_of_is_written_for_its_company() {
+    for (new, expected) in [
+        ("x", json!({ "1": "x", "2": "other" })),
+        ("set", json!({ "2": "other" })),
+    ] {
+        let (asked, store, ctx) = open();
+        asked.account.replace("first".into());
+        write(&ctx, &[1], "account", Value::str(new)).unwrap();
+        let account = ops::getitem(&ctx, &docs(&[1]), &Value::str("account")).unwrap();
+        assert!(account.py_eq(&Value::str(new)));
+        store.flush_all(&ctx, &store.env()).unwrap();
+        let written = asked.since("UPDATE doc");
+        assert!(written[0].contains(&expected.to_string()), "{written:?}");
+    }
+}
+
+/// What it has already is not written.
+#[test]
+fn the_same_value_for_a_company_is_not_written() {
+    let (asked, store, ctx) = open();
+    asked.account.replace("first".into());
+    write(&ctx, &[1], "account", Value::str("first")).unwrap();
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let written = asked.since("UPDATE doc");
+    assert!(
+        !written.iter().any(|sql| sql.contains("account")),
+        "{written:?}"
+    );
 }
 
 /// What the store says of a field that a class answers for.

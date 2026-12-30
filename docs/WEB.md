@@ -26,6 +26,13 @@ does then is kept as a whole or not at all, and its refusal is shown in its own 
 When others write at the same time it is tried up to five times, as Odoo does.
 When nobody says in time whether it was kept, the page says that this is not known.
 
+Before Odoo posts a move whose amount or date is not what the partner's others have
+it asks, and so does the page: with the words of Odoo's window in the user's language
+(`harvest/views/validate_account_move.tsv`, by `scripts/oracle/export_question.py`)
+and its boxes. Until somebody confirms nothing is kept, and the move stays a draft.
+A ticked box is Odoo's to keep, as that this partner's amounts are never asked about
+again.
+
 A form is taken only when the browser says that it is from a page of this server
 (`Sec-Fetch-Site: same-origin`). One that does not say so may only read.
 
@@ -83,8 +90,8 @@ On this machine, without a provider:
 
 ## Limits
 
-- Odoo asks before it posts a bill with an unusual amount or date, in a window that
-  is not here yet. The page then says so, and the bill stays a draft.
+- Where Odoo opens another window after a button, as the one that offers to post the
+  bills of a vendor without asking, the page only says so.
 - Everybody with a role is the same user in Odoo, also in the chatter.
 - With `account_peppol` Odoo can ask its server about a partner. That is not here,
   and the page names it.

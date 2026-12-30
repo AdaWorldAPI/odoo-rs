@@ -20,6 +20,7 @@ mod i18n;
 mod locale;
 mod mail;
 pub mod note;
+pub mod question;
 mod qweb;
 pub mod read;
 pub mod said;
@@ -135,10 +136,12 @@ pub enum Action {
     Cancel(Vec<i32>),
     Unlink(Vec<i32>),
     /// A button of the form of a move, by the method that it calls, with the
-    /// context that the form gives it ([`buttons`]). It must have the button.
+    /// context that the form gives it ([`buttons`]). It must have the button. An
+    /// `answer` confirms the window that asks first, if one does ([`question`]).
     Button {
         id: i32,
         name: String,
+        answer: Option<Given>,
     },
     /// `account.move.line.reconcile`, of journal items with each other.
     Reconcile(Vec<i32>),
@@ -303,12 +306,12 @@ pub fn observe_near(
     did(tx, context, near, action, watch).map(|did| did.ids)
 }
 
-/// The same, with the name of what Odoo's client opens then.
+/// The same, with what Odoo's client opens then.
 fn perform_and(
     tx: &mut Transaction<'_>,
     context: Context,
     action: &Action,
-) -> Done<Option<String>> {
+) -> Done<Option<buttons::Window>> {
     did(tx, context, None, action, |_, _| {}).map(|did| did.window)
 }
 
@@ -329,8 +332,8 @@ fn did(
 /// What an action came to.
 struct Did {
     ids: Vec<i32>,
-    /// What Odoo's client opens after a button, by its name.
-    window: Option<String>,
+    /// What Odoo's client opens after a button.
+    window: Option<buttons::Window>,
 }
 
 fn tiers(near: Option<Near>, database: Rc<dyn Database>) -> Rc<dyn Database> {
@@ -707,7 +710,7 @@ impl Session {
         Ok(Did { ids, window })
     }
 
-    fn act_and(&self, action: &Action, window: &mut Option<String>) -> R<Vec<i32>> {
+    fn act_and(&self, action: &Action, window: &mut Option<buttons::Window>) -> R<Vec<i32>> {
         let (model, ids) = action.records();
         let records = self.records(model, ids);
         let act = |args| {
@@ -764,8 +767,8 @@ impl Session {
                 act(all)?;
                 Ok(ids.to_vec())
             }
-            Action::Button { name, .. } => {
-                *window = buttons::press(self, &records, name)?;
+            Action::Button { name, answer, .. } => {
+                *window = buttons::press(self, &records, name, answer.as_ref())?;
                 Ok(ids.to_vec())
             }
             Action::Post(_)
@@ -891,6 +894,30 @@ impl Session {
 
     fn call(&self, of: &Value, method: &'static str, args: Args) -> R {
         ops::call_method(&self.ctx, of, method, args)
+    }
+
+    /// The same records with more context.
+    fn with_context(&self, records: &Value, more: &Value) -> R {
+        let Value::Dict(more) = more else {
+            return Err(Exc::type_error("a context"));
+        };
+        let more = more.borrow();
+        let mut args = Args::new();
+        for (name, value) in &more.map {
+            let Value::Str(name) = &name.0 else {
+                return Err(Exc::type_error("a context"));
+            };
+            args = args.kw(name, value.clone());
+        }
+        self.call(records, "with_context", args)
+    }
+
+    /// The language of the user, or nothing.
+    fn language(&self) -> String {
+        match self.store.env().context.get(&Value::str("lang")) {
+            Some(Value::Str(language)) => language.to_string(),
+            _ => String::new(),
+        }
     }
 
     fn ids(&self, records: &Value) -> R<Vec<i32>> {

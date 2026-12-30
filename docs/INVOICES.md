@@ -92,8 +92,11 @@ gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 | 45 | 32,323 | 24,614 | 7,709 | 1,862,200 | 0 |
 | 7 more (2026-12-27) | 3,843 | 2,903 | 940 | 282,315 | 0 |
 | 7 with buttons (2026-12-30) | 5,403 | 4,182 | 1,221 | 285,991 | 0 |
+| the same with the window that asks (2026-12-30) | 6,578 | 5,289 | 1,289 | 290,508 | 0 |
 
-In the last seven 1,215 of what was done is a button of the form that was pressed.
+In the last seven 1,930 of what was done is a button of the form that was pressed.
+89 of them opened the window in which Odoo asks because of an unusual amount or
+date: 54 times it was confirmed, with some of its boxes, and 35 times left alone.
 In each seven three seeds are of a user who is no superuser, and two of a company
 with branches. What follows describes the 45.
 
@@ -157,6 +160,12 @@ captions to `harvest/views`, and they are compiled as `_move_buttons`. The actio
 `["press", 7, "action_post"]` presses one that is there, with the context that the
 form gives it. With `DOCUMENT_BUTTONS=1` `document_parity.sh` compares which ones
 each move has, and with `EDIT_BUTTONS=1` `edit_parity.sh` presses some.
+
+`["press", 7, "action_post", {"ignore_abnormal_amount": true}]` also confirms the
+window that asks, with this box ticked; without the last item it is left alone, and
+then only the record behind the window is new, as in Odoo. The parity runs compare
+what confirming does. What the window says is Odoo's view, exported with its
+conditions, and was compared by eye only.
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,

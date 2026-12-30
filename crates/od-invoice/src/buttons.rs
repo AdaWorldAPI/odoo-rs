@@ -10,7 +10,8 @@
 use postgres::Transaction;
 use ruff_python_polyfill::{iter, Args, Exc, Value, R};
 
-use crate::{behaviour, i18n, perform_and, within, Action, Context, Done, Session, MOVE};
+use crate::question::{self, Question};
+use crate::{behaviour, i18n, perform_and, within, Action, Context, Done, Given, Session, MOVE};
 
 /// Where the captions are from.
 const VIEW: &str = "account.view_move_form";
@@ -28,6 +29,14 @@ pub struct Button {
     pub address: Option<u32>,
 }
 
+/// What Odoo's client opens after a button.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Window {
+    pub title: String,
+    /// What it asks, where that is known here. Then nothing else was done yet.
+    pub question: Option<Question>,
+}
+
 /// The buttons that the form of a move of the company has for the user, in Odoo's
 /// order, and none where the user may see no such move.
 pub fn of(tx: &mut Transaction<'_>, context: Context, company: i32, id: i32) -> Done<Vec<Button>> {
@@ -41,26 +50,26 @@ pub fn of(tx: &mut Transaction<'_>, context: Context, company: i32, id: i32) -> 
     })
 }
 
-/// Press a button of a move. The answer is the name of what Odoo's client opens
-/// then, as the question whether an unusual amount is right. The transaction is the
-/// caller's, as with [`perform`](crate::perform).
+/// Press a button of a move. The answer is what Odoo's client opens then, as the
+/// question whether an unusual amount is right. With `answer` that question is
+/// confirmed at once, with the boxes that it ticks. The transaction is the caller's,
+/// as with [`perform`](crate::perform).
 pub fn press_on(
     tx: &mut Transaction<'_>,
     context: Context,
     id: i32,
     name: &str,
-) -> Done<Option<String>> {
+    answer: Option<Given>,
+) -> Done<Option<Window>> {
     let name = name.to_owned();
-    perform_and(tx, context, &Action::Button { id, name })
+    perform_and(tx, context, &Action::Button { id, name, answer })
 }
 
 /// The buttons, each with its context.
 fn offered(session: &Session, record: &Value) -> R<Vec<(Button, Value)>> {
     let views = session.records("ir.ui.view", &[]);
     let all = session.call(&views, "_move_buttons", Args::new().pos(record.clone()))?;
-    let env = session.store.env();
-    let language = env.context.get(&Value::str("lang")).map(told);
-    let language = language.unwrap_or_default();
+    let language = session.language();
     let one = |button: &Value| {
         let Value::Tuple(parts) = button else {
             return Err(Exc::type_error("a button"));
@@ -81,28 +90,58 @@ fn offered(session: &Session, record: &Value) -> R<Vec<(Button, Value)>> {
     iter(&all)?.collect()?.iter().map(one).collect()
 }
 
-pub(crate) fn press(session: &Session, record: &Value, name: &str) -> R<Option<String>> {
+pub(crate) fn press(
+    session: &Session,
+    record: &Value,
+    name: &str,
+    answer: Option<&Given>,
+) -> R<Option<Window>> {
     let mut all = offered(session, record)?.into_iter();
     let found = all.find(|(button, _)| button.name == name);
     let (button, context) =
         found.ok_or_else(|| Exc::not_lowered(format!("no button {name} on this move now")))?;
     let address = button.address;
     let address = address.ok_or_else(|| Exc::not_lowered(format!("the button {name}")))?;
-    let Value::Dict(context) = &context else {
-        return Err(Exc::type_error("a context"));
-    };
-    let context = context.borrow();
-    let context = context.map.iter().fold(Args::new(), |args, (key, value)| {
-        args.kw(&told(&key.0), value.clone())
-    });
-    let record = session.call(record, "with_context", context)?;
+    let record = session.with_context(record, &context)?;
     let opens = session.act_at(&record, address, Args::new())?;
-    // The client opens an action, and shows the move anew after anything else.
-    let Value::Dict(opens) = &opens else {
+    match (asks(session, &opens), answer) {
+        (Some(wizard), Some(answer)) => {
+            opened(session, &question::confirm(session, &wizard, answer)?)
+        }
+        _ => opened(session, &opens),
+    }
+}
+
+/// The record of the window that asks, if an action opens that one.
+fn asks(session: &Session, opens: &Value) -> Option<Value> {
+    let Value::Dict(opens) = opens else {
+        return None;
+    };
+    let opens = opens.borrow();
+    let of = |name| opens.get(&Value::str(name));
+    match (of("res_model"), of("res_id")) {
+        (Some(Value::Str(model)), Some(Value::Int(id))) if &**model == question::MODEL => {
+            let env = session.store.env();
+            Some(Value::records(question::MODEL, vec![*id], env))
+        }
+        _ => None,
+    }
+}
+
+/// The client opens an action, and shows the move anew after anything else.
+fn opened(session: &Session, opens: &Value) -> R<Option<Window>> {
+    let Value::Dict(action) = opens else {
         return Ok(None);
     };
-    let title = opens.borrow().get(&Value::str("name")).map(told);
-    Ok(Some(title.unwrap_or_default()))
+    let of = |name| action.borrow().get(&Value::str(name)).map(told);
+    if of("type").as_deref() == Some("ir.actions.act_window_close") {
+        return Ok(None);
+    }
+    let question = asks(session, opens).map(|wizard| question::of(session, &wizard));
+    Ok(Some(Window {
+        title: of("name").unwrap_or_default(),
+        question: question.transpose()?,
+    }))
 }
 
 /// A text, and nothing of what is none.
