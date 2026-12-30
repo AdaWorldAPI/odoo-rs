@@ -99,7 +99,7 @@ async fn a_button_is_for_those_who_may_act() {
     };
     let away = StatusCode::SERVICE_UNAVAILABLE;
     assert_eq!(status(POST, acts.clone(), "same-origin").await, away);
-    for from in ["cross-site", "same-site", "none"] {
+    for from in ["cross-site", "same-site", "none", ""] {
         assert_eq!(
             status(POST, acts.clone(), from).await,
             StatusCode::FORBIDDEN

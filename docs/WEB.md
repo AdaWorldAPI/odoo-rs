@@ -26,6 +26,9 @@ does then is kept as a whole or not at all, and its refusal is shown in its own 
 When others write at the same time it is tried up to five times, as Odoo does.
 When nobody says in time whether it was kept, the page says that this is not known.
 
+A form is taken only when the browser says that it is from a page of this server
+(`Sec-Fetch-Site: same-origin`). One that does not say so may only read.
+
 The log has who pressed what on which move and how that ended, by numbers only.
 
 ## Who sees what

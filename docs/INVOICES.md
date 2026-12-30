@@ -81,9 +81,9 @@ same actions in two copies of a database and compares what was refused, word for
 word, and every row of every table with every id, the chatter among them, less
 the times of writing and, of a message, its id among mail servers and the time
 it was said at. Numbers have the same value; their trailing zeros can differ.
-Of entries that share a number, as drafts can, and of those right before and after
-them it is not compared which are marked as the end of a gap, and each that
-differs is listed: Odoo asks for the
+Of entries that share a number, as drafts can, it is not compared which are marked
+as the end of a gap, nor of the one after them where some of them are posted and
+some are not, and each that differs is listed: Odoo asks for the
 neighbours of an entry `ORDER BY sequence_number LIMIT 2`, which of them that
 gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 

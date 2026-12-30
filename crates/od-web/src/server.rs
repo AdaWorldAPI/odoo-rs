@@ -301,10 +301,11 @@ async fn moves(
 }
 
 /// Whether a form was sent from a page of this server. The cookie of the session is
-/// not sent with one of another site; this is the second lock.
+/// not sent with one of another site, but it is with one of a neighbour under the
+/// same domain. A browser that does not say where a form is from may only read.
 fn from_here(headers: &HeaderMap) -> bool {
     let from = headers.get("sec-fetch-site");
-    from.is_none_or(|from| from.as_bytes() == b"same-origin")
+    from.is_some_and(|from| from.as_bytes() == b"same-origin")
 }
 
 /// A button of a move. Whoever may not press it learns no more than that there is

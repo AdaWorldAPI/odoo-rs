@@ -138,9 +138,12 @@ impl Site {
     }
 
     /// Send a form without fields, as a browser does from a page of this `site`.
+    /// Send a form. Without a `site` the browser does not say where it is from.
     pub async fn post(&self, uri: &str, cookie: &str, site: &str) -> Answer {
-        let asked = Request::post(uri).header(header::COOKIE, cookie);
-        let asked = asked.header("sec-fetch-site", site);
+        let mut asked = Request::post(uri).header(header::COOKIE, cookie);
+        if !site.is_empty() {
+            asked = asked.header("sec-fetch-site", site);
+        }
         self.ask(asked.body(Body::empty()).unwrap()).await
     }
 
