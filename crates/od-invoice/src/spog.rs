@@ -23,7 +23,7 @@
 use std::collections::{BTreeSet, HashMap};
 
 use lance_graph_dt64::dr::MapTable;
-use lance_graph_xlog::cube::{Cube, ReachDir, SetExpr};
+use lance_graph_xlog::cube::{Cube, ReachDir, SetExpr, SetId};
 use ogar_vocab::ports::{OdooPort, PortSpec};
 
 use crate::behaviour;
@@ -44,6 +44,9 @@ pub struct Spog {
     tiles: HashMap<String, u32>,
     /// The addresses of the methods, by their place after the fields.
     does: Vec<u32>,
+    /// The changes that were asked about, by their positions. The cube keeps each set
+    /// that it was given.
+    asked: HashMap<Vec<u32>, SetId>,
     /// The models that have fields and no class. What leads to them is not here.
     pub without_class: Vec<String>,
 }
@@ -129,6 +132,7 @@ impl Spog {
             graphs,
             tiles,
             does,
+            asked: HashMap::new(),
             without_class,
         })
     }
@@ -151,10 +155,17 @@ impl Spog {
             let at = self.at(model, name);
             at.ok_or_else(|| format!("{model}.{name} is not in the graph"))
         };
-        let changed: Vec<u32> = names.iter().map(at).collect::<Result<_, _>>()?;
+        let changed: BTreeSet<u32> = names.iter().map(at).collect::<Result<_, _>>()?;
+        let changed: Vec<u32> = changed.into_iter().collect();
         let refused = |e| format!("the cube refuses the question: {e:?}");
-        let changed = self.cube.add_set(&self.table, &changed).map_err(refused)?;
-        let changed = SetExpr::Set(changed);
+        let known = match self.asked.get(&changed) {
+            Some(known) => *known,
+            None => {
+                let new = self.cube.add_set(&self.table, &changed).map_err(refused)?;
+                *self.asked.entry(changed).or_insert(new)
+            }
+        };
+        let changed = SetExpr::Set(known);
         let step = |by, from: &SetExpr| {
             SetExpr::reach_dir(by, ReachDir::Forward, from.clone(), SetExpr::column(by, 1))
         };
@@ -186,4 +197,21 @@ fn positions(mask: &[u64]) -> impl Iterator<Item = u32> + '_ {
         let bits = (0..64).filter(move |bit| word >> bit & 1 == 1);
         bits.map(move |bit| at * 64 + bit)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_question_that_was_asked_adds_no_set() {
+        let mut graph = Spog::new().unwrap();
+        let first = graph.after("account.move", &["date", "partner_id"]);
+        assert!(!first.as_ref().unwrap().due.is_empty());
+        let again = graph.after("account.move", &["partner_id", "date", "date"]);
+        assert_eq!((again, graph.asked.len()), (first.clone(), 1));
+        let other = graph.after("account.move", &["ref"]);
+        assert_ne!(other, first);
+        assert_eq!(graph.asked.len(), 2);
+    }
 }
