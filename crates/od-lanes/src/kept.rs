@@ -7,8 +7,9 @@
 //! statements that read nothing but the tables of `data/kept_tables.tsv`. The signal
 //! is read in the transaction that asks, so both are of the same snapshot.
 //!
-//! No action here writes to these tables. One that did would have to tell Odoo's
-//! processes, so it is refused.
+//! An action that changes what Odoo caches, as the groups of a user, clears its caches as
+//! Odoo does (`registry.clear_cache`). It asks PostgreSQL from then on, and tells Odoo's
+//! processes with its changes. No action writes to the tables themselves: that is refused.
 
 use std::cell::{Cell, OnceCell};
 use std::collections::HashMap;
@@ -21,7 +22,7 @@ use crate::near::{writes, Writes};
 
 const TABLES: &str = include_str!("../../../data/kept_tables.tsv");
 
-fn is_kept(table: &str) -> bool {
+pub(crate) fn is_kept(table: &str) -> bool {
     let mut names = TABLES.lines().filter(|line| !line.starts_with('#'));
     names.any(|line| line.split('\t').next() == Some(table))
 }
@@ -127,6 +128,9 @@ pub struct Keeps {
     said: OnceCell<Option<String>>,
     /// Whether a statement changed something.
     changed: Cell<bool>,
+    /// The session changes what such answers follow from: it asks PostgreSQL itself from
+    /// then on, and what it learns is for nobody else until the changes are kept.
+    forgets: Cell<bool>,
 }
 
 impl Keeps {
@@ -137,6 +141,7 @@ impl Keeps {
             cold,
             said: OnceCell::new(),
             changed: Cell::new(false),
+            forgets: Cell::new(false),
         }
     }
 
@@ -185,6 +190,9 @@ impl Keeps {
 
 impl Database for Keeps {
     fn query(&self, sql: &str) -> Result<Rows, Failure> {
+        if self.forgets.get() && changes(sql).is_none() {
+            return self.cold.query(sql);
+        }
         let known = |said: &str| {
             let held = self.kept.held();
             let same = held.said == said;
@@ -255,11 +263,9 @@ impl Database for Keeps {
         self.cold.near_ids(table, column, owner)
     }
 
-    fn forgets(&self) -> Result<(), Failure> {
-        Err(Failure {
-            state: String::new(),
-            message: "something changes of which Odoo's processes would have to be told".to_owned(),
-        })
+    fn forgets(&self) {
+        self.changed.set(true);
+        self.forgets.set(true);
     }
 
     fn file(&self, name: &str) -> Result<Option<String>, Failure> {
@@ -512,6 +518,26 @@ mod tests {
         says(&fake, RULES, 1);
         assert_eq!(ask(kept, &fake, RULES).unwrap(), [[Cell::Int(1)]]);
         assert!(ask(kept, &fake, "DELETE FROM ir_rule").is_err());
+    }
+
+    /// What a session sees of its own changes is no answer for others, and what others
+    /// were told is none for it.
+    #[test]
+    fn who_changes_it_asks_and_keeps_nothing() {
+        let kept: &'static Kept = Box::leak(Box::default());
+        let fake = Rc::new(Fake::default());
+        *fake.signals.borrow_mut() = Some("1 1 1 1 1 1 1");
+        says(&fake, RULES, 1);
+        let session = Keeps::new(kept, Rc::<Fake>::clone(&fake));
+        let ids = |rows: Rows| rows.rows;
+        assert_eq!(ids(session.query(RULES).unwrap()), [[Cell::Int(1)]]);
+        assert!(!session.changed());
+        session.forgets();
+        assert!(session.changed());
+        says(&fake, RULES, 2);
+        assert_eq!(ids(session.query(RULES).unwrap()), [[Cell::Int(2)]]);
+        assert!(session.query("DELETE FROM ir_rule").is_err());
+        assert_eq!(ask(kept, &fake, RULES).unwrap(), [[Cell::Int(1)]]);
     }
 
     #[test]

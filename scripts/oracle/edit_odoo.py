@@ -62,8 +62,11 @@ def attempt(action, what, printed):
         # The commit would write what is left as the superuser of the shell.
         env.flush_all()
         env.cr.commit()
+        # As at the end of a request.
+        env.registry.signal_changes()
     except (UserError, ValidationError, ValueError, ZeroDivisionError, psycopg2.IntegrityError) as e:
         env.cr.rollback()
+        env.registry.reset_changes()
         env.invalidate_all()
         # A sequence does not roll back, and od-edit only asks it when it writes.
         sequences(before)

@@ -13,12 +13,15 @@
 //!   committed anything since ([`Hot::begin`], [`Hot::committed`]);
 //! - a row that a session writes is no answer any more, and a statement that
 //!   says not which rows it writes makes none of its table one;
+//! - a table is read into the lanes for the session after the first that asked for
+//!   its rows, and one that nobody asks for never is;
 //! - a table that a foreign key changes along with another one counts as
 //!   written with it.
 //!
 //! What a session wrote is not put into the lanes: its rows are asked of
 //! PostgreSQL until the table is read again.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -27,6 +30,7 @@ use od_orm::database::{Cell, Database, Failure, NearRow, Rows};
 use postgres::Transaction;
 use serde_json::Value as Json;
 
+use crate::kept::is_kept;
 use crate::{ident, models, rows, table_of, Error, Lanes, Op, Resident, Slag, Test};
 
 /// So many rows of a table are asked of PostgreSQL before it is read again.
@@ -99,6 +103,9 @@ pub struct Counts {
 #[derive(Default)]
 pub struct Hot {
     tables: BTreeMap<String, Placed>,
+    /// What was asked for and is not there: the next session begins with it. So only
+    /// tables are read that somebody reads from.
+    wanted: RefCell<BTreeSet<String>>,
     /// What earlier sessions wrote since the tables were read.
     before: BTreeMap<String, Written>,
     /// What this session wrote.
@@ -161,7 +168,10 @@ impl Hot {
         }
         let missing = |model: &&str| {
             let table = table_of(model);
-            !self.tables.contains_key(&table)
+            // What is kept as answers has no use for lanes.
+            self.wanted.borrow().contains(&table)
+                && !self.tables.contains_key(&table)
+                && !is_kept(&table)
         };
         let missing: Vec<&str> = models().filter(missing).collect();
         let known: Vec<&str> = self.slag.iter().map(Slag::model).collect();
@@ -246,7 +256,11 @@ impl Hot {
         if written.into_iter().flatten().any(asked) {
             return None;
         }
-        self.tables.get(table)
+        let placed = self.tables.get(table);
+        if placed.is_none() {
+            self.wanted.borrow_mut().insert(table.to_owned());
+        }
+        placed
     }
 
     fn rows(&self, table: &str, ids: &[i64], columns: &[&str]) -> Option<Vec<NearRow>> {
@@ -578,8 +592,8 @@ impl Database for Tiers {
         Ok(Some(found))
     }
 
-    fn forgets(&self) -> Result<(), Failure> {
-        self.cold.forgets()
+    fn forgets(&self) {
+        self.cold.forgets();
     }
 
     fn file(&self, name: &str) -> Result<Option<String>, Failure> {

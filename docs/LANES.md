@@ -75,6 +75,7 @@ The program lists it (`Slag`):
   fields for every class. This is with the owner of lance-graph (EXO-657).
 - `product.product`: OGAR's port has one classid for it and `product.template`,
   and a classid has one basis.
-- Models without a classid in OGAR's port.
+- Models without a classid in OGAR's port: those without a table of their own, and those
+  that no compiled method reads.
 
 `od-edit --near` reads from the lanes ([STORAGE.md](STORAGE.md)).

@@ -75,10 +75,9 @@ pub trait Database {
         Ok(None)
     }
 
-    /// Odoo forgets what it keeps, and would tell its other processes.
-    fn forgets(&self) -> Result<(), Failure> {
-        Ok(())
-    }
+    /// Odoo forgets what it keeps, in this session at once. Its other processes are told
+    /// with the changes ([`Store::commit`](crate::Store::commit)).
+    fn forgets(&self) {}
 
     /// The contents of a file of Odoo's filestore by the name that an
     /// attachment has for it, in base64 as Odoo gives them. `None` where no

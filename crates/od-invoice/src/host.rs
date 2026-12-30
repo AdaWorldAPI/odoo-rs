@@ -161,8 +161,13 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         }),
         ("_synchronize_from_moves", of_nothing),
         ("action_undo_reconciliation", of_nothing),
-        ("clear_cache", |store, ctx, _, _| {
-            store.forgets()?;
+        ("clear_cache", |store, ctx, _, args| {
+            let names = args.pos.iter().map(ruff_python_polyfill::format::str);
+            let mut names: Vec<String> = names.collect();
+            if names.is_empty() {
+                names.push("default".to_owned());
+            }
+            store.forgets(names);
             ctx.forget();
             Ok(Value::None)
         }),

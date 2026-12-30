@@ -51,8 +51,11 @@ changed any of it said so in the `orm_signaling_*` tables (`Registry.check_signa
   statement that is not understood is asked again.
 - It is an answer for as long as the signals are what they were. They are read in the
   transaction that asks.
-- Nothing here writes to these tables, and what would is refused: Odoo's processes would
-  have to be told.
+- Nothing here writes to these tables, and what would is refused.
+- What Odoo clears its caches for is another matter: posting a bill of which only a part is
+  deductible adds a group to the user. The session asks PostgreSQL itself from then on, and
+  writes the signal with its changes, so that Odoo's processes and the threads here learn
+  of it.
 - Without the signals, on a database that Odoo 19 did not start on yet, nothing is kept.
 
 The threads of `od-web` that make pages stay, and each keeps the session that it used last
@@ -72,7 +75,6 @@ or a restart, as in Odoo.
 - SQL that Odoo's methods write themselves, and searches.
 - Many2many lists. They have no class of their own; as relations their place
   would be a cube of `lance-graph-xlog`.
-- Models without a classid in OGAR's port, but for what is kept (above).
 - `res_partner`, which has more than 64 columns (see [LANES.md](LANES.md); with the
   owner of lance-graph, EXO-657).
 
