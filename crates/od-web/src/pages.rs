@@ -5,9 +5,9 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
-use od_invoice::pay::{Entry, Input, Window as Payment};
 use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
+use od_invoice::wizard::{Entry, Input, Window as Wizard};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
 
 use crate::rights::{Placed, READ};
@@ -250,9 +250,9 @@ struct Asks<'a> {
 }
 
 #[derive(Template)]
-#[template(path = "payment.html")]
-struct Pays<'a> {
-    window: &'a Payment,
+#[template(path = "wizard.html")]
+struct Fills<'a> {
+    window: &'a Wizard,
     told: Option<&'a str>,
     href: &'a str,
     back: &'a str,
@@ -482,13 +482,13 @@ pub fn question(question: &Question, href: &str, back: &str) -> Rendered {
     .render()
 }
 
-/// The window of a payment, with what there is to say about it. It is sent to `href`.
+/// A window that is filled in, with what there is to say about it. It is sent to `href`.
 ///
 /// # Errors
 ///
 /// When the template cannot be written.
-pub fn payment(window: &Payment, told: Option<&str>, href: &str, back: &str) -> Rendered {
-    Pays {
+pub fn wizard(window: &Wizard, told: Option<&str>, href: &str, back: &str) -> Rendered {
+    Fills {
         window,
         told,
         href,

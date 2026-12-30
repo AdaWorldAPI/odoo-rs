@@ -6,7 +6,7 @@
 //! the database has the addon.
 
 use std::collections::BTreeSet;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use od_orm::{Registry, Triggers};
 
@@ -16,10 +16,8 @@ const PEPPOL: [&str; 2] = ["account_peppol", "account_peppol_response"];
 const DIN5008: &str = "l10n_din5008";
 
 pub(crate) struct Tables {
-    fields: String,
-    models: String,
-    checks: String,
-    deletions: String,
+    /// Every session has the same one, unless its database has fields of its own.
+    registry: Arc<Registry>,
     pub(crate) triggers: Triggers,
 }
 
@@ -27,16 +25,18 @@ impl Tables {
     fn new(diffs: &[&str]) -> Result<Self, String> {
         let table = |name, text| patched(name, text, diffs);
         Ok(Self {
-            fields: table("fields.tsv", crate::FIELDS)?,
-            models: table("models.tsv", crate::MODELS)?,
-            checks: table("constraints.tsv", crate::CHECKS)?,
-            deletions: table("ondelete.tsv", crate::DELETIONS)?,
+            registry: Arc::new(Registry::parse(
+                &table("fields.tsv", crate::FIELDS)?,
+                &table("models.tsv", crate::MODELS)?,
+                &table("constraints.tsv", crate::CHECKS)?,
+                &table("ondelete.tsv", crate::DELETIONS)?,
+            )?),
             triggers: Triggers::parse(&table("triggers.tsv", crate::TRIGGERS)?)?,
         })
     }
 
-    pub(crate) fn registry(&self) -> Result<Registry, String> {
-        Registry::parse(&self.fields, &self.models, &self.checks, &self.deletions)
+    pub(crate) fn registry(&self) -> Arc<Registry> {
+        Arc::clone(&self.registry)
     }
 }
 
@@ -126,8 +126,8 @@ fn patched(name: &str, text: &str, diffs: &[&str]) -> Result<String, String> {
 mod tests {
     use super::*;
 
-    fn with(addons: &[&str]) -> Result<Registry, String> {
-        of(&addons.iter().map(|a| (*a).to_owned()).collect())?.registry()
+    fn with(addons: &[&str]) -> Result<Arc<Registry>, String> {
+        Ok(of(&addons.iter().map(|a| (*a).to_owned()).collect())?.registry())
     }
 
     #[test]
@@ -146,7 +146,7 @@ mod tests {
         let all = with(&[PEPPOL[0], PEPPOL[1], DIN5008]).unwrap();
         let position = |r: &Registry| r.field("res.company", "has_position_column").is_some();
         assert_eq!(
-            [&without, &both, &german, &all].map(position),
+            [&*without, &*both, &*german, &*all].map(position),
             [false, false, true, true]
         );
         assert_eq!((sent(&german), sent(&all)), (false, true));

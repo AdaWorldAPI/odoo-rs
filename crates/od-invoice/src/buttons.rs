@@ -8,12 +8,11 @@
 //! WHEN is that somebody presses, DO the arm.
 
 use postgres::Transaction;
-use ruff_python_polyfill::{iter, Args, Exc, Value, R};
+use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Value, R};
 
 use crate::question::{self, Question};
 use crate::{
-    behaviour, i18n, pay, perform_and, within, Action, Context, Done, Given, Session, MOVE,
-    REGISTER,
+    behaviour, i18n, perform_and, within, wizard, Action, Context, Done, Given, Session, MOVE,
 };
 
 /// Where the captions are from.
@@ -38,13 +37,16 @@ pub struct Window {
     pub title: String,
     /// What it asks, where that is known here. Then nothing else was done yet.
     pub asks: Option<Asks>,
+    /// The move that it shows, by its id and type, if it is the form of one.
+    pub shows: Option<(i32, String)>,
 }
 
 /// A window that is known here.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Asks {
     Question(Question),
-    Payment(pay::Window),
+    /// To be filled in, as that of a payment.
+    Wizard(wizard::Window),
 }
 
 /// What somebody does in such a window.
@@ -52,23 +54,27 @@ pub enum Asks {
 pub enum Answer {
     /// To confirm the question with these boxes.
     Boxes(Given),
-    /// To make these changes in the window of a payment, and to look at it.
-    Change(pay::Steps),
-    /// To make them and to pay.
-    Pay(pay::Steps),
+    /// To make these changes in a window that is filled in, and to look at it.
+    Change(wizard::Steps),
+    /// To make them, and to press the button of this method there.
+    Do(wizard::Steps, String),
 }
 
 /// The buttons that the form of a move of the company has for the user, in Odoo's
 /// order, and none where the user may see no such move.
 pub fn of(tx: &mut Transaction<'_>, context: Context, company: i32, id: i32) -> Done<Vec<Button>> {
     within(tx, context, Some(company), &[], |session, _| {
-        let found = session.found(company, id)?;
-        if session.ids(&found)?.is_empty() {
-            return Ok(Vec::new());
-        }
-        let all = offered(session, &found)?;
-        Ok(all.into_iter().map(|(button, _)| button).collect())
+        Ok(of_session(session, company, id)?)
     })
+}
+
+pub(crate) fn of_session(session: &Session, company: i32, id: i32) -> R<Vec<Button>> {
+    let found = session.found(company, id)?;
+    if session.ids(&found)?.is_empty() {
+        return Ok(Vec::new());
+    }
+    let all = offered(session, &found)?;
+    Ok(all.into_iter().map(|(button, _)| button).collect())
 }
 
 /// Press a button of a move. The answer is what Odoo's client opens then, as the
@@ -125,20 +131,22 @@ pub(crate) fn press(
     let address = address.ok_or_else(|| Exc::not_lowered(format!("the button {name}")))?;
     let record = session.with_context(record, &context)?;
     let opens = session.act_at(&record, address, Args::new())?;
-    if let Some(of_window) = pays(&opens) {
-        // The client keeps the context of the button.
-        let steps = match answer {
-            Some(Answer::Change(steps) | Answer::Pay(steps)) => steps.clone(),
-            _ => Vec::new(),
+    if let Some(known) = part(&opens, "res_model").and_then(|model| wizard::of(&told(&model))) {
+        let (steps, does) = match answer {
+            Some(Answer::Change(steps)) => (steps.clone(), None),
+            Some(Answer::Do(steps, does)) => (steps.clone(), Some(&**does)),
+            _ => (Vec::new(), None),
         };
-        let contexts = [&context, &of_window];
-        let pay = matches!(answer, Some(Answer::Pay(_)));
-        let (window, done) = pay::fill(session, contexts, &steps, pay)?;
+        // The client keeps the context of the button, and says on what it was pressed.
+        let contexts = [context, active(&session.ids(&record)?)?, of_action(&opens)?];
+        let (mut window, done) = wizard::fill(session, known, &contexts, &steps, does)?;
+        window.title = title(&opens);
         return match done {
             Some(opens) => opened(session, &opens),
             None => Ok(Some(Window {
                 title: window.title.clone(),
-                asks: Some(Asks::Payment(window)),
+                asks: Some(Asks::Wizard(window)),
+                shows: None,
             })),
         };
     }
@@ -150,30 +158,47 @@ pub(crate) fn press(
     }
 }
 
-/// The context of the window of a payment, if an action opens that one.
-fn pays(opens: &Value) -> Option<Value> {
+/// What an action has by this name.
+fn part(opens: &Value, name: &str) -> Option<Value> {
     let Value::Dict(opens) = opens else {
         return None;
     };
-    let opens = opens.borrow();
-    let of = |name| opens.get(&Value::str(name));
-    match of("res_model") {
-        Some(Value::Str(model)) if &**model == REGISTER => of("context").cloned(),
-        _ => None,
+    let found = opens.borrow().get(&Value::str(name)).cloned();
+    found
+}
+
+fn title(opens: &Value) -> String {
+    part(opens, "name").as_ref().map(told).unwrap_or_default()
+}
+
+/// What the client adds to the context of an action: the move that it is from.
+fn active(ids: &[i32]) -> R {
+    let mut all = Dict::default();
+    let ids: Vec<Value> = ids.iter().map(|id| Value::Int((*id).into())).collect();
+    all.insert(Value::str("active_model"), Value::str(MOVE))?;
+    if let [id] = &ids[..] {
+        all.insert(Value::str("active_id"), id.clone())?;
+    }
+    all.insert(Value::str("active_ids"), Value::list(ids))?;
+    Ok(Value::dict(all))
+}
+
+/// The context that an action has. One that is stored is a text, for the client to read.
+fn of_action(opens: &Value) -> R {
+    match part(opens, "context") {
+        Some(context @ Value::Dict(_)) => Ok(context),
+        None | Some(Value::None | Value::Bool(false)) => Ok(Value::dict(Dict::default())),
+        Some(Value::Str(text)) if text.trim() == "{}" => Ok(Value::dict(Dict::default())),
+        Some(_) => Err(Exc::not_lowered("the context of a stored action")),
     }
 }
 
 /// The record of the window that asks, if an action opens that one.
 fn asks(session: &Session, opens: &Value) -> Option<Value> {
-    let Value::Dict(opens) = opens else {
-        return None;
-    };
-    let opens = opens.borrow();
-    let of = |name| opens.get(&Value::str(name));
-    match (of("res_model"), of("res_id")) {
-        (Some(Value::Str(model)), Some(Value::Int(id))) if &**model == question::MODEL => {
+    match (part(opens, "res_model"), part(opens, "res_id")) {
+        (Some(Value::Str(model)), Some(Value::Int(id))) if &*model == question::MODEL => {
             let env = session.store.env();
-            Some(Value::records(question::MODEL, vec![*id], env))
+            Some(Value::records(question::MODEL, vec![id], env))
         }
         _ => None,
     }
@@ -181,17 +206,26 @@ fn asks(session: &Session, opens: &Value) -> Option<Value> {
 
 /// The client opens an action, and shows the move anew after anything else.
 fn opened(session: &Session, opens: &Value) -> R<Option<Window>> {
-    let Value::Dict(action) = opens else {
-        return Ok(None);
-    };
-    let of = |name| action.borrow().get(&Value::str(name)).map(told);
-    if of("type").as_deref() == Some("ir.actions.act_window_close") {
+    if !matches!(opens, Value::Dict(_)) {
         return Ok(None);
     }
+    let said = |name| part(opens, name).as_ref().map(told).unwrap_or_default();
+    if said("type") == "ir.actions.act_window_close" {
+        return Ok(None);
+    }
+    let shows = match (&*said("res_model"), part(opens, "res_id")) {
+        (MOVE, Some(Value::Int(id))) => {
+            let id = i32::try_from(id).map_err(|_| Exc::type_error("the id of a move"))?;
+            let kind = ops::attr(&session.ctx, &session.records(MOVE, &[id]), "move_type")?;
+            Some((id, told(&kind)))
+        }
+        _ => None,
+    };
     let question = asks(session, opens).map(|wizard| question::of(session, &wizard));
     Ok(Some(Window {
-        title: of("name").unwrap_or_default(),
+        title: title(opens),
         asks: question.transpose()?.map(Asks::Question),
+        shows,
     }))
 }
 

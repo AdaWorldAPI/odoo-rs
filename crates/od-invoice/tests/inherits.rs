@@ -9,7 +9,7 @@ use ruff_python_polyfill::{ops, Args, Ctx, Host, Value};
 fn the_registry_says_what_the_classes_do() {
     let registry = od_invoice::registry().expect("it is read");
     let store = Store::new(Setup {
-        registry,
+        registry: registry.into(),
         ..Setup::default()
     });
     let ctx = Ctx::new(store.host(), METHODS, 12).with_classes(CLASSES);

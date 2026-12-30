@@ -1,7 +1,8 @@
-//! The window in which Odoo asks how a move is paid.
+//! The windows that somebody fills in after a button: in which Odoo asks how a move is
+//! paid, and how it is reversed.
 //!
-//! What it says, when it shows what and which fields can be changed comes from
-//! Odoo's view (`scripts/oracle/export_payment.py`). It is filled in as Odoo's web
+//! What each says, when it shows what and which fields can be changed comes from
+//! Odoo's view (`scripts/oracle/export_windows.py`). It is filled in as Odoo's web
 //! client does it: the window opens with what `onchange` gives for nothing, somebody
 //! changes a field, `onchange` says what follows, and at the end the wizard is made
 //! with what the client would send and does what its button calls.
@@ -17,12 +18,41 @@ use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Value, R};
 use serde_json::Value as Json;
 
 use crate::read::{self, Named};
-use crate::{decode_json, Given, Session, REGISTER};
+use crate::{decode_json, Given, Session, REGISTER, REVERSAL};
 
-const SAID: &str = include_str!("../../../harvest/views/account_payment_register.tsv");
-/// What makes the payment, as the view has it.
-const PAY: &str = "action_create_payments";
 const SWITCH: &str = "installments_switch_amount";
+
+/// A window that is known here.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Known {
+    model: &'static str,
+    /// What it says, in every language.
+    said: &'static str,
+    /// The method that says when it shows what.
+    shows: &'static str,
+    /// What its buttons do.
+    does: &'static [&'static str],
+}
+
+const PAYMENT: Known = Known {
+    model: REGISTER,
+    said: include_str!("../../../harvest/views/account_payment_register.tsv"),
+    shows: "_payment_window",
+    does: &["action_create_payments"],
+};
+const CREDIT: Known = Known {
+    model: REVERSAL,
+    said: include_str!("../../../harvest/views/account_move_reversal.tsv"),
+    shows: "_reversal_window",
+    does: &["refund_moves", "modify_moves"],
+};
+
+/// The window of a model.
+pub(crate) fn of(model: &str) -> Option<Known> {
+    [PAYMENT, CREDIT]
+        .into_iter()
+        .find(|known| known.model == model)
+}
 
 /// What somebody changed, in this order.
 pub type Steps = Vec<Given>;
@@ -33,8 +63,9 @@ pub struct Window {
     pub entries: Vec<Entry>,
     /// What Odoo says about the last change.
     pub warning: Option<String>,
-    /// The captions of its two buttons.
-    pub confirm: String,
+    /// What can be done with it now: the method of each button, and its caption.
+    pub does: Vec<(String, String)>,
+    /// The caption of the button that does nothing.
     pub cancel: String,
     /// The changes that led here.
     pub steps: String,
@@ -192,6 +223,12 @@ impl Window {
             .any(|(known, input)| known == name && input.has(value))
     }
 
+    /// Whether it has the button of this method now.
+    #[must_use]
+    pub fn can(&self, method: &str) -> bool {
+        self.does.iter().any(|(known, _)| known == method)
+    }
+
     /// Whether these are the changes that led here.
     #[must_use]
     pub fn has_steps(&self, steps: &Steps) -> bool {
@@ -223,12 +260,16 @@ impl Window {
 }
 
 fn wrong(what: &str) -> Exc {
-    Exc::type_error(format!("the window of {REGISTER}: {what}"))
+    Exc::type_error(format!("a window: {what}"))
 }
 
 /// A row of the table, by the language that it is for.
-fn row(language: &str) -> R<Json> {
-    let mut rows = SAID.lines().filter(|line| !line.starts_with('#')).skip(1);
+fn row(of: Known, language: &str) -> R<Json> {
+    let mut rows = of
+        .said
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .skip(1);
     let is = |all: &str| all.split(',').any(|known| known == language);
     let found = rows.find_map(|line| line.split_once('\t').filter(|(all, _)| is(all)));
     let (_, window) = found.ok_or_else(|| wrong("no language"))?;
@@ -251,6 +292,7 @@ fn is_of_several(field: &Named) -> bool {
 
 /// The wizard as the web client has it.
 struct Form<'a> {
+    known: Known,
     session: &'a Session,
     /// No record, in the context of the window.
     model: Value,
@@ -262,15 +304,15 @@ struct Form<'a> {
 }
 
 impl<'a> Form<'a> {
-    fn open(session: &'a Session, contexts: [&Value; 2], names: &[&'a str]) -> R<Self> {
-        let mut model = session.records(REGISTER, &[]);
+    fn open(known: Known, session: &'a Session, contexts: &[Value], names: &[&'a str]) -> R<Self> {
+        let mut model = session.records(known.model, &[]);
         for context in contexts {
             model = session.with_context(&model, context)?;
         }
         let fields = names
             .iter()
             .copied()
-            .zip(read::labels(session, REGISTER, names)?);
+            .zip(read::labels(session, known.model, names)?);
         let fields: BTreeMap<_, _> = fields.collect();
         let mut spec = Dict::default();
         for name in names {
@@ -283,6 +325,7 @@ impl<'a> Form<'a> {
             spec.insert(Value::str(*name), Value::dict(of))?;
         }
         let mut form = Self {
+            known,
             session,
             model,
             fields,
@@ -468,7 +511,7 @@ impl<'a> Form<'a> {
         let session = self.session;
         let record = self.record()?;
         let views = session.records("ir.ui.view", &[]);
-        let given = session.call(&views, "_payment_window", Args::new().pos(record.clone()))?;
+        let given = session.call(&views, self.known.shows, Args::new().pos(record.clone()))?;
         let given = iter(&given)?.collect()?;
         // Nothing is no condition, and `true` one that always holds.
         let holds = |of: &Json| match of {
@@ -492,7 +535,7 @@ impl<'a> Form<'a> {
 
         let mut entries = Vec::new();
         let mut back: Vec<String> = Vec::new();
-        for entry in list(&window[1])? {
+        for entry in list(&window[0])? {
             let hidden = holds(&entry[1])?;
             if entry[0] == "said" {
                 if hidden {
@@ -552,20 +595,18 @@ impl<'a> Form<'a> {
                 back.push((*name).to_owned());
             }
         }
-        let captions = list(&window[2])?;
-        let caption = |of: &&Json| holds(&of[0]).map(|hidden| !hidden);
-        let mut confirm = String::new();
-        for of in captions {
-            if caption(&of)? {
-                confirm = say(&of[1])?;
+        let mut does = Vec::new();
+        for of in list(&window[1])? {
+            if !holds(&of[0])? {
+                does.push((say(&of[1])?, say(&of[2])?));
             }
         }
         let window = Window {
-            title: say(&window[0])?,
+            title: String::new(),
             entries,
             warning: self.warning.clone(),
-            confirm,
-            cancel: say(&window[3])?,
+            does,
+            cancel: say(&window[2])?,
             steps: String::new(),
         };
         Ok((window, back))
@@ -602,18 +643,20 @@ fn plain(html: &str) -> String {
     out
 }
 
-/// Open the window in these contexts, the later one going before, and make the changes in it.
-/// With `pay` the payment is made then, and the answer is what that opens.
+/// Open the window in these contexts, the later ones going before, and make the changes
+/// in it. With `does`, the method of one of its buttons, the wizard is made and does that
+/// then, and the answer is what that opens.
 pub(crate) fn fill(
     session: &Session,
-    contexts: [&Value; 2],
+    known: Known,
+    contexts: &[Value],
     steps: &Steps,
-    pay: bool,
+    does: Option<&str>,
 ) -> R<(Window, Option<Value>)> {
-    let fields = row("*")?;
+    let fields = row(known, "*")?;
     let (names, kept) = (names(&fields[0])?, names(&fields[1])?);
-    let window = row(&session.language()).or_else(|_| row("en_US"))?;
-    let mut form = Form::open(session, contexts, &names)?;
+    let window = row(known, &session.language()).or_else(|_| row(known, "en_US"))?;
+    let mut form = Form::open(known, session, contexts, &names)?;
     for step in steps {
         // Only what can be changed then, and only to what was offered.
         let (now, _) = form.shown(&window)?;
@@ -625,13 +668,16 @@ pub(crate) fn fill(
     }
     let (mut window, back) = form.shown(&window)?;
     window.steps = serde_json::to_string(steps).map_err(|e| wrong(&e.to_string()))?;
-    if !pay {
+    let Some(does) = does else {
         return Ok((window, None));
-    }
+    };
+    let method = known.does.iter().find(|method| **method == does);
+    let method = method.filter(|method| window.can(method));
+    let method = method.ok_or_else(|| wrong(&format!("it has no {does} now")))?;
     let sends = |name: &str| kept.contains(&name) || !back.iter().any(|known| known == name);
     let values = Args::new().pos(Value::dict(form.sent(sends)?));
     let wizard = session.call(&form.model, "create", values)?;
-    let opens = session.call(&wizard, PAY, Args::new())?;
+    let opens = session.call(&wizard, method, Args::new())?;
     Ok((window, Some(opens)))
 }
 
@@ -668,7 +714,7 @@ mod tests {
                 field("installments_switch_html", Input::Press("50.5".to_owned())),
             ],
             warning: None,
-            confirm: String::new(),
+            does: vec![("pay".to_owned(), "Pay".to_owned())],
             cancel: String::new(),
             steps: r#"[[["journal_id",7]]]"#.to_owned(),
         }
@@ -750,6 +796,7 @@ mod tests {
         ] {
             assert_eq!(window.offers(name, &value), offered, "{name} {value}");
         }
+        assert!(window.can("pay") && !window.can("unlink"));
         for (name, value, is) in [
             ("journal_id", json!(7), true),
             ("journal_id", json!(8), false),
@@ -766,7 +813,7 @@ mod tests {
     #[test]
     fn every_language_has_the_same_entries() {
         let entries = |window: &Json| {
-            let all = list(&window[1]).unwrap().iter();
+            let all = list(&window[0]).unwrap().iter();
             let kept = all.map(|entry| (entry[1].clone(), entry[2].clone(), entry[4].clone()));
             kept.map(|(hidden, what, fixed)| match what.is_string() {
                 true => (hidden, what, fixed),
@@ -774,14 +821,27 @@ mod tests {
             })
             .collect::<Vec<_>>()
         };
-        let english = entries(&row("en_US").unwrap());
-        assert_eq!(entries(&row("de_DE").unwrap()), english);
-        assert_eq!(row("de_DE").unwrap()[0], "Zahlen");
-        assert!(row("xx_XX").is_err());
-        let fields = row("*").unwrap();
-        let known = names(&fields[0]).unwrap();
-        for (_, name, _) in &english {
-            assert!(name.is_null() || known.contains(&name.as_str().unwrap()));
+        let does = |window: &Json| {
+            let all = list(&window[1]).unwrap().iter();
+            all.map(|of| (of[0].clone(), of[1].clone()))
+                .collect::<Vec<_>>()
+        };
+        for (of, said) in [(PAYMENT, "Zahlungen erstellen"), (CREDIT, "Stornieren")] {
+            let (english, german) = (row(of, "en_US").unwrap(), row(of, "de_DE").unwrap());
+            assert_eq!(entries(&german), entries(&english));
+            assert_eq!(does(&german), does(&english));
+            assert_eq!(german[1][0][2], said);
+            // One method can have two buttons, by what they say.
+            let methods = list(&english[1]).unwrap().iter();
+            let methods: Vec<&str> = methods.map(|of| of[1].as_str().unwrap()).collect();
+            assert!(methods.iter().all(|method| of.does.contains(method)));
+            assert!(of.does.iter().all(|method| methods.contains(method)));
+            assert!(row(of, "xx_XX").is_err());
+            let fields = row(of, "*").unwrap();
+            let known = names(&fields[0]).unwrap();
+            for (_, name, _) in entries(&english) {
+                assert!(name.is_null() || known.contains(&name.as_str().unwrap()));
+            }
         }
     }
 

@@ -1,4 +1,4 @@
-# When the window of account.payment.register shows what, as Odoo 19.0 at 9cd6f090a8a21d9531c70ceec7f5c51271e24168 has it. By scripts/oracle/export_payment.py.
+# When the window of account.payment.register shows what, as Odoo 19.0 at 9cd6f090a8a21d9531c70ceec7f5c51271e24168 has it. By scripts/oracle/export_windows.py.
 from odoo import models
 
 

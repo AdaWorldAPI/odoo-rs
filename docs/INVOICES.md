@@ -95,12 +95,13 @@ gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 | 7 with buttons (2026-12-30) | 5,403 | 4,182 | 1,221 | 285,991 | 0 |
 | the same with the window that asks (2026-12-30) | 6,578 | 5,289 | 1,289 | 290,508 | 0 |
 | the same with that of a payment (2026-12-30) | 6,650 | 5,381 | 1,269 | 292,966 | 0 |
+| the same with that of a credit note (2026-12-30) | 6,820 | 5,425 | 1,395 | 294,679 | 0 |
 
-In the last seven 2,022 of what was done is a button of the form that was pressed.
-88 of them opened the window in which Odoo asks because of an unusual amount or
-date: 54 times it was confirmed, with some of its boxes, and 34 times left alone.
-167 filled in the window of a payment, with 330 changes, and paid; 15 of these
-changes say what becomes of a difference.
+In the last seven 2,066 of what was done is a button of the form that was pressed.
+61 times the window in which Odoo asks because of an unusual amount or date was
+confirmed, with some of its boxes, and at other times it was left alone. 113 filled in
+the window of a payment, with 202 changes, and paid. 158 filled in that of a credit
+note, with 322 changes: 73 reversed the move, and 85 also made it once more as a draft.
 In each seven three seeds are of a user who is no superuser, and two of a company
 with branches. What follows describes the 45.
 
@@ -171,11 +172,12 @@ then only the record behind the window is new, as in Odoo. The parity runs compa
 what confirming does. What the window says is Odoo's view, exported with its
 conditions, and was compared by eye only.
 
-`["press", 7, "action_register_payment", [{"amount": 50.0}, {"journal_id": 9}]]`
+`["press", 7, "action_register_payment", {"steps": [{"amount": 50.0}, {"journal_id": 9}], "does": "action_create_payments"}]`
 fills in the window of a payment as Odoo's web client does, one change after the
-other, and pays. `edit_parity.sh` does so with `EDIT_BUTTONS=1`. `pay_parity.sh`
-compares what each `onchange` of that window gives, for every move of a database that
-can be paid.
+other, and presses the button of this method there. That of a credit note opens with
+`action_reverse` and has `refund_moves` and `modify_moves`. `edit_parity.sh` fills in
+both with `EDIT_BUTTONS=1`. `window_parity.sh` compares what each `onchange` of these
+windows gives, for every move of a database: 2,863 calls on three of them, all the same.
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,

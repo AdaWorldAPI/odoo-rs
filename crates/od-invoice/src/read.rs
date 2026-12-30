@@ -11,6 +11,7 @@ use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Host, Value, R};
 use serde_json::Value as Json;
 
 use crate::behaviour::at;
+use crate::buttons::{self, Button};
 use crate::{within, Context, Done, Session, MOVE};
 
 /// Odoo's report of an invoice.
@@ -86,20 +87,88 @@ pub fn list(
     company: i32,
     domain: &Json,
     fields: &[&str],
-    (offset, limit): (u32, u32),
+    range: (u32, u32),
 ) -> Done<Listed> {
     within(tx, context, Some(company), &[], |session, _| {
-        let found = Args::new()
-            .pos(session.argument(domain)?)
-            .kw("offset", Value::Int(offset.into()))
-            .kw("limit", Value::Int(limit.into()));
-        let found = session.act_at(&session.records(MOVE, &[]), at::MOVE_SEARCH, found)?;
-        let fields = labels(session, MOVE, fields)?;
-        let ids = session.ids(&found)?;
-        let row = |id: &i32| shown(session, *id, &fields);
-        let rows = ids.iter().map(row).collect::<R<_>>()?;
-        let labels = fields.into_iter().map(|of| of.label).collect();
-        Ok(Listed { labels, rows })
+        listed(session, domain, fields, range)
+    })
+}
+
+fn listed(
+    session: &Session,
+    domain: &Json,
+    fields: &[&str],
+    (offset, limit): (u32, u32),
+) -> Done<Listed> {
+    let found = Args::new()
+        .pos(session.argument(domain)?)
+        .kw("offset", Value::Int(offset.into()))
+        .kw("limit", Value::Int(limit.into()));
+    let found = session.act_at(&session.records(MOVE, &[]), at::MOVE_SEARCH, found)?;
+    let fields = labels(session, MOVE, fields)?;
+    let ids = session.ids(&found)?;
+    let row = |id: &i32| shown(session, *id, &fields);
+    let rows = ids.iter().map(row).collect::<R<_>>()?;
+    let labels = fields.into_iter().map(|of| of.label).collect();
+    Ok(Listed { labels, rows })
+}
+
+/// What a page of moves is asked for.
+#[derive(Debug, Clone)]
+pub struct Wanted {
+    pub company: i32,
+    /// Which moves, as a domain of Odoo.
+    pub domain: Json,
+    pub columns: Vec<String>,
+    /// From where, and how many.
+    pub range: (u32, u32),
+    /// One of them with its form.
+    pub open: Option<i32>,
+    pub form: Vec<String>,
+    /// Whether the buttons of that one are wanted too.
+    pub buttons: bool,
+}
+
+/// A page of moves: a list, one of them, and what can be done with it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Page {
+    pub listed: Listed,
+    pub open: Option<Listed>,
+    pub buttons: Vec<Button>,
+}
+
+/// A page of moves, all in one session.
+///
+/// # Errors
+///
+/// As [`list`].
+pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done<Page> {
+    within(tx, context, Some(wanted.company), &[], |session, _| {
+        let of = |domain: &Json, fields: &[String], range| {
+            let fields: Vec<&str> = fields.iter().map(String::as_str).collect();
+            listed(session, domain, &fields, range)
+        };
+        let listed = of(&wanted.domain, &wanted.columns, wanted.range)?;
+        let mut open = None;
+        if let Some(id) = wanted.open {
+            // By the same condition, so that it is one of the list.
+            let mut one = wanted.domain.clone();
+            if let Json::Array(all) = &mut one {
+                all.push(serde_json::json!({ "tuple": ["id", "=", id] }));
+            }
+            open = Some(of(&one, &wanted.form, (0, 1))?).filter(|one| !one.rows.is_empty());
+        }
+        let buttons = match (&open, wanted.open) {
+            (Some(_), Some(id)) if wanted.buttons => {
+                buttons::of_session(session, wanted.company, id)?
+            }
+            _ => Vec::new(),
+        };
+        Ok(Page {
+            listed,
+            open,
+            buttons,
+        })
     })
 }
 

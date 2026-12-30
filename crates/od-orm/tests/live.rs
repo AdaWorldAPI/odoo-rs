@@ -216,7 +216,7 @@ fn open_in_order(
 ) -> (Rc<Asked>, Store, Ctx) {
     let asked = Rc::new(Asked::default());
     let store = Store::new(Setup {
-        registry: Registry::parse(&fields(), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&fields(), MODELS, "", "").unwrap().into(),
         triggers,
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
@@ -738,7 +738,7 @@ fn a_changed_relation_is_searched_for_before_anything_is_due() {
     let triggers: &Triggers = Box::leak(Box::new(Triggers::parse(&trees).unwrap()));
     let ran = |name: &str, value: Value| {
         let store = Store::new(Setup {
-            registry: Registry::parse(&all, MODELS, "", "").unwrap(),
+            registry: Registry::parse(&all, MODELS, "", "").unwrap().into(),
             triggers: Some(triggers),
             company: 1,
             database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
@@ -1121,7 +1121,8 @@ fn what_was_held_stays_so_beyond_the_first_step() {
     let asked = Rc::new(Asked::default());
     let store = Store::new(Setup {
         registry: Registry::parse(&with_classes(&format!("{FIELDS}\n{grand}")), MODELS, "", "")
-            .unwrap(),
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
@@ -1337,7 +1338,8 @@ fn conditions_on_inherited_fields_are_optimized_as_one() {
     let more = inherited("code", "char\t") + &inherited("sized", "many2one\ttag");
     let store = Store::new(Setup {
         registry: Registry::parse(&with_classes(&(FIELDS.to_owned() + &more)), MODELS, "", "")
-            .unwrap(),
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::new(Asked::default())),
         ..Setup::default()
@@ -1387,7 +1389,9 @@ fn what_a_record_adds_to_is_made_and_written_with_it() {
     let fields = fields.join("\n") + &code + "{\"inherited\":true}";
     let asked = Rc::new(Asked::default());
     let store = Store::new(Setup {
-        registry: Registry::parse(&with_classes(&fields), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&with_classes(&fields), MODELS, "", "")
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
@@ -1460,7 +1464,7 @@ fn a_session_learns_of_its_user() {
     let mut given = Dict::default();
     given.insert(Value::str("tz"), Value::str("UTC")).unwrap();
     let store = Store::new(Setup {
-        registry: Registry::parse(&fields(), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&fields(), MODELS, "", "").unwrap().into(),
         company: 1,
         context: given,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
@@ -1540,7 +1544,9 @@ fn a_list_with_a_domain_is_ordered_when_it_is_read() {
     assert!(FIELDS.contains(rank));
     let fields = FIELDS.replace(rank, &format!("{rank},doc_id.code"));
     let store = Store::new(Setup {
-        registry: Registry::parse(&with_classes(&fields), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&with_classes(&fields), MODELS, "", "")
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::new(Asked::default())),
         ..Setup::default()
@@ -1768,7 +1774,7 @@ fn the_store_goes_with_what_it_keeps() {
     let registry = |models: &str| Registry::parse(&fields(), models, "", "").unwrap();
     let models = "model\torder\trec_name\tactive_name\tonchange\ndoc\tid\t\t\t{\"code\": [\"\"]}";
     let store = Store::new(Setup {
-        registry: registry(models),
+        registry: registry(models).into(),
         company: 1,
         database: Some(Rc::clone(&asked) as Rc<dyn Database>),
         ..Setup::default()
@@ -1790,7 +1796,8 @@ fn a_computed_list_of_a_form_is_computed_again() {
     let picked = "\ndoc\tpicked\tone2many\tline\tdoc_id\t\t\t_picked\t\t\t\t\t\t\t\t\tkind";
     let store = Store::new(Setup {
         registry: Registry::parse(&with_classes(&(FIELDS.to_owned() + picked)), MODELS, "", "")
-            .unwrap(),
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
         ..Setup::default()
@@ -1823,7 +1830,9 @@ fn a_computed_list_of_a_form_is_computed_again() {
 fn a_document_of_the_database_is_markup() {
     let html = FIELDS.replace("doc\tcode\tchar\t", "doc\tcode\thtml\t");
     let store = Store::new(Setup {
-        registry: Registry::parse(&with_classes(&html), MODELS, "", "").unwrap(),
+        registry: Registry::parse(&with_classes(&html), MODELS, "", "")
+            .unwrap()
+            .into(),
         company: 1,
         database: Some(Rc::new(Asked::default()) as Rc<dyn Database>),
         ..Setup::default()

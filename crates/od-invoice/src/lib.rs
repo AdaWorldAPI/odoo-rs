@@ -20,7 +20,6 @@ mod i18n;
 mod locale;
 mod mail;
 pub mod note;
-pub mod pay;
 pub mod question;
 mod qweb;
 pub mod read;
@@ -29,10 +28,12 @@ mod server;
 mod tables;
 pub mod transcript;
 pub mod when;
+pub mod wizard;
 
 use std::collections::BTreeSet;
 use std::fmt;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use od_orm::database::{decode_json, Cell, Database, Failure};
 use od_orm::{Field, Registry, Setup, Store};
@@ -138,7 +139,7 @@ pub enum Action {
     Unlink(Vec<i32>),
     /// A button of the form of a move, by the method that it calls, with the
     /// context that the form gives it ([`buttons`]). It must have the button. An
-    /// `answer` is for the window that it opens ([`question`], [`pay`]).
+    /// `answer` is for the window that it opens ([`question`], [`wizard`]).
     Button {
         id: i32,
         name: String,
@@ -200,6 +201,9 @@ pub struct Context {
     /// Answer what Odoo asks another server as where there is no network.
     /// Otherwise such a question is an error that names the server.
     pub offline: bool,
+    /// The hot tier that is asked before the database, for what is only read. It is
+    /// the caller's to begin it with the transaction.
+    pub near: Option<&'static Near>,
 }
 
 /// Why nothing was done.
@@ -291,8 +295,10 @@ pub fn observe(
     observe_near(tx, context, None, action, watch)
 }
 
+pub use od_lanes::Hot;
+
 /// The tables in the lanes, for the sessions of a process.
-pub type Near = std::sync::Arc<std::sync::Mutex<od_lanes::Hot>>;
+pub type Near = std::sync::Arc<std::sync::Mutex<Hot>>;
 
 /// The same with the hot tier `near` in front of the database: of rows that
 /// nobody wrote it answers ([`od_lanes::Hot`]). It is the caller's to begin it
@@ -323,7 +329,7 @@ fn did(
     action: &Action,
     watch: impl FnMut(&str, &Result<od_orm::database::Rows, Failure>),
 ) -> Done<Did> {
-    let near = near.cloned();
+    let near = near.or(context.near).cloned();
     let program = |database| done(&tiers(near, database), context, action).map_err(Raised::from);
     let did = server::serve(tx, context.filestore, program, watch);
     let did = did.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
@@ -408,7 +414,9 @@ fn within<T: Send>(
     of: &[i32],
     program: impl FnOnce(&Session, &dyn Fn(&[i32]) -> Done<()>) -> Done<T> + Send,
 ) -> Done<T> {
+    let near = context.near.cloned();
     let program = |database: Rc<dyn Database>| {
+        let database = tiers(near, database);
         let company = match company {
             Some(company) => company,
             None => company_of(&*database, context.user, &Action::Post(of.to_vec()))?,
@@ -640,8 +648,11 @@ impl Session {
         let companies = Value::list(vec![Value::Int(company.into())]);
         quiet.insert(Value::str("allowed_company_ids"), companies)?;
         let tables = tables::of(installed).map_err(ActionError::Unsupported)?;
-        let mut registry = tables.registry().map_err(ActionError::Unsupported)?;
-        registry.extend(own_fields(&**database)?);
+        let mut registry = tables.registry();
+        let own = own_fields(&**database)?;
+        if !own.is_empty() {
+            Arc::make_mut(&mut registry).extend(own);
+        }
         let store = Store::new(Setup {
             registry,
             triggers: Some(&tables.triggers),

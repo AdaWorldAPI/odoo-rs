@@ -190,7 +190,8 @@ fn failure(e: &postgres::Error) -> Failure {
 }
 
 fn statement(tx: &mut Transaction<'_>, sql: &str) -> Result<Rows, Failure> {
-    let rows = tx.query(sql, &[]).map_err(|e| failure(&e))?;
+    // In one go: it has no parameters whose types would have to be asked for first.
+    let rows = tx.query_typed(sql, &[]).map_err(|e| failure(&e))?;
     let mut out = Rows::default();
     if let Some(first) = rows.first() {
         out.names = first

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ window.title }}</title><link rel="stylesheet" href="/static/document.css"></head>
-<body class="notice payment"><h1>{{ window.title }}</h1>
+<body class="notice wizard"><h1>{{ window.title }}</h1>
 {%- if let Some(told) = told %}
 <p class="told" role="alert">{{ told }}</p>
 {%- endif %}
@@ -44,6 +44,6 @@
 </div>
 {%- endmatch %}
 {%- endfor %}
-<p class="answers"><button type="submit" name="answer">{{ window.confirm }}</button> <button type="submit" name="again" class="other" formnovalidate>Neu berechnen</button> <a href="{{ back }}">{{ window.cancel }}</a></p>
+<p class="answers">{%- for (method, caption) in window.does %}<button type="submit" name="answer" value="{{ method }}"{% if !loop.first %} class="other"{% endif %}>{{ caption }}</button> {% endfor -%}<button type="submit" name="again" class="other" formnovalidate>Neu berechnen</button> <a href="{{ back }}">{{ window.cancel }}</a></p>
 </form></body>
 </html>

@@ -185,7 +185,8 @@ harvest/qweb/web_external_layout_standard.py	b98276c6f309007b
 harvest/qweb/web_html_container.py	411b5da670c23d06
 harvest/qweb/web_report_layout.py	67c8b3f0deae2ad2
 harvest/views/account_move_buttons.py	2ce322ad1de06a45
-harvest/views/account_payment_register.py	54576ebd91334e10
+harvest/views/account_move_reversal.py	ee156ace99d7fe54
+harvest/views/account_payment_register.py	7ac280b8176db8c7
 harvest/views/validate_account_move.py	58a75ba9d714645a
 odoo/_monkeypatches/werkzeug.py	f105ed23be6f15d9
 odoo/addons/base/models/decimal_precision.py	4c67e9085f4ba529

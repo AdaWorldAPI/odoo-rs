@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Parity of the window in which Odoo asks how a move is paid: it is opened from
-# every move that can be paid, and somebody changes fields, one after the other.
+# Parity of the windows in which Odoo asks how a move is paid and how it is reversed:
+# each is opened from every move, and somebody changes fields, one after the other.
 # Compared is what each `onchange` gives, or raises. Exits 1 on a difference.
 #
-# usage: scripts/oracle/pay_parity.sh <database with moves> [seed]     (see lib.sh)
+# usage: scripts/oracle/window_parity.sh <database with moves> [seed]     (see lib.sh)
 source "$(dirname "$0")/lib.sh"
-export ORACLE="$here" PAY_SEED="${2:-$RANDOM}"
-echo "seed $PAY_SEED"
+export ORACLE="$here" WINDOW_SEED="${2:-$RANDOM}"
+echo "seed $WINDOW_SEED"
 clone "$1" "${run}_moves"
-odoo_shell "${run}_moves" "$here/pay_odoo.py" >"$work/odoo.log" 2>&1 || true
+odoo_shell "${run}_moves" "$here/window_odoo.py" >"$work/odoo.log" 2>&1 || true
 sed -n 's/^.*DEFINED {/{/p' "$work/odoo.log" >"$work/defined.json"
 sed -n 's/^.*ASKED \[/[/p' "$work/odoo.log" >"$work/odoo.ndjson"
-grep "^PAID" "$work/odoo.log" && [ -s "$work/odoo.ndjson" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }
+grep "^WINDOWS" "$work/odoo.log" && [ -s "$work/odoo.ndjson" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }
 # With the arguments as Odoo's side had them.
 "$ODOO_PY" -c 'import json, sys
 for line in sys.stdin:

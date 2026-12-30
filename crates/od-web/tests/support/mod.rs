@@ -113,6 +113,8 @@ impl Site {
                 "ODOO_WEB_DATABASE" => database,
                 "ODOO_WEB_ROLES" => roles,
                 "ODOO_WEB_FILESTORE" => filestore,
+                // For trying the lanes by hand.
+                "ODOO_WEB_STORAGE" => return std::env::var(name).ok(),
                 _ => return None,
             };
             Some(value.to_owned())

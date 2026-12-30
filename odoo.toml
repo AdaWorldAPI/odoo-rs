@@ -185,6 +185,8 @@ roots = [
     "account.move.reversal.default_get",
     "validate.account.move.validate_move",
     "account.move.reversal.reverse_moves",
+    "account.move.reversal.refund_moves",
+    "account.move.reversal.modify_moves",
     "account.move.reversal._compute_journal_id",
     "account.move.reversal._compute_from_moves",
     "account.move.reversal._check_journal_type",
@@ -706,7 +708,7 @@ apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html", "mail.render.
 named = [
     "ir.actions.report._render_qweb_html",
     # Which buttons the form of a move has.
-    "ir.ui.view._move_buttons", "ir.ui.view._question", "ir.ui.view._payment_window", "account.move._compute_authorized_transaction_ids",
+    "ir.ui.view._move_buttons", "ir.ui.view._question", "ir.ui.view._payment_window", "ir.ui.view._reversal_window", "account.move._compute_authorized_transaction_ids",
     # What follows when somebody changes a field in the window of a payment.
     "account.payment.register._onchange_amount", "account.payment.register._onchange_currency_id", "account.payment.register._onchange_payment_date",
     # The mail that a move is sent with.
@@ -842,6 +844,7 @@ modules = [
     # What an action that is given back is made of, and what it opens.
     { name = "odoo.addons.base.models.ir_ui_view", path = "odoo/addons/base/models/ir_ui_view.py" },
     { name = "odoo_rs.views.account_move_buttons", path = "harvest/views/account_move_buttons.py", beside = true },
+    { name = "odoo_rs.views.account_move_reversal", path = "harvest/views/account_move_reversal.py", beside = true },
     { name = "odoo_rs.views.account_payment_register", path = "harvest/views/account_payment_register.py", beside = true },
     { name = "odoo_rs.views.validate_account_move", path = "harvest/views/validate_account_move.py", beside = true },
     { name = "odoo.addons.base.models.ir_actions", path = "odoo/addons/base/models/ir_actions.py" },

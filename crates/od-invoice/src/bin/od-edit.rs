@@ -125,6 +125,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         today: Date::parse(today).map_err(|e| e.to_string())?,
         python_minor,
         filestore,
+        near: None,
         offline,
     };
     if asks {

@@ -1,4 +1,4 @@
-# How method_odoo.py and pay_odoo.py call a method of Odoo and print what it gave.
+# How method_odoo.py and window_odoo.py call a method of Odoo and print what it gave.
 # They run it with their own names, those of `odoo-bin shell`.
 import collections
 import datetime

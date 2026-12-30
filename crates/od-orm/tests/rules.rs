@@ -296,7 +296,7 @@ impl Boxes {
         )
         .unwrap();
         let store = Store::new(Setup {
-            registry,
+            registry: registry.into(),
             // A paragraph stands for what a template renders.
             clean: Some(|_, _, text| text.starts_with("<p>").then(|| text.to_owned())),
             answers: [

@@ -18,6 +18,7 @@ od-orm ── rows by id ───►│ od-lanes: one lane per  │   │      
 | cold alone, as Odoo | PostgreSQL | PostgreSQL | the default |
 | hot, with the sink | the lanes, else PostgreSQL | PostgreSQL, noted in the lanes | `od-edit --near` |
 | the same, compared | the lanes and PostgreSQL | the same | `od-edit --near=compare` |
+| pages, hot | the lanes, else PostgreSQL | PostgreSQL, and the lanes are read again | `ODOO_WEB_STORAGE=lance-graph` |
 
 ## When a row of the lanes is an answer
 
@@ -34,6 +35,9 @@ As long as it is what the transaction sees (`crates/od-lanes/src/near.rs`):
 
 A session itself reads what its snapshot saw, whoever writes meanwhile, as Odoo
 does in its `REPEATABLE READ`.
+
+The pages have the lanes one at a time. One that comes meanwhile asks PostgreSQL
+alone, and so does every button.
 
 ## What is asked of PostgreSQL all the same
 

@@ -17,6 +17,7 @@ use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use ruff_python_polyfill::{
     builtins, context, func, iter, ops, Args, Ctx, Date, DateTime, Dict, Env, Exc, FieldType, Host,
@@ -302,7 +303,7 @@ type Ways = HashMap<(String, String), Rc<Vec<Dependent>>>;
 
 #[derive(Default)]
 struct Inner {
-    registry: Registry,
+    registry: Arc<Registry>,
     rows: RefCell<Rows>,
     next_id: Cell<i64>,
     /// `(model, id, compute method)` running now.
@@ -340,6 +341,8 @@ struct Inner {
     trigger_trees: OnceCell<Value>,
     field_inverses: OnceCell<Value>,
     not_null_fields: OnceCell<Value>,
+    /// What a selection offers, by what the database was asked with.
+    choices: RefCell<HashMap<String, Rc<Vec<Vec<Value>>>>>,
     /// By model, the names of its fields.
     field_names: RefCell<BTreeMap<String, Rc<[Rc<str>]>>>,
     triggers: Option<&'static Triggers>,
@@ -394,7 +397,8 @@ pub struct Store(Rc<Inner>);
 /// What a [`Store`] needs besides the registry.
 #[derive(Default)]
 pub struct Setup {
-    pub registry: Registry,
+    /// Many stores can share it.
+    pub registry: Arc<Registry>,
     /// Without them, what is due is computed as the fields are declared.
     pub triggers: Option<&'static Triggers>,
     /// The company of an environment that names none.
@@ -3581,8 +3585,19 @@ impl Host for Store {
                 let sql = "SELECT s.value, COALESCE(NULLIF(s.name ->> %s, ''), s.name ->> 'en_US')
                     FROM ir_model_fields_selection s JOIN ir_model_fields f ON f.id = s.field_id
                     WHERE f.model = %s AND f.name = %s ORDER BY s.sequence, s.id";
-                let all = self.ask(sql, &labelled(env, model, name))?;
-                Ok(Value::list(all.into_iter().map(Value::tuple).collect()))
+                let asked = labelled(env, model, name);
+                // Each row of a list has it, and Odoo keeps it too.
+                let key = format!("{asked:?}");
+                let known = self.0.choices.borrow().get(&key).cloned();
+                let all = match known {
+                    Some(all) => all,
+                    None => {
+                        let all = Rc::new(self.ask(sql, &asked)?);
+                        self.0.choices.borrow_mut().insert(key, Rc::clone(&all));
+                        all
+                    }
+                };
+                Ok(Value::list(all.iter().cloned().map(Value::tuple).collect()))
             }
             _ => Err(Exc::not_lowered(format!(
                 "{model}.{name}'s field.{method}()"

@@ -6,7 +6,7 @@
 //! and after an error it is of no more use, as in Odoo.
 
 use std::cell::{Cell as Flag, OnceCell, RefCell};
-use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
 use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Records, Value, R};
@@ -48,6 +48,9 @@ pub(super) struct Live {
     whole: RefCell<HashSet<Place>>,
     /// The lists that were read, by the record that has them.
     seen: RefCell<HashSet<Place>>,
+    /// By model, the records that were found with each: Odoo reads them together
+    /// when it reads one.
+    beside: RefCell<HashMap<String, HashMap<i64, Rc<[i64]>>>>,
     /// Records that may differ from their row.
     touched: RefCell<BTreeSet<(String, i64)>>,
     /// Records that `write` was called on, and the user who called it: Odoo
@@ -88,6 +91,7 @@ impl Live {
             kept: RefCell::default(),
             whole: RefCell::default(),
             seen: RefCell::default(),
+            beside: RefCell::default(),
             touched: RefCell::default(),
             written: RefCell::default(),
             defaults: RefCell::default(),
@@ -103,7 +107,47 @@ impl Live {
         if let Some(failed) = self.failed.borrow().clone() {
             return Err(failed);
         }
-        Ok(self.database.query(sql)?)
+        let rows = self.database.query(sql)?;
+        if let Some(table) = finds_records(sql) {
+            let ids = rows.rows.iter().map(|row| match &**row {
+                [Cell::Int(id)] => Some(*id),
+                _ => None,
+            });
+            if let Some(ids) = ids.collect::<Option<Vec<_>>>() {
+                let of = self.models.iter().filter(|(_, known)| *known == table);
+                of.for_each(|(model, _)| self.together(model, &ids));
+            }
+        }
+        Ok(rows)
+    }
+
+    /// Say that these records of a model were found together.
+    fn together(&self, model: &str, ids: &[i64]) {
+        if ids.len() < 2 {
+            return;
+        }
+        let all: Rc<[i64]> = ids.into();
+        let mut beside = self.beside.borrow_mut();
+        let of = beside.entry(model.to_owned()).or_default();
+        of.extend(ids.iter().map(|id| (*id, Rc::clone(&all))));
+    }
+
+    /// One record and those that were found with it, as far as nobody read them.
+    fn with_others(&self, model: &str, id: i64) -> Vec<i64> {
+        let beside = self.beside.borrow();
+        let all = beside.get(model).and_then(|of| of.get(&id));
+        let kept = self.kept.borrow();
+        let kept = kept.get(model);
+        let is_new = |other: &&i64| {
+            **other > 0 && **other != id && !kept.is_some_and(|kept| kept.contains_key(other))
+        };
+        let all = all.into_iter().flat_map(|all| {
+            // Those that come after it first.
+            let at = all.iter().position(|other| *other == id).unwrap_or(0);
+            all[at..].iter().chain(&all[..at])
+        });
+        let others = all.filter(is_new).copied().take(AT_ONCE - 1);
+        std::iter::once(id).chain(others).collect()
     }
 
     /// Run a statement that writes one row of a table.
@@ -171,6 +215,7 @@ impl Live {
         self.failed.borrow_mut().take();
         self.kept.borrow_mut().clear();
         self.whole.borrow_mut().clear();
+        self.beside.borrow_mut().clear();
         self.seen.borrow_mut().clear();
         self.touched.borrow_mut().clear();
         self.written.borrow_mut().clear();
@@ -209,8 +254,10 @@ impl Live {
                 .map(|table| format!("'{table}'"))
                 .collect();
             let rows = self.run(&format!(
-                "SELECT table_name::text, column_name::text, udt_name::text FROM information_schema.columns
-                  WHERE table_schema = current_schema() AND table_name IN ({}) ORDER BY table_name, column_name",
+                "SELECT c.relname::text, a.attname::text, t.typname::text
+                   FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid JOIN pg_type t ON t.oid = a.atttypid
+                  WHERE c.relnamespace = current_schema::regnamespace AND c.relkind IN ('r', 'v', 'm', 'f', 'p')
+                    AND a.attnum > 0 AND NOT a.attisdropped AND c.relname IN ({})",
                 tables.join(", ")
             ))?;
             let mut tables: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
@@ -229,6 +276,20 @@ impl Live {
             .get()
             .and_then(|known| known.get(table?.as_str())))
     }
+}
+
+/// How many records Odoo reads at once.
+const AT_ONCE: usize = 1000;
+
+/// The table of a search for records as Odoo writes it, `SELECT "t"."id" FROM "t"`
+/// and what follows.
+fn finds_records(sql: &str) -> Option<&str> {
+    let (table, rest) = sql
+        .trim_start()
+        .strip_prefix("SELECT \"")?
+        .split_once('"')?;
+    let rest = rest.strip_prefix(".\"id\" FROM \"")?.strip_prefix(table)?;
+    rest.starts_with('"').then_some(table)
 }
 
 /// Whether a many2many field has a domain that is asked for when it is read. One
@@ -396,6 +457,10 @@ impl Store {
         if ids.is_empty() || live.columns(model)?.is_none() {
             return Ok(());
         }
+        let ids = &match ids {
+            [id] => live.with_others(model, *id),
+            ids => ids.to_vec(),
+        };
         let read = |fields: &mut dyn Iterator<Item = &(&str, &Field, String)>| -> R<Vec<Json>> {
             let columns = fields.map(|(name, _, sql)| format!(", {sql} AS \"{name}\""));
             let rows = live.run(&format!(
@@ -450,6 +515,9 @@ impl Store {
             let kept = kept.or_default();
             for (name, field, _) in &fields {
                 let value = decode(field, &row[*name])?;
+                if let Some(Value::Records(all)) = &value {
+                    live.together(&all.model, &all.ids);
+                }
                 kept.insert((*name).to_owned(), value.clone());
                 self.take(model, id, name, value);
             }

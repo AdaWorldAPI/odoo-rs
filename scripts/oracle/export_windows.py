@@ -1,19 +1,23 @@
-# Writes the window in which Odoo asks how a move is paid: when it shows what, as
-# Python for ruff to compile, and what it says in every language as a table.
+# Writes the windows that somebody fills in, of a payment and of a credit note: when
+# each shows what, as Python for ruff to compile, and what it says in every language
+# as a table.
 #
 # Run through `odoo-bin shell` on a database with nothing but `account` and what it
 # installs. BUTTONS_OUT is the directory. All languages are loaded for that, which
 # nothing here commits. An entry is either what is said, as parts, or a field. Its
 # numbers are those of the conditions: one that hides it, one that keeps it from being
 # changed and one that lets nobody leave it out. The caption of a field is the
-# field's own where the view has none.
+# field's own where the view has none. The title is that of the action that opens it.
 import ast
 import collections
 import json
 import os
 
-MODEL = "account.payment.register"
-view = env.ref("account.view_account_payment_register_form")
+# Each with its view, and with the method that says when it shows what.
+WINDOWS = {
+    "account.payment.register": ("account.view_account_payment_register_form", "_payment_window"),
+    "account.move.reversal": ("account.view_account_move_reversal", "_reversal_window"),
+}
 languages = env["res.lang"].with_context(active_test=False).search([])
 languages.active = True
 languages = sorted(languages.mapped("code"))
@@ -21,7 +25,6 @@ addons = env["ir.module.module"].search([("state", "=", "installed")])
 addons._update_translations(languages, True)
 env.flush_all()
 env.invalidate_all()
-conditions = {}
 
 
 class OfRecord(ast.NodeTransformer):
@@ -82,7 +85,7 @@ def entries(node, hidden, caption):
             caption[child.get("for")] = child.get("string")
         elif child.tag == "field":
             string = child.get("string") or caption.pop(name, None)
-            found.append(["field", number(within), name, string, number([child.get("readonly")]), number([child.get("required")]), child.get("groups")])
+            found.append(["field", number(within), name, string, number([child.get("readonly")]), env[MODEL]._fields[name].required or number([child.get("required")]), child.get("groups")])
         elif child.get("role") == "alert" and child[0].tag != "field":
             found.append(["said", number(within), parts(child)])
         else:
@@ -92,11 +95,9 @@ def entries(node, hidden, caption):
 
 
 def said(form):
-    """ The title of the window, its entries and its buttons. """
+    """ The entries of the window and its buttons. """
     [footer] = form.iterfind("footer")
-    does = {b.get("name") for b in footer if b.get("type") == "object"}
-    assert does == {"action_create_payments"}, does
-    captions = [[number([b.get("invisible")]), b.get("string")] for b in footer if b.get("type") == "object"]
+    does = [[number([b.get("invisible")]), b.get("name"), b.get("string")] for b in footer if b.get("type") == "object"]
     [cancel] = [b.get("string") for b in footer if b.get("special") == "cancel"]
     fields = [node.get("name") for node in form.iter("field")]
     # Odoo adds those that only a condition has.
@@ -106,24 +107,26 @@ def said(form):
     fields = list(dict.fromkeys(fields))
     # What the client sends of what nobody can change.
     kept = sorted({node.get("name") for node in form.iter("field") if node.get("force_save") == "1"})
-    return [fields, kept], [form.get("string"), entries(form, [], {}), captions, cancel]
+    return [fields, kept], [entries(form, [], {}), does, cancel]
 
 
-by_language = {}
-for language in languages:
-    fields, by_language[language] = said(view.with_context(lang=language)._get_combined_arch())
-rows = collections.defaultdict(list)
-for language, window in by_language.items():
-    rows[json.dumps(window, ensure_ascii=False)].append(language)
 out = os.environ["BUTTONS_OUT"]
-with open(f"{out}/account_payment_register.py", "w") as f:
-    f.write(f"# When the window of {MODEL} shows what, as Odoo 19.0 at {os.environ['ODOO_REVISION']} has it. By scripts/oracle/export_payment.py.\n")
-    f.write("from odoo import models\n\n\nclass IrUiView(models.Model):\n    _inherit = 'ir.ui.view'\n\n    def _payment_window(self, wizard):\n        return [\n")
-    for condition in conditions:
-        f.write(f"            bool({condition}),\n")
-    f.write("        ]\n")
-with open(f"{out}/account_payment_register.tsv", "w") as f:
-    f.write(f"# What the window of {MODEL} says: its title, its entries and its buttons. A number is that of the condition in account_payment_register.py. By scripts/oracle/export_payment.py.\nlanguages\twindow\n")
-    f.write(f"*\t{json.dumps(fields)}\n")
-    f.writelines(f"{','.join(of)}\t{window}\n" for window, of in sorted(rows.items(), key=lambda row: row[1]))
-print("PAYMENT", len(conditions), "LANGUAGES", len(rows))
+for MODEL, (view, method) in WINDOWS.items():
+    conditions, by_language = {}, {}
+    for language in languages:
+        fields, by_language[language] = said(env.ref(view).with_context(lang=language)._get_combined_arch())
+    rows = collections.defaultdict(list)
+    for language, window in by_language.items():
+        rows[json.dumps(window, ensure_ascii=False)].append(language)
+    name = MODEL.replace(".", "_")
+    with open(f"{out}/{name}.py", "w") as f:
+        f.write(f"# When the window of {MODEL} shows what, as Odoo 19.0 at {os.environ['ODOO_REVISION']} has it. By scripts/oracle/export_windows.py.\n")
+        f.write(f"from odoo import models\n\n\nclass IrUiView(models.Model):\n    _inherit = 'ir.ui.view'\n\n    def {method}(self, wizard):\n        return [\n")
+        for condition in conditions:
+            f.write(f"            bool({condition}),\n")
+        f.write("        ]\n")
+    with open(f"{out}/{name}.tsv", "w") as f:
+        f.write(f"# What the window of {MODEL} says: its entries and its buttons. A number is that of the condition in {name}.py. By scripts/oracle/export_windows.py.\nlanguages\twindow\n")
+        f.write(f"*\t{json.dumps(fields)}\n")
+        f.writelines(f"{','.join(of)}\t{window}\n" for window, of in sorted(rows.items(), key=lambda row: row[1]))
+    print("WINDOW", MODEL, len(conditions), "LANGUAGES", len(rows))

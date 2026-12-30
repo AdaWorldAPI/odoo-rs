@@ -67,11 +67,16 @@ impl Action {
                 id: id(of.get(1)?)?,
                 name: of.get(2)?.as_str()?.to_owned(),
                 answer: match of.get(3) {
-                    Some(boxes @ Json::Object(_)) => Some(Answer::Boxes(given(boxes)?)),
-                    Some(Json::Array(steps)) => {
-                        let steps = steps.iter().map(given);
-                        Some(Answer::Pay(steps.collect::<Option<_>>()?))
+                    Some(Json::Object(of)) if of.contains_key("steps") => {
+                        let steps = of["steps"].as_array()?.iter().map(given);
+                        let steps = steps.collect::<Option<_>>()?;
+                        // Without a method Odoo refused one of the changes.
+                        Some(match of.get("does")?.as_str() {
+                            Some(does) => Answer::Do(steps, does.to_owned()),
+                            None => Answer::Change(steps),
+                        })
                     }
+                    Some(boxes @ Json::Object(_)) => Some(Answer::Boxes(given(boxes)?)),
                     // Odoo's refusal can stand there too.
                     _ => None,
                 },
