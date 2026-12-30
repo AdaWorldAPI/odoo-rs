@@ -649,6 +649,80 @@ impl Store {
         Ok(slot.map_or_else(|| Self::empty(field, env), |slot| slot.shown(field, env)))
     }
 
+    /// Set a company dependent field for the company of `env`.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn assign_of_company(
+        &self,
+        ctx: &Ctx,
+        live: &Live,
+        model: &str,
+        id: i64,
+        field: &Field,
+        value: &Value,
+        env: &Rc<Env>,
+    ) -> R<()> {
+        let name = &field.name;
+        // What leads to a record is followed from its other side too.
+        if !field.comodel.is_empty() {
+            return Err(Exc::not_lowered(format!(
+                "writing {model}.{name}, a record that each company has its own of"
+            )));
+        }
+        let value = self.convert(ctx, &single(model, id, env), name, value)?;
+        if self.of_company(live, model, id, field, env)?.py_eq(&value) {
+            return Ok(());
+        }
+        let own = of_company(name, env.company.unwrap_or(self.0.company));
+        self.put_slot(model, id, &own, Slot::of(Some(field), value));
+        self.mark_after(model, id, name);
+        Ok(())
+    }
+
+    /// What the column of a company dependent field has when these companies have
+    /// new values. It says nothing of a company whose value is the default, as
+    /// Odoo's `_write_multi` leaves it out, nor of one that is gone.
+    fn of_companies(
+        &self,
+        ctx: &Ctx,
+        live: &Live,
+        model: &str,
+        id: i64,
+        field: &Field,
+        new: Map<String, Json>,
+    ) -> R<Json> {
+        let table = self.0.registry.table(model);
+        let sql = format!("SELECT \"{}\" FROM {table} WHERE id = {id}", field.name);
+        let rows = live.run(&sql)?;
+        let mut all = match rows.rows.first().and_then(|row| row.first()) {
+            Some(Cell::Json(Json::Object(all))) => all.clone(),
+            _ => Map::new(),
+        };
+        all.extend(new);
+        let companies = ids_of(live.run("SELECT id FROM res_company ORDER BY id")?)?;
+        let mut kept = Map::new();
+        for company in companies {
+            let Some(value) = all.remove(&company.to_string()) else {
+                continue;
+            };
+            let defaults = self.defaults_of(live, company, SUPERUSER)?;
+            let default = defaults.get(&(model.to_owned(), field.name.clone()));
+            let default = decode(field, default.unwrap_or(&Json::Null))?;
+            let default = default.unwrap_or(Value::Bool(false));
+            let default = self.encode(ctx, model, id, field, &default)?;
+            let same = match (value.as_f64(), default.as_f64()) {
+                (Some(a), Some(b)) => a.total_cmp(&b).is_eq(),
+                _ => value == default,
+            };
+            if !same {
+                kept.insert(company.to_string(), value);
+            }
+        }
+        Ok(match kept.is_empty() {
+            true => Json::Null,
+            false => Json::Object(kept),
+        })
+    }
+
     /// The language of an environment, for a stored text that English is not the
     /// answer for.
     pub(super) fn other_language(&self, field: &Field, env: &Env) -> Option<Rc<str>> {
@@ -1088,16 +1162,22 @@ impl Store {
         let kept = kept.get(model).and_then(|kept| kept.get(&id));
         let mut out = Vec::new();
         for (name, slot) in &row.slots {
-            let Some(field) = self.0.registry.field(model, name) else {
+            let (of, company) = match name.split_once('@') {
+                Some((of, company)) => (of, Some(company)),
+                None => (&**name, None),
+            };
+            let Some(field) = self.0.registry.field(model, of) else {
                 continue;
             };
-            let has_place =
-                field.relation.is_some() || columns.is_some_and(|c| c.contains_key(name));
+            let has_place = field.relation.is_some() || columns.is_some_and(|c| c.contains_key(of));
+            // A text in another language is only read.
+            let elsewhere = company.is_some() != field.company_dependent;
             if !row.present
                 || slot.state != State::Current
                 || !field.stored
                 || !has_place
-                || field.company_dependent
+                || elsewhere
+                || company.is_some() && slot.loaded
                 || LOG.contains(&name.as_str())
             {
                 continue;
@@ -1150,8 +1230,16 @@ impl Store {
     fn store_row(&self, ctx: &Ctx, live: &Live, model: &str, id: i64, new: bool) -> R<()> {
         let table = self.0.registry.table(model);
         let (mut row, mut relations) = (Map::new(), Vec::new());
+        let mut of_companies: BTreeMap<&str, Map<String, Json>> = BTreeMap::new();
         let unwritten = self.unwritten(live, model, id)?;
         for (name, value) in &unwritten {
+            if let Some((of, company)) = name.split_once('@') {
+                let value = value.as_ref().unwrap_or(&Value::None);
+                let value = self.encode(ctx, model, id, self.known(model, of)?, value)?;
+                let all = of_companies.entry(of).or_default();
+                all.insert(company.to_owned(), value);
+                continue;
+            }
             let field = self.known(model, name)?;
             if NOT_READ.contains(&field.kind.as_str()) {
                 return Err(Exc::not_lowered(format!("writing {model}.{name}")));
@@ -1181,6 +1269,11 @@ impl Store {
                 value => value,
             };
             row.insert(name.clone(), value);
+        }
+        for (name, new) in of_companies {
+            let field = self.known(model, name)?;
+            let all = self.of_companies(ctx, live, model, id, field, new)?;
+            row.insert(name.to_owned(), all);
         }
         // Whoever called `write` on it wrote it, and the session what it computed.
         // It stays noted until the row is written, for a write that fails and
@@ -1329,9 +1422,11 @@ impl Store {
         };
         for id in touched {
             let unwritten = self.unwritten(live, model, id)?;
+            // Of each company, when the field has a value for each.
+            let of = |name: &str| name.split('@').next().map(str::to_owned);
             if unwritten
                 .iter()
-                .any(|(name, _)| names.iter().any(|n| **n == **name))
+                .any(|(name, _)| names.iter().any(|n| of(name).as_deref() == Some(&**n)))
             {
                 return Ok(true);
             }

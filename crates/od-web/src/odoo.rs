@@ -7,8 +7,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use od_invoice::buttons::{self, Button};
+use od_invoice::question::Question;
 use od_invoice::read::{self, Company, Document, Kind, Listed};
-use od_invoice::{ActionError, Context};
+use od_invoice::{ActionError, Context, Given};
 use postgres::{Client, IsolationLevel, NoTls, Transaction};
 use ruff_python_polyfill::Date;
 use serde_json::Value as Json;
@@ -98,6 +99,7 @@ fn press_once(
     company: i32,
     id: i32,
     name: &str,
+    answer: Option<&Given>,
 ) -> Result<Option<Pressed>, Failed> {
     let mut tx = begun(client)?;
     let companies = read::companies(&mut tx, user).map_err(|e| away(&e))?;
@@ -110,7 +112,14 @@ fn press_once(
         return Ok(Some(Pressed::Gone));
     }
     // Without the commit below the transaction is taken back.
-    let window = buttons::press_on(&mut tx, context, id, name)?;
+    let window = buttons::press_on(&mut tx, context, id, name, answer.cloned())?;
+    let window = match window {
+        // Nothing but the record of the window was made, and the answer makes its own.
+        Some(window) if window.question.is_some() => {
+            return Ok(window.question.map(Pressed::Asks));
+        }
+        window => window.map(|window| window.title),
+    };
     match tx.commit() {
         Ok(()) => Ok(Some(Pressed::Done(window))),
         Err(e) => Err(match e.code() {
@@ -150,6 +159,8 @@ pub struct Moves {
 pub enum Pressed {
     /// It was done, and this is the window that Odoo opens then.
     Done(Option<String>),
+    /// Nothing was done: Odoo asks this first.
+    Asks(Question),
     /// The move does not have it now.
     Gone,
 }
@@ -220,7 +231,8 @@ impl Odoo {
     }
 
     /// Press the button `name` on a move of the company, if `user` has it there now.
-    /// What Odoo does then is kept, or nothing of it. There is no answer when the
+    /// What Odoo does then is kept, or nothing of it. With `answer` the question that
+    /// it asks first is confirmed, with these boxes. There is no answer when the
     /// company is not the user's.
     pub async fn press(
         &self,
@@ -228,13 +240,22 @@ impl Odoo {
         company: i32,
         id: i32,
         name: String,
+        answer: Option<Given>,
     ) -> Result<Option<Pressed>, Failed> {
         let filestore = self.filestore;
         let method = name.clone();
         let done = self.connected(Failed::Unsure, move |client| {
             let mut tries = 1;
             loop {
-                match press_once(client, filestore, user, company, id, &method) {
+                match press_once(
+                    client,
+                    filestore,
+                    user,
+                    company,
+                    id,
+                    &method,
+                    answer.as_ref(),
+                ) {
                     Err(Failed::Busy) if tries < TRIES => tries += 1,
                     done => return done,
                 }
@@ -245,6 +266,7 @@ impl Odoo {
         let what = match &done {
             Ok(Some(Pressed::Done(None))) => "done",
             Ok(Some(Pressed::Done(Some(_)))) => "done, and Odoo asks something",
+            Ok(Some(Pressed::Asks(_))) => "not done, and Odoo asks first",
             Ok(_) => "not there",
             Err(Failed::Refused(_)) => "refused",
             Err(Failed::Unsupported(_)) => "unsupported",

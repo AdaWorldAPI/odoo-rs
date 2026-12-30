@@ -271,6 +271,7 @@
     "account.full.reconcile.unlink",
     "account.move._reverse_moves",
     "account.move.reversal.default_get",
+    "validate.account.move.validate_move",
     "account.move.reversal.reverse_moves",
     "account.move.reversal._compute_journal_id",
     "account.move.reversal._compute_from_moves",
@@ -772,6 +773,7 @@
   "named": [
     "ir.actions.report._render_qweb_html",
     "ir.ui.view._move_buttons",
+    "ir.ui.view._question",
     "account.move._compute_authorized_transaction_ids",
     "mail.render.mixin._render_lang",
     "mail.render.mixin._render_field",
@@ -979,7 +981,7 @@
     "ir.actions.report._render_qweb_html",
     "mail.render.mixin._render_field"
   ],
-  "lowered": 4327,
+  "lowered": 4329,
   "not_lowered": 124,
   "units": {
     "odoo::_unknown::_description@get": "odoo/addons/base/models/ir_model.py:212-212",
@@ -3229,6 +3231,7 @@
     "odoo::ir.ui.view::_move_buttons": "harvest/views/account_move_buttons.py:8-49",
     "odoo::ir.ui.view::_name@get": "odoo/addons/base/models/ir_ui_view.py:140-140",
     "odoo::ir.ui.view::_order@get": "odoo/addons/base/models/ir_ui_view.py:142-142",
+    "odoo::ir.ui.view::_question": "harvest/views/validate_account_move.py:8-16",
     "odoo::ir.ui.view::_raise_view_error": "odoo/addons/base/models/ir_ui_view.py:827-850",
     "odoo::ir.ui.view::_render_template": "odoo/addons/base/models/ir_ui_view.py:2566-2567",
     "odoo::ir.ui.view::_search_model_data_id": "odoo/addons/base/models/ir_ui_view.py:305-311",
@@ -5432,7 +5435,8 @@
     "odoo::validate.account.move::_compute_is_entries": "addons/account/wizard/account_validate_account_move.py:31-34",
     "odoo::validate.account.move::_description@get": "addons/account/wizard/account_validate_account_move.py:7-7",
     "odoo::validate.account.move::_name@get": "addons/account/wizard/account_validate_account_move.py:6-6",
-    "odoo::validate.account.move::default_get": "addons/account/wizard/account_validate_account_move.py:46-62"
+    "odoo::validate.account.move::default_get": "addons/account/wizard/account_validate_account_move.py:46-62",
+    "odoo::validate.account.move::validate_move": "addons/account/wizard/account_validate_account_move.py:64-79"
   },
   "primitives": [
     "None",

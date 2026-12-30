@@ -17,7 +17,7 @@ base_import_module	ir.module.module	_load_module_terms	no language is installed 
 base_vat	res.partner	_get_vat_required_valid	asks for a number that the European register knows, only of a company that wants it
 base_vat	res.partner	_run_vat_checks	what follows a change of a partner
 base_vat	res.partner	vat	what follows a change of a partner
-base_vat	res.partner	write	no partner is changed here
+base_vat	res.partner	write	only while a file is imported
 digest	res.users	create	no user is created here
 event	mail.template	_search	only for a form that is filtered for events
 event	mail.template	unlink	no template is deleted here
@@ -50,5 +50,5 @@ snailmail	mail.notification	failure_type	more reasons why a message did not arri
 snailmail	mail.notification	notification_type	one more way to notify, which nothing here takes
 snailmail	res.partner	_get_address_format	only on a letter
 snailmail	res.partner	_get_country_name	only on a letter
-snailmail	res.partner	write	no partner is changed here
+snailmail	res.partner	write	only where an address changes
 snailmail_account	res.partner	invoice_sending_method	more choices of a selection

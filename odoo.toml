@@ -183,6 +183,7 @@ roots = [
     "account.full.reconcile.unlink",
     "account.move._reverse_moves",
     "account.move.reversal.default_get",
+    "validate.account.move.validate_move",
     "account.move.reversal.reverse_moves",
     "account.move.reversal._compute_journal_id",
     "account.move.reversal._compute_from_moves",
@@ -705,7 +706,7 @@ apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html", "mail.render.
 named = [
     "ir.actions.report._render_qweb_html",
     # Which buttons the form of a move has.
-    "ir.ui.view._move_buttons", "account.move._compute_authorized_transaction_ids",
+    "ir.ui.view._move_buttons", "ir.ui.view._question", "account.move._compute_authorized_transaction_ids",
     # The mail that a move is sent with.
     "mail.render.mixin._render_lang", "mail.render.mixin._render_field", "mail.template._compute_render_model", "res.company._compute_email_formatted",
     "account.move.send._get_default_mail_partner_ids",
@@ -839,6 +840,7 @@ modules = [
     # What an action that is given back is made of, and what it opens.
     { name = "odoo.addons.base.models.ir_ui_view", path = "odoo/addons/base/models/ir_ui_view.py" },
     { name = "odoo_rs.views.account_move_buttons", path = "harvest/views/account_move_buttons.py", beside = true },
+    { name = "odoo_rs.views.validate_account_move", path = "harvest/views/validate_account_move.py", beside = true },
     { name = "odoo.addons.base.models.ir_actions", path = "odoo/addons/base/models/ir_actions.py" },
     { name = "odoo.addons.base.models.ir_embedded_actions", path = "odoo/addons/base/models/ir_embedded_actions.py" },
     { name = "odoo.addons.base.models.ir_actions_report", path = "odoo/addons/base/models/ir_actions_report.py" },

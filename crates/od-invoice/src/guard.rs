@@ -53,7 +53,6 @@ const NOT_REACHED: &[&str] = &[
     "ir.cron.progress",
     "ir.embedded.actions",
     "ir.ui.view",
-    "validate.account.move",
 ];
 
 fn rows<const N: usize>(table: &'static str) -> impl Iterator<Item = [&'static str; N]> {

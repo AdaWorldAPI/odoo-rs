@@ -5,6 +5,7 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
+use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
 
@@ -239,6 +240,14 @@ struct Notice<'a> {
     back: Option<&'a str>,
 }
 
+#[derive(Template)]
+#[template(path = "question.html")]
+struct Asks<'a> {
+    question: &'a Question,
+    href: &'a str,
+    back: &'a str,
+}
+
 type Rendered = Result<String, askama::Error>;
 
 fn is_number(label: &Label) -> bool {
@@ -445,6 +454,20 @@ pub fn electronic(document: &Document, href: &str) -> Rendered {
         missing: &document.missing,
         content: &document.content,
         href,
+    }
+    .render()
+}
+
+/// What Odoo asks before a button does something. The answer goes to `href`.
+///
+/// # Errors
+///
+/// When the template cannot be written.
+pub fn question(question: &Question, href: &str, back: &str) -> Rendered {
+    Asks {
+        question,
+        href,
+        back,
     }
     .render()
 }

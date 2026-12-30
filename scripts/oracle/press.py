@@ -1,9 +1,21 @@
 # Read by edit_odoo.py with EDIT_BUTTONS: presses the buttons of the form, with the
 # context that the form gives them, with which Odoo checks analytic plans too. After enough bills of a vendor, one with an
-# unusual amount is not posted: Odoo asks first.
+# unusual amount is not posted: Odoo asks first. That window is left alone, or
+# confirmed with some of the boxes that it has.
+from odoo import fields
+
 exec(open(os.path.join(os.environ["ORACLE"], "form_buttons.py")).read())
 PRESSED = ("action_post", "button_draft", "button_cancel", "button_hash", "button_set_checked")
 opened = collections.Counter()
+QUESTION = "validate.account.move"
+# The boxes of that window, each with the moves that it has it for.
+BOXES = {
+    "ignore_abnormal_amount": lambda move: move.abnormal_amount_warning,
+    "ignore_abnormal_date": lambda move: move.abnormal_date_warning,
+    "force_post": lambda move: (move.date or move.invoice_date or TODAY) > TODAY,
+    "force_hash": lambda move: move.restrict_mode_hash_table,
+}
+TODAY = fields.Date.context_today(env["account.move"])
 
 
 def press(move, among=PRESSED):
@@ -13,26 +25,46 @@ def press(move, among=PRESSED):
         return
     name, context = rng.choice(known)
 
+    asks = name == "action_post" and (own.abnormal_amount_warning or own.abnormal_date_warning)
+    boxes = [box for box, has in BOXES.items() if asks and has(own)]
+    answer = {box: True for box in boxes if rng.random() < 0.3} if asks and rng.random() < 0.7 else None
+
     def pressed():
         window = getattr(own.with_context(**context), name)()
-        opened[name, window["name"] if isinstance(window, dict) else None] += 1
+        if isinstance(window, dict) and window.get("res_model") == QUESTION and answer is not None:
+            opened["confirmed", *answer] += 1
+            wizard = env[QUESTION].with_context(own.env.context).browse(window["res_id"])
+            if answer:
+                wizard.write(answer)
+            window = wizard.with_context(validate_analytic=True).validate_move()
+        opened[name, window.get("name") if isinstance(window, dict) else None] += 1
         return True
 
-    attempt(pressed, "pressed", ["press", move.id, name])
+    attempt(pressed, "pressed", ["press", move.id, name] + ([answer] if answer is not None else []))
 
 
 expense = account("expense")
-for month in range(24):
-    vals = {"move_type": "in_invoice", "partner_id": vendor.id, "ref": f"MONTHLY-{month}", "invoice_date": datetime.date(2023 + month // 12, month % 12 + 1, 5)}
-    amount = 100.0 + month % 3 if month < 22 else 99999.0
+
+
+def rent(supplier, number, day, amount):
+    """ A bill for the rent, and somebody posts it. """
+    vals = {"move_type": "in_invoice", "partner_id": supplier.id, "ref": f"MONTHLY-{supplier.id}-{number}", "invoice_date": day}
     line = {"name": "Rent", "price_unit": amount, "quantity": 1.0, "account_id": expense.id, "tax_ids": [[6, 0, []]]}
-    if month % 5:
+    if number % 5:
         # Another month has not enough of it, and is refused.
-        line["analytic_distribution"] = {str(analytic[0].id): 100 if month % 4 else 60}
+        line["analytic_distribution"] = {str(analytic[0].id): 60 if number % 8 == 0 else 100}
     printed = [{"company": company_ids[0]}, {k: plain(v) for k, v in vals.items()}, [line]]
     bill = attempt(lambda: env["account.move"].create({**vals, "invoice_line_ids": [Command.create(dict(line))]}), "created", printed)
     if bill:
         press(bill, ["action_post"])
+
+
+for supplier in (vendor, *rng.sample([partner for partner in partners if partner != vendor], 3)):
+    for month in range(16):
+        rent(supplier, month, datetime.date(2023 + month // 12, month % 12 + 1, 5), 100.0 + month % 3)
+    # Too much, too early, both, and too much for a day to come.
+    for number, (day, amount) in enumerate([(datetime.date(2024, 5, 5), 99999.0), (datetime.date(2024, 5, 8), 101.0), (datetime.date(2024, 5, 9), 555555.0), (TODAY + datetime.timedelta(400), 7777777.0)], 16):
+        rent(supplier, number, day, amount)
 for _ in range(3):
     for move in env["account.move"].search([("company_id", "=", company_ids[0]), ("id", "not in", seeded["leave"])], order="id"):
         if rng.random() < 0.4:

@@ -2343,13 +2343,11 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let field = self.known(model, name)?;
-        if field.company_dependent && id > 0 && self.live().is_some() {
-            return Err(Exc::not_lowered(format!(
-                "writing {model}.{name}, which each company has its own of"
-            )));
-        }
         // A value has no place in a row that was not loaded.
         self.must_be_there(model, id)?;
+        if let Some(live) = self.live().filter(|_| field.company_dependent && id > 0) {
+            return self.assign_of_company(ctx, live, model, id, field, value, env);
+        }
         let record = single(model, id, env);
         let value = self.convert(ctx, &record, name, value)?;
         // A new record is made after what it adds to, and with the same values.

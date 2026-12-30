@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use axum::extract::{Path, Query, State};
+use axum::extract::{OriginalUri, Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode, Uri};
 use axum::middleware::map_response;
 use axum::response::{Html, IntoResponse, Response};
@@ -10,6 +10,7 @@ use axum::routing::{get, post};
 use axum::Router;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::read::Kind;
+use od_invoice::Given;
 use ogar_auth::user::AuthenticatedUser;
 use serde::Deserialize;
 use web_login::{routes_with, urlencode, Admit, Login, OidcHttp};
@@ -308,13 +309,30 @@ fn from_here(headers: &HeaderMap) -> bool {
     from.is_some_and(|from| from.as_bytes() == b"same-origin")
 }
 
+/// The answer to what Odoo asks, from a form: the boxes that are ticked. None if the
+/// form is that of a button. The names are Odoo's fields, and need no decoding: one
+/// that the question does not have is refused.
+fn answered(form: &str) -> Option<Given> {
+    let names = || {
+        form.split('&')
+            .filter_map(|field| field.split('=').next())
+            .filter(|name| !name.is_empty())
+    };
+    let boxes = names().filter(|name| *name != "answer");
+    names()
+        .any(|name| name == "answer")
+        .then(|| boxes.map(|name| (name.to_owned(), true.into())).collect())
+}
+
 /// A button of a move. Whoever may not press it learns no more than that there is
 /// nothing; whether the move has it is Odoo's to say.
 async fn press(
     State(site): Shared,
     Path((company, shelf, id, deed)): Path<(i32, String, i32, String)>,
     Query(asked): Query<Asked>,
+    OriginalUri(uri): OriginalUri,
     headers: HeaderMap,
+    form: String,
 ) -> Result<Response, Response> {
     if !from_here(&headers) {
         return Err(notice(
@@ -347,7 +365,10 @@ async fn press(
     let known = site.conf.deeds.iter().find(|known| **known == deed);
     let known = known.filter(|deed| site.may_press(&reader.who, deed));
     let deed = known.ok_or_else(nothing)?.clone();
-    let done = site.odoo.press(reader.user, company, id, deed).await;
+    let done = site
+        .odoo
+        .press(reader.user, company, id, deed, answered(&form));
+    let done = done.await;
     let done = done.map_err(|e| failed_at(&e, Some(&back)))?;
     let told =
         |status, title, text: &str| Ok(page(status, pages::notice(title, text, Some(&back))));
@@ -359,6 +380,10 @@ async fn press(
                  Ob der Beleg gebucht ist, zeigt sein Status."
             );
             told(StatusCode::OK, "Odoo fragt nach", &text)
+        }
+        Pressed::Asks(question) => {
+            let html = pages::question(&question, &uri.to_string(), &back);
+            Ok(page(StatusCode::OK, html))
         }
         Pressed::Gone => told(
             StatusCode::CONFLICT,
@@ -464,5 +489,20 @@ async fn asset(Path(path): Path<String>) -> Response {
     match path.ends_with(".css") {
         true => ([(header::CONTENT_TYPE, CSS)], PAPER).into_response(),
         false => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A button sends nothing, and an answer says that it is one.
+    #[test]
+    fn an_answer_is_told_from_a_button() {
+        assert_eq!(answered(""), None);
+        assert_eq!(answered("force_post=on"), None);
+        assert_eq!(answered("answer="), Some(Vec::new()));
+        let ticked = Some(vec![("ignore_abnormal_amount".to_owned(), true.into())]);
+        assert_eq!(answered("ignore_abnormal_amount=on&answer="), ticked);
     }
 }
