@@ -1912,6 +1912,27 @@ fn a_session_opened_again_knows_no_record() {
     assert_eq!(Rc::strong_count(&first), 1);
 }
 
+/// Odoo's processes are told once of each cache that was cleared, when the changes are
+/// written.
+#[test]
+fn who_keeps_the_same_is_told_with_the_changes() {
+    let (asked, store, ctx) = open();
+    let told = || {
+        let all = asked.statements.borrow();
+        let all = all.iter().filter(|sql| sql.starts_with("INSERT INTO"));
+        all.cloned().collect::<Vec<_>>()
+    };
+    for names in [&["stable"][..], &["groups", "stable"]] {
+        store.forgets(names.iter().map(|name| (*name).to_owned()));
+    }
+    assert!(told().is_empty());
+    let signal = |name| format!("INSERT INTO \"orm_signaling_{name}\" DEFAULT VALUES");
+    for _ in 0..2 {
+        store.commit(&ctx, &store.env()).unwrap();
+        assert_eq!(told(), ["groups", "stable"].map(signal));
+    }
+}
+
 /// One that keeps a field from being computed, or has something to do before its
 /// changes are final, is not opened again.
 #[test]

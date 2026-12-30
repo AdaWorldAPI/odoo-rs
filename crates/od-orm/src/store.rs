@@ -706,7 +706,7 @@ impl Store {
             let table = format!("orm_signaling_{name}");
             let there = database.query(&format!(
                 "SELECT c.relname::text FROM pg_class c WHERE c.relnamespace = current_schema::regnamespace AND c.relname = {}",
-                crate::database::literal(&table)
+                crate::database::literal(&Value::str(&*table))?
             ))?;
             if !there.rows.is_empty() {
                 database.query(&format!("INSERT INTO \"{table}\" DEFAULT VALUES"))?;
