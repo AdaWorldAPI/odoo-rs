@@ -136,6 +136,13 @@ impl Live {
         of.extend(ids.iter().map(|id| (*id, Rc::clone(&all))));
     }
 
+    /// Say that each of these is on its own, whatever it was found with.
+    pub(super) fn apart(&self, model: &str, ids: &[i64]) {
+        if let Some(of) = self.beside.borrow_mut().get_mut(model) {
+            of.retain(|id, _| !ids.contains(id));
+        }
+    }
+
     /// Whether a record only came along with another one so far.
     pub(super) fn came_along(&self, model: &str, id: i64) -> bool {
         let unasked = self.unasked.borrow();

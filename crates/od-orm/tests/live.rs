@@ -1573,6 +1573,7 @@ fn a_list_with_a_domain_is_ordered_when_it_is_read() {
 fn what_came_along_is_not_everybodys_to_read() {
     thread_local! {
         static ASKED: RefCell<Vec<Vec<i64>>> = const { RefCell::new(Vec::new()) };
+        static SAID: RefCell<&'static str> = const { RefCell::new("odoo.exceptions.AccessError") };
     }
     const METHODS: &[Method] = &[Method {
         model: "",
@@ -1590,7 +1591,7 @@ fn what_came_along_is_not_everybodys_to_read() {
                 }
             }
             match &*of.model == "tag" && (of.ids.contains(&2) || of.ids.contains(&42)) {
-                true => Err(Exc::new("odoo.exceptions.AccessError", "not this one")),
+                true => Err(Exc::new(SAID.with(|said| *said.borrow()), "not this one")),
                 false => Ok(Value::None),
             }
         },
@@ -1626,23 +1627,29 @@ fn what_came_along_is_not_everybodys_to_read() {
     of("tag", 2, &common::root(), "code").unwrap();
     assert_eq!((asked(), statements()), (Vec::new(), 1));
 
-    // One that may not be read is among those that came: each is asked about, and
-    // of the others the next to be read brings those that are left.
-    let (_database, _store, ctx) = open_with(METHODS);
-    let of = |id| {
-        let one = Value::records("tag", vec![id], Rc::clone(&user));
-        ops::getitem(&ctx, &one, &Value::str("code"))
-    };
-    let doc = Value::records("doc", vec![9], Rc::clone(&user));
-    ops::getitem(&ctx, &doc, &Value::str("tag_ids")).unwrap();
-    of(41).unwrap();
-    assert_eq!(asked(), [[41]]);
-    of(43).unwrap();
-    assert_eq!(asked(), [vec![43, 42, 44], vec![43]]);
-    of(42).unwrap_err();
-    assert_eq!(asked(), [vec![42, 44], vec![42]]);
-    of(44).unwrap();
-    assert_eq!(asked(), [vec![44, 42], vec![44]]);
+    // One that may not be read, or is gone, is among those that came: they are asked
+    // about together once, and then each on its own.
+    for said in [
+        "odoo.exceptions.AccessError",
+        "odoo.exceptions.MissingError",
+    ] {
+        SAID.with(|all| *all.borrow_mut() = said);
+        let (_database, _store, ctx) = open_with(METHODS);
+        let of = |id| {
+            let one = Value::records("tag", vec![id], Rc::clone(&user));
+            ops::getitem(&ctx, &one, &Value::str("code"))
+        };
+        let doc = Value::records("doc", vec![9], Rc::clone(&user));
+        ops::getitem(&ctx, &doc, &Value::str("tag_ids")).unwrap();
+        of(41).unwrap();
+        assert_eq!(asked(), [[41]]);
+        of(43).unwrap();
+        assert_eq!(asked(), [vec![43, 42, 44], vec![43]]);
+        assert_eq!(&*of(42).unwrap_err().kind, said);
+        assert_eq!(asked(), [[42]]);
+        of(44).unwrap();
+        assert_eq!(asked(), [[44]]);
+    }
 }
 
 /// Who is no superuser is asked whether they may, where Odoo asks: before a

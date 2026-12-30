@@ -791,10 +791,18 @@ impl Store {
                     ask(vec![id])?;
                 } else if live.came_along(model, id) {
                     // Those that came with it are asked about at once, and it alone
-                    // where one of them may not be read, as Odoo does.
+                    // where one of them may not be read or is gone, as Odoo does. The
+                    // others are not asked about together again then.
                     let mut all = live.unasked_with(model, id);
                     match ask(all.clone()) {
-                        Err(e) if all.len() > 1 && &*e.kind == "odoo.exceptions.AccessError" => {
+                        Err(e)
+                            if all.len() > 1
+                                && matches!(
+                                    &*e.kind,
+                                    "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError"
+                                ) =>
+                        {
+                            live.apart(model, &all);
                             all.truncate(1);
                             ask(vec![id])?;
                         }
