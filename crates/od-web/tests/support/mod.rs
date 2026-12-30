@@ -134,7 +134,17 @@ impl Site {
     pub async fn get_for(&self, uri: &str, cookie: &str, to: &str) -> Answer {
         let asked = Request::builder().uri(uri).header(header::COOKIE, cookie);
         let asked = asked.header("sec-fetch-dest", to);
-        let asked = asked.body(Body::empty()).unwrap();
+        self.ask(asked.body(Body::empty()).unwrap()).await
+    }
+
+    /// Send a form without fields, as a browser does from a page of this `site`.
+    pub async fn post(&self, uri: &str, cookie: &str, site: &str) -> Answer {
+        let asked = Request::post(uri).header(header::COOKIE, cookie);
+        let asked = asked.header("sec-fetch-site", site);
+        self.ask(asked.body(Body::empty()).unwrap()).await
+    }
+
+    async fn ask(&self, asked: Request<Body>) -> Answer {
         let answer = self.app.clone().oneshot(asked).await.unwrap();
         let (parts, body) = answer.into_parts();
         let body = body.collect().await.unwrap().to_bytes();

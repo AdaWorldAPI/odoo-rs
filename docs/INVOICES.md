@@ -18,7 +18,7 @@ from `account.move.action_post` down to what every model inherits from
   a change makes them due is data, exported from Odoo's running registry into
   `harvest/registry`. What an addon adds that Odoo installs in some countries only
   is there as a difference, and applied where the database has it
-  (`account_peppol.diff`).
+  (`account_peppol.diff`, and `l10n_din5008.diff` for a German or Swiss company).
 - `od-invoice` runs an action: which Odoo method it is, by its address
   `class :: F###` ([DT64-ON-WHEN-DO-REGISTRY.md](DT64-ON-WHEN-DO-REGISTRY.md)),
   in a transaction of its own, and what is refused beforehand. `harvest/i18n.tsv` has Odoo's
@@ -149,6 +149,13 @@ for want of a library that `reportlab` draws with (17), and `_auto_init`, which
 makes the schema when a module is loaded (17). A
 PDF is refused in Odoo's words for a server without `wkhtmltopdf`.
 
+Which buttons the head of a move's form has is Odoo's view:
+`scripts/oracle/export_buttons.py` writes its conditions, groups, contexts and
+captions to `harvest/views`, and they are compiled as `_move_buttons`. The action
+`["press", 7, "action_post"]` presses one that is there, with the context that the
+form gives it. With `DOCUMENT_BUTTONS=1` `document_parity.sh` compares which ones
+each move has, and with `EDIT_BUTTONS=1` `edit_parity.sh` presses some.
+
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,
 and the partner, the day, the currency, the terms or the journal do. The answer
@@ -206,6 +213,14 @@ and Odoo's rights are checked with everything that is read. So asked, the 766
 documents of the moves of 17 companies are the same, and the 2,110 answers about
 electronic invoices below. Fields with HTML, as the note of a payment term, are
 among them.
+
+A German company has the layout DIN 5008, which `l10n_din5008` brings along. It adds
+a template and makes another one of the invoice: that one is kept beside the other
+as `<key>@l10n_din5008`, and the sum of its views tells which of them a database has
+(`TEMPLATES_ADDON` of the exporter). The 124 documents of 62 moves of a German
+company are the same. With that layout, but without `l10n_de`, no document is made
+(`refused.tsv`). Any other addon that changes one of the templates gives it a sum
+that is not known, and the document is refused.
 
 So is the mail that a move is sent with: the language, the subject, the sender,
 the address for an answer, the text, and whom it goes to. Odoo keeps the text as a

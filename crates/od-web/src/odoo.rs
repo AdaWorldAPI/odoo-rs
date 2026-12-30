@@ -1,14 +1,15 @@
-//! The database: what the pages ask of it, each in a transaction of its own that
-//! is never committed.
+//! The database: what the pages ask of it, each in a transaction of its own. Only
+//! that of a button is ever committed.
 
 use std::fmt;
 use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
+use od_invoice::buttons::{self, Button};
 use od_invoice::read::{self, Company, Document, Kind, Listed};
 use od_invoice::{ActionError, Context};
-use postgres::{IsolationLevel, NoTls, Transaction};
+use postgres::{Client, IsolationLevel, NoTls, Transaction};
 use ruff_python_polyfill::Date;
 use serde_json::Value as Json;
 use tokio::sync::Semaphore;
@@ -21,6 +22,12 @@ const PATIENCE: Duration = Duration::from_secs(30);
 /// somebody else holds. Who asked may be gone by then, but the turn is taken until
 /// the statement ends.
 const DEADLINES: &str = "SET LOCAL statement_timeout = '15s'; SET LOCAL lock_timeout = '5s'";
+/// What Odoo does again when the database says it, and how often it tries.
+const CONFLICTS: [&str; 2] = [
+    "psycopg2.errors.SerializationFailure",
+    "psycopg2.errors.DeadlockDetected",
+];
+const TRIES: usize = 5;
 /// Python of the Odoo that writes this database: 3.12.
 const PYTHON_MINOR: u8 = 12;
 
@@ -33,6 +40,10 @@ pub enum Failed {
     Unsupported(String),
     /// Nobody answers. The log has more.
     Away,
+    /// Somebody else was writing at the same time, more than once.
+    Busy,
+    /// Nobody said whether it was kept.
+    Unsure,
 }
 
 impl fmt::Display for Failed {
@@ -41,6 +52,8 @@ impl fmt::Display for Failed {
             Self::Refused(what) => write!(f, "refused: {what}"),
             Self::Unsupported(what) => write!(f, "unsupported: {what}"),
             Self::Away => f.write_str("the database does not answer"),
+            Self::Busy => f.write_str("others write at the same time"),
+            Self::Unsure => f.write_str("whether it was kept is not known"),
         }
     }
 }
@@ -49,6 +62,9 @@ impl From<ActionError> for Failed {
     fn from(e: ActionError) -> Self {
         match e {
             ActionError::Refused(e) => Self::Refused(e.message),
+            ActionError::Unsupported(what) if CONFLICTS.iter().any(|c| what.starts_with(c)) => {
+                Self::Busy
+            }
             // The database's own words, as that a statement took too long.
             ActionError::Unsupported(what) if what.starts_with("psycopg2.") => {
                 eprintln!("od-web: the database: {what}");
@@ -66,6 +82,49 @@ fn away(e: &postgres::Error) -> Failed {
     Failed::Away
 }
 
+/// A transaction as Odoo has them, with the deadlines.
+fn begun(client: &mut Client) -> Result<Transaction<'_>, Failed> {
+    let tx = client.build_transaction();
+    let tx = tx.isolation_level(IsolationLevel::RepeatableRead).start();
+    let mut tx = tx.map_err(|e| away(&e))?;
+    tx.batch_execute(DEADLINES).map_err(|e| away(&e))?;
+    Ok(tx)
+}
+
+fn press_once(
+    client: &mut Client,
+    filestore: Option<&'static Path>,
+    user: i32,
+    company: i32,
+    id: i32,
+    name: &str,
+) -> Result<Option<Pressed>, Failed> {
+    let mut tx = begun(client)?;
+    let companies = read::companies(&mut tx, user).map_err(|e| away(&e))?;
+    if !companies.iter().any(|c| c.id == company) {
+        return Ok(None);
+    }
+    let context = Odoo::context(&mut tx, user, filestore)?;
+    let has = buttons::of(&mut tx, context, company, id)?;
+    if !has.iter().any(|button| button.name == name) {
+        return Ok(Some(Pressed::Gone));
+    }
+    // Without the commit below the transaction is taken back.
+    let window = buttons::press_on(&mut tx, context, id, name)?;
+    match tx.commit() {
+        Ok(()) => Ok(Some(Pressed::Done(window))),
+        Err(e) => Err(match e.code() {
+            Some(code) if ["40001", "40P01"].contains(&code.code()) => Failed::Busy,
+            // The database refused it, or was gone before it could say so.
+            Some(_) => away(&e),
+            None => {
+                away(&e);
+                Failed::Unsure
+            }
+        }),
+    }
+}
+
 /// Which moves of which company, how many, and which one with all of its form.
 pub struct Wanted {
     pub company: i32,
@@ -75,12 +134,24 @@ pub struct Wanted {
     pub limit: u32,
     pub open: Option<i32>,
     pub form: Vec<String>,
+    /// Whether the buttons of that one are wanted too.
+    pub buttons: bool,
 }
 
 pub struct Moves {
     pub companies: Vec<Company>,
     pub listed: Listed,
     pub open: Option<Listed>,
+    pub buttons: Vec<Button>,
+}
+
+/// What became of a button.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Pressed {
+    /// It was done, and this is the window that Odoo opens then.
+    Done(Option<String>),
+    /// The move does not have it now.
+    Gone,
 }
 
 #[derive(Clone)]
@@ -111,28 +182,77 @@ impl Odoo {
         &self,
         ask: impl FnOnce(&mut Transaction<'_>) -> Result<T, Failed> + Send + 'static,
     ) -> Result<T, Failed> {
+        self.connected(Failed::Away, move |client| {
+            let mut tx = begun(client)?;
+            let done = ask(&mut tx);
+            // What was done to make a page is taken back.
+            tx.rollback().map_err(|e| away(&e))?;
+            done
+        })
+        .await
+    }
+
+    /// Run `work` with a connection. Once it runs it is `late` that is said when it
+    /// takes too long.
+    async fn connected<T: Send + 'static>(
+        &self,
+        late: Failed,
+        work: impl FnOnce(&mut Client) -> Result<T, Failed> + Send + 'static,
+    ) -> Result<T, Failed> {
         let (turns, config) = (Arc::clone(&self.turns), self.config.clone());
-        let all = async move {
-            let turn = turns.acquire_owned().await.map_err(|_| Failed::Away)?;
-            let ran = tokio::task::spawn_blocking(move || {
-                let _turn = turn;
-                let mut client = config.connect(NoTls).map_err(|e| away(&e))?;
-                let tx = client.build_transaction();
-                let tx = tx.isolation_level(IsolationLevel::RepeatableRead).start();
-                let mut tx = tx.map_err(|e| away(&e))?;
-                tx.batch_execute(DEADLINES).map_err(|e| away(&e))?;
-                let done = ask(&mut tx);
-                // What was done to make a page is taken back.
-                tx.rollback().map_err(|e| away(&e))?;
-                done
-            });
-            ran.await.unwrap_or_else(|e| {
-                eprintln!("od-web: {e}");
-                Err(Failed::Away)
-            })
+        let turn = tokio::time::timeout(PATIENCE, turns.acquire_owned()).await;
+        let Ok(Ok(turn)) = turn else {
+            return Err(Failed::Away);
         };
-        let done = tokio::time::timeout(PATIENCE, all).await;
-        done.unwrap_or(Err(Failed::Away))
+        let ran = tokio::task::spawn_blocking(move || {
+            let _turn = turn;
+            let mut client = config.connect(NoTls).map_err(|e| away(&e))?;
+            work(&mut client)
+        });
+        match tokio::time::timeout(PATIENCE, ran).await {
+            Ok(Ok(done)) => done,
+            Ok(Err(e)) => {
+                eprintln!("od-web: {e}");
+                Err(late)
+            }
+            Err(_) => Err(late),
+        }
+    }
+
+    /// Press the button `name` on a move of the company, if `user` has it there now.
+    /// What Odoo does then is kept, or nothing of it. There is no answer when the
+    /// company is not the user's.
+    pub async fn press(
+        &self,
+        user: i32,
+        company: i32,
+        id: i32,
+        name: String,
+    ) -> Result<Option<Pressed>, Failed> {
+        let filestore = self.filestore;
+        let method = name.clone();
+        let done = self.connected(Failed::Unsure, move |client| {
+            let mut tries = 1;
+            loop {
+                match press_once(client, filestore, user, company, id, &method) {
+                    Err(Failed::Busy) if tries < TRIES => tries += 1,
+                    done => return done,
+                }
+            }
+        });
+        let done = done.await;
+        // Who did what, without what Odoo says of customers.
+        let what = match &done {
+            Ok(Some(Pressed::Done(None))) => "done",
+            Ok(Some(Pressed::Done(Some(_)))) => "done, and Odoo asks something",
+            Ok(_) => "not there",
+            Err(Failed::Refused(_)) => "refused",
+            Err(Failed::Unsupported(_)) => "unsupported",
+            Err(Failed::Away | Failed::Busy) => "not done",
+            Err(Failed::Unsure) => "perhaps done",
+        };
+        eprintln!("od-web: user {user}, move {id}, {name}: {what}");
+        done
     }
 
     /// Who asks, on the day that it is there.
@@ -188,10 +308,18 @@ impl Odoo {
                 }
                 None => None,
             };
+            let open = open.filter(|one| !one.rows.is_empty());
+            let buttons = match (&open, wanted.open) {
+                (Some(_), Some(id)) if wanted.buttons => {
+                    buttons::of(tx, context, wanted.company, id)?
+                }
+                _ => Vec::new(),
+            };
             Ok(Some(Moves {
                 companies,
                 listed,
-                open: open.filter(|one| !one.rows.is_empty()),
+                open,
+                buttons,
             }))
         })
         .await

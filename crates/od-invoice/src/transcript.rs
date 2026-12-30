@@ -36,6 +36,7 @@ impl Action {
     ///   `["delete", id]`.
     /// - `["post", [ids]]`, and so `reset`, `cancel`, `unlink`, and of journal
     ///   items `reconcile` and `unreconcile`.
+    /// - `["press", id, "action_post"]`: a button of the form of a move.
     /// - `["reverse", [ids], {values}, anew]` and `["pay", [ids], {values}]`,
     ///   with the values of the wizard.
     /// - `["payment", {"company": id}, {values}]`: a new payment;
@@ -55,6 +56,12 @@ impl Action {
                 _ => return None,
             };
             return Self::parse_bank(kind, of.get(2)?, of.get(3)?);
+        }
+        if first.as_str() == Some("press") {
+            return Some(Self::Button {
+                id: id(of.get(1)?)?,
+                name: of.get(2)?.as_str()?.to_owned(),
+            });
         }
         if first.as_str() == Some("payment") {
             let (of, what) = (of.get(1)?, of.get(2)?);

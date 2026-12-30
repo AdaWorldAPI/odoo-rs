@@ -8,6 +8,10 @@
 # are left out. What Odoo makes of a template in another language has other texts and
 # is the same otherwise, so those are a table, and the module asks it for them. All
 # languages are loaded for that, which nothing here commits.
+#
+# TEMPLATES_ADDON is for a database that has this addon too, after the others are
+# written: a template that the addon adds, or that is another one there, is added to
+# them, the latter as `<key>@<addon>`.
 import ast
 import collections
 import hashlib
@@ -19,6 +23,7 @@ from lxml import html
 
 SUMS = open(os.environ["TEMPLATES_SQL"]).read()
 LANGUAGE = "en_US"
+ADDON = os.environ.get("TEMPLATES_ADDON")
 HEAD = '''# {key}, as Odoo 19.0 at {revision} compiles it. By scripts/oracle/export_templates.py.
 from collections.abc import Mapping, Sized
 
@@ -94,6 +99,9 @@ env.registry.clear_all_caches()
 
 Qweb._generate_code = seen
 env.registry.clear_cache("templates")
+# A document is in the language of who gets it.
+env["res.partner"].with_context(active_test=False).search([]).lang = LANGUAGE
+env.flush_all()
 env.cr.execute("SELECT min(id) FROM account_move GROUP BY move_type, state")
 for move, in env.cr.fetchall():
     move = env["account.move"].browse(move)
@@ -113,7 +121,7 @@ mails = {}
 for template in env["mail.template"].with_context(active_test=False).search([("model", "=", "account.move")]):
     key = template.get_external_id()[template.id]
     # Those that `_get_mail_template` of a move gives.
-    if key.startswith("account.email_template_edi_"):
+    if key.startswith("account.email_template_edi_") and not ADDON:
         mails[key] = {language: template.with_context(lang=language).body_html for language in languages}
 
 
@@ -163,9 +171,41 @@ for key, of in of_key.items():
     code, options, name = compiled(key, key.partition("@")[2] or LANGUAGE)
     own = f"template_{re.sub(r'[^0-9a-zA-Z]', '_', key)}"
     made[key] = (re.sub(rf"\b{name}(?=_|\b)", own, code), options["ref"], own)
+
+
+def of_addon(key):
+    return ADDON and (key.startswith(f"{ADDON}.") or key.endswith(f"@{ADDON}"))
+
+
+def written(name):
+    """ What a table says of the templates that are not the addon's. """
+    if not ADDON:
+        return []
+    lines = open(f"{out}/{name}.tsv").read().rstrip("\n").split("\n")[2:]
+    return [row for row in (line.split("\t") for line in lines) if not of_addon(row[0].partition("#")[0])]
+
+
+# Languages that have the same share a row.
+sums = collections.defaultdict(list)
+for language in languages:
+    env.cr.execute(SUMS, [sorted(made.keys() - of_key.keys()), language])
+    for key, total in env.cr.fetchall():
+        sums[key, total].append(language)
+known = {(key, total): of.split(",") for key, of, total in written("templates")}
+known_as = {key: key for key in made}
+if ADDON:
+    # As in a database without the addon.
+    same = {key for key in made if all(known.get(of) == languages for of, languages in sums.items() if of[0] == key)}
+    before = {key for key, _ in known}
+    known_as = {key: f"{key}@{ADDON}" if key in before else key for key in made.keys() - same}
+    assert all(map(of_addon, known_as.values())), known_as
+    sums = known | {(known_as[key], total): of for (key, total), of in sums.items() if key in known_as}
 index = {}
 rows = collections.defaultdict(list)
 for key, (code, ref, name) in sorted(made.items()):
+    if key not in known_as:
+        continue
+    known_key = known_as[key]
     shape, own = texts(code)
     others = {}
     for language in of_key.get(key, languages):
@@ -181,12 +221,12 @@ for key, (code, ref, name) in sorted(made.items()):
         said = tuple(other[n][1] for other in others.values())
         of_text = places.setdefault(own[n][1], {})
         number = of_text.setdefault(said, len(of_text))
-        own[n] += (key if number == 0 else f"{key}#{number}",)
+        own[n] += (known_key if number == 0 else f"{known_key}#{number}",)
     for text, of_text in sorted(places.items()):
         for said, number in of_text.items():
             for language, translation in zip(others, said):
                 if translation != text:
-                    rows[key if number == 0 else f"{key}#{number}", text, translation].append(language)
+                    rows[known_key if number == 0 else f"{known_key}#{number}", text, translation].append(language)
     # From the end, so that the places before stay.
     raw = code.encode()
     for at, _, of in sorted((own[n] for n in words), reverse=True):
@@ -206,35 +246,34 @@ for key, (code, ref, name) in sorted(made.items()):
     functions = re.findall(r"^template_functions\['(\w+)'\] = \w+$", plain, re.M)
     plain = re.sub(r"^template_functions(\['\w+'\])? = .*$\n?", "", plain, flags=re.M).rstrip()
     plain += "\ntemplate_functions = {\n" + "".join(f"    {f!r}: {f},\n" for f in functions) + "}\n"
-    module = re.sub(r"\W", "_", key)
-    index[key] = (module, re.sub(rf"_{ref}$", "", name))
-    open(f"{out}/{module}.py", "w").write(HEAD.format(key=key, revision=os.environ["ODOO_REVISION"], texts="from odoo_rs import template_text\n" if words else "") + plain)
+    module = re.sub(r"\W", "_", known_key)
+    index[known_key] = (module, re.sub(rf"_{ref}$", "", name))
+    open(f"{out}/{module}.py", "w").write(HEAD.format(key=known_key, revision=os.environ["ODOO_REVISION"], texts="from odoo_rs import template_text\n" if words else "") + plain)
     ast.parse(plain)
+if ADDON:
+    others = re.findall(r"^    '(.+?)': \((\w+)\.template_functions, '(\w+)'", open(f"{out}/index.py").read(), re.M)
+    index |= {key: (module, name) for key, module, name in others if not of_addon(key)}
+    index = dict(sorted(index.items()))
 lines = ["# Which module a template is compiled in. By scripts/oracle/export_templates.py.\n", "from odoo import models\n", "from odoo_rs import template_key\n"]
 lines += [f"from odoo_rs.qweb import {module}\n" for module, _ in index.values()]
 lines += ["\n\nclass IrQweb(models.AbstractModel):\n", "    _inherit = 'ir.qweb'\n\n", "    def _compile(self, template):\n",
           "        # Refused unless the database has the template that was compiled.\n", "        return TEMPLATES[template_key(self.env, template)]\n\n\n", "TEMPLATES = {\n"]
 lines += [f"    {key!r}: ({module}.template_functions, {name!r}, {module}.template_options),\n" for key, (module, name) in index.items()]
 open(f"{out}/index.py", "w").write("".join(lines) + "}\n")
-# Languages that have the same share a row.
-sums = collections.defaultdict(list)
-for language in languages:
-    env.cr.execute(SUMS, [sorted(index.keys() - of_key.keys()), language])
-    for key, total in env.cr.fetchall():
-        sums[key, total].append(language)
 for key, of in of_key.items():
     for language in of:
         sums[key, hashlib.md5(mails[key.partition("@")[0]][language].encode()).hexdigest()].append(language)
 with open(f"{out}/templates.tsv", "w") as f:
     f.write("# The templates that are compiled, and the sum of the views that each is made of, or of the text of a mail. By scripts/oracle/export_templates.py.\nkey\tlanguages\tsum\n")
     f.writelines(f"{key}\t{','.join(of)}\t{total}\n" for (key, total), of in sorted(sums.items()))
+texts_of = {(key, json.loads(text), json.loads(translation)): of.split(",") for key, text, of, translation in written("texts")}
 with open(f"{out}/texts.tsv", "w") as f:
     f.write("# The texts of the templates in other languages. By scripts/oracle/export_templates.py.\ntemplate\tterm\tlanguages\ttranslation\n")
-    for (key, text, translation), of in sorted(rows.items()):
+    for (key, text, translation), of in sorted((texts_of | rows).items()):
         text, translation = (json.dumps(t, ensure_ascii=False) for t in (text, translation))
         f.write(f"{key}\t{text}\t{','.join(of)}\t{translation}\n")
 # What a bundle of files consists of, which its address does not say.
-bundles = sorted({name for code, _, _ in made.values() for name in re.findall(r"_get_asset_nodes\(\s*'([\w.]+)'", code)})
+bundles = sorted({name for name, *_ in written("bundles")} | {name for code, _, _ in made.values() for name in re.findall(r"_get_asset_nodes\(\s*'([\w.]+)'", code)})
 with open(f"{out}/bundles.tsv", "w") as f:
     f.write("# The bundles that the templates ask for, and whether each has styles and scripts. By scripts/oracle/export_templates.py.\nbundle\tcss\tjs\n")
     for name in bundles:

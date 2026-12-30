@@ -321,8 +321,10 @@ account.move.line	l10n_in_hsn_code	computed	l10n_in	addons/l10n_in/models/accoun
 account.move.line	l10n_latam_document_type_id	computed	l10n_latam_invoice_document	addons/l10n_latam_invoice_document/models/account_move_line.py:17
 account.move.line	l10n_my_edi_classification_code	computed	l10n_my_edi	addons/l10n_my_edi/models/account_move_line.py:14
 account.move.line	l10n_tr_ctsp_number	computed	l10n_tr_nilvera_einvoice_extended	addons/l10n_tr_nilvera_einvoice_extended/models/account_move_line.py:8
-ir.actions.report	_get_rendering_context	method	l10n_de	addons/l10n_de/models/ir_actions_report.py:7
 ir.actions.report	_get_rendering_context	method	stock	addons/stock/models/ir_actions_report.py:7
+ir.actions.report	get_paperformat	method	l10n_ch	addons/l10n_ch/models/ir_actions_report.py:76
+ir.actions.report	get_paperformat	method	l10n_din5008	addons/l10n_din5008/models/ir_actions_report.py:7
+ir.actions.report	get_paperformat	method	snailmail	addons/snailmail/models/ir_actions_report.py:14
 ir.qweb	_post_processing_att	method	website	addons/website/models/ir_qweb.py:110
 ir.qweb	_prepare_environment	method	http_routing	addons/http_routing/models/ir_qweb.py:37
 ir.qweb.field.html	value_to_html	method	website	addons/website/models/ir_qweb_fields.py:27

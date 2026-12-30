@@ -4,6 +4,7 @@
 #
 # Run through `odoo-bin shell`. EDIT_SEEDED is what edit_seed.py printed,
 # EDIT_SEED the seed.
+import collections
 import datetime
 import json
 import os
@@ -48,7 +49,7 @@ def sequences(before=None):
     return now
 
 
-counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "reversed": 0, "paid": 0, "payments": 0, "bank": 0, "refused": 0}
+counts = {"made": 0, "created": 0, "posted": 0, "reset": 0, "cancelled": 0, "reconciled": 0, "undone": 0, "reversed": 0, "paid": 0, "payments": 0, "bank": 0, "pressed": 0, "refused": 0}
 
 
 def attempt(action, what, printed):
@@ -282,4 +283,6 @@ drafts = env["account.move"].search([("company_id", "=", company_ids[0]), ("stat
 for move in drafts:
     if rng.random() < 0.6:
         post(move)
-print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "reversed", counts["reversed"], "paid", counts["paid"], "payments", counts["payments"], "bank", counts["bank"], "refused", counts["refused"])
+if os.environ.get("EDIT_BUTTONS"):
+    exec(open(os.path.join(os.environ["ORACLE"], "press.py")).read())
+print("EDITED", counts["made"], "created", counts["created"], "posted", counts["posted"], "reset", counts["reset"], "cancelled", counts["cancelled"], "reconciled", counts["reconciled"], "undone", counts["undone"], "reversed", counts["reversed"], "paid", counts["paid"], "payments", counts["payments"], "bank", counts["bank"], "pressed", counts["pressed"], "refused", counts["refused"])

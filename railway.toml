@@ -3,13 +3,16 @@
 #
 # Deploy: Railway builds the Dockerfile, injects $PORT, and health-checks
 # /health. od-server binds 0.0.0.0:$PORT and serves the transpiler over HTTP.
+#
+# Railway reads this file for every service of this repository, and what it says
+# goes before the settings of the service. So it names no Dockerfile and no
+# program: od-server's is `Dockerfile`, which is built without being named, and
+# od-web's service names `Dockerfile.web` (docs/WEB.md). Each image starts its own.
 
 [build]
 builder = "dockerfile"
-dockerfilePath = "Dockerfile"
 
 [deploy]
-startCommand = "od-server"
 healthcheckPath = "/health"
 healthcheckTimeout = 30
 restartPolicyType = "on_failure"

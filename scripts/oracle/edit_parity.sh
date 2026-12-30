@@ -21,7 +21,8 @@ export EDIT_SEEDED
 acts="$("$ODOO_PY" -c 'import json, sys; print(json.loads(sys.argv[1])["user"] or 1)' "$EDIT_SEEDED")"
 clone "${run}_base" "${run}_odoo"
 clone "${run}_base" "${run}_rust"
-odoo_shell "${run}_odoo" "$here/edit_odoo.py" >"$work/odoo.log" 2>&1
+odoo_shell "${run}_odoo" "$here/edit_odoo.py" >"$work/odoo.log" 2>&1 || true
+grep "^PRESSED" "$work/odoo.log" || true
 grep "^EDITED" "$work/odoo.log" || { tail -20 "$work/odoo.log" >&2; exit 1; }
 sed -n 's/^EDIT //p' "$work/odoo.log" >"$work/edits.ndjson"
 build_editor

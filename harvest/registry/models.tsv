@@ -80,6 +80,7 @@ product.supplierinfo	sequence, min_qty DESC, price, id	partner_id				product_sup
 product.template	is_favorite desc, name	name	active			product_template			base image.mixin mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"type":["_onchange_type"],"uom_id":["_onchange_uom_id"]}
 product.template.attribute.line	sequence, attribute_id, id	attribute_id	active			product_template_attribute_line			base	{"attribute_id":["_onchange_attribute_id"]}
 product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name				product_template_attribute_value			base	
+report.paperformat	id	name				report_paperformat			base	
 res.bank	name, id	name	active			res_bank			base	{"country":["_onchange_country_id"],"state":["_onchange_state"]}
 res.company	sequence, name	name	active			res_company			base format.address.mixin format.vat.label.mixin mail.thread	{"country_id":["_onchange_country_id"],"parent_id":["_onchange_parent_id"],"state_id":["_onchange_state"]}
 res.country	name, id	name				res_country			base	

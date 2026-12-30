@@ -71,9 +71,10 @@ def flag(v):
 
 
 def domain(field):
-    """A one2many's domain when it is a literal, for the reader to accept or refuse."""
+    """A one2many's domain when it is a literal, for the reader to accept or refuse.
+    One that is a text is for the client only, and the field has all records."""
     d = getattr(field, "domain", None)
-    if not d:
+    if not d or isinstance(d, str):
         return ""
     return json.dumps(d) if isinstance(d, list) else "?"
 

@@ -1,5 +1,5 @@
 <!doctype html>
 <html lang="de">
 <head><meta charset="utf-8"><title>{{ title }}</title><link rel="stylesheet" href="/static/document.css"></head>
-<body class="notice"><h1>{{ title }}</h1><p>{{ text }}</p></body>
+<body class="notice"><h1>{{ title }}</h1><p>{{ text }}</p>{% if let Some(back) = back %}<p><a href="{{ back }}">Zurück zum Beleg</a></p>{% endif %}</body>
 </html>

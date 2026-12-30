@@ -160,6 +160,13 @@ pub(crate) fn forbidden(_: &Store, _: &Ctx, qweb: &Records, args: Args) -> R {
     }
 }
 
+/// The keys that a template is compiled under: its own, and `<key>@<addon>` for
+/// what it is where an addon is installed.
+fn variants(key: &str) -> BTreeSet<&'static str> {
+    let of = known().map(|[of, ..]| of);
+    of.filter(|of| of.split('@').next() == Some(key)).collect()
+}
+
 /// `template_key(env, template)`: the key that a template is compiled under, if
 /// the database has it as it was when it was compiled.
 pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
@@ -189,21 +196,24 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
         in_another(store, of, asked.unwrap_or(&Value::None), language)?;
         return Ok(Value::str(of));
     }
-    if !known().any(|[of, ..]| *of == *key) {
+    let variants = variants(&key);
+    if variants.is_empty() {
         return Err(Exc::not_lowered(format!("the template {key}")));
     }
     let asked = asked.filter(|lang| lang.truthy()).map(format::str);
     let language = asked.as_deref().unwrap_or("en_US");
-    let sum_in = |language: &str| {
+    let sums_in = |language: &str| {
         let has = |languages: &str| languages.split(',').any(|known| known == language);
-        let mut of_key = known().filter(|[of, languages, _]| *of == &*key && has(languages));
-        of_key.next().map(|[.., sum]| Value::str(sum))
+        let of_key = known().filter(|[of, languages, _]| variants.contains(of) && has(languages));
+        let of_key = of_key.map(|[of, _, sum]| (of, Value::str(sum)));
+        of_key.collect::<Vec<_>>()
     };
-    let Some(sum) = sum_in(language) else {
+    let known_sums = sums_in(language);
+    if known_sums.is_empty() {
         return Err(Exc::not_lowered(format!(
             "the template {key} in {language}"
         )));
-    };
+    }
     // By language, since a document may be in two.
     let mut by_language = match store.noted(NOTE, 0) {
         Some(Value::Dict(noted)) => noted.borrow().clone(),
@@ -228,19 +238,24 @@ pub(crate) fn template_key(store: &Store, _: &Ctx, args: Args) -> R {
         }
     };
     let now = sums.with_dict(|sums| sums.get(template).cloned());
-    let is_now = |sum: &Value| now.as_ref().is_some_and(|now| now.py_eq(sum));
-    if !is_now(&sum) {
-        // A language can be active without its translations, and then Odoo's
-        // text is the English one.
-        if sum_in("en_US").is_some_and(|english| is_now(&english)) {
-            in_another(store, &key, &Value::str(language), "en_US")?;
-            return Ok(Value::str(&*key));
-        }
-        return Err(Exc::not_lowered(format!(
-            "the template {key}, which is another one in this database"
-        )));
+    let now = |sums: Vec<(&'static str, Value)>| {
+        let mut same = sums
+            .into_iter()
+            .filter(|(_, sum)| now.as_ref().is_some_and(|now| now.py_eq(sum)));
+        same.next().map(|(of, _)| of)
+    };
+    if let Some(of) = now(known_sums) {
+        return Ok(Value::str(of));
     }
-    Ok(Value::str(&*key))
+    // A language can be active without its translations, and then Odoo's text is
+    // the English one.
+    if let Some(of) = now(sums_in("en_US")) {
+        in_another(store, of, &Value::str(language), "en_US")?;
+        return Ok(Value::str(of));
+    }
+    Err(Exc::not_lowered(format!(
+        "the template {key}, which is another one in this database"
+    )))
 }
 
 #[cfg(test)]

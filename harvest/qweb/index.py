@@ -18,9 +18,11 @@ from odoo_rs.qweb import account_email_template_edi_self_billing_invoice_tr_TR
 from odoo_rs.qweb import account_email_template_edi_self_billing_invoice_uz_UZ
 from odoo_rs.qweb import account_report_invoice
 from odoo_rs.qweb import account_report_invoice_document
+from odoo_rs.qweb import account_report_invoice_document_l10n_din5008
 from odoo_rs.qweb import account_report_invoice_with_payments
 from odoo_rs.qweb import base_contact
 from odoo_rs.qweb import base_contact_name
+from odoo_rs.qweb import l10n_din5008_external_layout_din5008
 from odoo_rs.qweb import web_address_layout
 from odoo_rs.qweb import web_external_layout
 from odoo_rs.qweb import web_external_layout_standard
@@ -54,9 +56,11 @@ TEMPLATES = {
     'account.email_template_edi_self_billing_invoice@uz_UZ': (account_email_template_edi_self_billing_invoice_uz_UZ.template_functions, 'template_account_email_template_edi_self_billing_invoice_uz_UZ', account_email_template_edi_self_billing_invoice_uz_UZ.template_options),
     'account.report_invoice': (account_report_invoice.template_functions, 'template_account_report_invoice', account_report_invoice.template_options),
     'account.report_invoice_document': (account_report_invoice_document.template_functions, 'template_account_report_invoice_document', account_report_invoice_document.template_options),
+    'account.report_invoice_document@l10n_din5008': (account_report_invoice_document_l10n_din5008.template_functions, 'template_account_report_invoice_document', account_report_invoice_document_l10n_din5008.template_options),
     'account.report_invoice_with_payments': (account_report_invoice_with_payments.template_functions, 'template_account_report_invoice_with_payments', account_report_invoice_with_payments.template_options),
     'base.contact': (base_contact.template_functions, 'template_base_contact', base_contact.template_options),
     'base.contact_name': (base_contact_name.template_functions, 'template_base_contact_name', base_contact_name.template_options),
+    'l10n_din5008.external_layout_din5008': (l10n_din5008_external_layout_din5008.template_functions, 'template_l10n_din5008_external_layout_din5008', l10n_din5008_external_layout_din5008.template_options),
     'web.address_layout': (web_address_layout.template_functions, 'template_web_address_layout', web_address_layout.template_options),
     'web.external_layout': (web_external_layout.template_functions, 'template_web_external_layout', web_external_layout.template_options),
     'web.external_layout_standard': (web_external_layout_standard.template_functions, 'template_web_external_layout_standard', web_external_layout_standard.template_options),

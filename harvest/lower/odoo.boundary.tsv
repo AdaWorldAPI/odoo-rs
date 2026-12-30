@@ -85,7 +85,7 @@ commit	SQL	3	odoo/sql_db.py:207,odoo/sql_db.py:560	-
 compact	NOT_FOUND	2	-	-
 contains	ORM	2	odoo/orm/environments.py:691	-
 convert	NOT_FOUND	1	-	undeclared
-copy	BASE+ORM	25	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549	-
+copy	BASE+ORM	28	odoo/addons/base/models/res_users.py:37,odoo/orm/models.py:5549	-
 copy_data	BASE+MAIL+ORM	14	odoo/addons/base/models/res_users.py:684,addons/mail/models/mail_thread.py:414,odoo/orm/models.py:5425	-
 create	BASE+MAIL+ORE+ORM	99	odoo/addons/base/models/res_users.py:578,odoo/addons/base/models/res_users.py:1355,odoo/addons/base/models/res_users.py:1808,odoo/addons/base/models/ir_config_parameter.py:105,addons/mail/models/mail_thread.py:312,addons/account/models/product.py:185,addons/product/models/product_supplierinfo.py:108,odoo/orm/models.py:4616,odoo/orm/fields.py:1491	-
 date	NOT_FOUND	6	-	-
@@ -188,7 +188,7 @@ search	ORM	4	odoo/orm/models.py:1374	undeclared
 send	NOT_FOUND	2	-	undeclared
 sms_content_to_rendered_html	NOT_FOUND	1	-	-
 template_key	NOT_FOUND	1	-	-
-template_text	NOT_FOUND	16	-	-
+template_text	NOT_FOUND	27	-	-
 timetuple	NOT_FOUND	1	-	undeclared
 to_pdf_stream	NOT_FOUND	1	-	-
 tostring	NOT_FOUND	2	-	-

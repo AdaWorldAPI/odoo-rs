@@ -6,15 +6,16 @@ use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode, Uri};
 use axum::middleware::map_response;
 use axum::response::{Html, IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::Router;
+use lance_graph_contract::rbac::Operation;
 use od_invoice::read::Kind;
 use ogar_auth::user::AuthenticatedUser;
 use serde::Deserialize;
 use web_login::{routes_with, urlencode, Admit, Login, OidcHttp};
 
-use crate::odoo::{Failed, Odoo, Wanted};
-use crate::pages::{self, Conf, Place, Way, WAYS};
+use crate::odoo::{Failed, Odoo, Pressed, Wanted};
+use crate::pages::{self, Conf, Place, Shelf, Way, WAYS};
 use crate::rights::{Rights, READ};
 use crate::settings::Settings;
 
@@ -77,6 +78,7 @@ pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String
     Ok(Router::new()
         .route("/", get(home))
         .route("/moves/:company/:shelf", get(moves))
+        .route("/moves/:company/:shelf/:id/:deed", post(press))
         .route("/documents/:company/:id/:way", get(document))
         .with_state(site)
         .merge(routes_with(login, admit))
@@ -114,6 +116,23 @@ struct Reader {
     user: i32,
 }
 
+impl Site {
+    fn shelf(&self, key: &str) -> Result<&Shelf, Response> {
+        let known = self.conf.shelves.iter().find(|known| known.key == key);
+        known.ok_or_else(nothing)
+    }
+
+    /// The ways from a move that somebody may take.
+    fn ways(&self, who: &AuthenticatedUser) -> Vec<Way> {
+        let may = |way: &Way| self.rights.may(who, way.needs());
+        WAYS.into_iter().filter(may).collect()
+    }
+
+    fn may_press(&self, who: &AuthenticatedUser, method: &str) -> bool {
+        self.rights.may(who, Operation::Act { action: method })
+    }
+}
+
 /// Who asks. Nobody is sent to the sign-in and back to where they wanted to be.
 async fn reader(site: &Site, headers: &HeaderMap, uri: &Uri) -> Result<Reader, Response> {
     let name = site.login.config().session_cookie();
@@ -149,7 +168,7 @@ fn see(to: &str) -> Response {
 }
 
 fn notice(status: StatusCode, title: &str, text: &str) -> Response {
-    page(status, pages::notice(title, text))
+    page(status, pages::notice(title, text, None))
 }
 
 fn page(status: StatusCode, html: Result<String, askama::Error>) -> Response {
@@ -163,6 +182,12 @@ fn page(status: StatusCode, html: Result<String, askama::Error>) -> Response {
 }
 
 fn failed(why: &Failed) -> Response {
+    failed_at(why, None)
+}
+
+/// The same for a button of the move that `back` leads to.
+fn failed_at(why: &Failed, back: Option<&str>) -> Response {
+    let notice = |status, title, text| page(status, pages::notice(title, text, back));
     match why {
         Failed::Refused(what) => notice(StatusCode::FORBIDDEN, "Odoo erlaubt das nicht", what),
         Failed::Unsupported(what) => {
@@ -179,6 +204,16 @@ fn failed(why: &Failed) -> Response {
             StatusCode::SERVICE_UNAVAILABLE,
             "Die Datenbank antwortet nicht",
             "Bitte versuchen Sie es später noch einmal.",
+        ),
+        Failed::Busy => notice(
+            StatusCode::CONFLICT,
+            "Gerade wird anderes gebucht",
+            "Es wurde nichts geändert. Bitte versuchen Sie es noch einmal.",
+        ),
+        Failed::Unsure => notice(
+            StatusCode::GATEWAY_TIMEOUT,
+            "Keine Antwort",
+            "Ob das ausgeführt wurde, ist nicht sicher. Bitte sehen Sie sich den Beleg an.",
         ),
     }
 }
@@ -215,16 +250,13 @@ async fn moves(
     uri: Uri,
 ) -> Result<Response, Response> {
     let reader = reader(&site, &headers, &uri).await?;
-    let known = site.conf.shelves.iter().find(|known| known.key == shelf);
-    let types = &known.ok_or_else(nothing)?.types;
-    let ways: Vec<Way> = WAYS
-        .into_iter()
-        .filter(|way| site.rights.may(&reader.who, way.needs()))
-        .collect();
+    let types = &site.shelf(&shelf)?.types;
+    let ways = site.ways(&reader.who);
     let way = match &asked.show {
         Some(word) => ways.iter().find(|way| way.word == word),
         None => ways.first(),
     };
+    let mut deeds = site.conf.deeds.iter();
     let place = Place {
         company,
         shelf,
@@ -244,12 +276,17 @@ async fn moves(
         limit: LINES + 1,
         open: place.open,
         form: names(&form),
+        buttons: deeds.any(|deed| site.may_press(&reader.who, deed)),
     };
     let found = site.odoo.moves(reader.user, wanted).await;
     let mut found = found.map_err(|e| failed(&e))?.ok_or_else(nothing)?;
     let lines = LINES as usize;
     let more = found.listed.rows.len() > lines && place.page < PAGES;
     found.listed.rows.truncate(lines);
+    let may = |method: &str| site.may_press(&reader.who, method);
+    found
+        .buttons
+        .retain(|button| site.conf.has(button) && may(&button.name));
     let shown = pages::Moves {
         place: &place,
         shelves: &site.conf.shelves,
@@ -257,9 +294,77 @@ async fn moves(
         listed: &found.listed,
         more,
         open: found.open.as_ref().map(|one| (one, &form[..])),
+        buttons: &found.buttons,
         ways: &ways,
     };
     Ok(page(StatusCode::OK, pages::moves(site.theme, &shown)))
+}
+
+/// Whether a form was sent from a page of this server. The cookie of the session is
+/// not sent with one of another site; this is the second lock.
+fn from_here(headers: &HeaderMap) -> bool {
+    let from = headers.get("sec-fetch-site");
+    from.is_none_or(|from| from.as_bytes() == b"same-origin")
+}
+
+/// A button of a move. Whoever may not press it learns no more than that there is
+/// nothing; whether the move has it is Odoo's to say.
+async fn press(
+    State(site): Shared,
+    Path((company, shelf, id, deed)): Path<(i32, String, i32, String)>,
+    Query(asked): Query<Asked>,
+    headers: HeaderMap,
+) -> Result<Response, Response> {
+    if !from_here(&headers) {
+        return Err(notice(
+            StatusCode::FORBIDDEN,
+            "Nicht von hier",
+            "Das kam nicht von einer Seite dieses Servers.",
+        ));
+    }
+    let way = asked.show.as_deref().and_then(pages::way);
+    let place = Place {
+        company,
+        shelf,
+        page: asked.page.unwrap_or(1).clamp(1, PAGES),
+        open: Some(id),
+        way: way.unwrap_or(WAYS[0]),
+    };
+    let back = place.href();
+    let to = back.parse().map_err(|_| nothing())?;
+    let reader = match reader(&site, &headers, &to).await {
+        Ok(reader) => reader,
+        // A form may not lead to the provider, but a link may.
+        Err(response) if response.status().is_redirection() => {
+            let text = "Es wurde nichts geändert. Der Link führt zur Anmeldung.";
+            let html = pages::notice("Nicht angemeldet", text, Some(&back));
+            return Err(page(StatusCode::UNAUTHORIZED, html));
+        }
+        Err(response) => return Err(response),
+    };
+    site.shelf(&place.shelf)?;
+    let known = site.conf.deeds.iter().find(|known| **known == deed);
+    let known = known.filter(|deed| site.may_press(&reader.who, deed));
+    let deed = known.ok_or_else(nothing)?.clone();
+    let done = site.odoo.press(reader.user, company, id, deed).await;
+    let done = done.map_err(|e| failed_at(&e, Some(&back)))?;
+    let told =
+        |status, title, text: &str| Ok(page(status, pages::notice(title, text, Some(&back))));
+    match done.ok_or_else(nothing)? {
+        Pressed::Done(None) => Ok(see(&back)),
+        Pressed::Done(Some(window)) => {
+            let text = format!(
+                "Odoo öffnet hier das Fenster „{window}“. Das gibt es auf diesen Seiten noch nicht. \
+                 Ob der Beleg gebucht ist, zeigt sein Status."
+            );
+            told(StatusCode::OK, "Odoo fragt nach", &text)
+        }
+        Pressed::Gone => told(
+            StatusCode::CONFLICT,
+            "Das geht gerade nicht",
+            "Der Beleg hat diesen Knopf jetzt nicht. Vielleicht hat ihn jemand geändert.",
+        ),
+    }
 }
 
 #[derive(Deserialize)]

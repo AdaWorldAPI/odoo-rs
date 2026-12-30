@@ -26,8 +26,10 @@ http_routing	ir.qweb	_prepare_environment	functions for the links of a web page,
 l10n_be	account.journal	invoice_reference_model	more choices of a selection
 l10n_be	account.tax	tax_scope	more choices of a selection
 l10n_be	res.partner	_compute_company_registry	what follows a change of a partner
+l10n_ch	ir.actions.report	get_paperformat	only on a letter
 l10n_de	account.account	write	no code of an account is changed here
 l10n_de	res.partner	_get_company_registry_labels	a label
+l10n_din5008	ir.actions.report	get_paperformat	only for a financial report as PDF
 mail	ir.config_parameter	create	no parameter is written here
 mail	ir.config_parameter	write	no parameter is written here
 mail	ir.model	unlink	no model is removed here
@@ -42,6 +44,7 @@ resource	res.users	write	asks for tz, and only the groups of a user are written 
 sms	mail.message	message_type	one more kind of message, which none here is of
 sms	mail.notification	failure_type	more reasons why a message did not arrive, and none is sent here
 sms	mail.notification	notification_type	one more way to notify, which nothing here takes
+snailmail	ir.actions.report	get_paperformat	only on a letter
 snailmail	mail.message	message_type	one more kind of message, which none here is of
 snailmail	mail.notification	failure_type	more reasons why a message did not arrive, and none is sent here
 snailmail	mail.notification	notification_type	one more way to notify, which nothing here takes

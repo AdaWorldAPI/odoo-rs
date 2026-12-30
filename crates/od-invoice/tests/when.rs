@@ -121,7 +121,7 @@ fn what_has_no_address_is_named() {
         related.count(),
         not_compiled.count(),
     );
-    assert_eq!(counts, (273, 118, 110));
+    assert_eq!(counts, (274, 118, 109));
 }
 
 /// ON is the class that the address names. What sets a method off is not in it.

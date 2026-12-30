@@ -110,6 +110,7 @@ addons/http_routing/models/ir_http.py	0557691ed9eb7ac6
 addons/l10n_be/models/account_move.py	5a7fc58eddf0ad03
 addons/l10n_de/models/account_move.py	ae566e49b85f550b
 addons/l10n_de/models/datev.py	48cf6bd6b7ec6f0f
+addons/l10n_de/models/ir_actions_report.py	ea1e234e9c7e5034
 addons/l10n_de/models/res_company.py	962f01e217638af8
 addons/mail/models/discuss/mail_guest.py	282e51be287be147
 addons/mail/models/ir_qweb.py	54d3360d75fa7d88
@@ -172,15 +173,18 @@ harvest/qweb/account_email_template_edi_self_billing_invoice_tr_TR.py	293075ef40
 harvest/qweb/account_email_template_edi_self_billing_invoice_uz_UZ.py	c0e76ac10dd4fd67
 harvest/qweb/account_report_invoice.py	713d81336c781bf2
 harvest/qweb/account_report_invoice_document.py	f48567bd232665e3
+harvest/qweb/account_report_invoice_document_l10n_din5008.py	dd5e7753e6a7c704
 harvest/qweb/account_report_invoice_with_payments.py	de1debac5ba94143
 harvest/qweb/base_contact.py	e0e0d83ab8ff3a55
 harvest/qweb/base_contact_name.py	06a287abcf827f83
-harvest/qweb/index.py	6cf7a928b21e194e
+harvest/qweb/index.py	bbcb452f3ce89011
+harvest/qweb/l10n_din5008_external_layout_din5008.py	1c34894a41bc6476
 harvest/qweb/web_address_layout.py	69b80d424a73b5a7
 harvest/qweb/web_external_layout.py	d70421a07463d278
 harvest/qweb/web_external_layout_standard.py	b98276c6f309007b
 harvest/qweb/web_html_container.py	411b5da670c23d06
 harvest/qweb/web_report_layout.py	67c8b3f0deae2ad2
+harvest/views/account_move_buttons.py	2ce322ad1de06a45
 odoo/_monkeypatches/werkzeug.py	f105ed23be6f15d9
 odoo/addons/base/models/decimal_precision.py	4c67e9085f4ba529
 odoo/addons/base/models/ir_actions.py	2a52559949594aee

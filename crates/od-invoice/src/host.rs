@@ -65,6 +65,14 @@ fn raise_rank(store: &Store, _: &Ctx, partners: &Records, args: Args) -> R {
     Ok(Value::None)
 }
 
+/// What is asked of a group: its records, how many they are, or all that a field
+/// has in them, where a record that a field leads to is its number.
+enum Aggregate {
+    Records,
+    Count,
+    All(String),
+}
+
 /// `_read_group(domain, groupby, ['id:recordset'])`: the records by what they
 /// have in common.
 fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
@@ -75,15 +83,14 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     ) else {
         return Err(Exc::not_lowered("this _read_group()"));
     };
-    // What is asked of each group: its records, or all that a field has in
-    // them, where a record that a field leads to is its number.
     let mut asked = Vec::new();
     for one in iter(what)?.collect()? {
         let known = match &one {
-            Value::Str(spec) if &**spec == "id:recordset" => Some(None),
+            Value::Str(spec) if &**spec == "id:recordset" => Some(Aggregate::Records),
+            Value::Str(spec) if &**spec == "id:count" => Some(Aggregate::Count),
             Value::Str(spec) => spec
                 .strip_suffix(":array_agg")
-                .map(|field| Some(field.to_owned())),
+                .map(|field| Aggregate::All(field.to_owned())),
             _ => None,
         };
         asked.push(known.ok_or_else(|| Exc::not_lowered(format!("_read_group() of {what:?}")))?);
@@ -108,13 +115,20 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     let mut rows = Vec::new();
     for (mut key, ids) in groups {
         for field in &asked {
-            let Some(field) = field else {
-                key.push(Value::records(
-                    &records.model,
-                    ids.clone(),
-                    Rc::clone(&records.env),
-                ));
-                continue;
+            let field = match field {
+                Aggregate::Records => {
+                    let env = Rc::clone(&records.env);
+                    key.push(Value::records(&records.model, ids.clone(), env));
+                    continue;
+                }
+                Aggregate::Count => {
+                    let count = i64::try_from(ids.len());
+                    key.push(Value::Int(
+                        count.map_err(|e| Exc::type_error(e.to_string()))?,
+                    ));
+                    continue;
+                }
+                Aggregate::All(field) => field,
             };
             let mut all = Vec::new();
             for id in &ids {
