@@ -70,6 +70,59 @@ pub enum Input {
     Press(String),
 }
 
+fn is_day(said: &str) -> bool {
+    let parts: Vec<&str> = said.split('-').collect();
+    let digits = |part: &&str| part.bytes().all(|b| b.is_ascii_digit());
+    parts.iter().map(|part| part.len()).eq([4, 2, 2]) && parts.iter().all(digits)
+}
+
+/// What a browser sends for the value of a choice.
+fn key(value: &Json) -> Option<String> {
+    match value {
+        Json::Bool(false) => Some(String::new()),
+        Json::String(key) => Some(key.clone()),
+        Json::Number(id) => Some(id.to_string()),
+        _ => None,
+    }
+}
+
+impl Input {
+    /// Whether a browser could have sent this value from here.
+    fn offers(&self, value: &Json) -> bool {
+        let none = value.as_bool() == Some(false);
+        match self {
+            Self::Text(_) => value.is_string() || none,
+            Self::Number(_) => value.is_number(),
+            Self::Day(_) => none || value.as_str().is_some_and(is_day),
+            Self::Tick(_) => value.is_boolean(),
+            Self::One(all) => {
+                key(value).is_some_and(|sent| all.iter().any(|(known, ..)| *known == sent))
+            }
+            Self::Press(amount) => {
+                let amount = amount.parse::<f64>().ok();
+                amount.is_some() && value.as_f64() == amount
+            }
+        }
+    }
+
+    /// Whether this is the value now.
+    fn has(&self, value: &Json) -> bool {
+        match self {
+            Self::Text(now) | Self::Day(now) => key(value).as_ref() == Some(now),
+            Self::Number(now) => {
+                let now = now.parse::<f64>().ok();
+                now.is_some() && value.as_f64() == now
+            }
+            Self::Tick(now) => value.as_bool() == Some(*now),
+            Self::One(all) => {
+                let now = all.iter().find(|(.., now)| *now).map(|(known, ..)| known);
+                now.is_some() && key(value).as_ref() == now
+            }
+            Self::Press(_) => false,
+        }
+    }
+}
+
 impl Field {
     /// What `sent` says of this field, if that is another value than it has: a form
     /// sends nothing of a box that is not ticked.
@@ -96,19 +149,12 @@ impl Field {
                     .ok_or_else(wrong)?;
                 (number(now) != Some(new)).then(|| new.into())
             }
-            (Input::Day(now), Some(sent)) => {
-                let is_day = || {
-                    let parts: Vec<&str> = sent.split('-').collect();
-                    let digits = |part: &&str| part.bytes().all(|b| b.is_ascii_digit());
-                    parts.iter().map(|p| p.len()).eq([4, 2, 2]) && parts.iter().all(digits)
-                };
-                match sent {
-                    sent if sent == now => None,
-                    "" => Some(Json::Bool(false)),
-                    sent if is_day() => Some(sent.into()),
-                    _ => return Err(wrong()),
-                }
-            }
+            (Input::Day(now), Some(sent)) => match sent {
+                sent if sent == now => None,
+                "" => Some(Json::Bool(false)),
+                sent if is_day(sent) => Some(sent.into()),
+                _ => return Err(wrong()),
+            },
             (Input::One(all), Some(sent)) => {
                 let (key, _, now) = all.iter().find(|(key, ..)| key == sent).ok_or_else(wrong)?;
                 (!now).then(|| match key.parse::<i64>() {
@@ -122,6 +168,30 @@ impl Field {
 }
 
 impl Window {
+    fn inputs(&self) -> impl Iterator<Item = (&str, &Input)> {
+        self.entries.iter().filter_map(|entry| match entry {
+            // What is pressed changes the amount.
+            Entry::Field(field) => match &field.input {
+                Some(input @ Input::Press(_)) => Some(("amount", input)),
+                input => input.as_ref().map(|input| (&*field.name, input)),
+            },
+            Entry::Said(_) => None,
+        })
+    }
+
+    /// Whether somebody can make this change here.
+    fn offers(&self, name: &str, value: &Json) -> bool {
+        self.inputs()
+            .any(|(known, input)| known == name && input.offers(value))
+    }
+
+    /// Whether the field has this value here.
+    #[must_use]
+    pub fn has(&self, name: &str, value: &Json) -> bool {
+        self.inputs()
+            .any(|(known, input)| known == name && input.has(value))
+    }
+
     /// Whether these are the changes that led here.
     #[must_use]
     pub fn has_steps(&self, steps: &Steps) -> bool {
@@ -545,20 +615,11 @@ pub(crate) fn fill(
     let window = row(&session.language()).or_else(|_| row("en_US"))?;
     let mut form = Form::open(session, contexts, &names)?;
     for step in steps {
-        // Only what can be changed then.
+        // Only what can be changed then, and only to what was offered.
         let (now, _) = form.shown(&window)?;
-        let offers = |name: &str| {
-            now.entries.iter().any(|entry| match entry {
-                Entry::Field(field) => match &field.input {
-                    Some(Input::Press(_)) => name == "amount",
-                    Some(_) => field.name == name,
-                    None => false,
-                },
-                Entry::Said(_) => false,
-            })
-        };
-        if let Some((name, _)) = step.iter().find(|(name, _)| !offers(name)) {
-            return Err(wrong(&format!("nobody can change {name} now")));
+        let refused = step.iter().find(|(name, value)| !now.offers(name, value));
+        if let Some((name, value)) = refused {
+            return Err(wrong(&format!("{name} cannot be {value} now")));
         }
         form.change(step)?;
     }
@@ -576,6 +637,8 @@ pub(crate) fn fill(
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     fn field(name: &str, input: Input) -> Entry {
@@ -663,6 +726,41 @@ mod tests {
         // A field that it has not is no field.
         let steps = window().changes(&sent(&[("company_id", "2")])).unwrap();
         assert!(window().has_steps(&steps));
+    }
+
+    /// The changes come back from the browser, so they are held to the same.
+    #[test]
+    fn a_change_that_comes_back_is_what_was_offered() {
+        let window = window();
+        for (name, value, offered) in [
+            ("journal_id", json!(8), true),
+            ("journal_id", json!(9), false),
+            ("journal_id", json!(false), false),
+            ("journal_id", json!([8]), false),
+            ("group_payment", json!(false), true),
+            ("group_payment", json!(1), false),
+            ("amount", json!(12), true),
+            ("amount", json!("12"), false),
+            ("payment_date", json!("2026-01-31"), true),
+            ("payment_date", json!("today"), false),
+            ("communication", json!(false), true),
+            ("communication", json!(["x"]), false),
+            ("company_id", json!(2), false),
+            ("installments_switch_html", json!(50.5), false),
+        ] {
+            assert_eq!(window.offers(name, &value), offered, "{name} {value}");
+        }
+        for (name, value, is) in [
+            ("journal_id", json!(7), true),
+            ("journal_id", json!(8), false),
+            ("group_payment", json!(true), true),
+            ("amount", json!(119), true),
+            ("amount", json!(50.5), false),
+            ("communication", json!("INV/1"), true),
+            ("company_id", json!(2), false),
+        ] {
+            assert_eq!(window.has(name, &value), is, "{name} {value}");
+        }
     }
 
     #[test]

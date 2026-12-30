@@ -123,9 +123,11 @@ fn filled(
     mut open: impl FnMut(Steps) -> Result<Option<Payment>, Failed>,
 ) -> Result<Option<Filled>, Failed> {
     let before = fields.get("steps").map(|steps| serde_json::from_str(steps));
+    let before: Option<Result<Steps, _>> = before;
     let Some(Ok(before)) = before else {
         return Ok(None);
     };
+    let earlier = before.len();
     let Some(known) = open(before)? else {
         return Ok(None);
     };
@@ -142,14 +144,17 @@ fn filled(
     let Some(now) = open(steps.clone())? else {
         return Ok(None);
     };
-    let changed = steps.iter().flatten().map(|(name, _)| name.as_str());
-    let changed: BTreeSet<&str> = changed.collect();
+    // Only what was changed on this page: of what was changed before somebody has seen
+    // what became of it.
+    let new = || steps.iter().skip(earlier).flatten();
+    let changed: BTreeSet<&str> = new().map(|(name, _)| name.as_str()).collect();
     let others = |of: &Payment| -> Vec<Entry> {
         let mut all = of.entries.clone();
         all.retain(|entry| !matches!(entry, Entry::Field(field) if changed.contains(&*field.name)));
         all
     };
-    let same = now.warning.is_none() && others(&known) == others(&now);
+    let kept = new().all(|(name, value)| now.has(name, value));
+    let same = kept && now.warning.is_none() && others(&known) == others(&now);
     Ok(Some(match (pay, same) {
         (true, true) => Filled::Pay(steps),
         (true, false) => {
@@ -456,5 +461,84 @@ impl Odoo {
             Ok(read::document(tx, context, company, id, kind)?)
         })
         .await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use od_invoice::pay::{Field, Input};
+
+    use super::*;
+
+    /// The window after some changes, with this amount and currency.
+    fn window(steps: &Steps, amount: &str, currency: i64) -> Payment {
+        let field = |name: &str, input| {
+            Entry::Field(Field {
+                name: name.to_owned(),
+                caption: name.to_owned(),
+                text: String::new(),
+                required: false,
+                input: Some(input),
+            })
+        };
+        let one = |id: i64| (id.to_string(), String::new(), id == currency);
+        Payment {
+            title: String::new(),
+            entries: vec![
+                field("amount", Input::Number(amount.to_owned())),
+                field("currency_id", Input::One(vec![one(1), one(2)])),
+            ],
+            warning: None,
+            confirm: String::new(),
+            cancel: String::new(),
+            steps: serde_json::to_string(steps).unwrap(),
+        }
+    }
+
+    /// Odoo gives 119 of the first currency and 130 of the second, unless somebody
+    /// asked for another amount last. It takes no amount above 1000.
+    fn open(steps: Steps) -> Result<Option<Payment>, Failed> {
+        let (mut amount, mut currency) = (119.0, 1);
+        for (name, value) in steps.iter().flatten() {
+            if name == "amount" {
+                amount = value.as_f64().unwrap().min(1000.0);
+            } else {
+                currency = value.as_i64().unwrap();
+                amount = if currency == 1 { 119.0 } else { 130.0 };
+            }
+        }
+        Ok(Some(window(&steps, &amount.to_string(), currency)))
+    }
+
+    /// Whether it is paid at once.
+    fn pays(steps: &str, amount: &str, currency: &str) -> bool {
+        let sent = [
+            ("steps", steps),
+            ("amount", amount),
+            ("currency_id", currency),
+        ];
+        let sent = sent.map(|(name, value)| (name.to_owned(), value.to_owned()));
+        match filled(&BTreeMap::from(sent), true, open) {
+            Ok(Some(Filled::Pay(_))) => true,
+            Ok(Some(Filled::Shown(_, told))) => {
+                assert!(told.is_some());
+                false
+            }
+            _ => panic!("no window"),
+        }
+    }
+
+    #[test]
+    fn what_nobody_has_seen_is_not_paid() {
+        assert!(pays("[]", "119", "1"));
+        assert!(pays("[]", "50", "1"));
+        // The amount follows the currency.
+        assert!(!pays("[]", "119", "2"));
+        assert!(pays(r#"[[["currency_id",2]]]"#, "130", "2"));
+        // Also when somebody changed the amount before.
+        let earlier = r#"[[["amount",50.0]],[["amount",119.0]]]"#;
+        assert!(!pays(earlier, "119", "2"));
+        // Odoo makes something else of what was asked for.
+        assert!(!pays("[]", "2000", "1"));
     }
 }
