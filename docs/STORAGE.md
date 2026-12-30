@@ -39,15 +39,40 @@ does in its `REPEATABLE READ`.
 The pages have the lanes one at a time. One that comes meanwhile asks PostgreSQL
 alone, and so does every button.
 
+## What a process keeps of the modules, models and rights
+
+Odoo does not ask the database at each request which modules, models, fields, access
+rights and rules there are. Its processes keep that and ask one thing: whether one that
+changed any of it said so in the `orm_signaling_*` tables (`Registry.check_signaling`).
+`crates/od-lanes/src/kept.rs` does the same, whatever `ODOO_WEB_STORAGE` is:
+
+- The answer to a statement is kept when it reads nothing but the tables of
+  `data/kept_tables.tsv`, which has for each what in Odoo gives the signal. A
+  statement that is not understood is asked again.
+- It is an answer for as long as the signals are what they were. They are read in the
+  transaction that asks.
+- Nothing here writes to these tables, and what would is refused: Odoo's processes would
+  have to be told.
+- Without the signals, on a database that Odoo 19 did not start on yet, nothing is kept.
+
+The threads of `od-web` that make pages stay, and each keeps the session that it used last
+(`crates/od-invoice/src/warm.rs`): what the registry led to, and what Odoo's own methods
+cache per process with `ormcache`, such as the groups of a user. It forgets every record,
+so each page reads the records anew. Another user, company, day, set of addons or signal
+begins a new session, and one that wrote something or failed is not used again. Buttons
+and everything that changes a record always have a session of their own.
+
+`od-edit --kept=compare` asks PostgreSQL for each
+kept answer too, as does `ODOO_WEB_STORAGE=lance-graph=compare`, and fails where it says
+something else. A change that was made in SQL, past Odoo, is seen after the next signal
+or a restart, as in Odoo.
+
 ## What is asked of PostgreSQL all the same
 
 - SQL that Odoo's methods write themselves, and searches.
 - Many2many lists. They have no class of their own; as relations their place
   would be a cube of `lance-graph-xlog`.
-- Models without a classid in OGAR's port. Among the recorded actions of
-  `crates/od-invoice/tests` a third of what PostgreSQL is asked is
-  about four of them: `res.groups`, `ir.model.data`, `ir.model.fields` and
-  `ir.rule`, which hardly ever change.
+- Models without a classid in OGAR's port, but for what is kept (above).
 - `res_partner`, which has more than 64 columns (see [LANES.md](LANES.md); with the
   owner of lance-graph, EXO-657).
 

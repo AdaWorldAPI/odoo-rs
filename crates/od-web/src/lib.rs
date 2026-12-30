@@ -16,6 +16,7 @@ pub mod pages;
 pub mod rights;
 mod server;
 pub mod settings;
+mod workers;
 
 pub use server::app;
 pub use settings::Settings;

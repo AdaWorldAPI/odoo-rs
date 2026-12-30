@@ -161,7 +161,8 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         }),
         ("_synchronize_from_moves", of_nothing),
         ("action_undo_reconciliation", of_nothing),
-        ("clear_cache", |_, ctx, _, _| {
+        ("clear_cache", |store, ctx, _, _| {
+            store.forgets()?;
             ctx.forget();
             Ok(Value::None)
         }),
@@ -549,7 +550,9 @@ mod tests {
             ..Default::default()
         });
         let ctx = Ctx::new(store.host(), od_generated::METHODS, 12);
-        let ctx = ctx.with_classes(od_generated::CLASSES);
+        let ctx = ctx
+            .with_classes(od_generated::CLASSES)
+            .with_names(od_generated::NAMES);
         let converter = Value::records("ir.qweb.field.html", Vec::new(), store.env());
         let field = |html: &str| {
             let given = Args::new().pos(Value::str(html)).pos(Value::None);

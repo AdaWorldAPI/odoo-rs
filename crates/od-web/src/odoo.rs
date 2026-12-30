@@ -11,12 +11,13 @@ use od_invoice::buttons::{self, Answer, Asks};
 use od_invoice::question::Question;
 use od_invoice::read::{self, Company, Document, Kind, Page, Wanted};
 use od_invoice::wizard::{Entry, Steps, Window as Wizard};
-use od_invoice::{ActionError, Context, Given, Hot, Near};
+use od_invoice::{ActionError, Context, Given, Hot, Kept, Near};
 use postgres::{Client, IsolationLevel, NoTls, Transaction};
 use ruff_python_polyfill::Date;
 use tokio::sync::Semaphore;
 
 use crate::settings::Storage;
+use crate::workers::Workers;
 
 /// How many ask at once. The compiled methods have a large stack each.
 const AT_ONCE: usize = 4;
@@ -173,7 +174,7 @@ fn filled(
 
 fn press_once(
     client: &mut Client,
-    filestore: Option<&'static Path>,
+    beside: Beside,
     user: i32,
     company: i32,
     id: i32,
@@ -185,7 +186,7 @@ fn press_once(
     if !companies.iter().any(|c| c.id == company) {
         return Ok(None);
     }
-    let context = Odoo::context(&mut tx, user, filestore)?;
+    let context = Odoo::context(&mut tx, user, beside)?;
     let has = buttons::of(&mut tx, context, company, id)?;
     if !has.iter().any(|button| button.name == name) {
         return Ok(Some(Pressed::Gone));
@@ -256,12 +257,21 @@ pub enum Pressed {
     Gone,
 }
 
+/// What there is beside the database, for as long as the process runs.
+#[derive(Clone, Copy)]
+struct Beside {
+    filestore: Option<&'static Path>,
+    /// What the pages and the buttons keep of the modules, models and rights.
+    kept: &'static Kept,
+}
+
 #[derive(Clone)]
 pub struct Odoo {
     config: postgres::Config,
-    filestore: Option<&'static Path>,
+    beside: Beside,
     lanes: Option<&'static Lanes>,
     turns: Arc<Semaphore>,
+    workers: Workers,
     /// Connections that nobody uses now, and since when.
     idle: Arc<Mutex<Vec<(Client, Instant)>>>,
 }
@@ -315,7 +325,7 @@ fn unused(idle: &Mutex<Vec<(Client, Instant)>>) -> Option<Client> {
 }
 
 impl Odoo {
-    /// The filestore and the lanes are there for as long as the process runs.
+    /// The filestore, the lanes and what is kept are there for as long as the process runs.
     #[must_use]
     pub fn new(
         mut config: postgres::Config,
@@ -326,9 +336,13 @@ impl Odoo {
         if config.get_connect_timeout().is_none() {
             config.connect_timeout(Duration::from_secs(5));
         }
+        let compare = storage == Storage::LanceGraph { compare: true };
         Self {
             config,
-            filestore: filestore.map(|path| &*Box::leak(path.into_boxed_path())),
+            beside: Beside {
+                filestore: filestore.map(|path| &*Box::leak(path.into_boxed_path())),
+                kept: Box::leak(Box::new(Kept::new(compare))),
+            },
             lanes: match storage {
                 Storage::PostgreSql => None,
                 Storage::LanceGraph { compare } => Some(&*Box::leak(Box::new(Lanes {
@@ -338,6 +352,7 @@ impl Odoo {
                 }))),
             },
             turns: Arc::new(Semaphore::new(AT_ONCE)),
+            workers: Workers::default(),
             idle: Arc::default(),
         }
     }
@@ -387,8 +402,7 @@ impl Odoo {
         let Ok(Ok(turn)) = turn else {
             return Err(Failed::Away);
         };
-        let ran = tokio::task::spawn_blocking(move || {
-            let _turn = turn;
+        let ran = self.workers.run(turn, move || {
             let mut client = match unused(&idle) {
                 Some(client) => client,
                 None => config.connect(NoTls).map_err(|e| away(&e))?,
@@ -401,6 +415,10 @@ impl Odoo {
             }
             done
         });
+        let ran = ran.map_err(|e| {
+            eprintln!("od-web: no thread: {e}");
+            Failed::Away
+        })?;
         match tokio::time::timeout(PATIENCE, ran).await {
             Ok(Ok(done)) => done,
             Ok(Err(e)) => {
@@ -422,12 +440,12 @@ impl Odoo {
         name: String,
         sent: Option<Sent>,
     ) -> Result<Option<Pressed>, Failed> {
-        let filestore = self.filestore;
+        let beside = self.beside;
         let method = name.clone();
         let done = self.connected(Failed::Unsure, move |client| {
             let mut tries = 1;
             loop {
-                match press_once(client, filestore, user, company, id, &method, sent.as_ref()) {
+                match press_once(client, beside, user, company, id, &method, sent.as_ref()) {
                     Err(Failed::Busy) if tries < TRIES => tries += 1,
                     done => return done,
                 }
@@ -450,11 +468,7 @@ impl Odoo {
     }
 
     /// Who asks, on the day that it is there.
-    fn context(
-        tx: &mut Transaction<'_>,
-        user: i32,
-        filestore: Option<&'static Path>,
-    ) -> Result<Context, Failed> {
+    fn context(tx: &mut Transaction<'_>, user: i32, beside: Beside) -> Result<Context, Failed> {
         let today = tx.query_opt(
             "SELECT (now() AT TIME ZONE COALESCE(NULLIF(p.tz, ''), 'UTC'))::date::text
                FROM res_users u JOIN res_partner p ON p.id = u.partner_id
@@ -469,8 +483,9 @@ impl Odoo {
             user,
             today: Date::parse(&today).map_err(|e| Failed::Unsupported(e.to_string()))?,
             python_minor: PYTHON_MINOR,
-            filestore,
+            filestore: beside.filestore,
             near: None,
+            kept: Some(beside.kept),
             offline: false,
         })
     }
@@ -483,7 +498,7 @@ impl Odoo {
         user: i32,
         wanted: Wanted,
     ) -> Result<Option<(Vec<Company>, Page)>, Failed> {
-        let filestore = self.filestore;
+        let beside = self.beside;
         self.turn(move |tx, near| {
             let companies = read::companies(tx, user).map_err(|e| away(&e))?;
             if !companies.iter().any(|c| c.id == wanted.company) {
@@ -491,7 +506,7 @@ impl Odoo {
             }
             let context = Context {
                 near,
-                ..Self::context(tx, user, filestore)?
+                ..Self::context(tx, user, beside)?
             };
             Ok(Some((companies, read::page(tx, context, &wanted)?)))
         })
@@ -511,7 +526,7 @@ impl Odoo {
         id: i32,
         kind: Kind,
     ) -> Result<Option<Document>, Failed> {
-        let filestore = self.filestore;
+        let beside = self.beside;
         self.turn(move |tx, near| {
             let companies = read::companies(tx, user).map_err(|e| away(&e))?;
             if !companies.iter().any(|c| c.id == company) {
@@ -519,7 +534,7 @@ impl Odoo {
             }
             let context = Context {
                 near,
-                ..Self::context(tx, user, filestore)?
+                ..Self::context(tx, user, beside)?
             };
             Ok(read::document(tx, context, company, id, kind)?)
         })

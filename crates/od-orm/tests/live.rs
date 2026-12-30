@@ -1573,6 +1573,7 @@ fn a_list_with_a_domain_is_ordered_when_it_is_read() {
 fn what_came_along_is_not_everybodys_to_read() {
     thread_local! {
         static ASKED: RefCell<Vec<Vec<i64>>> = const { RefCell::new(Vec::new()) };
+        static SAID: RefCell<&'static str> = const { RefCell::new("odoo.exceptions.AccessError") };
     }
     const METHODS: &[Method] = &[Method {
         model: "",
@@ -1590,7 +1591,7 @@ fn what_came_along_is_not_everybodys_to_read() {
                 }
             }
             match &*of.model == "tag" && (of.ids.contains(&2) || of.ids.contains(&42)) {
-                true => Err(Exc::new("odoo.exceptions.AccessError", "not this one")),
+                true => Err(Exc::new(SAID.with(|said| *said.borrow()), "not this one")),
                 false => Ok(Value::None),
             }
         },
@@ -1626,23 +1627,29 @@ fn what_came_along_is_not_everybodys_to_read() {
     of("tag", 2, &common::root(), "code").unwrap();
     assert_eq!((asked(), statements()), (Vec::new(), 1));
 
-    // One that may not be read is among those that came: each is asked about, and
-    // of the others the next to be read brings those that are left.
-    let (_database, _store, ctx) = open_with(METHODS);
-    let of = |id| {
-        let one = Value::records("tag", vec![id], Rc::clone(&user));
-        ops::getitem(&ctx, &one, &Value::str("code"))
-    };
-    let doc = Value::records("doc", vec![9], Rc::clone(&user));
-    ops::getitem(&ctx, &doc, &Value::str("tag_ids")).unwrap();
-    of(41).unwrap();
-    assert_eq!(asked(), [[41]]);
-    of(43).unwrap();
-    assert_eq!(asked(), [vec![43, 42, 44], vec![43]]);
-    of(42).unwrap_err();
-    assert_eq!(asked(), [vec![42, 44], vec![42]]);
-    of(44).unwrap();
-    assert_eq!(asked(), [vec![44, 42], vec![44]]);
+    // One that may not be read, or is gone, is among those that came: they are asked
+    // about together once, and then each on its own.
+    for said in [
+        "odoo.exceptions.AccessError",
+        "odoo.exceptions.MissingError",
+    ] {
+        SAID.with(|all| *all.borrow_mut() = said);
+        let (_database, _store, ctx) = open_with(METHODS);
+        let of = |id| {
+            let one = Value::records("tag", vec![id], Rc::clone(&user));
+            ops::getitem(&ctx, &one, &Value::str("code"))
+        };
+        let doc = Value::records("doc", vec![9], Rc::clone(&user));
+        ops::getitem(&ctx, &doc, &Value::str("tag_ids")).unwrap();
+        of(41).unwrap();
+        assert_eq!(asked(), [[41]]);
+        of(43).unwrap();
+        assert_eq!(asked(), [vec![43, 42, 44], vec![43]]);
+        assert_eq!(&*of(42).unwrap_err().kind, said);
+        assert_eq!(asked(), [[42]]);
+        of(44).unwrap();
+        assert_eq!(asked(), [[44]]);
+    }
 }
 
 /// Who is no superuser is asked whether they may, where Odoo asks: before a
@@ -1873,6 +1880,56 @@ fn the_store_goes_with_what_it_keeps() {
     assert!(matches!(call(), Ok(Value::None)));
     drop((ctx, store));
     assert_eq!(Rc::strong_count(&asked), 1);
+}
+
+/// A session that is opened again asks its new database for every record, also for one
+/// that was changed and not written. Who asks, and what the registry says, it knows.
+#[test]
+fn a_session_opened_again_knows_no_record() {
+    let (first, store, ctx) = open();
+    let code = |id| ops::getitem(&ctx, &docs(&[id]), &Value::str("code")).unwrap();
+    let before = code(1);
+    let env = store.env();
+    ops::setitem(&ctx, &docs(&[1]), Value::str("code"), Value::str("new")).unwrap();
+    assert!(code(1).py_eq(&Value::str("new")));
+    let asks = first.statements.borrow().len();
+
+    let second = Rc::new(Asked::default());
+    assert!(store.open_again(Rc::clone(&second) as Rc<dyn Database>));
+    assert!(code(1).py_eq(&before));
+    assert!(!second.statements.borrow().is_empty());
+    assert!(Rc::ptr_eq(&env, &store.env()));
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let wrote = |of: &Asked| {
+        of.statements
+            .borrow()
+            .iter()
+            .any(|s| s.starts_with("UPDATE"))
+    };
+    assert!(!wrote(&second));
+    // The first one is asked nothing more, and is let go.
+    assert_eq!(first.statements.borrow().len(), asks);
+    assert_eq!(Rc::strong_count(&first), 1);
+}
+
+/// One that keeps a field from being computed, or has something to do before its
+/// changes are final, is not opened again.
+#[test]
+fn a_session_that_is_not_through_is_not_opened_again() {
+    let (asked, store, ctx) = open();
+    let again = || store.open_again(Rc::clone(&asked) as Rc<dyn Database>);
+    let entered = savepoint(&store, &ctx, false);
+    drop(entered);
+    assert!(again());
+    let protecting = store.env_attr(&store.env(), "protecting").unwrap();
+    let field = Value::Field(Rc::new(("line".into(), "area".into())));
+    let line = Value::records("line", vec![1], store.env());
+    let fields = Value::list(vec![field]);
+    let held = call::call(&ctx, &protecting, Args::new().pos(fields).pos(line)).unwrap();
+    let held = context::enter(&ctx, &held).unwrap();
+    assert!(!again());
+    assert!(!(held.exit)(&ctx, None).unwrap());
+    assert!(again());
 }
 
 /// A list that a form was given is asked for again once something that it is

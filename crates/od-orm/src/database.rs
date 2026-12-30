@@ -75,6 +75,11 @@ pub trait Database {
         Ok(None)
     }
 
+    /// Odoo forgets what it keeps, and would tell its other processes.
+    fn forgets(&self) -> Result<(), Failure> {
+        Ok(())
+    }
+
     /// The contents of a file of Odoo's filestore by the name that an
     /// attachment has for it, in base64 as Odoo gives them. `None` where no
     /// filestore is known.

@@ -112,10 +112,12 @@ Whether the user may read them is asked for all of them at once too, and what ca
 with others counts as read only after that.
 
 Measured on 2026-12-30 with 32 invoices on a machine with the database on it: a list
-with an open invoice asks 49 statements and takes between 0.12 and 0.17 s, and 0.6 s
-before records were read together. Each statement is a way to the database and back, so
-it takes longer where that is far. The lanes make little difference there: they answer
-rows by their id, and most of these statements ask for something else.
+with an open invoice asks 20 statements and takes about 0.05 s, and 0.6 s before records
+were read together. The first page of a thread takes about 0.2 s. The first page of a
+process, and the first after Odoo said that its models or rights changed, asks 45
+statements (see [STORAGE.md](STORAGE.md)). Each statement is a way to the database and
+back, so it takes longer where that is far. The lanes make little difference there: they
+answer rows by their id, and few of these statements ask for no more than that.
 
 ## Limits
 

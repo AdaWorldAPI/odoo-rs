@@ -1,0 +1,18 @@
+# The tables of which Odoo's processes keep what they read, and what in Odoo 9cd6f090 tells
+# all of them when it changed: a row in `orm_signaling_<name>` (odoo/orm/registry.py).
+# Append only. What has no such signal must not be here.
+# table	signal	who gives it
+pg_class	registry	Registry._setup_models__, Registry.new(update_module=True)
+pg_attribute	registry	Registry._setup_models__, Registry.new(update_module=True)
+pg_type	registry	Registry._setup_models__, Registry.new(update_module=True)
+ir_module_module	registry	Registry.new(update_module=True), which a module is installed with
+ir_model	registry	ir.model create, write, unlink: _setup_models__
+ir_model_fields	registry	ir.model.fields create, write, unlink: _setup_models__
+ir_model_fields_selection	registry	ir.model.fields.selection create, write, unlink: _setup_models__
+ir_model_access	stable	ir.model.access create, write, unlink: call_cache_clearing_methods
+ir_model_data	default, groups	ir.model.data write and unlink; create only for res.groups
+ir_rule	default	ir.rule create, write, unlink
+rule_group_rel	default, stable	ir.rule and res.groups write
+res_groups	groups, stable	res.groups create, write, unlink
+res_groups_implied_rel	groups	res.groups create, write, unlink
+res_lang	stable	res.lang create, write, unlink

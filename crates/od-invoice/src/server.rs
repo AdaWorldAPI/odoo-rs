@@ -13,7 +13,7 @@ use postgres::types::{FromSql, Kind, Type};
 use postgres::Transaction;
 
 /// Methods call each other deeply, and a debug build needs much for each.
-const STACK: usize = 512 << 20;
+pub(crate) const STACK: usize = 512 << 20;
 
 /// What compiled code asks for: the answer to a statement, or a file of Odoo's
 /// filestore.
@@ -161,6 +161,32 @@ pub(crate) fn serve<T: Send>(
             Ok(done) => Ok(done),
             Err(panic) => std::panic::resume_unwind(panic),
         }
+    })
+}
+
+/// The same for a program that runs here, on a thread with [`STACK`]. Another one has the
+/// transaction meanwhile.
+pub(crate) fn serve_here<T>(
+    tx: &mut Transaction<'_>,
+    filestore: Option<&Path>,
+    program: impl FnOnce(Rc<dyn Database>) -> T,
+) -> std::io::Result<T> {
+    thread::scope(|scope| {
+        let (ask, asked) = channel::<Ask>();
+        let (reply, answer) = channel();
+        let own = thread::Builder::new().name("database".into());
+        own.spawn_scoped(scope, move || {
+            for ask in asked {
+                let rows = match ask {
+                    Ask::Sql(sql) => statement(tx, &sql),
+                    Ask::File(name) => file(filestore, &name),
+                    Ask::Done => break,
+                };
+                let _ = reply.send(rows);
+            }
+        })?;
+        let _done = Done(ask.clone());
+        Ok(program(Rc::new(Remote { ask, answer })))
     })
 }
 

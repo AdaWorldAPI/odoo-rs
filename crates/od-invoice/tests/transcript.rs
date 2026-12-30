@@ -33,6 +33,7 @@ fn again(step: &Json) -> (String, usize) {
         python_minor: u8::try_from(step["python"].as_u64().unwrap()).unwrap(),
         filestore: None,
         near: None,
+        kept: None,
         offline: false,
     };
     let replay = Rc::new(Replay::new(step["asked"].as_array().unwrap()).unwrap());

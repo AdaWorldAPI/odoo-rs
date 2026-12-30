@@ -517,6 +517,90 @@ impl Store {
         }))
     }
 
+    /// Open another session of the same user in the same company, with this database:
+    /// no record is known any more, and what the registry says is. It is `false` after a
+    /// session that left something to do behind, and then this is not used again.
+    #[must_use]
+    pub fn open_again(&self, database: Rc<dyn Database>) -> bool {
+        // Every field, so that none is forgotten that is of one session.
+        let Inner {
+            registry: _,
+            answers: _,
+            functions: _,
+            texts: _,
+            clean: _,
+            complete: _,
+            installed: _,
+            field_computed: _,
+            field_depends: _,
+            onchange_methods: _,
+            field_triggers: _,
+            trigger_trees: _,
+            field_inverses: _,
+            not_null_fields: _,
+            of_fields: _,
+            field_names: _,
+            triggers: _,
+            places: _,
+            ways: _,
+            modifying: _,
+            read_back: _,
+            env: _,
+            today: _,
+            company: _,
+            user: _,
+            rows,
+            next_id,
+            computing,
+            protected,
+            held_now,
+            live,
+            notes,
+            cache,
+            precommit,
+            new_ids,
+            stand_ins,
+            due,
+            turns,
+            stamps,
+            frontier,
+            writing,
+            since,
+            marked,
+            joint,
+            together,
+            deferred,
+        } = &*self.0;
+        let Some(live) = live else {
+            return false;
+        };
+        let held = |of: &Holding| !of.places.borrow().is_empty();
+        if precommit.get().is_some() || held(computing) || held(protected) {
+            return false;
+        }
+        rows.take();
+        next_id.set(1);
+        held_now.take();
+        live.begin(database);
+        notes.take();
+        if let Some(Value::Dict(cache)) = cache.get() {
+            cache.borrow_mut().map.clear();
+        }
+        new_ids.take();
+        stand_ins.take();
+        due.take();
+        turns.set(0);
+        stamps.set(0);
+        frontier.set(None);
+        writing.take();
+        since.set(None);
+        marked.take();
+        joint.take();
+        together.take();
+        deferred.take();
+        true
+    }
+
     pub fn user(&self) -> i64 {
         self.0.user
     }
@@ -595,6 +679,14 @@ impl Store {
         let rows = self.0.rows.borrow();
         let of = rows.iter().find(|(_, rows)| rows.contains_key(&id));
         of.map(|(model, _)| model.clone())
+    }
+
+    /// Odoo forgets what its methods gave, for something of it is about to change.
+    pub fn forgets(&self) -> R<()> {
+        match self.live() {
+            Some(live) => Ok(live.database().forgets()?),
+            None => Ok(()),
+        }
     }
 
     /// Keep something about a record that is no field, for the host's answers.
@@ -724,6 +816,7 @@ impl Store {
             model: model.into(),
             ids: ids.into(),
             env: Rc::clone(env),
+            place: ruff_python_polyfill::codebook::Place::default(),
         };
         answer(self, ctx, &record, Args::new())
     }
@@ -791,10 +884,18 @@ impl Store {
                     ask(vec![id])?;
                 } else if live.came_along(model, id) {
                     // Those that came with it are asked about at once, and it alone
-                    // where one of them may not be read, as Odoo does.
+                    // where one of them may not be read or is gone, as Odoo does. The
+                    // others are not asked about together again then.
                     let mut all = live.unasked_with(model, id);
                     match ask(all.clone()) {
-                        Err(e) if all.len() > 1 && &*e.kind == "odoo.exceptions.AccessError" => {
+                        Err(e)
+                            if all.len() > 1
+                                && matches!(
+                                    &*e.kind,
+                                    "odoo.exceptions.AccessError" | "odoo.exceptions.MissingError"
+                                ) =>
+                        {
+                            live.apart(model, &all);
                             all.truncate(1);
                             ask(vec![id])?;
                         }
@@ -2567,6 +2668,7 @@ impl Store {
             model: model.into(),
             ids: vec![id].into(),
             env: Rc::clone(env),
+            place: ruff_python_polyfill::codebook::Place::default(),
         });
         let names = self.set(ctx, model, id, values, env)?;
         let names: Vec<&str> = names.iter().map(|n| &**n).collect();
@@ -2598,6 +2700,7 @@ impl Store {
                 model: model.into(),
                 ids: vec![id].into(),
                 env: Rc::clone(env),
+                place: ruff_python_polyfill::codebook::Place::default(),
             };
             for name in &names {
                 let field = self.known(model, name)?;
@@ -2700,6 +2803,7 @@ impl Store {
             model: model.into(),
             ids: ids.into(),
             env: Rc::clone(env),
+            place: ruff_python_polyfill::codebook::Place::default(),
         };
         if let Some(answer) = self.answer(model, inverse) {
             answer(self, ctx, &record, Args::new())?;
@@ -4157,17 +4261,12 @@ impl Store {
             })
             .collect();
         let mut all = Vec::new();
-        for model in self.0.registry.models() {
-            let of = |name: &str| Value::Field(Rc::new((model.into(), name.into())));
-            all.push(of("id"));
-            let table = self.0.registry.table(model);
-            for (name, field) in self.0.registry.fields(model) {
-                let required = field.own.get("required") == Some(&true.into());
-                let listed = matches!(field.kind.as_str(), "one2many" | "many2many");
-                let place = (table.clone(), name.to_owned());
-                if required && field.stored && !listed && columns.contains(&place) {
-                    all.push(of(name));
-                }
+        let of = |model: &str, name: &str| Value::Field(Rc::new((model.into(), name.into())));
+        all.extend(self.0.registry.models().map(|model| of(model, "id")));
+        for (model, name) in self.0.registry.required() {
+            let place = (self.0.registry.table(model), name.to_owned());
+            if columns.contains(&place) {
+                all.push(of(model, name));
             }
         }
         let all = builtins::call(ctx, "set", Args::new().pos(Value::list(all)))?;

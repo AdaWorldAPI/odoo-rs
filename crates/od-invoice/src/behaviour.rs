@@ -13,7 +13,7 @@
 //! A model without a classid has no behaviour here. Its methods are called by
 //! their names, as those of the wizards.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
 use ogar_vocab::ports::{OdooPort, PortSpec};
@@ -80,9 +80,14 @@ fn arms() -> &'static Arms {
 /// The address of the method `name` of `model`.
 #[must_use]
 pub fn address(model: &str, name: &str) -> Option<u32> {
-    let mut of = placed().filter(|(_, _, m)| m.name == name && m.model == model);
-    let (on, identity, _) = of.next()?;
-    Some(at(on, *arms().get(&*identity)?))
+    static PLACES: OnceLock<HashMap<(&str, &str), u32>> = OnceLock::new();
+    let places = PLACES.get_or_init(|| {
+        let place = |(on, identity, m): (u16, String, &'static Method)| {
+            Some(((m.model, m.name), at(on, *arms().get(&*identity)?)))
+        };
+        placed().filter_map(place).collect()
+    });
+    places.get(&(model, name)).copied()
 }
 
 fn at(on: u16, arm: u16) -> u32 {
