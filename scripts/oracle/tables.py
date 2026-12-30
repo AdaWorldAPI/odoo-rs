@@ -20,6 +20,9 @@ IGNORED_COLUMNS = {"write_date", "create_date"}
 # What a message is known by among mail servers, which has a random number, the
 # time and the name of the machine in it, and the time that it was said at.
 IGNORED_OF = {"mail_message": {"message_id", "date"}}
+# When a process said that something changed. That it did is compared.
+SIGNALS = ("registry", "default", "assets", "stable", "templates", "routing", "groups")
+IGNORED_OF |= {f"orm_signaling_{name}": {"date"} for name in SIGNALS}
 
 
 def tied(moves):

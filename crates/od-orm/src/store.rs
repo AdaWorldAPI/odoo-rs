@@ -324,6 +324,8 @@ struct Inner {
     cache: OnceCell<Value>,
     /// `cr.precommit`: what is to be done before the changes are kept.
     precommit: OnceCell<Value>,
+    /// The caches of Odoo that were cleared, `registry.cache_invalidated`.
+    forgotten: RefCell<BTreeSet<String>>,
     /// The addons that the database has installed.
     installed: OnceCell<BTreeSet<String>>,
     /// `registry.field_computed`: a computed field, and those computed with it.
@@ -558,6 +560,7 @@ impl Store {
             notes,
             cache,
             precommit,
+            forgotten,
             new_ids,
             stand_ins,
             due,
@@ -598,6 +601,7 @@ impl Store {
         joint.take();
         together.take();
         deferred.take();
+        forgotten.take();
         true
     }
 
@@ -681,12 +685,34 @@ impl Store {
         of.map(|(model, _)| model.clone())
     }
 
-    /// Odoo forgets what its methods gave, for something of it is about to change.
-    pub fn forgets(&self) -> R<()> {
-        match self.live() {
-            Some(live) => Ok(live.database().forgets()?),
-            None => Ok(()),
+    /// `registry.clear_cache(*names)`: Odoo forgets what its methods gave, for something
+    /// of it is about to change.
+    pub fn forgets(&self, names: impl IntoIterator<Item = String>) {
+        self.0.forgotten.borrow_mut().extend(names);
+        if let Some(live) = self.live() {
+            live.database().forgets();
         }
+    }
+
+    /// `registry.signal_changes()`: the processes of Odoo that keep the same are told, in
+    /// the transaction that changes it. Odoo 19 makes these tables when it starts.
+    fn signal(&self) -> R<()> {
+        let names = self.0.forgotten.take();
+        let Some(live) = self.live().filter(|_| !names.is_empty()) else {
+            return Ok(());
+        };
+        let database = live.database();
+        for name in names {
+            let table = format!("orm_signaling_{name}");
+            let there = database.query(&format!(
+                "SELECT c.relname::text FROM pg_class c WHERE c.relnamespace = current_schema::regnamespace AND c.relname = {}",
+                crate::database::literal(&table)
+            ))?;
+            if !there.rows.is_empty() {
+                database.query(&format!("INSERT INTO \"{table}\" DEFAULT VALUES"))?;
+            }
+        }
+        Ok(())
     }
 
     /// Keep something about a record that is no field, for the host's answers.
@@ -3067,7 +3093,7 @@ impl Store {
             }
             ops::call_method(ctx, waiting, "run", Args::new())?;
         }
-        Ok(())
+        self.signal()
     }
 
     /// `env.flush_all()`. What is computed is so in that environment.
