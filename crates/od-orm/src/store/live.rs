@@ -136,17 +136,34 @@ impl Live {
         of.extend(ids.iter().map(|id| (*id, Rc::clone(&all))));
     }
 
+    /// Say that each of these is on its own, whatever it was found with.
+    pub(super) fn apart(&self, model: &str, ids: &[i64]) {
+        if let Some(of) = self.beside.borrow_mut().get_mut(model) {
+            of.retain(|id, _| !ids.contains(id));
+        }
+    }
+
     /// Whether a record only came along with another one so far.
     pub(super) fn came_along(&self, model: &str, id: i64) -> bool {
         let unasked = self.unasked.borrow();
         !unasked.is_empty() && unasked.contains(&(model.to_owned(), id))
     }
 
-    /// Somebody reads this record who may.
-    pub(super) fn may_be_read(&self, model: &str, id: i64) {
+    /// This record and those found with it that came along as it did.
+    pub(super) fn unasked_with(&self, model: &str, id: i64) -> Vec<i64> {
+        let beside = self.beside.borrow();
+        let all = beside.get(model).and_then(|of| of.get(&id));
+        let others = all.into_iter().flat_map(|all| all.iter().copied());
+        let others = others.filter(|other| *other != id && self.came_along(model, *other));
+        std::iter::once(id).chain(others).collect()
+    }
+
+    /// Somebody who is no superuser reads one of these, and may. That a superuser
+    /// reads one says nothing: asking whether somebody may does that too.
+    pub(super) fn may_be_read(&self, model: &str, ids: &[i64]) {
         let mut unasked = self.unasked.borrow_mut();
-        if !unasked.is_empty() {
-            unasked.remove(&(model.to_owned(), id));
+        for id in ids {
+            unasked.remove(&(model.to_owned(), *id));
         }
     }
 
@@ -536,6 +553,14 @@ impl Store {
                 near.into_iter().map(row).collect::<R<_>>()?
             }
         };
+        // What a field of all these leads to is read together too.
+        for (name, field, _) in &fields {
+            if field.kind == "many2one" {
+                let to: BTreeSet<i64> = rows.iter().filter_map(|row| row[*name].as_i64()).collect();
+                let to: Vec<i64> = to.into_iter().collect();
+                live.together(&field.comodel, &to);
+            }
+        }
         for row in rows {
             let id = row["id"].as_i64().unwrap_or_default();
             let mut kept = live.kept.borrow_mut();

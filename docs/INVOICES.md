@@ -177,7 +177,7 @@ fills in the window of a payment as Odoo's web client does, one change after the
 other, and presses the button of this method there. That of a credit note opens with
 `action_reverse` and has `refund_moves` and `modify_moves`. `edit_parity.sh` fills in
 both with `EDIT_BUTTONS=1`. `window_parity.sh` compares what each `onchange` of these
-windows gives, for every move of a database: 2,863 calls on three of them, all the same.
+windows gives, for every move of a database: 2,913 calls on three of them, all the same.
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,

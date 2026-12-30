@@ -108,10 +108,14 @@ process: Odoo's fields and what depends on them, and the patterns of `re`. Recor
 were found together are read together, as Odoo reads them, and each statement goes to
 the database and back once.
 
+Whether the user may read them is asked for all of them at once too, and what came along
+with others counts as read only after that.
+
 Measured on 2026-12-30 with 32 invoices on a machine with the database on it: a list
-with an open invoice asks 69 statements and takes 0.1 s, and 0.6 s before that. Each
-statement is a way to the database and back, so it takes longer where that is far. The
-lanes make no difference there: two of the 69 are rows that they can answer.
+with an open invoice asks 49 statements and takes between 0.12 and 0.17 s, and 0.6 s
+before records were read together. Each statement is a way to the database and back, so
+it takes longer where that is far. The lanes make little difference there: they answer
+rows by their id, and most of these statements ask for something else.
 
 ## Limits
 
