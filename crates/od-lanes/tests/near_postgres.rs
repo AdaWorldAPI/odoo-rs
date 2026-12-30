@@ -16,6 +16,8 @@ fn session(client: &mut Client) -> Transaction<'_> {
 fn read(hot: &mut Hot, us: &mut Client, sql: &str, meanwhile: impl FnOnce()) -> u64 {
     let before = hot.counts.read;
     let mut tx = session(us);
+    // Only what somebody asked for is read.
+    hot.wants("account_tax");
     hot.begin(&mut tx).unwrap();
     for part in sql.split(';') {
         if part.trim_start().starts_with("RELEASE") {

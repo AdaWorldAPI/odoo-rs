@@ -23,6 +23,7 @@ mod kept;
 mod near;
 mod order;
 mod question;
+mod search;
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -286,6 +287,15 @@ fn catalog(client: &mut impl GenericClient, table: &str) -> Result<Vec<Column>, 
         Some(Column { name, ty, order })
     };
     Ok(rows(client, &sql)?.into_iter().filter_map(column).collect())
+}
+
+impl Column {
+    /// Whether a value that a statement names as `ty` is one of the column's own type.
+    fn is_of(&self, ty: &str) -> bool {
+        let own = self.ty.split('(').next().unwrap_or(&self.ty).trim_end();
+        let own = own.strip_suffix(" without time zone").unwrap_or(own);
+        own == ty
+    }
 }
 
 impl Resident {

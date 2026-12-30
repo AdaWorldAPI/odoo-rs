@@ -1,10 +1,12 @@
 //! A question about the rows of one table, asked of the lanes.
 
 use std::cmp::Ordering;
+use std::sync::Arc;
 
 use lance_graph_contract::pg_row::LaneEncoding;
 use lance_graph_intake::{parse_epoch_days, parse_epoch_seconds, SelectionRef};
-use lance_graph_pg_row::{bound_validity, ColumnSpec, PgRowRefusal, Reader};
+use lance_graph_mask_risc::LaneRef;
+use lance_graph_pg_row::{bound_validity, ColumnSpec, IntoLaneRef, PgRowRefusal, Reader};
 use lance_graph_quack::bind::{Binder, Pattern};
 use lance_graph_quack::{Agg, Cmp, Col, Filter, Mask, Query};
 
@@ -64,6 +66,19 @@ pub enum Test {
     Not(Box<Test>),
 }
 
+impl Test {
+    /// Whether something in it is true or false of every row, which Quack does not ask.
+    pub(crate) fn has_constant(&self) -> bool {
+        match self {
+            Test::All(tests) | Test::Any(tests) => {
+                tests.is_empty() || tests.iter().any(Test::has_constant)
+            }
+            Test::Not(test) => test.has_constant(),
+            _ => false,
+        }
+    }
+}
+
 /// Why a question has no answer here.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Refused {
@@ -79,6 +94,33 @@ pub enum Refused {
 impl From<PgRowRefusal> for Refused {
     fn from(e: PgRowRefusal) -> Self {
         Refused::Read(e)
+    }
+}
+
+/// A column in the lanes, for its order: two rows compare as these numbers do.
+pub(crate) struct Column<'a> {
+    lane: LaneRef<'a>,
+    presence: &'a [u64],
+    /// The rank of each code, or nothing where the lane has the value itself.
+    ranks: Arc<Vec<u32>>,
+}
+
+impl Column<'_> {
+    /// `None` for NULL.
+    pub(crate) fn at(&self, at: usize) -> Option<i64> {
+        if self.presence[at / 64] >> (at % 64) & 1 == 0 {
+            return None;
+        }
+        let value = match self.lane {
+            LaneRef::I32(lane) => i64::from(lane[at]),
+            LaneRef::U32(lane) => i64::from(lane[at]),
+            _ => return None,
+        };
+        let rank = |code: usize| self.ranks.get(code).copied().map(i64::from);
+        match self.ranks.is_empty() {
+            true => Some(value),
+            false => usize::try_from(value).ok().and_then(rank),
+        }
     }
 }
 
@@ -105,6 +147,63 @@ impl Resident {
         let validity = reader.validity_planes()?;
         let validity: Vec<&[u64]> = validity.iter().map(Vec::as_slice).collect();
         Ok(reader.keep_bound(&query, &validity)?)
+    }
+
+    /// The rank of each code of a column in the order that a statement sorts it in; equal
+    /// texts have one rank. Empty for a lane that has the values. `None` where the order
+    /// is not known.
+    pub(crate) fn ranks(&self, column: usize) -> Option<Vec<u32>> {
+        let shape = &self.table.shape()[column];
+        if shape.col.encoding != LaneEncoding::TextCode {
+            return Some(Vec::new());
+        }
+        let order = self.columns[column].order;
+        let order = order.sorts(&self.columns[column].ty)?;
+        let codes = self.codes(u16::try_from(column).ok()?, &Pattern::like("%")?)?;
+        let text = |code: u32| match code {
+            // The empty text, where the column has it so.
+            0 => Some(String::new()),
+            code => self.table.code_key(&shape.name, code),
+        };
+        let texts = codes.into_iter().map(|code| Some((text(code)?, code)));
+        let mut texts: Vec<(String, u32)> = texts.collect::<Option<_>>()?;
+        if texts
+            .iter()
+            .any(|(text, _)| order.compare(text, text).is_none())
+        {
+            return None;
+        }
+        // Each is a value of the type, and such values compare.
+        let compare = |a: &str, b: &str| order.compare(a, b).unwrap_or(Ordering::Equal);
+        texts.sort_by(|a, b| compare(&a.0, &b.0));
+        let last = texts
+            .iter()
+            .map(|(_, code)| *code)
+            .max()
+            .unwrap_or_default();
+        let mut ranks = vec![0; last as usize + 1];
+        let mut rank = 0;
+        for (at, (text, code)) in texts.iter().enumerate() {
+            if at > 0 && compare(&texts[at - 1].0, text).is_ne() {
+                rank += 1;
+            }
+            ranks[*code as usize] = rank;
+        }
+        Some(ranks)
+    }
+
+    /// The column where it is, with what [`Resident::ranks`] gave for it.
+    pub(crate) fn placed(&self, column: usize, ranks: Arc<Vec<u32>>) -> Option<Column<'_>> {
+        let w = self.table.witness();
+        let lanes = w
+            .binding
+            .borrow_all_present_bound(w.store, w.frames, w.source);
+        let (field, lane, presence) = lanes.ok()?.nth(column)?.ok()?;
+        (usize::from(field) == column).then_some(Column {
+            lane: lane.lane_ref(),
+            presence,
+            ranks,
+        })
     }
 
     fn lower(&self, test: &Test, nullable: &mut Vec<(Col, Mask)>) -> Result<Filter, Refused> {
