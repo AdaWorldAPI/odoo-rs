@@ -7,7 +7,7 @@
 //! page is asked for is the caller's business.
 
 use postgres::Transaction;
-use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Value, R};
+use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Host, Value, R};
 use serde_json::Value as Json;
 
 use crate::behaviour::at;
@@ -94,7 +94,7 @@ pub fn list(
             .kw("offset", Value::Int(offset.into()))
             .kw("limit", Value::Int(limit.into()));
         let found = session.act_at(&session.records(MOVE, &[]), at::MOVE_SEARCH, found)?;
-        let fields = labels(session, fields)?;
+        let fields = labels(session, MOVE, fields)?;
         let ids = session.ids(&found)?;
         let row = |id: &i32| shown(session, *id, &fields);
         let rows = ids.iter().map(row).collect::<R<_>>()?;
@@ -147,13 +147,13 @@ pub fn document(
 }
 
 /// What Odoo's `fields_get` says of the fields, in the language of the user.
-fn labels(session: &Session, fields: &[&str]) -> R<Vec<Named>> {
+pub(crate) fn labels(session: &Session, model: &str, fields: &[&str]) -> R<Vec<Named>> {
     let all = |of: &[&str]| Value::list(of.iter().map(|name| Value::str(*name)).collect());
     let asked =
         Args::new()
             .pos(all(fields))
             .pos(all(&["type", "string", "selection", "currency_field"]));
-    let said = session.call(&session.records(MOVE, &[]), "fields_get", asked)?;
+    let said = session.call(&session.records(model, &[]), "fields_get", asked)?;
     let Value::Dict(said) = &said else {
         return Err(unexpected("a description", &said));
     };
@@ -173,6 +173,10 @@ fn labels(session: &Session, fields: &[&str]) -> R<Vec<Named>> {
             text: part("string")?,
             kind: part("type")?,
         };
+        let own = |attribute| {
+            let store = &session.store;
+            store.field_own(&session.ctx, model, name, attribute)
+        };
         let mut choices = Vec::new();
         if let Some(all) = of.get(&Value::str("selection")).filter(|v| !v.is_none()) {
             for choice in iter(all)?.collect()? {
@@ -188,53 +192,64 @@ fn labels(session: &Session, fields: &[&str]) -> R<Vec<Named>> {
             label,
             choices,
             currency: part("currency_field")?,
+            comodel: match own("comodel_name")? {
+                Some(Value::Str(model)) => model.to_string(),
+                _ => String::new(),
+            },
+            readonly: own("readonly")?.is_some_and(|is| is.truthy()),
         })
     };
     fields.iter().map(one).collect()
 }
 
 /// A field with what it can be and the field that has its currency.
-struct Named {
-    label: Label,
-    choices: Vec<(String, String)>,
-    currency: String,
+pub(crate) struct Named {
+    pub label: Label,
+    pub choices: Vec<(String, String)>,
+    pub currency: String,
+    /// The model that a relation leads to.
+    pub comodel: String,
+    pub readonly: bool,
+}
+
+/// What a field of a record shows.
+pub(crate) fn show(session: &Session, record: &Value, of: &Named) -> R<String> {
+    let value = ops::getitem(&session.ctx, record, &Value::str(&*of.label.name))?;
+    Ok(match &value {
+        Value::None | Value::Bool(false) => String::new(),
+        Value::Bool(true) => "✓".to_owned(),
+        Value::Records(of) if of.ids.is_empty() => String::new(),
+        Value::Records(of) => {
+            let one = |id: &i64| {
+                let one = Value::records(&of.model, vec![*id], std::rc::Rc::clone(&of.env));
+                text(&ops::attr(&session.ctx, &one, "display_name")?)
+            };
+            of.ids.iter().map(one).collect::<R<Vec<_>>>()?.join(", ")
+        }
+        Value::Float(_) if of.label.kind == "monetary" => {
+            let currency = ops::getitem(&session.ctx, record, &Value::str(&*of.currency))?;
+            match ops::truth(&currency)? {
+                true => {
+                    let amount = Args::new().pos(value.clone());
+                    text(&session.call(&currency, "format", amount)?)?
+                }
+                false => ruff_python_polyfill::format::str(&value),
+            }
+        }
+        Value::Str(key) if !of.choices.is_empty() => {
+            let chosen = of.choices.iter().find(|(known, _)| **known == **key);
+            chosen.map_or_else(|| key.to_string(), |(_, label)| label.clone())
+        }
+        value => ruff_python_polyfill::format::str(value),
+    })
 }
 
 fn shown(session: &Session, id: i32, fields: &[Named]) -> R<Row> {
     let record = session.records(MOVE, &[id]);
-    let show = |of: &Named| {
-        let value = ops::getitem(&session.ctx, &record, &Value::str(&*of.label.name))?;
-        Ok(match &value {
-            Value::None | Value::Bool(false) => String::new(),
-            Value::Bool(true) => "✓".to_owned(),
-            Value::Records(of) if of.ids.is_empty() => String::new(),
-            Value::Records(of) => {
-                let one = |id: &i64| {
-                    let one = Value::records(&of.model, vec![*id], std::rc::Rc::clone(&of.env));
-                    text(&ops::attr(&session.ctx, &one, "display_name")?)
-                };
-                of.ids.iter().map(one).collect::<R<Vec<_>>>()?.join(", ")
-            }
-            Value::Float(_) if of.label.kind == "monetary" => {
-                let currency = ops::getitem(&session.ctx, &record, &Value::str(&*of.currency))?;
-                match ops::truth(&currency)? {
-                    true => {
-                        let amount = Args::new().pos(value.clone());
-                        text(&session.call(&currency, "format", amount)?)?
-                    }
-                    false => ruff_python_polyfill::format::str(&value),
-                }
-            }
-            Value::Str(key) if !of.choices.is_empty() => {
-                let chosen = of.choices.iter().find(|(known, _)| **known == **key);
-                chosen.map_or_else(|| key.to_string(), |(_, label)| label.clone())
-            }
-            value => ruff_python_polyfill::format::str(value),
-        })
-    };
+    let values = fields.iter().map(|of| show(session, &record, of));
     Ok(Row {
         id,
-        values: fields.iter().map(show).collect::<R<_>>()?,
+        values: values.collect::<R<_>>()?,
     })
 }
 
@@ -268,7 +283,7 @@ fn unexpected(what: &str, given: &Value) -> Exc {
 }
 
 /// A text or the UTF-8 of a file.
-fn text(value: &Value) -> R<String> {
+pub(crate) fn text(value: &Value) -> R<String> {
     match value {
         Value::Str(text) | Value::Markup(text) => Ok(text.to_string()),
         Value::Bytes(bytes) => String::from_utf8(bytes.to_vec())

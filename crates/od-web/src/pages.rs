@@ -5,6 +5,7 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
+use od_invoice::pay::{Entry, Input, Window as Payment};
 use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
@@ -248,6 +249,15 @@ struct Asks<'a> {
     back: &'a str,
 }
 
+#[derive(Template)]
+#[template(path = "payment.html")]
+struct Pays<'a> {
+    window: &'a Payment,
+    told: Option<&'a str>,
+    href: &'a str,
+    back: &'a str,
+}
+
 type Rendered = Result<String, askama::Error>;
 
 fn is_number(label: &Label) -> bool {
@@ -466,6 +476,21 @@ pub fn electronic(document: &Document, href: &str) -> Rendered {
 pub fn question(question: &Question, href: &str, back: &str) -> Rendered {
     Asks {
         question,
+        href,
+        back,
+    }
+    .render()
+}
+
+/// The window of a payment, with what there is to say about it. It is sent to `href`.
+///
+/// # Errors
+///
+/// When the template cannot be written.
+pub fn payment(window: &Payment, told: Option<&str>, href: &str, back: &str) -> Rendered {
+    Pays {
+        window,
+        told,
         href,
         back,
     }

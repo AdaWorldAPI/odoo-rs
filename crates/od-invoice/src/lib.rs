@@ -20,6 +20,7 @@ mod i18n;
 mod locale;
 mod mail;
 pub mod note;
+pub mod pay;
 pub mod question;
 mod qweb;
 pub mod read;
@@ -137,11 +138,11 @@ pub enum Action {
     Unlink(Vec<i32>),
     /// A button of the form of a move, by the method that it calls, with the
     /// context that the form gives it ([`buttons`]). It must have the button. An
-    /// `answer` confirms the window that asks first, if one does ([`question`]).
+    /// `answer` is for the window that it opens ([`question`], [`pay`]).
     Button {
         id: i32,
         name: String,
-        answer: Option<Given>,
+        answer: Option<buttons::Answer>,
     },
     /// `account.move.line.reconcile`, of journal items with each other.
     Reconcile(Vec<i32>),
@@ -616,7 +617,7 @@ fn kept(model: &str, field: &str, text: &str) -> Option<String> {
         return Some(text.to_owned());
     }
     match (model, field) {
-        ("mail.message", "body") => said::cleaned(text),
+        ("mail.message", "body") | (REGISTER, "installments_switch_html") => said::cleaned(text),
         ("account.move.send.wizard", "body") => body::cleaned(text),
         _ => None,
     }

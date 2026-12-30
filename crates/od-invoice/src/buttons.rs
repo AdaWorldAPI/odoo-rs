@@ -11,7 +11,10 @@ use postgres::Transaction;
 use ruff_python_polyfill::{iter, Args, Exc, Value, R};
 
 use crate::question::{self, Question};
-use crate::{behaviour, i18n, perform_and, within, Action, Context, Done, Given, Session, MOVE};
+use crate::{
+    behaviour, i18n, pay, perform_and, within, Action, Context, Done, Given, Session, MOVE,
+    REGISTER,
+};
 
 /// Where the captions are from.
 const VIEW: &str = "account.view_move_form";
@@ -34,7 +37,25 @@ pub struct Button {
 pub struct Window {
     pub title: String,
     /// What it asks, where that is known here. Then nothing else was done yet.
-    pub question: Option<Question>,
+    pub asks: Option<Asks>,
+}
+
+/// A window that is known here.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Asks {
+    Question(Question),
+    Payment(pay::Window),
+}
+
+/// What somebody does in such a window.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Answer {
+    /// To confirm the question with these boxes.
+    Boxes(Given),
+    /// To make these changes in the window of a payment, and to look at it.
+    Change(pay::Steps),
+    /// To make them and to pay.
+    Pay(pay::Steps),
 }
 
 /// The buttons that the form of a move of the company has for the user, in Odoo's
@@ -51,15 +72,15 @@ pub fn of(tx: &mut Transaction<'_>, context: Context, company: i32, id: i32) -> 
 }
 
 /// Press a button of a move. The answer is what Odoo's client opens then, as the
-/// question whether an unusual amount is right. With `answer` that question is
-/// confirmed at once, with the boxes that it ticks. The transaction is the caller's,
-/// as with [`perform`](crate::perform).
+/// question whether an unusual amount is right. With `answer` something is done in
+/// that window at once. The transaction is the caller's, as with
+/// [`perform`](crate::perform).
 pub fn press_on(
     tx: &mut Transaction<'_>,
     context: Context,
     id: i32,
     name: &str,
-    answer: Option<Given>,
+    answer: Option<Answer>,
 ) -> Done<Option<Window>> {
     let name = name.to_owned();
     perform_and(tx, context, &Action::Button { id, name, answer })
@@ -94,7 +115,7 @@ pub(crate) fn press(
     session: &Session,
     record: &Value,
     name: &str,
-    answer: Option<&Given>,
+    answer: Option<&Answer>,
 ) -> R<Option<Window>> {
     let mut all = offered(session, record)?.into_iter();
     let found = all.find(|(button, _)| button.name == name);
@@ -104,11 +125,41 @@ pub(crate) fn press(
     let address = address.ok_or_else(|| Exc::not_lowered(format!("the button {name}")))?;
     let record = session.with_context(record, &context)?;
     let opens = session.act_at(&record, address, Args::new())?;
+    if let Some(of_window) = pays(&opens) {
+        // The client keeps the context of the button.
+        let steps = match answer {
+            Some(Answer::Change(steps) | Answer::Pay(steps)) => steps.clone(),
+            _ => Vec::new(),
+        };
+        let contexts = [&context, &of_window];
+        let pay = matches!(answer, Some(Answer::Pay(_)));
+        let (window, done) = pay::fill(session, contexts, &steps, pay)?;
+        return match done {
+            Some(opens) => opened(session, &opens),
+            None => Ok(Some(Window {
+                title: window.title.clone(),
+                asks: Some(Asks::Payment(window)),
+            })),
+        };
+    }
     match (asks(session, &opens), answer) {
-        (Some(wizard), Some(answer)) => {
-            opened(session, &question::confirm(session, &wizard, answer)?)
+        (Some(wizard), Some(Answer::Boxes(boxes))) => {
+            opened(session, &question::confirm(session, &wizard, boxes)?)
         }
         _ => opened(session, &opens),
+    }
+}
+
+/// The context of the window of a payment, if an action opens that one.
+fn pays(opens: &Value) -> Option<Value> {
+    let Value::Dict(opens) = opens else {
+        return None;
+    };
+    let opens = opens.borrow();
+    let of = |name| opens.get(&Value::str(name));
+    match of("res_model") {
+        Some(Value::Str(model)) if &**model == REGISTER => of("context").cloned(),
+        _ => None,
     }
 }
 
@@ -140,7 +191,7 @@ fn opened(session: &Session, opens: &Value) -> R<Option<Window>> {
     let question = asks(session, opens).map(|wizard| question::of(session, &wizard));
     Ok(Some(Window {
         title: of("name").unwrap_or_default(),
-        question: question.transpose()?,
+        asks: question.transpose()?.map(Asks::Question),
     }))
 }
 

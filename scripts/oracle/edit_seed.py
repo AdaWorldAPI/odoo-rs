@@ -177,6 +177,11 @@ if rng.random() < 0.5:
     # Paid at once, or by an account of its own.
     till.inbound_payment_method_line_ids[:1].payment_account_id = till.default_account_id
     money.outbound_payment_method_line_ids[:1].payment_account_id = liquid("Cheques", "CHEQ")
+if os.environ.get("EDIT_BUTTONS"):
+    # Only of what waits on such an account the window of a payment asks what becomes
+    # of a difference.
+    for line in (*money.inbound_payment_method_line_ids[:1], *money.outbound_payment_method_line_ids[:1]):
+        line.payment_account_id = line.payment_account_id or liquid("Under way", f"WAY{line.id}")
 # Invoices of a period that closes, and two journals more to change to.
 closing = env["account.move"].union(*[another(invoice_date=datetime.date(2024, month, 10), date=datetime.date(2024, month, 10)) for month in (1, 1, 1, 3, 4)])
 closing.action_post()

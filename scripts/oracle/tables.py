@@ -30,7 +30,8 @@ def tied(moves):
     or be a second one. Odoo itself differs in this between two runs. Whether
     the entry right after them ends a gap depends on whether the one that Odoo gets
     is posted, so where some are and some are not, it is given too. Of each: those
-    that share the number, and those after them."""
+    that share the number, those after them, and those that may only have been marked
+    once, when some were posted: they differ between unmarked and never marked."""
     out = collections.defaultdict(lambda: collections.defaultdict(list))
     for move in moves.values():
         out[move["journal_id"], move["sequence_prefix"]][move["sequence_number"]].append(move["id"])
@@ -42,8 +43,8 @@ def tied(moves):
                 ids = sorted(numbers[number])
                 some = len({moves[i]["state"] == "posted" for i in ids}) > 1
                 # Without a number there is nothing after it.
-                after = order[at + 1:at + 2] if number and some else []
-                found.append((ids, [i for n in after for i in numbers[n]]))
+                after = [i for n in (order[at + 1:at + 2] if number else []) for i in numbers[n]]
+                found.append((ids, after if some else [], [] if some else after))
     return found
 
 
@@ -67,15 +68,16 @@ def differences(odoo_db, rust_db):
         # They share a number on both sides.
         same = tied(A) if table == "account_move" else []
         both = tied(B) if same else []
-        both = [ids for ids, _ in both]
-        same = {i for ids, after in same if ids in both for i in ids + after}
+        both = [ids for ids, *_ in both]
+        once = {i for ids, _, after in same if ids in both for i in after}
+        same = {i for ids, after, _ in same if ids in both for i in ids + after}
         for key in sorted(A.keys() | B.keys(), key=str):
             rows += 1
             if key not in A or key not in B:
                 bad.append(f"{table} {key}: only in {'Odoo' if key in A else 'Rust'}")
                 continue
             for column in A[key]:
-                if column == "made_sequence_gap" and key in same:
+                if column == "made_sequence_gap" and (key in same or key in once and not A[key][column] and not B[key][column]):
                     if A[key][column] != B[key][column]:
                         print(f"  not compared: {table} {key} {column}, which shares its number or is after such")
                     continue

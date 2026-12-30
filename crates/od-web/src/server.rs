@@ -1,5 +1,6 @@
 //! The addresses, and who may ask for them.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use axum::extract::{OriginalUri, Path, Query, State};
@@ -10,12 +11,11 @@ use axum::routing::{get, post};
 use axum::Router;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::read::Kind;
-use od_invoice::Given;
 use ogar_auth::user::AuthenticatedUser;
 use serde::Deserialize;
 use web_login::{routes_with, urlencode, Admit, Login, OidcHttp};
 
-use crate::odoo::{Failed, Odoo, Pressed, Wanted};
+use crate::odoo::{Failed, Odoo, Pressed, Sent, Wanted};
 use crate::pages::{self, Conf, Place, Shelf, Way, WAYS};
 use crate::rights::{Rights, READ};
 use crate::settings::Settings;
@@ -309,19 +309,22 @@ fn from_here(headers: &HeaderMap) -> bool {
     from.is_some_and(|from| from.as_bytes() == b"same-origin")
 }
 
-/// The answer to what Odoo asks, from a form: the boxes that are ticked. None if the
-/// form is that of a button. The names are Odoo's fields, and need no decoding: one
-/// that the question does not have is refused.
-fn answered(form: &str) -> Option<Given> {
-    let names = || {
-        form.split('&')
-            .filter_map(|field| field.split('=').next())
-            .filter(|name| !name.is_empty())
-    };
-    let boxes = names().filter(|name| *name != "answer");
-    names()
-        .any(|name| name == "answer")
-        .then(|| boxes.map(|name| (name.to_owned(), true.into())).collect())
+/// What a form says of the window that a button opened, and nothing if the form is that
+/// of a button.
+fn sent(form: &str) -> Option<Sent> {
+    let form = format!("/?{form}").parse().ok()?;
+    let Query(mut fields) = Query::<BTreeMap<String, String>>::try_from_uri(&form).ok()?;
+    let answers = fields.remove("answer").is_some();
+    if fields.contains_key("steps") {
+        fields.remove("again");
+        return Some(Sent::Payment {
+            fields,
+            pay: answers,
+        });
+    }
+    // Only the boxes that are ticked are sent.
+    let boxes = fields.into_keys().map(|name| (name, true.into()));
+    answers.then(|| Sent::Boxes(boxes.collect()))
 }
 
 /// A button of a move. Whoever may not press it learns no more than that there is
@@ -365,9 +368,7 @@ async fn press(
     let known = site.conf.deeds.iter().find(|known| **known == deed);
     let known = known.filter(|deed| site.may_press(&reader.who, deed));
     let deed = known.ok_or_else(nothing)?.clone();
-    let done = site
-        .odoo
-        .press(reader.user, company, id, deed, answered(&form));
+    let done = site.odoo.press(reader.user, company, id, deed, sent(&form));
     let done = done.await;
     let done = done.map_err(|e| failed_at(&e, Some(&back)))?;
     let told =
@@ -383,6 +384,10 @@ async fn press(
         }
         Pressed::Asks(question) => {
             let html = pages::question(&question, &uri.to_string(), &back);
+            Ok(page(StatusCode::OK, html))
+        }
+        Pressed::Pays(window, said) => {
+            let html = pages::payment(&window, said.as_deref(), &uri.to_string(), &back);
             Ok(page(StatusCode::OK, html))
         }
         Pressed::Gone => told(
@@ -499,10 +504,24 @@ mod tests {
     /// A button sends nothing, and an answer says that it is one.
     #[test]
     fn an_answer_is_told_from_a_button() {
-        assert_eq!(answered(""), None);
-        assert_eq!(answered("force_post=on"), None);
-        assert_eq!(answered("answer="), Some(Vec::new()));
-        let ticked = Some(vec![("ignore_abnormal_amount".to_owned(), true.into())]);
-        assert_eq!(answered("ignore_abnormal_amount=on&answer="), ticked);
+        assert_eq!(sent(""), None);
+        assert_eq!(sent("force_post=on"), None);
+        assert_eq!(sent("answer="), Some(Sent::Boxes(Vec::new())));
+        let ticked = vec![("ignore_abnormal_amount".to_owned(), true.into())];
+        let ticked = Some(Sent::Boxes(ticked));
+        assert_eq!(sent("ignore_abnormal_amount=on&answer="), ticked);
+    }
+
+    #[test]
+    fn the_window_of_a_payment_is_sent_as_a_whole() {
+        let fields = [("steps", "[]"), ("communication", "R\u{e4}te & mehr")];
+        let fields = fields.map(|(name, value)| (name.to_owned(), value.to_owned()));
+        let fields = BTreeMap::from(fields);
+        let form = "steps=%5B%5D&communication=R%C3%A4te+%26+mehr";
+        for (button, pay) in [("answer", true), ("again", false)] {
+            let fields = fields.clone();
+            let expected = Some(Sent::Payment { fields, pay });
+            assert_eq!(sent(&format!("{form}&{button}=")), expected);
+        }
     }
 }

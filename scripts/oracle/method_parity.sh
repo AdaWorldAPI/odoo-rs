@@ -21,7 +21,7 @@ psql -d "${run}_moves" -XAtc \
   "select min(id) from account_move group by move_type, state order by 1" >"$work/moves"
 "$ODOO_PY" "$here/method_cases.py" "$root/odoo.toml" \
   "$ODOO_SRC/addons/account/models/account_move.py" "$work/moves" >"$work/cases.ndjson"
-export ASK="$work/cases.ndjson"
+export ASK="$work/cases.ndjson" ORACLE="$here"
 odoo_shell "${run}_moves" "$here/method_odoo.py" >"$work/odoo.log" 2>&1
 psql -d postgres -Xq -v ON_ERROR_STOP=1 \
   -c "ALTER DATABASE \"${run}_moves\" RENAME TO \"${run}_odoo\"" \

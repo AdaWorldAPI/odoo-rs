@@ -83,7 +83,8 @@ the times of writing and, of a message, its id among mail servers and the time
 it was said at. Numbers have the same value; their trailing zeros can differ.
 Of entries that share a number, as drafts can, it is not compared which are marked
 as the end of a gap, nor of the one after them where some of them are posted and
-some are not, and each that differs is listed: Odoo asks for the
+some are not, nor whether that one was marked once, and each that differs is listed:
+Odoo asks for the
 neighbours of an entry `ORDER BY sequence_number LIMIT 2`, which of them that
 gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 
@@ -93,10 +94,13 @@ gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 | 7 more (2026-12-27) | 3,843 | 2,903 | 940 | 282,315 | 0 |
 | 7 with buttons (2026-12-30) | 5,403 | 4,182 | 1,221 | 285,991 | 0 |
 | the same with the window that asks (2026-12-30) | 6,578 | 5,289 | 1,289 | 290,508 | 0 |
+| the same with that of a payment (2026-12-30) | 6,650 | 5,381 | 1,269 | 292,966 | 0 |
 
-In the last seven 1,930 of what was done is a button of the form that was pressed.
-89 of them opened the window in which Odoo asks because of an unusual amount or
-date: 54 times it was confirmed, with some of its boxes, and 35 times left alone.
+In the last seven 2,022 of what was done is a button of the form that was pressed.
+88 of them opened the window in which Odoo asks because of an unusual amount or
+date: 54 times it was confirmed, with some of its boxes, and 34 times left alone.
+167 filled in the window of a payment, with 330 changes, and paid; 15 of these
+changes say what becomes of a difference.
 In each seven three seeds are of a user who is no superuser, and two of a company
 with branches. What follows describes the 45.
 
@@ -166,6 +170,12 @@ window that asks, with this box ticked; without the last item it is left alone, 
 then only the record behind the window is new, as in Odoo. The parity runs compare
 what confirming does. What the window says is Odoo's view, exported with its
 conditions, and was compared by eye only.
+
+`["press", 7, "action_register_payment", [{"amount": 50.0}, {"journal_id": 9}]]`
+fills in the window of a payment as Odoo's web client does, one change after the
+other, and pays. `edit_parity.sh` does so with `EDIT_BUTTONS=1`. `pay_parity.sh`
+compares what each `onchange` of that window gives, for every move of a database that
+can be paid.
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,
