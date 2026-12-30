@@ -341,8 +341,8 @@ struct Inner {
     trigger_trees: OnceCell<Value>,
     field_inverses: OnceCell<Value>,
     not_null_fields: OnceCell<Value>,
-    /// What a selection offers, by what the database was asked with.
-    choices: RefCell<HashMap<String, Rc<Vec<Vec<Value>>>>>,
+    /// What the database says of the fields of a model, by what it was asked with.
+    of_fields: RefCell<HashMap<(&'static str, String), Rc<OfFields>>>,
     /// By model, the names of its fields.
     field_names: RefCell<BTreeMap<String, Rc<[Rc<str>]>>>,
     triggers: Option<&'static Triggers>,
@@ -620,6 +620,32 @@ impl Store {
         rows.rows.iter().map(value).collect()
     }
 
+    /// What `sql` says of the fields of a model in the language of `env`: of each
+    /// its rows, whose first column is the name of the field. Odoo asks this for
+    /// all fields of a model at once too, and keeps it.
+    fn said_of_fields(&self, sql: &'static str, env: &Value, model: &str) -> R<Rc<OfFields>> {
+        let language = match env {
+            Value::Env(env) => env.context.get(&Value::str("lang")).cloned(),
+            _ => None,
+        };
+        let language = language.filter(Value::truthy).unwrap_or(Value::None);
+        let asked = Value::list(vec![language, Value::str(model)]);
+        let key = (sql, format!("{asked:?}"));
+        if let Some(known) = self.0.of_fields.borrow().get(&key) {
+            return Ok(Rc::clone(known));
+        }
+        let mut all = OfFields::default();
+        for mut row in self.ask(sql, &asked)? {
+            if let Value::Str(name) = row.remove(0) {
+                all.entry(name.to_string()).or_default().push(row);
+            }
+        }
+        let all = Rc::new(all);
+        let mut kept = self.0.of_fields.borrow_mut();
+        kept.insert(key, Rc::clone(&all));
+        Ok(all)
+    }
+
     /// Whether a field of a record has a value, be it a stale one.
     pub fn has(&self, model: &str, id: i64, field: &str) -> bool {
         self.slot(model, id, field).is_some()
@@ -755,13 +781,27 @@ impl Store {
                 rows.get(model).is_some_and(|rows| rows.contains_key(&id))
             };
             // One that only came along with another is as good as not there.
-            if !env.su && id > 0 && field.stored && (!known(self) || live.came_along(model, id)) {
-                let record = Value::records(model, vec![id], Rc::clone(env));
-                let read = Args::new().pos(Value::str("read"));
-                ops::call_method(ctx, &record, "check_access", read)?;
-            }
-            if field.stored {
-                live.may_be_read(model, id);
+            if !env.su && id > 0 && field.stored {
+                let ask = |ids: Vec<i64>| {
+                    let records = Value::records(model, ids, Rc::clone(env));
+                    let read = Args::new().pos(Value::str("read"));
+                    ops::call_method(ctx, &records, "check_access", read).map(drop)
+                };
+                if !known(self) {
+                    ask(vec![id])?;
+                } else if live.came_along(model, id) {
+                    // Those that came with it are asked about at once, and it alone
+                    // where one of them may not be read, as Odoo does.
+                    let mut all = live.unasked_with(model, id);
+                    match ask(all.clone()) {
+                        Err(e) if all.len() > 1 && &*e.kind == "odoo.exceptions.AccessError" => {
+                            all.truncate(1);
+                            ask(vec![id])?;
+                        }
+                        said => said?,
+                    }
+                    live.may_be_read(model, &all);
+                }
             }
             if !self.is_there(model, id)? {
                 let what = format!(
@@ -3579,29 +3619,21 @@ impl Host for Store {
                 })
             }
             ("_description_string", [env]) if self.live().is_some() => {
-                let sql = "SELECT COALESCE(NULLIF(field_description ->> %s, ''), field_description ->> 'en_US')
-                    FROM ir_model_fields WHERE model = %s AND name = %s";
-                let label = self.ask(sql, &labelled(env, model, name))?;
-                let label = label.into_iter().flatten().next();
+                let sql = "SELECT name, COALESCE(NULLIF(field_description ->> %s, ''), field_description ->> 'en_US')
+                    FROM ir_model_fields WHERE model = %s";
+                let label = self.said_of_fields(sql, env, model)?;
+                let label = label
+                    .get(name)
+                    .and_then(|rows| rows.first()?.first().cloned());
                 label.ok_or_else(|| Exc::new("KeyError", format!("'{name}'")))
             }
             ("_description_selection", [env]) if self.live().is_some() => {
-                let sql = "SELECT s.value, COALESCE(NULLIF(s.name ->> %s, ''), s.name ->> 'en_US')
+                let sql = "SELECT f.name, s.value, COALESCE(NULLIF(s.name ->> %s, ''), s.name ->> 'en_US')
                     FROM ir_model_fields_selection s JOIN ir_model_fields f ON f.id = s.field_id
-                    WHERE f.model = %s AND f.name = %s ORDER BY s.sequence, s.id";
-                let asked = labelled(env, model, name);
-                // Each row of a list has it, and Odoo keeps it too.
-                let key = format!("{asked:?}");
-                let known = self.0.choices.borrow().get(&key).cloned();
-                let all = match known {
-                    Some(all) => all,
-                    None => {
-                        let all = Rc::new(self.ask(sql, &asked)?);
-                        self.0.choices.borrow_mut().insert(key, Rc::clone(&all));
-                        all
-                    }
-                };
-                Ok(Value::list(all.iter().cloned().map(Value::tuple).collect()))
+                    WHERE f.model = %s ORDER BY s.sequence, s.id";
+                let all = self.said_of_fields(sql, env, model)?;
+                let all = all.get(name).into_iter().flatten().cloned();
+                Ok(Value::list(all.map(Value::tuple).collect()))
             }
             _ => Err(Exc::not_lowered(format!(
                 "{model}.{name}'s field.{method}()"
@@ -4018,15 +4050,8 @@ fn model_of(records: &Value) -> &str {
     }
 }
 
-/// The language of an environment and a field, to ask for its label.
-fn labelled(env: &Value, model: &str, name: &str) -> Value {
-    let language = match env {
-        Value::Env(env) => env.context.get(&Value::str("lang")).cloned(),
-        _ => None,
-    };
-    let language = language.filter(Value::truthy).unwrap_or(Value::None);
-    Value::list(vec![language, Value::str(model), Value::str(name)])
-}
+/// By the name of a field, the rows that say something of it.
+type OfFields = HashMap<String, Vec<Vec<Value>>>;
 
 fn by_name<'a>(args: &'a Args, name: &str) -> Option<&'a Value> {
     args.kw.iter().find(|(n, _)| &**n == name).map(|(_, v)| v)
