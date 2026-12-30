@@ -81,8 +81,9 @@ same actions in two copies of a database and compares what was refused, word for
 word, and every row of every table with every id, the chatter among them, less
 the times of writing and, of a message, its id among mail servers and the time
 it was said at. Numbers have the same value; their trailing zeros can differ.
-Of entries that share a number, as drafts can, it is not compared which are
-marked as the end of a gap, and each that differs is listed: Odoo asks for the
+Of entries that share a number, as drafts can, and of those right before and after
+them it is not compared which are marked as the end of a gap, and each that
+differs is listed: Odoo asks for the
 neighbours of an entry `ORDER BY sequence_number LIMIT 2`, which of them that
 gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 
@@ -90,10 +91,11 @@ gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 |---|---|---|---|---|---|
 | 45 | 32,323 | 24,614 | 7,709 | 1,862,200 | 0 |
 | 7 more (2026-12-27) | 3,843 | 2,903 | 940 | 282,315 | 0 |
+| 7 with buttons (2026-12-30) | 5,403 | 4,182 | 1,221 | 285,991 | 0 |
 
-The seven are of today's code, with the actions below compiled; three of them are
-of a user who is no superuser, and two of a company with branches. What follows
-describes the 45.
+In the last seven 1,215 of what was done is a button of the form that was pressed.
+In each seven three seeds are of a user who is no superuser, and two of a company
+with branches. What follows describes the 45.
 
 The longest has 3,100 actions, and each comparison is of 382 tables. 1,982 of the
 actions are on payments, with the wizard or on a payment itself, and 850 on bank

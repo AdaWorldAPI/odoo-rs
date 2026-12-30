@@ -27,11 +27,22 @@ def tied(moves):
     asks for the neighbours of an entry with `ORDER BY sequence_number LIMIT 2`:
     which of these it gets, and marks as the end of a gap, is up to PostgreSQL.
     Nor are as many of them marked: the one that it gets may be marked already,
-    or be a second one. Odoo itself differs in this between two runs."""
-    out = collections.defaultdict(list)
+    or be a second one. Odoo itself differs in this between two runs. So the
+    entries right before and after them are given too: whether one of these ends a
+    gap depends on the state of the neighbour that Odoo gets. Of each: those that
+    share the number, and those beside them."""
+    out = collections.defaultdict(lambda: collections.defaultdict(list))
     for move in moves.values():
-        out[move["journal_id"], move["sequence_prefix"], move["sequence_number"]].append(move["id"])
-    return [ids for ids in out.values() if len(ids) > 1]
+        out[move["journal_id"], move["sequence_prefix"]][move["sequence_number"]].append(move["id"])
+    found = []
+    for numbers in out.values():
+        order = sorted(numbers, key=lambda number: (number is None, number))
+        for at, number in enumerate(order):
+            if len(numbers[number]) > 1:
+                # Without a number there is nothing before or after it.
+                beside = [n for n in order[max(at - 1, 0):at] + order[at + 1:at + 2] if number and n]
+                found.append((sorted(numbers[number]), [i for n in beside for i in numbers[n]]))
+    return found
 
 
 def tables(db):
@@ -54,7 +65,8 @@ def differences(odoo_db, rust_db):
         # They share a number on both sides.
         same = tied(A) if table == "account_move" else []
         both = tied(B) if same else []
-        same = {i for ids in same if sorted(ids) in map(sorted, both) for i in ids}
+        both = [ids for ids, _ in both]
+        same = {i for ids, beside in same if ids in both for i in ids + beside}
         for key in sorted(A.keys() | B.keys(), key=str):
             rows += 1
             if key not in A or key not in B:
@@ -63,7 +75,7 @@ def differences(odoo_db, rust_db):
             for column in A[key]:
                 if column == "made_sequence_gap" and key in same:
                     if A[key][column] != B[key][column]:
-                        print(f"  not compared: {table} {key} {column}, which shares its number")
+                        print(f"  not compared: {table} {key} {column}, which shares its number or is beside such")
                     continue
                 if column in IGNORED_OF.get(table, ()):
                     continue
