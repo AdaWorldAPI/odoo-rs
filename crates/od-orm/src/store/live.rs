@@ -32,7 +32,7 @@ type Kept = BTreeMap<String, Option<Value>>;
 type Defaults = BTreeMap<(String, String), Json>;
 
 pub(super) struct Live {
-    database: Rc<dyn Database>,
+    database: RefCell<Rc<dyn Database>>,
     /// The table of each model that the registry has.
     models: BTreeMap<String, String>,
     /// Whether `cr.commit()` was called: a rollback goes back to that.
@@ -86,7 +86,7 @@ impl Drop for Making<'_> {
 impl Live {
     pub(super) fn new(database: Rc<dyn Database>, models: BTreeMap<String, String>) -> Self {
         Self {
-            database,
+            database: RefCell::new(database),
             models,
             kept_some: Flag::new(false),
             savepoints: Flag::new(0),
@@ -107,11 +107,56 @@ impl Live {
         }
     }
 
+    pub(super) fn database(&self) -> Rc<dyn Database> {
+        Rc::clone(&self.database.borrow())
+    }
+
+    /// Know nothing but what the tables look like, and ask this database.
+    pub(super) fn begin(&self, database: Rc<dyn Database>) {
+        // Every field, so that none is forgotten that is of one session.
+        let Self {
+            database: asked_now,
+            models: _,
+            columns: _,
+            kept_some,
+            savepoints,
+            kept,
+            whole,
+            seen,
+            beside,
+            unasked,
+            touched,
+            written,
+            defaults,
+            fetched,
+            later,
+            asked,
+            unfinished,
+            failed,
+        } = self;
+        *asked_now.borrow_mut() = database;
+        kept_some.set(false);
+        savepoints.set(0);
+        kept.take();
+        whole.take();
+        seen.take();
+        beside.take();
+        unasked.take();
+        touched.take();
+        written.take();
+        defaults.take();
+        fetched.take();
+        later.take();
+        asked.take();
+        unfinished.set(0);
+        failed.take();
+    }
+
     pub(super) fn run(&self, sql: &str) -> R<Rows> {
         if let Some(failed) = self.failed.borrow().clone() {
             return Err(failed);
         }
-        let rows = self.database.query(sql)?;
+        let rows = self.database().query(sql)?;
         if let Some(table) = finds_records(sql) {
             let ids = rows.rows.iter().map(|row| match &**row {
                 [Cell::Int(id)] => Some(*id),
@@ -190,21 +235,21 @@ impl Live {
         if let Some(failed) = self.failed.borrow().clone() {
             return Err(failed);
         }
-        Ok(self.database.write(table, &[id], sql)?)
+        Ok(self.database().write(table, &[id], sql)?)
     }
 
     fn near_rows(&self, table: &str, ids: &[i64], columns: &[&str]) -> R<Option<Vec<NearRow>>> {
         if let Some(failed) = self.failed.borrow().clone() {
             return Err(failed);
         }
-        Ok(self.database.near_rows(table, ids, columns)?)
+        Ok(self.database().near_rows(table, ids, columns)?)
     }
 
     fn near_ids(&self, table: &str, column: &str, owner: i64) -> R<Option<Vec<i64>>> {
         if let Some(failed) = self.failed.borrow().clone() {
             return Err(failed);
         }
-        Ok(self.database.near_ids(table, column, owner)?)
+        Ok(self.database().near_ids(table, column, owner)?)
     }
 
     /// A file of Odoo's filestore, as [`Database::file`] gives it.
@@ -212,13 +257,13 @@ impl Live {
         if let Some(failed) = self.failed.borrow().clone() {
             return Err(failed);
         }
-        Ok(self.database.file(name)?)
+        Ok(self.database().file(name)?)
     }
 
     /// What ends or takes back a part of the transaction, which an error does
     /// not stand against.
     pub(super) fn control(&self, sql: &str) -> R<()> {
-        self.database.query(sql)?;
+        self.database().query(sql)?;
         Ok(())
     }
 
@@ -1347,6 +1392,7 @@ impl Store {
                 model: Rc::clone(&known.model),
                 ids: ids.into(),
                 env: Rc::clone(&known.env),
+                place: ruff_python_polyfill::codebook::Place::default(),
             });
         }
     }

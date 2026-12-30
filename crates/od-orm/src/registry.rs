@@ -147,6 +147,10 @@ pub struct Registry {
     checks: BTreeMap<String, Vec<(String, Vec<String>)>>,
     /// By model: the methods `@api.ondelete` runs before a deletion.
     deletions: BTreeMap<String, Vec<String>>,
+    /// By the model and the many2one that they lead back over: the one2many fields.
+    lists: BTreeMap<String, BTreeMap<String, Vec<Id>>>,
+    /// The fields with a column that need a value, by model.
+    required: Vec<Id>,
 }
 
 fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
@@ -311,6 +315,23 @@ impl Registry {
     /// Turn each dependency path into an entry per step: a field depends on
     /// the last field of the path and on every relation along it.
     fn link(&mut self) {
+        self.lists.clear();
+        self.required.clear();
+        for (model, fields) in &self.models {
+            for (name, field) in fields {
+                let place = || (model.clone(), name.clone());
+                if field.kind == "one2many" {
+                    let of = self.lists.entry(field.comodel.clone()).or_default();
+                    let of = of.entry(field.inverse_name.clone()).or_default();
+                    of.push(place());
+                } else if field.kind != "many2many"
+                    && field.stored
+                    && field.own.get("required") == Some(&true.into())
+                {
+                    self.required.push(place());
+                }
+            }
+        }
         let mut dependents: BTreeMap<Id, Vec<Dependent>> = BTreeMap::new();
         for (model, fields) in &self.models {
             for (name, field) in fields {
@@ -488,13 +509,14 @@ impl Registry {
         model: &'a str,
         field: &'a str,
     ) -> impl Iterator<Item = (&'a str, &'a str)> {
-        self.models.iter().flat_map(move |(owner, fields)| {
-            fields
-                .iter()
-                .filter(move |(_, f)| {
-                    f.kind == "one2many" && f.comodel == model && f.inverse_name == field
-                })
-                .map(move |(name, _)| (owner.as_str(), name.as_str()))
-        })
+        let lists = self.lists.get(model).and_then(|of| of.get(field));
+        let lists = lists.into_iter().flatten();
+        lists.map(|(owner, name)| (owner.as_str(), name.as_str()))
+    }
+
+    /// The fields with a column that need a value, by model.
+    pub(crate) fn required(&self) -> impl Iterator<Item = (&str, &str)> {
+        let all = self.required.iter();
+        all.map(|(model, name)| (model.as_str(), name.as_str()))
     }
 }

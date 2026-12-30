@@ -363,14 +363,14 @@ fn follow(tx: &mut Transaction<'_>) -> Result<BTreeMap<String, BTreeSet<String>>
 }
 
 #[derive(Debug, PartialEq, Eq)]
-enum Writes {
+pub(crate) enum Writes {
     Nothing,
     Table { name: String, deletes: bool },
     Any,
 }
 
 /// What a statement writes. One that is not understood may write anything.
-fn writes(sql: &str) -> Writes {
+pub(crate) fn writes(sql: &str) -> Writes {
     let mut words = sql
         .split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '"' || c == '.'))
         .filter(|word| !word.is_empty());
@@ -576,6 +576,10 @@ impl Database for Tiers {
         let sql = format!("SELECT id FROM {from} WHERE {by} = {owner} ORDER BY id");
         self.compared(&format!("{table}.{column}"), &found, &sql, ids_of)?;
         Ok(Some(found))
+    }
+
+    fn forgets(&self) -> Result<(), Failure> {
+        self.cold.forgets()
     }
 
     fn file(&self, name: &str) -> Result<Option<String>, Failure> {

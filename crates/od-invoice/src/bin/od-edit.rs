@@ -17,6 +17,8 @@
 //! `--near` keeps tables in lance-graph's lanes and reads from there what nobody
 //! wrote, `--near=compare` asks PostgreSQL for each of these answers too, and
 //! fails where it says something else.
+//! `--kept` keeps what is read of modules, models, fields and rights until Odoo says
+//! that it changed, `--kept=compare` asks PostgreSQL for each of these answers too.
 //! `--ask` takes a method of a move, ids and keywords per line instead,
 //! `["name", [1], {"product": {"records": ["product.product", [2]]}}, null]`,
 //! or no ids and at the end where a form for a new move is open,
@@ -30,17 +32,18 @@ use std::process::ExitCode;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use od_invoice::transcript::asked;
-use od_invoice::{ask, observe_near, Action, ActionError, Context, Near};
+use od_invoice::{ask, observe_near, Action, ActionError, Context, Kept, Near};
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
 use serde_json::{json, Value as Json};
 
-const USAGE: &str = "usage: od-edit [--ask] [--near[=compare]] [--take-back-ids] [--today <date>] [--filestore <directory>] [--offline] [--record <file>] \
+const USAGE: &str = "usage: od-edit [--ask] [--near[=compare]] [--kept[=compare]] [--take-back-ids] [--today <date>] [--filestore <directory>] [--offline] [--record <file>] \
                      <connection string> <user id> <Python 3 minor> <actions>";
 
 fn run(mut args: &[String]) -> Result<bool, String> {
     let (mut take_back, mut on, mut record_to) = (false, None, None);
     let (mut filestore, mut near) = (None, None::<Near>);
+    let mut kept = None::<&'static Kept>;
     let (mut asks, mut offline) = (false, false);
     loop {
         args = match args {
@@ -51,6 +54,10 @@ fn run(mut args: &[String]) -> Result<bool, String> {
             [flag, rest @ ..] if flag == "--near" || flag == "--near=compare" => {
                 let hot = od_lanes::Hot::new(flag != "--near");
                 near = Some(Arc::new(Mutex::new(hot)));
+                rest
+            }
+            [flag, rest @ ..] if flag == "--kept" || flag == "--kept=compare" => {
+                kept = Some(Box::leak(Box::new(Kept::new(flag != "--kept"))));
                 rest
             }
             [flag, rest @ ..] if flag == "--offline" => {
@@ -126,6 +133,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         python_minor,
         filestore,
         near: None,
+        kept,
         offline,
     };
     if asks {

@@ -27,6 +27,7 @@ pub mod said;
 mod server;
 mod tables;
 pub mod transcript;
+pub mod warm;
 pub mod when;
 pub mod wizard;
 
@@ -204,6 +205,8 @@ pub struct Context {
     /// The hot tier that is asked before the database, for what is only read. It is
     /// the caller's to begin it with the transaction.
     pub near: Option<&'static Near>,
+    /// What is kept of the modules, models, fields and rights between sessions.
+    pub kept: Option<&'static Kept>,
 }
 
 /// Why nothing was done.
@@ -295,7 +298,7 @@ pub fn observe(
     observe_near(tx, context, None, action, watch)
 }
 
-pub use od_lanes::Hot;
+pub use od_lanes::{Hot, Kept};
 
 /// The tables in the lanes, for the sessions of a process.
 pub type Near = std::sync::Arc<std::sync::Mutex<Hot>>;
@@ -330,7 +333,8 @@ fn did(
     watch: impl FnMut(&str, &Result<od_orm::database::Rows, Failure>),
 ) -> Done<Did> {
     let near = near.or(context.near).cloned();
-    let program = |database| done(&tiers(near, database), context, action).map_err(Raised::from);
+    let program =
+        |database| done(&tiers(near, context, database).0, context, action).map_err(Raised::from);
     let did = server::serve(tx, context.filestore, program, watch);
     let did = did.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
     did.map_err(ActionError::from)
@@ -343,11 +347,24 @@ struct Did {
     window: Option<buttons::Window>,
 }
 
-fn tiers(near: Option<Near>, database: Rc<dyn Database>) -> Rc<dyn Database> {
-    match near {
+/// The tiers in front of the database, and the one that knows what is kept.
+fn tiers(
+    near: Option<Near>,
+    context: Context,
+    database: Rc<dyn Database>,
+) -> (Rc<dyn Database>, Option<Rc<od_lanes::Keeps>>) {
+    let keeps = context
+        .kept
+        .map(|kept| Rc::new(od_lanes::Keeps::new(kept, Rc::clone(&database))));
+    let database = match &keeps {
+        Some(keeps) => Rc::<od_lanes::Keeps>::clone(keeps),
+        None => database,
+    };
+    let database = match near {
         Some(near) => Rc::new(od_lanes::Tiers::new(near, database)),
         None => database,
-    }
+    };
+    (database, keeps)
 }
 
 /// Where a form for a new move is open.
@@ -416,7 +433,7 @@ fn within<T: Send>(
 ) -> Done<T> {
     let near = context.near.cloned();
     let program = |database: Rc<dyn Database>| {
-        let database = tiers(near, database);
+        let (database, keeps) = tiers(near, context, database);
         let company = match company {
             Some(company) => company,
             None => company_of(&*database, context.user, &Action::Post(of.to_vec()))?,
@@ -426,14 +443,32 @@ fn within<T: Send>(
         let check = |moves: &[i32]| guard::check(&*database, &installed, company, MOVE, moves);
         // What the company has, before anything is done in it.
         check(&[])?;
-        let session = Session::new(context, company, &installed, &database)?;
+        let of = match &keeps {
+            Some(keeps) if warm::is_one_that_stays() => keeps.signals()?,
+            _ => None,
+        };
+        let of = of.map(|said| warm::Of::new(context, company, &installed, said));
+        let session = match of.as_ref().and_then(|of| warm::take(of, &database)) {
+            Some(session) => session,
+            None => Session::new(context, company, &installed, &database)?,
+        };
         let why = guard::documents(&*database, &installed, company)?;
         let why = why.map_or(Value::None, Value::str);
         session.store.note(qweb::ASKED, 0, why);
-        program(&session, &check)
+        let done = program(&session, &check)?;
+        if let (Some(of), Some(keeps)) = (of, keeps) {
+            if !keeps.changed() {
+                warm::keep(of, session);
+            }
+        }
+        Ok(done)
     };
     let program = |database| program(database).map_err(|e: ActionError| Raised::from(e));
-    let done = server::serve(tx, context.filestore, program, |_, _| {});
+    let done = if warm::is_one_that_stays() {
+        server::serve_here(tx, context.filestore, program)
+    } else {
+        server::serve(tx, context.filestore, program, |_, _| {})
+    };
     let done = done.map_err(|e| ActionError::Unsupported(format!("no thread: {e}")))?;
     done.map_err(ActionError::from)
 }
@@ -668,7 +703,8 @@ impl Session {
             ..Setup::default()
         });
         let ctx = Ctx::new(store.host(), od_generated::METHODS, context.python_minor)
-            .with_classes(od_generated::CLASSES);
+            .with_classes(od_generated::CLASSES)
+            .with_names(od_generated::NAMES);
         // The language of the user and the time zone, as a session of Odoo has them.
         let users = Value::records("res.users", Vec::new(), store.env());
         match ops::call_method(&ctx, &users, "context_get", Args::new())? {

@@ -19,6 +19,7 @@
 //! `account.move` has two classids, a graph of fields each, and so stands in two
 //! residents ([`graphs`]). Which column belongs to which says the codebook.
 
+mod kept;
 mod near;
 mod order;
 mod question;
@@ -32,6 +33,7 @@ use ogar_vocab::class_ids::COMMERCIAL_DOCUMENT_EXT;
 use ogar_vocab::ports::{OdooPort, PortSpec};
 use postgres::{GenericClient, SimpleQueryMessage, Transaction};
 
+pub use kept::{Keeps, Kept};
 pub use near::{Counts, Hot, Tiers};
 pub use order::{Order, Texts};
 pub use question::{Op, Refused, Test};
