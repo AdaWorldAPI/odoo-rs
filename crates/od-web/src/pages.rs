@@ -10,6 +10,7 @@ use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
 use od_invoice::wizard::{Entry, Input, Window as Wizard};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
+use web_login::urlencode;
 
 use crate::rights::{Placed, READ};
 
@@ -121,17 +122,34 @@ pub struct Place {
     pub page: u32,
     pub open: Option<i32>,
     pub way: Way,
+    /// The filters that somebody chose, or else those that the list begins with.
+    pub filters: Option<Vec<String>>,
+    /// The text that somebody looks for.
+    pub search: String,
 }
 
 impl Place {
     #[must_use]
     pub fn href(&self) -> String {
         let mut href = format!("/moves/{}/{}?page={}", self.company, self.shelf, self.page);
+        href += &self.narrowed();
         if let Some(open) = self.open {
             // The line of the list, which is then in sight.
             href += &format!("&open={open}&show={}#m{open}", self.way.word);
         }
         href
+    }
+
+    /// What the list is narrowed by.
+    fn narrowed(&self) -> String {
+        let mut part = String::new();
+        if let Some(filters) = &self.filters {
+            part += &format!("&filter={}", urlencode(&filters.join(",")));
+        }
+        if !self.search.is_empty() {
+            part += &format!("&search={}", urlencode(&self.search));
+        }
+        part
     }
 
     /// Where a button of the move that is open sends its form.
@@ -140,7 +158,8 @@ impl Place {
         let (open, way) = (self.open?, self.way.word);
         let (company, shelf, page) = (self.company, &self.shelf, self.page);
         Some(format!(
-            "/moves/{company}/{shelf}/{open}/{name}?page={page}&show={way}"
+            "/moves/{company}/{shelf}/{open}/{name}?page={page}&show={way}{}",
+            self.narrowed()
         ))
     }
 
@@ -202,6 +221,12 @@ struct Nav {
 #[template(path = "halves.html")]
 struct Halves<'a> {
     caption: &'a str,
+    /// The caption of what the list is searched by, and the text.
+    search: (&'a str, &'a str),
+    /// What the form of the search sends besides.
+    kept: Vec<(&'a str, String)>,
+    /// The filters by their groups. Each leads to where it is the other way round.
+    filters: Vec<Vec<Link>>,
     columns: Vec<Shown>,
     lines: Vec<Line>,
     before: Option<String>,
@@ -296,10 +321,13 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
     let closed = Place {
         page: 1,
         open: None,
+        filters: None,
+        search: String::new(),
         ..place.clone()
     };
     let mut sections: Vec<(String, Vec<Link>)> = Vec::new();
     let mut caption = "";
+    let mut open_menu = None;
     for menu in of.menus {
         let Some(shelf) = of.shelves.iter().find(|shelf| shelf.menu == menu.name) else {
             continue;
@@ -311,6 +339,7 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         let here = shelf.key == place.shelf;
         if here {
             caption = &menu.caption;
+            open_menu = Some(menu);
         }
         let link = link(to, &menu.caption, here);
         match sections.last_mut() {
@@ -372,8 +401,36 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
             address: shown_address(button.address),
         })
     });
+    let chosen = place.filters.as_deref();
+    let all = open_menu.map_or(&[][..], |menu| &menu.filters);
+    let mut filters: Vec<(u64, Vec<Link>)> = Vec::new();
+    for filter in all {
+        let is_set = Menu::is_set(filter, chosen);
+        let others = all.iter().filter(|other| match other.name == filter.name {
+            true => !is_set,
+            false => Menu::is_set(other, chosen),
+        });
+        let to = Place {
+            page: 1,
+            open: None,
+            filters: Some(others.map(|other| other.name.clone()).collect()),
+            ..place.clone()
+        };
+        let link = link(to, &filter.caption, is_set);
+        match filters.last_mut() {
+            Some((group, links)) if *group == filter.group => links.push(link),
+            _ => filters.push((filter.group, vec![link])),
+        }
+    }
+    let mut kept = vec![("show", place.way.word.to_owned())];
+    if let Some(chosen) = chosen {
+        kept.push(("filter", chosen.join(",")));
+    }
     let halves = Halves {
         caption,
+        search: (open_menu.map_or("", |menu| &menu.search), &place.search),
+        kept,
+        filters: filters.into_iter().map(|(_, links)| links).collect(),
         columns: columns.collect(),
         lines: lines.collect(),
         before: (place.page > 1).then(|| turned(place.page - 1)),

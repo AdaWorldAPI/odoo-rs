@@ -11,17 +11,25 @@ those of `a2ui-theme`. The address says what a page shows, so there is no script
 
 Which lists there are is Odoo's to say. `harvest/views/account_move_menus.tsv` has them
 from its menu, by `scripts/oracle/export_menus.py`: what each is called and stands under
-in every language, the groups that see it, what it finds with the filters that are set
-when somebody opens it, and the columns that nobody has to ask for, with their groups.
+in every language, the groups that see it, what it finds, the columns that nobody has to
+ask for, with their groups, what it is searched by, and its filters.
 `shelf=` in `pages.conf` only gives each a word in the address. A date is written as the
 language of the user has it.
 
 `scripts/oracle/menus_parity.sh <database>` compares the pages with Odoo for five users
 with different rights: the menu, the headings, the columns, which moves there are and in
-which order, every cell and every link.
+which order, every cell and every link, and which moves each filter and text finds.
 
-Not here yet: to search, to choose other filters or columns or another order, the buttons
-in a line, and that Odoo's client says of a due date how many days are left.
+Above the list are the search field and the filters of Odoo's search view. A page of a
+list without `filter` in its address has the filters that are set when somebody opens
+it. Of the filters of a group one has to hold, and of every group; the text holds
+besides. Which moves a text finds is the domain that the view names for it, and the
+compiled ORM searches by it. A filter is there for the groups that see it, and only when
+the addon that its field is from is installed.
+
+Not here yet: filters by a period, to group lines, to search by one field, to choose
+other columns or another order, the buttons in a line, and that Odoo's client says of a
+due date how many days are left.
 
 ## The open move
 

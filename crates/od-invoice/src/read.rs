@@ -120,6 +120,10 @@ pub struct Wanted {
     pub company: i32,
     /// Which list of Odoo's menu, by its name.
     pub menu: String,
+    /// The names of the filters that somebody chose, or else those that it begins with.
+    pub filters: Option<Vec<String>>,
+    /// The text that somebody looks for, if any.
+    pub search: String,
     /// The fields that may be columns: those of the list that are none of these are left out.
     pub columns: Vec<String>,
     /// From where, and how many.
@@ -187,14 +191,15 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             .filter(|of| wanted.columns.contains(&of.field))
             .collect();
         let fields: Vec<&str> = columns.iter().map(|of| &*of.field).collect();
-        let mut listed = listed(session, &menu.domain, &fields, wanted.range)?;
+        let domain = menu.finds(wanted.filters.as_deref(), &wanted.search, context.user);
+        let mut listed = listed(session, &domain, &fields, wanted.range)?;
         // A list can call a field something else than its form does.
         for (label, column) in listed.labels.iter_mut().zip(columns) {
             label.text.clone_from(&column.caption);
         }
         let mut open = None;
         if let Some(id) = wanted.open {
-            // By the same condition, so that it is one of the list.
+            // One that the filters do not find any more, as after a button, stays open.
             let mut one = menu.domain.clone();
             if let Json::Array(all) = &mut one {
                 all.push(serde_json::json!({ "tuple": ["id", "=", id] }));

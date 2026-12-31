@@ -28,6 +28,8 @@ const LINES: u32 = 30;
 const WARMS: Duration = Duration::from_secs(20);
 /// The last page there is.
 const PAGES: u32 = 100_000;
+/// How long a text may be that somebody looks for.
+const TEXT: usize = 200;
 
 /// A page has no script, and nothing of it comes from elsewhere.
 const PAGE: &str = "default-src 'none'; style-src 'self'; img-src 'self' data:; \
@@ -140,6 +142,8 @@ async fn look(site: Arc<Site>, user: i32) {
     let wanted = |open: Option<i32>| Wanted {
         company,
         menu: shelf.menu.clone(),
+        filters: None,
+        search: String::new(),
         columns: site.columns.clone(),
         range: (0, LINES + 1),
         open,
@@ -309,6 +313,21 @@ struct Asked {
     page: Option<u32>,
     open: Option<i32>,
     show: Option<String>,
+    /// The names of filters, with commas.
+    filter: Option<String>,
+    search: Option<String>,
+}
+
+impl Asked {
+    fn filters(&self) -> Option<Vec<String>> {
+        let names = self.filter.as_ref()?.split(',').filter(|n| !n.is_empty());
+        Some(names.map(str::to_owned).collect())
+    }
+
+    fn search(&self) -> String {
+        let text = self.search.as_deref().unwrap_or_default().trim();
+        text.chars().take(TEXT).collect()
+    }
 }
 
 async fn moves(
@@ -332,6 +351,8 @@ async fn moves(
         page: asked.page.unwrap_or(1).clamp(1, PAGES),
         open: asked.open,
         way: *way.ok_or_else(nothing)?,
+        filters: asked.filters(),
+        search: asked.search(),
     };
     let columns = site.rights.visible(&reader.who, &site.columns);
     let form = site.rights.visible(&reader.who, &site.conf.form);
@@ -339,6 +360,8 @@ async fn moves(
     let wanted = Wanted {
         company,
         menu,
+        filters: place.filters.clone(),
+        search: place.search.clone(),
         columns: names(&columns),
         // One more says whether there is another page.
         range: ((place.page - 1) * LINES, LINES + 1),
@@ -424,6 +447,8 @@ async fn press(
         page: asked.page.unwrap_or(1).clamp(1, PAGES),
         open: Some(id),
         way: way.unwrap_or(WAYS[0]),
+        filters: asked.filters(),
+        search: asked.search(),
     };
     let back = place.href();
     let to = back.parse().map_err(|_| nothing())?;
@@ -467,6 +492,8 @@ async fn press(
                 shelf: shelf.key.clone(),
                 page: 1,
                 open: Some(id),
+                filters: None,
+                search: String::new(),
                 ..place.clone()
             });
             Ok(see(&to.map_or(back, |to| to.href())))

@@ -251,6 +251,8 @@ fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
     let wanted = read::Wanted {
         company: 1,
         menu: menu.to_owned(),
+        filters: None,
+        search: String::new(),
         columns: names.clone(),
         range: (0, 1),
         open: Some(id),

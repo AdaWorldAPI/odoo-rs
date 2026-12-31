@@ -1,12 +1,11 @@
 # Writes the lists of moves that Odoo's menu has: in the order of the menu what each is
-# called and stands under, who sees it, which moves it finds and which columns it shows.
+# called and stands under, who sees it, which moves it finds, which columns it
+# shows, and what it is searched by.
 #
 # Run through `odoo-bin shell` on a database with nothing but `account` and what it
 # installs. BUTTONS_OUT is the directory. All languages are loaded for that, which nothing
-# here commits. What a list finds is the domain of its action with the filters that are
-# set when somebody opens it, and its columns are those that nobody has to ask for. The
+# here commits. What a list finds is the domain of its action, and its columns are those that nobody has to ask for. The
 # buttons in its lines are left out, and how the client writes a value.
-import ast
 import collections
 import json
 import os
@@ -23,28 +22,47 @@ env.invalidate_all()
 xml_id = lambda record: record.get_external_id()[record.id]
 
 
+# What stands for the text that somebody looks for, and for who looks.
+NAMES = {"self": {"self": True}, "uid": {"uid": True}}
+
+
 def literal(text):
-    return ast.literal_eval(text) if text else None
+    return eval(text, {"__builtins__": {}}, NAMES) if text else None
 
 
-def found(action, context):
-    """ The domain of the action, and what each group of filters adds to it. """
-    parts = list(literal(action.domain) or [])
-    search = env[MODEL].get_view(action.search_view_id.id, "search")["arch"]
-    groups = [[]]
-    for node in etree.fromstring(search):
+def nodes(arch):
+    """ Those that Odoo shows without its debug mode; by its view what stands in
+    `base.group_no_one` is only shown in that. """
+    env["ir.ui.view"]._postprocess_debug_to_cache(arch)
+    return [node for node in arch if node.get("__debug__") != "True"]
+
+
+def of_addons(domain):
+    """ The fields in it that another addon adds: without that there is no such filter. """
+    fields = [env[MODEL]._fields[term[0].partition(".")[0]] for term in domain or [] if isinstance(term, tuple)]
+    return sorted({field.name for field in fields if field._module != "account" and field.name not in env["base"]._fields})
+
+
+def search(action, context, language):
+    """ What the list is searched by, with its caption, and the filters: each with its
+    caption, what it finds, the number of its group, whether it is set when somebody opens
+    the list, who sees it, and the fields it needs of other addons. The client joins those of a group by "or" and the groups by
+    "and". Filters by a period, and how lines are grouped, are not taken. """
+    # Not `get_view`, which leaves out what this user may not see.
+    arch = action.search_view_id.with_context(lang=language)._get_combined_arch()
+    field = arch.find("field[@filter_domain]")
+    assert not of_addons(literal(field.get("filter_domain")))
+    number, filters = 0, []
+    for node in nodes(arch):
         if node.tag == "separator":
-            groups.append([])
-        elif node.tag == "filter" and context.get(f"search_default_{node.get('name')}"):
-            assert node.get("domain") and not node.get("date"), node.get("name")
-            groups[-1].append(literal(node.get("domain")))
-    known = {node.get("name") for node in etree.fromstring(search).iter("filter")}
+            number += 1
+        elif node.tag == "filter" and not node.get("date") and not eval(node.get("invisible") or "False", {"context": context}):
+            is_set = bool(context.get(f"search_default_{node.get('name')}"))
+            domain = literal(node.get("domain"))
+            filters.append([node.get("name"), node.get("string") or node.get("help"), domain, number, is_set, node.get("groups") or None, of_addons(domain)])
     asked = {name.removeprefix("search_default_") for name in context if name.startswith("search_default_")}
-    assert asked <= known, asked - known
-    for group in groups:
-        assert all(len(domain) == 1 for domain in group), group
-        parts += ["|"] * (len(group) - 1) + [term for domain in group for term in domain]
-    return parts
+    assert asked == {name for name, _, _, _, is_set, *_ in filters if is_set}, asked
+    return [[field.get("string"), literal(field.get("filter_domain"))], filters]
 
 
 def columns(action, context, language):
@@ -53,11 +71,13 @@ def columns(action, context, language):
     names = model.fields_get(attributes=["string"])
     shown = []
     # Not `get_view`, which leaves out what this user may not see.
-    for node in view.with_context(lang=language)._get_combined_arch().iterfind("field"):
+    for node in nodes(view.with_context(lang=language)._get_combined_arch()):
+        if node.tag != "field":
+            continue
         hidden = node.get("column_invisible") or "False"
         if node.get("optional") == "hide" or eval(hidden, {"context": context}):
             continue
-        shown.append([node.get("name"), node.get("string") or names[node.get("name")]["string"], node.get("groups")])
+        shown.append([node.get("name"), node.get("string") or names[node.get("name")]["string"], node.get("groups") or None])
     return shown
 
 
@@ -80,10 +100,10 @@ for language in languages:
     for menu, action, groups in menus:
         context = literal(action.context) or {}
         here = menu.with_context(lang=language)
-        rows.append([xml_id(menu), here.name, here.parent_id.name, groups, found(action, context), columns(action, context, language)])
+        rows.append([xml_id(menu), here.name, here.parent_id.name, groups, literal(action.domain) or [], columns(action, context, language), *search(action, context, language)])
     said[json.dumps(rows, ensure_ascii=False)].append(language)
 with open(f"{os.environ['BUTTONS_OUT']}/account_move_menus.tsv", "w") as f:
-    f.write("# The lists of account.move in the menu: its name, its caption, what it stands under, the groups that see it, what it finds and its columns. By scripts/oracle/export_menus.py.\n")
+    f.write("# The lists of account.move in the menu: its name, its caption, what it stands under, the groups that see it, what it finds, its columns, what it is searched by and its filters. By scripts/oracle/export_menus.py.\n")
     f.write("languages\tmenus\n")
     for rows, of in sorted(said.items(), key=lambda pair: pair[1]):
         f.write(f"{','.join(of)}\t{rows}\n")

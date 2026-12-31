@@ -4,7 +4,6 @@ BODY_NOT_STRUCTURED	odoo::account.account.tag::_translate_tax_tags
 BODY_NOT_STRUCTURED	odoo::account.account::_get_closest_parent_account
 BODY_NOT_STRUCTURED	odoo::account.account::_search_account_root
 BODY_NOT_STRUCTURED	odoo::account.account::_search_internal_group
-BODY_NOT_STRUCTURED	odoo::account.account::default_get
 BODY_NOT_STRUCTURED	odoo::account.move.line::_search_payment_date
 BODY_NOT_STRUCTURED	odoo::account.move.send::_hook_invoice_document_after_pdf_report_render
 BODY_NOT_STRUCTURED	odoo::account.move.send::_is_xml_embedded_in_pdf
@@ -14,7 +13,6 @@ BODY_NOT_STRUCTURED	odoo::account.tax::_get_delta_amount_to_reach_target
 BODY_NOT_STRUCTURED	odoo::account_edi_proxy_client.user::_call_peppol_proxy
 BODY_NOT_STRUCTURED	odoo::base::_alias_get_error
 BODY_NOT_STRUCTURED	odoo::base::_cache@get
-BODY_NOT_STRUCTURED	odoo::base::_search_display_name
 BODY_NOT_STRUCTURED	odoo::base::is_transient
 BODY_NOT_STRUCTURED	odoo::base::lock_for_update
 BODY_NOT_STRUCTURED	odoo::ir.actions.report::_build_wkhtmltopdf_args
@@ -39,6 +37,7 @@ BODY_NOT_STRUCTURED	odoo::ir.ui.view::_check_xml
 BODY_NOT_STRUCTURED	odoo::ir.ui.view::_compute_invalid_locators
 BODY_NOT_STRUCTURED	odoo::ir.ui.view::_compute_warning_info
 BODY_NOT_STRUCTURED	odoo::ir.ui.view::create
+BODY_NOT_STRUCTURED	odoo::ir.ui.view::locate_node
 BODY_NOT_STRUCTURED	odoo::mail.alias::_check_unique
 BODY_NOT_STRUCTURED	odoo::mail.alias::_sanitize_alias_name
 BODY_NOT_STRUCTURED	odoo::mail.message::_message_notifications_to_store
@@ -119,7 +118,6 @@ BODY_NOT_STRUCTURED	odoo::res.users.apikeys::remove
 BODY_NOT_STRUCTURED	odoo::res.users::_action_reset_password
 BODY_NOT_STRUCTURED	odoo::res.users::_compute_email_domain_placeholder
 BODY_NOT_STRUCTURED	odoo::res.users::_compute_tz_offset
-BODY_NOT_STRUCTURED	odoo::res.users::_notify_security_setting_update
 BODY_NOT_STRUCTURED	odoo::res.users::create
 BODY_NOT_STRUCTURED	odoo::snailmail.letter::_append_cover_page
 BODY_NOT_STRUCTURED	odoo::snailmail.letter::_overwrite_margins
@@ -139,6 +137,7 @@ CALLEE_NOT_NAMED	odoo::account.account::_inverse_code
 CALLEE_NOT_NAMED	odoo::account.account::_load_precommit_update_opening_move
 CALLEE_NOT_NAMED	odoo::account.account::_onchange_code
 CALLEE_NOT_NAMED	odoo::account.account::_order_to_sql
+CALLEE_NOT_NAMED	odoo::account.account::default_get
 CALLEE_NOT_NAMED	odoo::account.analytic.account::_compute_debit_credit_balance
 CALLEE_NOT_NAMED	odoo::account.analytic.account::_update_accounts_in_analytic_lines
 CALLEE_NOT_NAMED	odoo::account.analytic.line::_inverse_analytic_distribution
@@ -434,6 +433,7 @@ CALLEE_NOT_NAMED	odoo::ir.sequence::_set_number_next_actual
 CALLEE_NOT_NAMED	odoo::ir.sequence::create
 CALLEE_NOT_NAMED	odoo::ir.sequence::write
 CALLEE_NOT_NAMED	odoo::ir.ui.view::_check_xml
+CALLEE_NOT_NAMED	odoo::ir.ui.view::_compute_invalid_locators
 CALLEE_NOT_NAMED	odoo::ir.ui.view::_compute_warning_info
 CALLEE_NOT_NAMED	odoo::ir.ui.view::_inverse_arch
 CALLEE_NOT_NAMED	odoo::ir.ui.view::_raise_view_error
@@ -583,7 +583,6 @@ CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational._RelationalMulti::convert_to_c
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational._RelationalMulti::convert_to_record
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational._RelationalMulti::convert_to_write
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.BaseDate::_expression_property_getter
-CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.Date::context_today
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.Date::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.Date::from_string
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_temporal.Date::to_date
