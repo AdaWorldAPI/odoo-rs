@@ -157,6 +157,20 @@ async fn an_electronic_invoice_is_offered_where_there_is_one() {
             line.split("</tr>").next().unwrap().contains(">Entwurf<"),
         )
     });
+    // Nothing is open, so the way stays chosen for what is opened next.
+    let chosen = "/moves/1/customers?show=electronic";
+    let page = site.get(chosen, &session).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    let next = page.body.split("href=\"").skip(1);
+    let next: Vec<&str> = next
+        .filter_map(|link| link.split('"').next())
+        .filter(|link| link.contains("open="))
+        .collect();
+    assert!(!next.is_empty());
+    assert!(
+        next.iter().all(|link| link.contains("show=electronic")),
+        "{next:?}"
+    );
     let (mut offered, mut drafts) = (0, 0);
     for (id, draft) in lines {
         let open = format!("/moves/1/customers?open={id}&show=electronic");
@@ -180,4 +194,63 @@ async fn an_electronic_invoice_is_offered_where_there_is_one() {
         drafts += usize::from(draft);
     }
     assert!(offered > 0 && drafts > 0, "{offered} {drafts}");
+}
+
+/// Odoo keeps the files of a move in its filestore, which need not be here. A move that
+/// has some is shown all the same, and has the electronic invoice that it had.
+#[test]
+fn a_move_with_files_is_shown_without_reading_them() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let asked = move || {
+        let mut client = postgres::Client::connect(&database, postgres::NoTls).unwrap();
+        for (kind, has) in [("out_invoice", true), ("in_invoice", false)] {
+            let mut tx = client.transaction().unwrap();
+            let posted = "SELECT id FROM account_move WHERE company_id = 1 AND state = 'posted'
+                             AND move_type = $1 ORDER BY id LIMIT 1";
+            let id: i32 = tx.query_one(posted, &[&kind]).unwrap().get(0);
+            assert_eq!(electronic(&mut tx, id), has, "{kind} without files");
+            let file = "INSERT INTO ir_attachment
+                          (name, type, res_model, res_id, res_field, store_fname, mimetype)
+                        VALUES ('a.pdf', 'binary', 'account.move', $1, $2, 'aa/none',
+                                'application/pdf') RETURNING id";
+            let field = has.then_some("invoice_pdf_report_file");
+            let file: i32 = tx.query_one(file, &[&id, &field]).unwrap().get(0);
+            let main = "UPDATE account_move SET message_main_attachment_id = $1 WHERE id = $2";
+            assert_eq!(tx.execute(main, &[&file, &id]).unwrap(), 1);
+            assert_eq!(electronic(&mut tx, id), has, "{kind} with a file");
+            tx.rollback().unwrap();
+        }
+    };
+    let thread = std::thread::Builder::new().stack_size(od_invoice::warm::STACK);
+    thread.spawn(asked).unwrap().join().unwrap();
+}
+
+/// Whether the page of the open move `id` has an electronic invoice.
+fn electronic(tx: &mut postgres::Transaction<'_>, id: i32) -> bool {
+    use od_invoice::{read, Context};
+    let context = Context {
+        user: 2,
+        today: ruff_python_polyfill::Date::parse("2026-12-30").unwrap(),
+        python_minor: 12,
+        offline: true,
+        filestore: None,
+        near: None,
+        kept: None,
+    };
+    let names = vec!["name".to_owned(), "state".to_owned()];
+    let wanted = read::Wanted {
+        company: 1,
+        domain: serde_json::json!([]),
+        columns: names.clone(),
+        range: (0, 1),
+        open: Some(id),
+        form: names,
+        buttons: false,
+    };
+    let page = read::page(tx, context, &wanted).unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    assert!(page.open.is_some(), "{id}");
+    page.electronic
 }

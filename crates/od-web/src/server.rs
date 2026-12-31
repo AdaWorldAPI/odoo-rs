@@ -356,8 +356,10 @@ async fn moves(
     found
         .buttons
         .retain(|button| site.conf.has(button) && may(&button.name));
-    // Whoever came from a move that has one sees the first way of one that has none.
-    ways.retain(|way| way.kind != Kind::Electronic || found.electronic);
+    // Whoever came from a move that has one sees the first way of one that has none. A
+    // list without an open move keeps the way for the next one.
+    let electronic = found.open.is_none() || found.electronic;
+    ways.retain(|way| way.kind != Kind::Electronic || electronic);
     if !ways.contains(&place.way) {
         place.way = *ways.first().ok_or_else(nothing)?;
     }

@@ -139,20 +139,32 @@ pub struct Page {
     pub electronic: bool,
 }
 
-/// Whether the menu to print moves has the electronic invoice. A draft has none: its
-/// file would be named after the number that it has not got yet.
+/// Whether Odoo's menu to print a move has its electronic invoice: what
+/// `account_edi_ubl_cii` asks in `get_extra_print_items` for `download_ubl`. A draft has
+/// none: its file would be named after the number that it has not got yet.
+///
+/// The menu itself is not asked. For its other items it reads the files that hang on the
+/// move, which are in Odoo's filestore, and a page needs none of them.
 fn has_electronic(session: &Session, found: &Value) -> R<bool> {
-    let items = session.act_at(found, at::MOVE_PRINTS, Args::new())?;
-    for item in iter(&items)?.collect()? {
-        let Value::Dict(item) = &item else {
-            return Err(unexpected("something to print", &item));
-        };
-        let key = item.borrow().get(&Value::str("key")).cloned();
-        if matches!(key, Some(Value::Str(key)) if &*key == "download_ubl") {
-            return Ok(true);
-        }
+    let of = |field: &str| ops::getitem(&session.ctx, found, &Value::str(field));
+    if !matches!(of("state")?, Value::Str(state) if &*state == "posted") {
+        return Ok(false);
     }
-    Ok(false)
+    if ops::truth(&of("ubl_cii_xml_id")?)? {
+        return Ok(true);
+    }
+    let partner = of("commercial_partner_id")?;
+    if !ops::truth(&partner)? {
+        return Ok(false);
+    }
+    let company = Args::new().pos(of("company_id")?);
+    let partner = session.call(&partner, "with_company", company)?;
+    let format = session.act_at(&partner, at::PARTNER_FORMAT, Args::new())?;
+    if !ops::truth(&format)? {
+        return Ok(false);
+    }
+    let needs = session.act_at(found, at::MOVE_NEEDS_XML, Args::new().pos(format))?;
+    ops::truth(&needs)
 }
 
 /// A page of moves, all in one session.
