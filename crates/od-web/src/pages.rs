@@ -5,6 +5,7 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
+use od_invoice::menus::Menu;
 use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
 use od_invoice::wizard::{Entry, Input, Window as Wizard};
@@ -14,18 +15,16 @@ use crate::rights::{Placed, READ};
 
 const CONF: &str = include_str!("../data/pages.conf");
 
-/// A list of moves of some types.
+/// A list of moves: a word of the address, and its name in Odoo's menu.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Shelf {
     pub key: String,
-    pub caption: String,
-    pub types: Vec<String>,
+    pub menu: String,
 }
 
 /// `data/pages.conf`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Conf {
-    pub list: Vec<String>,
     pub form: Vec<String>,
     /// The buttons, by the methods that they call.
     pub deeds: Vec<String>,
@@ -42,18 +41,13 @@ impl Conf {
         for line in lines.filter(|line| !line.is_empty() && !line.starts_with('#')) {
             let wrong = || format!("pages.conf: {line}");
             match line.split_once('=').ok_or_else(wrong)? {
-                ("list", field) => conf.list.push(field.to_owned()),
                 ("form", field) => conf.form.push(field.to_owned()),
                 ("do", method) => conf.deeds.push(method.to_owned()),
                 ("shelf", shelf) => {
-                    let parts: Vec<&str> = shelf.split('|').collect();
-                    let [key, caption, types] = parts[..] else {
-                        return Err(wrong());
-                    };
+                    let (key, menu) = shelf.split_once('|').ok_or_else(wrong)?;
                     conf.shelves.push(Shelf {
                         key: key.to_owned(),
-                        caption: caption.to_owned(),
-                        types: types.split(',').map(str::to_owned).collect(),
+                        menu: menu.to_owned(),
                     });
                 }
                 _ => return Err(wrong()),
@@ -199,7 +193,8 @@ struct Top<'a> {
 #[derive(Template)]
 #[template(path = "nav.html")]
 struct Nav {
-    shelves: Vec<Link>,
+    /// The lists, below what they stand under.
+    sections: Vec<(String, Vec<Link>)>,
     companies: Vec<Link>,
 }
 
@@ -268,6 +263,8 @@ fn is_number(label: &Label) -> bool {
 pub struct Moves<'a> {
     pub place: &'a Place,
     pub shelves: &'a [Shelf],
+    /// The lists that the user has in Odoo's menu.
+    pub menus: &'a [Menu],
     pub companies: &'a [Company],
     pub listed: &'a Listed,
     /// Whether the list goes on after this page.
@@ -301,13 +298,26 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         open: None,
         ..place.clone()
     };
-    let shelves = of.shelves.iter().map(|shelf| {
+    let mut sections: Vec<(String, Vec<Link>)> = Vec::new();
+    let mut caption = "";
+    for menu in of.menus {
+        let Some(shelf) = of.shelves.iter().find(|shelf| shelf.menu == menu.name) else {
+            continue;
+        };
         let to = Place {
             shelf: shelf.key.clone(),
             ..closed.clone()
         };
-        link(to, &shelf.caption, shelf.key == place.shelf)
-    });
+        let here = shelf.key == place.shelf;
+        if here {
+            caption = &menu.caption;
+        }
+        let link = link(to, &menu.caption, here);
+        match sections.last_mut() {
+            Some((section, links)) if *section == menu.section => links.push(link),
+            _ => sections.push((menu.section.clone(), vec![link])),
+        }
+    }
     let companies = of.companies.iter().map(|company| {
         let to = Place {
             company: company.id,
@@ -316,12 +326,10 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         link(to, &company.name, company.id == place.company)
     });
     let nav = Nav {
-        shelves: shelves.collect(),
+        sections,
         companies: companies.collect(),
     };
     let company = of.companies.iter().find(|c| c.id == place.company);
-    let caption = of.shelves.iter().find(|s| s.key == place.shelf);
-    let caption = caption.map_or("", |shelf| &shelf.caption);
     let numbers: Vec<bool> = of.listed.labels.iter().map(is_number).collect();
     let lines = of.listed.rows.iter().map(|row| {
         let to = Place {

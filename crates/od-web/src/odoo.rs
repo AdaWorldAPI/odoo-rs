@@ -508,7 +508,8 @@ impl Odoo {
                 near,
                 ..Self::context(tx, user, beside)?
             };
-            Ok(Some((companies, read::page(tx, context, &wanted)?)))
+            let page = read::page(tx, context, &wanted)?;
+            Ok(page.map(|page| (companies, page)))
         })
         .await
     }

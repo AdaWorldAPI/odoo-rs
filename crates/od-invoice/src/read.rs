@@ -12,6 +12,7 @@ use serde_json::Value as Json;
 
 use crate::behaviour::at;
 use crate::buttons::{self, Button};
+use crate::menus::{self, Menu};
 use crate::{within, Context, Done, Session, MOVE};
 
 /// Odoo's report of an invoice.
@@ -117,8 +118,9 @@ fn listed(
 #[derive(Debug, Clone)]
 pub struct Wanted {
     pub company: i32,
-    /// Which moves, as a domain of Odoo.
-    pub domain: Json,
+    /// Which list of Odoo's menu, by its name.
+    pub menu: String,
+    /// The fields that may be columns: those of the list that are none of these are left out.
     pub columns: Vec<String>,
     /// From where, and how many.
     pub range: (u32, u32),
@@ -132,6 +134,8 @@ pub struct Wanted {
 /// A page of moves: a list, one of them, and what can be done with it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Page {
+    /// The lists that the user has in Odoo's menu.
+    pub menus: Vec<Menu>,
     pub listed: Listed,
     pub open: Option<Listed>,
     pub buttons: Vec<Button>,
@@ -167,26 +171,37 @@ fn has_electronic(session: &Session, found: &Value) -> R<bool> {
     ops::truth(&needs)
 }
 
-/// A page of moves, all in one session.
+/// A page of moves, all in one session, and [`None`] where the user has no such list.
 ///
 /// # Errors
 ///
 /// As [`list`].
-pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done<Page> {
+pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done<Option<Page>> {
     within(tx, context, Some(wanted.company), &[], |session, _| {
-        let of = |domain: &Json, fields: &[String], range| {
-            let fields: Vec<&str> = fields.iter().map(String::as_str).collect();
-            listed(session, domain, &fields, range)
+        let menus = menus::of_session(session)?;
+        let Some(menu) = menus.iter().find(|menu| menu.name == wanted.menu) else {
+            return Ok(None);
         };
-        let listed = of(&wanted.domain, &wanted.columns, wanted.range)?;
+        let columns = menu.columns.iter();
+        let columns: Vec<_> = columns
+            .filter(|of| wanted.columns.contains(&of.field))
+            .collect();
+        let fields: Vec<&str> = columns.iter().map(|of| &*of.field).collect();
+        let mut listed = listed(session, &menu.domain, &fields, wanted.range)?;
+        // A list can call a field something else than its form does.
+        for (label, column) in listed.labels.iter_mut().zip(columns) {
+            label.text.clone_from(&column.caption);
+        }
         let mut open = None;
         if let Some(id) = wanted.open {
             // By the same condition, so that it is one of the list.
-            let mut one = wanted.domain.clone();
+            let mut one = menu.domain.clone();
             if let Json::Array(all) = &mut one {
                 all.push(serde_json::json!({ "tuple": ["id", "=", id] }));
             }
-            open = Some(of(&one, &wanted.form, (0, 1))?).filter(|one| !one.rows.is_empty());
+            let form: Vec<&str> = wanted.form.iter().map(String::as_str).collect();
+            let one = self::listed(session, &one, &form, (0, 1))?;
+            open = Some(one).filter(|one| !one.rows.is_empty());
         }
         let buttons = match (&open, wanted.open) {
             (Some(_), Some(id)) if wanted.buttons => {
@@ -198,12 +213,13 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             (Some(_), Some(id)) => has_electronic(session, &session.records(MOVE, &[id]))?,
             _ => false,
         };
-        Ok(Page {
+        Ok(Some(Page {
+            menus,
             listed,
             open,
             buttons,
             electronic,
-        })
+        }))
     })
 }
 
@@ -342,6 +358,15 @@ pub(crate) fn show(session: &Session, record: &Value, of: &Named) -> R<String> {
                 }
                 false => ruff_python_polyfill::format::str(&value),
             }
+        }
+        Value::Date(_) => {
+            // As the language of the user writes it.
+            let env = Value::Env(session.store.env());
+            let asked = Args::new().pos(env).pos(value.clone());
+            text(&od_generated::odoo_tools_misc__format_date(
+                &session.ctx,
+                asked,
+            )?)?
         }
         Value::Str(key) if !of.choices.is_empty() => {
             let chosen = of.choices.iter().find(|(known, _)| **known == **key);

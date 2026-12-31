@@ -43,6 +43,8 @@ struct Site {
     login: Arc<Login>,
     rights: Rights,
     conf: Conf,
+    /// What the lists show, all of them together.
+    columns: Vec<String>,
     theme: &'static str,
 }
 
@@ -55,7 +57,8 @@ type Shared = State<Arc<Site>>;
 /// When the settings or what is compiled in do not fit together.
 pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String> {
     let conf = Conf::read()?;
-    let mut fields = conf.list.clone();
+    let columns = od_invoice::menus::columns()?;
+    let mut fields = columns.clone();
     fields.extend(conf.form.iter().cloned());
     let rights = Rights::new(settings.roles, &fields)?;
     let login = Login::new(settings.login, http).map_err(|e| e.to_string())?;
@@ -66,6 +69,7 @@ pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String
         login: Arc::clone(&login),
         rights,
         conf,
+        columns,
         theme: settings.theme.key,
     });
     let admit: Admit = {
@@ -135,8 +139,8 @@ async fn look(site: Arc<Site>, user: i32) {
     };
     let wanted = |open: Option<i32>| Wanted {
         company,
-        domain: types(shelf),
-        columns: site.conf.list.clone(),
+        menu: shelf.menu.clone(),
+        columns: site.columns.clone(),
         range: (0, LINES + 1),
         open,
         form: site.conf.form.clone(),
@@ -153,11 +157,6 @@ async fn look(site: Arc<Site>, user: i32) {
             .document(user, company, first.id, Kind::Invoice)
             .await;
     }
-}
-
-/// The moves of a shelf, as a domain of Odoo.
-fn types(shelf: &Shelf) -> serde_json::Value {
-    serde_json::json!([{ "tuple": ["move_type", "in", shelf.types] }])
 }
 
 /// What only some may see is kept by nobody.
@@ -320,7 +319,7 @@ async fn moves(
     uri: Uri,
 ) -> Result<Response, Response> {
     let reader = reader(&site, &headers, &uri).await?;
-    let domain = types(site.shelf(&shelf)?);
+    let menu = site.shelf(&shelf)?.menu.clone();
     let mut ways = site.ways(&reader.who);
     let way = match &asked.show {
         Some(word) => ways.iter().find(|way| way.word == word),
@@ -334,12 +333,12 @@ async fn moves(
         open: asked.open,
         way: *way.ok_or_else(nothing)?,
     };
-    let columns = site.rights.visible(&reader.who, &site.conf.list);
+    let columns = site.rights.visible(&reader.who, &site.columns);
     let form = site.rights.visible(&reader.who, &site.conf.form);
     let names = |of: &[crate::rights::Placed]| of.iter().map(|p| p.name.clone()).collect();
     let wanted = Wanted {
         company,
-        domain,
+        menu,
         columns: names(&columns),
         // One more says whether there is another page.
         range: ((place.page - 1) * LINES, LINES + 1),
@@ -366,6 +365,7 @@ async fn moves(
     let shown = pages::Moves {
         place: &place,
         shelves: &site.conf.shelves,
+        menus: &found.menus,
         companies: &companies,
         listed: &found.listed,
         more,
@@ -461,8 +461,9 @@ async fn press(
         }
         // Where the lists have it.
         Pressed::Shows(id, kind) => {
-            let has = |shelf: &&Shelf| shelf.types.contains(&kind);
-            let to = site.conf.shelves.iter().find(has).map(|shelf| Place {
+            let lists = od_invoice::menus::of_type(&kind).unwrap_or_default();
+            let shelf = |list: &String| site.conf.shelves.iter().find(|of| of.menu == *list);
+            let to = lists.iter().find_map(shelf).map(|shelf| Place {
                 shelf: shelf.key.clone(),
                 page: 1,
                 open: Some(id),
