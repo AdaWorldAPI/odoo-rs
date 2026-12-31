@@ -574,33 +574,36 @@ const KEYS: &str = "pg_constraint";
 
 /// Which of these tables, and of [`KEYS`], are as the snapshot `since` saw them. Each comes
 /// with how many rows it had. What was inserted or changed is a row with the number of a
-/// transaction that the snapshot did not see, what was deleted is missing in their count,
-/// and a column that is new or different is such a row of the catalog.
+/// transaction that may not have been done then, what was deleted is missing in their
+/// count, and a column or a table that is new or different is such a row of the catalog.
 fn unchanged<'a>(
     tx: &mut Transaction<'_>,
     since: &str,
     tables: impl Iterator<Item = (&'a str, usize)>,
 ) -> Result<BTreeSet<String>, Error> {
-    // The numbers in rows are the last 32 bits of those in a snapshot. An `age` that is
-    // wrong after two thousand million transactions is one of a table that is read again.
+    // Every number below that of the oldest open transaction was done. One above it may be
+    // that of a part of an open one, which a snapshot does not name. The numbers in rows
+    // are the last 32 bits of those in a snapshot: an `age` that is wrong after two
+    // thousand million transactions is one of a table that is read again.
+    let old = |row: &str| format!("bool_or(age({row}.xmin) <= since.age) IS NOT TRUE");
     let mut sql = format!(
         "WITH since AS MATERIALIZED (
-            SELECT age((pg_snapshot_xmax(s)::text::bigint % 4294967296)::text::xid) AS age,
-                   ARRAY(SELECT (x::text::bigint % 4294967296)::text::xid FROM pg_snapshot_xip(s) x) AS open
-              FROM (SELECT {}::pg_snapshot AS s) s)
-         SELECT '{KEYS}', bool_or(age(k.xmin) <= since.age OR k.xmin = ANY(since.open)) IS NOT TRUE
-           FROM {KEYS} k, since",
-        crate::literal(since)
+            SELECT age((pg_snapshot_xmin({}::pg_snapshot)::text::bigint % 4294967296)::text::xid) AS age)
+         SELECT '{KEYS}', {} FROM {KEYS} k, since",
+        crate::literal(since),
+        old("k")
     );
     for (table, rows) in tables {
         let (name, table) = (crate::literal(table), ident(table));
         sql += &format!(
             " UNION ALL
-         SELECT {name}, (SELECT count(*) = {rows} AND bool_or(age(t.xmin) <= since.age OR t.xmin = ANY(since.open)) IS NOT TRUE
-                           FROM {table} t, since)
-            AND (SELECT bool_or(age(a.xmin) <= since.age OR a.xmin = ANY(since.open)) IS NOT TRUE
-                   FROM pg_attribute a, since WHERE a.attrelid = {}::regclass)",
-            crate::literal(&table)
+         SELECT {name}, (SELECT count(*) = {rows} AND {} FROM {table} t, since)
+            AND (SELECT {} FROM pg_attribute a, since WHERE a.attrelid = {of}::regclass)
+            AND (SELECT {} FROM pg_class c, since WHERE c.oid = {of}::regclass)",
+            old("t"),
+            old("a"),
+            old("c"),
+            of = crate::literal(&table)
         );
     }
     let said = rows(tx, &sql)?.into_iter();

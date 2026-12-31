@@ -106,7 +106,32 @@ fn the_tables_are_read_again_when_somebody_else_wrote() {
         they.batch_execute(aside).unwrap();
         assert_eq!(read(&mut hot, &mut us, nothing, || ()), 0, "{theirs}");
     }
-    drop((us, they));
+    // Written in a part of a transaction, which has a number that no snapshot names, while
+    // the transaction is open, and seen when that is not any more.
+    they.batch_execute("INSERT INTO account_tax VALUES (1, 'a')")
+        .unwrap();
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 1);
+    let mut other = they.transaction().unwrap();
+    let mut part = other.transaction().unwrap();
+    part.batch_execute("UPDATE account_tax SET name = 'z'")
+        .unwrap();
+    part.commit().unwrap();
+    // Somebody else goes on meanwhile, so that its number is not the last one.
+    let mut third = connect();
+    third.batch_execute(aside).unwrap();
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 0);
+    other.commit().unwrap();
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 1);
+    // Another table has the name now, with as many rows, all of them old.
+    third
+        .batch_execute("CREATE TABLE other_tax (id int PRIMARY KEY, name text); INSERT INTO other_tax VALUES (1, 'q')")
+        .unwrap();
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 0);
+    third
+        .batch_execute("ALTER TABLE account_tax RENAME TO old_tax; ALTER TABLE other_tax RENAME TO account_tax")
+        .unwrap();
+    assert_eq!(read(&mut hot, &mut us, nothing, || ()), 1);
+    drop((us, they, third));
     server
         .batch_execute(&format!("DROP DATABASE {name}"))
         .unwrap();
