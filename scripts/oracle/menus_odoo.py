@@ -7,12 +7,13 @@
 # some of the moves, whose form has lines in its tabs.
 import ast
 import json
+import math
 from types import SimpleNamespace
 
 from lxml import etree
 from odoo import Command
 from odoo.fields import Domain
-from odoo.tools import format_date, formatLang
+from odoo.tools import float_round, format_date, formatLang
 
 LINES = 30
 OPENED = 5
@@ -38,9 +39,11 @@ def shown(record, name):
 
 def number(env, value, field):
     """ As `formatFloat` of the web client: the digits of the field, or as many as it
-    takes, up to six. """
+    takes, up to six and to what a float has, with a half away from zero. """
     digits, least = field.get_digits(env), field.get_min_display_digits(env)
     most = digits[1] if digits else 6 if least else 2
+    most = min(most, max(14 - (math.floor(math.log10(abs(value))) + 1 if value else 1), 0))
+    value = float_round(value, precision_digits=most, rounding_method="HALF-UP")
     after = f"{value:.{most}f}".partition(".")[2].rstrip("0")
     return formatLang(env, value, digits=max(len(after), least or most))
 
@@ -168,7 +171,7 @@ env["ir.module.module"].search([("state", "=", "installed")])._update_translatio
 some = env[MOVE].search([("move_type", "=", "out_invoice"), ("company_id", "=", company.id), ("invoice_line_ids.tax_ids", "!=", False)], limit=1)
 product = env["product.product"].create({"name": "Regal", "default_code": "R 1"})
 for kind in ("out_invoice", "in_invoice"):
-    account = env["account.account"].search([("company_ids", "in", company.ids), ("account_type", "=", "income" if kind == "out_invoice" else "expense")], limit=1)
+    account = env["account.account"].search([("company_ids", "parent_of", company.ids), ("account_type", "=", "income" if kind == "out_invoice" else "expense")], limit=1)
 
     def line(name, **values):
         return Command.create({"name": name, **values, **({} if "display_type" in values else {"account_id": account.id})})
@@ -185,6 +188,8 @@ for kind in ("out_invoice", "in_invoice"):
             line("bitte klingeln", display_type="line_note"),
             line("zweiter Teil", display_type="line_subsection"),
             line("Nachlass", price_unit=-5.5, quantity=1),
+            line("genau die Hälfte", price_unit=1.0078125, quantity=1),
+            line("mehr Stellen als eine Zahl hat", price_unit=100000000.123456, quantity=1),
             line("Material", display_type="line_section"),
             line(False, product_id=product.id, price_unit=99999.999999, quantity=3),
         ],

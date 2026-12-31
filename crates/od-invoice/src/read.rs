@@ -368,9 +368,10 @@ fn count(of: &Value) -> Option<usize> {
 }
 
 impl Named {
-    /// How many digits Odoo's client shows of a number, as `formatFloat` has it: those of
-    /// the field, or as many as it takes, up to six.
-    fn precision(&self, value: f64) -> usize {
+    /// A number as `formatFloat` of Odoo's client has it: with the digits of the field, or
+    /// as many as it takes, up to six. A half goes away from zero, which `formatLang` does
+    /// not do by itself.
+    fn number(&self, session: &Session, value: f64) -> R<String> {
         let before = match value.abs() {
             0.0 => 1,
             #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -383,11 +384,27 @@ impl Named {
         };
         let most = most.min(14usize.saturating_sub(before));
         let at_least = self.at_least.filter(|digits| *digits > 0).unwrap_or(most);
+        let digits = |of: usize| Value::Int(i64::try_from(of).unwrap_or(0));
+        let asked = Args::new()
+            .pos(Value::Float(value))
+            .kw("precision_digits", digits(most))
+            .kw("rounding_method", Value::str("HALF-UP"));
+        let rounded = od_generated::odoo_tools_float_utils__float_round(&session.ctx, asked)?;
+        let Value::Float(value) = rounded else {
+            return Err(unexpected("a number", &rounded));
+        };
         let shown = format!("{value:.most$}");
         let needed = shown
             .split_once('.')
             .map_or(0, |(_, part)| part.trim_end_matches('0').len());
-        needed.max(at_least)
+        let asked = Args::new()
+            .pos(Value::Env(session.store.env()))
+            .pos(rounded)
+            .pos(digits(needed.max(at_least)));
+        text(&od_generated::odoo_tools_misc__formatLang(
+            &session.ctx,
+            asked,
+        )?)
     }
 }
 
@@ -415,18 +432,7 @@ pub(crate) fn show(session: &Session, record: &Value, of: &Named) -> R<String> {
                 false => ruff_python_polyfill::format::str(&value),
             }
         }
-        Value::Float(number) => {
-            let asked = Args::new()
-                .pos(Value::Env(session.store.env()))
-                .pos(value.clone())
-                .pos(Value::Int(
-                    i64::try_from(of.precision(*number)).unwrap_or(0),
-                ));
-            text(&od_generated::odoo_tools_misc__formatLang(
-                &session.ctx,
-                asked,
-            )?)?
-        }
+        Value::Float(number) => of.number(session, *number)?,
         Value::Date(_) => {
             // As the language of the user writes it.
             let env = Value::Env(session.store.env());
