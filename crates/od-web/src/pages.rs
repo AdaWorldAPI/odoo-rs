@@ -5,7 +5,7 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
-use od_invoice::lines::{self, Tab};
+use od_invoice::lines::{self, Tab, Total};
 use od_invoice::menus::Menu;
 use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
@@ -207,6 +207,7 @@ struct Tabbed<'a> {
     /// Each with its class.
     lines: Vec<(&'static str, Vec<Wide>)>,
     sums: Vec<Shown>,
+    totals: &'a [Total],
 }
 
 /// A cell that may be as wide as several columns.
@@ -368,6 +369,7 @@ fn tabbed(tab: &Tab) -> Tabbed<'_> {
             .collect(),
         lines: lines.collect(),
         sums: tab.sums.iter().zip(&numbers).map(cell).collect(),
+        totals: &tab.totals,
     }
 }
 

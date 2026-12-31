@@ -44,8 +44,13 @@ section has its name and what its lines add up to, a line with a product says it
 once, and a number has the digits of its field. `menus_parity.sh` compares the lines of
 the first moves of each list, and of two that have sections, notes and long prices.
 
-Not here yet: the analytic distribution, the totals by tax below the lines, and to change
-a line.
+Below the invoice lines is what the move comes to: before tax, by group of taxes, with
+rounding, in total, what is paid by which date and what is still due. Odoo's compiled
+`_compute_tax_totals` and `_compute_payments_widget_reconciled_info` say the amounts, the
+view who sees them.
+
+Not here yet: the analytic distribution, the payments that Odoo offers to set against an
+invoice, and to change a line.
 
 ## Buttons
 
