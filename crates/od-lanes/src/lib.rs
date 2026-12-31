@@ -25,6 +25,7 @@ mod near;
 mod order;
 mod question;
 mod search;
+mod view;
 
 use std::collections::BTreeSet;
 use std::fmt;

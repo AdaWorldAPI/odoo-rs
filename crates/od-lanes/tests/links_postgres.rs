@@ -7,7 +7,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
 use od_lanes::{Hot, Tiers};
-use od_orm::database::{Cell, Database, Failure, Links, Rows};
+use od_orm::database::{Cell, Database, Failure, Links, Near, Rows};
 use postgres::{Client, IsolationLevel, NoTls, SimpleQueryMessage, Transaction};
 
 struct Cold(RefCell<Transaction<'static>>);
@@ -92,7 +92,9 @@ fn a_list_is_the_one_that_postgresql_has() {
         assert_eq!(tiers.near_links(&of(order), &ids).unwrap(), None);
     }
     assert_eq!(
-        tiers.near_rows("res_company", &[5], &company).unwrap(),
+        tiers
+            .near_rows("res_company", &[5], &company, &mut |_, _| ())
+            .unwrap(),
         None
     );
     hot.lock().unwrap().wants("account_tax");
@@ -116,9 +118,12 @@ fn a_list_is_the_one_that_postgresql_has() {
         let back = tiers.near_links(&back, &[7, 41]).unwrap().expect("too");
         assert_eq!((back[0].len(), back[1].len()), (18, 0));
     }
-    let row = tiers.near_rows("res_company", &[5, 4], &company).unwrap();
-    let row = row.expect("it is there");
-    assert_eq!(row, [(5, [129, 0, 5, 63, 62].map(Into::into).to_vec())]);
+    let mut row = Vec::new();
+    let mut read = |column: usize, cell: Near<'_>| row.push((column, cell.json().unwrap()));
+    let there = tiers.near_rows("res_company", &[5, 4], &company, &mut read);
+    assert_eq!(there.unwrap().expect("it is there"), [5]);
+    let cells = [129, 0, 5, 63, 62].map(Into::into).into_iter().enumerate();
+    assert_eq!(row, cells.collect::<Vec<_>>());
     assert_eq!(hot.lock().unwrap().counts.compared, 11);
 
     // A tax that goes takes its pairs with it.

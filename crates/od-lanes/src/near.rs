@@ -27,13 +27,14 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use od_orm::database::{Cell, Database, Failure, Links, NearRow, Rows};
+use od_orm::database::{Cell, Database, Failure, Links, Near, Rows};
 use postgres::Transaction;
 use serde_json::Value as Json;
 
 use crate::kept::is_kept;
 use crate::links::Joined;
 use crate::search::{self, By, Search};
+use crate::view::{Texts, View};
 use crate::{ident, models, rows, table_of, Error, Lanes, Op, Resident, Slag, Test};
 
 /// So many rows of a table are asked of PostgreSQL before it is read again.
@@ -84,6 +85,10 @@ struct Placed {
     /// By part and column, the rank of each code in the order of its texts, where that is
     /// known. It is worked out when somebody sorts by the column first.
     ranks: RefCell<BTreeMap<(usize, usize), Ranks>>,
+    /// The columns that were asked for together, where they are.
+    views: RefCell<Vec<Arc<View>>>,
+    /// By part and column, the text of each code that was read.
+    texts: RefCell<BTreeMap<(usize, usize), Texts>>,
 }
 
 impl Placed {
@@ -92,6 +97,22 @@ impl Placed {
         let in_part = |part: &Resident| part.columns.iter().position(|c| c.name == name);
         let mut parts = self.parts.iter().enumerate();
         parts.find_map(|(n, part)| Some((n, in_part(part)?)))
+    }
+
+    /// These columns, which are looked up once for as long as the table is as it is.
+    fn view(&self, columns: &[&str]) -> Option<Arc<View>> {
+        let mut views = self.views.borrow_mut();
+        if let Some(view) = views.iter().find(|view| view.is_of(columns)) {
+            return Some(Arc::clone(view));
+        }
+        let view = Arc::new(View::new(&self.parts, columns, |name| self.at(name))?);
+        views.push(Arc::clone(&view));
+        Some(view)
+    }
+
+    /// The cells of a view at these positions, column by column.
+    fn read(&self, view: &View, at: &[usize], read: &mut dyn FnMut(usize, Near<'_>)) -> Option<()> {
+        view.read(&self.parts, &mut self.texts.borrow_mut(), at, read)
     }
 
     /// The rows for which `test` is true, a bit for each. Where the columns are in more
@@ -321,8 +342,14 @@ impl Hot {
             let ids: Vec<i64> = ids.filter_map(|id| id.parse().ok()).collect();
             self.counts.read += 1;
             let parts = vec![resident];
-            let ranks = RefCell::default();
-            self.tables.insert(table, Placed { parts, ids, ranks });
+            let placed = Placed {
+                parts,
+                ids,
+                ranks: RefCell::default(),
+                views: RefCell::default(),
+                texts: RefCell::default(),
+            };
+            self.tables.insert(table, placed);
         }
         for (table, columns) in self.joins.borrow().iter() {
             if !self.pairs.contains_key(table) {
@@ -399,33 +426,22 @@ impl Hot {
         placed
     }
 
-    fn rows(&self, table: &str, ids: &[i64], columns: &[&str]) -> Option<Vec<NearRow>> {
+    /// Gives `read` the cells of these columns, each with the place of its column, and says
+    /// of which ids they are.
+    fn read(
+        &self,
+        table: &str,
+        ids: &[i64],
+        columns: &[&str],
+        read: &mut dyn FnMut(usize, Near<'_>),
+    ) -> Option<Vec<i64>> {
         let placed = self.table(table, |written| ids.iter().any(|id| written.has(*id)))?;
-        let at = |name: &&str| placed.at(name);
-        let at: Vec<(usize, usize)> = columns.iter().map(at).collect::<Option<_>>()?;
-        let there = |id: &&i64| placed.ids.binary_search(id).is_ok();
-        let ids: BTreeSet<i64> = ids.iter().filter(there).copied().collect();
-        let keys: Option<Vec<u64>> = ids.iter().map(|id| u64::try_from(*id).ok()).collect();
-        let keys = keys?;
-        let needed: BTreeSet<usize> = at.iter().map(|(part, _)| *part).collect();
-        let read = |(n, part): (usize, &Resident)| match needed.contains(&n) {
-            true => Some(part.table.rows_for_keys(&keys).ok()?.rows),
-            false => Some(Vec::new()),
-        };
-        let texts: Vec<_> = placed
-            .parts
-            .iter()
-            .enumerate()
-            .map(read)
-            .collect::<Option<_>>()?;
-        let row = |(n, id): (usize, i64)| {
-            let cell = |(part, at): &(usize, usize)| {
-                let ty = &placed.parts[*part].columns[*at].ty;
-                as_json(ty, texts[*part][n][*at].as_deref())
-            };
-            Some((id, at.iter().map(cell).collect::<Option<Vec<Json>>>()?))
-        };
-        ids.into_iter().enumerate().map(row).collect()
+        let view = placed.view(columns)?;
+        let at = |id: &i64| Some((*id, placed.ids.binary_search(id).ok()?));
+        let at: BTreeMap<i64, usize> = ids.iter().filter_map(at).collect();
+        let (ids, at): (Vec<i64>, Vec<usize>) = at.into_iter().unzip();
+        placed.read(&view, &at, read)?;
+        Some(ids)
     }
 
     /// Which of these ids there are, in their order.
@@ -625,28 +641,6 @@ fn asks_for_ids(sql: &str) -> Option<(&str, Vec<i64>)> {
     Some((table, ids.collect::<Option<_>>()?))
 }
 
-/// A cell as `row_to_json` has it, from the text that PostgreSQL prints.
-/// `None`: for a type that is not known here.
-fn as_json(ty: &str, text: Option<&str>) -> Option<Json> {
-    let Some(text) = text else {
-        return Some(Json::Null);
-    };
-    let kind = ty.split('(').next().unwrap_or(ty).trim_end();
-    Some(match kind {
-        "boolean" => Json::Bool(text == "t"),
-        "smallint" | "integer" | "bigint" | "numeric" | "real" | "double precision" => {
-            // `NaN` and the infinities are strings there.
-            serde_json::from_str(text).unwrap_or_else(|_| Json::String(text.to_owned()))
-        }
-        "character varying" | "text" | "date" => Json::String(text.to_owned()),
-        "timestamp" | "timestamp without time zone" if !ty.contains("with time zone") => {
-            Json::String(text.replacen(' ', "T", 1))
-        }
-        "json" | "jsonb" => serde_json::from_str(text).ok()?,
-        _ => return None,
-    })
-}
-
 /// The hot tier in front of a database, for the length of a session.
 pub struct Tiers {
     hot: Arc<Mutex<Hot>>,
@@ -755,11 +749,36 @@ impl Database for Tiers {
         table: &str,
         ids: &[i64],
         columns: &[&str],
-    ) -> Result<Option<Vec<NearRow>>, Failure> {
-        let Some(found) = self.hot()?.rows(table, ids, columns) else {
+        read: &mut dyn FnMut(usize, Near<'_>),
+    ) -> Result<Option<Vec<i64>>, Failure> {
+        let hot = self.hot()?;
+        let compare = hot.compare;
+        let mut cells: Vec<Vec<Option<Json>>> = vec![Vec::new(); columns.len()];
+        let found = hot.read(table, ids, columns, &mut |column, cell| {
+            if compare {
+                cells[column].push(cell.json());
+            }
+            read(column, cell);
+        });
+        drop(hot);
+        let Some(found) = found else {
             return Ok(None);
         };
         self.hot()?.counts.near += 1;
+        if !compare {
+            return Ok(Some(found));
+        }
+        let near = |(row, id): (usize, &i64)| {
+            let cells = cells
+                .iter()
+                .map(|column| column.get(row).cloned().flatten());
+            Some((*id, cells.collect::<Option<Vec<Json>>>()?))
+        };
+        let near: Option<Vec<(i64, Vec<Json>)>> = found.iter().enumerate().map(near).collect();
+        let near = near.ok_or_else(|| Failure {
+            state: String::new(),
+            message: format!("the lanes have no JSON in a cell of {table}"),
+        })?;
         let names: Vec<String> = columns.iter().map(|name| ident(name)).collect();
         let sql = format!(
             "SELECT row_to_json(q) FROM (SELECT id AS \"?id\"{} FROM {} WHERE id = ANY('{{{}}}'::int[]) ORDER BY id) q",
@@ -767,7 +786,7 @@ impl Database for Tiers {
             ident(table),
             numbers(ids)
         );
-        let read = |rows: Rows| {
+        let far = |rows: Rows| {
             let row = |cells: Vec<Cell>| match &*cells {
                 [Cell::Json(row)] => {
                     let cells = columns.iter().map(|name| row.get(name).cloned());
@@ -777,7 +796,7 @@ impl Database for Tiers {
             };
             rows.rows.into_iter().map(row).collect()
         };
-        self.compared(table, &found, &sql, read)?;
+        self.compared(table, &near, &sql, far)?;
         Ok(Some(found))
     }
 
@@ -882,33 +901,6 @@ mod tests {
         ] {
             assert_eq!(asks_for_ids(other), None, "{other}");
         }
-    }
-
-    /// As `SELECT row_to_json(q)` has them.
-    #[test]
-    fn a_cell_as_json_has_it() {
-        for (ty, text, json) in [
-            ("boolean", Some("t"), "true"),
-            ("integer", Some("-7"), "-7"),
-            ("numeric", Some("12.50"), "12.50"),
-            ("numeric(16,2)", Some("0.10"), "0.10"),
-            ("numeric", Some("NaN"), "\"NaN\""),
-            ("double precision", Some("1e+20"), "1e+20"),
-            ("character varying(64)", Some("5"), "\"5\""),
-            ("date", Some("2024-01-31"), "\"2024-01-31\""),
-            (
-                "timestamp without time zone",
-                Some("2024-01-31 10:00:00.5"),
-                "\"2024-01-31T10:00:00.5\"",
-            ),
-            ("jsonb", Some("{\"en_US\": \"a\"}"), "{\"en_US\":\"a\"}"),
-            ("text", None, "null"),
-        ] {
-            let json: Json = serde_json::from_str(json).unwrap();
-            assert_eq!(as_json(ty, text), Some(json), "{ty} {text:?}");
-        }
-        assert_eq!(as_json("timestamp with time zone", Some("x")), None);
-        assert_eq!(as_json("integer[]", Some("{1}")), None);
     }
 
     #[test]
