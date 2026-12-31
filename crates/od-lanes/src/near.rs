@@ -9,8 +9,9 @@
 //! the session, and so does each question that no lane answers. A row of the
 //! lanes is an answer as long as it is what the transaction sees. So
 //!
-//! - the lanes hold what a snapshot saw, and are read again when somebody else
-//!   committed anything since ([`Hot::begin`], [`Hot::committed`]);
+//! - the lanes hold what a snapshot saw, and when somebody else committed anything since,
+//!   PostgreSQL is asked once which tables are still so: the others are read again
+//!   ([`Hot::begin`], [`Hot::committed`]);
 //! - a row that a session writes is no answer any more, and a statement that
 //!   says not which rows it writes makes none of its table one;
 //! - a table is read into the lanes for the session after the first that asked for
@@ -256,6 +257,8 @@ pub struct Hot {
     follow: BTreeMap<String, BTreeSet<String>>,
     /// What the transactions saw, as PostgreSQL names it.
     snapshot: Option<String>,
+    /// What the transaction saw that everything in the lanes was compared with last.
+    since: Option<String>,
     /// The numbers of the session's transaction and its parts.
     own: BTreeSet<String>,
     /// Whether each answer is compared with PostgreSQL's.
@@ -297,12 +300,28 @@ impl Hot {
         let snapshot = rows(tx, "SELECT pg_current_snapshot()::text")?;
         let snapshot = snapshot.into_iter().flatten().flatten().next();
         if self.snapshot.is_none() || self.snapshot != snapshot {
-            // Somebody else wrote, or nobody read yet.
-            self.tables.clear();
-            self.pairs.clear();
+            // Somebody else wrote, or nobody read yet. If anything fails, nothing is kept.
+            let (mut tables, mut pairs) = (
+                std::mem::take(&mut self.tables),
+                std::mem::take(&mut self.pairs),
+            );
             self.before.clear();
             self.slag.clear();
-            self.follow = follow(tx)?;
+            let same = match self.since.take() {
+                Some(since) => {
+                    let tables = tables.iter().map(|(table, of)| (&**table, of.ids.len()));
+                    let pairs = pairs.iter().map(|(table, of)| (&**table, of.rows()));
+                    unchanged(tx, &since, tables.chain(pairs))?
+                }
+                None => BTreeSet::new(),
+            };
+            if !same.contains(KEYS) {
+                self.follow = follow(tx)?;
+            }
+            tables.retain(|table, _| same.contains(table));
+            pairs.retain(|table, _| same.contains(table));
+            (self.tables, self.pairs) = (tables, pairs);
+            self.since.clone_from(&snapshot);
         }
         self.snapshot = snapshot;
         let again = |(table, written): (&String, &Written)| match written {
@@ -548,6 +567,48 @@ impl Hot {
             }
         }
     }
+}
+
+/// Where PostgreSQL has the foreign keys.
+const KEYS: &str = "pg_constraint";
+
+/// Which of these tables, and of [`KEYS`], are as the snapshot `since` saw them. Each comes
+/// with how many rows it had. What was inserted or changed is a row with the number of a
+/// transaction that the snapshot did not see, what was deleted is missing in their count,
+/// and a column that is new or different is such a row of the catalog.
+fn unchanged<'a>(
+    tx: &mut Transaction<'_>,
+    since: &str,
+    tables: impl Iterator<Item = (&'a str, usize)>,
+) -> Result<BTreeSet<String>, Error> {
+    // The numbers in rows are the last 32 bits of those in a snapshot. An `age` that is
+    // wrong after two thousand million transactions is one of a table that is read again.
+    let mut sql = format!(
+        "WITH since AS MATERIALIZED (
+            SELECT age((pg_snapshot_xmax(s)::text::bigint % 4294967296)::text::xid) AS age,
+                   ARRAY(SELECT (x::text::bigint % 4294967296)::text::xid FROM pg_snapshot_xip(s) x) AS open
+              FROM (SELECT {}::pg_snapshot AS s) s)
+         SELECT '{KEYS}', bool_or(age(k.xmin) <= since.age OR k.xmin = ANY(since.open)) IS NOT TRUE
+           FROM {KEYS} k, since",
+        crate::literal(since)
+    );
+    for (table, rows) in tables {
+        let (name, table) = (crate::literal(table), ident(table));
+        sql += &format!(
+            " UNION ALL
+         SELECT {name}, (SELECT count(*) = {rows} AND bool_or(age(t.xmin) <= since.age OR t.xmin = ANY(since.open)) IS NOT TRUE
+                           FROM {table} t, since)
+            AND (SELECT bool_or(age(a.xmin) <= since.age OR a.xmin = ANY(since.open)) IS NOT TRUE
+                   FROM pg_attribute a, since WHERE a.attrelid = {}::regclass)",
+            crate::literal(&table)
+        );
+    }
+    let said = rows(tx, &sql)?.into_iter();
+    let same = said.filter_map(|row| match <[_; 2]>::try_from(row) {
+        Ok([Some(table), Some(same)]) if same == "t" => Some(table),
+        _ => None,
+    });
+    Ok(same.collect())
 }
 
 /// Which tables a deletion in each table changes: those that a foreign key
