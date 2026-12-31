@@ -5,6 +5,8 @@ use std::collections::BTreeMap;
 
 use ruff_python_polyfill::{FieldType, Value};
 
+use crate::names::Named;
+
 /// What a one2many's lines must have: a field, some values, and whether it has
 /// one of them or none.
 pub type Leaves = Vec<(String, Vec<serde_json::Value>, bool)>;
@@ -135,20 +137,21 @@ type Id = (String, String);
 /// The fields of every model, and what depends on each.
 #[derive(Debug, Default, Clone)]
 pub struct Registry {
-    models: BTreeMap<String, BTreeMap<String, Field>>,
-    dependents: BTreeMap<Id, Vec<Dependent>>,
+    models: Named<Named<Field>>,
+    /// By model and field.
+    dependents: Named<Named<Vec<Dependent>>>,
     /// By model, the fields its records are read in order of, and whether each
     /// descends.
-    orders: BTreeMap<String, Vec<(String, bool)>>,
+    orders: Named<Vec<(String, bool)>>,
     /// What Odoo sets of a model when it loads it, `_order` and others.
-    attributes: BTreeMap<String, BTreeMap<String, String>>,
+    attributes: Named<Named<String>>,
     /// By model, the methods that check its records and the fields after whose
     /// change they do.
     checks: BTreeMap<String, Vec<(String, Vec<String>)>>,
     /// By model: the methods `@api.ondelete` runs before a deletion.
     deletions: BTreeMap<String, Vec<String>>,
     /// By the model and the many2one that they lead back over: the one2many fields.
-    lists: BTreeMap<String, BTreeMap<String, Vec<Id>>>,
+    lists: Named<Named<Vec<Id>>>,
     /// The fields with a column that need a value, by model.
     required: Vec<Id>,
 }
@@ -255,9 +258,11 @@ impl Registry {
                         own => serde_json::from_str(own).map_err(|e| format!("{e} in: {line}"))?,
                     },
                 };
-            let fields = registry.models.entry(get("model")?.to_owned()).or_default();
+            let fields = registry
+                .models
+                .or_insert_with(get("model")?, Named::default);
             let place = fields.len();
-            fields.insert(get("field")?.to_owned(), Field { place, ..field });
+            fields.insert(get("field")?, Field { place, ..field });
         }
         let mut lines = models.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
@@ -267,11 +272,10 @@ impl Registry {
                 return Err(format!("no order in: {line}"));
             };
             let attributes = columns.iter().zip(&cells).skip(1);
-            let attributes =
-                attributes.map(|(name, cell)| (format!("_{name}"), (*cell).to_owned()));
-            registry
-                .attributes
-                .insert(model.to_owned(), attributes.collect());
+            let own = registry.attributes.or_insert_with(model, Named::default);
+            for (name, cell) in attributes {
+                own.insert(&format!("_{name}"), (*cell).to_owned());
+            }
             let parts = order.split(',').map(|part| {
                 let mut words = part.split_whitespace();
                 let field = words.next().unwrap_or_default().to_owned();
@@ -280,7 +284,7 @@ impl Registry {
                     words.next().is_some_and(|w| w.eq_ignore_ascii_case("desc")),
                 )
             });
-            registry.orders.insert(model.to_owned(), parts.collect());
+            registry.orders.insert(model, parts.collect());
         }
         for line in checks.lines().filter(|l| !l.starts_with('#')).skip(1) {
             let [model, method, fields] = line.split('\t').collect::<Vec<_>>()[..] else {
@@ -306,7 +310,7 @@ impl Registry {
     pub fn extend(&mut self, fields: Vec<(String, Field)>) {
         for (model, field) in fields {
             if let Some(known) = self.models.get_mut(&model) {
-                known.insert(field.name.clone(), field);
+                known.insert(&field.name.clone(), field);
             }
         }
         self.link();
@@ -315,14 +319,14 @@ impl Registry {
     /// Turn each dependency path into an entry per step: a field depends on
     /// the last field of the path and on every relation along it.
     fn link(&mut self) {
-        self.lists.clear();
+        self.lists = Named::default();
         self.required.clear();
-        for (model, fields) in &self.models {
-            for (name, field) in fields {
-                let place = || (model.clone(), name.clone());
+        for (model, fields) in self.models.iter() {
+            for (name, field) in fields.iter() {
+                let place = || (model.to_owned(), name.to_owned());
                 if field.kind == "one2many" {
-                    let of = self.lists.entry(field.comodel.clone()).or_default();
-                    let of = of.entry(field.inverse_name.clone()).or_default();
+                    let of = self.lists.or_insert_with(&field.comodel, Named::default);
+                    let of = of.or_insert_with(&field.inverse_name, Vec::new);
                     of.push(place());
                 } else if field.kind != "many2many"
                     && field.stored
@@ -332,29 +336,29 @@ impl Registry {
                 }
             }
         }
-        let mut dependents: BTreeMap<Id, Vec<Dependent>> = BTreeMap::new();
-        for (model, fields) in &self.models {
-            for (name, field) in fields {
+        let mut dependents: Named<Named<Vec<Dependent>>> = Named::default();
+        for (model, fields) in self.models.iter() {
+            for (name, field) in fields.iter() {
                 // The domain of a many2many names fields too, but nothing
                 // computes it again when they change.
                 if field.compute.is_empty() && field.related.is_empty() {
                     continue;
                 }
                 for path in &field.depends {
-                    let mut at = model.as_str();
+                    let mut at = model;
                     for (step, part) in path.iter().enumerate() {
                         // No change of a record that stays reaches a wizard.
                         if self.is_transient(model) && !self.is_transient(at) {
                             break;
                         }
                         let entry = Dependent {
-                            model: model.clone(),
-                            field: name.clone(),
+                            model: model.to_owned(),
+                            field: name.to_owned(),
                             path: path[..step].to_vec(),
                         };
                         dependents
-                            .entry((at.to_owned(), part.clone()))
-                            .or_default()
+                            .or_insert_with(at, Named::default)
+                            .or_insert_with(part, Vec::new)
                             .push(entry);
                         // A model outside the table never changes here.
                         match self.field(at, part) {
@@ -365,10 +369,12 @@ impl Registry {
                 }
             }
         }
-        for list in dependents.values_mut() {
-            list.sort();
-            list.dedup();
-        }
+        dependents.each(|_, of| {
+            of.each(|_, list| {
+                list.sort();
+                list.dedup();
+            });
+        });
         self.dependents = dependents;
     }
 
@@ -377,11 +383,7 @@ impl Registry {
     }
 
     pub fn fields(&self, model: &str) -> impl Iterator<Item = (&str, &Field)> {
-        self.models
-            .get(model)
-            .into_iter()
-            .flatten()
-            .map(|(n, f)| (n.as_str(), f))
+        self.models.get(model).into_iter().flat_map(Named::iter)
     }
 
     /// The many2ones to the records that one of `model` adds to.
@@ -416,11 +418,11 @@ impl Registry {
 
     /// Whether some model has this name, or derives from one that has.
     pub(crate) fn names_a_class(&self, name: &str) -> bool {
-        let derived = |from: &BTreeMap<String, String>| {
+        let derived = |from: &Named<String>| {
             let from = from.get("_derives");
             from.is_some_and(|from| from.split(' ').any(|other| other == name))
         };
-        self.attributes.contains_key(name) || self.attributes.values().any(derived)
+        self.attributes.get(name).is_some() || self.attributes.iter().any(|(_, from)| derived(from))
     }
 
     pub(crate) fn attribute(&self, model: &str, name: &str) -> Option<&str> {
@@ -458,7 +460,7 @@ impl Registry {
     }
 
     pub fn models(&self) -> impl Iterator<Item = &str> {
-        self.models.keys().map(String::as_str)
+        self.models.iter().map(|(model, _)| model)
     }
 
     /// The fields one method computes.
@@ -467,24 +469,23 @@ impl Registry {
         model: &str,
         compute: &'a str,
     ) -> impl Iterator<Item = (&'a str, &'a Field)> {
-        self.models
-            .get(model)
-            .into_iter()
-            .flatten()
+        self.fields(model)
             .filter(move |(_, f)| f.compute == compute)
-            .map(|(n, f)| (n.as_str(), f))
     }
 
     /// Each field with one that is computed from it, as the paths of `@api.depends` say.
     /// Several paths can lead from one to the other.
     pub fn changes(&self) -> impl Iterator<Item = (Id, (&str, &str))> {
-        let direct = self.dependents.iter();
-        let direct = direct.flat_map(|(of, list)| list.iter().map(move |on| (of.clone(), on)));
+        let direct = self.all_dependents();
+        let direct = direct.flat_map(|(model, name, list)| {
+            let of = move || (model.to_owned(), name.to_owned());
+            list.iter().map(move |on| (of(), on))
+        });
         // A line that comes to a record or leaves it changes the list there.
         let by_lists = self.lists.iter().flat_map(move |(model, of)| {
             of.iter().flat_map(move |(back, lists)| {
                 let on = lists.iter().flat_map(|(m, name)| self.dependents(m, name));
-                on.map(move |on| ((model.clone(), back.clone()), on))
+                on.map(move |on| ((model.to_owned(), back.to_owned()), on))
             })
         });
         let all = direct.chain(by_lists);
@@ -500,14 +501,16 @@ impl Registry {
         })
     }
 
-    pub(crate) fn all_dependents(&self) -> &BTreeMap<Id, Vec<Dependent>> {
-        &self.dependents
+    pub(crate) fn all_dependents(&self) -> impl Iterator<Item = (&str, &str, &[Dependent])> {
+        self.dependents.iter().flat_map(|(model, of)| {
+            of.iter()
+                .map(move |(name, list)| (model, name, list.as_slice()))
+        })
     }
 
     pub(crate) fn dependents(&self, model: &str, field: &str) -> &[Dependent] {
-        self.dependents
-            .get(&(model.to_owned(), field.to_owned()))
-            .map_or(&[], Vec::as_slice)
+        let of = self.dependents.get(model).and_then(|of| of.get(field));
+        of.map_or(&[], Vec::as_slice)
     }
 
     /// The many2many fields of the other model that read the table of `field`
@@ -516,15 +519,14 @@ impl Registry {
         let Some((table, one, other)) = &field.relation else {
             return Vec::new();
         };
-        let fields = self.models.get(&field.comodel).into_iter().flatten();
-        fields
+        self.fields(&field.comodel)
             .filter(|(_, f)| f.kind == "many2many" && f.stored && f.comodel == model)
             .filter(|(_, f)| {
                 f.relation
                     .as_ref()
                     .is_some_and(|(t, a, b)| t == table && a == other && b == one)
             })
-            .map(|(name, _)| name.as_str())
+            .map(|(name, _)| name)
             .collect()
     }
 
