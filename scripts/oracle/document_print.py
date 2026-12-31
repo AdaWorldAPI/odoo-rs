@@ -40,7 +40,7 @@ def of_html(html, pages):
     return letters(root.text_content())
 
 
-documents, pdfs, refused, keep = sys.argv[1:]
+documents, pdfs, refused, keep = [*sys.argv[1:], ""][:4]
 why = dict(line.rstrip("\n").split("\t", 1) for line in open(refused))
 counts, reasons, shown = collections.Counter(), collections.Counter(why.values()), 0
 for number, line in enumerate(open(documents)):

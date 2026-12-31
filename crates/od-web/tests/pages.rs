@@ -292,10 +292,52 @@ fn a_move_with_files_is_shown_without_reading_them() {
     thread.spawn(asked).unwrap().join().unwrap();
 }
 
-/// Whether the page of the open move `id` has an electronic invoice.
-fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
-    use od_invoice::{read, Context};
-    let context = Context {
+/// The file of an invoice has the name that the printed report gives it, also when
+/// that is the journal's and not Odoo's.
+#[test]
+fn a_file_is_named_by_the_report_of_the_journal() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let asked = move || {
+        let mut client = postgres::Client::connect(&database, postgres::NoTls).unwrap();
+        let mut tx = client.transaction().unwrap();
+        let posted = "SELECT m.id, m.name, m.journal_id FROM account_move m
+                        JOIN res_partner p ON p.id = m.commercial_partner_id
+                       WHERE m.company_id = 1 AND m.state = 'posted' AND m.move_type = 'out_invoice'
+                         AND p.invoice_template_pdf_report_id IS NULL ORDER BY m.id LIMIT 1";
+        let posted = tx.query_one(posted, &[]).unwrap();
+        let (id, number, journal): (i32, String, i32) =
+            (posted.get(0), posted.get(1), posted.get(2));
+        let name = |tx: &mut postgres::Transaction<'_>| {
+            let printed = od_invoice::read::printed(tx, reader(), 1, id, false);
+            printed
+                .unwrap_or_else(|e| panic!("{id}: {e:?}"))
+                .unwrap()
+                .name
+        };
+        let number = number.replace('/', "_");
+        assert_eq!(name(&mut tx), format!("{number}.pdf"));
+        let own =
+            "UPDATE ir_act_report_xml SET print_report_name = jsonb_build_object('en_US', $1::text)
+                    WHERE report_name = 'account.report_invoice' RETURNING id";
+        let says = "'Products Labels - %s' % (object.name)";
+        let report: i32 = tx.query_one(own, &[&says]).unwrap().get(0);
+        let of_journal =
+            "UPDATE account_journal SET invoice_template_pdf_report_id = $1 WHERE id = $2";
+        assert_eq!(tx.execute(of_journal, &[&report, &journal]).unwrap(), 1);
+        let named = format!("Products Labels - {number}.pdf");
+        assert_eq!(name(&mut tx), named);
+        tx.rollback().unwrap();
+    };
+    let thread = std::thread::Builder::new().stack_size(od_invoice::warm::STACK);
+    thread.spawn(asked).unwrap().join().unwrap();
+}
+
+/// The administrator, who reads.
+fn reader() -> od_invoice::Context {
+    od_invoice::Context {
         user: 2,
         today: ruff_python_polyfill::Date::parse("2026-12-30").unwrap(),
         python_minor: 12,
@@ -303,7 +345,12 @@ fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
         filestore: None,
         near: None,
         kept: None,
-    };
+    }
+}
+
+/// Whether the page of the open move `id` has an electronic invoice.
+fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
+    use od_invoice::read;
     let names = vec!["name".to_owned(), "state".to_owned()];
     let wanted = read::Wanted {
         company: 1,
@@ -316,7 +363,7 @@ fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
         form: names,
         buttons: false,
     };
-    let page = read::page(tx, context, &wanted).unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    let page = read::page(tx, reader(), &wanted).unwrap_or_else(|e| panic!("{id}: {e:?}"));
     let page = page.expect("the user has the list");
     assert!(page.open.is_some(), "{id}");
     page.electronic

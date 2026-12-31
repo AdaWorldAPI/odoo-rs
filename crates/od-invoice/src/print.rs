@@ -494,7 +494,12 @@ impl Reader {
             self.paging = Some((paging(e), look.clone()));
             return Ok(());
         }
-        if self.letter && (is(e, "din_company_info") || is(e, "pt-5") && !is(e, "page")) {
+        let of_letter = |e: ElementRef| {
+            let around = e.parent().and_then(ElementRef::wrap);
+            around.is_some_and(|around| is(around, "invoice_note"))
+        };
+        let unseen = is(e, "pt-5") && !is(e, "page") && of_letter(e);
+        if self.letter && (is(e, "din_company_info") || unseen) {
             // Its parts stand in their places, and what Odoo's styles hide.
             return Ok(());
         }
@@ -532,36 +537,47 @@ impl Reader {
         Ok(())
     }
 
-    /// The columns of a row, by Bootstrap's classes.
+    /// The columns of a row, by Bootstrap's classes. More than twelve go on below.
     fn row(&mut self, e: ElementRef, look: &Look, at: (u8, u8)) -> Result<(), String> {
         let columns: Vec<_> = children(e).filter(|c| !hidden(*c)).collect();
         let whole = f64::from(at.1) + 1.0 - f64::from(at.0);
         let said = |c: &ElementRef| twelfths(*c, "col-").map(|n| n / 12.0 * whole);
         let offset = |c: &ElementRef| twelfths(*c, "offset-").unwrap_or(0.0) / 12.0 * whole;
-        let taken: f64 = columns
-            .iter()
-            .map(|c| said(c).unwrap_or(0.0) + offset(c))
-            .sum();
-        let open = columns.iter().filter(|c| said(c).is_none()).count().max(1);
-        let each = ((whole - taken) / open as f64).max(1.0);
-        let mut parts = Vec::new();
-        let mut from = f64::from(at.0);
+        let least = |c: &ElementRef| said(c).unwrap_or(1.0) + offset(c);
+        let mut lines: Vec<(Vec<ElementRef>, f64)> = Vec::new();
         for c in columns {
-            from += offset(&c);
-            if is(c, "ms-auto") {
-                // It stands at the end; a table in it knows how wide it is.
-                from = from.max(f64::from(at.1) + 1.0 - said(&c).unwrap_or(each));
+            let wide = least(&c);
+            match lines.last_mut() {
+                Some((line, taken)) if *taken + wide <= whole + 0.5 => {
+                    line.push(c);
+                    *taken += wide;
+                }
+                _ => lines.push((vec![c], wide)),
             }
-            let to = from + said(&c).unwrap_or(each);
-            if from >= f64::from(at.1) {
-                // More than twelve go on below.
-                from = f64::from(at.0);
-            }
-            let end = percent(to - 1.0).min(at.1);
-            parts.push((c, (percent(from).min(end), end)));
-            from = to;
         }
-        self.columns(parts, look)
+        for (line, _) in lines {
+            let taken: f64 = line
+                .iter()
+                .map(|c| said(c).unwrap_or(0.0) + offset(c))
+                .sum();
+            let open = line.iter().filter(|c| said(c).is_none()).count().max(1);
+            let each = ((whole - taken) / open as f64).max(1.0);
+            let mut parts = Vec::new();
+            let mut from = f64::from(at.0);
+            for c in line {
+                from += offset(&c);
+                if is(c, "ms-auto") {
+                    // It stands at the end; a table in it knows how wide it is.
+                    from = from.max(f64::from(at.1) + 1.0 - said(&c).unwrap_or(each));
+                }
+                let to = from + said(&c).unwrap_or(each);
+                let end = percent(to - 1.0).min(at.1);
+                parts.push((c, (percent(from).min(end), end)));
+                from = to;
+            }
+            self.columns(parts, look)?;
+        }
+        Ok(())
     }
 
     /// Two things on one line, the last at its end.
@@ -686,7 +702,7 @@ impl Reader {
             }
             return Ok(());
         }
-        // Each cell with the columns it has. A note has "all" of them: 99.
+        // Each cell with the columns it has.
         let mut found: Vec<Vec<Held>> = Vec::new();
         for (tr, look) in &rows {
             let mut from = 0;
@@ -712,15 +728,19 @@ impl Reader {
             found.push(cells);
         }
         let all = |of: &dyn Fn(&Held) -> Option<usize>| found.iter().flatten().filter_map(of).max();
-        let single = all(&|c| (c.span == 1).then_some(c.from + 1));
-        let count = single
-            .or_else(|| all(&|c| Some(c.from + c.span)))
-            .unwrap_or(0);
+        // What has all of them has as many as the others.
+        let ends = |c: &Held| c.from + if c.span == ALL { 1 } else { c.span };
+        let count = all(&|c| Some(ends(c))).unwrap_or(0);
         if count == 0 {
             return Ok(());
         }
         let pad = 2.0 * 2.0 * POINT / self.page * TILE + 1.5;
-        let mut widths = vec![1.0f64; count];
+        // A column that only merged cells have is there for those that have no other.
+        let mut widths = vec![0.0f64; count];
+        let wide = |text: &str, look: &Look| {
+            let lines = text.split('\n').map(|line| look.width(line, self.page));
+            lines.fold(1.0, f64::max) + pad
+        };
         for Held {
             text,
             look,
@@ -728,12 +748,18 @@ impl Reader {
             span,
         } in found.iter().flatten()
         {
-            if *span == 1 && *from < count {
-                let lines = text.split('\n').map(|line| look.width(line, self.page));
-                widths[*from] = lines.fold(widths[*from], f64::max);
+            if *span == 1 {
+                widths[*from] = widths[*from].max(wide(text, look));
             }
         }
-        widths.iter_mut().for_each(|w| *w += pad);
+        let single = widths.clone();
+        for c in found.iter().flatten().filter(|c| c.span > 1) {
+            let own = c.from..(c.from + c.span).min(count);
+            if !c.text.is_empty() && single[own.clone()].iter().all(|w| *w == 0.0) {
+                let there: f64 = widths[own.clone()].iter().sum();
+                widths[own.end - 1] += (wide(&c.text, &c.look) - there).max(0.0);
+            }
+        }
         let whole = f64::from(at.1) + 1.0 - f64::from(at.0);
         let totals = is(table, "o_total_table");
         // The block of the letter has a table over its whole width.
@@ -770,8 +796,7 @@ impl Reader {
                 let ruled = |of: ElementRef| is(of, "o_subtotal") || is(of, "o_total");
                 let above = totals && ruled(rows[row].0);
                 let head = row < heads;
-                let cells = cells.into_iter().filter(|c| c.from < count);
-                let cells = cells.map(
+                let cells = cells.into_iter().map(
                     |Held {
                          text,
                          mut look,
@@ -805,10 +830,13 @@ impl Reader {
     }
 }
 
+/// What a note says that has all columns.
+const ALL: usize = 99;
+
 /// How many columns a cell has.
 fn span(cell: ElementRef) -> usize {
     let said = cell.value().attr("colspan").and_then(|n| n.parse().ok());
-    said.unwrap_or(1).max(1)
+    said.unwrap_or(1).clamp(1, ALL)
 }
 
 /// The rows of a table, also of those that a template put a `div` around.
@@ -1154,7 +1182,20 @@ fn observed(html: &str, paper: &Paper) -> Result<Observed, String> {
         Some(&body),
     ];
     let pieces = laid.into_iter().flatten().flatten().map(|laid| &laid.piece);
+    let numbered = reader.paging.iter().find_map(|(tokens, look)| {
+        tokens.iter().find_map(|token| match token {
+            Token::Text(text) => look.unknown(text),
+            _ => None,
+        })
+    });
+    let refused = |letter: char| format!("the letter {letter}, which its font does not have");
+    if let Some(letter) = numbered {
+        return Err(refused(letter));
+    }
     for piece in pieces {
+        if matches!(piece, Piece::Table { rows, .. } if rows.iter().any(|r| r.len() > 255)) {
+            return Err("a table with more than 255 columns".into());
+        }
         let unknown = match piece {
             Piece::Text(text, look) => look.unknown(text),
             Piece::Table { rows, .. } => {
@@ -1164,7 +1205,7 @@ fn observed(html: &str, paper: &Paper) -> Result<Observed, String> {
             Piece::Picture(..) => None,
         };
         if let Some(letter) = unknown {
-            return Err(format!("the letter {letter}, which its font does not have"));
+            return Err(refused(letter));
         }
     }
 
@@ -1425,12 +1466,67 @@ mod tests {
             .starts_with(b"%PDF"));
     }
 
+    /// The document with this as what is said below.
+    fn noted(html: &str) -> Observed {
+        let said = letter(ROW).replace("<p>All", &format!("{html}<p>All"));
+        observed(&said, &A4).unwrap()
+    }
+
+    #[test]
+    fn a_note_is_said_whole() {
+        let seen = noted(r#"<div class="pt-5">Nested</div>"#);
+        region(&seen, "Nested");
+        // Odoo's styles hide only what stands in the letter itself.
+        let hidden = letter(ROW).replace("<h2>", r#"<div class="pt-5">Hidden</div><h2>"#);
+        assert!(!all(&observed(&hidden, &A4).unwrap()).contains(&"Hidden"));
+    }
+
+    #[test]
+    fn columns_that_have_no_room_go_on_below() {
+        let row = r#"<div class="row"><div class="col-8">A</div><div class="col-6">B</div>
+            <div class="col-6">C</div><div class="col-12">D</div><div class="col">E</div></div>"#;
+        let seen = noted(row);
+        let at = |text: &str| region(&seen, text).0;
+        assert!(at("A") < at("B") && at("B") == at("C"));
+        assert!(at("C") < at("D") && at("D") < at("E"));
+        let wide = |text: &str| {
+            let of = region(&seen, text).1.bbox;
+            of.br.x - of.tl.x
+        };
+        assert_eq!(wide("D"), wide("E"));
+    }
+
+    #[test]
+    fn a_merged_cell_at_the_end_is_said() {
+        let seen = noted(
+            r#"<table><tr><td>Label</td><td colspan="2">The value</td></tr>
+            <tr><td colspan="4000000000">All of it</td></tr></table>"#,
+        );
+        let cells = &region(&seen, "The value").1.cells;
+        let of = |i: usize| (&*cells[i].text, cells[i].bbox.tl.x, cells[i].bbox.br.x);
+        let (label, value, note) = (of(0), of(1), of(2));
+        assert_eq!(
+            (label.0, value.0, note.0),
+            ("Label", "The value", "All of it")
+        );
+        assert!(label.2 < value.1 && value.2 - value.1 > 10);
+        assert_eq!((note.1, note.2), (label.1, value.2));
+    }
+
     #[test]
     fn what_cannot_be_printed_is_said() {
         let refused = |html: String| pdf(&html, &A4).unwrap_err();
         assert_eq!(
             refused(letter(&ROW.replace("Ware", "漢"))),
             "the letter 漢, which its font does not have"
+        );
+        assert_eq!(
+            refused(letter(ROW).replace("Page: ", "頁: ")),
+            "the letter 頁, which its font does not have"
+        );
+        assert_eq!(
+            refused(letter(&format!("<tr>{}</tr>", "<td>x</td>".repeat(300)))),
+            "a table with more than 255 columns"
         );
         assert_eq!(
             refused(letter(ROW).replace("data:image/png;base64,", "/web/image/")),

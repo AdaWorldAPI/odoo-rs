@@ -344,12 +344,13 @@ pub fn printed(
             bottom: mm("margin_bottom")?,
             left: mm("margin_left")?,
         };
-        let method = if proforma {
-            "_get_invoice_proforma_pdf_report_filename"
+        let (method, asked) = if proforma {
+            ("_get_invoice_proforma_pdf_report_filename", Args::new())
         } else {
-            "_get_invoice_report_filename"
+            let of = Args::new().kw("report", report);
+            ("_get_invoice_report_filename", of)
         };
-        let name = text(&session.call(&found, method, Args::new())?)?;
+        let name = text(&session.call(&found, method, asked)?)?;
         let content = print::pdf(&html, &paper).map_err(Exc::not_lowered)?;
         Ok(Some(Printed { name, content }))
     })

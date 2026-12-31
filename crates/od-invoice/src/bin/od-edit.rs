@@ -68,12 +68,16 @@ fn print_all(to: &str, documents: &str) -> Result<bool, String> {
             bottom,
             left,
         };
+        let path = std::path::Path::new(to).join(format!("{number}.pdf"));
+        let failed = |e| format!("{}: {e}", path.display());
         match print::pdf(html, &paper) {
-            Ok(pdf) => {
-                let path = std::path::Path::new(to).join(format!("{number}.pdf"));
-                std::fs::write(&path, pdf).map_err(|e| format!("{}: {e}", path.display()))?;
-            }
+            Ok(pdf) => std::fs::write(&path, pdf).map_err(failed)?,
             Err(why) => {
+                // One of an earlier run is not of this document.
+                match std::fs::remove_file(&path) {
+                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(failed(e)),
+                    _ => {}
+                }
                 all = false;
                 println!("{number}\t{why}");
             }
