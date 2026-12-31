@@ -27,7 +27,7 @@ class IrUiView(models.Model):
                 columns.append(('price_subtotal', 'Amount', (), False))
             if not (move.move_type in ['in_invoice', 'in_refund', 'in_receipt'] or move.company_price_include == 'tax_excluded'):
                 columns.append(('price_total', 'Amount', (), False))
-            shown.append(('Invoice Lines', move.invoice_line_ids.sorted(lambda line: (line.sequence, line.id)), columns, ('price_subtotal', 'price_total')))
+            shown.append(('Invoice Lines', move.invoice_line_ids.sorted(lambda line: (line.sequence, line.id)), columns, ('price_subtotal', 'price_total'), not (move.move_type not in ('out_invoice', 'out_refund', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt') or move.payment_state == 'invoicing_legacy')))
         if has_groups('account.group_account_readonly') and not (move.payment_state == 'invoicing_legacy' and move.move_type != 'entry'):
             columns = []
             columns.append(('account_id', '', ('line_section', 'line_note'), False))
@@ -37,5 +37,5 @@ class IrUiView(models.Model):
             columns.append(('debit', '', ('line_section', 'line_subsection', 'line_note'), True))
             columns.append(('credit', '', ('line_section', 'line_subsection', 'line_note'), True))
             columns.append(('tax_tag_ids', 'Tax Grids', (), False))
-            shown.append(('Journal Items', move.line_ids.sorted(lambda line: (line.sequence, line.id)), columns, ()))
+            shown.append(('Journal Items', move.line_ids.sorted(lambda line: (line.sequence, line.id)), columns, (), False))
         return shown

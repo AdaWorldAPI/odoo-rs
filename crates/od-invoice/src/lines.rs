@@ -11,8 +11,9 @@ use crate::read::{labels, show, text, Label, Named};
 use crate::{i18n, Session};
 
 const LINE: &str = "account.move.line";
-/// Where the captions are from.
+/// Where the captions are from, and those of Odoo's client.
 const VIEW: &str = "account.view_move_form";
+const CLIENT: &str = "web:account";
 
 /// A tab with lines.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,6 +23,17 @@ pub struct Tab {
     pub lines: Vec<Line>,
     /// Below each column its sum, or nothing where the tab has none.
     pub sums: Vec<String>,
+    /// What the lines come to, by their taxes, and what of that is paid.
+    pub totals: Vec<Total>,
+}
+
+/// An amount below the lines.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Total {
+    pub caption: String,
+    pub amount: String,
+    /// Whether it is one that the others lead to.
+    pub is_sum: bool,
 }
 
 /// What a line is.
@@ -70,14 +82,15 @@ fn told(of: &Value) -> R<String> {
 pub(crate) fn of_session(session: &Session, record: &Value) -> R<Vec<Tab>> {
     let views = session.records("ir.ui.view", &[]);
     let all = session.call(&views, "_move_lines", Args::new().pos(record.clone()))?;
-    parts(&all)?.iter().map(|tab| one(session, tab)).collect()
+    let all = parts(&all)?;
+    all.iter().map(|tab| one(session, record, tab)).collect()
 }
 
-fn one(session: &Session, tab: &Value) -> R<Tab> {
+fn one(session: &Session, of: &Value, tab: &Value) -> R<Tab> {
     let language = session.language();
     let said = |text: &str| i18n::text(VIEW, &language, text).unwrap_or(text).to_owned();
     let tab = parts(tab)?;
-    let [caption, lines, columns, added] = &tab[..] else {
+    let [caption, lines, columns, added, has_totals] = &tab[..] else {
         return Err(wrong());
     };
     let added: Vec<String> = parts(added)?.iter().map(told).collect::<R<_>>()?;
@@ -172,7 +185,80 @@ fn one(session: &Session, tab: &Value) -> R<Tab> {
         columns: columns.into_iter().map(|column| column.of.label).collect(),
         lines: all,
         sums,
+        totals: match has_totals.truthy() {
+            true => totals(session, of)?,
+            false => Vec::new(),
+        },
     })
+}
+
+/// What stands below the lines of an invoice, as `tax_totals.xml` and `account_payment.xml`
+/// of Odoo's client have it.
+fn totals(session: &Session, of: &Value) -> R<Vec<Total>> {
+    let language = session.language();
+    let said = |text: &str| {
+        let own = i18n::text(CLIENT, &language, text).unwrap_or(text);
+        own.to_owned()
+    };
+    let part = |of: &Value, name: &str| ops::getitem(&session.ctx, of, &Value::str(name));
+    let mut all = Vec::new();
+    let mut add = |caption: String, currency: &Value, amount: Value, is_sum| -> R<()> {
+        let amount = session.call(currency, "format", Args::new().pos(amount))?;
+        all.push(Total {
+            caption,
+            amount: text(&amount)?,
+            is_sum,
+        });
+        Ok(())
+    };
+    let own = part(of, "currency_id")?;
+    let taxes = part(of, "tax_totals")?;
+    if ops::truth(&taxes)? {
+        for subtotal in parts(&part(&taxes, "subtotals")?)? {
+            let base = part(&subtotal, "base_amount_currency")?;
+            add(text(&part(&subtotal, "name")?)?, &own, base, true)?;
+            for group in parts(&part(&subtotal, "tax_groups")?)? {
+                let amount = part(&group, "tax_amount_currency")?;
+                add(text(&part(&group, "group_name")?)?, &own, amount, false)?;
+            }
+        }
+        let rounding = Value::str("cash_rounding_base_amount_currency");
+        if ops::contains(&session.ctx, &taxes, &rounding)? {
+            let amount = ops::getitem(&session.ctx, &taxes, &rounding)?;
+            add(said("Rounding"), &own, amount, false)?;
+        }
+        let total = part(&taxes, "total_amount_currency")?;
+        add(said("Total"), &own, total, true)?;
+    }
+    let paid = part(of, "invoice_payments_widget")?;
+    if ops::truth(&paid)? {
+        for payment in parts(&part(&paid, "content")?)? {
+            let currency = i32::try_from(match part(&payment, "currency_id")? {
+                Value::Int(id) => id,
+                _ => return Err(wrong()),
+            });
+            let currency = currency.map_err(|_| wrong())?;
+            let currency = session.records("res.currency", &[currency]);
+            let caption = if ops::truth(&part(&payment, "is_exchange")?)? {
+                said("Exchange Difference")
+            } else {
+                let on = match ops::truth(&part(&payment, "is_refund")?)? {
+                    true => said("Reversed on"),
+                    false => said("Paid on"),
+                };
+                let day = part(&payment, "date")?;
+                let day = Args::new().pos(Value::Env(session.store.env())).pos(day);
+                let day = od_generated::odoo_tools_misc__format_date(&session.ctx, day)?;
+                format!("{on} {}", text(&day)?)
+            };
+            add(caption, &currency, part(&payment, "amount")?, false)?;
+        }
+    }
+    let residual = labels(session, crate::MOVE, &["amount_residual"])?;
+    let residual = residual.into_iter().next().ok_or_else(wrong)?;
+    let open = part(of, "amount_residual")?;
+    add(residual.label.text, &own, open, true)?;
+    Ok(all)
 }
 
 /// The text of a field, which is empty where it has none.

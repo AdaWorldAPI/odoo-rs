@@ -10,7 +10,7 @@ import collections
 import json
 import os
 
-from odoo.tools.translate import get_po_paths, translation_file_reader
+from odoo.tools.translate import code_translations, get_po_paths, translation_file_reader
 
 MODEL = "account.move"
 form = env.ref("account.view_move_form")
@@ -109,7 +109,14 @@ for name in ("invoice_line_ids", "line_ids"):
         unless = conditional(column.get("name")) if optional == "conditional" else ""
         does += when("", column.get("groups"), [hidden, unless], [f"columns.append({said!r})\n"])
     added = tuple(filter(None, field.get("aggregated_fields", "").split(",")))
-    does.append(f"shown.append(({page.get('string')!r}, move.{name}.sorted(lambda line: (line.sequence, line.id)), columns, {added!r}))\n")
+    # Below its lines a tab can have what they come to, and what of that is paid.
+    group = page.find(".//field[@name='tax_totals']/..")
+    totals = "False"
+    if group is not None:
+        assert [node.get("name") for node in group] == ["tax_totals", "invoice_payments_widget", "amount_residual"] and not group.get("groups")
+        assert [node.get("invisible") for node in group] == [None, "not invoice_payments_widget", None]
+        totals = f"not ({of_record(group.get('invisible'))})"
+    does.append(f"shown.append(({page.get('string')!r}, move.{name}.sorted(lambda line: (line.sequence, line.id)), columns, {added!r}, {totals}))\n")
     tabs += when("        ", page.get("groups"), [page.get("invisible"), field.get("invisible")], does)
 open(f"{out}/account_move_lines.py", "w").write("".join(tabs) + "        return shown\n")
 
@@ -127,10 +134,15 @@ for language in sorted(env["res.lang"].with_context(active_test=False).search([]
                         said[row["src"]] = row["value"]
     for caption, translation in said.items():
         if translation != caption:
-            rows[caption, translation].append(language)
+            rows["account.view_move_form", caption, translation].append(language)
+    # What the templates of the client say: account_payment.xml and tax_totals.xml.
+    said = {message["id"]: message["string"] for message in code_translations.get_web_translations("account", language)["messages"]}
+    for caption in ("Total", "Rounding", "Paid on", "Reversed on", "Exchange Difference"):
+        if said.get(caption, caption) != caption:
+            rows["web:account", caption, said[caption]].append(language)
 with open(f"{out}/account_move_buttons.tsv", "w") as f:
     f.write("# The captions of the buttons, tabs and columns in other languages. By scripts/oracle/export_buttons.py.\nview\tterm\tlanguages\ttranslation\n")
-    for (caption, translation), of in sorted(rows.items()):
+    for (view, caption, translation), of in sorted(rows.items()):
         caption, translation = (json.dumps(t, ensure_ascii=False) for t in (caption, translation))
-        f.write(f"account.view_move_form\t{caption}\t{','.join(of)}\t{translation}\n")
+        f.write(f"{view}\t{caption}\t{','.join(of)}\t{translation}\n")
 print("BUTTONS", len(buttons), "CAPTIONS", len(rows), json.dumps(sorted(captions)))

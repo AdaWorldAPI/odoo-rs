@@ -63,6 +63,13 @@ td a { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
 .lines .subsection td { font-weight: 600; }
 .lines .note td { font-style: italic; }
 
+.totals { width: auto; margin: 10px 0 0 auto; }
+.totals th, .totals td { padding: 4px 8px; border: 0; font: inherit; text-transform: none; letter-spacing: normal; color: inherit; }
+.totals th { text-align: right; }
+.totals tr:hover { background: none; }
+.totals .number:last-child { position: static; background: none; }
+.totals .sum { font-weight: 600; }
+
 .rail { display: flex; flex-direction: column; gap: 4px; min-height: calc(100vh - 48px); padding: 8px 4px; background: var(--card-bg); border-left: 1px solid var(--border); }
 .rail a { padding: 10px 2px; border-radius: 6px; font-size: 11px; text-align: center; text-decoration: none; overflow-wrap: anywhere; color: inherit; }
 .search { display: flex; gap: 8px; margin-bottom: 8px; }

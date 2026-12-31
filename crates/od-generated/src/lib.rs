@@ -70018,12 +70018,12 @@ let mut l_line = p.required("line")?;
 p.finish()?;
 Ok(rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, n::_sequence)?, rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, n::_id)?]))
 })
-}))?, rt::call::load(&l_columns, "columns")?, rt::Value::tuple(vec![rt::Value::str("price_subtotal"), rt::Value::str("price_total")])])))?;
+}))?, rt::call::load(&l_columns, "columns")?, rt::Value::tuple(vec![rt::Value::str("price_subtotal"), rt::Value::str("price_total")]), rt::Value::Bool(!((({ let c21 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, n::_move_type)?; let c22 = rt::Value::tuple(vec![rt::Value::str("out_invoice"), rt::Value::str("out_refund"), rt::Value::str("in_invoice"), rt::Value::str("in_refund"), rt::Value::str("out_receipt"), rt::Value::str("in_receipt")]); !rt::ops::contains(ctx, &c22, &c21)? }) || ({ let c23 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, n::_payment_state)?; let c24 = rt::Value::str("invoicing_legacy"); rt::ops::eq(&c23, &c24)? }))))])))?;
 }
-if ((rt::ops::truth(&rt::call::call(ctx, &rt::call::load(&l_has_groups, "has_groups")?, rt::Args::new().pos(rt::Value::str("account.group_account_readonly")))?)?) && (!((({ let c21 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, n::_payment_state)?; let c22 = rt::Value::str("invoicing_legacy"); rt::ops::eq(&c21, &c22)? }) && ({ let c23 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, n::_move_type)?; let c24 = rt::Value::str("entry"); !rt::ops::eq(&c23, &c24)? }))))) {
+if ((rt::ops::truth(&rt::call::call(ctx, &rt::call::load(&l_has_groups, "has_groups")?, rt::Args::new().pos(rt::Value::str("account.group_account_readonly")))?)?) && (!((({ let c25 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, n::_payment_state)?; let c26 = rt::Value::str("invoicing_legacy"); rt::ops::eq(&c25, &c26)? }) && ({ let c27 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, n::_move_type)?; let c28 = rt::Value::str("entry"); !rt::ops::eq(&c27, &c28)? }))))) {
 l_columns = rt::Value::list(vec![]);
 rt::ops::call_method(ctx, &rt::call::load(&l_columns, "columns")?, n::_append, rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::str("account_id"), rt::Value::str(""), rt::Value::tuple(vec![rt::Value::str("line_section"), rt::Value::str("line_note")]), rt::Value::Bool(false)])))?;
-if !({ let c25 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, n::_move_type)?; let c26 = rt::Value::str("entry"); !rt::ops::eq(&c25, &c26)? }) {
+if !({ let c29 = rt::ops::attr(ctx, &rt::call::load(&l_move, "move")?, n::_move_type)?; let c30 = rt::Value::str("entry"); !rt::ops::eq(&c29, &c30)? }) {
 rt::ops::call_method(ctx, &rt::call::load(&l_columns, "columns")?, n::_append, rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::str("partner_id"), rt::Value::str(""), rt::Value::tuple(vec![]), rt::Value::Bool(false)])))?;
 }
 rt::ops::call_method(ctx, &rt::call::load(&l_columns, "columns")?, n::_append, rt::Args::new().pos(rt::Value::tuple(vec![rt::Value::str("name"), rt::Value::str(""), rt::Value::tuple(vec![]), rt::Value::Bool(false)])))?;
@@ -70037,7 +70037,7 @@ let mut l_line = p.required("line")?;
 p.finish()?;
 Ok(rt::Value::tuple(vec![rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, n::_sequence)?, rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, n::_id)?]))
 })
-}))?, rt::call::load(&l_columns, "columns")?, rt::Value::tuple(vec![])])))?;
+}))?, rt::call::load(&l_columns, "columns")?, rt::Value::tuple(vec![]), rt::Value::Bool(false)])))?;
 }
 return Ok(rt::call::load(&l_shown, "shown")?);
 Ok(rt::Value::None)

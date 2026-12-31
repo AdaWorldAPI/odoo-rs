@@ -67,6 +67,15 @@
 {%- endif %}
 </table>
 </div>
+{%- if !tab.totals.is_empty() %}
+<table class="totals">
+<tbody>
+{%- for total in tab.totals %}
+<tr{% if total.is_sum %} class="sum"{% endif %}><th scope="row">{{ total.caption }}</th><td class="number">{{ total.amount }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+{%- endif %}
 </details>
 {%- endfor %}
 </section>

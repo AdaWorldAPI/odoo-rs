@@ -14,6 +14,7 @@ from lxml import etree
 from odoo import Command
 from odoo.fields import Domain
 from odoo.tools import float_round, format_date, formatLang
+from odoo.tools.translate import code_translations
 
 LINES = 30
 OPENED = 5
@@ -62,6 +63,24 @@ def of_section(lines, at, name):
     return total
 
 
+def totals(move):
+    """ What the client writes below the lines, by tax_totals.xml and account_payment.xml. """
+    messages = {message["id"]: message["string"] for message in code_translations.get_web_translations("account", move.env.lang)["messages"]}
+    said = lambda text: messages.get(text, text)
+    rows, own = [], move.currency_id
+    if taxes := move.tax_totals:
+        for subtotal in taxes["subtotals"]:
+            rows.append([subtotal["name"], own.format(subtotal["base_amount_currency"])])
+            rows += [[group["group_name"], own.format(group["tax_amount_currency"])] for group in subtotal["tax_groups"]]
+        if "cash_rounding_base_amount_currency" in taxes:
+            rows.append([said("Rounding"), own.format(taxes["cash_rounding_base_amount_currency"])])
+        rows.append([said("Total"), own.format(taxes["total_amount_currency"])])
+    for paid in (move.invoice_payments_widget or {"content": []})["content"]:
+        on = f"{said('Reversed on') if paid['is_refund'] else said('Paid on')} {format_date(move.env, paid['date'])}"
+        rows.append([said("Exchange Difference") if paid["is_exchange"] else on, move.env["res.currency"].browse(paid["currency_id"]).format(paid["amount"])])
+    return [*rows, [move.fields_get(["amount_residual"])["amount_residual"]["string"], own.format(move.amount_residual)]]
+
+
 def tabs(move):
     """ The tabs with lines, as the client makes them of the form. """
     form, shown_tabs = etree.fromstring(move.get_view(move.env.ref("account.view_move_form").id, "form")["arch"]), []
@@ -106,6 +125,7 @@ def tabs(move):
         shown_tabs.append({
             "caption": page.get("string"), "columns": [node.get("string") or fields[node.get("name")]["string"] for node in columns],
             "lines": rows, "sums": sums if lines and any(sums) else [],
+            "totals": totals(move) if field.get("name") == "invoice_line_ids" and move.payment_state != "invoicing_legacy" else [],
         })
     return shown_tabs
 
@@ -152,7 +172,7 @@ def of(user, company):
                 "search": arch.find("field[@filter_domain]").get("string"),
                 "filters": [[name, filters[name][0], name in begins] for name in filters],
                 "narrowed": [[chosen, text, moves.search(domain(chosen, text), limit=LINES).ids] for chosen, text in narrowed],
-                "opened": [[move.id, tabs(move)] for move in found[:OPENED]],
+                "opened": [[move.id, tabs(move)] for move in found[:OPENED] | found.filtered("invoice_payments_widget")[:OPENED]],
                 "lines": [[move.id, *(shown(move, node.get("name")) for node in columns)] for move in found],
             })
         for child in env["ir.ui.menu"].search([("parent_id", "=", menu.id)]):

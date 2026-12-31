@@ -76,14 +76,17 @@ for name, word in shelves.items():
         _, half = page(f"{start}{word}?open={id}")
         found = []
         for tab in [] if half is None else half.iterfind(".//details[@class='lines']"):
+            ends = [[text(cell) for cell in row] for row in tab.iterfind(".//table[@class='totals']//tr")]
+            for below in tab.findall(".//table[@class='totals']"):
+                below.drop_tree()
             of_rows = lambda part: [[text(cell) for cell in row.iterfind("td")] for row in tab.iterfind(f".//{part}/tr")]
             found.append({"caption": text(tab.find("summary")), "columns": [text(cell) for cell in tab.iterfind(".//thead//th")],
-                          "lines": of_rows("tbody"), "sums": (of_rows("tfoot") or [[]])[0]})
+                          "lines": of_rows("tbody"), "sums": (of_rows("tfoot") or [[]])[0], "totals": ends})
         plain = lambda cells: [" ".join(cell.split()) for cell in cells]
-        tabs = [{**tab, "lines": [plain(row) for row in tab["lines"]], "sums": plain(tab["sums"])} for tab in tabs]
+        tabs = [{**tab, "lines": [plain(row) for row in tab["lines"]], "sums": plain(tab["sums"]), "totals": [plain(row) for row in tab["totals"]]} for tab in tabs]
         differ(f"the tabs of {id}", [tab["caption"] for tab in tabs], [tab["caption"] for tab in found])
         for tab, other in zip(tabs, found):
-            for part in ("columns", "lines", "sums"):
+            for part in ("columns", "lines", "sums", "totals"):
                 differ(f"the {part} of {tab['caption']} of {id}", tab[part], other[part])
             of_lines += len(tab["lines"])
     for one, other in zip(odoo, lines):
