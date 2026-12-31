@@ -75,6 +75,17 @@ impl Order {
         !matches!(self, Order::Json | Order::None | Order::Unknown)
     }
 
+    /// The order that a statement sorts values of the SQL type `ty` in, where that is
+    /// known: whole numbers have one too, and `false` is before `true`.
+    pub(crate) fn sorts(self, ty: &str) -> Option<Self> {
+        match ty {
+            "smallint" | "integer" | "bigint" => Some(Order::Decimal),
+            // Printed as `f` and `t`.
+            "boolean" => Some(Order::Bytes),
+            _ => self.is_ordered().then_some(self),
+        }
+    }
+
     /// `None` when the two do not compare, or one is no value of the type.
     #[must_use]
     pub fn compare(self, a: &str, b: &str) -> Option<Ordering> {

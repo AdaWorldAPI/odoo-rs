@@ -8,8 +8,9 @@ behind the lanes, or alone, as in Odoo.
                          ┌────────── hot ──────────┐   ┌──── cold ────┐
 od-orm ── rows by id ───►│ od-lanes: one lane per  │   │              │
        ── ids by owner ─►│ column, asked by Quack  │──►│  PostgreSQL  │
-       ── writes ───────►│ noted: no answer any    │──►│  Odoo's own  │
-       ── SQL ──────────►│ more                    │──►│  tables      │
+       ── a search ─────►│ a mask, then its order  │──►│  Odoo's own  │
+       ── writes ───────►│ noted: no answer any    │──►│  tables      │
+       ── SQL ──────────►│ more                    │──►│              │
                          └─────────────────────────┘   └──────────────┘
 ```
 
@@ -38,6 +39,29 @@ does in its `REPEATABLE READ`.
 
 The pages have the lanes one at a time. One that comes meanwhile asks PostgreSQL
 alone, and so does every button.
+
+## A search is a mask
+
+What Odoo looks for, an access rule or the rows of a list, is a condition on records.
+Its compiled code makes that condition and writes it as SQL, here as in Odoo, so none of
+its rules is said a second time. `crates/od-lanes/src/search.rs` reads the statement when
+it is of one table and has only `IN`, `IS NULL`, `IS TRUE`, comparisons, `AND`, `OR`,
+`NOT`, an order by columns, `LIMIT` and `OFFSET`. In the recorded session of
+`od-invoice/tests/fixtures` these are nearly all searches of one table.
+
+- The condition becomes one Quack filter, and that a bit for each record. It has the three
+  values of SQL. `account.move` has two graphs: a condition on both is one mask of each.
+- The order is read from the lanes in place. A column of texts has a rank for each code,
+  worked out when somebody sorts by it first.
+- PostgreSQL answers where the lanes cannot say the same: a table that the session wrote
+  to, a text under a collation other than by bytes, a value of another type than the
+  column, and two rows of which the order does not say which is first.
+
+`crates/od-lanes/tests/search_postgres.rs` asks 3,000 random searches of both, and
+`scripts/oracle/rules_parity.sh` asks Odoo and `od-edit` what nine users, from the
+administrator to one of the portal, find of each model with a class. On a database with
+202 moves both found the same in 494 cases, 86,974 records in all, and refused the same in
+286. 110 are not answered here, and say so: most for want of the compiled model.
 
 ## What a process keeps of the modules, models and rights
 
@@ -72,7 +96,7 @@ or a restart, as in Odoo.
 
 ## What is asked of PostgreSQL all the same
 
-- SQL that Odoo's methods write themselves, and searches.
+- SQL that Odoo's methods write themselves, and searches over more than one table.
 - Many2many lists. They have no class of their own; as relations their place
   would be a cube of `lance-graph-xlog`.
 - `res_partner`, which has more than 64 columns (see [LANES.md](LANES.md); with the
@@ -87,7 +111,7 @@ or a restart, as in Odoo.
    once, when a process starts (lance-graph,
    `split-tunnel-sparse-append-resident-fold.md`). Then the lanes are what is
    true, and PostgreSQL can follow later.
-3. Searches and the many2many lists.
+3. Searches over more than one table, and the many2many lists.
 
 Until the second step PostgreSQL is what is true, and the lanes can be thrown
 away at any time.

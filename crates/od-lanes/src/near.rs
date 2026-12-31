@@ -23,6 +23,7 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Range;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -31,6 +32,7 @@ use postgres::Transaction;
 use serde_json::Value as Json;
 
 use crate::kept::is_kept;
+use crate::search::{self, By, Search};
 use crate::{ident, models, rows, table_of, Error, Lanes, Op, Resident, Slag, Test};
 
 /// So many rows of a table are asked of PostgreSQL before it is read again.
@@ -70,11 +72,17 @@ impl Written {
     }
 }
 
+/// The rank of each code of a column, if its texts have an order that is known.
+type Ranks = Option<Arc<Vec<u32>>>;
+
 struct Placed {
     /// One for each graph that the table has.
     parts: Vec<Resident>,
     /// The id at each position.
     ids: Vec<i64>,
+    /// By part and column, the rank of each code in the order of its texts, where that is
+    /// known. It is worked out when somebody sorts by the column first.
+    ranks: RefCell<BTreeMap<(usize, usize), Ranks>>,
 }
 
 impl Placed {
@@ -84,6 +92,112 @@ impl Placed {
         let mut parts = self.parts.iter().enumerate();
         parts.find_map(|(n, part)| Some((n, in_part(part)?)))
     }
+
+    /// The rows for which `test` is true, a bit for each. Where the columns are in more
+    /// than one graph, each part of the test is asked of its own.
+    fn mask(&self, test: &Test) -> Option<Vec<u64>> {
+        if !test.has_constant() {
+            let mut parts = self.parts.iter();
+            if let Some(kept) = parts.find_map(|part| part.keep(test).ok()) {
+                return Some(kept);
+            }
+        }
+        let words = self.ids.len().div_ceil(64);
+        let of = |tests: &[Test], from: u64, with: fn(u64, u64) -> u64| {
+            let mut all = vec![from; words];
+            for test in tests {
+                let one = self.mask(test)?;
+                for (word, other) in all.iter_mut().zip(one) {
+                    *word = with(*word, other);
+                }
+            }
+            Some(all)
+        };
+        match test {
+            Test::All(tests) => of(tests, u64::MAX, |a, b| a & b),
+            Test::Any(tests) => of(tests, 0, |a, b| a | b),
+            // What it is not true for may be NULL, so it goes inwards, as it may with
+            // three values too.
+            Test::Not(test) => {
+                let not = |tests: &[Test]| -> Vec<Test> {
+                    let not = |test: &Test| Test::Not(Box::new(test.clone()));
+                    tests.iter().map(not).collect()
+                };
+                match &**test {
+                    Test::All(tests) => self.mask(&Test::Any(not(tests))),
+                    Test::Any(tests) => self.mask(&Test::All(not(tests))),
+                    Test::Not(test) => self.mask(test),
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
+    /// The positions of a mask, which ascend with the ids.
+    fn positions(&self, mask: &[u64]) -> Vec<usize> {
+        let (mut all, rows) = (Vec::new(), self.ids.len());
+        for (word, at) in mask.iter().zip((0..rows).step_by(64)) {
+            let mut bits = *word;
+            while bits != 0 {
+                all.push(at + bits.trailing_zeros() as usize);
+                bits &= bits - 1;
+            }
+        }
+        // The last word may have bits for rows that are not there.
+        all.truncate(all.partition_point(|at| *at < rows));
+        all
+    }
+
+    /// The ids at some positions in the order that is asked for, and of these the ones
+    /// in `range`. `None` where the order is not known, or where it leaves open which
+    /// rows these are.
+    fn sorted(&self, mut at: Vec<usize>, by: &[By], range: Range<usize>) -> Option<Vec<i64>> {
+        let range = range.start.min(at.len())..range.end.min(at.len());
+        let ids = |at: &[usize]| Some(at.iter().map(|at| self.ids[*at]).collect());
+        // The ids decide: what comes after them says nothing.
+        let of_id = by.iter().position(|by| by.column == "id");
+        let id_descends = of_id.map(|of_id| by[of_id].descends);
+        let before = &by[..of_id.unwrap_or(by.len())];
+        if at.len() < 2 || before.is_empty() {
+            if at.len() > 1 && id_descends? {
+                at.reverse();
+            }
+            return ids(&at[range]);
+        }
+        let mut columns = Vec::new();
+        for by in before {
+            let place = self.at(&by.column)?;
+            let mut ranks = self.ranks.borrow_mut();
+            let part = &self.parts[place.0];
+            let ranks = ranks
+                .entry(place)
+                .or_insert_with(|| part.ranks(place.1).map(Arc::new));
+            columns.push((by, part.placed(place.1, ranks.clone()?)?));
+        }
+        let key = |at: usize| -> Vec<(u8, i64)> {
+            let one = |(by, column): &(&By, crate::question::Column<'_>)| match column.at(at) {
+                None => (if by.nulls_first { 0 } else { 2 }, 0),
+                Some(value) => (1, if by.descends { -value } else { value }),
+            };
+            columns.iter().map(one).collect()
+        };
+        let mut keyed: Vec<(Vec<(u8, i64)>, usize)> = at.iter().map(|at| (key(*at), *at)).collect();
+        match id_descends {
+            Some(true) => keyed.sort_unstable_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1))),
+            _ => keyed.sort_unstable(),
+        }
+        if id_descends.is_none() {
+            // A row that is as good as one of these is not told from it.
+            let last = range.end.min(keyed.len() - 1);
+            let mut pairs = range.start.max(1)..=last;
+            if !range.is_empty() && pairs.any(|at| keyed[at - 1].0 == keyed[at].0) {
+                return None;
+            }
+        }
+        at = keyed.into_iter().map(|(_, at)| at).collect();
+        ids(&at[range])
+    }
 }
 
 /// What was answered here, and what was not.
@@ -91,6 +205,8 @@ impl Placed {
 pub struct Counts {
     /// Questions that the lanes answered.
     pub near: u64,
+    /// Of these, searches: by a condition, in an order.
+    pub searched: u64,
     /// Of these, compared with PostgreSQL.
     pub compared: u64,
     /// Statements that PostgreSQL ran.
@@ -140,6 +256,11 @@ impl Hot {
             compare,
             ..Self::default()
         }
+    }
+
+    /// The next session begins with this table, as if somebody had asked for it.
+    pub fn wants(&self, table: &str) {
+        self.wanted.borrow_mut().insert(table.to_owned());
     }
 
     /// Begin a session, whose transaction is `REPEATABLE READ`: reads what the
@@ -193,7 +314,8 @@ impl Hot {
             let ids: Vec<i64> = ids.filter_map(|id| id.parse().ok()).collect();
             self.counts.read += 1;
             let parts = vec![resident];
-            self.tables.insert(table, Placed { parts, ids });
+            let ranks = RefCell::default();
+            self.tables.insert(table, Placed { parts, ids, ranks });
         }
         Ok(())
     }
@@ -307,16 +429,31 @@ impl Hot {
         let test = Test::Is(column.to_owned(), Op::Eq, owner.to_string());
         let (part, _) = placed.at(column)?;
         let kept = placed.parts[part].keep(&test).ok()?;
-        let is_kept = |at: usize| {
-            kept.get(at / 64)
-                .is_some_and(|word| word >> (at % 64) & 1 == 1)
-        };
-        let ids = placed.ids.iter().enumerate();
         Some(
-            ids.filter(|(at, _)| is_kept(*at))
-                .map(|(_, id)| *id)
+            placed
+                .positions(&kept)
+                .into_iter()
+                .map(|at| placed.ids[at])
                 .collect(),
         )
+    }
+
+    /// The rows that a search finds, in its order.
+    fn found(&self, search: &Search) -> Option<Vec<i64>> {
+        // A row that was written may be found now, or no longer.
+        let any = |written: &Written| *written != Written::default();
+        let placed = self.table(&search.table, any)?;
+        for (column, ty) in &search.typed {
+            let (part, at) = placed.at(column)?;
+            if !placed.parts[part].columns[at].is_of(ty) {
+                return None;
+            }
+        }
+        let at = placed.positions(&placed.mask(&search.test)?);
+        let end = search
+            .limit
+            .map_or(usize::MAX, |limit| search.offset.saturating_add(limit));
+        placed.sorted(at, &search.by, search.offset..end)
     }
 
     fn write(&mut self, table: &str, written: &Written) {
@@ -498,6 +635,17 @@ impl Tiers {
             message: format!("the lanes have {near:?} of {what}, and PostgreSQL {far:?}"),
         })
     }
+
+    /// The ids that a statement asked for, from the lanes.
+    fn answered(&self, table: &str, found: Vec<i64>, sql: &str) -> Result<Rows, Failure> {
+        self.hot()?.counts.near += 1;
+        self.compared(table, &found, sql, ids_of)?;
+        let names = found.first().map(|_| "id".to_owned());
+        Ok(Rows {
+            names: names.into_iter().collect(),
+            rows: found.into_iter().map(|id| vec![Cell::Int(id)]).collect(),
+        })
+    }
 }
 
 fn numbers(ids: &[i64]) -> String {
@@ -518,13 +666,13 @@ impl Database for Tiers {
         if let Some((table, ids)) = asks_for_ids(sql) {
             let there = self.hot()?.there(table, &ids);
             if let Some(found) = there {
-                self.hot()?.counts.near += 1;
-                self.compared(table, &found, sql, ids_of)?;
-                let names = found.first().map(|_| "id".to_owned());
-                return Ok(Rows {
-                    names: names.into_iter().collect(),
-                    rows: found.into_iter().map(|id| vec![Cell::Int(id)]).collect(),
-                });
+                return self.answered(table, found, sql);
+            }
+        } else if let Some(search) = search::read(sql) {
+            let found = self.hot()?.found(&search);
+            if let Some(found) = found {
+                self.hot()?.counts.searched += 1;
+                return self.answered(&search.table, found, sql);
             }
         }
         if sql.starts_with("RELEASE ") {
