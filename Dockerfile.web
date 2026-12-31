@@ -4,10 +4,10 @@
 FROM rust:1.99.0-bookworm AS builder
 WORKDIR /build
 COPY . .
-# The compiled methods are one large crate: a lower level and many units keep the
-# build within the memory of a small builder.
-ENV CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
-RUN cargo build --release -p od-web --bin od-web
+# The compiled methods are one large crate: a lower level for it, and many units, keep
+# the build within the memory of a small builder.
+ENV CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+RUN cargo build --release --config 'profile.release.package.od-generated.opt-level=1' -p od-web --bin od-web
 
 FROM debian:bookworm-slim AS runtime
 RUN useradd --system --no-create-home odoo-web

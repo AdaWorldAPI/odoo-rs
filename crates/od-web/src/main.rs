@@ -4,6 +4,10 @@ use std::process::ExitCode;
 
 use od_web::{app, Settings};
 
+/// The values of Python's kind that a page is made with are many and small.
+#[global_allocator]
+static MEMORY: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 #[tokio::main]
 async fn main() -> ExitCode {
     match serve().await {
