@@ -47,6 +47,28 @@
 </div>
 {%- endif %}
 {{ form|safe }}
+{%- for tab in tabs %}
+<details class="lines"{% if loop.first %} open{% endif %}>
+<summary>{{ tab.caption }}</summary>
+<div class="list">
+<table>
+<thead><tr>{% for column in tab.columns %}<th{% if column.number %} class="number"{% endif %}>{{ column.text }}</th>{% endfor %}</tr></thead>
+<tbody>
+{%- for (class, cells) in tab.lines %}
+<tr{% if !class.is_empty() %} class="{{ class }}"{% endif %}>
+{%- for cell in cells -%}
+<td{% if cell.number %} class="number"{% endif %}{% if cell.span > 1 %} colspan="{{ cell.span }}"{% endif %}>{{ cell.text }}</td>
+{%- endfor -%}
+</tr>
+{%- endfor %}
+</tbody>
+{%- if !tab.sums.is_empty() %}
+<tfoot><tr>{% for cell in tab.sums %}<td{% if cell.number %} class="number"{% endif %}>{{ cell.text }}</td>{% endfor %}</tr></tfoot>
+{%- endif %}
+</table>
+</div>
+</details>
+{%- endfor %}
 </section>
 <section class="preview" aria-label="Voransicht">
 {%- match document %}

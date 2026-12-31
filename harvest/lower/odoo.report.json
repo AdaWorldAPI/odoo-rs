@@ -3,6 +3,8 @@
   "roots": [
     "odoo.orm.fields.Field._description_type",
     "odoo.orm.fields_numeric.Monetary._description_currency_field",
+    "odoo.orm.fields_numeric.Float._description_digits",
+    "odoo.orm.fields_numeric.Float._description_min_display_digits",
     "mail.thread._compute_field_value",
     "account.account.tag._compute_display_name",
     "mail.message._compute_account_audit_log_move_id",
@@ -775,6 +777,7 @@
   "named": [
     "ir.actions.report._render_qweb_html",
     "ir.ui.view._move_buttons",
+    "ir.ui.view._move_lines",
     "ir.ui.view._question",
     "ir.ui.view._payment_window",
     "ir.ui.view._reversal_window",
@@ -988,7 +991,7 @@
     "ir.actions.report._render_qweb_html",
     "mail.render.mixin._render_field"
   ],
-  "lowered": 4340,
+  "lowered": 4343,
   "not_lowered": 122,
   "units": {
     "odoo::_unknown::_description@get": "odoo/addons/base/models/ir_model.py:212-212",
@@ -3243,6 +3246,7 @@
     "odoo::ir.ui.view::_inverse_arch_base": "odoo/addons/base/models/ir_ui_view.py:274-277",
     "odoo::ir.ui.view::_inverse_compute_model_id": "odoo/addons/base/models/ir_ui_view.py:318-320",
     "odoo::ir.ui.view::_move_buttons": "harvest/views/account_move_buttons.py:8-49",
+    "odoo::ir.ui.view::_move_lines": "harvest/views/account_move_lines.py:8-41",
     "odoo::ir.ui.view::_name@get": "odoo/addons/base/models/ir_ui_view.py:140-140",
     "odoo::ir.ui.view::_order@get": "odoo/addons/base/models/ir_ui_view.py:142-142",
     "odoo::ir.ui.view::_payment_window": "harvest/views/account_payment_register.py:8-31",
@@ -4127,6 +4131,8 @@
     "odoo::odoo.orm.fields_misc.Json::type": "odoo/orm/fields_misc.py:64-64",
     "odoo::odoo.orm.fields_numeric.Float::__init__": "odoo/orm/fields_numeric.py:114-123",
     "odoo::odoo.orm.fields_numeric.Float::_column_type": "odoo/orm/fields_numeric.py:125-133",
+    "odoo::odoo.orm.fields_numeric.Float::_description_digits": "odoo/orm/fields_numeric.py:150-151",
+    "odoo::odoo.orm.fields_numeric.Float::_description_min_display_digits": "odoo/orm/fields_numeric.py:153-154",
     "odoo::odoo.orm.fields_numeric.Float::_digits": "odoo/orm/fields_numeric.py:109-109",
     "odoo::odoo.orm.fields_numeric.Float::_min_display_digits": "odoo/orm/fields_numeric.py:110-110",
     "odoo::odoo.orm.fields_numeric.Float::convert_to_cache": "odoo/orm/fields_numeric.py:166-170",

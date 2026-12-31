@@ -12,6 +12,7 @@ use serde_json::Value as Json;
 
 use crate::behaviour::at;
 use crate::buttons::{self, Button};
+use crate::lines::{self, Tab};
 use crate::menus::{self, Menu};
 use crate::{within, Context, Done, Session, MOVE};
 
@@ -142,6 +143,8 @@ pub struct Page {
     pub menus: Vec<Menu>,
     pub listed: Listed,
     pub open: Option<Listed>,
+    /// The tabs with the lines of that one.
+    pub tabs: Vec<Tab>,
     pub buttons: Vec<Button>,
     /// Whether Odoo has an electronic invoice for the one that is open.
     pub electronic: bool,
@@ -214,6 +217,10 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             }
             _ => Vec::new(),
         };
+        let tabs = match (&open, wanted.open) {
+            (Some(_), Some(id)) => lines::of_session(session, &session.records(MOVE, &[id]))?,
+            _ => Vec::new(),
+        };
         let electronic = match (&open, wanted.open) {
             (Some(_), Some(id)) => has_electronic(session, &session.records(MOVE, &[id]))?,
             _ => false,
@@ -222,6 +229,7 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             menus,
             listed,
             open,
+            tabs,
             buttons,
             electronic,
         }))
@@ -277,10 +285,14 @@ pub fn document(
 /// What Odoo's `fields_get` says of the fields, in the language of the user.
 pub(crate) fn labels(session: &Session, model: &str, fields: &[&str]) -> R<Vec<Named>> {
     let all = |of: &[&str]| Value::list(of.iter().map(|name| Value::str(*name)).collect());
-    let asked =
-        Args::new()
-            .pos(all(fields))
-            .pos(all(&["type", "string", "selection", "currency_field"]));
+    let asked = Args::new().pos(all(fields)).pos(all(&[
+        "type",
+        "string",
+        "selection",
+        "currency_field",
+        "digits",
+        "min_display_digits",
+    ]));
     let said = session.call(&session.records(model, &[]), "fields_get", asked)?;
     let Value::Dict(said) = &said else {
         return Err(unexpected("a description", &said));
@@ -325,6 +337,11 @@ pub(crate) fn labels(session: &Session, model: &str, fields: &[&str]) -> R<Vec<N
                 _ => String::new(),
             },
             readonly: own("readonly")?.is_some_and(|is| is.truthy()),
+            digits: match of.get(&Value::str("digits")) {
+                Some(Value::Tuple(digits)) => digits.last().and_then(count),
+                _ => None,
+            },
+            at_least: of.get(&Value::str("min_display_digits")).and_then(count),
         })
     };
     fields.iter().map(one).collect()
@@ -338,6 +355,57 @@ pub(crate) struct Named {
     /// The model that a relation leads to.
     pub comodel: String,
     pub readonly: bool,
+    /// How many digits a number has after its point, or how many at least.
+    digits: Option<usize>,
+    at_least: Option<usize>,
+}
+
+fn count(of: &Value) -> Option<usize> {
+    match of {
+        Value::Int(of) => usize::try_from(*of).ok(),
+        _ => None,
+    }
+}
+
+impl Named {
+    /// A number as `formatFloat` of Odoo's client has it: with the digits of the field, or
+    /// as many as it takes, up to six. A half goes away from zero, which `formatLang` does
+    /// not do by itself.
+    fn number(&self, session: &Session, value: f64) -> R<String> {
+        let before = match value.abs() {
+            0.0 => 1,
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            value => (value.log10().floor() as i64 + 1).max(0) as usize,
+        };
+        let most = match (self.digits, self.at_least) {
+            (Some(digits), _) => digits,
+            (None, Some(1..)) => 6,
+            _ => 2,
+        };
+        let most = most.min(14usize.saturating_sub(before));
+        let at_least = self.at_least.filter(|digits| *digits > 0).unwrap_or(most);
+        let digits = |of: usize| Value::Int(i64::try_from(of).unwrap_or(0));
+        let asked = Args::new()
+            .pos(Value::Float(value))
+            .kw("precision_digits", digits(most))
+            .kw("rounding_method", Value::str("HALF-UP"));
+        let rounded = od_generated::odoo_tools_float_utils__float_round(&session.ctx, asked)?;
+        let Value::Float(value) = rounded else {
+            return Err(unexpected("a number", &rounded));
+        };
+        let shown = format!("{value:.most$}");
+        let needed = shown
+            .split_once('.')
+            .map_or(0, |(_, part)| part.trim_end_matches('0').len());
+        let asked = Args::new()
+            .pos(Value::Env(session.store.env()))
+            .pos(rounded)
+            .pos(digits(needed.max(at_least)));
+        text(&od_generated::odoo_tools_misc__formatLang(
+            &session.ctx,
+            asked,
+        )?)
+    }
 }
 
 /// What a field of a record shows.
@@ -364,6 +432,7 @@ pub(crate) fn show(session: &Session, record: &Value, of: &Named) -> R<String> {
                 false => ruff_python_polyfill::format::str(&value),
             }
         }
+        Value::Float(number) => of.number(session, *number)?,
         Value::Date(_) => {
             // As the language of the user writes it.
             let env = Value::Env(session.store.env());

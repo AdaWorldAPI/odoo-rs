@@ -1,5 +1,6 @@
-# Writes the buttons of a form that call a method, with when Odoo shows each, as
-# Python for ruff to compile, and their captions in every language as a table.
+# Writes the buttons of a form that call a method, with when Odoo shows each, and the
+# lists of lines in its tabs, with the columns that nobody has to ask for, as Python for
+# ruff to compile, and their captions in every language as a table.
 #
 # Run through `odoo-bin shell`. BUTTONS_OUT is the directory. The conditions are
 # those of the view with what the installed addons make of it. The web client
@@ -23,7 +24,12 @@ for button in form._get_combined_arch().iterfind(".//header//button[@type='objec
 
 class OfRecord(ast.NodeTransformer):
     """ The names of a condition are fields of the record. One that another addon
-    adds comes with what that makes of the view, and is not there without it. """
+    adds comes with what that makes of the view, and is not there without it. For a line
+    the record is its `parent`. """
+    def visit_Attribute(self, node):
+        assert isinstance(node.value, ast.Name) and node.value.id == "parent", ast.unparse(node)
+        return self.visit_Name(ast.Name(node.attr))
+
     def visit_Name(self, node):
         field = env[MODEL]._fields[node.id]
         of_record = f"move.{field.name}"
@@ -32,20 +38,83 @@ class OfRecord(ast.NodeTransformer):
         return ast.parse(of_record, mode="eval").body
 
 
+def of_record(condition):
+    return ast.unparse(OfRecord().visit(ast.parse(" ".join(condition.split()), mode="eval")))
+
+
 lines = [
     f"# The buttons of the form of {MODEL}, as Odoo 19.0 at {os.environ['ODOO_REVISION']} shows them. By scripts/oracle/export_buttons.py.\n",
     "from odoo import models\n\n\n", "class IrUiView(models.Model):\n", "    _inherit = 'ir.ui.view'\n\n",
     "    def _move_buttons(self, move):\n", "        has_groups = self.env.user.has_groups\n", "        shown = []\n",
 ]
 for name, caption, invisible, groups, context, confirm in buttons:
-    unless = ast.unparse(OfRecord().visit(ast.parse(" ".join(invisible.split()), mode="eval")))
+    unless = of_record(invisible)
     of_groups = f"has_groups({groups!r}) and " if groups else ""
     lines += [f"        if {of_groups}not ({unless}):\n", f"            shown.append(({name!r}, {caption!r}, {ast.literal_eval(context)!r}, {confirm!r}))\n"]
 out = os.environ["BUTTONS_OUT"]
 open(f"{out}/account_move_buttons.py", "w").write("".join(lines) + "        return shown\n")
 
+# What product_label_section_and_note_field_o2m.js makes of `optional="conditional"`.
+BILLS, INVOICES = ("in_invoice", "in_refund", "in_receipt"), ("out_invoice", "out_refund", "out_receipt")
+
+
+def conditional(name):
+    hidden = f"move_type in {INVOICES} and not is_sale_installed"
+    return f"(move_type in {BILLS} or {hidden})" if name == "product_id" else f"({hidden})"
+
+
+def hidden_for(condition):
+    """ The kinds of a line for which its cell is empty. """
+    if not condition:
+        return ()
+    test = ast.parse(condition, mode="eval").body
+    assert isinstance(test.left, ast.Name) and test.left.id == "display_type" and isinstance(test.ops[0], ast.In), condition
+    return ast.literal_eval(test.comparators[0])
+
+
+def when(indent, groups, hidden, does):
+    """ What is done where somebody sees it. """
+    parts = [f"has_groups({groups!r})"] if groups else []
+    unless = " or ".join(f"({one})" for one in hidden if one)
+    parts += [f"not ({of_record(unless)})"] if unless else []
+    if not parts:
+        return [indent + line for line in does]
+    return [f"{indent}if {' and '.join(parts)}:\n", *(f"{indent}    {line}" for line in does)]
+
+
+tabs = [
+    f"# The lists of lines in the form of {MODEL}, as Odoo 19.0 at {os.environ['ODOO_REVISION']} shows them. By scripts/oracle/export_buttons.py.\n",
+    "from odoo import models\n\n\n", "class IrUiView(models.Model):\n", "    _inherit = 'ir.ui.view'\n\n",
+    "    def _move_lines(self, move):\n", "        has_groups = self.env.user.has_groups\n", "        shown = []\n",
+]
+of_tabs = set()
+arch = form._get_combined_arch()
+form._postprocess_debug_to_cache(arch)
+for name in ("invoice_line_ids", "line_ids"):
+    page = arch.find(f".//notebook/page/field[@name='{name}']/..")
+    field = page.find(f"field[@name='{name}']")
+    view = field.find("list")
+    # In this order, which is not that of the model.
+    assert view.get("default_order") == "sequence, id"
+    does = ["columns = []\n"]
+    of_tabs.add(page.get("string"))
+    for column in view.iterfind("field"):
+        hidden, optional = " ".join((column.get("column_invisible") or "").split()), column.get("optional")
+        if hidden == "True" or optional == "hide" or column.get("widget") in ("handle", "analytic_distribution") or column.get("__debug__") == "True":
+            continue
+        assert optional in (None, "show", "conditional"), optional
+        if column.get("string"):
+            of_tabs.add(column.get("string"))
+        said = (column.get("name"), column.get("string") or "", hidden_for(column.get("invisible")), bool(column.get("sum")))
+        unless = conditional(column.get("name")) if optional == "conditional" else ""
+        does += when("", column.get("groups"), [hidden, unless], [f"columns.append({said!r})\n"])
+    added = tuple(filter(None, field.get("aggregated_fields", "").split(",")))
+    does.append(f"shown.append(({page.get('string')!r}, move.{name}.sorted(lambda line: (line.sequence, line.id)), columns, {added!r}))\n")
+    tabs += when("        ", page.get("groups"), [page.get("invisible"), field.get("invisible")], does)
+open(f"{out}/account_move_lines.py", "w").write("".join(tabs) + "        return shown\n")
+
 # The captions as the addons of the view translate them.
-captions = {text for button in buttons for text in (button[1], button[-1]) if text}
+captions = of_tabs | {text for button in buttons for text in (button[1], button[-1]) if text}
 views = set((form | form._get_inheriting_views()).get_external_id().values()) - {""}
 rows = collections.defaultdict(list)
 for language in sorted(env["res.lang"].with_context(active_test=False).search([]).mapped("code")):
@@ -60,7 +129,7 @@ for language in sorted(env["res.lang"].with_context(active_test=False).search([]
         if translation != caption:
             rows[caption, translation].append(language)
 with open(f"{out}/account_move_buttons.tsv", "w") as f:
-    f.write("# The captions of the buttons in other languages. By scripts/oracle/export_buttons.py.\nview\tterm\tlanguages\ttranslation\n")
+    f.write("# The captions of the buttons, tabs and columns in other languages. By scripts/oracle/export_buttons.py.\nview\tterm\tlanguages\ttranslation\n")
     for (caption, translation), of in sorted(rows.items()):
         caption, translation = (json.dumps(t, ensure_ascii=False) for t in (caption, translation))
         f.write(f"account.view_move_form\t{caption}\t{','.join(of)}\t{translation}\n")

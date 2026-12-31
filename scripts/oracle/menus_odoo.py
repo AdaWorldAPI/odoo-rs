@@ -3,16 +3,20 @@
 # `odoo-bin shell` on a copy of a database, by menus_parity.sh. What the client does with
 # the menu and an action is done here once more: it takes the menus that are visible, the
 # view for the context of the action, and the domain with the filters that it sets. Then
-# somebody chooses other filters, one and two at a time, and looks for texts.
+# somebody chooses other filters, one and two at a time, and looks for texts, and opens
+# some of the moves, whose form has lines in its tabs.
 import ast
 import json
+import math
+from types import SimpleNamespace
 
 from lxml import etree
 from odoo import Command
 from odoo.fields import Domain
-from odoo.tools import format_date
+from odoo.tools import float_round, format_date, formatLang
 
 LINES = 30
+OPENED = 5
 MOVE = "account.move"
 
 
@@ -26,7 +30,84 @@ def shown(record, name):
         return record[field.get_currency_field(record)].format(value)
     if field.type == "selection":
         return dict(field._description_selection(record.env)).get(value, "")
+    if field.type == "many2many":
+        return ", ".join(value.mapped("display_name"))
+    if field.type == "float":
+        return number(record.env, value, field)
     return value or ""
+
+
+def number(env, value, field):
+    """ As `formatFloat` of the web client: the digits of the field, or as many as it
+    takes, up to six and to what a float has, with a half away from zero. """
+    digits, least = field.get_digits(env), field.get_min_display_digits(env)
+    most = digits[1] if digits else 6 if least else 2
+    most = min(most, max(14 - (math.floor(math.log10(abs(value))) + 1 if value else 1), 0))
+    value = float_round(value, precision_digits=most, rounding_method="HALF-UP")
+    after = f"{value:.{most}f}".partition(".")[2].rstrip("0")
+    return formatLang(env, value, digits=max(len(after), least or most))
+
+
+NOTES = ("line_section", "line_subsection", "line_note")
+
+
+def of_section(lines, at, name):
+    """ What a section adds up, as `getFormattedValue` of the web client. """
+    ends = NOTES[:1] if lines[at].display_type == "line_section" else NOTES[:2]
+    total = 0
+    for line in lines[at + 1:]:
+        if line.display_type in ends:
+            break
+        total += line[name] if line.display_type != "line_subsection" else 0
+    return total
+
+
+def tabs(move):
+    """ The tabs with lines, as the client makes them of the form. """
+    form, shown_tabs = etree.fromstring(move.get_view(move.env.ref("account.view_move_form").id, "form")["arch"]), []
+    fields, own = move.line_ids.fields_get(attributes=["string"]), {name: move[name] for name in ("move_type", "state", "payment_state", "company_price_include", "is_sale_installed")}
+    bill, invoice = (move.move_type in [f"{way}_{kind}" for kind in ("invoice", "refund", "receipt")] for way in ("in", "out"))
+    for page in form.iterfind(".//notebook/page"):
+        field = next((node for node in page.iterfind("field") if node.get("name") in ("invoice_line_ids", "line_ids")), None)
+        if field is None or any(eval(node.get("invisible") or "False", {}, own) for node in (page, field)):
+            continue
+        columns = []
+        for node in field.find("list").iterfind("field"):
+            optional = node.get("optional")
+            if optional == "conditional":
+                optional = "hide" if bill and node.get("name") == "product_id" or invoice and not move.is_sale_installed else "show"
+            # What the analytic widget shows is not here yet.
+            if optional == "hide" or node.get("widget") in ("handle", "analytic_distribution") or eval(node.get("column_invisible") or "False", {"parent": SimpleNamespace(**own), "context": {}}):
+                continue
+            columns.append(node)
+        names, added = [node.get("name") for node in columns], [name for name in (field.get("aggregated_fields") or "").split(",") if name]
+        title = "product_id" if "product_id" in names else "name"
+        if title == "product_id":
+            columns = [node for node in columns if node.get("name") != "name"]
+        lines, rows = move[field.get("name")].sorted("sequence, id"), []
+        for at, line in enumerate(lines):
+            row = []
+            for node in columns:
+                name = node.get("name")
+                if added and line.display_type in NOTES:
+                    if name == title:
+                        row.append(line.name or "")
+                    elif name in added and line.display_type != "line_note":
+                        row.append(line.currency_id.format(of_section(lines, at, name)))
+                elif eval(node.get("invisible") or "False", {}, {"display_type": line.display_type}):
+                    row.append("")
+                elif name == "product_id":
+                    product = line.product_id.display_name or ""
+                    row.append(f"{product} {(line.name or '').replace(product, '', 1)}")
+                else:
+                    row.append(shown(line, name))
+            rows.append(row)
+        sums = [move.company_currency_id.format(sum(lines.mapped(node.get("name")))) if node.get("sum") else "" for node in columns]
+        shown_tabs.append({
+            "caption": page.get("string"), "columns": [node.get("string") or fields[node.get("name")]["string"] for node in columns],
+            "lines": rows, "sums": sums if lines and any(sums) else [],
+        })
+    return shown_tabs
 
 
 def of(user, company):
@@ -71,6 +152,7 @@ def of(user, company):
                 "search": arch.find("field[@filter_domain]").get("string"),
                 "filters": [[name, filters[name][0], name in begins] for name in filters],
                 "narrowed": [[chosen, text, moves.search(domain(chosen, text), limit=LINES).ids] for chosen, text in narrowed],
+                "opened": [[move.id, tabs(move)] for move in found[:OPENED]],
                 "lines": [[move.id, *(shown(move, node.get("name")) for node in columns)] for move in found],
             })
         for child in env["ir.ui.menu"].search([("parent_id", "=", menu.id)]):
@@ -85,12 +167,40 @@ company = env[MOVE].search([], limit=1).company_id
 languages = [code for code, _ in env["res.lang"].get_installed()]
 # What Odoo's source says in them, which a language that was only switched on has not got.
 env["ir.module.module"].search([("state", "=", "installed")])._update_translations(languages, True)
+# Lines of every kind, in a move that is the first of its list.
+some = env[MOVE].search([("move_type", "=", "out_invoice"), ("company_id", "=", company.id), ("invoice_line_ids.tax_ids", "!=", False)], limit=1)
+product = env["product.product"].create({"name": "Regal", "default_code": "R 1"})
+for kind in ("out_invoice", "in_invoice"):
+    account = env["account.account"].search([("company_ids", "parent_of", company.ids), ("account_type", "=", "income" if kind == "out_invoice" else "expense")], limit=1)
+
+    def line(name, **values):
+        return Command.create({"name": name, **values, **({} if "display_type" in values else {"account_id": account.id})})
+
+    tax = env["account.tax"].search([("company_id", "=", company.id), ("type_tax_use", "=", "sale" if kind == "out_invoice" else "purchase")], limit=2)
+    env[MOVE].create({
+        "move_type": kind, "partner_id": some.partner_id.id, "invoice_date": "2099-01-01", "company_id": company.id,
+        "invoice_line_ids": [
+            line("vor allem", price_unit=1234.5678, quantity=2),
+            line("Montage", display_type="line_section"),
+            line(False, product_id=product.id, price_unit=10, quantity=1.25, tax_ids=[Command.set(tax.ids)]),
+            line("erster Teil <b>", display_type="line_subsection"),
+            line("Anfahrt\nund zurück", price_unit=0.123456, quantity=1000, tax_ids=[Command.clear()]),
+            line("bitte klingeln", display_type="line_note"),
+            line("zweiter Teil", display_type="line_subsection"),
+            line("Nachlass", price_unit=-5.5, quantity=1),
+            line("genau die Hälfte", price_unit=1.0078125, quantity=1),
+            line("mehr Stellen als eine Zahl hat", price_unit=100000000.123456, quantity=1),
+            line("Material", display_type="line_section"),
+            line(False, product_id=product.id, price_unit=99999.999999, quantity=3),
+        ],
+    })
+
 users = []
-for number, groups in enumerate([["group_account_invoice"], ["group_account_manager"], ["group_account_readonly"], ["group_account_user"], ["group_account_readonly", "base.group_multi_company"]]):
+for number_of, groups in enumerate([["group_account_invoice"], ["group_account_manager"], ["group_account_readonly"], ["group_account_user"], ["group_account_readonly", "base.group_multi_company"]]):
     groups = [env.ref(group if "." in group else f"account.{group}").id for group in ["base.group_user", *groups]]
     users.append(env["res.users"].create({
-        "name": f"menus {number}", "login": f"menus_{number}", "company_id": company.id, "company_ids": [Command.set(company.ids)],
-        "group_ids": [Command.set(groups)], "lang": languages[number % len(languages)],
+        "name": f"menus {number_of}", "login": f"menus_{number_of}", "company_id": company.id, "company_ids": [Command.set(company.ids)],
+        "group_ids": [Command.set(groups)], "lang": languages[number_of % len(languages)],
     }))
 env.cr.commit()
 for user in users:
