@@ -13,7 +13,7 @@ use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Records, Va
 use serde_json::{json, Map, Value as Json};
 
 use super::{plain, single, Held, Place, Row, Slot, State, Store};
-use crate::columns::{Record, Table, Tables};
+use crate::columns::{Record, Table, Tables, Values};
 use crate::database::{bound, decode_json, quoted, Cell, Database, Links, NearRow, Rows};
 use crate::registry::{Dependent, Field};
 
@@ -27,6 +27,9 @@ const SUPERUSER: i64 = 1;
 
 /// By model, record and field. `None` is NULL.
 type Kept = Tables<(), Option<Value>>;
+
+/// The type of each column of a table.
+type Types = BTreeMap<String, String>;
 
 /// Defaults as JSON, by model and field.
 type Defaults = BTreeMap<(String, String), Json>;
@@ -43,7 +46,7 @@ pub(super) struct Live {
     /// How many savepoints of `cr.savepoint()` are open.
     pub(super) savepoints: Flag<usize>,
     /// By table, the type of each column.
-    columns: OnceCell<BTreeMap<String, BTreeMap<String, String>>>,
+    columns: OnceCell<BTreeMap<String, Types>>,
     /// What the database has of each record, as far as it was read.
     kept: RefCell<Kept>,
     /// Of which owners all lines are loaded: their model, the field that leads
@@ -349,7 +352,7 @@ impl Live {
     }
 
     /// The columns of a model's table, `None` when it has none.
-    pub(super) fn columns(&self, model: &str) -> R<Option<&BTreeMap<String, String>>> {
+    pub(super) fn columns(&self, model: &str) -> R<Option<&Types>> {
         if self.columns.get().is_none() {
             let tables: Vec<String> = self
                 .models
@@ -363,7 +366,7 @@ impl Live {
                     AND a.attnum > 0 AND NOT a.attisdropped AND c.relname IN ({})",
                 tables.join(", ")
             ))?;
-            let mut tables: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+            let mut tables: BTreeMap<String, Types> = BTreeMap::new();
             for row in rows.rows {
                 let [Cell::Text(table), Cell::Text(column), Cell::Text(kind)] = &*row else {
                     return Err(Exc::type_error("a column of the database"));
@@ -491,12 +494,7 @@ fn of_company(name: &str, company: i64) -> String {
 }
 
 /// A column as SQL reads it: of a translated text what it is in English.
-pub(super) fn in_english(
-    columns: &BTreeMap<String, String>,
-    alias: &str,
-    name: &str,
-    field: &Field,
-) -> String {
+pub(super) fn in_english(columns: &Types, alias: &str, name: &str, field: &Field) -> String {
     if is_translated(columns, name, field) {
         format!("({alias}.\"{name}\" ->> 'en_US')")
     } else {
@@ -504,8 +502,42 @@ pub(super) fn in_english(
     }
 }
 
+/// Whether a stored field of the row is read with the others: it has a column, or it is a
+/// many2many that shows all there is.
+fn is_read(columns: &Types, (name, field): (&str, &Field)) -> bool {
+    let is_kept = field.stored && !NOT_READ.contains(&field.kind.as_str());
+    is_kept
+        && !field.company_dependent
+        && match field.relation {
+            Some(_) => !has_domain(field),
+            None => columns.contains_key(name),
+        }
+}
+
+/// Put a value of the database where the store has none of its own.
+fn take(known: &mut Values<'_, Row, Slot>, at: usize, field: Option<&Field>, value: Option<Value>) {
+    let (row, slot) = (known.own(at), known.get(at));
+    // What a new record has not computed yet is not known to the database.
+    let waits = row.created
+        && slot.is_none()
+        && field.is_some_and(|f| !(f.compute.is_empty() && f.related.is_empty()));
+    let has_one = slot.is_some_and(|slot| slot.state != State::Cleared);
+    if !row.present || has_one || waits {
+        return;
+    }
+    let slot = match value {
+        Some(value) => Slot::of(field, value),
+        None => Slot::null(),
+    };
+    let slot = Slot {
+        loaded: true,
+        ..slot
+    };
+    known.insert(at, slot);
+}
+
 /// Whether a column has a text for each language.
-fn is_translated(columns: &BTreeMap<String, String>, name: &str, field: &Field) -> bool {
+fn is_translated(columns: &Types, name: &str, field: &Field) -> bool {
     let is_text = matches!(field.kind.as_str(), "char" | "text" | "html");
     is_text && columns.get(name).is_some_and(|kind| kind == "jsonb")
 }
@@ -517,24 +549,10 @@ impl Store {
 
     // ── reading ───────────────────────────────────────────────────────────
 
-    /// How SQL reads a stored field of the row `t`. `None`: it has no column,
-    /// or none that is read with the others.
-    fn expression(&self, live: &Live, model: &str, name: &str, field: &Field) -> R<Option<String>> {
-        let Some(columns) = live.columns(model)? else {
-            return Ok(None);
-        };
-        if !field.stored || NOT_READ.contains(&field.kind.as_str()) || field.company_dependent {
-            return Ok(None);
-        }
-        if field.relation.is_some() {
-            if has_domain(field) {
-                return Ok(None);
-            }
-            return self.with_links(live, field, |links| links.sql("t.id"));
-        }
-        Ok(columns
-            .contains_key(name)
-            .then(|| in_english(columns, "t", name, field)))
+    /// How SQL reads a field of the row `t` that [`is_read`].
+    fn expression(&self, live: &Live, columns: &Types, (name, field): (&str, &Field)) -> R<String> {
+        let links = self.with_links(live, field, |links| links.sql("t.id"))?;
+        Ok(links.unwrap_or_else(|| in_english(columns, "t", name, field)))
     }
 
     /// The table of a many2many, asked from the side of the field.
@@ -565,15 +583,11 @@ impl Store {
 
     /// Load what the database has of these records and the store does not.
     pub(super) fn fetch(&self, live: &Live, model: &str, ids: &[i64]) -> R<()> {
-        let mut fields: Vec<(&str, &Field, String)> = Vec::new();
-        for (name, field) in self.0.registry.fields(model) {
-            if let Some(sql) = self.expression(live, model, name, field)? {
-                fields.push((name, field, sql));
-            }
-        }
-        if ids.is_empty() || live.columns(model)?.is_none() {
+        let Some(columns) = live.columns(model)?.filter(|_| !ids.is_empty()) else {
             return Ok(());
-        }
+        };
+        let fields = self.0.registry.fields(model);
+        let fields: Vec<(&str, &Field)> = fields.filter(|of| is_read(columns, *of)).collect();
         let ids = &match ids {
             [id] => {
                 let all = live.with_others(model, *id);
@@ -587,84 +601,115 @@ impl Store {
             }
             ids => ids.to_vec(),
         };
-        let read = |fields: &mut dyn Iterator<Item = &(&str, &Field, String)>| -> R<Vec<Json>> {
-            let columns = fields.map(|(name, _, sql)| format!(", {sql} AS \"{name}\""));
+        // The cells of each row, in the order of these fields.
+        let read = |fields: &[(&str, &Field)]| -> R<Vec<NearRow>> {
+            let sql = |of: &(&str, &Field)| {
+                let sql = self.expression(live, columns, *of)?;
+                Ok(format!(", {sql} AS \"{}\"", of.0))
+            };
             let rows = live.run(&format!(
                 "SELECT row_to_json(q) FROM (SELECT t.id{} FROM {} t WHERE t.id = ANY({}) ORDER BY t.id) q",
-                columns.collect::<String>(),
+                fields.iter().map(sql).collect::<R<String>>()?,
                 self.0.registry.table(model),
                 list(ids)
             ))?;
             let row = |mut row: Vec<Cell>| match (row.pop(), row.is_empty()) {
-                (Some(Cell::Json(row)), true) => Ok(row),
+                (Some(Cell::Json(mut row)), true) => {
+                    let id = row["id"].as_i64().unwrap_or_default();
+                    // One of them can be the id itself.
+                    let cells = fields.iter().map(|(name, _)| match *name {
+                        "id" => row["id"].clone(),
+                        name => row[name].take(),
+                    });
+                    Ok((id, cells.collect()))
+                }
                 _ => Err(Exc::type_error("a row of the database")),
             };
             rows.rows.into_iter().map(row).collect()
         };
-        let is_list = |(_, field, _): &&(&str, &Field, String)| field.relation.is_some();
-        let own: Vec<&(&str, &Field, String)> = fields.iter().filter(|f| !is_list(f)).collect();
-        let names: Vec<&str> = own.iter().map(|(name, ..)| *name).collect();
-        let rows = match live.near_rows(&self.0.registry.table(model), ids, &names)? {
-            None => read(&mut fields.iter())?,
+        let own = fields.iter().filter(|(_, field)| field.relation.is_none());
+        let own: Vec<&str> = own.map(|(name, _)| *name).collect();
+        let rows = match live.near_rows(&self.0.registry.table(model), ids, &own)? {
+            None => read(&fields)?,
             Some(near) => {
                 // The lists are no columns: those of a table that is not near are asked
                 // of the database.
                 let there: Vec<i64> = near.iter().map(|(id, _)| *id).collect();
                 let (mut lists, mut far) = (Vec::new(), Vec::new());
-                for of in fields.iter().filter(|_| !there.is_empty()).filter(is_list) {
+                let relations = fields.iter().filter(|(_, field)| field.relation.is_some());
+                for of in relations.filter(|_| !there.is_empty()) {
                     let near = self.with_links(live, of.1, |of| live.near_links(of, &there))?;
-                    match near.transpose()?.flatten() {
-                        Some(near) => lists.push((of.0, near.into_iter())),
-                        None => far.push(of),
+                    let near = near.transpose()?.flatten().map(Vec::into_iter);
+                    if near.is_none() {
+                        far.push(*of);
                     }
+                    lists.push(near);
                 }
                 let mut far = match far.is_empty() {
                     true => Vec::new(),
-                    false => read(&mut far.into_iter())?,
+                    false => read(&far)?,
                 }
                 .into_iter();
-                let columns = live.columns(model)?;
-                let row = |(id, cells): (i64, Vec<Json>)| {
-                    let mut row = far.next().unwrap_or_else(|| json!({ "id": id }));
-                    if row["id"] != id {
-                        return Err(Exc::type_error("two answers for other rows"));
-                    }
-                    for (name, of_each) in &mut lists {
-                        row[*name] = of_each.next().unwrap_or_default().into();
-                    }
-                    for ((name, field, _), cell) in own.iter().zip(cells) {
-                        let translated = columns.is_some_and(|c| is_translated(c, name, field));
-                        row[*name] = match cell {
-                            Json::Object(texts) if translated => {
-                                texts.get("en_US").cloned().unwrap_or(Json::Null)
+                let row = |(id, own): (i64, Vec<Json>)| {
+                    let mut far = match far.next() {
+                        Some((other, _)) if other != id => {
+                            return Err(Exc::type_error("two answers for other rows"));
+                        }
+                        row => row.map(|(_, cells)| cells).unwrap_or_default().into_iter(),
+                    };
+                    let (mut own, mut lists) = (own.into_iter(), lists.iter_mut());
+                    let cell = |(name, field): &(&str, &Field)| {
+                        if field.relation.is_some() {
+                            return match lists.next() {
+                                Some(Some(near)) => near.next().unwrap_or_default().into(),
+                                _ => far.next().unwrap_or_default(),
+                            };
+                        }
+                        match own.next().unwrap_or_default() {
+                            Json::Object(mut texts) if is_translated(columns, name, field) => {
+                                texts.remove("en_US").unwrap_or_default()
                             }
                             cell => cell,
-                        };
-                    }
-                    Ok(row)
+                        }
+                    };
+                    Ok((id, fields.iter().map(cell).collect()))
                 };
                 near.into_iter().map(row).collect::<R<_>>()?
             }
         };
         // What a field of all these leads to is read together too.
-        for (name, field, _) in &fields {
+        for (at, (_, field)) in fields.iter().enumerate() {
             if field.kind == "many2one" {
-                let to: BTreeSet<i64> = rows.iter().filter_map(|row| row[*name].as_i64()).collect();
+                let to = rows.iter().filter_map(|(_, cells)| cells[at].as_i64());
+                let to: BTreeSet<i64> = to.collect();
                 let to: Vec<i64> = to.into_iter().collect();
                 live.together(&field.comodel, &to);
             }
         }
-        for row in rows {
-            let id = row["id"].as_i64().unwrap_or_default();
-            let mut kept = live.kept.borrow_mut();
-            let mut kept = kept.table(model).or_insert_with(id, || ());
-            for (name, field, _) in &fields {
-                let value = decode(field, &row[*name])?;
+        let mut of_fields: Vec<Vec<Option<Value>>> = Vec::new();
+        of_fields.resize_with(fields.len(), || Vec::with_capacity(rows.len()));
+        for (_, cells) in &rows {
+            for ((_, field), (cell, all)) in fields.iter().zip(cells.iter().zip(&mut of_fields)) {
+                let value = decode(field, cell)?;
                 if let Some(Value::Records(all)) = &value {
                     live.together(&all.model, &all.ids);
                 }
-                kept.insert(name, value.clone());
-                self.take(model, id, name, value);
+                all.push(value);
+            }
+        }
+        // A field is looked up once, and then it is a value and a bit for each record.
+        let (mut kept, mut known) = (live.kept.borrow_mut(), self.0.rows.borrow_mut());
+        let (kept, known) = (kept.table(model), known.table(model));
+        let at = |(id, _): &(i64, Vec<Json>)| {
+            let kept = kept.or_insert_with(*id, || ()).row();
+            (kept, known.or_insert_with(*id, Row::found).row())
+        };
+        let at: Vec<(usize, usize)> = rows.iter().map(at).collect();
+        for ((name, field), values) in fields.iter().zip(of_fields) {
+            let (mut kept, mut known) = (kept.column(name), known.column(name));
+            for ((in_kept, in_known), value) in at.iter().zip(values) {
+                kept.insert(*in_kept, value.clone());
+                take(&mut known, *in_known, Some(field), value);
             }
         }
         Ok(())
@@ -766,27 +811,11 @@ impl Store {
 
     /// Put a value of the database where the store has none of its own.
     fn take(&self, model: &str, id: i64, name: &str, value: Option<Value>) {
-        let slot = match value {
-            Some(value) => Slot::of(self.0.registry.field(model, name), value),
-            None => Slot::null(),
-        };
+        let field = self.0.registry.field(model, name);
         let mut rows = self.0.rows.borrow_mut();
-        let mut row = rows.table(model).or_insert_with(id, || Row {
-            present: true,
-            ..Row::default()
-        });
-        // What a new record has not computed yet is not known to the database.
-        let waits = row.created && row.as_ref().get(name).is_none() && {
-            let field = self.0.registry.field(model, name);
-            field.is_some_and(|f| !(f.compute.is_empty() && f.related.is_empty()))
-        };
-        if row.present && row.as_ref().slot(name).is_none() && !waits {
-            let slot = Slot {
-                loaded: true,
-                ..slot
-            };
-            row.insert(name, slot);
-        }
+        let rows = rows.table(model);
+        let at = rows.or_insert_with(id, Row::found).row();
+        take(&mut rows.column(name), at, field, value);
     }
 
     /// Whether a record is in the store, and in the database if it was not.

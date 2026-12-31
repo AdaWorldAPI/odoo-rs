@@ -5,7 +5,8 @@
 //! (`harvest/lower/odoo.overrides.tsv`). One that was read and makes no
 //! difference is in `reviewed.tsv`; an addon with any other is refused.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Mutex, PoisonError};
 
 use od_orm::database::{Cell, Database};
 
@@ -83,7 +84,31 @@ fn of_documents(installed: &BTreeSet<String>) -> Vec<String> {
     })
 }
 
+/// What was said of a table, and of which addons.
+type Said = (BTreeSet<String>, Vec<String>);
+
+/// What was said last of each table. Every page asks for it, and the tables are what they
+/// are for as long as the program is.
+static SAID: Mutex<BTreeMap<usize, Said>> = Mutex::new(BTreeMap::new());
+
 fn among(
+    table: &'static str,
+    installed: &BTreeSet<String>,
+    matters: fn(&str, &str) -> bool,
+) -> Vec<String> {
+    let mut all = SAID.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some((of, said)) = all.get(&(table.as_ptr() as usize)) {
+        if of == installed {
+            return said.clone();
+        }
+    }
+    let said = read(table, installed, matters);
+    let last = (installed.clone(), said.clone());
+    all.insert(table.as_ptr() as usize, last);
+    said
+}
+
+fn read(
     table: &'static str,
     installed: &BTreeSet<String>,
     matters: fn(&str, &str) -> bool,
