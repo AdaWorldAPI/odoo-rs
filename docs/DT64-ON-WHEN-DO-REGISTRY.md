@@ -426,9 +426,9 @@ admitted.
 `od-invoice` runs Odoo's methods as they were compiled (`od-generated`). Each
 one of a model with a classid now has an address, `class :: F###`:
 
-- **DO.** `crates/od-invoice/src/behaviour.rs` places 9,806 methods of 98 models
-  at 9,733 addresses, with arms from the one ledger of this repository
-  (`data/account_move.arms.tsv`, now 2,970 behaviours, all of them appended after
+- **DO.** `crates/od-invoice/src/behaviour.rs` places 9,808 methods of 98 models
+  at 9,735 addresses, with arms from the one ledger of this repository
+  (`data/account_move.arms.tsv`, now 2,972 behaviours, all of them appended after
   the 361 that were there). An arm is unique on its class, not in the ledger, and
   never goes without its class: alone it would be one of `0xFFFF`. A method that a model has from `BaseModel` has one arm
   for all models and stands on each class that does not override it. What a user

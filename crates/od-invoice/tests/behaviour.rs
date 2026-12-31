@@ -47,7 +47,7 @@ fn an_address_is_the_method_that_the_name_is() {
     }
     assert_eq!(
         (behaviour::placed().count(), of_all, seen.len()),
-        (9806, 6934, 9733)
+        (9808, 6934, 9735)
     );
 }
 
