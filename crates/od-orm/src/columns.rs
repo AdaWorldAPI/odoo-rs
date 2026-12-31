@@ -80,6 +80,8 @@ pub(crate) struct Table<M, V> {
     /// The row of each record, by its id.
     at: BTreeMap<i64, u32>,
     rows: Vec<M>,
+    /// The record of each row.
+    ids: Vec<i64>,
     /// The rows of which the record is gone.
     free: Vec<u32>,
     names: Names,
@@ -91,6 +93,7 @@ impl<M, V> Default for Table<M, V> {
         Self {
             at: BTreeMap::new(),
             rows: Vec::new(),
+            ids: Vec::new(),
             free: Vec::new(),
             names: Names::default(),
             columns: Vec::new(),
@@ -131,10 +134,12 @@ impl<M, V: Default> Table<M, V> {
                 let row = match self.free.pop() {
                     Some(row) => {
                         self.rows[row as usize] = new();
+                        self.ids[row as usize] = id;
                         row
                     }
                     None => {
                         self.rows.push(new());
+                        self.ids.push(id);
                         u32::try_from(self.rows.len() - 1).expect("fewer records")
                     }
                 };
@@ -160,6 +165,7 @@ impl<M, V: Default> Table<M, V> {
     fn clear(&mut self) {
         self.at.clear();
         self.rows.clear();
+        self.ids.clear();
         self.free.clear();
         // The columns keep their places, for these are asked for again.
         for column in &mut self.columns {
@@ -202,8 +208,23 @@ impl<M, V: Default> Table<M, V> {
         }
     }
 
+    /// The values by columns, each with the name of its field, its record and what there is
+    /// once for that.
+    pub(crate) fn values(&self) -> impl Iterator<Item = (&str, i64, &M, &V)> {
+        self.names.iter().flat_map(move |(name, at)| {
+            let Column { known, values } = &self.columns[at];
+            known.iter().enumerate().flat_map(move |(at, word)| {
+                let bits = std::iter::successors(Some(*word), |left| Some(left & left.wrapping_sub(1)));
+                bits.take_while(|left| *left != 0).map(move |left| {
+                    let row = at * 64 + left.trailing_zeros() as usize;
+                    (name, self.ids[row], &self.rows[row], &values[row])
+                })
+            })
+        })
+    }
+
     /// Change the values by columns, which come by the names of their fields.
-    pub(crate) fn values(
+    pub(crate) fn each_column(
         &mut self,
         mut change: impl FnMut(&str, &mut dyn Iterator<Item = &mut V>),
     ) {
@@ -379,6 +400,13 @@ mod tests {
         let of_three: Vec<_> = table.get(3).unwrap().iter().collect();
         assert_eq!(of_three, [("a@1", &-3), ("z", &3)]);
 
+        let of_one: Vec<_> = table.values().filter(|(_, id, ..)| *id == 129).collect();
+        assert_eq!(
+            of_one,
+            [("a@1", 129, &"made", &-129), ("z", 129, &"made", &129)]
+        );
+        assert_eq!(table.values().count(), 129 + 42);
+
         let mut seen = Vec::new();
         table.each(..=2, |id, mut record| {
             let any = record.retain(|field, _| field == "z");
@@ -387,7 +415,7 @@ mod tests {
         assert_eq!(seen, [(-5, false), (1, false), (2, false)]);
         assert_eq!(has(table, "a@1").len(), 127);
 
-        table.values(|field, values| {
+        table.each_column(|field, values| {
             if field == "z" {
                 values.for_each(|value| *value = 0);
             }

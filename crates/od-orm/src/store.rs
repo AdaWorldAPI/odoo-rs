@@ -3110,36 +3110,44 @@ impl Store {
     /// not there yet.
     fn waiting(&self, only: Option<&str>, kind: impl Fn(&str, &Field) -> bool) -> Vec<Place> {
         let mut due = Vec::new();
-        for (model, rows) in self
-            .0
-            .rows
-            .borrow()
+        // What is held or being computed now is due after that: to read it here would
+        // not change it.
+        let held = |set: &Holding, model: &str, id: i64, what: &str| {
+            set.borrow()
+                .contains(&(model.to_owned(), id, what.to_owned()))
+        };
+        let waits = |model: &str, id: i64, field: &Field, known: Option<&Slot>| {
+            !known.is_some_and(|slot| self.is_marked_later(slot))
+                && field.stored
+                && !(known.is_some() && held(&self.0.protected, model, id, &field.name))
+                && !held(&self.0.computing, model, id, &field.compute)
+                && kind(model, field)
+        };
+        let rows = self.0.rows.borrow();
+        let of = rows
             .iter()
-            .filter(|(model, _)| only.is_none_or(|only| only == *model))
-        {
-            for (id, row) in rows.range(1..).filter(|(_, row)| row.present) {
-                for (name, field) in self.0.registry.fields(model) {
-                    let missing = row.slot(name).map_or(row.created, Slot::stale);
-                    // What is held or being computed now is due after that:
-                    // to read it here would not change it.
-                    let held = |set: &Holding, what: &str| {
-                        set.borrow()
-                            .contains(&(model.to_owned(), id, what.to_owned()))
-                    };
-                    if missing
-                        && !row
-                            .slot(name)
-                            .is_some_and(|slot| self.is_marked_later(slot))
-                        && !(row.slot(name).is_some() && held(&self.0.protected, name))
-                        && !held(&self.0.computing, &field.compute)
-                        && field.stored
-                        && kind(model, field)
-                    {
+            .filter(|(model, _)| only.is_none_or(|only| only == *model));
+        for (model, rows) in of {
+            for (name, id, row, slot) in rows.values() {
+                if id > 0 && row.present && slot.stale() {
+                    let field = self.0.registry.field(model, name);
+                    if field.is_some_and(|field| waits(model, id, field, Some(slot))) {
                         due.push((model.to_owned(), id, name.to_owned()));
                     }
                 }
             }
+            // Of a new record also what nothing is known of.
+            for (id, row) in rows.range(1..) {
+                if row.present && row.created {
+                    for (name, field) in self.0.registry.fields(model) {
+                        if row.slot(name).is_none() && waits(model, id, field, None) {
+                            due.push((model.to_owned(), id, name.to_owned()));
+                        }
+                    }
+                }
+            }
         }
+        drop(rows);
         // As Odoo goes through them: one field after the other, of all records. Those
         // of a model are taken as they are declared, and all as they came to be due.
         let turns = self.0.due.borrow();
@@ -3182,7 +3190,7 @@ impl Store {
     fn read_again(&self, ctx: &Ctx, model: &str) -> R<()> {
         // What has no column is computed again when it is needed again.
         self.0.rows.borrow_mut().each(|model, rows| {
-            rows.values(|name, slots| {
+            rows.each_column(|name, slots| {
                 let field = self.0.registry.field(model, name);
                 if field.is_some_and(|f| !f.stored && !f.compute.is_empty()) {
                     slots.filter(|slot| !slot.loaded).for_each(Slot::clear);
@@ -3225,7 +3233,7 @@ impl Store {
     /// no negative zero, and `jsonb` orders its keys, shorter ones first.
     fn reload(&self) {
         self.0.rows.borrow_mut().each(|model, rows| {
-            rows.values(|name, slots| {
+            rows.each_column(|name, slots| {
                 let Some(field) = self.0.registry.field(model, name).filter(|f| f.stored) else {
                     return;
                 };
