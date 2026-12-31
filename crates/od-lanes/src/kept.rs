@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use od_orm::database::{Cell as Column, Database, Failure, NearRow, Rows};
+use od_orm::database::{Cell as Column, Database, Failure, Links, NearRow, Rows};
 
 use crate::near::{writes, Writes};
 
@@ -263,6 +263,10 @@ impl Database for Keeps {
         self.cold.near_ids(table, column, owner)
     }
 
+    fn near_links(&self, of: &Links<'_>, ids: &[i64]) -> Result<Option<Vec<Vec<i64>>>, Failure> {
+        self.cold.near_links(of, ids)
+    }
+
     fn forgets(&self) {
         self.changed.set(true);
         self.forgets.set(true);
@@ -409,6 +413,7 @@ mod tests {
             "SELECT model, res_id FROM ir_model_data WHERE module='base' AND name='group_user'",
             "SELECT \"ir_model_data\".\"id\" FROM \"ir_model_data\" WHERE (\"ir_model_data\".\"model\" IN ('res.groups') AND \"ir_model_data\".\"res_id\" IN (1))",
             "SELECT id FROM res_lang WHERE name = 'FROM account_move, now()'",
+            "SELECT DISTINCT ON (f.model, f.name) f.model::text, d.json_value::json FROM ir_default d JOIN ir_model_fields f ON f.id = d.field_id WHERE COALESCE(d.user_id, 1) = 1 ORDER BY f.model, f.name, d.user_id NULLS LAST, d.id",
         ] {
             assert!(reads_what_is_kept(sql), "{sql}");
         }

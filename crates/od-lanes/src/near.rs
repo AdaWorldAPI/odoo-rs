@@ -27,11 +27,12 @@ use std::ops::Range;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use od_orm::database::{Cell, Database, Failure, NearRow, Rows};
+use od_orm::database::{Cell, Database, Failure, Links, NearRow, Rows};
 use postgres::Transaction;
 use serde_json::Value as Json;
 
 use crate::kept::is_kept;
+use crate::links::Joined;
 use crate::search::{self, By, Search};
 use crate::{ident, models, rows, table_of, Error, Lanes, Op, Resident, Slag, Test};
 
@@ -219,6 +220,10 @@ pub struct Counts {
 #[derive(Default)]
 pub struct Hot {
     tables: BTreeMap<String, Placed>,
+    /// The tables that join two others.
+    pairs: BTreeMap<String, Joined>,
+    /// The columns of those that were asked for.
+    joins: RefCell<BTreeMap<String, [String; 2]>>,
     /// What was asked for and is not there: the next session begins with it. So only
     /// tables are read that somebody reads from.
     wanted: RefCell<BTreeSet<String>>,
@@ -273,6 +278,7 @@ impl Hot {
         if self.snapshot.is_none() || self.snapshot != snapshot {
             // Somebody else wrote, or nobody read yet.
             self.tables.clear();
+            self.pairs.clear();
             self.before.clear();
             self.slag.clear();
             self.follow = follow(tx)?;
@@ -285,6 +291,7 @@ impl Hot {
         let again: Vec<String> = self.before.iter().filter_map(again).collect();
         for table in again {
             self.tables.remove(&table);
+            self.pairs.remove(&table);
             self.before.remove(&table);
         }
         let missing = |model: &&str| {
@@ -316,6 +323,13 @@ impl Hot {
             let parts = vec![resident];
             let ranks = RefCell::default();
             self.tables.insert(table, Placed { parts, ids, ranks });
+        }
+        for (table, columns) in self.joins.borrow().iter() {
+            if !self.pairs.contains_key(table) {
+                let pairs = Joined::read(tx, table, columns)?;
+                self.pairs.insert(table.clone(), pairs);
+                self.counts.read += 1;
+            }
         }
         Ok(())
     }
@@ -438,6 +452,43 @@ impl Hot {
         )
     }
 
+    /// What a table of pairs leads to from each of `ids`.
+    fn linked(&self, of: &Links<'_>, ids: &[i64]) -> Option<Vec<Vec<i64>>> {
+        let written = [self.before.get(of.relation), self.now.get(of.relation)];
+        let any = |written: &Written| *written != Written::default();
+        if written.into_iter().flatten().any(any) {
+            return None;
+        }
+        let Some(pairs) = self.pairs.get(of.relation) else {
+            let columns = [of.one.to_owned(), of.other.to_owned()];
+            let mut joins = self.joins.borrow_mut();
+            joins.entry(of.relation.to_owned()).or_insert(columns);
+            return None;
+        };
+        let list = |id: &i64| {
+            let list = pairs.of(of.one, *id)?;
+            // Their ids are their order where nothing else is.
+            if list.len() < 2 || of.order.is_empty() {
+                return Some(list);
+            }
+            let placed = self.table(of.to, |written| list.iter().any(|id| written.has(*id)))?;
+            let at = list.iter().map(|id| placed.ids.binary_search(id).ok());
+            let by = |(column, descends): &(&str, bool)| By {
+                column: (*column).to_owned(),
+                descends: *descends,
+                nulls_first: *descends,
+            };
+            let last = By {
+                column: "id".to_owned(),
+                descends: false,
+                nulls_first: false,
+            };
+            let by: Vec<By> = of.order.iter().map(by).chain([last]).collect();
+            placed.sorted(at.collect::<Option<_>>()?, &by, 0..usize::MAX)
+        };
+        ids.iter().map(list).collect()
+    }
+
     /// The rows that a search finds, in its order.
     fn found(&self, search: &Search) -> Option<Vec<i64>> {
         // A row that was written may be found now, or no longer.
@@ -473,7 +524,8 @@ impl Hot {
                 }
             }
             Writes::Any => {
-                let all: Vec<String> = self.tables.keys().cloned().collect();
+                let all = self.tables.keys().chain(self.pairs.keys());
+                let all: Vec<String> = all.cloned().collect();
                 for table in all {
                     self.write(&table, &Written::All);
                 }
@@ -737,6 +789,27 @@ impl Database for Tiers {
         let (from, by) = (ident(table), ident(column));
         let sql = format!("SELECT id FROM {from} WHERE {by} = {owner} ORDER BY id");
         self.compared(&format!("{table}.{column}"), &found, &sql, ids_of)?;
+        Ok(Some(found))
+    }
+
+    fn near_links(&self, of: &Links<'_>, ids: &[i64]) -> Result<Option<Vec<Vec<i64>>>, Failure> {
+        let Some(found) = self.hot()?.linked(of, ids) else {
+            return Ok(None);
+        };
+        self.hot()?.counts.near += 1;
+        let sql = format!(
+            "SELECT {} FROM unnest('{{{}}}'::int[]) WITH ORDINALITY AS t(id, at) ORDER BY t.at",
+            of.sql("t.id"),
+            numbers(ids)
+        );
+        let read = |rows: Rows| {
+            let list = |cells: Vec<Cell>| match &*cells {
+                [Cell::Json(Json::Array(ids))] => ids.iter().map(Json::as_i64).collect(),
+                _ => None,
+            };
+            rows.rows.into_iter().map(list).collect()
+        };
+        self.compared(of.relation, &found, &sql, read)?;
         Ok(Some(found))
     }
 

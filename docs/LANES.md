@@ -71,8 +71,9 @@ On the databases that Odoo made for the 28 seeds of [INVOICES.md](INVOICES.md):
 
 The program lists it (`Slag`):
 
-- `res_partner` (68 columns). The intake takes up to 255 columns, but reserves 64
-  fields for every class. This is with the owner of lance-graph (EXO-657).
+- A table with more than 253 columns, for which a class has no room. The intake reserves
+  64 fields for a table, so one with more, as `res_partner`, is placed in several tiles
+  of one class, each with the ids. A question on columns of two tiles is one mask of each.
 - `product.product`: OGAR's port has one classid for it and `product.template`,
   and a classid has one basis.
 - Models without a classid in OGAR's port: those without a table of their own, and those
