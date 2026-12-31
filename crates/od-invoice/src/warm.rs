@@ -3,7 +3,7 @@
 //! Odoo works out once per process what follows from the registry, and what its cached
 //! methods gave, and begins each request without a record. So does a thread that stays:
 //! the session is kept with all of that and forgets every record. It is another one for
-//! another user, company or day, when other addons are installed, and when Odoo says
+//! another database, user, company or day, when other addons are installed, and when Odoo says
 //! that anything it caches changed ([`od_lanes::Kept`]).
 //!
 //! One in which something was changed, or that failed, is not used again.
@@ -15,7 +15,7 @@ use std::rc::Rc;
 use od_orm::database::{Database, Failure, Rows};
 use ruff_python_polyfill::Date;
 
-use crate::{Context, Session};
+use crate::{Context, Kept, Session};
 
 /// The stack of a thread that [`stays`]. Methods call each other deeply.
 pub const STACK: usize = crate::server::STACK;
@@ -38,6 +38,9 @@ pub(crate) fn is_one_that_stays() -> bool {
 /// Whose session it is and what it was worked out from.
 #[derive(PartialEq)]
 pub(crate) struct Of {
+    /// Of which database: what is kept of one stays for as long as the process does, so
+    /// no other has its place in memory.
+    pub(crate) kept: Option<*const Kept>,
     pub(crate) user: i32,
     pub(crate) company: i32,
     pub(crate) today: Date,
@@ -56,6 +59,7 @@ impl Of {
         said: String,
     ) -> Self {
         Self {
+            kept: context.kept.map(std::ptr::from_ref),
             user: context.user,
             company,
             today: context.today,
@@ -90,5 +94,31 @@ impl Database for Nobody {
             state: String::new(),
             message: "no page is made now".to_owned(),
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// All else being the same.
+    #[test]
+    fn a_session_is_of_one_database() {
+        let kept = || -> &'static Kept { Box::leak(Box::default()) };
+        let of = |kept| {
+            let context = Context {
+                user: 2,
+                today: Date::parse("2026-12-31").unwrap(),
+                python_minor: 12,
+                offline: true,
+                filestore: None,
+                near: None,
+                kept,
+            };
+            Of::new(context, 1, &BTreeSet::new(), "1".to_owned())
+        };
+        let (one, other) = (kept(), kept());
+        assert!(of(Some(one)) == of(Some(one)));
+        assert!(of(Some(one)) != of(Some(other)));
     }
 }
