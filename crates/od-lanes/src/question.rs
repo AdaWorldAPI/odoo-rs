@@ -317,12 +317,17 @@ impl Resident {
                 }
                 let every = Pattern::like("%").ok_or_else(no)?;
                 let mut codes = self.codes(k, &every).ok_or_else(no)?;
+                let mut unknown = false;
                 codes.retain(|&code| {
                     let text = self.table.code_key(&shape.name, code);
                     let found = text.and_then(|text| order.compare(&text, value));
+                    unknown |= found.is_none() && order.is_ordered();
                     // Without an order, those that are not equal do not compare.
                     found.map_or(op == Op::Ne, |found| op.holds(found))
                 });
+                if unknown {
+                    return Err(Refused::NoOrder(shape.name.clone()));
+                }
                 Ok(one_of(k, &codes))
             }
         }

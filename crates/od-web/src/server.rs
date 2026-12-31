@@ -1,7 +1,9 @@
 //! The addresses, and who may ask for them.
 
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use axum::extract::{OriginalUri, Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode, Uri};
@@ -15,13 +17,15 @@ use ogar_auth::user::AuthenticatedUser;
 use serde::Deserialize;
 use web_login::{routes_with, urlencode, Admit, Login, OidcHttp};
 
-use crate::odoo::{Failed, Odoo, Pressed, Sent};
+use crate::odoo::{Failed, Odoo, Pressed, Sent, AT_ONCE};
 use crate::pages::{self, Conf, Place, Shelf, Way, WAYS};
 use crate::rights::{Rights, READ};
 use crate::settings::Settings;
 
 /// How many moves a page of the list has.
 const LINES: u32 = 30;
+/// How long the first pages may take before the server says that it is ready.
+const WARMS: Duration = Duration::from_secs(20);
 /// The last page there is.
 const PAGES: u32 = 100_000;
 
@@ -56,6 +60,7 @@ pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String
     let rights = Rights::new(settings.roles, &fields)?;
     let login = Login::new(settings.login, http).map_err(|e| e.to_string())?;
     let login = Arc::new(login);
+    let users = rights.users();
     let site = Arc::new(Site {
         odoo: Odoo::new(settings.database, settings.filestore, settings.storage),
         login: Arc::clone(&login),
@@ -76,6 +81,14 @@ pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String
                 .is_some()
         })
     };
+    let ready = Arc::new(AtomicBool::new(false));
+    tokio::spawn(warm(Arc::clone(&site), users, Arc::clone(&ready)));
+    let health = move || async move {
+        match ready.load(Ordering::Acquire) {
+            true => (StatusCode::OK, "ok\n"),
+            false => (StatusCode::SERVICE_UNAVAILABLE, "not yet\n"),
+        }
+    };
     Ok(Router::new()
         .route("/", get(home))
         .route("/moves/:company/:shelf", get(moves))
@@ -84,11 +97,67 @@ pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String
         .with_state(site)
         .merge(routes_with(login, admit))
         .layer(map_response(unstored))
-        .route("/health", get(|| async { "ok\n" }))
+        .route("/health", get(health))
         .route("/static/:name", get(sheet))
         // Odoo's documents ask for the styles that Odoo's server has.
         .route("/web/assets/*path", get(asset))
         .layer(map_response(plain)))
+}
+
+/// Show some pages to nobody, so that the first who comes does not wait for what each
+/// thread works out once. A server that was not told of a user, or whose database is
+/// away, is ready all the same.
+async fn warm(site: Arc<Site>, users: Vec<i32>, ready: Arc<AtomicBool>) {
+    let all = async {
+        // Each on a thread of its own, since all of them ask at once.
+        let mut asked = tokio::task::JoinSet::new();
+        for user in users.iter().cycle().take(AT_ONCE * users.len().min(1)) {
+            asked.spawn(look(Arc::clone(&site), *user));
+        }
+        while asked.join_next().await.is_some() {}
+        // What the first ones asked for is in the lanes for those after them.
+        for user in &users {
+            look(Arc::clone(&site), *user).await;
+        }
+    };
+    let since = Instant::now();
+    let done = tokio::time::timeout(WARMS, all).await;
+    let how = if done.is_ok() { "warm" } else { "not yet warm" };
+    eprintln!("od-web: {how} after {} ms", since.elapsed().as_millis());
+    ready.store(true, Ordering::Release);
+}
+
+/// The first page of a user, with the first move and its document.
+async fn look(site: Arc<Site>, user: i32) {
+    let (Ok(Some(company)), Some(shelf)) = (site.odoo.home(user).await, site.conf.shelves.first())
+    else {
+        return;
+    };
+    let wanted = |open: Option<i32>| Wanted {
+        company,
+        domain: types(shelf),
+        columns: site.conf.list.clone(),
+        range: (0, LINES + 1),
+        open,
+        form: site.conf.form.clone(),
+        buttons: true,
+    };
+    let Ok(Some((_, found))) = site.odoo.moves(user, wanted(None)).await else {
+        return;
+    };
+    if let Some(first) = found.listed.rows.first() {
+        let open = Some(first.id);
+        let _ = site.odoo.moves(user, wanted(open)).await;
+        let _ = site
+            .odoo
+            .document(user, company, first.id, Kind::Invoice)
+            .await;
+    }
+}
+
+/// The moves of a shelf, as a domain of Odoo.
+fn types(shelf: &Shelf) -> serde_json::Value {
+    serde_json::json!([{ "tuple": ["move_type", "in", shelf.types] }])
 }
 
 /// What only some may see is kept by nobody.
@@ -251,14 +320,14 @@ async fn moves(
     uri: Uri,
 ) -> Result<Response, Response> {
     let reader = reader(&site, &headers, &uri).await?;
-    let types = &site.shelf(&shelf)?.types;
-    let ways = site.ways(&reader.who);
+    let domain = types(site.shelf(&shelf)?);
+    let mut ways = site.ways(&reader.who);
     let way = match &asked.show {
         Some(word) => ways.iter().find(|way| way.word == word),
         None => ways.first(),
     };
     let mut deeds = site.conf.deeds.iter();
-    let place = Place {
+    let mut place = Place {
         company,
         shelf,
         page: asked.page.unwrap_or(1).clamp(1, PAGES),
@@ -270,7 +339,7 @@ async fn moves(
     let names = |of: &[crate::rights::Placed]| of.iter().map(|p| p.name.clone()).collect();
     let wanted = Wanted {
         company,
-        domain: serde_json::json!([{ "tuple": ["move_type", "in", types] }]),
+        domain,
         columns: names(&columns),
         // One more says whether there is another page.
         range: ((place.page - 1) * LINES, LINES + 1),
@@ -287,6 +356,13 @@ async fn moves(
     found
         .buttons
         .retain(|button| site.conf.has(button) && may(&button.name));
+    // Whoever came from a move that has one sees the first way of one that has none. A
+    // list without an open move keeps the way for the next one.
+    let electronic = found.open.is_none() || found.electronic;
+    ways.retain(|way| way.kind != Kind::Electronic || electronic);
+    if !ways.contains(&place.way) {
+        place.way = *ways.first().ok_or_else(nothing)?;
+    }
     let shown = pages::Moves {
         place: &place,
         shelves: &site.conf.shelves,
@@ -483,7 +559,14 @@ async fn document(
 }
 
 const CSS: &str = "text/css; charset=utf-8";
+/// A browser has a sheet for some pages, and soon the one of a new version.
+const STAYS: &str = "public, max-age=600";
 const PAPER: &str = include_str!("../assets/document.css");
+
+fn styles(sheet: &'static str) -> Response {
+    let headers = [(header::CONTENT_TYPE, CSS), (header::CACHE_CONTROL, STAYS)];
+    (headers, sheet).into_response()
+}
 
 async fn sheet(Path(name): Path<String>) -> Response {
     let sheet = match &*name {
@@ -493,14 +576,14 @@ async fn sheet(Path(name): Path<String>) -> Response {
         "document.css" => PAPER,
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
-    ([(header::CONTENT_TYPE, CSS)], sheet).into_response()
+    styles(sheet)
 }
 
 /// Odoo's server makes its styles of the sources of all addons. That is not here:
 /// what stands for them has the few classes that the documents use.
 async fn asset(Path(path): Path<String>) -> Response {
     match path.ends_with(".css") {
-        true => ([(header::CONTENT_TYPE, CSS)], PAPER).into_response(),
+        true => styles(PAPER),
         false => StatusCode::NOT_FOUND.into_response(),
     }
 }

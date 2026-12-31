@@ -20,7 +20,7 @@ use crate::settings::Storage;
 use crate::workers::Workers;
 
 /// How many ask at once. The compiled methods have a large stack each.
-const AT_ONCE: usize = 4;
+pub const AT_ONCE: usize = 4;
 /// How long one waits for a turn, the connection and the answer.
 const PATIENCE: Duration = Duration::from_secs(30);
 /// How long the database works on one statement, and how long it waits for what

@@ -111,6 +111,15 @@ impl Rights {
         self.role_of(held).map(|role| role.user)
     }
 
+    /// The users of Odoo that somebody reads as, each once.
+    #[must_use]
+    pub fn users(&self) -> Vec<i32> {
+        let mut users: Vec<i32> = self.roles.iter().map(|role| role.user).collect();
+        users.sort_unstable();
+        users.dedup();
+        users
+    }
+
     /// Whether `who` may do `what` on `class`, and which fields of it are open.
     fn decide(
         &self,

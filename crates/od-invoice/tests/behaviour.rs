@@ -68,6 +68,8 @@ fn the_actions_stand_where_the_ledger_has_them() {
             "_get_invoice_legal_documents",
         ),
         (at::MOVE_SEARCH, "account.move", "search"),
+        (at::MOVE_NEEDS_XML, "account.move", "_need_ubl_cii_xml"),
+        (at::PARTNER_FORMAT, "res.partner", "_get_ubl_cii_edi_format"),
         (at::LINE_RECONCILE, "account.move.line", "reconcile"),
         (
             at::LINE_UNRECONCILE,

@@ -32,12 +32,22 @@ async fn nobody_sees_a_page_without_a_sign_in() {
     assert_eq!(framed.status, StatusCode::UNAUTHORIZED);
     let policy = framed.header(header::CONTENT_SECURITY_POLICY);
     assert!(policy.contains("frame-ancestors 'self'"), "{policy}");
-    let health = site.get("/health", "").await;
+    // It is ready although the database is away.
+    let mut health = site.get("/health", "").await;
+    for _ in 0..100 {
+        if health.status == StatusCode::OK {
+            break;
+        }
+        assert_eq!(health.status, StatusCode::SERVICE_UNAVAILABLE);
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        health = site.get("/health", "").await;
+    }
     assert_eq!((health.status, &*health.body), (StatusCode::OK, "ok\n"));
     for sheet in ["themes", "zones", "pages", "document"] {
         let answer = site.get(&format!("/static/{sheet}.css"), "").await;
         assert_eq!(answer.status, StatusCode::OK);
         assert!(answer.header(header::CONTENT_TYPE).starts_with("text/css"));
+        assert_eq!(answer.header(header::CACHE_CONTROL), "public, max-age=600");
     }
     let none = site.get("/static/..%2FCargo.toml", "").await;
     assert_eq!(none.status, StatusCode::NOT_FOUND);
@@ -125,4 +135,122 @@ async fn a_button_is_for_those_who_may_act() {
     assert_eq!(answer.status, StatusCode::UNAUTHORIZED);
     let back = "/moves/1/customers?page=2&amp;open=3&amp;show=proforma#m3";
     assert!(answer.body.contains(back), "{}", answer.body);
+}
+
+/// Odoo has an electronic invoice for a move that is posted, and a draft has no number
+/// to name its file after.
+#[tokio::test]
+async fn an_electronic_invoice_is_offered_where_there_is_one() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    // Its connections cannot be closed from a test that is asynchronous.
+    let site: &'static Site = Box::leak(Box::new(Site::new(&database, "books=2")));
+    let session = site.session(&["books"]).await;
+    let list = site.get("/moves/1/customers", &session).await;
+    assert_eq!(list.status, StatusCode::OK, "{}", list.body);
+    let lines = list.body.split("<tr id=\"m").skip(1).map(|line| {
+        let id = line.split('"').next().unwrap().to_owned();
+        (
+            id,
+            line.split("</tr>").next().unwrap().contains(">Entwurf<"),
+        )
+    });
+    // Nothing is open, so the way stays chosen for what is opened next.
+    let chosen = "/moves/1/customers?show=electronic";
+    let page = site.get(chosen, &session).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    let next = page.body.split("href=\"").skip(1);
+    let next: Vec<&str> = next
+        .filter_map(|link| link.split('"').next())
+        .filter(|link| link.contains("open="))
+        .collect();
+    assert!(!next.is_empty());
+    assert!(
+        next.iter().all(|link| link.contains("show=electronic")),
+        "{next:?}"
+    );
+    let (mut offered, mut drafts) = (0, 0);
+    for (id, draft) in lines {
+        let open = format!("/moves/1/customers?open={id}&show=electronic");
+        let page = site.get(&open, &session).await;
+        assert_eq!(page.status, StatusCode::OK, "{id}: {}", page.body);
+        let has = page.body.contains("E-Rechnung</a>");
+        let shows = page
+            .body
+            .contains(&format!("src=\"/documents/1/{id}/electronic\""));
+        assert_eq!(has, shows, "{id}");
+        assert!(!(draft && has), "{id} is a draft");
+        let file = site
+            .get(&format!("/documents/1/{id}/electronic"), &session)
+            .await;
+        let wanted = match has {
+            true => StatusCode::OK,
+            false => StatusCode::NOT_FOUND,
+        };
+        assert_eq!(file.status, wanted, "{id}: {}", file.body);
+        offered += usize::from(has);
+        drafts += usize::from(draft);
+    }
+    assert!(offered > 0 && drafts > 0, "{offered} {drafts}");
+}
+
+/// Odoo keeps the files of a move in its filestore, which need not be here. A move that
+/// has some is shown all the same, and has the electronic invoice that it had.
+#[test]
+fn a_move_with_files_is_shown_without_reading_them() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let asked = move || {
+        let mut client = postgres::Client::connect(&database, postgres::NoTls).unwrap();
+        for (kind, has) in [("out_invoice", true), ("in_invoice", false)] {
+            let mut tx = client.transaction().unwrap();
+            let posted = "SELECT id FROM account_move WHERE company_id = 1 AND state = 'posted'
+                             AND move_type = $1 ORDER BY id LIMIT 1";
+            let id: i32 = tx.query_one(posted, &[&kind]).unwrap().get(0);
+            assert_eq!(electronic(&mut tx, id), has, "{kind} without files");
+            let file = "INSERT INTO ir_attachment
+                          (name, type, res_model, res_id, res_field, store_fname, mimetype)
+                        VALUES ('a.pdf', 'binary', 'account.move', $1, $2, 'aa/none',
+                                'application/pdf') RETURNING id";
+            let field = has.then_some("invoice_pdf_report_file");
+            let file: i32 = tx.query_one(file, &[&id, &field]).unwrap().get(0);
+            let main = "UPDATE account_move SET message_main_attachment_id = $1 WHERE id = $2";
+            assert_eq!(tx.execute(main, &[&file, &id]).unwrap(), 1);
+            assert_eq!(electronic(&mut tx, id), has, "{kind} with a file");
+            tx.rollback().unwrap();
+        }
+    };
+    let thread = std::thread::Builder::new().stack_size(od_invoice::warm::STACK);
+    thread.spawn(asked).unwrap().join().unwrap();
+}
+
+/// Whether the page of the open move `id` has an electronic invoice.
+fn electronic(tx: &mut postgres::Transaction<'_>, id: i32) -> bool {
+    use od_invoice::{read, Context};
+    let context = Context {
+        user: 2,
+        today: ruff_python_polyfill::Date::parse("2026-12-30").unwrap(),
+        python_minor: 12,
+        offline: true,
+        filestore: None,
+        near: None,
+        kept: None,
+    };
+    let names = vec!["name".to_owned(), "state".to_owned()];
+    let wanted = read::Wanted {
+        company: 1,
+        domain: serde_json::json!([]),
+        columns: names.clone(),
+        range: (0, 1),
+        open: Some(id),
+        form: names,
+        buttons: false,
+    };
+    let page = read::page(tx, context, &wanted).unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    assert!(page.open.is_some(), "{id}");
+    page.electronic
 }

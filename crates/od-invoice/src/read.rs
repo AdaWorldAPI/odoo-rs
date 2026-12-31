@@ -135,6 +135,36 @@ pub struct Page {
     pub listed: Listed,
     pub open: Option<Listed>,
     pub buttons: Vec<Button>,
+    /// Whether Odoo has an electronic invoice for the one that is open.
+    pub electronic: bool,
+}
+
+/// Whether Odoo's menu to print a move has its electronic invoice: what
+/// `account_edi_ubl_cii` asks in `get_extra_print_items` for `download_ubl`. A draft has
+/// none: its file would be named after the number that it has not got yet.
+///
+/// The menu itself is not asked. For its other items it reads the files that hang on the
+/// move, which are in Odoo's filestore, and a page needs none of them.
+fn has_electronic(session: &Session, found: &Value) -> R<bool> {
+    let of = |field: &str| ops::getitem(&session.ctx, found, &Value::str(field));
+    if !matches!(of("state")?, Value::Str(state) if &*state == "posted") {
+        return Ok(false);
+    }
+    if ops::truth(&of("ubl_cii_xml_id")?)? {
+        return Ok(true);
+    }
+    let partner = of("commercial_partner_id")?;
+    if !ops::truth(&partner)? {
+        return Ok(false);
+    }
+    let company = Args::new().pos(of("company_id")?);
+    let partner = session.call(&partner, "with_company", company)?;
+    let format = session.act_at(&partner, at::PARTNER_FORMAT, Args::new())?;
+    if !ops::truth(&format)? {
+        return Ok(false);
+    }
+    let needs = session.act_at(found, at::MOVE_NEEDS_XML, Args::new().pos(format))?;
+    ops::truth(&needs)
 }
 
 /// A page of moves, all in one session.
@@ -164,10 +194,15 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             }
             _ => Vec::new(),
         };
+        let electronic = match (&open, wanted.open) {
+            (Some(_), Some(id)) => has_electronic(session, &session.records(MOVE, &[id]))?,
+            _ => false,
+        };
         Ok(Page {
             listed,
             open,
             buttons,
+            electronic,
         })
     })
 }
@@ -188,6 +223,9 @@ pub fn document(
         }
         check(&[id])?;
         if kind == Kind::Electronic {
+            if !has_electronic(session, &found)? {
+                return Ok(None);
+            }
             let asked = Args::new()
                 .kw("filetype", Value::str("ubl"))
                 .kw("allow_fallback", Value::Bool(true));

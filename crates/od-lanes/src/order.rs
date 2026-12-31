@@ -10,8 +10,11 @@ use std::cmp::Ordering;
 /// The order of a column's type, over the texts PostgreSQL prints.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Order {
-    /// By the bytes: texts under collation `C`, and times.
+    /// By the bytes: texts under collation `C`.
     Bytes,
+    /// Dates and times, by the bytes too, as long as they are written as PostgreSQL
+    /// prints them and of the years that have four digits.
+    Time,
     /// `numeric`.
     Decimal,
     /// `double precision` and `real`.
@@ -65,7 +68,7 @@ impl Order {
             // As they are printed, equal ones are the same text.
             "boolean" | "smallint" | "integer" | "bigint" | "bytea" | "uuid" => Order::None,
             // `2024-01-31 10:00:00.5`. An end that is missing is less, as here.
-            "timestamp" | "timestamp without time zone" | "date" => Order::Bytes,
+            "timestamp" | "timestamp without time zone" | "date" => Order::Time,
             _ => Order::Unknown,
         }
     }
@@ -91,6 +94,7 @@ impl Order {
     pub fn compare(self, a: &str, b: &str) -> Option<Ordering> {
         match self {
             Order::Bytes => Some(a.as_bytes().cmp(b.as_bytes())),
+            Order::Time => (is_printed(a) && is_printed(b)).then(|| a.as_bytes().cmp(b.as_bytes())),
             Order::Decimal | Order::Float if special(a) != 0 || special(b) != 0 => {
                 // It is no number, or it is beyond all: that alone decides.
                 let is_value = |text| special(text) != 0 || self.compare(text, "0").is_some();
@@ -102,6 +106,29 @@ impl Order {
             Order::None => (a == b).then_some(Ordering::Equal),
             Order::Unknown => None,
         }
+    }
+}
+
+/// Whether a date or a time is written as PostgreSQL prints it, so that equal ones are
+/// the same text: `2024-01-31`, `2024-01-31 10:00:00`, `2024-01-31 10:00:00.5`.
+fn is_printed(text: &str) -> bool {
+    let (whole, part) = match text.split_once('.') {
+        Some((whole, part)) => (whole, Some(part)),
+        None => (text, None),
+    };
+    let form = b"0000-00-00 00:00:00";
+    let is = |(c, form): (u8, &u8)| match form {
+        b'0' => c.is_ascii_digit(),
+        form => c == *form,
+    };
+    let fits = whole.bytes().zip(form).all(is);
+    let is_part = |part: &str| {
+        let digits = part.bytes().all(|c| c.is_ascii_digit());
+        digits && !part.is_empty() && !part.ends_with('0')
+    };
+    fits && match part {
+        Some(part) => whole.len() == 19 && is_part(part),
+        None => matches!(whole.len(), 10 | 19),
     }
 }
 
@@ -230,7 +257,38 @@ mod tests {
     #[test]
     fn a_time_without_a_fraction_is_before_one_with() {
         let (a, b) = ("2024-01-31 10:00:00", "2024-01-31 10:00:00.5");
-        assert_eq!(Order::Bytes.compare(a, b), Some(Ordering::Less));
+        assert_eq!(Order::Time.compare(a, b), Some(Ordering::Less));
+    }
+
+    /// PostgreSQL says that some of these are equal, and their bytes do not.
+    #[test]
+    fn a_time_that_is_written_otherwise_does_not_compare() {
+        for text in [
+            "2024-01-31 10:00:00.0",
+            "2024-01-31 10:00:00.50",
+            "2024-01-31 10:00:00.",
+            "2024-01-31T10:00:00",
+            "2024-01-31 10:00",
+            "2024-1-31",
+            "10000-01-31",
+            "0044-03-15 BC",
+            "2024-01-31.5",
+            "infinity",
+            "",
+        ] {
+            assert_eq!(Order::Time.compare(text, text), None, "{text}");
+        }
+        for text in [
+            "2024-01-31",
+            "2024-01-31 10:00:00",
+            "2024-01-31 10:00:00.000001",
+        ] {
+            assert_eq!(
+                Order::Time.compare(text, text),
+                Some(Ordering::Equal),
+                "{text}"
+            );
+        }
     }
 
     #[test]
