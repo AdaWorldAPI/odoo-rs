@@ -2975,3 +2975,4 @@ validate_account_move::action_def::unlink	0xF806
 validate_account_move::action_def::validate_move	0xF807
 ir_rule::action_def::_compute_domain_context_values	0xF808
 ir_rule::action_def::_compute_domain_keys	0xF809
+ir_ui_view::action_def::locate_node	0xF81C

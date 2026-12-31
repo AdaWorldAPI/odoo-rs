@@ -1,6 +1,22 @@
 <div class="a2-duo halves">
 <section class="work" aria-label="{{ caption }}">
 <h1>{{ caption }}</h1>
+<form class="search" method="get" role="search">
+{%- for (name, value) in kept %}
+<input type="hidden" name="{{ name }}" value="{{ value }}">
+{%- endfor %}
+<input type="search" name="search" value="{{ search.1 }}" maxlength="200" placeholder="{{ search.0 }}" aria-label="{{ search.0 }}">
+<button type="submit">Suchen</button>
+</form>
+<div class="filters">
+{%- for group in filters %}
+<span>
+{%- for filter in group %}
+<a href="{{ filter.href }}"{% if filter.here %} aria-current="true"{% endif %}>{{ filter.caption }}</a>
+{%- endfor %}
+</span>
+{%- endfor %}
+</div>
 {%- if lines.is_empty() %}
 <p class="none">Hier ist kein Beleg.</p>
 {%- else %}

@@ -1,10 +1,10 @@
 //! The lists of moves that Odoo's menu has for a user.
 //!
 //! `scripts/oracle/export_menus.py` takes them from there, in every language: what a list
-//! is called and stands under, the groups that see it, which moves it finds when it is
-//! opened, and its columns. What is not in Odoo's menu for somebody is no list here.
+//! is called and stands under, the groups that see it, which moves it finds, its columns,
+//! what it is searched by, and its filters. What is not in Odoo's menu for somebody is no list here.
 
-use ruff_python_polyfill::{ops, Args, Exc, Value, R};
+use ruff_python_polyfill::{ops, Args, Exc, Host as _, Value, R};
 use serde_json::{json, Value as Json};
 
 use crate::Session;
@@ -24,6 +24,25 @@ pub struct Menu {
     /// Which moves it finds, as a domain of Odoo.
     pub(crate) domain: Json,
     pub(crate) columns: Vec<Column>,
+    /// What it is searched by: a caption, and what a text finds.
+    pub search: String,
+    searched: Json,
+    pub filters: Vec<Filter>,
+}
+
+/// What a list can be narrowed by.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Filter {
+    pub name: String,
+    pub caption: String,
+    /// The number of its group: of these one holds, and of every group.
+    pub group: u64,
+    /// Whether it is set when somebody opens the list.
+    pub is_set: bool,
+    domain: Json,
+    groups: Option<String>,
+    /// The fields in it that another addon adds.
+    needs: Vec<String>,
 }
 
 /// A field that a list shows.
@@ -60,6 +79,7 @@ fn said(language: &str) -> R<Vec<Menu>> {
         Json::Array(_) => json!({ "tuple": term }),
         operator => operator,
     };
+    let domain = |of: &Json| -> R<Json> { Ok(list(of)?.into_iter().map(term).collect()) };
     let menu = |of: &Json| {
         let groups = list(&of[3])?.into_iter().map(|any| {
             let any = list(&any)?.iter().map(text).collect::<R<Vec<_>>>()?;
@@ -72,16 +92,99 @@ fn said(language: &str) -> R<Vec<Menu>> {
                 groups: of[2].as_str().map(str::to_owned),
             })
         };
+        let filter = |of: &Json| {
+            Ok(Filter {
+                name: text(&of[0])?,
+                caption: text(&of[1])?,
+                domain: domain(&of[2])?,
+                group: of[3].as_u64().ok_or_else(|| wrong("a number"))?,
+                is_set: of[4].as_bool().ok_or_else(|| wrong("whether it is set"))?,
+                groups: of[5].as_str().map(str::to_owned),
+                needs: list(&of[6])?.iter().map(text).collect::<R<_>>()?,
+            })
+        };
         Ok(Menu {
             name: text(&of[0])?,
             caption: text(&of[1])?,
             section: text(&of[2])?,
             groups: groups.collect::<R<_>>()?,
-            domain: list(&of[4])?.into_iter().map(term).collect(),
+            domain: domain(&of[4])?,
             columns: list(&of[5])?.iter().map(column).collect::<R<_>>()?,
+            search: text(&of[6][0])?,
+            searched: domain(&of[6][1])?,
+            filters: list(&of[7])?.iter().map(filter).collect::<R<_>>()?,
         })
     };
     list(&menus)?.iter().map(menu).collect()
+}
+
+/// One domain that holds where all of these do, or any of them.
+fn joined(operator: &str, domains: impl IntoIterator<Item = Json>) -> Json {
+    let mut all: Vec<Json> = Vec::new();
+    let mut ends = 0;
+    for domain in domains {
+        let Json::Array(terms) = domain else { continue };
+        if terms.is_empty() {
+            continue;
+        }
+        // What stands beside each other in it holds together.
+        let mut open = 0;
+        for term in terms.iter().rev() {
+            match term.as_str() {
+                Some("|" | "&") => open -= 1,
+                Some(_) => {}
+                None => open += 1,
+            }
+        }
+        all.extend((1..open).map(|_| json!("&")));
+        all.extend(terms);
+        ends += 1;
+    }
+    let operators = (1..ends).map(|_| json!(operator));
+    operators.chain(all).collect()
+}
+
+/// A domain with what stands in it for the text that somebody looks for, and for the user.
+fn filled(domain: &Json, text: &str, user: i32) -> Json {
+    match domain {
+        Json::Object(of) if of.contains_key("self") => json!(text),
+        Json::Object(of) if of.contains_key("uid") => json!(user),
+        Json::Object(of) => {
+            let of = of.iter();
+            of.map(|(key, value)| (key.clone(), filled(value, text, user)))
+                .collect()
+        }
+        Json::Array(all) => all.iter().map(|one| filled(one, text, user)).collect(),
+        other => other.clone(),
+    }
+}
+
+impl Menu {
+    /// Whether a filter is set where somebody chose these, or else as the list begins.
+    #[must_use]
+    pub fn is_set(filter: &Filter, chosen: Option<&[String]>) -> bool {
+        chosen.map_or(filter.is_set, |chosen| chosen.contains(&filter.name))
+    }
+
+    /// Which moves it finds with these filters and this text, as Odoo's client asks.
+    pub(crate) fn finds(&self, chosen: Option<&[String]>, text: &str, user: i32) -> Json {
+        let set: Vec<&Filter> = self
+            .filters
+            .iter()
+            .filter(|filter| Self::is_set(filter, chosen))
+            .collect();
+        let mut all = vec![self.domain.clone()];
+        for (at, filter) in set.iter().enumerate() {
+            if set[..at].iter().all(|other| other.group != filter.group) {
+                let group = set.iter().filter(|other| other.group == filter.group);
+                all.push(joined("|", group.map(|filter| filter.domain.clone())));
+            }
+        }
+        if !text.is_empty() {
+            all.push(self.searched.clone());
+        }
+        filled(&joined("&", all), text, user)
+    }
 }
 
 /// Every field that is a column of one of the lists.
@@ -117,17 +220,21 @@ pub fn of_type(kind: &str) -> Result<Vec<String>, String> {
             _ => None,
         }
     };
-    // Each condition with whether it is of a type at all, `|` standing before its two.
+    // Each condition with whether it is of a type at all. An operator stands before its two.
     let found = |menu: &Menu| -> Option<bool> {
         let mut open: Vec<(bool, bool)> = Vec::new();
-        for term in menu.domain.as_array()?.iter().rev() {
+        for term in menu.finds(None, "", 0).as_array()?.iter().rev() {
             let one = match term.as_str() {
                 None => is_of(term).map_or((true, false), |holds| (holds, true)),
-                Some("|") => {
+                Some(operator) => {
                     let (a, b) = (open.pop()?, open.pop()?);
-                    (a.0 || b.0, a.1 || b.1)
+                    let holds = match operator {
+                        "|" => a.0 || b.0,
+                        "&" => a.0 && b.0,
+                        _ => return None,
+                    };
+                    (holds, a.1 || b.1)
                 }
-                Some(_) => return None,
             };
             open.push(one);
         }
@@ -167,6 +274,14 @@ pub(crate) fn of_session(session: &Session) -> R<Vec<Menu>> {
             }
         }
         menu.columns = columns;
+        let mut filters = Vec::new();
+        for filter in menu.filters {
+            let known = |field: &String| session.store.field_type("account.move", field).is_some();
+            if filter.needs.iter().all(known) && filter.groups.as_ref().map_or(Ok(true), sees)? {
+                filters.push(filter);
+            }
+        }
+        menu.filters = filters;
         all.push(menu);
     }
     Ok(all)
@@ -193,6 +308,47 @@ mod tests {
         assert_eq!(german[0].caption, "Ausgangsrechnungen");
         // One that Odoo has no texts in is in English.
         assert_eq!(said("xx_XX").unwrap(), english);
+    }
+
+    /// As Odoo's client joins them: one filter of each group, and the text besides.
+    #[test]
+    fn filters_and_a_text_are_joined() {
+        let all = said("en_US").unwrap();
+        let finds = |chosen: Option<&[&str]>, text: &str| {
+            let chosen: Option<Vec<String>> =
+                chosen.map(|all| all.iter().map(|name| (*name).to_owned()).collect());
+            let domain = all[0].finds(chosen.as_deref(), text, 7);
+            let domain = domain.as_array().unwrap().iter().map(|term| match term {
+                Json::String(operator) => operator.clone(),
+                term => format!(
+                    "{} {}",
+                    term["tuple"][0].as_str().unwrap(),
+                    term["tuple"][2]
+                ),
+            });
+            domain.collect::<Vec<_>>().join(" ")
+        };
+        let types = r#"move_type ["out_invoice","out_refund","out_receipt"]"#;
+        let begins = r#"| move_type "out_invoice" move_type "out_receipt""#;
+        assert_eq!(finds(None, ""), format!("& {types} {begins}"));
+        assert_eq!(finds(Some(&[]), ""), types);
+        assert_eq!(
+            finds(Some(&["myinvoices", "draft", "none"]), ""),
+            format!(r#"& & {types} invoice_user_id 7 state "draft""#)
+        );
+        // One that has more than one condition is still one.
+        assert_eq!(
+            finds(Some(&["open", "in_payment"]), ""),
+            format!(
+                r#"& {types} | & & state "cancel" payment_state ["not_paid","partial"] move_type "entry" & state "posted" payment_state "in_payment""#
+            )
+        );
+        assert_eq!(
+            finds(Some(&[]), "a\"b"),
+            format!(
+                r#"& {types} | | | | name "a\"b" invoice_origin "a\"b" ref "a\"b" payment_reference "a\"b" partner_id "a\"b""#
+            )
+        );
     }
 
     #[test]

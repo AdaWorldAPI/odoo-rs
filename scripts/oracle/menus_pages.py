@@ -4,6 +4,7 @@
 # usage: menus_pages.py <menus.ndjson> <pages.conf> <user> <cookie> <address>
 import json
 import sys
+import urllib.parse
 import urllib.request
 
 from lxml import html
@@ -11,7 +12,7 @@ from lxml import html
 said, conf, user, cookie, address = sys.argv[1:]
 wanted = next(of for of in map(json.loads, open(said)) if of["user"] == int(user))
 shelves = dict(line.strip().removeprefix("shelf=").split("|")[::-1] for line in open(conf) if line.startswith("shelf="))
-differences = cells = 0
+differences = cells = asked = 0
 
 
 def differ(what, odoo, here):
@@ -59,8 +60,20 @@ for name, word in shelves.items():
     # A draft without a number would have nothing to click on.
     odoo = [[line[0], line[1] or "Entwurf", *line[2:]] for line in odoo]
     differ(f"which moves {name} has", [line[0] for line in odoo], [line[0] for line in lines])
+    differ(f"what {name} is searched by", here["search"], first.find(".//form[@class='search']/input[@type='search']").get("placeholder"))
+    ways = []
+    for link in first.iterfind(".//div[@class='filters']//a"):
+        way = urllib.parse.parse_qs(urllib.parse.urlsplit(link.get("href")).query, keep_blank_values=True)
+        ways.append([text(link), link.get("aria-current") is not None, sorted(filter(None, way["filter"][0].split(",")))])
+    begins = {of[0] for of in here["filters"] if of[2]}
+    differ(f"the filters of {name}", [[caption, is_set, sorted(begins ^ {of})] for of, caption, is_set in here["filters"]], ways)
+    for chosen, looked, ids in here["narrowed"]:
+        _, narrow = page(f"{start}{word}?" + urllib.parse.urlencode({"filter": ",".join(chosen), "search": looked}))
+        found = None if narrow is None else [int(row.get("id")[1:]) for row in narrow.iterfind(".//tbody/tr")]
+        differ(f"what {name} finds with {chosen} and {looked!r}", ids, found)
+        asked += 1
     for one, other in zip(odoo, lines):
         differ(f"{name}, move {one[0]}", one, other)
         cells += len(one) - 1
-print(f"user {user} in {wanted['language']}: {len(wanted['lists'])} lists, {cells} cells, {differences} differences")
+print(f"user {user} in {wanted['language']}: {len(wanted['lists'])} lists, {cells} cells, {asked} times narrowed, {differences} differences")
 sys.exit(differences > 0)

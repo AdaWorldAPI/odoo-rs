@@ -1102,6 +1102,8 @@ model = "base"
 "odoo.tools.str2bool" = "odoo.tools.misc.str2bool"
 "odoo.fields.Date.add" = "odoo.tools.date_utils.add"
 "odoo.fields.Datetime" = "odoo.orm.fields_temporal.Datetime"
+# The day at the user, which needs a time zone: the database knows them.
+"odoo.orm.fields_temporal.Date.context_today" = "odoo.fields.Date.context_today"
 "odoo.tools.DEFAULT_SERVER_DATE_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATE_FORMAT"
 "odoo.tools.DEFAULT_SERVER_DATETIME_FORMAT" = "odoo.tools.misc.DEFAULT_SERVER_DATETIME_FORMAT"
 "odoo.fields.Command" = "odoo.orm.commands.Command"
