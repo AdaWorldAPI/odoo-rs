@@ -21,6 +21,14 @@ od-orm ── rows by id ───►│ od-lanes: one lane per  │   │      
 | the same, compared | the lanes and PostgreSQL | the same | `od-edit --near=compare` |
 | pages, hot | the lanes, else PostgreSQL | PostgreSQL, and the lanes are read again | `ODOO_WEB_STORAGE=lance-graph` |
 
+## What a session knows
+
+A session keeps what it read, computed and is to write by columns too
+(`crates/od-orm/src/columns.rs`): a table for each model, a column for each field that
+is used, and a word for every 64 records that says which of them have a value there. A
+name is a place once it was looked up, in the registry as well. What a change left due is
+found along the columns, and only a new record is asked for every field of its model.
+
 ## When a row of the lanes is an answer
 
 As long as it is what the transaction sees (`crates/od-lanes/src/near.rs`):

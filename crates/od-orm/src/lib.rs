@@ -5,7 +5,9 @@
 //! records in memory which follow what Odoo's registry declares of their
 //! fields ([`Registry`]).
 
+mod columns;
 pub mod database;
+mod names;
 mod registry;
 mod store;
 mod triggers;

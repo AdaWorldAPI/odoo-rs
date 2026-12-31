@@ -24,6 +24,7 @@ use ruff_python_polyfill::{
     Records, Value, R,
 };
 
+use crate::columns::{Record, RecordMut, Table, Tables};
 use crate::database::{decode_json, Cell as Column, Database};
 use crate::registry::{Dependent, Field, Registry};
 use crate::triggers::{Id, Triggers};
@@ -106,6 +107,12 @@ struct Slot {
 
 const ZERO: Value = Value::Int(0);
 
+impl Default for Slot {
+    fn default() -> Self {
+        Self::null()
+    }
+}
+
 impl Slot {
     /// A value as the column of the field takes it: NULL where Odoo stores that.
     fn of(field: Option<&Field>, value: Value) -> Self {
@@ -156,7 +163,6 @@ impl Slot {
 struct Row {
     /// Clear for a deleted record.
     present: bool,
-    slots: BTreeMap<String, Slot>,
     /// Created here, so a field without a value is empty, not unknown.
     created: bool,
     /// The same, for as long as the transaction.
@@ -185,22 +191,26 @@ impl Row {
             ..Self::default()
         }
     }
+}
 
+impl<'a> Record<'a, Row, Slot> {
     /// The slot of a field of which something is known.
-    fn slot(&self, field: &str) -> Option<&Slot> {
-        self.slots
-            .get(field)
+    fn slot(self, field: &str) -> Option<&'a Slot> {
+        self.get(field)
             .filter(|slot| self.present && slot.state != State::Cleared)
-    }
-
-    /// Delete the record. Its position stays.
-    fn clear(&mut self) {
-        self.present = false;
-        self.slots.values_mut().for_each(Slot::clear);
     }
 }
 
-type Rows = BTreeMap<String, BTreeMap<i64, Row>>;
+impl RecordMut<'_, Row, Slot> {
+    /// Delete the record. Its position stays.
+    fn clear(&mut self) {
+        self.present = false;
+        self.each(|_, slot| slot.clear());
+    }
+}
+
+/// What is known of the records of all models.
+type Rows = Tables<Row, Slot>;
 /// A field of a record.
 type Place = (String, i64, String);
 
@@ -631,19 +641,13 @@ impl Store {
     fn load_slot(&self, model: &str, id: i64, field: &str, slot: Slot) {
         self.0.next_id.set(self.0.next_id.get().max(id + 1));
         let mut rows = self.0.rows.borrow_mut();
-        let row = rows
-            .entry(model.to_owned())
-            .or_default()
-            .entry(id)
-            .or_default();
+        let mut row = rows.table(model).or_insert_with(id, Row::default);
         row.present = true;
-        row.slots.insert(
-            field.to_owned(),
-            Slot {
-                loaded: true,
-                ..slot
-            },
-        );
+        let slot = Slot {
+            loaded: true,
+            ..slot
+        };
+        row.insert(field, slot);
     }
 
     /// The ids of a model, ascending, without those `new()` made.
@@ -656,11 +660,9 @@ impl Store {
     /// The ids of a model with those `new()` made, which are negative.
     fn all_ids(&self, model: &str) -> Vec<i64> {
         let rows = self.0.rows.borrow();
-        rows.get(model)
-            .into_iter()
-            .flatten()
-            .filter(|(_, row)| row.present)
-            .map(|(id, _)| *id)
+        let rows = rows.get(model).into_iter().flat_map(Table::iter);
+        rows.filter(|(_, row)| row.present)
+            .map(|(id, _)| id)
             .collect()
     }
 
@@ -684,8 +686,8 @@ impl Store {
     /// The model of a record, by an id that a new record got.
     pub fn model_of(&self, id: i64) -> Option<String> {
         let rows = self.0.rows.borrow();
-        let of = rows.iter().find(|(_, rows)| rows.contains_key(&id));
-        of.map(|(model, _)| model.clone())
+        let of = rows.iter().find(|(_, rows)| rows.contains(id));
+        of.map(|(model, _)| model.to_owned())
     }
 
     /// `registry.clear_cache(*names)`: Odoo forgets what its methods gave, for something
@@ -780,7 +782,7 @@ impl Store {
     /// Forget the records `new()` made of a model.
     pub fn forget_new(&self, model: &str) {
         if let Some(rows) = self.0.rows.borrow_mut().get_mut(model) {
-            rows.range_mut(..0).for_each(|(_, row)| row.clear());
+            rows.each(..0, |_, mut row| row.clear());
         }
     }
 
@@ -789,7 +791,7 @@ impl Store {
             .rows
             .borrow()
             .get(model)?
-            .get(&id)?
+            .get(id)?
             .slot(field)
             .cloned()
     }
@@ -800,16 +802,12 @@ impl Store {
     }
 
     fn put_slot(&self, model: &str, id: i64, field: &str, slot: Slot) {
-        if let Some(row) = self
-            .0
-            .rows
-            .borrow_mut()
-            .get_mut(model)
-            .and_then(|rows| rows.get_mut(&id))
-            .filter(|row| row.present)
-        {
-            row.slots.insert(field.to_owned(), slot);
+        let mut rows = self.0.rows.borrow_mut();
+        let row = rows.get_mut(model).and_then(|rows| rows.get_mut(id));
+        if let Some(mut row) = row.filter(|row| row.present) {
+            row.insert(field, slot);
         }
+        drop(rows);
         if let Some(live) = self.live() {
             live.touch(model, id);
         }
@@ -900,7 +898,7 @@ impl Store {
             // column is not fetched: its method reads what it needs as it may.
             let known = |store: &Self| {
                 let rows = store.0.rows.borrow();
-                rows.get(model).is_some_and(|rows| rows.contains_key(&id))
+                rows.get(model).is_some_and(|rows| rows.contains(id))
             };
             // One that only came along with another is as good as not there.
             if !env.su && id > 0 && field.stored {
@@ -956,7 +954,7 @@ impl Store {
             .rows
             .borrow()
             .get(model)
-            .and_then(|rows| rows.get(&id))
+            .and_then(|rows| rows.get(id))
             .filter(|row| row.present)
             .map(|row| row.created)
         else {
@@ -999,7 +997,7 @@ impl Store {
         if id < 0 {
             let (known, form) = {
                 let rows = self.0.rows.borrow();
-                let row = rows.get(model).and_then(|rows| rows.get(&id));
+                let row = rows.get(model).and_then(|rows| rows.get(id));
                 let known = row.and_then(|row| row.lists.get(name).cloned());
                 (known, row.is_some_and(|row| row.form))
             };
@@ -1157,7 +1155,7 @@ impl Store {
             let rows = self.0.rows.borrow();
             let rows = rows.get(model).into_iter().flat_map(|rows| rows.range(1..));
             let loaded = rows.filter(|(_, row)| row.slot(name).is_some_and(from_database));
-            loaded.map(|(other, _)| *other).collect()
+            loaded.map(|(other, _)| other).collect()
         };
         // Those that Odoo fetches with this one: what was read before stays
         // as it was read then.
@@ -1230,18 +1228,18 @@ impl Store {
     /// The records of a one2many: those whose many2one is this one, by id.
     fn lines(&self, field: &Field, id: i64) -> Vec<i64> {
         let rows = self.0.rows.borrow();
-        let leads_here = |row: &Row| match row.slot(&field.inverse_name) {
+        let leads_here = |row: Record<'_, Row, Slot>| match row.slot(&field.inverse_name) {
             Some(Slot {
                 value: Value::Records(r),
                 ..
             }) => r.ids.first() == Some(&id),
             _ => false,
         };
-        let lines = rows.get(&field.comodel).into_iter().flatten();
+        let lines = rows.get(&field.comodel).into_iter().flat_map(Table::iter);
         lines
             // One that is stored does not have those that are not.
-            .filter(|(line, row)| (id < 0 || **line > 0) && leads_here(row))
-            .map(|(id, _)| *id)
+            .filter(|(line, row)| (id < 0 || *line > 0) && leads_here(*row))
+            .map(|(id, _)| id)
             .collect()
     }
 
@@ -1384,8 +1382,8 @@ impl Store {
                     made.extend(new.map(|id| (Rc::clone(&r.model), *id)));
                 }
             }
-            if let Some(rows) = self.0.rows.borrow_mut().get_mut(&*model) {
-                rows.remove(&id);
+            if let Some(rows) = self.0.rows.borrow_mut().get_mut(&model) {
+                rows.remove(id);
             }
         }
         read
@@ -1440,7 +1438,7 @@ impl Store {
     /// The number of the next record of a model that is not stored.
     fn next_unstored(&self, model: &str) -> i64 {
         let rows = self.0.rows.borrow();
-        let first = rows.get(model).and_then(|rows| rows.keys().next().copied());
+        let first = rows.get(model).and_then(Table::first);
         let id = first.unwrap_or(0).min(0) - 1;
         // One that had this number before is gone.
         self.0.new_ids.borrow_mut().remove(&(model.to_owned(), id));
@@ -1453,7 +1451,7 @@ impl Store {
         let of = (model.to_owned(), origin);
         if let Some(known) = self.0.stand_ins.borrow().get(&of) {
             let rows = self.0.rows.borrow();
-            let row = rows.get(model).and_then(|rows| rows.get(known));
+            let row = rows.get(model).and_then(|rows| rows.get(*known));
             if row.is_some_and(|row| row.present && row.origin == Some(origin)) {
                 return *known;
             }
@@ -1465,7 +1463,7 @@ impl Store {
             ..Row::new()
         };
         let mut rows = self.0.rows.borrow_mut();
-        rows.entry(model.to_owned()).or_default().insert(id, row);
+        rows.table(model).insert(id, row);
         self.0.stand_ins.borrow_mut().insert(of, id);
         id
     }
@@ -1506,7 +1504,7 @@ impl Store {
                     ..Row::new()
                 };
                 let mut rows = self.0.rows.borrow_mut();
-                rows.entry(model.to_owned()).or_default().insert(id, row);
+                rows.table(model).insert(id, row);
                 id
             }
         };
@@ -1567,8 +1565,8 @@ impl Store {
 
     fn put_list(&self, model: &str, id: i64, field: &Field, ids: Vec<i64>) {
         let mut rows = self.0.rows.borrow_mut();
-        let row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
-        if let Some(row) = row {
+        let row = rows.get_mut(model).and_then(|rows| rows.get_mut(id));
+        if let Some(mut row) = row {
             row.lists.insert(field.name.clone(), Some(ids));
         }
     }
@@ -1586,14 +1584,14 @@ impl Store {
     ) -> R<()> {
         let is_form = |owner: &str, id: i64| {
             let rows = self.0.rows.borrow();
-            let row = rows.get(owner).and_then(|rows| rows.get(&id));
+            let row = rows.get(owner).and_then(|rows| rows.get(id));
             row.is_some_and(|row| row.form)
         };
         for (owner, list) in self.0.registry.backwards(model, name) {
             let field = self.known(owner, list)?;
             let known = |of: i64| {
                 let rows = self.0.rows.borrow();
-                let row = rows.get(owner).and_then(|rows| rows.get(&of));
+                let row = rows.get(owner).and_then(|rows| rows.get(of));
                 row.and_then(|row| row.lists.get(list).cloned())
             };
             for of in from.iter().filter(|of| is_form(owner, **of)) {
@@ -1656,12 +1654,7 @@ impl Store {
         made: &mut Vec<(Rc<str>, i64)>,
     ) -> R<i64> {
         let id = self.next_unstored(model);
-        self.0
-            .rows
-            .borrow_mut()
-            .entry(model.to_owned())
-            .or_default()
-            .insert(id, Row::new());
+        self.0.rows.borrow_mut().table(model).insert(id, Row::new());
         made.push((model.into(), id));
         let (plain, lists) = self.split(model, values)?;
         let one = single(model, id, env);
@@ -1699,7 +1692,7 @@ impl Store {
     /// another's being computed as well.
     fn computed_together(&self, model: &str, id: i64, name: &str, field: &Field) -> Vec<i64> {
         let rows = self.0.rows.borrow();
-        let is_new = |id: &i64| rows.get(model)?.get(id).map(|row| row.made);
+        let is_new = |id: &i64| rows.get(model)?.get(*id).map(|row| row.made);
         if id < 0 || !field.stored && is_new(&id) != Some(true) {
             return Vec::new();
         }
@@ -1710,13 +1703,13 @@ impl Store {
         };
         let others = rows.get(model).into_iter().flat_map(|rows| rows.range(1..));
         others
-            .filter(|(other, row)| **other != id && row.present)
+            .filter(|(other, row)| *other != id && row.present)
             .filter(|(_, row)| match row.slot(name) {
                 Some(slot) if self.is_marked_later(slot) => false,
                 Some(slot) => slot.stale() && (field.stored || row.made),
                 None => row.created || row.made && !field.stored,
             })
-            .map(|(other, _)| *other)
+            .map(|(other, _)| other)
             .filter(|other| !is_held(*other))
             .collect()
     }
@@ -1761,8 +1754,8 @@ impl Store {
 
     fn forget(&self, model: &str, id: i64, field: &str) {
         let mut rows = self.0.rows.borrow_mut();
-        let row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
-        if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
+        let row = rows.get_mut(model).and_then(|rows| rows.get_mut(id));
+        if let Some(slot) = row.and_then(|row| row.into_value(field)) {
             slot.clear();
         }
     }
@@ -1809,7 +1802,7 @@ impl Store {
             let rows = self.0.rows.borrow();
             let slot = rows
                 .get(model)
-                .and_then(|rows| rows.get(&from))
+                .and_then(|rows| rows.get(from))
                 .and_then(|row| row.slot(part));
             match slot {
                 Some(Slot {
@@ -1835,22 +1828,22 @@ impl Store {
 
     fn is_not_given(&self, model: &str, id: i64, name: &str) -> bool {
         let rows = self.0.rows.borrow();
-        let row = rows.get(model).and_then(|rows| rows.get(&id));
-        let given = row.and_then(|row| row.given.as_ref());
+        let row = rows.get(model).and_then(|rows| rows.get(id));
+        let given = row.and_then(|row| row.own().given.as_ref());
         given.is_some_and(|given| !given.iter().any(|n| **n == *name))
     }
 
     /// Say which fields a new record is being given, or that it has them.
     fn giving(&self, model: &str, id: i64, given: Option<Rc<[Rc<str>]>>) {
         let mut rows = self.0.rows.borrow_mut();
-        if let Some(row) = rows.get_mut(model).and_then(|rows| rows.get_mut(&id)) {
+        if let Some(mut row) = rows.get_mut(model).and_then(|rows| rows.get_mut(id)) {
             row.given = given;
         }
     }
 
     fn is_new(&self, model: &str, id: i64) -> bool {
         let rows = self.0.rows.borrow();
-        let row = rows.get(model).and_then(|rows| rows.get(&id));
+        let row = rows.get(model).and_then(|rows| rows.get(id));
         row.is_some_and(|row| row.created)
     }
 
@@ -2153,7 +2146,7 @@ impl Store {
     /// Whether a stored field is still to be computed on a record.
     fn is_due(&self, model: &str, id: i64, name: &str) -> bool {
         let rows = self.0.rows.borrow();
-        let row = rows.get(model).and_then(|rows| rows.get(&id));
+        let row = rows.get(model).and_then(|rows| rows.get(id));
         row.is_some_and(|row| row.present && row.slot(name).map_or(row.created, Slot::stale))
     }
 
@@ -2360,11 +2353,11 @@ impl Store {
     pub fn add_to_compute(&self, model: &str, id: i64, field: &str) {
         self.load_to_compute(model, id, field);
         let mut rows = self.0.rows.borrow_mut();
-        let mut row = rows.get_mut(model).and_then(|rows| rows.get_mut(&id));
+        let mut row = rows.get_mut(model).and_then(|rows| rows.get_mut(id));
         if let Some(list) = row.as_mut().and_then(|row| row.lists.get_mut(field)) {
             *list = None;
         }
-        if let Some(slot) = row.and_then(|row| row.slots.get_mut(field)) {
+        if let Some(slot) = row.and_then(|row| row.into_value(field)) {
             if slot.state == State::Current {
                 slot.state = State::Stale;
                 self.0.stamps.set(self.0.stamps.get() + 1);
@@ -2383,8 +2376,8 @@ impl Store {
             return Ok(());
         }
         let mut rows = self.0.rows.borrow_mut();
-        if let Some(row) = rows.get_mut(model).and_then(|rows| rows.get_mut(&id)) {
-            let slot = row.slots.entry(name.to_owned()).or_insert_with(Slot::null);
+        if let Some(mut row) = rows.get_mut(model).and_then(|rows| rows.get_mut(id)) {
+            let slot = row.or_insert_with(name, Slot::null);
             slot.state = match slot.state {
                 State::Due => State::Cleared,
                 _ => State::Current,
@@ -2883,12 +2876,7 @@ impl Store {
     }
 
     fn begin_as(&self, model: &str, id: i64) {
-        self.0
-            .rows
-            .borrow_mut()
-            .entry(model.to_owned())
-            .or_default()
-            .insert(id, Row::new());
+        self.0.rows.borrow_mut().table(model).insert(id, Row::new());
     }
 
     /// The values of a new record, with the defaults of what is not given.
@@ -2991,20 +2979,17 @@ impl Store {
 
     fn unlink(&self, model: &str, id: i64) {
         let mut led = Vec::new();
-        if let Some(row) = self
-            .0
-            .rows
-            .borrow_mut()
-            .get_mut(model)
-            .and_then(|rows| rows.get_mut(&id))
-        {
-            for (name, slot) in &row.slots {
+        let mut rows = self.0.rows.borrow_mut();
+        let row = rows.get_mut(model).and_then(|rows| rows.get_mut(id));
+        if let Some(mut row) = row {
+            for (name, slot) in row.as_ref().iter() {
                 if let Value::Records(r) = &slot.value {
-                    led.push((name.clone(), Rc::clone(r)));
+                    led.push((name.to_owned(), Rc::clone(r)));
                 }
             }
             row.clear();
         }
+        drop(rows);
         for (name, r) in led {
             for (owner, lines) in self.0.registry.backwards(model, &name) {
                 r.ids.iter().for_each(|id| self.changed(owner, *id, lines));
@@ -3125,36 +3110,44 @@ impl Store {
     /// not there yet.
     fn waiting(&self, only: Option<&str>, kind: impl Fn(&str, &Field) -> bool) -> Vec<Place> {
         let mut due = Vec::new();
-        for (model, rows) in self
-            .0
-            .rows
-            .borrow()
+        // What is held or being computed now is due after that: to read it here would
+        // not change it.
+        let held = |set: &Holding, model: &str, id: i64, what: &str| {
+            set.borrow()
+                .contains(&(model.to_owned(), id, what.to_owned()))
+        };
+        let waits = |model: &str, id: i64, field: &Field, known: Option<&Slot>| {
+            !known.is_some_and(|slot| self.is_marked_later(slot))
+                && field.stored
+                && !(known.is_some() && held(&self.0.protected, model, id, &field.name))
+                && !held(&self.0.computing, model, id, &field.compute)
+                && kind(model, field)
+        };
+        let rows = self.0.rows.borrow();
+        let of = rows
             .iter()
-            .filter(|(model, _)| only.is_none_or(|only| only == *model))
-        {
-            for (id, row) in rows.range(1..).filter(|(_, row)| row.present) {
-                for (name, field) in self.0.registry.fields(model) {
-                    let missing = row.slot(name).map_or(row.created, Slot::stale);
-                    // What is held or being computed now is due after that:
-                    // to read it here would not change it.
-                    let held = |set: &Holding, what: &str| {
-                        set.borrow()
-                            .contains(&(model.clone(), *id, what.to_owned()))
-                    };
-                    if missing
-                        && !row
-                            .slot(name)
-                            .is_some_and(|slot| self.is_marked_later(slot))
-                        && !(row.slot(name).is_some() && held(&self.0.protected, name))
-                        && !held(&self.0.computing, &field.compute)
-                        && field.stored
-                        && kind(model, field)
-                    {
-                        due.push((model.clone(), *id, name.to_owned()));
+            .filter(|(model, _)| only.is_none_or(|only| only == *model));
+        for (model, rows) in of {
+            for (name, id, row, slot) in rows.values() {
+                if id > 0 && row.present && slot.stale() {
+                    let field = self.0.registry.field(model, name);
+                    if field.is_some_and(|field| waits(model, id, field, Some(slot))) {
+                        due.push((model.to_owned(), id, name.to_owned()));
+                    }
+                }
+            }
+            // Of a new record also what nothing is known of.
+            for (id, row) in rows.range(1..) {
+                if row.present && row.created {
+                    for (name, field) in self.0.registry.fields(model) {
+                        if row.slot(name).is_none() && waits(model, id, field, None) {
+                            due.push((model.to_owned(), id, name.to_owned()));
+                        }
                     }
                 }
             }
         }
+        drop(rows);
         // As Odoo goes through them: one field after the other, of all records. Those
         // of a model are taken as they are declared, and all as they came to be due.
         let turns = self.0.due.borrow();
@@ -3196,16 +3189,14 @@ impl Store {
     /// Forget what is only in memory.
     fn read_again(&self, ctx: &Ctx, model: &str) -> R<()> {
         // What has no column is computed again when it is needed again.
-        for (model, rows) in self.0.rows.borrow_mut().iter_mut() {
-            for row in rows.values_mut() {
-                for (name, slot) in &mut row.slots {
-                    let field = self.0.registry.field(model, name);
-                    if !slot.loaded && field.is_some_and(|f| !f.stored && !f.compute.is_empty()) {
-                        slot.clear();
-                    }
+        self.0.rows.borrow_mut().each(|model, rows| {
+            rows.each_column(|name, slots| {
+                let field = self.0.registry.field(model, name);
+                if field.is_some_and(|f| !f.stored && !f.compute.is_empty()) {
+                    slots.filter(|slot| !slot.loaded).for_each(Slot::clear);
                 }
-            }
-        }
+            });
+        });
         self.reload();
         let relations: Vec<&Field> = self
             .0
@@ -3241,13 +3232,12 @@ impl Store {
     /// What a column gives back is not always what it was given: `numeric` has
     /// no negative zero, and `jsonb` orders its keys, shorter ones first.
     fn reload(&self) {
-        for (model, rows) in self.0.rows.borrow_mut().iter_mut() {
-            for row in rows.values_mut() {
-                for (name, slot) in &mut row.slots {
-                    let Some(field) = self.0.registry.field(model, name).filter(|f| f.stored)
-                    else {
-                        continue;
-                    };
+        self.0.rows.borrow_mut().each(|model, rows| {
+            rows.each_column(|name, slots| {
+                let Some(field) = self.0.registry.field(model, name).filter(|f| f.stored) else {
+                    return;
+                };
+                for slot in slots {
                     let read = match (field.kind.as_str(), &slot.value) {
                         ("monetary", Value::Float(x)) => Value::Float(unsigned_zero(*x)),
                         ("float", Value::Float(x)) if field.digits.is_some() => {
@@ -3259,8 +3249,8 @@ impl Store {
                     };
                     slot.value = read;
                 }
-            }
-        }
+            });
+        });
     }
 
     /// Records in the order of their model. What of it is due is computed, but
@@ -3555,7 +3545,7 @@ impl Host for Store {
         let origin = self.origin(model, id).map_or(Value::None, Value::Int);
         let reference = {
             let rows = self.0.rows.borrow();
-            let row = rows.get(model).and_then(|rows| rows.get(&id));
+            let row = rows.get(model).and_then(|rows| rows.get(id));
             row.and_then(|row| row.reference.clone())
         };
         let of_what = Args::new()
@@ -3593,7 +3583,7 @@ impl Host for Store {
             return Some(id);
         }
         let rows = self.0.rows.borrow();
-        rows.get(model)?.get(&id)?.origin
+        rows.get(model)?.get(id)?.origin
     }
 
     fn placeholder(&self, ctx: &Ctx, records: &Records) -> R<i64> {
@@ -4220,7 +4210,7 @@ impl Store {
         }
         let of = |model: &str, name: &str| Value::Field(Rc::new((model.into(), name.into())));
         let mut all = Dict::default();
-        for ((model, name), dependents) in self.0.registry.all_dependents() {
+        for (model, name, dependents) in self.0.registry.all_dependents() {
             let mut paths = Dict::default();
             for dependent in dependents {
                 let (mut at, mut path) = (dependent.model.as_str(), Vec::new());
@@ -5201,7 +5191,7 @@ impl Store {
                 for (id, row) in rows.iter().filter(|(_, row)| row.present) {
                     let leads = matches!(row.slot(name), Some(Slot { value: Value::Records(r), .. })
                         if r.ids.iter().any(|id| gone.contains(id)));
-                    if !leads || (from == model && gone.contains(id)) {
+                    if !leads || (from == model && gone.contains(&id)) {
                         continue;
                     }
                     if field.ondelete != "set null" {
@@ -5209,7 +5199,7 @@ impl Store {
                             "deleting what {from}({id}).{name} leads to"
                         )));
                     }
-                    empty.push((from.clone(), *id, name.to_owned()));
+                    empty.push((from.to_owned(), id, name.to_owned()));
                 }
             }
         }

@@ -13,6 +13,7 @@ use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Records, Va
 use serde_json::{json, Map, Value as Json};
 
 use super::{plain, single, Held, Place, Row, Slot, State, Store};
+use crate::columns::{Record, Table, Tables};
 use crate::database::{bound, decode_json, quoted, Cell, Database, NearRow, Rows};
 use crate::registry::{Dependent, Field};
 
@@ -24,9 +25,8 @@ pub(super) const LOG: &[&str] = &["create_uid", "create_date", "write_uid", "wri
 /// Whose defaults a field that each company has its own of falls back to.
 const SUPERUSER: i64 = 1;
 
-type ById<T> = BTreeMap<String, BTreeMap<i64, T>>;
-/// `None` is NULL.
-type Kept = BTreeMap<String, Option<Value>>;
+/// By model, record and field. `None` is NULL.
+type Kept = Tables<(), Option<Value>>;
 
 /// Defaults as JSON, by model and field.
 type Defaults = BTreeMap<(String, String), Json>;
@@ -45,7 +45,7 @@ pub(super) struct Live {
     /// By table, the type of each column.
     columns: OnceCell<BTreeMap<String, BTreeMap<String, String>>>,
     /// What the database has of each record, as far as it was read.
-    kept: RefCell<ById<Kept>>,
+    kept: RefCell<Kept>,
     /// Of which owners all lines are loaded: their model, the field that leads
     /// to the owner, and the owner.
     whole: RefCell<HashSet<Place>>,
@@ -222,7 +222,7 @@ impl Live {
         let kept = self.kept.borrow();
         let kept = kept.get(model);
         let is_new = |other: &&i64| {
-            **other > 0 && **other != id && !kept.is_some_and(|kept| kept.contains_key(other))
+            **other > 0 && **other != id && !kept.is_some_and(|kept| kept.contains(**other))
         };
         let all = all.into_iter().flat_map(|all| {
             // Those that come after it first.
@@ -546,7 +546,7 @@ impl Store {
                 let all = live.with_others(model, *id);
                 let rows = self.0.rows.borrow();
                 let rows = rows.get(model);
-                let is_known = |id: &i64| rows.is_some_and(|rows| rows.contains_key(id));
+                let is_known = |id: &i64| rows.is_some_and(|rows| rows.contains(*id));
                 let others = all[1..].iter().filter(|id| !is_known(id));
                 let others = others.map(|id| (model.to_owned(), *id));
                 live.unasked.borrow_mut().extend(others);
@@ -612,14 +612,13 @@ impl Store {
         for row in rows {
             let id = row["id"].as_i64().unwrap_or_default();
             let mut kept = live.kept.borrow_mut();
-            let kept = kept.entry(model.to_owned()).or_default().entry(id);
-            let kept = kept.or_default();
+            let mut kept = kept.table(model).or_insert_with(id, || ());
             for (name, field, _) in &fields {
                 let value = decode(field, &row[*name])?;
                 if let Some(Value::Records(all)) = &value {
                     live.together(&all.model, &all.ids);
                 }
-                kept.insert((*name).to_owned(), value.clone());
+                kept.insert(name, value.clone());
                 self.take(model, id, name, value);
             }
         }
@@ -667,9 +666,8 @@ impl Store {
         };
         let shown = Value::records(&field.comodel, found.ids.to_vec(), self.env());
         let mut kept = live.kept.borrow_mut();
-        let kept = kept.entry(model.to_owned()).or_default().entry(id);
-        kept.or_default()
-            .insert(field.name.clone(), Some(shown.clone()));
+        let mut kept = kept.table(model).or_insert_with(id, || ());
+        kept.insert(&field.name, Some(shown.clone()));
         self.take(model, id, &field.name, Some(shown));
         Ok(())
     }
@@ -715,9 +713,8 @@ impl Store {
             _ => Value::Bool(false),
         };
         let mut kept = live.kept.borrow_mut();
-        let kept = kept.entry(model.to_owned()).or_default().entry(id);
-        kept.or_default()
-            .insert(field.name.clone(), Some(value.clone()));
+        let mut kept = kept.table(model).or_insert_with(id, || ());
+        kept.insert(&field.name, Some(value.clone()));
         self.take(model, id, &field.name, Some(value));
         Ok(())
     }
@@ -729,22 +726,21 @@ impl Store {
             None => Slot::null(),
         };
         let mut rows = self.0.rows.borrow_mut();
-        let rows = rows.entry(model.to_owned()).or_default();
-        let row = rows.entry(id).or_insert_with(|| Row {
+        let mut row = rows.table(model).or_insert_with(id, || Row {
             present: true,
             ..Row::default()
         });
         // What a new record has not computed yet is not known to the database.
-        let waits = row.created && !row.slots.contains_key(name) && {
+        let waits = row.created && row.as_ref().get(name).is_none() && {
             let field = self.0.registry.field(model, name);
             field.is_some_and(|f| !(f.compute.is_empty() && f.related.is_empty()))
         };
-        if row.present && row.slot(name).is_none() && !waits {
+        if row.present && row.as_ref().slot(name).is_none() && !waits {
             let slot = Slot {
                 loaded: true,
                 ..slot
             };
-            row.slots.insert(name.to_owned(), slot);
+            row.insert(name, slot);
         }
     }
 
@@ -752,7 +748,7 @@ impl Store {
     pub(super) fn is_there(&self, model: &str, id: i64) -> R<bool> {
         let known = |store: &Self| {
             let rows = store.0.rows.borrow();
-            let row = rows.get(model).and_then(|rows| rows.get(&id));
+            let row = rows.get(model).and_then(|rows| rows.get(id));
             row.map(|row| row.present)
         };
         if let Some(present) = known(self) {
@@ -778,9 +774,9 @@ impl Store {
     /// and are still there.
     pub fn made(&self, model: &str) -> Vec<i64> {
         let rows = self.0.rows.borrow();
-        let rows = rows.get(model).into_iter().flatten();
-        let made = rows.filter(|(id, row)| **id > 0 && row.made && row.present);
-        made.map(|(id, _)| *id).collect()
+        let rows = rows.get(model).into_iter().flat_map(Table::iter);
+        let made = rows.filter(|(id, row)| *id > 0 && row.made && row.present);
+        made.map(|(id, _)| id).collect()
     }
 
     /// The value of a company dependent field for the company of `env`.
@@ -996,7 +992,7 @@ impl Store {
             let rows = self.0.rows.borrow();
             let rows = rows.get(model);
             let is_known = |id: &i64| {
-                let row = rows.and_then(|rows| rows.get(id));
+                let row = rows.and_then(|rows| rows.get(*id));
                 row.is_some_and(|row| !row.present || row.slot(name).is_some())
             };
             ids.into_iter().filter(|id| !is_known(id)).collect()
@@ -1263,13 +1259,13 @@ impl Store {
     /// The loaded records of `model` whose many2one `name` is `owner`.
     fn leading(&self, model: &str, name: &str, owner: i64) -> Vec<i64> {
         let rows = self.0.rows.borrow();
-        let leads = |row: &Row| match row.slot(name).map(|slot| &slot.value) {
+        let leads = |row: Record<'_, Row, Slot>| match row.slot(name).map(|slot| &slot.value) {
             Some(Value::Records(r)) => r.ids.first() == Some(&owner),
             _ => false,
         };
-        let rows = rows.get(model).into_iter().flatten();
-        rows.filter(|(_, row)| leads(row))
-            .map(|(id, _)| *id)
+        let rows = rows.get(model).into_iter().flat_map(Table::iter);
+        rows.filter(|(_, row)| leads(*row))
+            .map(|(id, _)| id)
             .collect()
     }
 
@@ -1328,16 +1324,16 @@ impl Store {
     fn unwritten(&self, live: &Live, model: &str, id: i64) -> R<Vec<(String, Option<Value>)>> {
         let columns = live.columns(model)?;
         let rows = self.0.rows.borrow();
-        let Some(row) = rows.get(model).and_then(|rows| rows.get(&id)) else {
+        let Some(row) = rows.get(model).and_then(|rows| rows.get(id)) else {
             return Ok(Vec::new());
         };
         let kept = live.kept.borrow();
-        let kept = kept.get(model).and_then(|kept| kept.get(&id));
+        let kept = kept.get(model).and_then(|kept| kept.get(id));
         let mut out = Vec::new();
-        for (name, slot) in &row.slots {
+        for (name, slot) in row.iter() {
             let (of, company) = match name.split_once('@') {
                 Some((of, company)) => (of, Some(company)),
-                None => (&**name, None),
+                None => (name, None),
             };
             let Some(field) = self.0.registry.field(model, of) else {
                 continue;
@@ -1351,14 +1347,14 @@ impl Store {
                 || !has_place
                 || elsewhere
                 || company.is_some() && slot.loaded
-                || LOG.contains(&name.as_str())
+                || LOG.contains(&name)
             {
                 continue;
             }
             let value = slot.present.then(|| slot.value.clone());
             let known = kept.and_then(|kept| kept.get(name));
             if !known.is_some_and(|known| same(known.as_ref(), value.as_ref())) {
-                out.push((name.clone(), value));
+                out.push((name.to_owned(), value));
             }
         }
         Ok(out)
@@ -1385,8 +1381,8 @@ impl Store {
             return;
         };
         let mut kept = live.kept.borrow_mut();
-        let kept = kept.get_mut(model).and_then(|kept| kept.get_mut(&id));
-        if let Some(Some(Value::Records(known))) = kept.and_then(|kept| kept.get_mut(name)) {
+        let kept = kept.get_mut(model).and_then(|kept| kept.get_mut(id));
+        if let Some(Some(Value::Records(known))) = kept.and_then(|kept| kept.into_value(name)) {
             let mut ids: Vec<i64> = known.ids.iter().copied().filter(|i| *i != other).collect();
             if linked {
                 ids.push(other);
@@ -1504,7 +1500,7 @@ impl Store {
             };
             let before = {
                 let kept = live.kept.borrow();
-                let kept = kept.get(model).and_then(|kept| kept.get(&id));
+                let kept = kept.get(model).and_then(|kept| kept.get(id));
                 match kept.and_then(|kept| kept.get(name)) {
                     Some(Some(Value::Records(r))) => Some(r.ids.to_vec()),
                     Some(_) => Some(Vec::new()),
@@ -1532,8 +1528,10 @@ impl Store {
             }
         }
         let mut kept = live.kept.borrow_mut();
-        let kept = kept.entry(model.to_owned()).or_default();
-        kept.entry(id).or_default().extend(unwritten);
+        let mut kept = kept.table(model).or_insert_with(id, || ());
+        for (name, value) in unwritten {
+            kept.insert(&name, value);
+        }
         live.written.borrow_mut().remove(&wrote);
         Ok(())
     }
@@ -1629,30 +1627,37 @@ impl Store {
     ) -> R<()> {
         let mut again = Vec::new();
         if let Some(rows) = self.0.rows.borrow_mut().get_mut(model) {
-            let there = rows.range_mut(1..).filter(|(_, row)| row.present);
-            for (id, row) in there.filter(|(id, _)| ids.is_none_or(|ids| ids.contains(id))) {
+            rows.each(1.., |id, mut row| {
+                if !row.present || ids.is_some_and(|ids| !ids.contains(&id)) {
+                    return;
+                }
                 // Of a new record, also what it was not given.
+                let created = row.created;
                 let fields = self.0.registry.fields(model).filter(|(name, field)| {
-                    row.created
+                    created
                         && field.stored
                         && field.compute.is_empty()
                         && field.related.is_empty()
                         && names.is_none_or(|names| names.iter().any(|n| **n == **name))
                 });
                 for (name, _) in fields {
-                    let slot = row.slots.entry(name.to_owned());
-                    slot.or_insert_with(Slot::null);
+                    row.or_insert_with(name, Slot::null);
                 }
-                let known = row.slots.iter_mut().filter(|(name, slot)| {
+                let mut any = false;
+                row.each(|name, slot| {
                     // Of each company, when the field has a value for each.
-                    let name = name.split_once('@').map_or(name.as_str(), |(name, _)| name);
-                    slot.state == State::Current
+                    let name = name.split_once('@').map_or(name, |(name, _)| name);
+                    if slot.state == State::Current
                         && names.is_none_or(|names| names.iter().any(|n| **n == *name))
+                    {
+                        slot.clear();
+                        any = true;
+                    }
                 });
-                if known.map(|(_, slot)| slot.clear()).count() > 0 {
-                    again.push(*id);
+                if any {
+                    again.push(id);
                 }
-            }
+            });
         }
         live.seen.borrow_mut().retain(|(of, id, list)| {
             of != model
@@ -1673,32 +1678,38 @@ impl Store {
     /// Forget what the database knows, less what is still to be computed.
     pub(super) fn invalidate(&self, live: &Live) -> R<()> {
         let mut waiting: BTreeMap<String, Vec<i64>> = BTreeMap::new();
-        for (model, rows) in self.0.rows.borrow_mut().iter_mut() {
-            for (id, row) in rows.range_mut(1..).filter(|(_, row)| row.present) {
+        self.0.rows.borrow_mut().each(|model, rows| {
+            let mut gone = Vec::new();
+            rows.each(1.., |id, mut row| {
+                if !row.present {
+                    return;
+                }
                 for (name, field) in self.0.registry.fields(model) {
                     let due = row.created
                         && field.stored
                         && !(field.compute.is_empty() && field.related.is_empty())
-                        && row.slot(name).is_none();
+                        && row.as_ref().slot(name).is_none();
                     if due {
                         let slot = Slot {
                             state: State::Due,
                             ..Slot::null()
                         };
-                        row.slots.insert(name.to_owned(), slot);
+                        row.insert(name, slot);
                     }
                 }
                 row.created = false;
-                row.slots.retain(|name, slot| {
+                let waits = row.retain(|name, slot| {
                     let field = self.0.registry.field(model, name);
                     slot.stale() && field.is_some_and(|f| f.stored)
                 });
-                if row.made || !row.slots.is_empty() {
-                    waiting.entry(model.clone()).or_default().push(*id);
+                if row.made || waits {
+                    waiting.entry(model.to_owned()).or_default().push(id);
+                } else {
+                    gone.push(id);
                 }
-            }
-            rows.retain(|id, row| *id <= 0 || !row.present || row.made || !row.slots.is_empty());
-        }
+            });
+            gone.into_iter().for_each(|id| rows.remove(id));
+        });
         live.kept.borrow_mut().clear();
         live.whole.borrow_mut().clear();
         live.seen.borrow_mut().clear();
@@ -1712,7 +1723,7 @@ impl Store {
             let there: BTreeSet<i64> = ids_of(live.run(&sql)?)?.into_iter().collect();
             if let Some(rows) = self.0.rows.borrow_mut().get_mut(&model) {
                 for id in ids.iter().filter(|id| !there.contains(id)) {
-                    if let Some(row) = rows.get_mut(id) {
+                    if let Some(mut row) = rows.get_mut(*id) {
                         row.clear();
                     }
                 }
