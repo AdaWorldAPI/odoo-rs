@@ -236,9 +236,42 @@ impl<M, V: Default> Table<M, V> {
         }
     }
 
+    /// The values of one field, to give them to many records.
+    pub(crate) fn column(&mut self, field: &str) -> Values<'_, M, V> {
+        let at = self.names.place(field);
+        if at == self.columns.len() {
+            self.columns.push(Column::default());
+        }
+        Values {
+            rows: &self.rows,
+            column: &mut self.columns[at],
+        }
+    }
+
     /// The first id.
     pub(crate) fn first(&self) -> Option<i64> {
         self.at.keys().next().copied()
+    }
+}
+
+/// What the records of a table have of one field, by their rows ([`RecordMut::row`]).
+pub(crate) struct Values<'a, M, V> {
+    rows: &'a [M],
+    column: &'a mut Column<V>,
+}
+
+impl<M, V: Default> Values<'_, M, V> {
+    /// What there is once for the record.
+    pub(crate) fn own(&self, row: usize) -> &M {
+        &self.rows[row]
+    }
+
+    pub(crate) fn get(&self, row: usize) -> Option<&V> {
+        self.column.get(row)
+    }
+
+    pub(crate) fn insert(&mut self, row: usize, value: V) {
+        *self.column.known(row) = value;
     }
 }
 
@@ -290,6 +323,11 @@ pub(crate) struct RecordMut<'a, M, V> {
 }
 
 impl<'a, M, V: Default> RecordMut<'a, M, V> {
+    /// Where it stands, until it is removed.
+    pub(crate) fn row(&self) -> usize {
+        self.row
+    }
+
     pub(crate) fn as_ref(&self) -> Record<'_, M, V> {
         Record {
             of: self.of,
@@ -303,25 +341,17 @@ impl<'a, M, V: Default> RecordMut<'a, M, V> {
 
     pub(crate) fn insert(&mut self, field: &str, value: V) {
         let row = self.row;
-        *self.column(field).known(row) = value;
+        self.of.column(field).insert(row, value);
     }
 
     /// The value of a field, which is `new` when it has none.
     pub(crate) fn or_insert_with(&mut self, field: &str, new: impl FnOnce() -> V) -> &mut V {
         let row = self.row;
-        let column = self.column(field);
+        let column = self.of.column(field).column;
         if !column.has(row) {
             *column.known(row) = new();
         }
         &mut column.values[row]
-    }
-
-    fn column(&mut self, field: &str) -> &mut Column<V> {
-        let at = self.of.names.place(field);
-        if at == self.of.columns.len() {
-            self.of.columns.push(Column::default());
-        }
-        &mut self.of.columns[at]
     }
 
     /// Change the values, by the names of their fields.

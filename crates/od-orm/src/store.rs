@@ -183,6 +183,14 @@ struct Row {
 }
 
 impl Row {
+    /// One that the database has.
+    fn found() -> Self {
+        Self {
+            present: true,
+            ..Self::default()
+        }
+    }
+
     fn new() -> Self {
         Self {
             present: true,
