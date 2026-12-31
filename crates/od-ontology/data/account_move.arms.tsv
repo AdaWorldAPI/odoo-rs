@@ -2973,3 +2973,5 @@ validate_account_move::action_def::_compute_is_entries	0xF804
 validate_account_move::action_def::default_get	0xF805
 validate_account_move::action_def::unlink	0xF806
 validate_account_move::action_def::validate_move	0xF807
+ir_rule::action_def::_compute_domain_context_values	0xF808
+ir_rule::action_def::_compute_domain_keys	0xF809

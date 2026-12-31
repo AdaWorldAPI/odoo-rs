@@ -1170,8 +1170,8 @@ model = "base"
 [decorators]
 "odoo.tools.classproperty" = "class_property"
 "odoo.tools.ormcache" = "kept"
-# It keeps results or not, which changes none of them.
-"odoo.tools.conditional" = "transparent"
+# Each condition here asks whether Odoo runs without `--dev=xml`, as it does in production.
+"odoo.tools.conditional" = "conditional"
 # It warns whoever calls the method, which changes nothing that the method does.
 "odoo.api.deprecated" = "transparent"
 # It adds comparisons to a class that refuses all of them.
