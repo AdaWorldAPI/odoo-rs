@@ -20,6 +20,7 @@
 //! residents ([`graphs`]). Which column belongs to which says the codebook.
 
 mod kept;
+mod links;
 mod near;
 mod order;
 mod question;
@@ -39,8 +40,8 @@ pub use near::{Counts, Hot, Tiers};
 pub use order::{Order, Texts};
 pub use question::{Op, Refused, Test};
 
-/// `lance_graph_intake` reserves one tile of 64 fields for every class.
-const WIDEST: usize = 64;
+/// So many fields a table of `lance_graph_intake` has: one tile. A class has room for four.
+const TILE: usize = 64;
 
 /// The classid under which the records of `model` stand, if Odoo's port has
 /// one.
@@ -73,6 +74,16 @@ fn graphs(model: &str, class: u32, columns: Vec<Column>) -> Vec<(u32, Vec<Column
     vec![(class, of(true)), (second, of(false))]
 }
 
+/// The columns of a graph in tiles of one table each, all with the ids.
+fn tiles((class, columns): (u32, Vec<Column>)) -> Vec<(u32, Vec<Column>)> {
+    if columns.len() <= TILE {
+        return vec![(class, columns)];
+    }
+    let (ids, others): (Vec<Column>, _) = columns.into_iter().partition(|c| c.name == "id");
+    let of = |others: &[Column]| (class, [&ids, others].concat());
+    others.chunks(TILE - 1).map(of).collect()
+}
+
 /// The models that Odoo's port has a classid for, in the port's order.
 pub fn models() -> impl Iterator<Item = &'static str> {
     OdooPort::aliases().iter().map(|(model, _)| *model)
@@ -87,7 +98,7 @@ pub enum Slag {
     ClassTaken { model: String, by: String },
     /// The database has no such table.
     NoTable { model: String },
-    /// The intake binds no table with this many columns.
+    /// A class has no room for this many columns.
     TooWide { model: String, columns: usize },
     /// The column's type has no lane of its own: its texts are held as codes.
     /// It compares by value all the same, over the codebook ([`Order`]).
@@ -141,6 +152,8 @@ pub struct Lanes {
 pub enum Error {
     Postgres(postgres::Error),
     Intake(String, IntakeRefusal),
+    /// A table that joins two others, and why it is no relation of a cube.
+    Cube(String, String),
 }
 
 impl fmt::Display for Error {
@@ -148,6 +161,7 @@ impl fmt::Display for Error {
         match self {
             Error::Postgres(e) => write!(f, "{e}"),
             Error::Intake(model, e) => write!(f, "{model}: {e:?}"),
+            Error::Cube(table, e) => write!(f, "{table}: {e}"),
         }
     }
 }
@@ -218,11 +232,12 @@ impl Lanes {
                 continue;
             }
             let all = graphs(model, class, columns);
-            if let Some((_, wide)) = all.iter().find(|(_, columns)| columns.len() > WIDEST) {
+            if let Some((_, wide)) = all.iter().find(|(_, c)| c.len() > 4 * (TILE - 1) + 1) {
                 let (model, columns) = (model.to_owned(), wide.len());
                 lanes.slag.push(Slag::TooWide { model, columns });
                 continue;
             }
+            let all = all.into_iter().flat_map(tiles).collect::<Vec<_>>();
             for (class, columns) in all {
                 let sql = format!(
                     "SELECT {} FROM {} ORDER BY id",
@@ -242,7 +257,7 @@ impl Lanes {
         Ok(lanes)
     }
 
-    /// The table of `model`, if it is placed: a resident for each graph.
+    /// The table of `model`, if it is placed: a resident for each graph and tile.
     pub fn get<'a>(&'a self, model: &'a str) -> impl Iterator<Item = &'a Resident> {
         self.residents.iter().filter(move |r| r.model == model)
     }
@@ -378,6 +393,12 @@ mod tests {
         assert_eq!((*first, *second), (0x0202_0002, 0x020E_0002));
         assert_eq!(names(own), ["id", "journal_id"]);
         assert_eq!(names(other), ["id", "partner_id", "not_in_the_codebook"]);
+        let wide: Vec<Column> = (0..65).map(|n| column(&format!("c{n}"))).collect();
+        let wide = [&wide[..3], &[column("id")], &wide[3..]].concat();
+        let of_a_company = tiles((9, wide));
+        let widths: Vec<_> = of_a_company.iter().map(|(on, c)| (*on, c.len())).collect();
+        assert_eq!(widths, [(9, 64), (9, 3)]);
+        assert_eq!(names(&of_a_company[1].1), ["id", "c63", "c64"]);
         let of_a_line = graphs("account.move.line", 7, given.to_vec());
         assert_eq!(of_a_line, [(7, given.to_vec())]);
     }

@@ -16,3 +16,4 @@ rule_group_rel	default, stable	ir.rule and res.groups write
 res_groups	groups, stable	res.groups create, write, unlink
 res_groups_implied_rel	groups	res.groups create, write, unlink
 res_lang	stable	res.lang create, write, unlink
+ir_default	default	ir.default create, write, unlink

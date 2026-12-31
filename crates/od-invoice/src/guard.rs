@@ -167,11 +167,13 @@ pub(crate) fn check(
     model: &str,
     ids: &[i32],
 ) -> Done<()> {
+    let none = ids.is_empty();
     let ids = array(ids);
     for [of, addon, what, condition] in rows(REFUSED) {
         let of_these = match of {
             "company" => true,
             "document" => false,
+            _ if none => false,
             _ => (of == "payment") == (model == PAYMENT),
         };
         if !applies(addon, installed) || !of_these {

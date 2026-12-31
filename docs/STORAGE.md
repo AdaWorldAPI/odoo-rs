@@ -41,6 +41,8 @@ As long as it is what the transaction sees (`crates/od-lanes/src/near.rs`):
   one that is not understood for all.
 - A deletion counts for each table that a foreign key changes along with it.
 - After 64 rows a table is read again.
+- A table with more than 64 columns, as `res_partner` and `res_company`, has a tile for
+  each 63 of them and the ids in every tile, all under the class of its model.
 
 A session itself reads what its snapshot saw, whoever writes meanwhile, as Odoo
 does in its `REPEATABLE READ`.
@@ -70,6 +72,17 @@ it is of one table and has only `IN`, `IS NULL`, `IS TRUE`, comparisons, `AND`, 
 administrator to one of the portal, find of each model with a class. On a database with
 202 moves both found the same in 494 cases, 86,974 records in all, and refused the same in
 286. 110 are not answered here, and say so: most for want of the compiled model.
+
+## A many2many list is a step in a cube
+
+The table of a many2many has no class: it is a relation. `crates/od-lanes/src/links.rs`
+gives it to `lance-graph-xlog`'s cube, the records of one side in tiles before those of the
+other. A list is what one step from the record reaches, forward or back, as a mask. Its order
+is that of the model it leads to, read from the lanes of that. PostgreSQL answers when the
+session or somebody else wrote to the table, or where that order is not known there.
+
+Texts in another language, and what each company has its own of, are objects in one column.
+They are read from the lanes too.
 
 ## What a process keeps of the modules, models and rights
 
@@ -105,10 +118,7 @@ or a restart, as in Odoo.
 ## What is asked of PostgreSQL all the same
 
 - SQL that Odoo's methods write themselves, and searches over more than one table.
-- Many2many lists. They have no class of their own; as relations their place
-  would be a cube of `lance-graph-xlog`.
-- `res_partner`, which has more than 64 columns (see [LANES.md](LANES.md); with the
-  owner of lance-graph, EXO-657).
+- Many2many fields that show only what a domain says, which Odoo asks for with a search.
 
 ## What comes next
 
@@ -119,7 +129,7 @@ or a restart, as in Odoo.
    once, when a process starts (lance-graph,
    `split-tunnel-sparse-append-resident-fold.md`). Then the lanes are what is
    true, and PostgreSQL can follow later.
-3. Searches over more than one table, and the many2many lists.
+3. Searches over more than one table.
 
 Until the second step PostgreSQL is what is true, and the lanes can be thrown
 away at any time.

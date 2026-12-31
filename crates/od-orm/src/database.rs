@@ -44,6 +44,43 @@ impl fmt::Display for Failure {
 /// them.
 pub type NearRow = (i64, Vec<serde_json::Value>);
 
+/// The table of a many2many, from one of its sides.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Links<'a> {
+    pub relation: &'a str,
+    /// The column of the records that have the list, and that of those in it.
+    pub one: &'a str,
+    pub other: &'a str,
+    /// The table of those in it.
+    pub to: &'a str,
+    /// The columns of that table that they are in the order of, and whether each descends.
+    /// Then their ids decide.
+    pub order: &'a [(&'a str, bool)],
+}
+
+impl Links<'_> {
+    /// The list of the record `of`, as an array in JSON.
+    #[must_use]
+    pub fn sql(&self, of: &str) -> String {
+        let Links {
+            relation,
+            one,
+            other,
+            to,
+            order,
+        } = self;
+        let order: Vec<String> = order
+            .iter()
+            .map(|(by, down)| format!("x.\"{by}\"{}", if *down { " DESC" } else { "" }))
+            .chain(["x.id".to_owned()])
+            .collect();
+        format!(
+            "(SELECT COALESCE(json_agg(x.id ORDER BY {}), '[]') FROM {relation} r JOIN {to} x ON x.id = r.{other} WHERE r.{one} = {of})",
+            order.join(", ")
+        )
+    }
+}
+
 /// One transaction of a database.
 pub trait Database {
     /// Run one statement, which has no parameters left.
@@ -72,6 +109,12 @@ pub trait Database {
         _column: &str,
         _owner: i64,
     ) -> Result<Option<Vec<i64>>, Failure> {
+        Ok(None)
+    }
+
+    /// For each of these ids what a table of pairs leads to, in the order that is asked
+    /// for, likewise.
+    fn near_links(&self, _of: &Links<'_>, _ids: &[i64]) -> Result<Option<Vec<Vec<i64>>>, Failure> {
         Ok(None)
     }
 

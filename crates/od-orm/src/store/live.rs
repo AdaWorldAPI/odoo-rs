@@ -14,7 +14,7 @@ use serde_json::{json, Map, Value as Json};
 
 use super::{plain, single, Held, Place, Row, Slot, State, Store};
 use crate::columns::{Record, Table, Tables};
-use crate::database::{bound, decode_json, quoted, Cell, Database, NearRow, Rows};
+use crate::database::{bound, decode_json, quoted, Cell, Database, Links, NearRow, Rows};
 use crate::registry::{Dependent, Field};
 
 /// Kinds of fields that no compiled rule reads. One that does is an error.
@@ -253,6 +253,25 @@ impl Live {
             return Err(failed);
         }
         Ok(self.database().near_ids(table, column, owner)?)
+    }
+
+    fn near_links(&self, of: &Links<'_>, ids: &[i64]) -> R<Option<Vec<Vec<i64>>>> {
+        if let Some(failed) = self.failed.borrow().clone() {
+            return Err(failed);
+        }
+        Ok(self.database().near_links(of, ids)?)
+    }
+
+    /// What a column that keeps an object has of a record, from the nearer tier. `None`:
+    /// ask the database.
+    fn near_object(&self, table: &str, id: i64, column: &str) -> R<Option<Json>> {
+        let near = self.near_rows(table, &[id], &[column])?;
+        let cell = near.map(|rows| {
+            rows.into_iter()
+                .next()
+                .and_then(|(_, row)| row.into_iter().next())
+        });
+        Ok(cell.map(Option::unwrap_or_default))
     }
 
     /// A file of Odoo's filestore, as [`Database::file`] gives it.
@@ -507,27 +526,41 @@ impl Store {
         if !field.stored || NOT_READ.contains(&field.kind.as_str()) || field.company_dependent {
             return Ok(None);
         }
-        if let Some((relation, one, other)) = &field.relation {
+        if field.relation.is_some() {
             if has_domain(field) {
                 return Ok(None);
             }
-            let comodel = self.0.registry.table(&field.comodel);
-            let order = self.0.registry.order(&field.comodel).unwrap_or_default();
-            let known = live.columns(&field.comodel)?;
-            let order: Vec<String> = order
-                .iter()
-                .filter(|(f, _)| known.is_some_and(|known| known.contains_key(f)))
-                .map(|(f, down)| format!("x.\"{f}\"{}", if *down { " DESC" } else { "" }))
-                .chain(["x.id".to_owned()])
-                .collect();
-            return Ok(Some(format!(
-                "(SELECT COALESCE(json_agg(x.id ORDER BY {}), '[]') FROM {relation} r JOIN {comodel} x ON x.id = r.{other} WHERE r.{one} = t.id)",
-                order.join(", ")
-            )));
+            return self.with_links(live, field, |links| links.sql("t.id"));
         }
         Ok(columns
             .contains_key(name)
             .then(|| in_english(columns, "t", name, field)))
+    }
+
+    /// The table of a many2many, asked from the side of the field.
+    fn with_links<T>(
+        &self,
+        live: &Live,
+        field: &Field,
+        ask: impl FnOnce(&Links<'_>) -> T,
+    ) -> R<Option<T>> {
+        let Some((relation, one, other)) = &field.relation else {
+            return Ok(None);
+        };
+        let order = self.0.registry.order(&field.comodel).unwrap_or_default();
+        let known = live.columns(&field.comodel)?;
+        let order: Vec<(&str, bool)> = order
+            .iter()
+            .filter(|(f, _)| known.is_some_and(|known| known.contains_key(f)))
+            .map(|(f, down)| (f.as_str(), *down))
+            .collect();
+        Ok(Some(ask(&Links {
+            relation,
+            one,
+            other,
+            to: &self.0.registry.table(&field.comodel),
+            order: &order,
+        })))
     }
 
     /// Load what the database has of these records and the store does not.
@@ -574,18 +607,30 @@ impl Store {
         let rows = match live.near_rows(&self.0.registry.table(model), ids, &names)? {
             None => read(&mut fields.iter())?,
             Some(near) => {
-                // The lists are no columns.
-                let mut lists = if near.is_empty() || own.len() == fields.len() {
-                    Vec::new()
-                } else {
-                    read(&mut fields.iter().filter(is_list))?
+                // The lists are no columns: those of a table that is not near are asked
+                // of the database.
+                let there: Vec<i64> = near.iter().map(|(id, _)| *id).collect();
+                let (mut lists, mut far) = (Vec::new(), Vec::new());
+                for of in fields.iter().filter(|_| !there.is_empty()).filter(is_list) {
+                    let near = self.with_links(live, of.1, |of| live.near_links(of, &there))?;
+                    match near.transpose()?.flatten() {
+                        Some(near) => lists.push((of.0, near.into_iter())),
+                        None => far.push(of),
+                    }
+                }
+                let mut far = match far.is_empty() {
+                    true => Vec::new(),
+                    false => read(&mut far.into_iter())?,
                 }
                 .into_iter();
                 let columns = live.columns(model)?;
                 let row = |(id, cells): (i64, Vec<Json>)| {
-                    let mut row = lists.next().unwrap_or_else(|| json!({ "id": id }));
+                    let mut row = far.next().unwrap_or_else(|| json!({ "id": id }));
                     if row["id"] != id {
                         return Err(Exc::type_error("two answers for other rows"));
+                    }
+                    for (name, of_each) in &mut lists {
+                        row[*name] = of_each.next().unwrap_or_default().into();
                     }
                     for ((name, field, _), cell) in own.iter().zip(cells) {
                         let translated = columns.is_some_and(|c| is_translated(c, name, field));
@@ -794,14 +839,19 @@ impl Store {
             return Ok(slot.shown(field, env));
         }
         let defaults = self.defaults_of(live, company, SUPERUSER)?;
-        let rows = live.run(&format!(
-            "SELECT \"{}\" -> '{company}' FROM {} WHERE id = {id}",
-            field.name,
-            self.0.registry.table(model)
-        ))?;
-        let own_value = match rows.rows.first().and_then(|row| row.first()) {
-            Some(Cell::Json(value)) => Some(value.clone()),
-            _ => None,
+        let table = self.0.registry.table(model);
+        let own_value = match live.near_object(&table, id, &field.name)? {
+            Some(of_each) => of_each.get(company.to_string()).cloned(),
+            None => {
+                let rows = live.run(&format!(
+                    "SELECT \"{}\" -> '{company}' FROM {table} WHERE id = {id}",
+                    field.name
+                ))?;
+                match rows.rows.first().and_then(|row| row.first()) {
+                    Some(Cell::Json(value)) => Some(value.clone()),
+                    _ => None,
+                }
+            }
         };
         let default = || {
             defaults
@@ -926,14 +976,23 @@ impl Store {
         }
         let own = format!("{name}@{language}");
         if self.slot(model, id, &own).is_none() {
-            let rows = live.run(&format!(
-                "SELECT COALESCE(\"{name}\" ->> {}, \"{name}\" ->> 'en_US') FROM {} WHERE id = {id}",
-                quoted(language)?,
-                self.0.registry.table(model)
-            ))?;
-            let value = match rows.rows.first().and_then(|row| row.first()) {
-                Some(Cell::Text(value)) => Json::String(value.clone()),
-                _ => Json::Null,
+            let table = self.0.registry.table(model);
+            let value = match live.near_object(&table, id, name)? {
+                Some(texts) => {
+                    let text = |language: &str| texts.get(language).filter(|text| !text.is_null());
+                    let text = text(language).or_else(|| text("en_US"));
+                    text.cloned().unwrap_or_default()
+                }
+                None => {
+                    let rows = live.run(&format!(
+                        "SELECT COALESCE(\"{name}\" ->> {}, \"{name}\" ->> 'en_US') FROM {table} WHERE id = {id}",
+                        quoted(language)?
+                    ))?;
+                    match rows.rows.first().and_then(|row| row.first()) {
+                        Some(Cell::Text(value)) => Json::String(value.clone()),
+                        _ => Json::Null,
+                    }
+                }
             };
             self.take(model, id, &own, decode(field, &value)?);
         }
