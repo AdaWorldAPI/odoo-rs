@@ -32,12 +32,22 @@ async fn nobody_sees_a_page_without_a_sign_in() {
     assert_eq!(framed.status, StatusCode::UNAUTHORIZED);
     let policy = framed.header(header::CONTENT_SECURITY_POLICY);
     assert!(policy.contains("frame-ancestors 'self'"), "{policy}");
-    let health = site.get("/health", "").await;
+    // It is ready although the database is away.
+    let mut health = site.get("/health", "").await;
+    for _ in 0..100 {
+        if health.status == StatusCode::OK {
+            break;
+        }
+        assert_eq!(health.status, StatusCode::SERVICE_UNAVAILABLE);
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        health = site.get("/health", "").await;
+    }
     assert_eq!((health.status, &*health.body), (StatusCode::OK, "ok\n"));
     for sheet in ["themes", "zones", "pages", "document"] {
         let answer = site.get(&format!("/static/{sheet}.css"), "").await;
         assert_eq!(answer.status, StatusCode::OK);
         assert!(answer.header(header::CONTENT_TYPE).starts_with("text/css"));
+        assert_eq!(answer.header(header::CACHE_CONTROL), "public, max-age=600");
     }
     let none = site.get("/static/..%2FCargo.toml", "").await;
     assert_eq!(none.status, StatusCode::NOT_FOUND);
@@ -125,4 +135,49 @@ async fn a_button_is_for_those_who_may_act() {
     assert_eq!(answer.status, StatusCode::UNAUTHORIZED);
     let back = "/moves/1/customers?page=2&amp;open=3&amp;show=proforma#m3";
     assert!(answer.body.contains(back), "{}", answer.body);
+}
+
+/// Odoo has an electronic invoice for a move that is posted, and a draft has no number
+/// to name its file after.
+#[tokio::test]
+async fn an_electronic_invoice_is_offered_where_there_is_one() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    // Its connections cannot be closed from a test that is asynchronous.
+    let site: &'static Site = Box::leak(Box::new(Site::new(&database, "books=2")));
+    let session = site.session(&["books"]).await;
+    let list = site.get("/moves/1/customers", &session).await;
+    assert_eq!(list.status, StatusCode::OK, "{}", list.body);
+    let lines = list.body.split("<tr id=\"m").skip(1).map(|line| {
+        let id = line.split('"').next().unwrap().to_owned();
+        (
+            id,
+            line.split("</tr>").next().unwrap().contains(">Entwurf<"),
+        )
+    });
+    let (mut offered, mut drafts) = (0, 0);
+    for (id, draft) in lines {
+        let open = format!("/moves/1/customers?open={id}&show=electronic");
+        let page = site.get(&open, &session).await;
+        assert_eq!(page.status, StatusCode::OK, "{id}: {}", page.body);
+        let has = page.body.contains("E-Rechnung</a>");
+        let shows = page
+            .body
+            .contains(&format!("src=\"/documents/1/{id}/electronic\""));
+        assert_eq!(has, shows, "{id}");
+        assert!(!(draft && has), "{id} is a draft");
+        let file = site
+            .get(&format!("/documents/1/{id}/electronic"), &session)
+            .await;
+        let wanted = match has {
+            true => StatusCode::OK,
+            false => StatusCode::NOT_FOUND,
+        };
+        assert_eq!(file.status, wanted, "{id}: {}", file.body);
+        offered += usize::from(has);
+        drafts += usize::from(draft);
+    }
+    assert!(offered > 0 && drafts > 0, "{offered} {drafts}");
 }

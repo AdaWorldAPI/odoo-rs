@@ -54,7 +54,9 @@ The log has who pressed what on which move and how that ended, by numbers only.
 1. **Who it is** says an OpenID Connect provider such as ZITADEL, by the
    authorization code flow with PKCE: the crate `web-login` of
    `openproject-nexgen-rs`, on `ogar-oidc` and `ogar-auth`. Without a sign-in only
-   `/health` and the style sheets answer.
+   `/health` and the style sheets answer. `/health` says that the
+   server is ready once it has shown some pages to nobody (at most 20 seconds after the
+   start), so that the first who comes does not wait for what each thread works out once.
 2. **What of a class** says `ogar-rbac`: a role that `ODOO_WEB_ROLES` names may
    read moves, with the fields of `crates/od-web/data/pages.conf`. With `+act` it
    may also press buttons (`Act` on the class of a move), and without it there are
@@ -116,8 +118,9 @@ with an open invoice asks 20 statements and takes about 0.05 s, and 0.6 s before
 were read together. The first page of a thread takes about 0.2 s. The first page of a
 process, and the first after Odoo said that its models or rights changed, asks 45
 statements (see [STORAGE.md](STORAGE.md)). Each statement is a way to the database and
-back, so it takes longer where that is far. The lanes make little difference there: they
-answer rows by their id, and few of these statements ask for no more than that.
+back, so it takes longer where that is far. The lanes answer
+rows by their id and searches of one table; what is left are mostly many2many lists and
+translated names.
 
 ## Limits
 

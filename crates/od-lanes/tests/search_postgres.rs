@@ -62,6 +62,8 @@ const COLUMNS: [(&str, &[&str]); 7] = [
         &[
             "'2024-01-31 10:00:00'::timestamp",
             "'2024-01-31 10:00:00.5'::timestamp",
+            "'2024-01-31 10:00:00.0'::timestamp",
+            "'2024-01-31 10:00:00.50'::timestamp",
         ],
     ),
     ("active", &["TRUE", "FALSE"]),
@@ -167,7 +169,8 @@ fn the_lanes_find_what_postgresql_finds() {
         some += usize::from(ask(&sql) > 0);
     }
     let counts = hot.lock().unwrap().counts;
-    assert!(counts.searched * 10 > all * 7, "{counts:?}");
+    // The others leave the order open, or have a time that is not written as it is printed.
+    assert!(counts.searched * 10 > all * 6, "{counts:?}");
     assert_eq!(
         (counts.searched, counts.compared),
         (counts.near, counts.near)

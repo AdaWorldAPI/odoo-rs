@@ -135,6 +135,24 @@ pub struct Page {
     pub listed: Listed,
     pub open: Option<Listed>,
     pub buttons: Vec<Button>,
+    /// Whether Odoo has an electronic invoice for the one that is open.
+    pub electronic: bool,
+}
+
+/// Whether the menu to print moves has the electronic invoice. A draft has none: its
+/// file would be named after the number that it has not got yet.
+fn has_electronic(session: &Session, found: &Value) -> R<bool> {
+    let items = session.act_at(found, at::MOVE_PRINTS, Args::new())?;
+    for item in iter(&items)?.collect()? {
+        let Value::Dict(item) = &item else {
+            return Err(unexpected("something to print", &item));
+        };
+        let key = item.borrow().get(&Value::str("key")).cloned();
+        if matches!(key, Some(Value::Str(key)) if &*key == "download_ubl") {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 /// A page of moves, all in one session.
@@ -164,10 +182,15 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             }
             _ => Vec::new(),
         };
+        let electronic = match (&open, wanted.open) {
+            (Some(_), Some(id)) => has_electronic(session, &session.records(MOVE, &[id]))?,
+            _ => false,
+        };
         Ok(Page {
             listed,
             open,
             buttons,
+            electronic,
         })
     })
 }
@@ -188,6 +211,9 @@ pub fn document(
         }
         check(&[id])?;
         if kind == Kind::Electronic {
+            if !has_electronic(session, &found)? {
+                return Ok(None);
+            }
             let asked = Args::new()
                 .kw("filetype", Value::str("ubl"))
                 .kw("allow_fallback", Value::Bool(true));

@@ -67,6 +67,7 @@ fn the_actions_stand_where_the_ledger_has_them() {
             "account.move",
             "_get_invoice_legal_documents",
         ),
+        (at::MOVE_PRINTS, "account.move", "get_extra_print_items"),
         (at::MOVE_SEARCH, "account.move", "search"),
         (at::LINE_RECONCILE, "account.move.line", "reconcile"),
         (
