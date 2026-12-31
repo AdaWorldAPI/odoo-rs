@@ -40,9 +40,40 @@ impl fmt::Display for Failure {
     }
 }
 
-/// A row by its id, with the columns that were asked for, as `row_to_json` has
-/// them.
-pub type NearRow = (i64, Vec<serde_json::Value>);
+/// A cell where a nearer tier has it, whose text is not a copy.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Near<'a> {
+    Null,
+    Bool(bool),
+    Int(i64),
+    /// Any other number, as PostgreSQL prints it.
+    Number(&'a str),
+    /// Of a date as `2024-01-31`.
+    Text(&'a str),
+    /// As `2024-01-31 10:00:00`.
+    Time(&'a str),
+    Json(&'a str),
+}
+
+impl Near<'_> {
+    /// The cell as `row_to_json` has it. `None`: this is no JSON.
+    #[must_use]
+    pub fn json(self) -> Option<serde_json::Value> {
+        use serde_json::Value as Json;
+        Some(match self {
+            Self::Null => Json::Null,
+            Self::Bool(b) => Json::Bool(b),
+            Self::Int(i) => Json::from(i),
+            // `NaN` and the infinities are strings there.
+            Self::Number(text) => {
+                serde_json::from_str(text).unwrap_or_else(|_| Json::String(text.to_owned()))
+            }
+            Self::Text(text) => Json::String(text.to_owned()),
+            Self::Time(text) => Json::String(text.replacen(' ', "T", 1)),
+            Self::Json(text) => serde_json::from_str(text).ok()?,
+        })
+    }
+}
 
 /// The table of a many2many, from one of its sides.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,14 +122,17 @@ pub trait Database {
         self.query(sql)
     }
 
-    /// The rows with these ids that there are, in the order of their ids, from
-    /// a tier that is nearer than the database. `None`: ask the database.
+    /// The ids of these that there are, in their order, from a tier that is nearer than
+    /// the database. `read` is given their cells where they are, column by column, each
+    /// with the place of its column among `columns`. `None`: ask the database, and forget
+    /// what was given.
     fn near_rows(
         &self,
         _table: &str,
         _ids: &[i64],
         _columns: &[&str],
-    ) -> Result<Option<Vec<NearRow>>, Failure> {
+        _read: &mut dyn FnMut(usize, Near<'_>),
+    ) -> Result<Option<Vec<i64>>, Failure> {
         Ok(None)
     }
 

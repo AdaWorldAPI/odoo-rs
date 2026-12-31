@@ -21,6 +21,8 @@ pub(crate) struct Joined {
     sides: [(String, Vec<i64>); 2],
     /// The first position of the second side.
     second: usize,
+    /// How many rows the table has.
+    rows: usize,
     /// None where there are no pairs.
     graph: Option<Graph>,
 }
@@ -41,17 +43,27 @@ impl Joined {
     ) -> Result<Self, Error> {
         let [one, other] = columns;
         let sql = format!(
-            "SELECT DISTINCT {one}, {other} FROM {} WHERE {one} IS NOT NULL AND {other} IS NOT NULL",
+            "SELECT {one}, {other} FROM {}",
             ident(table),
             one = ident(one),
             other = ident(other),
         );
         let pair = |row: Vec<Option<String>>| {
-            let mut row = row.into_iter().flatten().map(|id| id.parse().ok());
+            let mut row = row.into_iter().map(|id| id?.parse().ok());
             Some((row.next()??, row.next()??))
         };
-        let pairs: Vec<(i64, i64)> = rows(tx, &sql)?.into_iter().filter_map(pair).collect();
-        Self::of_pairs(columns, &pairs).map_err(|why| Error::Cube(table.to_owned(), why))
+        let read = rows(tx, &sql)?;
+        let rows = read.len();
+        let mut pairs: Vec<(i64, i64)> = read.into_iter().filter_map(pair).collect();
+        pairs.sort_unstable();
+        pairs.dedup();
+        let of = Self::of_pairs(columns, &pairs);
+        let of = of.map_err(|why| Error::Cube(table.to_owned(), why))?;
+        Ok(Self { rows, ..of })
+    }
+
+    pub(crate) fn rows(&self) -> usize {
+        self.rows
     }
 
     fn of_pairs(columns: &[String; 2], pairs: &[(i64, i64)]) -> Result<Self, String> {
@@ -92,6 +104,7 @@ impl Joined {
         Ok(Self {
             sides: [(one, first), (other, last)],
             second,
+            rows: pairs.len(),
             graph,
         })
     }

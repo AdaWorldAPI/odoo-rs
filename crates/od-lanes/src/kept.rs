@@ -16,7 +16,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use od_orm::database::{Cell as Column, Database, Failure, Links, NearRow, Rows};
+use od_orm::database::{Cell as Column, Database, Failure, Links, Near, Rows};
 
 use crate::near::{writes, Writes};
 
@@ -255,8 +255,9 @@ impl Database for Keeps {
         table: &str,
         ids: &[i64],
         columns: &[&str],
-    ) -> Result<Option<Vec<NearRow>>, Failure> {
-        self.cold.near_rows(table, ids, columns)
+        read: &mut dyn FnMut(usize, Near<'_>),
+    ) -> Result<Option<Vec<i64>>, Failure> {
+        self.cold.near_rows(table, ids, columns, read)
     }
 
     fn near_ids(&self, table: &str, column: &str, owner: i64) -> Result<Option<Vec<i64>>, Failure> {

@@ -14,7 +14,7 @@ use serde_json::{json, Map, Value as Json};
 
 use super::{plain, single, Held, Place, Row, Slot, State, Store};
 use crate::columns::{Record, Table, Tables, Values};
-use crate::database::{bound, decode_json, quoted, Cell, Database, Links, NearRow, Rows};
+use crate::database::{bound, decode_json, quoted, Cell, Database, Links, Near, Rows};
 use crate::registry::{Dependent, Field};
 
 /// Kinds of fields that no compiled rule reads. One that does is an error.
@@ -244,11 +244,28 @@ impl Live {
         Ok(self.database().write(table, &[id], sql)?)
     }
 
-    fn near_rows(&self, table: &str, ids: &[i64], columns: &[&str]) -> R<Option<Vec<NearRow>>> {
+    /// As [`Database::near_rows`], until `read` fails.
+    fn near_rows(
+        &self,
+        table: &str,
+        ids: &[i64],
+        columns: &[&str],
+        mut read: impl FnMut(usize, Near<'_>) -> R<()>,
+    ) -> R<Option<Vec<i64>>> {
         if let Some(failed) = self.failed.borrow().clone() {
             return Err(failed);
         }
-        Ok(self.database().near_rows(table, ids, columns)?)
+        let mut said = Ok(());
+        let mut read = |column: usize, cell: Near<'_>| {
+            if said.is_ok() {
+                said = read(column, cell);
+            }
+        };
+        let there = self.database().near_rows(table, ids, columns, &mut read)?;
+        match there {
+            Some(there) => said.map(|()| Some(there)),
+            None => Ok(None),
+        }
     }
 
     fn near_ids(&self, table: &str, column: &str, owner: i64) -> R<Option<Vec<i64>>> {
@@ -268,13 +285,13 @@ impl Live {
     /// What a column that keeps an object has of a record, from the nearer tier. `None`:
     /// ask the database.
     fn near_object(&self, table: &str, id: i64, column: &str) -> R<Option<Json>> {
-        let near = self.near_rows(table, &[id], &[column])?;
-        let cell = near.map(|rows| {
-            rows.into_iter()
-                .next()
-                .and_then(|(_, row)| row.into_iter().next())
-        });
-        Ok(cell.map(Option::unwrap_or_default))
+        let mut found = Json::Null;
+        let there = self.near_rows(table, &[id], &[column], |_, cell| {
+            let what = || Exc::not_lowered(format!("{cell:?} in {table}.{column}"));
+            found = cell.json().ok_or_else(what)?;
+            Ok(())
+        })?;
+        Ok(there.map(|_| found))
     }
 
     /// A file of Odoo's filestore, as [`Database::file`] gives it.
@@ -454,6 +471,44 @@ fn decode(field: &Field, value: &Json) -> R<Option<Value>> {
     }))
 }
 
+/// The same from a cell that a nearer tier has, where most need no more than a look.
+fn decode_near(
+    columns: &Types,
+    (name, field): (&str, &Field),
+    cell: Near<'_>,
+    env: &Rc<Env>,
+) -> R<Option<Value>> {
+    let is_plain = |text: &str| text.ends_with(|c: char| c.is_ascii_digit());
+    Ok(Some(match (field.kind.as_str(), cell) {
+        (_, Near::Null) => return Ok(None),
+        ("many2one", Near::Int(id)) => {
+            let id = Some(id).filter(|id| *id != 0);
+            Value::records(&field.comodel, id.into_iter().collect(), Rc::clone(env))
+        }
+        ("integer" | "many2one_reference", Near::Int(i)) => Value::Int(i),
+        // Not `NaN`, which JSON has as a string.
+        ("float" | "monetary", Near::Number(x)) if is_plain(x) => {
+            let refused = |_| Exc::not_lowered(format!("{x} in the {name}"));
+            Value::Float(x.parse().map_err(refused)?)
+        }
+        ("boolean", Near::Bool(b)) => Value::Bool(b),
+        ("date", Near::Text(text)) => Value::Date(Date::parse(text)?),
+        ("datetime", Near::Time(text)) => Value::DateTime(Rc::new(DateTime::parse(text)?)),
+        ("html", Near::Text(text)) if !text.is_empty() => Value::Markup(text.into()),
+        ("char" | "text" | "selection", Near::Text(text)) => Value::str(text),
+        (_, cell) => {
+            let what = || Exc::not_lowered(format!("{cell:?} in the {} {name}", field.kind));
+            let json = match cell.json().ok_or_else(what)? {
+                Json::Object(mut texts) if is_translated(columns, name, field) => {
+                    texts.remove("en_US").unwrap_or_default()
+                }
+                json => json,
+            };
+            return decode(field, &json);
+        }
+    }))
+}
+
 fn encode_json(value: &Value) -> R<Json> {
     Ok(match value {
         Value::Dict(_) | Value::FrozenDict(_) => {
@@ -602,7 +657,7 @@ impl Store {
             ids => ids.to_vec(),
         };
         // The cells of each row, in the order of these fields.
-        let read = |fields: &[(&str, &Field)]| -> R<Vec<NearRow>> {
+        let read = |fields: &[(&str, &Field)]| -> R<Vec<(i64, Vec<Json>)>> {
             let sql = |of: &(&str, &Field)| {
                 let sql = self.expression(live, columns, *of)?;
                 Ok(format!(", {sql} AS \"{}\"", of.0))
@@ -627,85 +682,92 @@ impl Store {
             };
             rows.rows.into_iter().map(row).collect()
         };
-        let own = fields.iter().filter(|(_, field)| field.relation.is_none());
-        let own: Vec<&str> = own.map(|(name, _)| *name).collect();
-        let rows = match live.near_rows(&self.0.registry.table(model), ids, &own)? {
-            None => read(&fields)?,
-            Some(near) => {
+        let at = 0..fields.len();
+        let (lists, own): (Vec<usize>, Vec<usize>) =
+            at.partition(|at| fields[*at].1.relation.is_some());
+        let names: Vec<&str> = own.iter().map(|at| fields[*at].0).collect();
+        let nothing = || -> Vec<Vec<Option<Value>>> {
+            let mut all = Vec::new();
+            all.resize_with(fields.len(), || Vec::with_capacity(ids.len()));
+            all
+        };
+        let (mut all, env) = (nothing(), Rc::default());
+        let table = self.0.registry.table(model);
+        let near = live.near_rows(&table, ids, &names, |column, cell| {
+            let at = own[column];
+            all[at].push(decode_near(columns, fields[at], cell, &env)?);
+            Ok(())
+        })?;
+        let there = match near {
+            None => {
+                all = nothing();
+                let mut there = Vec::new();
+                for (id, cells) in read(&fields)? {
+                    there.push(id);
+                    for ((all, cell), (_, field)) in all.iter_mut().zip(&cells).zip(&fields) {
+                        all.push(decode(field, cell)?);
+                    }
+                }
+                there
+            }
+            Some(there) => {
                 // The lists are no columns: those of a table that is not near are asked
                 // of the database.
-                let there: Vec<i64> = near.iter().map(|(id, _)| *id).collect();
-                let (mut lists, mut far) = (Vec::new(), Vec::new());
-                let relations = fields.iter().filter(|(_, field)| field.relation.is_some());
-                for of in relations.filter(|_| !there.is_empty()) {
-                    let near = self.with_links(live, of.1, |of| live.near_links(of, &there))?;
-                    let near = near.transpose()?.flatten().map(Vec::into_iter);
-                    if near.is_none() {
-                        far.push(*of);
+                let mut far = Vec::new();
+                for at in lists.iter().filter(|_| !there.is_empty()) {
+                    let (_, field) = fields[*at];
+                    let near = self.with_links(live, field, |of| live.near_links(of, &there))?;
+                    let Some(near) = near.transpose()?.flatten() else {
+                        far.push(*at);
+                        continue;
+                    };
+                    let near = near.into_iter();
+                    let near = near.map(|ids| Value::records(&field.comodel, ids, Rc::clone(&env)));
+                    all[*at] = near.map(Some).collect();
+                }
+                if !far.is_empty() {
+                    let of: Vec<(&str, &Field)> = far.iter().map(|at| fields[*at]).collect();
+                    let rows = read(&of)?;
+                    if !rows.iter().map(|(id, _)| id).eq(&there) {
+                        return Err(Exc::type_error("two answers for other rows"));
                     }
-                    lists.push(near);
+                    for (_, cells) in &rows {
+                        for (at, cell) in far.iter().zip(cells) {
+                            all[*at].push(decode(fields[*at].1, cell)?);
+                        }
+                    }
                 }
-                let mut far = match far.is_empty() {
-                    true => Vec::new(),
-                    false => read(&far)?,
-                }
-                .into_iter();
-                let row = |(id, own): (i64, Vec<Json>)| {
-                    let mut far = match far.next() {
-                        Some((other, _)) if other != id => {
-                            return Err(Exc::type_error("two answers for other rows"));
-                        }
-                        row => row.map(|(_, cells)| cells).unwrap_or_default().into_iter(),
-                    };
-                    let (mut own, mut lists) = (own.into_iter(), lists.iter_mut());
-                    let cell = |(name, field): &(&str, &Field)| {
-                        if field.relation.is_some() {
-                            return match lists.next() {
-                                Some(Some(near)) => near.next().unwrap_or_default().into(),
-                                _ => far.next().unwrap_or_default(),
-                            };
-                        }
-                        match own.next().unwrap_or_default() {
-                            Json::Object(mut texts) if is_translated(columns, name, field) => {
-                                texts.remove("en_US").unwrap_or_default()
-                            }
-                            cell => cell,
-                        }
-                    };
-                    Ok((id, fields.iter().map(cell).collect()))
-                };
-                near.into_iter().map(row).collect::<R<_>>()?
+                there
             }
         };
-        // What a field of all these leads to is read together too.
-        for (at, (_, field)) in fields.iter().enumerate() {
+        // What a field of all these leads to is read together too, and what is in a list.
+        for ((_, field), all) in fields.iter().zip(&all) {
             if field.kind == "many2one" {
-                let to = rows.iter().filter_map(|(_, cells)| cells[at].as_i64());
+                let to = all.iter().flatten().filter_map(|value| match value {
+                    Value::Records(to) => to.ids.first().copied(),
+                    _ => None,
+                });
                 let to: BTreeSet<i64> = to.collect();
                 let to: Vec<i64> = to.into_iter().collect();
                 live.together(&field.comodel, &to);
             }
         }
-        let mut of_fields: Vec<Vec<Option<Value>>> = Vec::new();
-        of_fields.resize_with(fields.len(), || Vec::with_capacity(rows.len()));
-        for (_, cells) in &rows {
-            for ((_, field), (cell, all)) in fields.iter().zip(cells.iter().zip(&mut of_fields)) {
-                let value = decode(field, cell)?;
-                if let Some(Value::Records(all)) = &value {
+        for row in 0..there.len() {
+            for at in &lists {
+                if let Some(Value::Records(all)) = &all[*at][row] {
                     live.together(&all.model, &all.ids);
                 }
-                all.push(value);
             }
         }
         // A field is looked up once, and then it is a value and a bit for each record.
         let (mut kept, mut known) = (live.kept.borrow_mut(), self.0.rows.borrow_mut());
         let (kept, known) = (kept.table(model), known.table(model));
-        let at = |(id, _): &(i64, Vec<Json>)| {
+        let at = |id: &i64| {
             let kept = kept.or_insert_with(*id, || ()).row();
             (kept, known.or_insert_with(*id, Row::found).row())
         };
-        let at: Vec<(usize, usize)> = rows.iter().map(at).collect();
-        for ((name, field), values) in fields.iter().zip(of_fields) {
+        let at: Vec<(usize, usize)> = there.iter().map(at).collect();
+        for ((name, field), values) in fields.iter().zip(all) {
             let (mut kept, mut known) = (kept.column(name), known.column(name));
             for ((in_kept, in_known), value) in at.iter().zip(values) {
                 kept.insert(*in_kept, value.clone());
