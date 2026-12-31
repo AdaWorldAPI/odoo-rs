@@ -197,14 +197,13 @@ impl<M, V: Default> Table<M, V> {
         mut change: impl FnMut(i64, RecordMut<'_, M, V>),
     ) {
         let mut from: Bound<i64> = ids.start_bound().cloned();
-        let to: Bound<i64> = ids.end_bound().cloned();
-        while let Some((id, row)) = self.at.range((from, to)).next() {
+        while let Some((id, row)) = self.at.range((from, Bound::Unbounded)).next() {
             let (id, row) = (*id, *row as usize);
-            change(id, RecordMut { of: self, row });
-            if id == i64::MAX {
+            if !ids.contains(&id) {
                 break;
             }
-            from = Bound::Included(id + 1);
+            change(id, RecordMut { of: self, row });
+            from = Bound::Excluded(id);
         }
     }
 
@@ -214,7 +213,8 @@ impl<M, V: Default> Table<M, V> {
         self.names.iter().flat_map(move |(name, at)| {
             let Column { known, values } = &self.columns[at];
             known.iter().enumerate().flat_map(move |(at, word)| {
-                let bits = std::iter::successors(Some(*word), |left| Some(left & left.wrapping_sub(1)));
+                let bits =
+                    std::iter::successors(Some(*word), |left| Some(left & left.wrapping_sub(1)));
                 bits.take_while(|left| *left != 0).map(move |left| {
                     let row = at * 64 + left.trailing_zeros() as usize;
                     (name, self.ids[row], &self.rows[row], &values[row])
