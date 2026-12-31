@@ -14,6 +14,7 @@ use crate::behaviour::at;
 use crate::buttons::{self, Button};
 use crate::lines::{self, Tab};
 use crate::menus::{self, Menu};
+use crate::print::{self, Paper};
 use crate::{within, Context, Done, Session, MOVE};
 
 /// Odoo's report of an invoice.
@@ -279,6 +280,79 @@ pub fn document(
             content: text(html)?,
             missing: Vec::new(),
         }))
+    })
+}
+
+/// A PDF, with the name that Odoo gives its file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Printed {
+    pub name: String,
+    pub content: Vec<u8>,
+}
+
+/// The document of a move as Odoo's button prints it: of the report that is the
+/// journal's or the customer's, or else Odoo's. [`None`] as for [`document`], and
+/// for an entry, of which Odoo prints nothing.
+///
+/// # Errors
+///
+/// As [`document`], and what of the document cannot be printed.
+pub fn printed(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    company: i32,
+    id: i32,
+    proforma: bool,
+) -> Done<Option<Printed>> {
+    within(tx, context, Some(company), &[], |session, check| {
+        let found = session.found(company, id)?;
+        if session.ids(&found)?.is_empty() {
+            return Ok(None);
+        }
+        check(&[id])?;
+        let receipts = Args::new().kw("include_receipts", Value::Bool(true));
+        if !session.call(&found, "is_invoice", receipts)?.truthy() {
+            return Ok(None);
+        }
+        let send = session.records("account.move.send", &[]);
+        let given = Args::new().pos(found.clone());
+        let report = session.call(&send, "_get_default_pdf_report_id", given)?;
+        let mut data = Dict::default();
+        data.insert(Value::str("proforma"), Value::Bool(proforma))?;
+        data.insert(Value::str("report_type"), Value::str("pdf"))?;
+        let asked = Args::new()
+            .kw("report_ref", report.clone())
+            .kw("docids", Value::list(vec![Value::Int(id.into())]))
+            .kw("data", Value::dict(data));
+        let reports = session.records("ir.actions.report", &[]);
+        let given = session.call(&reports, "_render_qweb_html", asked)?;
+        let Value::Tuple(parts) = &given else {
+            return Err(unexpected("a report", &given).into());
+        };
+        let html = text(parts.first().unwrap_or(&Value::None))?;
+        let format = session.call(&report, "get_paperformat", Args::new())?;
+        let mm = |field: &'static str| match ops::attr(&session.ctx, &format, field)? {
+            Value::Int(n) => Ok(n as f64),
+            Value::Float(n) => Ok(n),
+            other => Err(unexpected(field, &other)),
+        };
+        let paper = Paper {
+            width: mm("print_page_width")?,
+            height: mm("print_page_height")?,
+            top: mm("margin_top")?,
+            right: mm("margin_right")?,
+            bottom: mm("margin_bottom")?,
+            left: mm("margin_left")?,
+        };
+        let (method, asked) = if proforma {
+            ("_get_invoice_proforma_pdf_report_filename", Args::new())
+        } else {
+            let of = Args::new().kw("report", report);
+            ("_get_invoice_report_filename", of)
+        };
+        let name = text(&session.call(&found, method, asked)?)?;
+        let content = print::pdf(&html, &paper).map_err(Exc::not_lowered)?;
+        Ok(Some(Printed { name, content }))
     })
 }
 

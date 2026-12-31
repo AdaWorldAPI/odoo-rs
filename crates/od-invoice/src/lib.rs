@@ -23,6 +23,7 @@ mod mail;
 pub mod menus;
 pub mod note;
 pub mod question;
+pub mod print;
 mod qweb;
 pub mod read;
 pub mod said;

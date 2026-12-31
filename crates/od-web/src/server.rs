@@ -12,6 +12,7 @@ use axum::response::{Html, IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::Router;
 use lance_graph_contract::rbac::Operation;
+use od_invoice::buttons::Button;
 use od_invoice::read::{Kind, Wanted};
 use ogar_auth::user::AuthenticatedUser;
 use serde::Deserialize;
@@ -367,7 +368,8 @@ async fn moves(
         range: ((place.page - 1) * LINES, LINES + 1),
         open: place.open,
         form: names(&form),
-        buttons: deeds.any(|deed| site.may_press(&reader.who, deed)),
+        // Whoever may read may see the document, so each reader has some of them.
+        buttons: !site.conf.sees.is_empty() || deeds.any(|deed| site.may_press(&reader.who, deed)),
     };
     let found = site.odoo.moves(reader.user, wanted).await;
     let (companies, mut found) = found.map_err(|e| failed(&e))?.ok_or_else(nothing)?;
@@ -375,6 +377,8 @@ async fn moves(
     let more = found.listed.rows.len() > lines && place.page < PAGES;
     found.listed.rows.truncate(lines);
     let may = |method: &str| site.may_press(&reader.who, method);
+    let shows = |button: &Button| Some((button.clone(), site.conf.shows(button)?));
+    let sees: Vec<_> = found.buttons.iter().filter_map(shows).collect();
     found
         .buttons
         .retain(|button| site.conf.has(button) && may(&button.name));
@@ -395,6 +399,7 @@ async fn moves(
         open: found.open.as_ref().map(|one| (one, &form[..])),
         tabs: &found.tabs,
         buttons: &found.buttons,
+        sees: &sees,
         ways: &ways,
     };
     Ok(page(StatusCode::OK, pages::moves(site.theme, &shown)))
@@ -522,6 +527,14 @@ fn in_a_frame(headers: &HeaderMap) -> bool {
     to.is_some_and(|to| to.as_bytes() == b"iframe")
 }
 
+/// A name from the database is a name and not a header.
+fn file_name(name: &str) -> String {
+    let plain = |c: char| c.is_ascii_alphanumeric() || "._-".contains(c);
+    name.chars()
+        .map(|c| if plain(c) { c } else { '_' })
+        .collect()
+}
+
 async fn document(
     State(site): Shared,
     Path((company, id, word)): Path<(i32, i32, String)>,
@@ -550,6 +563,21 @@ async fn document(
     };
     let way = pages::way(&word).filter(|way| site.rights.may(&reader.who, way.needs()));
     let way = way.ok_or_else(|| framed(nothing()))?;
+    if as_file.file.is_some() && way.kind != Kind::Electronic {
+        let proforma = way.kind == Kind::Proforma;
+        let printed = site.odoo.printed(reader.user, company, id, proforma).await;
+        let printed = printed.map_err(|e| framed(failed(&e)))?;
+        let printed = printed.ok_or_else(|| framed(nothing()))?;
+        // The browser shows it, and prints or keeps it by its name.
+        let headers = [
+            (header::CONTENT_TYPE, "application/pdf".to_owned()),
+            (
+                header::CONTENT_DISPOSITION,
+                format!("inline; filename=\"{}\"", file_name(&printed.name)),
+            ),
+        ];
+        return Ok((headers, printed.content).into_response());
+    }
     let found = site.odoo.document(reader.user, company, id, way.kind).await;
     let found = found.map_err(|e| framed(failed(&e)))?;
     let Some(found) = found else {
@@ -569,15 +597,7 @@ async fn document(
         let html = pages::electronic(&found, uri.path());
         return Ok(framed(page(StatusCode::OK, html)));
     }
-    // A name from the database is a name and not a header.
-    let name: String = found
-        .name
-        .chars()
-        .map(|c| match c {
-            c if c.is_ascii_alphanumeric() || "._-".contains(c) => c,
-            _ => '_',
-        })
-        .collect();
+    let name = file_name(&found.name);
     let kept = format!("attachment; filename=\"{name}\"");
     let kind = "application/xml; charset=utf-8".to_owned();
     let headers = [

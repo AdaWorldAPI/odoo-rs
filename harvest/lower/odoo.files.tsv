@@ -205,6 +205,7 @@ odoo/addons/base/models/ir_qweb_fields.py	75f8abb99b2ae5a5
 odoo/addons/base/models/ir_rule.py	662193742e19b7f1
 odoo/addons/base/models/ir_sequence.py	5a012d967661c46a
 odoo/addons/base/models/ir_ui_view.py	cbb1ca3d4b31754f
+odoo/addons/base/models/report_paperformat.py	037698ad46aba10b
 odoo/addons/base/models/res_bank.py	dcda8dabd282e088
 odoo/addons/base/models/res_company.py	80a74f1b4e304235
 odoo/addons/base/models/res_country.py	1b853d56f1e502e4

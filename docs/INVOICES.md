@@ -228,8 +228,8 @@ Only the part of the address of a stylesheet or script that says when the files
 of Odoo's server were changed is left out: `od-edit` takes the address that the
 database has, or asks for any version. The 404 documents of 202 moves are
 the same, also when `DOCUMENT_LANGUAGES=1` gives the moves customers in all 93
-languages by turns. No PDF is made of them here:
-Odoo gives the HTML to `wkhtmltopdf`.
+languages by turns. Odoo gives the HTML to `wkhtmltopdf`; how it is printed here is in
+[WEB.md](WEB.md#preview-and-print).
 
 With `DOCUMENT_USER=<login>` somebody who is not the superuser asks, on both sides,
 and Odoo's rights are checked with everything that is read. So asked, the 766

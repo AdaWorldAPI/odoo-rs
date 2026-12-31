@@ -8,11 +8,12 @@ use support::Site;
 
 /// Nobody listens there.
 const NOWHERE: &str = "host=127.0.0.1 port=1 user=odoo dbname=none connect_timeout=1";
-const PAGES: [&str; 4] = [
+const PAGES: [&str; 5] = [
     "/",
     "/moves/1/customers?page=2&open=3",
     "/documents/1/3/invoice",
     "/documents/1/3/electronic?file=1",
+    "/documents/1/3/invoice?file=1",
 ];
 
 #[tokio::test]
@@ -198,6 +199,60 @@ async fn an_electronic_invoice_is_offered_where_there_is_one() {
     assert!(offered > 0 && drafts > 0, "{offered} {drafts}");
 }
 
+/// The buttons that only show the document are there for a reader too, when Odoo's form
+/// has them: a draft has none. The PDF is the document's whether it has them or not.
+#[tokio::test]
+async fn whoever_reads_may_print_what_is_posted() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let site: &'static Site = Box::leak(Box::new(Site::new(&database, "books=2")));
+    let session = site.session(&["books"]).await;
+    let list = site.get("/moves/1/customers", &session).await;
+    assert_eq!(list.status, StatusCode::OK, "{}", list.body);
+    let mut of_each = [0, 0];
+    for line in list.body.split("<tr id=\"m").skip(1) {
+        let line = line.split("</tr>").next().unwrap();
+        let id = line.split('"').next().unwrap();
+        let draft = line.contains(">Entwurf<");
+        if of_each[usize::from(draft)] == 2 {
+            continue;
+        }
+        of_each[usize::from(draft)] += 1;
+        let page = site
+            .get(&format!("/moves/1/customers?open={id}"), &session)
+            .await;
+        assert_eq!(page.status, StatusCode::OK, "{id}: {}", page.body);
+        assert!(
+            !page.body.contains("<form method=\"post\""),
+            "it reads only"
+        );
+        let document = format!("/documents/1/{id}/invoice");
+        for (to, name) in [("?file=1", "Drucken"), ("", "Vorschau")] {
+            let link = page.body.split("<a ").find(|a| {
+                a.contains(&format!(">{name}</a>")) && a.contains(&format!("\"{document}{to}\""))
+            });
+            assert_eq!(link.is_some(), !draft, "{id} {name}");
+        }
+        let printed = site.get(&format!("{document}?file=1"), &session).await;
+        assert_eq!(printed.status, StatusCode::OK, "{id}: {}", printed.body);
+        assert_eq!(printed.header(header::CONTENT_TYPE), "application/pdf");
+        assert!(printed.body.starts_with("%PDF"));
+        let name = printed.header(header::CONTENT_DISPOSITION);
+        assert!(
+            name.starts_with("inline; filename=\"") && name.ends_with(".pdf\""),
+            "{name}"
+        );
+    }
+    assert!(of_each[0] > 0 && of_each[1] > 0, "{of_each:?}");
+    // The reader's company has no such move.
+    let none = site
+        .get("/documents/1/2147483647/invoice?file=1", &session)
+        .await;
+    assert_eq!(none.status, StatusCode::NOT_FOUND);
+}
+
 /// Two lists of Odoo's menu.
 const INVOICES: &str = "account.menu_action_move_out_invoice_type";
 const BILLS: &str = "account.menu_action_move_in_invoice_type";
@@ -237,10 +292,52 @@ fn a_move_with_files_is_shown_without_reading_them() {
     thread.spawn(asked).unwrap().join().unwrap();
 }
 
-/// Whether the page of the open move `id` has an electronic invoice.
-fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
-    use od_invoice::{read, Context};
-    let context = Context {
+/// The file of an invoice has the name that the printed report gives it, also when
+/// that is the journal's and not Odoo's.
+#[test]
+fn a_file_is_named_by_the_report_of_the_journal() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let asked = move || {
+        let mut client = postgres::Client::connect(&database, postgres::NoTls).unwrap();
+        let mut tx = client.transaction().unwrap();
+        let posted = "SELECT m.id, m.name, m.journal_id FROM account_move m
+                        JOIN res_partner p ON p.id = m.commercial_partner_id
+                       WHERE m.company_id = 1 AND m.state = 'posted' AND m.move_type = 'out_invoice'
+                         AND p.invoice_template_pdf_report_id IS NULL ORDER BY m.id LIMIT 1";
+        let posted = tx.query_one(posted, &[]).unwrap();
+        let (id, number, journal): (i32, String, i32) =
+            (posted.get(0), posted.get(1), posted.get(2));
+        let name = |tx: &mut postgres::Transaction<'_>| {
+            let printed = od_invoice::read::printed(tx, reader(), 1, id, false);
+            printed
+                .unwrap_or_else(|e| panic!("{id}: {e:?}"))
+                .unwrap()
+                .name
+        };
+        let number = number.replace('/', "_");
+        assert_eq!(name(&mut tx), format!("{number}.pdf"));
+        let own =
+            "UPDATE ir_act_report_xml SET print_report_name = jsonb_build_object('en_US', $1::text)
+                    WHERE report_name = 'account.report_invoice' RETURNING id";
+        let says = "'Products Labels - %s' % (object.name)";
+        let report: i32 = tx.query_one(own, &[&says]).unwrap().get(0);
+        let of_journal =
+            "UPDATE account_journal SET invoice_template_pdf_report_id = $1 WHERE id = $2";
+        assert_eq!(tx.execute(of_journal, &[&report, &journal]).unwrap(), 1);
+        let named = format!("Products Labels - {number}.pdf");
+        assert_eq!(name(&mut tx), named);
+        tx.rollback().unwrap();
+    };
+    let thread = std::thread::Builder::new().stack_size(od_invoice::warm::STACK);
+    thread.spawn(asked).unwrap().join().unwrap();
+}
+
+/// The administrator, who reads.
+fn reader() -> od_invoice::Context {
+    od_invoice::Context {
         user: 2,
         today: ruff_python_polyfill::Date::parse("2026-12-30").unwrap(),
         python_minor: 12,
@@ -248,7 +345,12 @@ fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
         filestore: None,
         near: None,
         kept: None,
-    };
+    }
+}
+
+/// Whether the page of the open move `id` has an electronic invoice.
+fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
+    use od_invoice::read;
     let names = vec!["name".to_owned(), "state".to_owned()];
     let wanted = read::Wanted {
         company: 1,
@@ -261,7 +363,7 @@ fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
         form: names,
         buttons: false,
     };
-    let page = read::page(tx, context, &wanted).unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    let page = read::page(tx, reader(), &wanted).unwrap_or_else(|e| panic!("{id}: {e:?}"));
     let page = page.expect("the user has the list");
     assert!(page.open.is_some(), "{id}");
     page.electronic

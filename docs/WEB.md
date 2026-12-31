@@ -91,6 +91,26 @@ A form is taken only when the browser says that it is from a page of this server
 
 The log has who pressed what on which move and how that ended, by numbers only.
 
+## Preview and print
+
+"Vorschau" and "Drucken" are buttons of Odoo's form too, there when it has them. They
+only read (`see=` in `pages.conf`), so whoever may read has them: the first leads to the
+document on a page of its own, the second to its PDF (`/documents/<company>/<id>/invoice?file=1`).
+
+The PDF is the document that Odoo's template makes for `report_type` "pdf", of the report
+that is the journal's or the customer's, with Odoo's paper format and its name for the
+file. Odoo gives that to `wkhtmltopdf`. Here no other program runs:
+`crates/od-invoice/src/print.rs` reads the HTML as a page of `ogar-doc-ir`, with the
+address in its window of the DIN 5008 letter, and `ogar-render-ferroreport` prints it.
+The content is Odoo's to the letter, the look is not.
+
+`DOCUMENT_PDF=1 scripts/oracle/document_parity.sh <database> <its filestore>` compares the
+HTML with Odoo's, prints each document, and looks whether every letter of it is in the
+PDF.
+
+Not here yet: the PDF that Odoo keeps when an invoice is sent, with the electronic invoice
+in it.
+
 ## Who sees what
 
 1. **Who it is** says an OpenID Connect provider such as ZITADEL, by the
@@ -176,7 +196,10 @@ translated names.
 - Odoo makes the styles of its documents of the sources of all addons. Here
   `assets/document.css` has the classes that they use: the HTML is Odoo's to the
   character, the look is not.
-- A PDF is what the browser prints.
+- A printed text has one style, so a word in bold inside of one is not in bold. The font
+  is DejaVu Sans, and a document with a letter that it does not have, as a Chinese one, is
+  not printed: the page says which letter it is. In a language that is written from right to
+  left the page is laid out as in the others.
 - The window of a payment has no QR code, and it does not lead to the bank accounts or
   partners of a warning.
 - `od-web` is AGPL-3.0-only, because `web-login` is. `od-server` does not link it.

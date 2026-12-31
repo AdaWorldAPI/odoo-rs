@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 use od_invoice::buttons::{self, Answer, Asks};
 use od_invoice::question::Question;
-use od_invoice::read::{self, Company, Document, Kind, Page, Wanted};
+use od_invoice::read::{self, Company, Document, Kind, Page, Printed, Wanted};
 use od_invoice::wizard::{Entry, Steps, Window as Wizard};
 use od_invoice::{ActionError, Context, Given, Hot, Kept, Near};
 use postgres::{Client, IsolationLevel, NoTls, Transaction};
@@ -538,6 +538,29 @@ impl Odoo {
                 ..Self::context(tx, user, beside)?
             };
             Ok(read::document(tx, context, company, id, kind)?)
+        })
+        .await
+    }
+
+    /// The document as a file to print.
+    pub async fn printed(
+        &self,
+        user: i32,
+        company: i32,
+        id: i32,
+        proforma: bool,
+    ) -> Result<Option<Printed>, Failed> {
+        let beside = self.beside;
+        self.turn(move |tx, near| {
+            let companies = read::companies(tx, user).map_err(|e| away(&e))?;
+            if !companies.iter().any(|c| c.id == company) {
+                return Ok(None);
+            }
+            let context = Context {
+                near,
+                ..Self::context(tx, user, beside)?
+            };
+            Ok(read::printed(tx, context, company, id, proforma)?)
         })
         .await
     }

@@ -11,6 +11,8 @@
 # language, the subject, the text, the sender, and whom they go to.
 # DOCUMENT_XML=1 adds invoices of companies and customers of many countries and
 # compares the electronic invoice of each move in every format, to the byte.
+# DOCUMENT_PDF=1 compares the documents that Odoo prints, and prints them: every
+# letter of the HTML has to be in the PDF (needs pdftotext).
 # DOCUMENT_BUTTONS=1 compares which buttons the form of each move has instead.
 # DOCUMENT_USER is the login of who asks, but not for mails, of
 # whom Odoo then checks what may be read. The user is let into every company.
@@ -48,6 +50,7 @@ clone "$from" "${run}_rust"
 ln -s all "$work/data/filestore/${run}_odoo"
 export DOCUMENTS="$work/odoo.ndjson" ASK="$work/asked.ndjson"
 kind=document outcomes=document
+[ -z "${DOCUMENT_PDF:-}" ] || export PRINTS="$work/prints.ndjson"
 [ -z "${DOCUMENT_MAILS:-}" ] || kind=mail outcomes=mail
 [ -z "${DOCUMENT_XML:-}" ] || kind=xml outcomes=mail
 [ -z "${DOCUMENT_BUTTONS:-}" ] || kind=buttons outcomes=mail
@@ -59,4 +62,9 @@ editor="${CARGO_TARGET_DIR:-$root/target}/release/od-edit"
 minor="$("$ODOO_PY" -c 'import sys; print(sys.version_info[1])')"
 "$editor" --ask --offline --filestore "$filestore" "$(connection "${run}_rust")" "$acts" "$minor" "$ASK" >"$work/rust.ndjson" ||
   [ $? -eq 1 ]
+if [ -n "${DOCUMENT_PDF:-}" ]; then
+  mkdir "$work/pdf"
+  "$editor" --print "$work/pdf" "$PRINTS" >"$work/refused.tsv" || [ $? -eq 1 ]
+  "$ODOO_PY" "$here/document_print.py" "$PRINTS" "$work/pdf" "$work/refused.tsv" "${DOCUMENT_KEEP:-}"
+fi
 "$ODOO_PY" "$here/${outcomes}_outcomes.py" "$ASK" "$DOCUMENTS" "$work/rust.ndjson"
