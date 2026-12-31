@@ -12,7 +12,7 @@ from lxml import html
 said, conf, user, cookie, address = sys.argv[1:]
 wanted = next(of for of in map(json.loads, open(said)) if of["user"] == int(user))
 shelves = dict(line.strip().removeprefix("shelf=").split("|")[::-1] for line in open(conf) if line.startswith("shelf="))
-differences = cells = asked = 0
+differences = cells = asked = of_lines = 0
 
 
 def differ(what, odoo, here):
@@ -72,8 +72,22 @@ for name, word in shelves.items():
         found = None if narrow is None else [int(row.get("id")[1:]) for row in narrow.iterfind(".//tbody/tr")]
         differ(f"what {name} finds with {chosen} and {looked!r}", ids, found)
         asked += 1
+    for id, tabs in here["opened"]:
+        _, half = page(f"{start}{word}?open={id}")
+        found = []
+        for tab in [] if half is None else half.iterfind(".//details[@class='lines']"):
+            of_rows = lambda part: [[text(cell) for cell in row.iterfind("td")] for row in tab.iterfind(f".//{part}/tr")]
+            found.append({"caption": text(tab.find("summary")), "columns": [text(cell) for cell in tab.iterfind(".//thead//th")],
+                          "lines": of_rows("tbody"), "sums": (of_rows("tfoot") or [[]])[0]})
+        plain = lambda cells: [" ".join(cell.split()) for cell in cells]
+        tabs = [{**tab, "lines": [plain(row) for row in tab["lines"]], "sums": plain(tab["sums"])} for tab in tabs]
+        differ(f"the tabs of {id}", [tab["caption"] for tab in tabs], [tab["caption"] for tab in found])
+        for tab, other in zip(tabs, found):
+            for part in ("columns", "lines", "sums"):
+                differ(f"the {part} of {tab['caption']} of {id}", tab[part], other[part])
+            of_lines += len(tab["lines"])
     for one, other in zip(odoo, lines):
         differ(f"{name}, move {one[0]}", one, other)
         cells += len(one) - 1
-print(f"user {user} in {wanted['language']}: {len(wanted['lists'])} lists, {cells} cells, {asked} times narrowed, {differences} differences")
+print(f"user {user} in {wanted['language']}: {len(wanted['lists'])} lists, {cells} cells, {asked} times narrowed, {of_lines} lines of moves, {differences} differences")
 sys.exit(differences > 0)

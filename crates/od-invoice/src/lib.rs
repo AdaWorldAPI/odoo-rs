@@ -17,6 +17,7 @@ pub mod buttons;
 mod guard;
 mod host;
 mod i18n;
+pub mod lines;
 mod locale;
 mod mail;
 pub mod menus;

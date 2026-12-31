@@ -393,6 +393,7 @@ async fn moves(
         listed: &found.listed,
         more,
         open: found.open.as_ref().map(|one| (one, &form[..])),
+        tabs: &found.tabs,
         buttons: &found.buttons,
         ways: &ways,
     };

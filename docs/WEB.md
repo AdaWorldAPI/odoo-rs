@@ -36,6 +36,17 @@ due date how many days are left.
 Below the list are the buttons of the move, for whoever may press them. Only a
 button writes: each page is asked for in a transaction that is rolled back.
 
+Below its form are the tabs with lines that Odoo's form has: the invoice lines, and the
+journal items for whoever may see them. `harvest/views/account_move_lines.py` says when
+there is which tab and column, taken from Odoo's view by `scripts/oracle/export_buttons.py`
+and compiled. What Odoo's client adds to that is in `crates/od-invoice/src/lines.rs`: a
+section has its name and what its lines add up to, a line with a product says its name
+once, and a number has the digits of its field. `menus_parity.sh` compares the lines of
+the first moves of each list, and of two that have sections, notes and long prices.
+
+Not here yet: the analytic distribution, the totals by tax below the lines, and to change
+a line.
+
 ## Buttons
 
 Which there are is what Odoo's form has at that moment: `harvest/views` has the

@@ -5,6 +5,7 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
+use od_invoice::lines::{self, Tab};
 use od_invoice::menus::Menu;
 use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
@@ -199,6 +200,22 @@ struct Shown {
     number: bool,
 }
 
+/// A tab of the form with its lines.
+struct Tabbed<'a> {
+    caption: &'a str,
+    columns: Vec<Shown>,
+    /// Each with its class.
+    lines: Vec<(&'static str, Vec<Wide>)>,
+    sums: Vec<Shown>,
+}
+
+/// A cell that may be as wide as several columns.
+struct Wide {
+    text: String,
+    number: bool,
+    span: usize,
+}
+
 #[derive(Template)]
 #[template(path = "page.html")]
 struct Page<'a> {
@@ -240,6 +257,7 @@ struct Halves<'a> {
     deeds: Vec<Link>,
     /// The form, of ogar-render-askama.
     form: &'a str,
+    tabs: Vec<Tabbed<'a>>,
     document: Option<String>,
 }
 
@@ -301,9 +319,56 @@ pub struct Moves<'a> {
     pub more: bool,
     /// The move that is open, with the places of its fields.
     pub open: Option<(&'a Listed, &'a [Placed])>,
+    /// The tabs with its lines.
+    pub tabs: &'a [Tab],
     /// Those of its buttons that somebody may press here.
     pub buttons: &'a [Button],
     pub ways: &'a [Way],
+}
+
+/// A tab as a table. A section and a note are as wide as what they leave free.
+fn tabbed(tab: &Tab) -> Tabbed<'_> {
+    let numbers: Vec<bool> = tab.columns.iter().map(is_number).collect();
+    let cell = |(text, number): (&String, &bool)| Shown {
+        text: text.clone(),
+        number: *number,
+    };
+    let lines = tab.lines.iter().map(|line| {
+        let class = match line.kind {
+            lines::Kind::Amounts => "",
+            lines::Kind::Section => "section",
+            lines::Kind::Subsection => "subsection",
+            lines::Kind::Note => "note",
+        };
+        let own = line.kind == lines::Kind::Amounts;
+        let cells = line.cells.iter().zip(&numbers).enumerate();
+        let cells = cells.filter(|(at, (text, _))| own || *at == 0 || !text.is_empty());
+        let mut cells: Vec<Wide> = cells
+            .map(|(_, (text, number))| Wide {
+                text: text.clone(),
+                number: *number,
+                span: 1,
+            })
+            .collect();
+        let free = numbers.len() - cells.len();
+        if let Some(first) = cells.first_mut() {
+            first.span += free;
+        }
+        (class, cells)
+    });
+    Tabbed {
+        caption: &tab.caption,
+        columns: tab
+            .columns
+            .iter()
+            .map(|label| Shown {
+                text: label.text.clone(),
+                number: is_number(label),
+            })
+            .collect(),
+        lines: lines.collect(),
+        sums: tab.sums.iter().zip(&numbers).map(cell).collect(),
+    }
 }
 
 fn shown_address(address: Option<u32>) -> String {
@@ -442,6 +507,7 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         after: of.more.then(|| turned(place.page + 1)),
         deeds: deeds.collect(),
         form: &form,
+        tabs: of.tabs.iter().map(tabbed).collect(),
         document: of.open.and_then(|_| place.document()),
     };
     let ways = of.ways.iter().filter(|_| of.open.is_some()).map(|way| {

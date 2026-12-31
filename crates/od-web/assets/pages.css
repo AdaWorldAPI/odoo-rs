@@ -50,6 +50,19 @@ td a { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
 .fieldview-label { font-size: 12px; opacity: .75; }
 .fieldview-value { margin: 0; min-height: 20px; overflow-wrap: anywhere; }
 
+/* The tabs with the lines of the move that is open. */
+.lines { margin-top: 16px; }
+.lines summary { padding: 4px 0 8px; font-weight: 600; color: var(--h1); cursor: pointer; }
+.lines td { padding: 7px 8px; vertical-align: top; }
+.lines td:not(.number) { white-space: pre-line; overflow-wrap: break-word; hyphens: auto; }
+.lines td:first-child, .lines td:nth-child(2):not(.number) { min-width: 104px; }
+/* What a line comes to stays in sight when there is no room for all columns. */
+.lines .number:last-child { position: sticky; right: 0; background: var(--card-bg); }
+.lines tfoot td { border-top: 1px solid var(--border); border-bottom: 0; font-weight: 600; }
+.lines .section td { font-weight: 700; }
+.lines .subsection td { font-weight: 600; }
+.lines .note td { font-style: italic; }
+
 .rail { display: flex; flex-direction: column; gap: 4px; min-height: calc(100vh - 48px); padding: 8px 4px; background: var(--card-bg); border-left: 1px solid var(--border); }
 .rail a { padding: 10px 2px; border-radius: 6px; font-size: 11px; text-align: center; text-decoration: none; overflow-wrap: anywhere; color: inherit; }
 .search { display: flex; gap: 8px; margin-bottom: 8px; }
