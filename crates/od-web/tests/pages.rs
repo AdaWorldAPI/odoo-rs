@@ -164,9 +164,11 @@ async fn an_electronic_invoice_is_offered_where_there_is_one() {
     let next = page.body.split("href=\"").skip(1);
     let next: Vec<&str> = next
         .filter_map(|link| link.split('"').next())
-        .filter(|link| link.contains("open="))
+        .filter(|link| link.starts_with("/moves/"))
         .collect();
-    assert!(!next.is_empty());
+    for what in ["open=", "filter="] {
+        assert!(next.iter().any(|link| link.contains(what)), "{what}");
+    }
     assert!(
         next.iter().all(|link| link.contains("show=electronic")),
         "{next:?}"

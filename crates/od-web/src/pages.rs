@@ -134,8 +134,13 @@ impl Place {
         let mut href = format!("/moves/{}/{}?page={}", self.company, self.shelf, self.page);
         href += &self.narrowed();
         if let Some(open) = self.open {
+            href += &format!("&open={open}");
+        }
+        // Without an open move it is the way of the next one.
+        href += &format!("&show={}", self.way.word);
+        if let Some(open) = self.open {
             // The line of the list, which is then in sight.
-            href += &format!("&open={open}&show={}#m{open}", self.way.word);
+            href += &format!("#m{open}");
         }
         href
     }
