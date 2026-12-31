@@ -84,9 +84,12 @@ fn of_documents(installed: &BTreeSet<String>) -> Vec<String> {
     })
 }
 
-/// What was said last of each table, and of which addons. Every page asks for it, and the
-/// tables are what they are for as long as the program is.
-static SAID: Mutex<BTreeMap<usize, (BTreeSet<String>, Vec<String>)>> = Mutex::new(BTreeMap::new());
+/// What was said of a table, and of which addons.
+type Said = (BTreeSet<String>, Vec<String>);
+
+/// What was said last of each table. Every page asks for it, and the tables are what they
+/// are for as long as the program is.
+static SAID: Mutex<BTreeMap<usize, Said>> = Mutex::new(BTreeMap::new());
 
 fn among(
     table: &'static str,
