@@ -19,6 +19,12 @@ lance-graph-xlog = { git = "https://github.com/AdaWorldAPI/lance-graph", branch 
 ogar-vocab = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 # A note is a composed document, rendered to the HTML that Odoo keeps of it.
 ogar-doc-ir = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+# The PDF of a document: its HTML is read as a page of `ogar-doc-ir`.
+ogar-render-ferroreport = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+ferroreport = { git = "https://github.com/AdaWorldAPI/ferroreport", branch = "main", default-features = false }
+scraper = { version = "0.29", default-features = false }
+imagesize = "0.15"
+sha2 = "0.10"
 askama = "0.12"
 # Not used here. Cargo unifies features across the graph, so once any crate in
 # a build pulls `askama_axum` (od-server does, through OGAR's renderer),

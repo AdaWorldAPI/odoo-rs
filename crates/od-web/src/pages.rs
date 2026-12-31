@@ -30,6 +30,8 @@ pub struct Conf {
     pub form: Vec<String>,
     /// The buttons, by the methods that they call.
     pub deeds: Vec<String>,
+    /// Those that only show the document, and whether they do as a file.
+    pub sees: Vec<(String, bool)>,
     pub shelves: Vec<Shelf>,
 }
 
@@ -45,6 +47,12 @@ impl Conf {
             match line.split_once('=').ok_or_else(wrong)? {
                 ("form", field) => conf.form.push(field.to_owned()),
                 ("do", method) => conf.deeds.push(method.to_owned()),
+                ("see", see) => match see.split_once('|').ok_or_else(wrong)? {
+                    (method, how @ ("page" | "file")) => {
+                        conf.sees.push((method.to_owned(), how == "file"));
+                    }
+                    _ => return Err(wrong()),
+                },
                 ("shelf", shelf) => {
                     let (key, menu) = shelf.split_once('|').ok_or_else(wrong)?;
                     conf.shelves.push(Shelf {
@@ -64,6 +72,13 @@ impl Conf {
     pub fn has(&self, button: &Button) -> bool {
         let known = self.deeds.contains(&button.name);
         known && button.address.is_some() && button.confirm.is_empty()
+    }
+
+    /// Whether a button only shows the document, and whether it does as a file.
+    #[must_use]
+    pub fn shows(&self, button: &Button) -> Option<bool> {
+        let of = self.sees.iter().find(|(name, _)| *name == button.name);
+        of.map(|(_, as_file)| *as_file)
     }
 }
 
@@ -178,6 +193,15 @@ impl Place {
             self.company, self.way.word
         ))
     }
+
+    /// The document of Odoo's buttons, which is the invoice: on a page of its own, or
+    /// as a file.
+    #[must_use]
+    pub fn shown(&self, as_file: bool) -> Option<String> {
+        let (company, open, word) = (self.company, self.open?, WAYS[0].word);
+        let file = if as_file { "?file=1" } else { "" };
+        Some(format!("/documents/{company}/{open}/{word}{file}"))
+    }
 }
 
 /// A link, and whether it leads to where the page is.
@@ -256,6 +280,8 @@ struct Halves<'a> {
     after: Option<String>,
     /// The buttons, whose links are where their forms go.
     deeds: Vec<Link>,
+    /// Those that only show the document.
+    sees: Vec<Link>,
     /// The form, of ogar-render-askama.
     form: &'a str,
     tabs: Vec<Tabbed<'a>>,
@@ -324,6 +350,8 @@ pub struct Moves<'a> {
     pub tabs: &'a [Tab],
     /// Those of its buttons that somebody may press here.
     pub buttons: &'a [Button],
+    /// Those that only show the document, and whether they do as a file.
+    pub sees: &'a [(Button, bool)],
     pub ways: &'a [Way],
 }
 
@@ -473,6 +501,14 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
             address: shown_address(button.address),
         })
     });
+    let sees = of.sees.iter().filter_map(|(button, as_file)| {
+        Some(Link {
+            href: place.shown(*as_file)?,
+            caption: button.caption.clone(),
+            here: false,
+            address: shown_address(button.address),
+        })
+    });
     let chosen = place.filters.as_deref();
     let all = open_menu.map_or(&[][..], |menu| &menu.filters);
     let mut filters: Vec<(u64, Vec<Link>)> = Vec::new();
@@ -508,6 +544,7 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         before: (place.page > 1).then(|| turned(place.page - 1)),
         after: of.more.then(|| turned(place.page + 1)),
         deeds: deeds.collect(),
+        sees: sees.collect(),
         form: &form,
         tabs: of.tabs.iter().map(tabbed).collect(),
         document: of.open.and_then(|_| place.document()),

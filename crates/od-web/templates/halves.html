@@ -39,10 +39,13 @@
 {%- match before %}{% when Some with (href) %}<a href="{{ href }}" rel="prev">Zurück</a>{% when None %}{% endmatch %}
 {%- match after %}{% when Some with (href) %}<a href="{{ href }}" rel="next">Weiter</a>{% when None %}{% endmatch -%}
 </p>
-{%- if !deeds.is_empty() %}
+{%- if !deeds.is_empty() || !sees.is_empty() %}
 <div class="deeds">
 {%- for deed in deeds %}
 <form method="post" action="{{ deed.href }}"><button type="submit" data-do="{{ deed.address }}">{{ deed.caption }}</button></form>
+{%- endfor %}
+{%- for see in sees %}
+<a href="{{ see.href }}" target="_blank" rel="noopener" data-do="{{ see.address }}">{{ see.caption }}</a>
 {%- endfor %}
 </div>
 {%- endif %}

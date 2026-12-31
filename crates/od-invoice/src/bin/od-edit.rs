@@ -27,11 +27,17 @@
 //! and takes everything back. That is for comparing with
 //! Odoo (`scripts/oracle/method_parity.sh`, `rules_parity.sh`), on a database nobody
 //! else uses. With `--near` what it reads comes from the lanes too.
+//!
+//! `od-edit --print <directory> <documents>` needs no database: it prints documents
+//! that Odoo rendered, `{"html": "...", "paper": [210, 297, 45, 10, 40, 20]}` a line,
+//! the paper in millimetres with its margins from the top clockwise. Each is a PDF by
+//! the number of its line, or a line here says why there is none.
 
 use std::io::Write;
 use std::process::ExitCode;
 use std::sync::{Arc, Mutex, MutexGuard};
 
+use od_invoice::print::{self, Paper};
 use od_invoice::transcript::asked;
 use od_invoice::{ask, observe_near, Action, ActionError, Context, Kept, Near};
 use postgres::{Client, NoTls};
@@ -39,13 +45,53 @@ use ruff_python_polyfill::Date;
 use serde_json::{json, Value as Json};
 
 const USAGE: &str = "usage: od-edit [--ask] [--near[=compare]] [--kept[=compare]] [--take-back-ids] [--today <date>] [--filestore <directory>] [--offline] [--record <file>] \
-                     <connection string> <user id> <Python 3 minor> <actions>";
+                     <connection string> <user id> <Python 3 minor> <actions>\n\
+                     or od-edit --print <directory> <documents>";
+
+/// Print the documents of a file.
+fn print_all(to: &str, documents: &str) -> Result<bool, String> {
+    let text = std::fs::read_to_string(documents).map_err(|e| format!("{documents}: {e}"))?;
+    let mut all = true;
+    for (number, line) in text.lines().enumerate() {
+        let wrong = || format!("{documents}:{}: no document", number + 1);
+        let json: Json = serde_json::from_str(line).map_err(|_| wrong())?;
+        let html = json["html"].as_str().ok_or_else(wrong)?;
+        let paper: Vec<f64> = serde_json::from_value(json["paper"].clone()).map_err(|_| wrong())?;
+        let [width, height, top, right, bottom, left] = paper[..] else {
+            return Err(wrong());
+        };
+        let paper = Paper {
+            width,
+            height,
+            top,
+            right,
+            bottom,
+            left,
+        };
+        match print::pdf(html, &paper) {
+            Ok(pdf) => {
+                let path = std::path::Path::new(to).join(format!("{number}.pdf"));
+                std::fs::write(&path, pdf).map_err(|e| format!("{}: {e}", path.display()))?;
+            }
+            Err(why) => {
+                all = false;
+                println!("{number}\t{why}");
+            }
+        }
+    }
+    Ok(all)
+}
 
 fn run(mut args: &[String]) -> Result<bool, String> {
     let (mut take_back, mut on, mut record_to) = (false, None, None);
     let (mut filestore, mut near) = (None, None::<Near>);
     let mut kept = None::<&'static Kept>;
     let (mut asks, mut offline) = (false, false);
+    if let [flag, to, documents] = args {
+        if flag == "--print" {
+            return print_all(to, documents);
+        }
+    }
     loop {
         args = match args {
             [flag, rest @ ..] if flag == "--ask" => {

@@ -8,11 +8,12 @@ use support::Site;
 
 /// Nobody listens there.
 const NOWHERE: &str = "host=127.0.0.1 port=1 user=odoo dbname=none connect_timeout=1";
-const PAGES: [&str; 4] = [
+const PAGES: [&str; 5] = [
     "/",
     "/moves/1/customers?page=2&open=3",
     "/documents/1/3/invoice",
     "/documents/1/3/electronic?file=1",
+    "/documents/1/3/invoice?file=1",
 ];
 
 #[tokio::test]
@@ -196,6 +197,60 @@ async fn an_electronic_invoice_is_offered_where_there_is_one() {
         drafts += usize::from(draft);
     }
     assert!(offered > 0 && drafts > 0, "{offered} {drafts}");
+}
+
+/// The buttons that only show the document are there for a reader too, when Odoo's form
+/// has them: a draft has none. The PDF is the document's whether it has them or not.
+#[tokio::test]
+async fn whoever_reads_may_print_what_is_posted() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let site: &'static Site = Box::leak(Box::new(Site::new(&database, "books=2")));
+    let session = site.session(&["books"]).await;
+    let list = site.get("/moves/1/customers", &session).await;
+    assert_eq!(list.status, StatusCode::OK, "{}", list.body);
+    let mut of_each = [0, 0];
+    for line in list.body.split("<tr id=\"m").skip(1) {
+        let line = line.split("</tr>").next().unwrap();
+        let id = line.split('"').next().unwrap();
+        let draft = line.contains(">Entwurf<");
+        if of_each[usize::from(draft)] == 2 {
+            continue;
+        }
+        of_each[usize::from(draft)] += 1;
+        let page = site
+            .get(&format!("/moves/1/customers?open={id}"), &session)
+            .await;
+        assert_eq!(page.status, StatusCode::OK, "{id}: {}", page.body);
+        assert!(
+            !page.body.contains("<form method=\"post\""),
+            "it reads only"
+        );
+        let document = format!("/documents/1/{id}/invoice");
+        for (to, name) in [("?file=1", "Drucken"), ("", "Vorschau")] {
+            let link = page.body.split("<a ").find(|a| {
+                a.contains(&format!(">{name}</a>")) && a.contains(&format!("\"{document}{to}\""))
+            });
+            assert_eq!(link.is_some(), !draft, "{id} {name}");
+        }
+        let printed = site.get(&format!("{document}?file=1"), &session).await;
+        assert_eq!(printed.status, StatusCode::OK, "{id}: {}", printed.body);
+        assert_eq!(printed.header(header::CONTENT_TYPE), "application/pdf");
+        assert!(printed.body.starts_with("%PDF"));
+        let name = printed.header(header::CONTENT_DISPOSITION);
+        assert!(
+            name.starts_with("inline; filename=\"") && name.ends_with(".pdf\""),
+            "{name}"
+        );
+    }
+    assert!(of_each[0] > 0 && of_each[1] > 0, "{of_each:?}");
+    // The reader's company has no such move.
+    let none = site
+        .get("/documents/1/2147483647/invoice?file=1", &session)
+        .await;
+    assert_eq!(none.status, StatusCode::NOT_FOUND);
 }
 
 /// Two lists of Odoo's menu.
