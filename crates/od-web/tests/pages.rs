@@ -196,6 +196,10 @@ async fn an_electronic_invoice_is_offered_where_there_is_one() {
     assert!(offered > 0 && drafts > 0, "{offered} {drafts}");
 }
 
+/// Two lists of Odoo's menu.
+const INVOICES: &str = "account.menu_action_move_out_invoice_type";
+const BILLS: &str = "account.menu_action_move_in_invoice_type";
+
 /// Odoo keeps the files of a move in its filestore, which need not be here. A move that
 /// has some is shown all the same, and has the electronic invoice that it had.
 #[test]
@@ -206,12 +210,15 @@ fn a_move_with_files_is_shown_without_reading_them() {
     };
     let asked = move || {
         let mut client = postgres::Client::connect(&database, postgres::NoTls).unwrap();
-        for (kind, has) in [("out_invoice", true), ("in_invoice", false)] {
+        for (kind, menu, has) in [
+            ("out_invoice", INVOICES, true),
+            ("in_invoice", BILLS, false),
+        ] {
             let mut tx = client.transaction().unwrap();
             let posted = "SELECT id FROM account_move WHERE company_id = 1 AND state = 'posted'
                              AND move_type = $1 ORDER BY id LIMIT 1";
             let id: i32 = tx.query_one(posted, &[&kind]).unwrap().get(0);
-            assert_eq!(electronic(&mut tx, id), has, "{kind} without files");
+            assert_eq!(electronic(&mut tx, menu, id), has, "{kind} without files");
             let file = "INSERT INTO ir_attachment
                           (name, type, res_model, res_id, res_field, store_fname, mimetype)
                         VALUES ('a.pdf', 'binary', 'account.move', $1, $2, 'aa/none',
@@ -220,7 +227,7 @@ fn a_move_with_files_is_shown_without_reading_them() {
             let file: i32 = tx.query_one(file, &[&id, &field]).unwrap().get(0);
             let main = "UPDATE account_move SET message_main_attachment_id = $1 WHERE id = $2";
             assert_eq!(tx.execute(main, &[&file, &id]).unwrap(), 1);
-            assert_eq!(electronic(&mut tx, id), has, "{kind} with a file");
+            assert_eq!(electronic(&mut tx, menu, id), has, "{kind} with a file");
             tx.rollback().unwrap();
         }
     };
@@ -229,7 +236,7 @@ fn a_move_with_files_is_shown_without_reading_them() {
 }
 
 /// Whether the page of the open move `id` has an electronic invoice.
-fn electronic(tx: &mut postgres::Transaction<'_>, id: i32) -> bool {
+fn electronic(tx: &mut postgres::Transaction<'_>, menu: &str, id: i32) -> bool {
     use od_invoice::{read, Context};
     let context = Context {
         user: 2,
@@ -243,7 +250,7 @@ fn electronic(tx: &mut postgres::Transaction<'_>, id: i32) -> bool {
     let names = vec!["name".to_owned(), "state".to_owned()];
     let wanted = read::Wanted {
         company: 1,
-        domain: serde_json::json!([]),
+        menu: menu.to_owned(),
         columns: names.clone(),
         range: (0, 1),
         open: Some(id),
@@ -251,6 +258,7 @@ fn electronic(tx: &mut postgres::Transaction<'_>, id: i32) -> bool {
         buttons: false,
     };
     let page = read::page(tx, context, &wanted).unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    let page = page.expect("the user has the list");
     assert!(page.open.is_some(), "{id}");
     page.electronic
 }

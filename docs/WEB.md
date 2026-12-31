@@ -7,6 +7,24 @@ there: the invoice, the proforma, the electronic invoice as a file. The zones an
 their widths are those of `a2ui-layout` (210 px, two halves, 70 px), the colours
 those of `a2ui-theme`. The address says what a page shows, so there is no script.
 
+## Lists
+
+Which lists there are is Odoo's to say. `harvest/views/account_move_menus.tsv` has them
+from its menu, by `scripts/oracle/export_menus.py`: what each is called and stands under
+in every language, the groups that see it, what it finds with the filters that are set
+when somebody opens it, and the columns that nobody has to ask for, with their groups.
+`shelf=` in `pages.conf` only gives each a word in the address. A date is written as the
+language of the user has it.
+
+`scripts/oracle/menus_parity.sh <database>` compares the pages with Odoo for five users
+with different rights: the menu, the headings, the columns, which moves there are and in
+which order, every cell and every link.
+
+Not here yet: to search, to choose other filters or columns or another order, the buttons
+in a line, and that Odoo's client says of a due date how many days are left.
+
+## The open move
+
 Below the list are the buttons of the move, for whoever may press them. Only a
 button writes: each page is asked for in a transaction that is rolled back.
 

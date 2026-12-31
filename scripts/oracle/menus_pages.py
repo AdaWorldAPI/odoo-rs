@@ -1,0 +1,66 @@
+# Compares the pages of od-web with what menus_odoo.py said: every way that a click on the
+# menu or on a line can take, the headings and every cell. Used by menus_parity.sh.
+#
+# usage: menus_pages.py <menus.ndjson> <pages.conf> <user> <cookie> <address>
+import json
+import sys
+import urllib.request
+
+from lxml import html
+
+said, conf, user, cookie, address = sys.argv[1:]
+wanted = next(of for of in map(json.loads, open(said)) if of["user"] == int(user))
+shelves = dict(line.strip().removeprefix("shelf=").split("|")[::-1] for line in open(conf) if line.startswith("shelf="))
+differences = cells = 0
+
+
+def differ(what, odoo, here):
+    global differences
+    if odoo != here:
+        differences += 1
+        print(f"user {user}, {what}:\n  Odoo {odoo}\n  here {here}")
+
+
+def page(path):
+    asked = urllib.request.Request(address + path, headers={"Cookie": cookie})
+    try:
+        with urllib.request.urlopen(asked) as answer:
+            return answer.status, html.fromstring(answer.read())
+    except urllib.error.HTTPError as answer:
+        return answer.code, None
+
+
+def text(node):
+    return " ".join(node.text_content().split())
+
+
+start = f"/moves/{wanted['company']}/"
+for name, word in shelves.items():
+    here = next((of for of in wanted["lists"] if of["name"] == name), None)
+    status, first = page(start + word)
+    differ(f"whether {name} is there", here is not None, status == 200)
+    if here is None or status != 200:
+        continue
+    menu = [[text(section), text(link), link.get("href").split("?")[0]] for section in first.iterfind(".//nav[@class='nav']/h2") for link in section.getnext().iterfind(".//a")]
+    differ("the menu", [[of["section"], of["caption"], start + shelves[of["name"]]] for of in wanted["lists"]], menu)
+    differ(f"the title of {name}", here["caption"], text(first.find(".//h1")))
+    _, second = page(f"{start}{word}?page=2")
+    differ(f"the way on from {name}", len(here["lines"]) > 30, bool(first.findall(".//a[@rel='next']")))
+    lines = []
+    for number, half in enumerate((first, second), 1):
+        for row in half.iterfind(".//tbody/tr"):
+            id, texts = int(row.get("id")[1:]), [text(cell) for cell in row.iterfind("td")]
+            links = {link.get("href") for link in row.iterfind(".//a")}
+            differ(f"the way to {id}", True, len(links) == 1 and links.pop().startswith(f"{start}{word}?page={number}&open={id}&"))
+            lines.append([id, *texts])
+    if lines:
+        differ(f"the columns of {name}", here["columns"], [text(cell) for cell in first.iterfind(".//thead//th")])
+    odoo = [[line[0], *(" ".join(cell.split()) for cell in line[1:])] for line in here["lines"]]
+    # A draft without a number would have nothing to click on.
+    odoo = [[line[0], line[1] or "Entwurf", *line[2:]] for line in odoo]
+    differ(f"which moves {name} has", [line[0] for line in odoo], [line[0] for line in lines])
+    for one, other in zip(odoo, lines):
+        differ(f"{name}, move {one[0]}", one, other)
+        cells += len(one) - 1
+print(f"user {user} in {wanted['language']}: {len(wanted['lists'])} lists, {cells} cells, {differences} differences")
+sys.exit(differences > 0)

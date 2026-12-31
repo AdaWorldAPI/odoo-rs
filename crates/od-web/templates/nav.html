@@ -1,10 +1,12 @@
 <nav class="nav" aria-label="Menü">
-<h2>Belege</h2>
+{%- for (section, links) in sections %}
+<h2>{{ section }}</h2>
 <ul>
-{%- for link in shelves %}
+{%- for link in links %}
 <li><a href="{{ link.href }}"{% if link.here %} aria-current="page"{% endif %}>{{ link.caption }}</a></li>
 {%- endfor %}
 </ul>
+{%- endfor %}
 {%- if companies.len() > 1 %}
 <h2>Unternehmen</h2>
 <ul>

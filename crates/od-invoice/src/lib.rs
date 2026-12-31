@@ -19,6 +19,7 @@ mod host;
 mod i18n;
 mod locale;
 mod mail;
+pub mod menus;
 pub mod note;
 pub mod question;
 mod qweb;
