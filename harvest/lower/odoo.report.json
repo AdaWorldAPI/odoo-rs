@@ -988,7 +988,7 @@
     "ir.actions.report._render_qweb_html",
     "mail.render.mixin._render_field"
   ],
-  "lowered": 4336,
+  "lowered": 4338,
   "not_lowered": 124,
   "units": {
     "odoo::_unknown::_description@get": "odoo/addons/base/models/ir_model.py:212-212",
@@ -3185,6 +3185,8 @@
     "odoo::ir.qweb::_render_iterall": "odoo/addons/base/models/ir_qweb.py:748-871",
     "odoo::ir.rule::_MODES@get": "odoo/addons/base/models/ir_rule.py:19-19",
     "odoo::ir.rule::_compute_domain": "odoo/addons/base/models/ir_rule.py:135-173",
+    "odoo::ir.rule::_compute_domain_context_values": "odoo/addons/base/models/ir_rule.py:175-183",
+    "odoo::ir.rule::_compute_domain_keys": "odoo/addons/base/models/ir_rule.py:76-78",
     "odoo::ir.rule::_description@get": "odoo/addons/base/models/ir_rule.py:17-17",
     "odoo::ir.rule::_eval_context": "odoo/addons/base/models/ir_rule.py:37-51",
     "odoo::ir.rule::_get_failing": "odoo/addons/base/models/ir_rule.py:80-111",

@@ -863,6 +863,7 @@ ir.module.module	_load_module_terms	method	account	addons/account/models/ir_modu
 ir.module.module	_load_module_terms	method	base_import_module	addons/base_import_module/models/ir_module.py:54
 ir.module.module	_load_module_terms	method	website	addons/website/models/ir_module_module.py:493
 ir.module.module	_load_module_terms	method	website_sale	addons/website_sale/models/ir_module_module.py:10
+ir.rule	_compute_domain_keys	method	website	addons/website/models/ir_rule.py:27
 ir.rule	_eval_context	method	website	addons/website/models/ir_rule.py:9
 ir.sequence	_unlink_sequence	ondelete	point_of_sale	addons/point_of_sale/models/ir_sequence.py:8
 ir.ui.view	_compute_display_name	method	website	addons/website/models/ir_ui_view.py:91

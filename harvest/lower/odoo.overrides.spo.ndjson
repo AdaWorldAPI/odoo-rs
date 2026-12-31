@@ -861,6 +861,7 @@
 {"s":"odoo:base_import_module/ir_module_module._load_module_terms","p":"virtually_overrides","o":"odoo:ir_module_module._load_module_terms","f":0.95,"c":0.9}
 {"s":"odoo:website/ir_module_module._load_module_terms","p":"virtually_overrides","o":"odoo:ir_module_module._load_module_terms","f":0.95,"c":0.9}
 {"s":"odoo:website_sale/ir_module_module._load_module_terms","p":"virtually_overrides","o":"odoo:ir_module_module._load_module_terms","f":0.95,"c":0.9}
+{"s":"odoo:website/ir_rule._compute_domain_keys","p":"virtually_overrides","o":"odoo:ir_rule._compute_domain_keys","f":0.95,"c":0.9}
 {"s":"odoo:website/ir_rule._eval_context","p":"virtually_overrides","o":"odoo:ir_rule._eval_context","f":0.95,"c":0.9}
 {"s":"odoo:ir_sequence","p":"has_callback","o":"ondelete:odoo:point_of_sale/ir_sequence._unlink_sequence","f":0.95,"c":0.9}
 {"s":"odoo:website/ir_ui_view._compute_display_name","p":"virtually_overrides","o":"odoo:ir_ui_view._compute_display_name","f":0.95,"c":0.9}
