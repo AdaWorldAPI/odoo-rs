@@ -83,11 +83,17 @@ mail.alias.domain	_check_name	name
 mail.mail	_check_mail_server_id	mail_message_id,mail_server_id
 mail.scheduled.message	_check_model	model
 mail.scheduled.message	_check_scheduled_date	scheduled_date
+payment.method	_check_manual_capture_supported_by_providers	active,support_manual_capture
 payment.provider	_check_manual_capture_supported_by_payment_methods	capture_manually
 payment.token	_check_partner_is_never_public	partner_id
 payment.transaction	_check_state_authorized_supported	state
 payment.transaction	_check_token_is_active	token_id
 product.category	_check_category_recursion	parent_id
+product.pricelist.item	_check_base_pricelist_id	base,base_pricelist_id
+product.pricelist.item	_check_date_range	date_end,date_start
+product.pricelist.item	_check_margin	price_max_margin,price_min_margin
+product.pricelist.item	_check_pricelist_recursion	base,base_pricelist_id,pricelist_id
+product.pricelist.item	_check_product_consistency	categ_id,product_id,product_tmpl_id
 product.product	_check_barcode_uniqueness	barcode
 product.product	_check_company_id	company_id
 product.template	_check_barcode_uniqueness	company_id

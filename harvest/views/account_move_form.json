@@ -1,4 +1,10 @@
 {
+ "model": "account.move",
+ "view": "account.view_move_form",
+ "own": "move",
+ "tests": "_form_of_move",
+ "domain": "_form_domain",
+ "context": "_form_context",
  "fields": [
   {
    "name": "id",
@@ -1248,6 +1254,8 @@
  ],
  "lists": {
   "invoice_line_ids": {
+   "model": "account.move.line",
+   "tests": "_form_of_line",
    "fields": [
     {
      "name": "id",
@@ -1564,6 +1572,8 @@
    ]
   },
   "line_ids": {
+   "model": "account.move.line",
+   "tests": "_form_of_item",
    "fields": [
     {
      "name": "id",

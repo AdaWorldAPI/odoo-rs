@@ -96,8 +96,10 @@ gives is up to PostgreSQL, and two runs of Odoo with one seed differ in it.
 | the same with the window that asks (2026-12-30) | 6,578 | 5,289 | 1,289 | 290,508 | 0 |
 | the same with that of a payment (2026-12-30) | 6,650 | 5,381 | 1,269 | 292,966 | 0 |
 | the same with that of a credit note (2026-12-30) | 6,820 | 5,425 | 1,395 | 294,679 | 0 |
+| the same with the buttons of payments (2027-01-01) | 7,525 | 5,926 | 1,599 | 295,957 | 0 |
 
-In the last seven 2,066 of what was done is a button of the form that was pressed.
+In the last seven 2,567 of what was done is a button of a form that was pressed. Those of
+payments were pressed 705 times, counting what was refused.
 61 times the window in which Odoo asks because of an unusual amount or date was
 confirmed, with some of its boxes, and at other times it was left alone. 113 filled in
 the window of a payment, with 202 changes, and paid. 158 filled in that of a credit
@@ -165,6 +167,7 @@ captions to `harvest/views`, and they are compiled as `_move_buttons`. The actio
 `["press", 7, "action_post"]` presses one that is there, with the context that the
 form gives it. With `DOCUMENT_BUTTONS=1` `document_parity.sh` compares which ones
 each move has, and with `EDIT_BUTTONS=1` `edit_parity.sh` presses some.
+`["press", {"payment": 7}, "action_draft"]` presses one of the form of a payment.
 
 `["press", 7, "action_post", {"ignore_abnormal_amount": true}]` also confirms the
 window that asks, with this box ticked; without the last item it is left alone, and

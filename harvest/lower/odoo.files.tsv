@@ -142,6 +142,7 @@ addons/mail/models/res_partner.py	a5eb1625c7b0970c
 addons/mail/models/res_users.py	90b5a8f52e12bd52
 addons/payment/const.py	792411ecac4fc799
 addons/payment/models/payment_transaction.py	3e97a088fe559b42
+addons/payment/models/res_partner.py	638cac157c65f92f
 addons/payment/utils.py	1b301806b9150f23
 addons/payment/wizards/payment_link_wizard.py	c091f2a00657c074
 addons/portal/models/mail_thread.py	fcba62b90912c493
@@ -149,11 +150,13 @@ addons/portal/models/portal_mixin.py	82c02fa93c583dea
 addons/product/models/ir_attachment.py	1cafdb19359eda60
 addons/product/models/product_catalog_mixin.py	bf662cd63f1689ef
 addons/product/models/product_category.py	8e45da18ccbc6dc9
+addons/product/models/product_pricelist.py	07ee2a95a652832d
 addons/product/models/product_product.py	b63dd8e4fc31f724
 addons/product/models/product_supplierinfo.py	3603a4391970e3ad
 addons/product/models/product_template.py	80c98545eb02ccad
 addons/product/models/product_template_attribute_line.py	5b718d6e08eb9500
 addons/product/models/product_template_attribute_value.py	b3712ad72749d0ff
+addons/product/models/res_partner.py	78aa932735040b3a
 addons/sms/models/mail_followers.py	799b278a0fa905a1
 addons/sms/models/mail_thread.py	0ac33f32a062d957
 addons/snailmail/models/snailmail_letter.py	fab2166d797db23b
@@ -202,11 +205,14 @@ harvest/qweb/web_external_layout_standard.py	b98276c6f309007b
 harvest/qweb/web_html_container.py	411b5da670c23d06
 harvest/qweb/web_report_layout.py	67c8b3f0deae2ad2
 harvest/views/account_move_buttons.py	2ce322ad1de06a45
-harvest/views/account_move_form.py	37f4dc2831bb3bef
+harvest/views/account_move_form.py	3ac45f66c64c877b
 harvest/views/account_move_lines.py	0b03d91c4e020686
 harvest/views/account_move_reversal.py	ee156ace99d7fe54
 harvest/views/account_move_send_wizard.py	50be0457003cddbc
+harvest/views/account_payment_buttons.py	8053e4a67c7a182d
+harvest/views/account_payment_form.py	c3ef2b97012a11f5
 harvest/views/account_payment_register.py	59685252497c7a43
+harvest/views/res_partner_form.py	7a04dfd78b4f2fe1
 harvest/views/validate_account_move.py	58a75ba9d714645a
 odoo/_monkeypatches/werkzeug.py	f105ed23be6f15d9
 odoo/addons/base/models/decimal_precision.py	4c67e9085f4ba529
@@ -269,5 +275,5 @@ odoo/tools/xml_utils.py	3520511b1c2e7d4c
 vendor/python/_collections_abc.py	778b3756a67cc631
 vendor/python/files_small.py	87c7a941f0fa26b6
 vendor/python/iban_small.py	c14661cfa62e72fe
-vendor/python/lxml_small.py	e8902b1267636eaa
-vendor/python/text_small.py	c7e677c670eb94b4
+vendor/python/lxml_small.py	dda14e80b41c1931
+vendor/python/text_small.py	9e121a950c2ce0cb

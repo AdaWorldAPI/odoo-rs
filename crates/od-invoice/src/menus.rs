@@ -1,15 +1,15 @@
-//! The lists of moves that Odoo's menu has for a user.
+//! The lists of moves, payments and contacts that Odoo's menu has for a user.
 //!
 //! `scripts/oracle/export_menus.py` takes them from there, in every language: what a list
 //! is called and stands under, the groups that see it, which moves it finds, its columns,
 //! what it is searched by, and its filters. What is not in Odoo's menu for somebody is no list here.
 
-use ruff_python_polyfill::{ops, Args, Exc, Host as _, Value, R};
+use ruff_python_polyfill::{ops, Args, Dict, Exc, Host as _, Value, R};
 use serde_json::{json, Value as Json};
 
-use crate::Session;
+use crate::{Session, MOVE};
 
-const SAID: &str = include_str!("../../../harvest/views/account_move_menus.tsv");
+const SAID: &str = include_str!("../../../harvest/views/menus.tsv");
 
 /// A list, in the language of the user.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,7 +21,11 @@ pub struct Menu {
     pub section: String,
     /// Of each of these the user is in one.
     groups: Vec<String>,
-    /// Which moves it finds, as a domain of Odoo.
+    /// Of which model.
+    pub model: String,
+    /// The context in which the client asks for it.
+    pub(crate) context: Json,
+    /// What it finds, as a domain of Odoo.
     pub(crate) domain: Json,
     pub(crate) columns: Vec<Column>,
     /// What it is searched by: a caption, and what a text finds.
@@ -116,6 +120,8 @@ fn said(language: &str) -> R<Vec<Menu>> {
             searched: domain(&of[6][1])?,
             filters: list(&of[7])?.iter().map(filter).collect::<R<_>>()?,
             makes: of[8].as_str().map(str::to_owned),
+            model: text(&of[9])?,
+            context: of[10].clone(),
         })
     };
     list(&menus)?.iter().map(menu).collect()
@@ -163,6 +169,15 @@ fn filled(domain: &Json, text: &str, user: i32) -> Json {
 }
 
 impl Menu {
+    /// The context in which the client asks for the list.
+    pub(crate) fn context(&self, session: &Session) -> R {
+        let mut all = Dict::default();
+        for (name, value) in self.context.as_object().into_iter().flatten() {
+            all.insert(Value::str(&**name), session.argument(value)?)?;
+        }
+        Ok(Value::dict(all))
+    }
+
     /// Whether a filter is set where somebody chose these, or else as the list begins.
     #[must_use]
     pub fn is_set(filter: &Filter, chosen: Option<&[String]>) -> bool {
@@ -190,20 +205,32 @@ impl Menu {
     }
 }
 
-/// Every field that is a column of one of the lists.
+/// Every field that is a column of one of the lists of this model.
 ///
 /// # Errors
 ///
 /// When the table is not one of lists.
-pub fn columns() -> Result<Vec<String>, String> {
+pub fn columns(model: &str) -> Result<Vec<String>, String> {
     let menus = said("en_US").map_err(|e| e.to_string())?;
+    let menus = menus.into_iter().filter(|menu| menu.model == model);
     let mut all: Vec<String> = Vec::new();
-    for Column { field, .. } in menus.into_iter().flat_map(|menu| menu.columns) {
+    for Column { field, .. } in menus.flat_map(|menu| menu.columns) {
         if !all.contains(&field) {
             all.push(field);
         }
     }
     Ok(all)
+}
+
+/// The model of a list.
+///
+/// # Errors
+///
+/// When the table is not one of lists.
+pub fn model(menu: &str) -> Result<Option<String>, String> {
+    let menus = said("en_US").map_err(|e| e.to_string())?;
+    let of = menus.into_iter().find(|known| known.name == menu);
+    Ok(of.map(|menu| menu.model))
 }
 
 /// The type of a new move that somebody makes from this list, if they can.
@@ -256,7 +283,7 @@ pub fn of_type(kind: &str) -> Result<Vec<String>, String> {
         all.then(|| open.iter().any(|(_, of_type)| *of_type))
     };
     let mut all: Vec<(bool, String)> = Vec::new();
-    for menu in menus {
+    for menu in menus.into_iter().filter(|menu| menu.model == MOVE) {
         if let Some(of_type) = found(&menu) {
             all.push((!of_type, menu.name));
         }
@@ -290,7 +317,7 @@ pub(crate) fn of_session(session: &Session) -> R<Vec<Menu>> {
         menu.columns = columns;
         let mut filters = Vec::new();
         for filter in menu.filters {
-            let known = |field: &String| session.store.field_type("account.move", field).is_some();
+            let known = |field: &String| session.store.field_type(&menu.model, field).is_some();
             if filter.needs.iter().all(known) && filter.groups.as_ref().map_or(Ok(true), sees)? {
                 filters.push(filter);
             }
@@ -309,7 +336,7 @@ mod tests {
     #[test]
     fn a_list_is_the_same_in_every_language() {
         let english = said("en_US").unwrap();
-        assert_eq!(english.len(), 5);
+        assert_eq!(english.len(), 9);
         let german = said("de_DE").unwrap();
         for (one, other) in english.iter().zip(&german) {
             assert_eq!((&one.name, &one.domain), (&other.name, &other.domain));

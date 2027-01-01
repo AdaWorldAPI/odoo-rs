@@ -967,6 +967,11 @@ product.category	_compute_parent_route_ids	depends	stock	addons/stock/models/pro
 product.category	_compute_total_route_ids	depends	stock	addons/stock/models/product.py:1355
 product.category	_unlink_except_delivery_category	ondelete	delivery	addons/delivery/models/product_category.py:10
 product.category	write	method	stock_account	addons/stock_account/models/product.py:771
+product.pricelist	_check_websites_in_company	constrains	website_sale	addons/website_sale/models/product_pricelist.py:42
+product.pricelist	action_archive	method	loyalty	addons/loyalty/models/product_pricelist.py:8
+product.pricelist	create	method	website_sale	addons/website_sale/models/product_pricelist.py:57
+product.pricelist	unlink	method	website_sale	addons/website_sale/models/product_pricelist.py:77
+product.pricelist	write	method	website_sale	addons/website_sale/models/product_pricelist.py:72
 product.product	_check_base_unit_count	constrains	website_sale	addons/website_sale/models/product_product.py:85
 product.product	_check_event_ticket_service_tracking	constrains	event_product	addons/event_product/models/product_product.py:10
 product.product	_check_l10n_tr_ctsp_number	constrains	l10n_tr_nilvera_einvoice_extended	addons/l10n_tr_nilvera_einvoice_extended/models/product_product.py:11
@@ -993,6 +998,8 @@ product.product	_onchange_service_tracking	onchange	sale_project	addons/sale_pro
 product.product	_onchange_tracking	onchange	stock	addons/stock/models/product.py:571
 product.product	_onchange_type	onchange	sale	addons/sale/models/product_product.py:44
 product.product	_onchange_type_event_booth	onchange	event_booth_sale	addons/event_booth_sale/models/product_product.py:8
+product.product	_read_group	method	product_margin	addons/product_margin/models/product_product.py:64
+product.product	_read_group_select	method	product_margin	addons/product_margin/models/product_product.py:57
 product.product	_unlink_except_active_pos_session	ondelete	point_of_sale	addons/point_of_sale/models/product_product.py:23
 product.product	_unlink_except_loyalty_products	ondelete	loyalty	addons/loyalty/models/product_product.py:23
 product.product	_unlink_except_master_data	ondelete	sale_timesheet	addons/sale_timesheet/models/product_product.py:46
@@ -1307,11 +1314,9 @@ res.partner	_compute_nemhandel_response_support	depends	l10n_dk_nemhandel_respon
 res.partner	_compute_nilvera_customer_alias_id	depends	l10n_tr_nilvera	addons/l10n_tr_nilvera/models/res_partner.py:46
 res.partner	_compute_on_time_rate	depends	purchase_stock	addons/purchase_stock/models/res_partner.py:40
 res.partner	_compute_partner_weight	depends	website_crm_partner_assign	addons/website_crm_partner_assign/models/res_partner.py:52
-res.partner	_compute_payment_token_count	depends	payment	addons/payment/models/res_partner.py:14
 res.partner	_compute_pdp_verification_display_state	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/res_partner.py:50
 res.partner	_compute_perform_vies_validation	depends	base_vat	addons/base_vat/models/res_partner.py:207
 res.partner	_compute_pos_contact_address	depends	point_of_sale	addons/point_of_sale/models/res_partner.py:26
-res.partner	_compute_product_pricelist	depends	product	addons/product/models/res_partner.py:31
 res.partner	_compute_slide_channel_company_count	depends	website_slides	addons/website_slides/models/res_partner.py:56
 res.partner	_compute_static_map_url	depends	event	addons/event/models/res_partner.py:27
 res.partner	_compute_static_map_url_is_valid	depends	event	addons/event/models/res_partner.py:32

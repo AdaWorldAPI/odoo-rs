@@ -70,9 +70,13 @@ pub struct Field {
 impl Field {
     /// Whether it is a text that each language has its own of.
     pub(crate) fn is_translated(&self) -> bool {
+        self.lacks("translate") || self.says("translate")
+    }
+
+    /// Whether the table has no word for this attribute: a function, mostly.
+    pub(crate) fn lacks(&self, name: &str) -> bool {
         let others = self.own.get("?").and_then(|others| others.as_array());
-        let by_terms = others.is_some_and(|others| others.iter().any(|o| o == "translate"));
-        by_terms || self.says("translate")
+        others.is_some_and(|others| others.iter().any(|o| o == name))
     }
 
     fn says(&self, name: &str) -> bool {
@@ -154,6 +158,17 @@ pub struct Registry {
     lists: Named<Named<Vec<Id>>>,
     /// The fields with a column that need a value, by model.
     required: Vec<Id>,
+}
+
+/// What a model is ordered by, as Odoo writes it, and whether each descends.
+pub(crate) fn ordered_by(order: &str) -> Vec<(String, bool)> {
+    let one = |part: &str| {
+        let mut words = part.split_whitespace();
+        let field = words.next().unwrap_or_default().to_owned();
+        let descends = words.next().is_some_and(|w| w.eq_ignore_ascii_case("desc"));
+        (field, descends)
+    };
+    order.split(',').map(one).collect()
 }
 
 fn parse_domain(text: &str) -> Option<Result<Leaves, String>> {
@@ -273,18 +288,16 @@ impl Registry {
             };
             let attributes = columns.iter().zip(&cells).skip(1);
             let own = registry.attributes.or_insert_with(model, Named::default);
+            // A method says it, and this is what it says without a context.
+            let asked = order.strip_prefix('?');
             for (name, cell) in attributes {
-                own.insert(&format!("_{name}"), (*cell).to_owned());
+                if asked.is_none() || *name != "order" {
+                    own.insert(&format!("_{name}"), (*cell).to_owned());
+                }
             }
-            let parts = order.split(',').map(|part| {
-                let mut words = part.split_whitespace();
-                let field = words.next().unwrap_or_default().to_owned();
-                (
-                    field,
-                    words.next().is_some_and(|w| w.eq_ignore_ascii_case("desc")),
-                )
-            });
-            registry.orders.insert(model, parts.collect());
+            registry
+                .orders
+                .insert(model, ordered_by(asked.unwrap_or(order)));
         }
         for line in checks.lines().filter(|l| !l.starts_with('#')).skip(1) {
             let [model, method, fields] = line.split('\t').collect::<Vec<_>>()[..] else {
@@ -404,6 +417,7 @@ impl Registry {
         })
     }
 
+    /// What a model is ordered by where no context says otherwise.
     pub fn order(&self, model: &str) -> Option<&[(String, bool)]> {
         self.orders.get(model).map(Vec::as_slice)
     }

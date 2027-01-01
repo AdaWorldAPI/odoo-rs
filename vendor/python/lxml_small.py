@@ -120,6 +120,35 @@ class Element:
         return self.findall('.//body')
 
 
+class Address:
+    """ The fields of an address in a form, by their names. Odoo puts them in the order of
+    a country, for which it takes one out and puts it after another. """
+    def __init__(self, names):
+        self.names = list(names)
+
+    def xpath(self, path):
+        if path != "//div[hasclass('o_address_format')]":
+            refused('the path %s' % path)
+        return [self]
+
+    def find(self, path):
+        name = path.removeprefix(".//field[@name='").removesuffix("']")
+        if path != ".//field[@name='%s']" % name:
+            refused('the path %s' % path)
+        return Line(self, name) if name in self.names else None
+
+
+class Line:
+    def __init__(self, address, name):
+        self.address = address
+        self.name = name
+
+    def addnext(self, line):
+        names = self.address.names
+        names.remove(line.name)
+        names.insert(names.index(self.name) + 1, line.name)
+
+
 class HTMLParser:
     def __init__(self, encoding=None):
         # Of bytes. What is read here is text.

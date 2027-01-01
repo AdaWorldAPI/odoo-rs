@@ -1,0 +1,395 @@
+{
+ "model": "account.payment",
+ "view": "account.view_account_payment_form",
+ "own": "payment",
+ "tests": "_form_of_payment",
+ "domain": "_form_domain_of_payment",
+ "context": "_form_context_of_payment",
+ "fields": [
+  {
+   "name": "id",
+   "type": "integer",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "state",
+   "type": "selection",
+   "changes": true,
+   "needed": true
+  },
+  {
+   "name": "duplicate_payment_ids",
+   "type": "many2many",
+   "fixed": true,
+   "hidden": 0
+  },
+  {
+   "name": "show_partner_bank_account",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "require_partner_bank_account",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "available_payment_method_line_ids",
+   "type": "many2many",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "available_partner_bank_ids",
+   "type": "many2many",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "partner_type",
+   "type": "selection",
+   "hidden": true,
+   "needed": true
+  },
+  {
+   "name": "company_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": true,
+   "needed": true
+  },
+  {
+   "name": "paired_internal_transfer_payment_id",
+   "type": "many2one",
+   "hidden": true
+  },
+  {
+   "name": "available_journal_ids",
+   "type": "many2many",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "currency_id",
+   "type": "many2one",
+   "changes": true
+  },
+  {
+   "name": "reconciled_invoices_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 1
+  },
+  {
+   "name": "reconciled_bills_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 2
+  },
+  {
+   "name": "reconciled_statement_lines_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 3
+  },
+  {
+   "name": "refunds_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 4
+  },
+  {
+   "name": "name",
+   "type": "char",
+   "fixed": true,
+   "hidden": 5
+  },
+  {
+   "name": "payment_type",
+   "type": "selection",
+   "changes": true,
+   "fixed": 6,
+   "needed": true
+  },
+  {
+   "name": "partner_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 7,
+   "hidden": 8,
+   "context": true
+  },
+  {
+   "name": "amount",
+   "type": "monetary",
+   "changes": true,
+   "fixed": 6
+  },
+  {
+   "name": "date",
+   "type": "date",
+   "changes": true,
+   "fixed": 6,
+   "needed": true
+  },
+  {
+   "name": "memo",
+   "type": "char",
+   "changes": true
+  },
+  {
+   "name": "journal_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 6,
+   "needed": true
+  },
+  {
+   "name": "payment_method_line_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 6,
+   "needed": true,
+   "context": true
+  },
+  {
+   "name": "suitable_payment_token_ids",
+   "type": "many2many",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "use_electronic_payment_method",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "payment_token_id",
+   "type": "many2one",
+   "fixed": 6,
+   "hidden": 9
+  },
+  {
+   "name": "partner_bank_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": 10,
+   "needed": 11,
+   "context": true
+  },
+  {
+   "name": "source_payment_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": 12
+  },
+  {
+   "name": "qr_code",
+   "type": "html",
+   "fixed": true,
+   "hidden": 13
+  }
+ ],
+ "head": [
+  [
+   "name",
+   5,
+   true,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "payment_type",
+   null,
+   6,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "partner_id",
+   14,
+   6,
+   null,
+   [],
+   [
+    [
+     null,
+     "Customer"
+    ]
+   ],
+   0,
+   null
+  ],
+  [
+   "partner_id",
+   15,
+   6,
+   null,
+   [],
+   [
+    [
+     null,
+     "Vendor"
+    ]
+   ],
+   0,
+   null
+  ],
+  [
+   "amount",
+   null,
+   6,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "currency_id",
+   null,
+   6,
+   true,
+   [
+    "base.group_multi_currency"
+   ],
+   [],
+   1,
+   null
+  ],
+  [
+   "date",
+   null,
+   6,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "memo",
+   null,
+   null,
+   null,
+   [],
+   [
+    [
+     null,
+     "Memo"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "journal_id",
+   null,
+   6,
+   null,
+   [],
+   [],
+   2,
+   null
+  ],
+  [
+   "payment_method_line_id",
+   null,
+   6,
+   true,
+   [],
+   [],
+   3,
+   null
+  ],
+  [
+   "payment_token_id",
+   9,
+   6,
+   null,
+   [],
+   [],
+   4,
+   null
+  ],
+  [
+   "partner_bank_id",
+   16,
+   null,
+   17,
+   [],
+   [
+    [
+     null,
+     "Customer Bank Account"
+    ]
+   ],
+   5,
+   null
+  ],
+  [
+   "partner_bank_id",
+   18,
+   null,
+   17,
+   [],
+   [
+    [
+     null,
+     "Vendor Bank Account"
+    ]
+   ],
+   5,
+   null
+  ],
+  [
+   "partner_bank_id",
+   19,
+   null,
+   17,
+   [],
+   [
+    [
+     null,
+     "Company Bank Account"
+    ]
+   ],
+   5,
+   null
+  ],
+  [
+   "source_payment_id",
+   12,
+   null,
+   null,
+   [],
+   [],
+   1,
+   null
+  ],
+  [
+   "qr_code",
+   13,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ]
+ ],
+ "more": [],
+ "lists": {}
+}

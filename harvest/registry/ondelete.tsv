@@ -32,9 +32,11 @@ ir.module.module	_unlink_except_installed
 mail.message	_except_audit_log
 mail.template	_unlink_except_master_mail_template
 mail.tracking.value	_except_audit_log
+payment.method	_unlink_if_not_default_payment_method
 payment.provider	_unlink_except_master_data
 product.attribute	_unlink_except_used_on_product
 product.attribute.value	_unlink_except_used_on_product
+product.pricelist	_unlink_except_used_as_rule_base
 res.groups	_unlink_except_settings_group
 res.lang	_unlink_except_default_lang
 res.partner	_unlink_except_user

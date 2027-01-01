@@ -1,24 +1,26 @@
 # Pages of an Odoo database
 
-`od-web` serves the moves of an Odoo database to whoever may see them. In the
-middle are two halves, as in a mail program: on the left the list and the form of
-the move that is open, on the right its document. The rail has the ways from
+`od-web` serves the moves, payments and contacts of an Odoo database to whoever may see
+them. In the middle are two halves, as in a mail program: on the left the list and the
+form of the move that is open, on the right its document. A payment or a contact has no
+document, and its form is on the right. The rail has the ways from
 there: the invoice, the proforma, the electronic invoice as a file. The zones and
 their widths are those of `a2ui-layout` (210 px, two halves, 70 px), the colours
 those of `a2ui-theme`. The address says what a page shows, so there is no script.
 
 ## Lists
 
-Which lists there are is Odoo's to say. `harvest/views/account_move_menus.tsv` has them
-from its menu, by `scripts/oracle/export_menus.py`: what each is called and stands under
+Which lists there are is Odoo's to say. `harvest/views/menus.tsv` has those of
+moves, payments and contacts from its menu, by `scripts/oracle/export_menus.py`: what each is called and stands under
 in every language, the groups that see it, what it finds, the columns that nobody has to
-ask for, with their groups, what it is searched by, and its filters.
+ask for, with their groups, what it is searched by, its filters, its model and its context,
+which makes Odoo put customers first in the list of customers.
 `shelf=` in `pages.conf` only gives each a word in the address. A date is written as the
 language of the user has it.
 
 `scripts/oracle/menus_parity.sh <database>` compares the pages with Odoo for five users
-with different rights: the menu, the headings, the columns, which moves there are and in
-which order, every cell and every link, which moves each filter and text finds, and who
+with different rights: the menu, the headings, the columns, which records there are and in
+which order, every cell and every link, which of them each filter and text finds, and who
 may make a move or change one.
 
 Above the list are the search field and the filters of Odoo's search view. A page of a
@@ -29,7 +31,8 @@ compiled ORM searches by it. A filter is there for the groups that see it, and o
 the addon that its field is from is installed.
 
 Not here yet: filters by a period, to group lines, to search by one field, to choose
-other columns or another order, the buttons in a line, and that Odoo's client says of a
+other columns or another order, the buttons in a line, the pictures, activities and counts
+that Odoo has in lines of contacts, the cards that it shows of them first, and that Odoo's client says of a
 due date how many days are left.
 
 ## The open move
@@ -53,13 +56,30 @@ view who sees them.
 Not here yet: the analytic distribution, the payments that Odoo offers to set against an
 invoice, and to change a line.
 
+## The open payment or contact
+
+On the right is Odoo's form as it is for this user, without what is empty in it: its head,
+then tab by tab, and the addresses of a contact as a list. `harvest/views/account_payment_form.*`
+and `res_partner_form.*` have it, by the same program as that of a move (see below), and so
+it is decided which field there is, for whom and when, and what it is called. An address is
+in the order of the country of the company, which Odoo's compiled `_view_get_address` says.
+Which of the fields a role sees at all says `ogar-rbac`, as with moves. Above it are the
+buttons of a payment.
+
+`menus_parity.sh` compares all of that for the first records of each list, for payments of
+every state, and for firms with addresses, bank accounts and tags.
+
+Not here yet: to make or change a payment or a contact, the receipt of a payment, pictures,
+and the counts that lead to other lists.
+
 ## Buttons
 
 Which there are is what Odoo's form has at that moment: `harvest/views` has the
 condition of each button, its groups, its context and its captions, taken from
 Odoo's view by `scripts/oracle/export_buttons.py` and compiled. `do=` in
 `pages.conf` names those that the pages offer: posting, paying, a credit note, back to
-draft, cancelling, sending, locking and marking as reviewed. The others open a window of Odoo's
+draft, cancelling, sending, locking and marking as reviewed, and of a payment confirming,
+validating, rejecting, back to draft, cancelling and whether it was sent. The others open a window of Odoo's
 client.
 
 A button is a form that is sent (`POST /moves/<company>/<list>/<id>/<method>`), and
@@ -173,7 +193,8 @@ before. That window is not here, and the one for sending opens at once, as for e
    server is ready once it has shown some pages to nobody (at most 20 seconds after the
    start), so that the first who comes does not wait for what each thread works out once.
 2. **What of a class** says `ogar-rbac`: a role that `ODOO_WEB_ROLES` names may
-   read moves, with the fields of `crates/od-web/data/pages.conf`. With `+act` it
+   read moves, with the fields of `crates/od-web/data/pages.conf`, and payments and
+   contacts, with those of Odoo's forms and lists. With `+act` it
    may also press buttons and fill in forms (`Act` on the class of a move), and without it there are
    none and their addresses answer as if there were nothing. The mask of
    fields is over their places in the codebook, for each of the two graphs of a

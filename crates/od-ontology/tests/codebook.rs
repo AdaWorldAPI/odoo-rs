@@ -4,17 +4,20 @@
 //! `data/codebook.tsv` and `src/codebook_gen.rs`; without it the test fails if
 //! either is stale.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use od_ontology::codebook::{classify, Codebook, GROUP_CAP};
 use od_ontology::codebook_gen;
-use od_ontology::field_census::{census, MODEL};
+use od_ontology::field_census::{census, registered, MODEL};
 use sha2::{Digest, Sha256};
 
 const HARVEST: &str = include_str!("../../../data/slice_2.spo.ndjson");
 const TSV: &str = include_str!("../../../data/codebook.tsv");
 const GEN: &str = include_str!("../src/codebook_gen.rs");
+const MENUS: &str = include_str!("../../../harvest/views/menus.tsv");
+const PAYMENT_FORM: &str = include_str!("../../../harvest/views/account_payment_form.json");
+const PARTNER_FORM: &str = include_str!("../../../harvest/views/res_partner_form.json");
 
 fn pin() -> String {
     let d = Sha256::digest(HARVEST.as_bytes());
@@ -43,7 +46,39 @@ fn regenerated() -> Codebook {
         })
         .collect();
     cb.extend(&admitted);
+    // And every field that a page shows of a payment or a contact: the columns of their
+    // lists, and what stands in their forms.
+    for (model, form) in [
+        ("account.payment", PAYMENT_FORM),
+        ("res.partner", PARTNER_FORM),
+    ] {
+        let of = model.replace('.', "_");
+        let there = registered(model);
+        let shown = shown(model, form);
+        let positions = shown.into_iter().filter(|name| there.contains_key(name));
+        let positions = positions.map(|name| (format!("odoo:{of}.{name}"), format!("{of}.field")));
+        cb.extend(&positions.collect());
+    }
     cb
+}
+
+fn shown(model: &str, form: &str) -> BTreeSet<String> {
+    let form: serde_json::Value = serde_json::from_str(form).expect("a form");
+    let array = |of: &serde_json::Value| of.as_array().cloned().unwrap_or_default();
+    let name = |of: &serde_json::Value| of[0].as_str().expect("a name").to_owned();
+    let mut all: BTreeSet<String> = array(&form["head"]).iter().map(name).collect();
+    for tab in array(&form["more"]) {
+        all.extend(array(&tab[2]).iter().map(name));
+    }
+    let lists = form["lists"].as_object().expect("lists");
+    all.extend(lists.keys().cloned());
+    let menus = MENUS.lines().filter(|line| !line.starts_with('#')).nth(1);
+    let (_, menus) = menus.and_then(|line| line.split_once('\t')).expect("menus");
+    let menus: serde_json::Value = serde_json::from_str(menus).expect("menus");
+    for menu in array(&menus).iter().filter(|menu| menu[9] == model) {
+        all.extend(array(&menu[5]).iter().map(name));
+    }
+    all
 }
 
 #[test]

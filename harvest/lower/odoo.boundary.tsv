@@ -30,10 +30,10 @@ _increase_rank	INSTEAD	1	addons/account/models/partner.py:809	in a transaction o
 _insert_cache	ORM	2	odoo/orm/fields.py:1596	-
 _load_records	ORM	1	odoo/orm/models.py:5127	-
 _mail_template_default_values	NOT_FOUND	1	-	undeclared
-_order	NOT_FOUND	7	-	-
+_order	NOT_FOUND	8	-	-
 _phone_format	NOT_FOUND	1	-	undeclared
 _prepare_create_values	ORM	1	odoo/orm/models.py:4775	-
-_read_group	ORM	16	odoo/orm/models.py:1866	-
+_read_group	ORM	2	odoo/orm/models.py:1866	undeclared
 _rec_name	NOT_FOUND	3	-	-
 _should_attach_to_record	INSTEAD	1	addons/account/models/account_document_import_mixin.py:422	a message has no files here
 _sql	NOT_FOUND	1	-	undeclared
@@ -98,7 +98,7 @@ env	NOT_FOUND	1	-	undeclared
 error	NOT_FOUND	8	-	undeclared
 exception	NOT_FOUND	4	-	undeclared
 execute	SQL	54	odoo/sql_db.py:202,odoo/sql_db.py:420	-
-execute_query	ORM	31	odoo/orm/environments.py:527	-
+execute_query	ORM	34	odoo/orm/environments.py:527	-
 execute_query_dict	ORM	4	odoo/orm/environments.py:537	-
 execute_values	SQL	2	odoo/sql_db.py:478	-
 exists	ORM	25	odoo/orm/models.py:5563	-
@@ -107,7 +107,7 @@ fetchall	NOT_FOUND	20	-	-
 fetchone	NOT_FOUND	14	-	-
 fields_get	BASE+ORM	18	odoo/addons/base/models/res_users.py:1321,odoo/orm/models.py:3348	-
 flush_all	ORM	6	odoo/orm/environments.py:380	undeclared
-flush_model	ORM	37	odoo/orm/models.py:6371	-
+flush_model	ORM	38	odoo/orm/models.py:6371	-
 flush_recordset	ORM	11	odoo/orm/models.py:6385	-
 format_date	NOT_FOUND	2	-	-
 format_exc	NOT_FOUND	1	-	-
@@ -120,6 +120,7 @@ get_all	NOT_FOUND	1	-	undeclared
 get_records	ORM	1	odoo/orm/environments.py:817	undeclared
 get_result	NOT_FOUND	1	-	undeclared
 getaddresses	NOT_FOUND	1	-	-
+getparent	NOT_FOUND	1	-	undeclared
 guess_mimetype	NOT_FOUND	3	-	-
 guess_type	NOT_FOUND	1	-	-
 hexdigest	NOT_FOUND	4	-	-
@@ -152,10 +153,10 @@ ir.model.write	INSTEAD	59	odoo/addons/base/models/ir_model.py:393	the schema doe
 ir.qweb._generate_code	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:1036	a template is compiled already, and only whether anybody may write it is asked
 ir.qweb._get_asset_links	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:2805	the database has the bundles that Odoo made of its files
 ir.qweb._get_error_info	INSTEAD	1	odoo/addons/base/models/ir_qweb.py:873	where a template failed is told in Python's own terms
-ir.ui.view._get_combined_arch	INSTEAD	0	odoo/addons/base/models/ir_ui_view.py:1053	no view is written or checked here
+ir.ui.view._get_combined_arch	INSTEAD	1	odoo/addons/base/models/ir_ui_view.py:1053	no view is written or checked here
 ir.ui.view._get_combined_archs	INSTEAD	0	odoo/addons/base/models/ir_ui_view.py:1057	no view is written or checked here
 ir.ui.view._get_filter_xmlid_query	INSTEAD	0	odoo/addons/base/models/ir_ui_view.py:722	no view is written or checked here
-ir.ui.view._postprocess_view	INSTEAD	0	odoo/addons/base/models/ir_ui_view.py:1451	no view is written or checked here
+ir.ui.view._postprocess_view	INSTEAD	1	odoo/addons/base/models/ir_ui_view.py:1451	no view is written or checked here
 is_admin	ORM	7	odoo/orm/environments.py:182	undeclared
 is_protected	ORM	5	odoo/orm/environments.py:392	-
 is_superuser	ORM	4	odoo/orm/environments.py:178	undeclared
@@ -163,8 +164,9 @@ is_system	ORM	5	odoo/orm/environments.py:187	undeclared
 is_valid	NOT_FOUND	4	-	-
 isocalendar	NOT_FOUND	1	-	undeclared
 iter_multi_items	NOT_FOUND	1	-	-
+iterfind	NOT_FOUND	1	-	undeclared
 json	NOT_FOUND	1	-	undeclared
-localize	NOT_FOUND	3	-	undeclared
+localize	NOT_FOUND	4	-	undeclared
 mail.mail.send_after_commit	INSTEAD	1	addons/mail/models/mail_mail.py:674	a mail stays in the queue, from which whoever sends takes it
 modified	ORM	2	odoo/orm/models.py:6774	-
 monotonic	NOT_FOUND	2	-	-
@@ -176,7 +178,7 @@ pdf_files	NOT_FOUND	1	-	-
 pdf_with	NOT_FOUND	1	-	-
 protected	ORM	1	odoo/orm/environments.py:398	undeclared
 protecting	ORM	7	odoo/orm/environments.py:402,odoo/orm/environments.py:406,odoo/orm/environments.py:410	-
-refused	NOT_FOUND	14	-	-
+refused	NOT_FOUND	18	-	-
 remove_to_compute	ORM	1	odoo/orm/environments.py:460	-
 res.company.create	INSTEAD	39	addons/account/models/company.py:487,addons/account_peppol/models/res_company.py:356,addons/web/models/models.py:2234,odoo/addons/base/models/res_company.py:288	invoices change no master data
 res.company.write	INSTEAD	59	addons/account/models/company.py:741,addons/account_peppol/models/res_company.py:372,addons/l10n_de/models/res_company.py:20,addons/web/models/models.py:2242,odoo/addons/base/models/res_company.py:359	invoices change no master data

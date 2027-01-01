@@ -63,6 +63,7 @@ fn a_change_makes_due_what_it_does_in_odoo() {
         "account.incoterms",
         "mail.mail",
         "mail.message.schedule",
+        "payment.method",
         "payment.provider",
         "payment.token",
         "payment.transaction",
@@ -71,7 +72,7 @@ fn a_change_makes_due_what_it_does_in_odoo() {
         "report.paperformat",
     ];
     assert_eq!(graph.without_class, without);
-    assert_eq!((trees.fields().count(), asked, found), (289, 275, 2044));
+    assert_eq!((trees.fields().count(), asked, found), (296, 281, 2053));
 }
 
 /// The way from a change to what is done is by address, on the class it is done on.

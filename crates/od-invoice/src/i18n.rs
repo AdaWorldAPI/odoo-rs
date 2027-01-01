@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 const TEXTS: [&str; 3] = [
     include_str!("../../../harvest/i18n.tsv"),
     include_str!("../../../harvest/qweb/texts.tsv"),
-    include_str!("../../../harvest/views/account_move_buttons.tsv"),
+    include_str!("../../../harvest/views/captions.tsv"),
 ];
 
 /// The rows of the tables: module, template or view, term, languages, translation.

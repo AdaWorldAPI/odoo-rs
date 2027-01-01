@@ -48,87 +48,6 @@ fn raise_rank(store: &Store, _: &Ctx, partners: &Records, args: Args) -> R {
     Ok(Value::None)
 }
 
-/// What is asked of a group: its records, how many they are, or all that a field
-/// has in them, where a record that a field leads to is its number.
-enum Aggregate {
-    Records,
-    Count,
-    All(String),
-}
-
-/// `_read_group(domain, groupby, ['id:recordset'])`: the records by what they
-/// have in common.
-fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
-    let (Some(domain), Some(by), Some(what)) = (
-        given(&args, 0, "domain"),
-        given(&args, 1, "groupby"),
-        given(&args, 2, "aggregates"),
-    ) else {
-        return Err(Exc::not_lowered("this _read_group()"));
-    };
-    let mut asked = Vec::new();
-    for one in iter(what)?.collect()? {
-        let known = match &one {
-            Value::Str(spec) if &**spec == "id:recordset" => Some(Aggregate::Records),
-            Value::Str(spec) if &**spec == "id:count" => Some(Aggregate::Count),
-            Value::Str(spec) => spec
-                .strip_suffix(":array_agg")
-                .map(|field| Aggregate::All(field.to_owned())),
-            _ => None,
-        };
-        asked.push(known.ok_or_else(|| Exc::not_lowered(format!("_read_group() of {what:?}")))?);
-    }
-    let model = Value::Records(Rc::new(records.clone()));
-    let order = Args::new()
-        .pos(domain.clone())
-        .kw("order", Value::str("id"));
-    let found = ops::call_method(ctx, &model, "search", order)?;
-    let by = iter(by)?.collect()?;
-    let mut groups: Vec<(Vec<Value>, Vec<i64>)> = Vec::new();
-    for one in iter(&found)?.collect()? {
-        let key = by.iter().map(|name| ops::getitem(ctx, &one, name));
-        let key = key.collect::<R<Vec<_>>>()?;
-        let Value::Records(one) = &one else { continue };
-        let same = |known: &[Value]| known.iter().zip(&key).all(|(a, b)| a.py_eq(b));
-        match groups.iter_mut().find(|(known, _)| same(known)) {
-            Some((_, ids)) => ids.extend(one.ids.iter()),
-            None => groups.push((key, one.ids.to_vec())),
-        }
-    }
-    let mut rows = Vec::new();
-    for (mut key, ids) in groups {
-        for field in &asked {
-            let field = match field {
-                Aggregate::Records => {
-                    let env = Rc::clone(&records.env);
-                    key.push(Value::records(&records.model, ids.clone(), env));
-                    continue;
-                }
-                Aggregate::Count => {
-                    let count = i64::try_from(ids.len());
-                    key.push(Value::Int(
-                        count.map_err(|e| Exc::type_error(e.to_string()))?,
-                    ));
-                    continue;
-                }
-                Aggregate::All(field) => field,
-            };
-            let mut all = Vec::new();
-            for id in &ids {
-                let one = Value::records(&records.model, vec![*id], Rc::clone(&records.env));
-                all.push(match ops::getitem(ctx, &one, &Value::str(&**field))? {
-                    Value::Records(to) => to.ids.first().map_or(Value::None, |id| Value::Int(*id)),
-                    Value::Bool(false) => Value::None,
-                    value => value,
-                });
-            }
-            key.push(Value::list(all));
-        }
-        rows.push(Value::tuple(key));
-    }
-    Ok(Value::list(rows))
-}
-
 /// `_bus_send(type, message)` of partners, or of users, for whom Odoo takes their partners:
 /// it writes down what it tells their browsers, and they are told when they next ask. To wake them it has its own server.
 fn tell_browsers(store: &Store, ctx: &Ctx, of: &Records, args: Args) -> R {
@@ -174,8 +93,7 @@ fn of_company(ctx: &Ctx, records: &Records, field: &'static str) -> R {
 /// The answers, by method.
 pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     [
-        ("_read_group", grouped as Answer),
-        ("_increase_rank", raise_rank),
+        ("_increase_rank", raise_rank as Answer),
         ("_get_asset_links", crate::qweb::asset_links),
         ("_get_error_info", crate::qweb::failed),
         ("_generate_code", crate::qweb::forbidden),
@@ -192,6 +110,42 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
         ("default snailmail.letter.duplex", |_, ctx, records, _| {
             of_company(ctx, records, "snailmail_duplex")
         }),
+        // `_lang_get` of `res_partner.py`.
+        ("selection res.partner.lang", |_, ctx, records, _| {
+            let env = Value::Env(Rc::clone(&records.env));
+            let languages = ops::getitem(ctx, &env, &Value::str("res.lang"))?;
+            ops::call_method(ctx, &languages, "get_installed", Args::new())
+        }),
+        // `self.env['res.partner.bank'].get_available_qr_methods_in_sequence()`
+        (
+            "selection account.move.qr_code_method",
+            |_, ctx, records, _| {
+                let env = Value::Env(Rc::clone(&records.env));
+                let banks = ops::getitem(ctx, &env, &Value::str("res.partner.bank"))?;
+                let name = "get_available_qr_methods_in_sequence";
+                ops::call_method(ctx, &banks, name, Args::new())
+            },
+        ),
+        // `len(self._fields['invoice_edi_format']._description_selection(self.env))`
+        (
+            "default res.partner.display_invoice_edi_format",
+            |_, ctx, records, _| {
+                let env = Value::Env(Rc::clone(&records.env));
+                let fields = ops::attr(ctx, &Value::Records(Rc::new(records.clone())), "_fields")?;
+                let field = ops::getitem(ctx, &fields, &Value::str("invoice_edi_format"))?;
+                let all = Args::new().pos(env);
+                let all = ops::call_method(ctx, &field, "_description_selection", all)?;
+                builtins::call(ctx, "len", Args::new().pos(all))
+            },
+        ),
+        (
+            "default res.partner.display_invoice_template_pdf_report_id",
+            |_, ctx, records, _| {
+                let name = "_default_display_invoice_template_pdf_report_id";
+                let records = Value::Records(Rc::new(records.clone()));
+                ops::call_method(ctx, &records, name, Args::new())
+            },
+        ),
         ("_prepare_html", files::whole),
         ("_run_wkhtmltopdf", files::printed),
         ("_compute_checksum", files::checksum),

@@ -32,6 +32,10 @@ const SLICE_2: &str = include_str!("../../../data/slice_2.spo.ndjson");
 const CODEBOOK: &str = include_str!("../../../data/codebook.tsv");
 const FRAMEWORK: &str = include_str!("../../../data/odoo_framework_fields.conf");
 
+const REGISTRY: &str = include_str!("../../../harvest/registry/fields.tsv");
+/// What the addon adds to it that sends by Peppol.
+const WITH_PEPPOL: &str = include_str!("../../../harvest/registry/account_peppol.diff");
+
 /// The model whose fields are counted, as the corpora spell it.
 pub const MODEL: &str = "odoo:account_move";
 
@@ -178,6 +182,32 @@ pub struct Census {
     pub fields: BTreeMap<String, FieldFacts>,
     /// The pinned file's evidence sets.
     pub witnesses: Witnesses,
+}
+
+/// The fields that Odoo's registry has of another model (`res.partner`), with the addons of
+/// the slice. It has each that a class declares or inherits, and nothing else, so all of
+/// them are admitted.
+#[must_use]
+pub fn registered(model: &str) -> BTreeMap<String, FieldFacts> {
+    let added = WITH_PEPPOL
+        .lines()
+        .filter_map(|line| line.strip_prefix('+'));
+    // A line of a field has a cell for each of its attributes, and others have few.
+    let fields = REGISTRY.lines().chain(added).filter_map(|line| {
+        let mut cells = line.split('\t');
+        let (of, name) = (cells.next()?, cells.next()?);
+        (of == model && cells.count() > 20).then_some(name)
+    });
+    let facts = |name: &str| FieldFacts {
+        name: name.to_owned(),
+        origin: BTreeSet::from([Origin::DeclaredInClosure]),
+        against: BTreeSet::new(),
+        computed: false,
+        read: false,
+        written: false,
+        position: None,
+    };
+    fields.map(|name| (name.to_owned(), facts(name))).collect()
 }
 
 pub(crate) fn member(full: &str) -> Option<&str> {
