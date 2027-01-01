@@ -8,6 +8,8 @@
 {%- endmatch -%}
 {%- endfor -%}
 {%- endmacro -%}
+{%- if spans -%}<span>{%- call pieces(before, false) -%}</span>
+{%- else -%}
 <div style="{{ style|text|safe }}"
 {%- if let Some((dashes, signature)) = signature -%}
 {%- if !message && !dashes.starts_with(char::is_whitespace) %} data-o-mail-quote-container="1"{% endif %}>
@@ -19,3 +21,4 @@
 {%- call pieces(before, false) -%}
 {%- endif -%}
 </div>{{ end|text|safe }}
+{%- endif -%}

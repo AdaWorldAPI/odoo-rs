@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::{Duration, Instant};
 
 use od_invoice::buttons::{self, Answer, Asks};
+use od_invoice::form::{self, Came, Fills, Page as Form, Problem};
 use od_invoice::question::Question;
 use od_invoice::read::{self, Company, Document, Kind, Page, Printed, Wanted};
 use od_invoice::wizard::{Entry, Steps, Window as Wizard};
@@ -31,6 +32,12 @@ const DEADLINES: &str = "SET LOCAL statement_timeout = '15s'; SET LOCAL lock_tim
 const CONFLICTS: [&str; 2] = [
     "psycopg2.errors.SerializationFailure",
     "psycopg2.errors.DeadlockDetected",
+];
+/// What the database says when a row may not be as it is.
+const REFUSES: [&str; 3] = [
+    "psycopg2.errors.CheckViolation",
+    "psycopg2.errors.NotNullViolation",
+    "psycopg2.errors.UniqueViolation",
 ];
 const TRIES: usize = 5;
 /// Python of the Odoo that writes this database: 3.12.
@@ -69,6 +76,12 @@ impl From<ActionError> for Failed {
             ActionError::Refused(e) => Self::Refused(e.message),
             ActionError::Unsupported(what) if CONFLICTS.iter().any(|c| what.starts_with(c)) => {
                 Self::Busy
+            }
+            // Odoo's tables refuse what has to be there, which has the whole row in its words.
+            ActionError::Unsupported(what) if REFUSES.iter().any(|c| what.starts_with(c)) => {
+                let text = "Es fehlt eine Angabe, oder zwei passen nicht zusammen, zum Beispiel \
+                            hat eine Zeile kein Konto. Es wurde nichts geändert.";
+                Self::Refused(text.to_owned())
             }
             // The database's own words, as that a statement took too long.
             ActionError::Unsupported(what) if what.starts_with("psycopg2.") => {
@@ -228,18 +241,68 @@ fn press_once(
         },
         None => Pressed::Done(None),
     };
-    match tx.commit() {
-        Ok(()) => Ok(Some(done)),
-        Err(e) => Err(match e.code() {
-            Some(code) if ["40001", "40P01"].contains(&code.code()) => Failed::Busy,
-            // The database refused it, or was gone before it could say so.
-            Some(_) => away(&e),
-            None => {
-                away(&e);
-                Failed::Unsure
-            }
-        }),
+    kept(tx)?;
+    Ok(Some(done))
+}
+
+/// What became of a form.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Filed {
+    /// It is kept, as this move.
+    Kept(i32),
+    /// Nothing was kept: this is to be looked at, with what is not clear yet.
+    Shown(Box<Form>, Vec<Problem>),
+}
+
+fn form_once(
+    client: &mut Client,
+    beside: Beside,
+    user: i32,
+    company: i32,
+    of: &Of,
+    fills: &Fills,
+) -> Result<Option<Filed>, Failed> {
+    let mut tx = begun(client)?;
+    let companies = read::companies(&mut tx, user).map_err(|e| away(&e))?;
+    if !companies.iter().any(|c| c.id == company) {
+        return Ok(None);
     }
+    let context = Odoo::context(&mut tx, user, beside)?;
+    let (id, kind) = match of {
+        Of::Move(id) => (Some(*id), ""),
+        Of::New(kind) => (None, &**kind),
+    };
+    // One that the user may not see or not change is none, as on the other pages.
+    if !read::fills(&mut tx, context, company, id)? {
+        return Ok(None);
+    }
+    match form::on_page(&mut tx, context, company, id, kind, fills.clone())? {
+        Came::Shown(page, problems) => Ok(Some(Filed::Shown(page, problems))),
+        Came::Written(id) => {
+            kept(tx)?;
+            Ok(Some(Filed::Kept(id)))
+        }
+    }
+}
+
+/// End a transaction for good.
+fn kept(tx: Transaction<'_>) -> Result<(), Failed> {
+    tx.commit().map_err(|e| match e.code() {
+        Some(code) if ["40001", "40P01"].contains(&code.code()) => Failed::Busy,
+        // The database refused it, or was gone before it could say so.
+        Some(_) => away(&e),
+        None => {
+            away(&e);
+            Failed::Unsure
+        }
+    })
+}
+
+/// Whose form it is: that of a move, or of a new one of this type.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Of {
+    Move(i32),
+    New(String),
 }
 
 /// What became of a button.
@@ -464,6 +527,48 @@ impl Odoo {
             Err(Failed::Unsure) => "perhaps done",
         };
         eprintln!("od-web: user {user}, move {id}, {name}: {what}");
+        done
+    }
+
+    /// Open the form of a move, or do with it what somebody sent. There is no answer when
+    /// the company is not the user's, or the move is none for them.
+    pub async fn form(
+        &self,
+        user: i32,
+        company: i32,
+        of: Of,
+        fills: Fills,
+    ) -> Result<Option<Filed>, Failed> {
+        let beside = self.beside;
+        let what = match &of {
+            Of::Move(id) => format!("move {id}"),
+            Of::New(kind) => format!("a new {kind}"),
+        };
+        let writes = match &fills {
+            Fills::Steps(_) => true,
+            Fills::Sent(sent) => sent.save,
+            Fills::Opens => false,
+        };
+        let late = if writes { Failed::Unsure } else { Failed::Away };
+        let done = self.connected(late, move |client| {
+            let mut tries = 1;
+            loop {
+                match form_once(client, beside, user, company, &of, &fills) {
+                    Err(Failed::Busy) if tries < TRIES => tries += 1,
+                    done => return done,
+                }
+            }
+        });
+        let done = done.await;
+        if writes {
+            let became = match &done {
+                Ok(Some(Filed::Kept(id))) => format!("written as {id}"),
+                Ok(_) => "not written".to_owned(),
+                Err(Failed::Unsure) => "perhaps written".to_owned(),
+                Err(_) => "refused".to_owned(),
+            };
+            eprintln!("od-web: user {user}, form of {what}: {became}");
+        }
         done
     }
 

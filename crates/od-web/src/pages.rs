@@ -5,11 +5,12 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
+use od_invoice::form::{Page as Form, Problem, Why};
 use od_invoice::lines::{self, Tab, Total};
 use od_invoice::menus::Menu;
 use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
-use od_invoice::wizard::{Entry, Input, Window as Wizard};
+use od_invoice::wizard::{Entry, Field, Input, Window as Wizard};
 use ogar_render_askama::field_view::{render_field_view, FieldView};
 use web_login::urlencode;
 
@@ -184,6 +185,20 @@ impl Place {
         ))
     }
 
+    /// The form of a move, or of a new one. It leads back here.
+    #[must_use]
+    pub fn form(&self, id: Option<i32>) -> String {
+        let id = id.map_or("new".to_owned(), |id| id.to_string());
+        format!(
+            "/forms/{}/{}/{id}?page={}&show={}{}",
+            self.company,
+            self.shelf,
+            self.page,
+            self.way.word,
+            self.narrowed()
+        )
+    }
+
     /// The document itself, as the half on the right has it.
     #[must_use]
     pub fn document(&self) -> Option<String> {
@@ -282,6 +297,9 @@ struct Halves<'a> {
     deeds: Vec<Link>,
     /// Those that only show the document.
     sees: Vec<Link>,
+    /// To a new move, and to change the one that is open.
+    make: Option<Link>,
+    edit: Option<Link>,
     /// The form, of ogar-render-askama.
     form: &'a str,
     tabs: Vec<Tabbed<'a>>,
@@ -353,6 +371,9 @@ pub struct Moves<'a> {
     /// Those that only show the document, and whether they do as a file.
     pub sees: &'a [(Button, bool)],
     pub ways: &'a [Way],
+    /// Whether somebody may make a move here, and change the one that is open.
+    pub makes: bool,
+    pub changes: bool,
 }
 
 /// A tab as a table. A section and a note are as wide as what they leave free.
@@ -545,6 +566,13 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         after: of.more.then(|| turned(place.page + 1)),
         deeds: deeds.collect(),
         sees: sees.collect(),
+        make: open_menu
+            .filter(|menu| of.makes && menu.makes.is_some())
+            .map(|_| to_form(place, None)),
+        edit: place
+            .open
+            .filter(|_| of.changes)
+            .map(|id| to_form(place, Some(id))),
         form: &form,
         tabs: of.tabs.iter().map(tabbed).collect(),
         document: of.open.and_then(|_| place.document()),
@@ -575,6 +603,142 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
     );
     Page {
         title: caption,
+        theme,
+        body: &body,
+    }
+    .render()
+}
+
+/// The link to the form of a move, or to that of a new one.
+fn to_form(place: &Place, id: Option<i32>) -> Link {
+    Link {
+        href: place.form(id),
+        caption: String::new(),
+        here: false,
+        address: shown_address(Some(form_address(id))),
+    }
+}
+
+/// What the form of a move does at the end, `ON :: DO`.
+#[must_use]
+pub fn form_address(id: Option<i32>) -> u32 {
+    match id {
+        Some(_) => at::MOVE_WRITE,
+        None => at::MOVE_CREATE,
+    }
+}
+
+/// The form of a move on its page.
+#[derive(Template)]
+#[template(path = "form.html")]
+struct Filled<'a> {
+    title: &'a str,
+    page: &'a Form,
+    problems: &'a [Problem],
+    told: Vec<String>,
+    href: &'a str,
+    back: &'a str,
+    address: String,
+    document: Option<String>,
+}
+
+impl Filled<'_> {
+    fn of(&self, name: &str) -> Option<&Problem> {
+        self.problems.iter().find(|problem| problem.name == name)
+    }
+
+    fn is_wrong(&self, name: &str) -> bool {
+        self.of(name).is_some()
+    }
+
+    fn has_wrong(&self, fields: &[Field]) -> bool {
+        fields.iter().any(|field| self.is_wrong(&field.name))
+    }
+
+    /// Those of which one is to be chosen, since several have the name.
+    fn picks(&self, name: &str) -> Option<&[(String, String)]> {
+        match &self.of(name)?.why {
+            Why::Several(all) => Some(all),
+            _ => None,
+        }
+    }
+
+    /// What somebody wrote that nothing is called, or else what is there.
+    fn typed<'b>(&'b self, name: &str, now: &'b str) -> &'b str {
+        match self.of(name).map(|problem| &problem.why) {
+            Some(Why::Unknown(text)) => text,
+            _ => now,
+        }
+    }
+}
+
+/// What of several is ticked, in short.
+fn chosen(all: &[(String, String, bool)]) -> String {
+    let all = all.iter().filter(|(.., now)| *now);
+    let names: Vec<&str> = all.map(|(_, name, _)| &**name).collect();
+    match names[..] {
+        [] => "–".to_owned(),
+        _ => names.join(", "),
+    }
+}
+
+fn kind_of(row: &od_invoice::form::Row) -> &'static str {
+    match row.kind {
+        lines::Kind::Amounts => "",
+        lines::Kind::Section => "section",
+        lines::Kind::Subsection => "subsection",
+        lines::Kind::Note => "note",
+    }
+}
+
+/// What a page says of a field that is not clear.
+fn said(problem: &Problem) -> String {
+    let name = &problem.caption;
+    match &problem.why {
+        Why::Missing => format!("{name}: Das wird gebraucht."),
+        Why::Wrong(text) if text.is_empty() => {
+            format!("{name}: Das lässt sich nach der Änderung davor nicht mehr setzen.")
+        }
+        Why::Wrong(text) => format!("{name}: „{text}“ geht hier nicht."),
+        Why::Unknown(text) => format!("{name}: „{text}“ gibt es nicht."),
+        Why::Several(_) => format!("{name}: Mehrere heißen so. Bitte wählen Sie."),
+    }
+}
+
+/// The form of a move, with what is not clear yet and what there is to say besides. It is
+/// sent to where it is.
+///
+/// # Errors
+///
+/// When a template cannot be written.
+pub fn fill(
+    theme: &str,
+    place: &Place,
+    form: &Form,
+    problems: &[Problem],
+    told: Option<&str>,
+) -> Rendered {
+    let title = match (&*form.name, place.open) {
+        ("" | "/", None) => "Neuer Beleg",
+        ("" | "/", Some(_)) => "Entwurf bearbeiten",
+        (name, _) => name,
+    };
+    let mut all: Vec<String> = told.map(str::to_owned).into_iter().collect();
+    all.extend(form.warning.clone());
+    all.extend(problems.iter().map(said));
+    let filled = Filled {
+        title,
+        page: form,
+        problems,
+        told: all,
+        href: &place.form(place.open),
+        back: &place.href(),
+        address: shown_address(Some(form_address(place.open))),
+        document: place.document(),
+    };
+    let body = Top { company: "" }.render()? + &filled.render()?;
+    Page {
+        title,
         theme,
         body: &body,
     }

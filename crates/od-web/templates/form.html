@@ -1,0 +1,113 @@
+{%- macro field(f) -%}
+{%- match f.input %}
+{%- when None %}
+<span class="said">{{ f.text }}</span>
+{%- when Some with (input) %}
+{%- match self.picks(f.name) %}
+{%- when Some with (all) %}
+<select id="{{ f.name }}" name="{{ f.name }}.id" aria-label="{{ f.caption }}" required>
+<option value="">Bitte wählen</option>
+{%- for (key, said) in all %}<option value="{{ key }}">{{ said }}</option>{% endfor -%}
+</select>
+{%- when None %}
+{%- match input %}
+{%- when Input::Text with (value) %}
+<input id="{{ f.name }}" name="{{ f.name }}" value="{{ value }}" placeholder="{{ f.text }}" aria-label="{{ f.caption }}">
+{%- when Input::Note with (value) %}
+<textarea id="{{ f.name }}" name="{{ f.name }}" rows="{{ value.lines().count().max(1) }}" aria-label="{{ f.caption }}">
+{{ value }}</textarea>
+{%- when Input::Find with (value, list) %}
+<input id="{{ f.name }}" name="{{ f.name }}" value="{{ self.typed(f.name, value) }}" list="offers{{ list }}" autocomplete="off" aria-label="{{ f.caption }}">
+{%- when Input::Number with (value) %}
+<input id="{{ f.name }}" name="{{ f.name }}" value="{{ value }}" type="number" step="any" class="number" aria-label="{{ f.caption }}">
+{%- when Input::Day with (value) %}
+<input id="{{ f.name }}" name="{{ f.name }}" value="{{ value }}" type="date" aria-label="{{ f.caption }}">
+{%- when Input::Tick with (ticked) %}
+<input type="hidden" name="{{ f.name }}.is" value=""><input id="{{ f.name }}" name="{{ f.name }}" type="checkbox"{% if ticked %} checked{% endif %} aria-label="{{ f.caption }}">
+{%- when Input::One with (all) %}
+<select id="{{ f.name }}" name="{{ f.name }}" aria-label="{{ f.caption }}">
+{%- for (key, said, now) in all %}<option value="{{ key }}"{% if now %} selected{% endif %}>{{ said }}</option>{% endfor -%}
+</select>
+{%- when Input::Some with (all) %}
+<details class="some"><summary>{{ self::chosen(all) }}</summary><input type="hidden" name="{{ f.name }}.all" value="">
+{%- for (key, said, now) in all %}<label><input type="checkbox" name="{{ f.box_of(key) }}"{% if now %} checked{% endif %}> {{ said }}</label>{% endfor -%}
+</details>
+{%- when Input::Press(_) %}
+{%- endmatch %}
+{%- endmatch %}
+{%- endmatch %}
+{%- endmacro -%}
+<div class="a2-duo halves">
+<section class="work" aria-label="{{ title }}">
+<h1>{{ title }}</h1>
+{%- for told in told %}
+<p class="told" role="alert">{{ told }}</p>
+{%- endfor %}
+<form class="form" method="post" action="{{ href }}">
+<input type="hidden" name="state" value="{{ page.state }}">
+{#- What Enter presses. -#}
+<button type="submit" name="again" class="first" formnovalidate tabindex="-1" aria-hidden="true"></button>
+{%- for (at, names) in page.offers.iter().enumerate() %}
+<datalist id="offers{{ at }}">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>
+{%- endfor %}
+<div class="fields">
+{%- for f in page.head %}
+{%- if f.input.is_some() || !f.text.is_empty() %}
+<div class="field{% if self.is_wrong(f.name) %} wrong{% endif %}"><label for="{{ f.name }}">{{ f.caption }}</label>{% call field(f) %}</div>
+{%- endif %}
+{%- endfor %}
+</div>
+{%- for list in page.lists %}
+<h2>{{ list.caption }}</h2>
+<div class="list">
+<table>
+<thead><tr>{% for column in list.columns %}<th{% if self::is_number(column) %} class="number"{% endif %}>{{ column.text }}</th>{% endfor %}<th></th></tr></thead>
+<tbody>
+{%- for row in list.rows %}
+<tr class="{{ self::kind_of(row) }}">
+{%- for (at, cell) in row.cells.iter().enumerate() -%}
+<td class="c-{{ list.columns[at].kind }}{% if cell.is_none() %} empty{% endif %}" data-caption="{{ list.columns[at].text }}">{% if let Some(f) = cell %}{% call field(f) %}{% endif %}</td>
+{%- endfor -%}
+<td class="ends">{% if !list.adds.is_empty() %}<button type="submit" name="press" value="drop:{{ list.name }}:{{ row.key }}" class="drop" formnovalidate title="Zeile löschen" aria-label="Zeile löschen">×</button>{% endif %}</td>
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="adds">{% for (press, said) in list.adds %}<button type="submit" name="press" value="{{ press }}" formnovalidate>{{ said }}</button> {% endfor %}</p>
+{%- endfor %}
+{%- if let Some(wide) = page.wide %}
+<p class="wide"><label><input type="checkbox" name="wide"{% if wide %} checked{% endif %}> Alle Spalten</label> <button type="submit" name="again" formnovalidate>Zeigen</button></p>
+{%- endif %}
+{%- if !page.totals.is_empty() %}
+<table class="totals">
+<tbody>
+{%- for total in page.totals %}
+<tr{% if total.is_sum %} class="sum"{% endif %}><th scope="row">{{ total.caption }}</th><td class="number">{{ total.amount }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+{%- endif %}
+{%- for (caption, fields) in page.more %}
+<details class="lines"{% if self.has_wrong(fields) %} open{% endif %}><summary>{{ caption }}</summary>
+<div class="fields">
+{%- for f in fields %}
+{%- if f.input.is_some() || !f.text.is_empty() %}
+<div class="field{% if self.is_wrong(f.name) %} wrong{% endif %}"><label for="{{ f.name }}">{{ f.caption }}</label>{% call field(f) %}</div>
+{%- endif %}
+{%- endfor %}
+</div>
+</details>
+{%- endfor %}
+<p class="save"><button type="submit" name="save" value="1" data-do="{{ address }}">Speichern</button> <button type="submit" name="again" class="other" formnovalidate>Neu berechnen</button> <a href="{{ back }}">Verwerfen</a></p>
+</form>
+</section>
+<section class="preview" aria-label="Voransicht">
+{%- match document %}
+{%- when Some with (href) %}
+<iframe src="{{ href }}" title="Der Beleg, wie er gespeichert ist"></iframe>
+{%- when None %}
+<p class="none">Die Voransicht kommt, wenn der Beleg gespeichert ist.</p>
+{%- endmatch %}
+</section>
+</div>

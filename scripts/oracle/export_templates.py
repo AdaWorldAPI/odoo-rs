@@ -24,6 +24,8 @@ from lxml import html
 SUMS = open(os.environ["TEMPLATES_SQL"]).read()
 LANGUAGE = "en_US"
 LAYOUTS = [
+    # Somebody is told that a move is theirs.
+    "mail.message_user_assigned", "mail.mail_notification_layout",
     "mail.mail_notification_layout_with_responsible_signature", "account_peppol.mail_notification_layout_with_responsible_signature_and_peppol", "mail.notification_preview",
     "account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata",
 ]

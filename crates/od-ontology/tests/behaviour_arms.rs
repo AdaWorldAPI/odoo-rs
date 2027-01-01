@@ -35,7 +35,7 @@ fn the_ledger_is_valid() {
         .validate()
         .expect("OGAR accepts the ledger");
     let entries = behaviour_arms::entries();
-    assert_eq!(entries.len(), 3144);
+    assert_eq!(entries.len(), 3156);
     assert_eq!(
         entries[0],
         (
@@ -70,7 +70,7 @@ fn a_method_leaving_the_lift_keeps_its_arm() {
         out.last().unwrap(),
         &(
             "account_move::action_def::_a_new_method".to_string(),
-            0xF96D
+            0xF96E
         )
     );
 }

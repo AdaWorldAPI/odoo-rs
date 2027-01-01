@@ -1,6 +1,6 @@
 # Which buttons the form of every move has for a user, for document_parity.sh.
 # DOCUMENTS gets them as Python shows them and as a JSON string, or null where Odoo
-# raised, ASK what `od-edit --ask` is to be asked, a line for each.
+# raised, in the words of its source, ASK what `od-edit --ask` is to be asked, a line for each.
 #
 # Run through `odoo-bin shell`. DOCUMENT_USER is the login of who asks.
 import json
@@ -14,7 +14,7 @@ with open(os.environ["DOCUMENTS"], "w") as documents, open(os.environ["ASK"], "w
     for move in env["account.move"].sudo().browse(every):
         company = move.company_id.id
         try:
-            given = repr(buttons_of(env["account.move"].with_context(allowed_company_ids=[company]).browse(move.id)))
+            given = repr(buttons_of(env["account.move"].with_context(allowed_company_ids=[company], lang=None).browse(move.id)))
         except Exception as e:
             print("RAISED", move, repr(e))
             given = None

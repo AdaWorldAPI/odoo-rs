@@ -120,8 +120,10 @@ for name in ("invoice_line_ids", "line_ids"):
     tabs += when("        ", page.get("groups"), [page.get("invisible"), field.get("invisible")], does)
 open(f"{out}/account_move_lines.py", "w").write("".join(tabs) + "        return shown\n")
 
+exec(open(os.path.join(os.environ["ORACLE"], "export_form.py")).read())
+
 # The captions as the addons of the view translate them.
-captions = of_tabs | {text for button in buttons for text in (button[1], button[-1]) if text}
+captions = of_tabs | captions_of_form | {text for button in buttons for text in (button[1], button[-1]) if text}
 views = set((form | form._get_inheriting_views()).get_external_id().values()) - {""}
 rows = collections.defaultdict(list)
 for language in sorted(env["res.lang"].with_context(active_test=False).search([]).mapped("code")):

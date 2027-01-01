@@ -1096,6 +1096,53 @@ fn a_change_marks_what_an_earlier_one_held() {
     assert_eq!(changes.iter().filter(again).count(), 1, "{changes:?}");
 }
 
+/// A deletion makes everything be forgotten. What was held then and has no column has no
+/// value any more, and is not computed while or after it is held.
+#[test]
+fn what_was_held_is_forgotten_with_a_deletion() {
+    const METHODS: &[Method] = &[
+        Method {
+            model: "doc",
+            name: "_shown",
+            f: |ctx, args| {
+                ops::setattr(ctx, &args.pos[0], "shown", Value::str("computed"))?;
+                Ok(Value::None)
+            },
+        },
+        Method {
+            model: "doc",
+            name: "search",
+            f: |_, _| Ok(docs(&[])),
+        },
+    ];
+    let (_, store, ctx) = open_with(METHODS);
+    let shown = || ops::attr(&ctx, &docs(&[1]), "shown").unwrap();
+    assert!(shown().py_eq(&Value::str("computed")));
+    store
+        .protecting("doc", &[1], &["shown".into()], || {
+            ops::setattr(&ctx, &docs(&[1]), "shown", Value::str("given"))?;
+            assert!(shown().py_eq(&Value::str("given")));
+            let tag = Value::records("tag", vec![1], common::root());
+            ops::call_method(&ctx, &tag, "unlink", Args::new())?;
+            assert!(!shown().truthy(), "{:?}", shown());
+            Ok(())
+        })
+        .unwrap();
+    assert!(!shown().truthy(), "{:?}", shown());
+}
+
+/// What Odoo asks its registry when a text in several languages is searched.
+#[test]
+fn the_registry_says_what_a_search_asks_of_it() {
+    let (_, _, ctx) = open_with(&[]);
+    let env = ops::attr(&ctx, &docs(&[]), "env").unwrap();
+    let registry = ops::attr(&ctx, &env, "registry").unwrap();
+    for (name, is) in [("ready", true), ("has_trigram", false)] {
+        let said = ops::attr(&ctx, &registry, name).unwrap();
+        assert!(said.py_eq(&Value::Bool(is)), "{name} is {said:?}");
+    }
+}
+
 /// What was held when a change was made stays as it is at every step from
 /// there, also when what depends on the change is searched for later.
 #[test]

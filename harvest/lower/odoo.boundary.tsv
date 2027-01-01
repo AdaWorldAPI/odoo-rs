@@ -32,9 +32,11 @@ _load_records	ORM	1	odoo/orm/models.py:5127	-
 _mail_template_default_values	NOT_FOUND	1	-	undeclared
 _order	NOT_FOUND	7	-	-
 _phone_format	NOT_FOUND	1	-	undeclared
+_prepare_create_values	ORM	1	odoo/orm/models.py:4775	-
 _read_group	ORM	16	odoo/orm/models.py:1866	-
 _rec_name	NOT_FOUND	3	-	-
 _should_attach_to_record	INSTEAD	1	addons/account/models/account_document_import_mixin.py:422	a message has no files here
+_sql	NOT_FOUND	1	-	undeclared
 _sync_all_plan_column	INSTEAD	2	addons/analytic/models/analytic_plan.py:314	changes the schema
 _to_files_data	INSTEAD	1	addons/account/models/account_document_import_mixin.py:447	a message has no files here
 _unwrap_attachments	INSTEAD	1	addons/account/models/account_document_import_mixin.py:502	a message has no files here
@@ -194,7 +196,7 @@ savepoint	SQL	2	odoo/sql_db.py:217	-
 search	ORM	1	odoo/orm/models.py:1374	undeclared
 sms_content_to_rendered_html	NOT_FOUND	1	-	-
 template_key	NOT_FOUND	1	-	-
-template_text	NOT_FOUND	32	-	-
+template_text	NOT_FOUND	35	-	-
 timetuple	NOT_FOUND	1	-	undeclared
 to_pdf_stream	NOT_FOUND	1	-	-
 tostring	NOT_FOUND	1	-	-

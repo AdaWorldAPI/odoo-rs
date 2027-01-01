@@ -104,6 +104,10 @@ pub struct Field {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Input {
     Text(String),
+    /// A text of several lines.
+    Note(String),
+    /// The name of a record, and the number of the list with what is offered.
+    Find(String, usize),
     Number(String),
     Day(String),
     Tick(bool),
@@ -141,7 +145,8 @@ impl Input {
     fn offers(&self, value: &Json) -> bool {
         let none = value.as_bool() == Some(false);
         match self {
-            Self::Text(_) => value.is_string() || none,
+            Self::Text(_) | Self::Note(_) => value.is_string() || none,
+            Self::Find(..) => value.is_i64() || none,
             Self::Number(_) => value.is_number(),
             Self::Day(_) => none || value.as_str().is_some_and(is_day),
             Self::Tick(_) => value.is_boolean(),
@@ -162,7 +167,7 @@ impl Input {
     /// Whether this is the value now.
     fn has(&self, value: &Json) -> bool {
         match self {
-            Self::Text(now) | Self::Day(now) => key(value).as_ref() == Some(now),
+            Self::Text(now) | Self::Note(now) | Self::Day(now) => key(value).as_ref() == Some(now),
             Self::Number(now) => {
                 let now = now.parse::<f64>().ok();
                 now.is_some() && value.as_f64() == now
@@ -176,7 +181,7 @@ impl Input {
                 let now = all.iter().filter(|(.., now)| *now);
                 ticked(value).is_some_and(|sent| now.map(|(known, ..)| known).eq(&sent))
             }
-            Self::Press(_) => false,
+            Self::Press(_) | Self::Find(..) => false,
         }
     }
 }
@@ -184,7 +189,7 @@ impl Input {
 impl Field {
     /// What `sent` says of this field, if that is another value than it has: a form
     /// sends nothing of a box that is not ticked.
-    fn changed(&self, sent: Option<&str>) -> Result<Option<Json>, String> {
+    pub(crate) fn changed(&self, sent: Option<&str>) -> Result<Option<Json>, String> {
         let wrong = || format!("{}: {}", self.caption, sent.unwrap_or_default());
         let Some(input) = &self.input else {
             return Ok(None);
@@ -195,6 +200,9 @@ impl Field {
                 Some(value.parse::<f64>().map_err(|_| wrong())?.into())
             }
             (_, None) => None,
+            // A browser breaks lines in its own way.
+            (Input::Note(now), Some(sent)) if *now == sent.replace("\r\n", "\n") => None,
+            (Input::Note(_), Some(sent)) => Some(sent.replace("\r\n", "\n").into()),
             (Input::Text(now), Some(sent)) => (now != sent).then(|| match sent {
                 "" => Json::Bool(false),
                 sent => sent.into(),
@@ -222,7 +230,7 @@ impl Field {
                 })
             }
             // Each of its boxes is sent by a name of its own.
-            (Input::Some(_), Some(_)) => return Err(wrong()),
+            (Input::Some(_) | Input::Find(..), Some(_)) => return Err(wrong()),
         })
     }
 
@@ -233,7 +241,7 @@ impl Field {
     }
 
     /// What is ticked of several boxes, if that is not what was.
-    fn chosen(&self, sent: &BTreeMap<String, String>) -> Option<Json> {
+    pub(crate) fn chosen(&self, sent: &BTreeMap<String, String>) -> Option<Json> {
         let Some(Input::Some(all)) = &self.input else {
             return None;
         };
@@ -765,7 +773,7 @@ impl<'a> Form<'a> {
 }
 
 /// What a text with markup says.
-fn html2plain(session: &Session, html: &Value) -> R<String> {
+pub(crate) fn html2plain(session: &Session, html: &Value) -> R<String> {
     if !html.truthy() {
         return Ok(String::new());
     }

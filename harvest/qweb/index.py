@@ -25,8 +25,11 @@ from odoo_rs.qweb import account_peppol_mail_notification_layout_with_responsibl
 from odoo_rs.qweb import base_contact
 from odoo_rs.qweb import base_contact_name
 from odoo_rs.qweb import l10n_din5008_external_layout_din5008
+from odoo_rs.qweb import mail_mail_notification_layout
+from odoo_rs.qweb import mail_mail_notification_layout_l10n_din5008
 from odoo_rs.qweb import mail_mail_notification_layout_with_responsible_signature
 from odoo_rs.qweb import mail_mail_notification_layout_with_responsible_signature_l10n_din5008
+from odoo_rs.qweb import mail_message_user_assigned
 from odoo_rs.qweb import mail_notification_preview
 from odoo_rs.qweb import web_address_layout
 from odoo_rs.qweb import web_external_layout
@@ -68,8 +71,11 @@ TEMPLATES = {
     'base.contact': (base_contact.template_functions, 'template_base_contact', base_contact.template_options),
     'base.contact_name': (base_contact_name.template_functions, 'template_base_contact_name', base_contact_name.template_options),
     'l10n_din5008.external_layout_din5008': (l10n_din5008_external_layout_din5008.template_functions, 'template_l10n_din5008_external_layout_din5008', l10n_din5008_external_layout_din5008.template_options),
+    'mail.mail_notification_layout': (mail_mail_notification_layout.template_functions, 'template_mail_mail_notification_layout', mail_mail_notification_layout.template_options),
+    'mail.mail_notification_layout@l10n_din5008': (mail_mail_notification_layout_l10n_din5008.template_functions, 'template_mail_mail_notification_layout', mail_mail_notification_layout_l10n_din5008.template_options),
     'mail.mail_notification_layout_with_responsible_signature': (mail_mail_notification_layout_with_responsible_signature.template_functions, 'template_mail_mail_notification_layout_with_responsible_signature', mail_mail_notification_layout_with_responsible_signature.template_options),
     'mail.mail_notification_layout_with_responsible_signature@l10n_din5008': (mail_mail_notification_layout_with_responsible_signature_l10n_din5008.template_functions, 'template_mail_mail_notification_layout_with_responsible_signature', mail_mail_notification_layout_with_responsible_signature_l10n_din5008.template_options),
+    'mail.message_user_assigned': (mail_message_user_assigned.template_functions, 'template_mail_message_user_assigned', mail_message_user_assigned.template_options),
     'mail.notification_preview': (mail_notification_preview.template_functions, 'template_mail_notification_preview', mail_notification_preview.template_options),
     'web.address_layout': (web_address_layout.template_functions, 'template_web_address_layout', web_address_layout.template_options),
     'web.external_layout': (web_external_layout.template_functions, 'template_web_external_layout', web_external_layout.template_options),

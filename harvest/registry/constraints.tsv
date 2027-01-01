@@ -85,6 +85,8 @@ mail.scheduled.message	_check_model	model
 mail.scheduled.message	_check_scheduled_date	scheduled_date
 payment.provider	_check_manual_capture_supported_by_payment_methods	capture_manually
 payment.token	_check_partner_is_never_public	partner_id
+payment.transaction	_check_state_authorized_supported	state
+payment.transaction	_check_token_is_active	token_id
 product.category	_check_category_recursion	parent_id
 product.product	_check_barcode_uniqueness	barcode
 product.product	_check_company_id	company_id

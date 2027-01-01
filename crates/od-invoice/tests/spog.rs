@@ -60,16 +60,18 @@ fn a_change_makes_due_what_it_does_in_odoo() {
     assert_eq!(left, BTreeSet::from(["ir.actions.server".to_owned()]));
     let without = [
         "account.code.mapping",
+        "account.incoterms",
         "mail.mail",
         "mail.message.schedule",
         "payment.provider",
         "payment.token",
+        "payment.transaction",
         "product.attribute",
         "product.attribute.value",
         "report.paperformat",
     ];
     assert_eq!(graph.without_class, without);
-    assert_eq!((trees.fields().count(), asked, found), (286, 275, 2044));
+    assert_eq!((trees.fields().count(), asked, found), (289, 275, 2044));
 }
 
 /// The way from a change to what is done is by address, on the class it is done on.

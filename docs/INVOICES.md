@@ -287,6 +287,18 @@ looks is another thing: Odoo's side does not print there. No mail leaves on eith
 In seven runs on three databases, with companies of 14 countries, 312,201 rows were compared
 and none differs.
 
+The form of a move is filled in as somebody does it in Odoo's client: `["form", {"company":
+1, "type": "out_invoice"}, [{"set": ["partner_id", 7]}, {"add": ["invoice_line_ids", null]},
+{"line": ["invoice_line_ids", 0, "price_unit", 100.0]}]]` makes an invoice, and with
+`{"id": 7, ...}` one that is there is changed. `scripts/oracle/form_parity.sh <database>
+[cases] [seed]` has Odoo's own stand-in for its client, `odoo.tests.Form`, do it by chance,
+and `od-edit` the same steps, and compares all tables and what is refused. `FORM_GROUPS`
+says what the user may: an accountant, one who only makes invoices, one with every option.
+In five runs on three databases 539 forms were filled in, of which 49 are refused, and of
+225,934 rows none differs.
+Where Odoo itself ends in an error of Python, as for the number of a posted move whose
+journal changes, `od-edit` does not do it either.
+
 The electronic invoice of a move is made in the nine formats of
 `account_edi_ubl_cii`: UBL 2.0 and 2.1, Peppol BIS 3, NLCIUS, XRechnung, A-NZ, SG,
 E-FFF and Factur-X. With it comes what Odoo finds missing in it. Odoo's methods put

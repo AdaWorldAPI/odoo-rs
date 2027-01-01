@@ -28,6 +28,8 @@ pub struct Menu {
     pub search: String,
     searched: Json,
     pub filters: Vec<Filter>,
+    /// The type of a new move, where somebody makes one from the list.
+    pub makes: Option<String>,
 }
 
 /// What a list can be narrowed by.
@@ -113,6 +115,7 @@ fn said(language: &str) -> R<Vec<Menu>> {
             search: text(&of[6][0])?,
             searched: domain(&of[6][1])?,
             filters: list(&of[7])?.iter().map(filter).collect::<R<_>>()?,
+            makes: of[8].as_str().map(str::to_owned),
         })
     };
     list(&menus)?.iter().map(menu).collect()
@@ -201,6 +204,17 @@ pub fn columns() -> Result<Vec<String>, String> {
         }
     }
     Ok(all)
+}
+
+/// The type of a new move that somebody makes from this list, if they can.
+///
+/// # Errors
+///
+/// When the table is not one of lists.
+pub fn makes(menu: &str) -> Result<Option<String>, String> {
+    let menus = said("en_US").map_err(|e| e.to_string())?;
+    let of = menus.into_iter().find(|known| known.name == menu);
+    Ok(of.and_then(|menu| menu.makes))
 }
 
 /// The lists that find moves of a type, the ones first that are for some types only.

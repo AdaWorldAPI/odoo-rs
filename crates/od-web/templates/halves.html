@@ -1,6 +1,6 @@
 <div class="a2-duo halves">
 <section class="work" aria-label="{{ caption }}">
-<h1>{{ caption }}</h1>
+<h1>{{ caption }}{% if let Some(make) = make %} <a class="make" href="{{ make.href }}" data-do="{{ make.address }}">Neu</a>{% endif %}</h1>
 <form class="search" method="get" role="search">
 {%- for (name, value) in kept %}
 <input type="hidden" name="{{ name }}" value="{{ value }}">
@@ -39,11 +39,14 @@
 {%- match before %}{% when Some with (href) %}<a href="{{ href }}" rel="prev">Zurück</a>{% when None %}{% endmatch %}
 {%- match after %}{% when Some with (href) %}<a href="{{ href }}" rel="next">Weiter</a>{% when None %}{% endmatch -%}
 </p>
-{%- if !deeds.is_empty() || !sees.is_empty() %}
+{%- if !deeds.is_empty() || !sees.is_empty() || edit.is_some() %}
 <div class="deeds">
 {%- for deed in deeds %}
 <form method="post" action="{{ deed.href }}"><button type="submit" data-do="{{ deed.address }}">{{ deed.caption }}</button></form>
 {%- endfor %}
+{%- if let Some(edit) = edit %}
+<a href="{{ edit.href }}" data-do="{{ edit.address }}">Bearbeiten</a>
+{%- endif %}
 {%- for see in sees %}
 <a href="{{ see.href }}" target="_blank" rel="noopener" data-do="{{ see.address }}">{{ see.caption }}</a>
 {%- endfor %}

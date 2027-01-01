@@ -149,6 +149,15 @@ pub struct Page {
     pub buttons: Vec<Button>,
     /// Whether Odoo has an electronic invoice for the one that is open.
     pub electronic: bool,
+    /// Whether the user may make moves, and change the one that is open.
+    pub makes: bool,
+    pub changes: bool,
+}
+
+/// Whether Odoo lets the user do this with such records.
+fn may(session: &Session, records: &Value, what: &str) -> R<bool> {
+    let asked = Args::new().pos(Value::str(what));
+    ops::truth(&session.call(records, "has_access", asked)?)
 }
 
 /// Whether Odoo's menu to print a move has its electronic invoice: what
@@ -226,7 +235,16 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             (Some(_), Some(id)) => has_electronic(session, &session.records(MOVE, &[id]))?,
             _ => false,
         };
+        let makes = wanted.buttons && may(session, &session.records(MOVE, &[]), "create")?;
+        let changes = match (&open, wanted.open) {
+            (Some(_), Some(id)) if wanted.buttons => {
+                may(session, &session.records(MOVE, &[id]), "write")?
+            }
+            _ => false,
+        };
         Ok(Some(Page {
+            makes,
+            changes,
             menus,
             listed,
             open,
@@ -234,6 +252,27 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             buttons,
             electronic,
         }))
+    })
+}
+
+/// Whether the user may change this move of the company, or make one. One that they may
+/// not see they cannot change either.
+///
+/// # Errors
+///
+/// As [`list`].
+pub fn fills(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    company: i32,
+    id: Option<i32>,
+) -> Done<bool> {
+    within(tx, context, Some(company), &[], |session, _| {
+        let Some(id) = id else {
+            return Ok(may(session, &session.records(MOVE, &[]), "create")?);
+        };
+        let found = session.found(company, id)?;
+        Ok(!session.ids(&found)?.is_empty() && may(session, &found, "write")?)
     })
 }
 
@@ -473,7 +512,18 @@ impl Named {
 /// What a field of a record shows.
 pub(crate) fn show(session: &Session, record: &Value, of: &Named) -> R<String> {
     let value = ops::getitem(&session.ctx, record, &Value::str(&*of.label.name))?;
-    Ok(match &value {
+    let currency = || ops::getitem(&session.ctx, record, &Value::str(&*of.currency));
+    show_value(session, &value, of, currency)
+}
+
+/// What a field shows that has this value, an amount in this currency.
+pub(crate) fn show_value(
+    session: &Session,
+    value: &Value,
+    of: &Named,
+    currency: impl FnOnce() -> R,
+) -> R<String> {
+    Ok(match value {
         Value::None | Value::Bool(false) => String::new(),
         Value::Bool(true) => "✓".to_owned(),
         Value::Records(of) if of.ids.is_empty() => String::new(),
@@ -485,13 +535,13 @@ pub(crate) fn show(session: &Session, record: &Value, of: &Named) -> R<String> {
             of.ids.iter().map(one).collect::<R<Vec<_>>>()?.join(", ")
         }
         Value::Float(_) if of.label.kind == "monetary" => {
-            let currency = ops::getitem(&session.ctx, record, &Value::str(&*of.currency))?;
+            let currency = currency()?;
             match ops::truth(&currency)? {
                 true => {
                     let amount = Args::new().pos(value.clone());
                     text(&session.call(&currency, "format", amount)?)?
                 }
-                false => ruff_python_polyfill::format::str(&value),
+                false => ruff_python_polyfill::format::str(value),
             }
         }
         Value::Float(number) => of.number(session, *number)?,

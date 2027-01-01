@@ -138,6 +138,131 @@ async fn a_button_is_for_those_who_may_act() {
     assert!(answer.body.contains(back), "{}", answer.body);
 }
 
+/// The form of a move is there for who may act, and takes only what a page of here sends.
+#[tokio::test]
+async fn a_form_is_for_those_who_may_act() {
+    let site = Site::new(NOWHERE, "books=2+act, audit=2");
+    let acts = site.session(&["books"]).await;
+    let reads = site.session(&["audit"]).await;
+    let sent = || "state=%7B%7D&save=1".to_owned();
+    for uri in ["/forms/1/customers/new?page=2", "/forms/1/customers/3"] {
+        let away = StatusCode::SERVICE_UNAVAILABLE;
+        assert_eq!(site.get(uri, &acts).await.status, away, "{uri}");
+        assert_eq!(site.get(uri, &reads).await.status, StatusCode::NOT_FOUND);
+        let here = "same-origin";
+        assert_eq!(site.send(uri, &acts, here, sent()).await.status, away);
+        let refused = site.send(uri, &reads, here, sent()).await;
+        assert_eq!(refused.status, StatusCode::NOT_FOUND, "{uri}");
+        for from in ["cross-site", "same-site", "none", ""] {
+            let answer = site.send(uri, &acts, from, sent()).await;
+            assert_eq!(answer.status, StatusCode::FORBIDDEN, "{uri} {from}");
+        }
+        // What was written is not lost to a page of the provider.
+        let answer = site.send(uri, "", here, sent()).await;
+        assert_eq!(answer.status, StatusCode::UNAUTHORIZED, "{uri}");
+        // One without what the page held is none.
+        let answer = site.post(uri, &acts, here).await;
+        assert_eq!(answer.status, StatusCode::NOT_FOUND, "{uri}");
+    }
+    for uri in ["/forms/1/nonsense/new", "/forms/1/customers/x"] {
+        let answer = site.get(uri, &acts).await;
+        assert_eq!(answer.status, StatusCode::NOT_FOUND, "{uri}");
+    }
+}
+
+/// A text that a template wrote, read once from the left.
+fn plain(text: &str) -> String {
+    const WRITTEN: [(&str, char); 10] = [
+        ("&quot;", '"'),
+        ("&#34;", '"'),
+        ("&#x27;", '\''),
+        ("&#39;", '\''),
+        ("&lt;", '<'),
+        ("&#60;", '<'),
+        ("&gt;", '>'),
+        ("&#62;", '>'),
+        ("&amp;", '&'),
+        ("&#38;", '&'),
+    ];
+    let (mut left, mut all) = (text, String::new());
+    while let Some(at) = left.find('&') {
+        all.push_str(&left[..at]);
+        left = &left[at..];
+        let of = WRITTEN.iter().find(|(from, _)| left.starts_with(from));
+        let (from, to) = of.expect("one of those that are written");
+        all.push(*to);
+        left = &left[from.len()..];
+    }
+    all + left
+}
+
+#[test]
+fn what_a_template_wrote_is_read_again() {
+    use askama::Template;
+    #[derive(Template)]
+    #[template(source = "{{ text }}", ext = "html")]
+    struct Of<'a> {
+        text: &'a str,
+    }
+    let text = r#"{"a": "b & c's <d> &amp; &lt;"}"#;
+    assert_eq!(plain(&Of { text }.render().unwrap()), text);
+}
+
+/// What a page's form holds, and the names of its fields.
+fn held(page: &str) -> (String, Vec<&str>) {
+    let (_, state) = page.split_once("name=\"state\" value=\"").expect("a form");
+    let state = state.split('"').next().unwrap();
+    let names = page.split(" name=\"").skip(1);
+    (
+        plain(state),
+        names.filter_map(|name| name.split('"').next()).collect(),
+    )
+}
+
+/// A new invoice comes to what its line says, and nothing is kept before it is whole.
+#[tokio::test]
+async fn a_new_invoice_is_worked_out_before_it_is_kept() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    const NEW: &str = "/forms/1/customers/new?page=1&show=invoice";
+    let site: &'static Site = Box::leak(Box::new(Site::new(&database, "books=2+act")));
+    let session = site.session(&["books"]).await;
+    let list = site.get("/moves/1/customers", &session).await;
+    assert!(
+        list.body.contains("/forms/1/customers/new?"),
+        "{}",
+        list.body
+    );
+    let page = site.get(NEW, &session).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    let send = |body: String| site.send(NEW, &session, "same-origin", body);
+    let (state, _) = held(&page.body);
+    let state = web_login::urlencode(&state);
+    let page = send(format!("state={state}&press=add%3Ainvoice_line_ids%3A")).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    let (state, names) = held(&page.body);
+    let price = names.iter().find(|name| name.ends_with(".price_unit"));
+    let price = price.expect("a line has a price");
+    let state = web_login::urlencode(&state);
+    let page = send(format!("state={state}&{price}=1234.5")).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    assert!(page.body.contains("1.234,50"), "{}", page.body);
+    // With something that is no number it is not kept, and the page says so.
+    let (state, _) = held(&page.body);
+    let state = web_login::urlencode(&state);
+    let quantity = price.replace("price_unit", "quantity");
+    let page = send(format!("state={state}&{quantity}=two&save=1")).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    assert!(page.body.contains("role=\"alert\""), "{}", page.body);
+    assert!(page.body.contains("1.234,50"), "{}", page.body);
+    // What a page cannot have sent is refused, and is no more than that.
+    let page = send("state=nonsense".to_owned()).await;
+    assert!(!page.status.is_success(), "{}", page.status);
+    assert!(!page.body.contains("panicked"), "{}", page.body);
+}
+
 /// Odoo has an electronic invoice for a move that is posted, and a draft has no number
 /// to name its file after.
 #[tokio::test]

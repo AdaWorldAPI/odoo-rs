@@ -330,14 +330,15 @@ fn named<'a>(args: &'a Args, at: usize, name: &str) -> Option<&'a Value> {
 
 /// `babel.dates.format_date(date, format=pattern, locale=locale)`.
 fn format_date(_: &Store, _: &Ctx, args: Args) -> R {
-    let given = (
-        args.pos.first(),
-        named(&args, 1, "format"),
-        named(&args, 2, "locale"),
-    );
+    let day = match args.pos.first() {
+        // Of a time babel takes the day.
+        Some(Value::DateTime(time)) => Some(Value::Date(time.date)),
+        other => other.cloned(),
+    };
+    let given = (day, named(&args, 1, "format"), named(&args, 2, "locale"));
     match given {
         (Some(Value::Date(date)), Some(Value::Str(pattern)), Some(Value::Str(locale))) => {
-            Ok(Value::str(crate::locale::date(*date, pattern, locale)?))
+            Ok(Value::str(crate::locale::date(date, pattern, locale)?))
         }
         other => Err(Exc::not_lowered(format!(
             "babel's format_date() of {other:?}"

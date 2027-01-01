@@ -100,10 +100,10 @@ for language in languages:
     for menu, action, groups in menus:
         context = literal(action.context) or {}
         here = menu.with_context(lang=language)
-        rows.append([xml_id(menu), here.name, here.parent_id.name, groups, literal(action.domain) or [], columns(action, context, language), *search(action, context, language)])
+        rows.append([xml_id(menu), here.name, here.parent_id.name, groups, literal(action.domain) or [], columns(action, context, language), *search(action, context, language), context.get("default_move_type")])
     said[json.dumps(rows, ensure_ascii=False)].append(language)
 with open(f"{os.environ['BUTTONS_OUT']}/account_move_menus.tsv", "w") as f:
-    f.write("# The lists of account.move in the menu: its name, its caption, what it stands under, the groups that see it, what it finds, its columns, what it is searched by and its filters. By scripts/oracle/export_menus.py.\n")
+    f.write("# The lists of account.move in the menu: its name, its caption, what it stands under, the groups that see it, what it finds, its columns, what it is searched by, its filters, and the type of a new move. By scripts/oracle/export_menus.py.\n")
     f.write("languages\tmenus\n")
     for rows, of in sorted(said.items(), key=lambda pair: pair[1]):
         f.write(f"{','.join(of)}\t{rows}\n")

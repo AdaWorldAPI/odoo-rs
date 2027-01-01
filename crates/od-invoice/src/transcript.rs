@@ -8,6 +8,7 @@ use od_orm::database::{Cell, Database, Failure, Rows};
 use serde_json::{json, Value as Json};
 
 use crate::buttons::Answer;
+use crate::form::Fills;
 use crate::{Action, Bank, Given, Line, Press};
 
 fn id(of: &Json) -> Option<i32> {
@@ -47,6 +48,9 @@ impl Action {
     /// - `["reverse", [ids], {values}, anew]` and `["pay", [ids], {values}]`,
     ///   with the values of the wizard.
     /// - `["send", id, {values}]`, with the values of the wizard.
+    /// - `["form", {"company": id, "type": "out_invoice"}, [step, ...]]`: the form of a new
+    ///   move is filled in and written; `["form", {"id": id, "type": "out_invoice"}, ...]`:
+    ///   that of one that is there. The steps are [`form::Step`](crate::form::Step)'s.
     /// - `["payment", {"company": id}, {values}]`: a new payment;
     ///   `["payment", [id], {values}]`: a change of one;
     ///   `["payment", [ids], "post"]`, and so `draft`, `validate`, `reject`,
@@ -83,6 +87,18 @@ impl Action {
                     // Odoo's refusal can stand there too.
                     _ => None,
                 },
+            });
+        }
+        if first.as_str() == Some("form") {
+            let (of, steps) = (of.get(1)?, of.get(2)?);
+            return Some(Self::Form {
+                ids: of
+                    .get("id")
+                    .map(id)
+                    .map_or(Some(Vec::new()), |id| Some(vec![id?]))?,
+                company: of.get("company").map_or(Some(0), id)?,
+                kind: of.get("type")?.as_str()?.to_owned(),
+                fills: Fills::Steps(serde_json::from_value(steps.clone()).ok()?),
             });
         }
         if first.as_str() == Some("send") {

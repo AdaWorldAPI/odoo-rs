@@ -44,7 +44,14 @@ for name, word in shelves.items():
         continue
     menu = [[text(section), text(link), link.get("href").split("?")[0]] for section in first.iterfind(".//nav[@class='nav']/h2") for link in section.getnext().iterfind(".//a")]
     differ("the menu", [[of["section"], of["caption"], start + shelves[of["name"]]] for of in wanted["lists"]], menu)
-    differ(f"the title of {name}", here["caption"], text(first.find(".//h1")))
+    title = first.find(".//h1")
+    makes = title.find("a[@class='make']")
+    differ(f"who makes one from {name}", here["makes"], makes is not None)
+    status_of_new, _ = page(f"/forms/{wanted['company']}/{word}/new")
+    differ(f"who has a new form from {name}", 200 if here["makes"] else 404, status_of_new)
+    if makes is not None:
+        makes.drop_tree()
+    differ(f"the title of {name}", here["caption"], text(title))
     _, second = page(f"{start}{word}?page=2")
     differ(f"the way on from {name}", len(here["lines"]) > 30, bool(first.findall(".//a[@rel='next']")))
     lines = []
@@ -72,8 +79,12 @@ for name, word in shelves.items():
         found = None if narrow is None else [int(row.get("id")[1:]) for row in narrow.iterfind(".//tbody/tr")]
         differ(f"what {name} finds with {chosen} and {looked!r}", ids, found)
         asked += 1
-    for id, tabs in here["opened"]:
+    for id, tabs, changes in here["opened"]:
         _, half = page(f"{start}{word}?open={id}")
+        edit = [] if half is None else [a for a in half.iterfind(".//div[@class='deeds']/a") if a.get("href").startswith("/forms/")]
+        differ(f"who changes {id}", changes, len(edit) == 1)
+        status, _ = page(f"/forms/{wanted['company']}/{word}/{id}")
+        differ(f"who has the form of {id}", 200 if changes else 404, status)
         found = []
         for tab in [] if half is None else half.iterfind(".//details[@class='lines']"):
             ends = [[text(cell) for cell in row] for row in tab.iterfind(".//table[@class='totals']//tr")]

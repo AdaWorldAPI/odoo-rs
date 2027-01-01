@@ -468,6 +468,14 @@ account.group	create_uid	many2one	res.users					1											1	set null	1		fields
 account.group	create_date	datetime						1											1		1		fields_temporal.Datetime	
 account.group	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 account.group	write_date	datetime						1											1		1		fields_temporal.Datetime	
+account.incoterms	display_name	char					_compute_display_name								lang	code,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+account.incoterms	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+account.incoterms	code	char						1											1				fields_textual.Char	{"required":true,"size":3}
+account.incoterms	active	boolean						1					true						1				fields_misc.Boolean	
+account.incoterms	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+account.incoterms	create_date	datetime						1											1		1		fields_temporal.Datetime	
+account.incoterms	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+account.incoterms	write_date	datetime						1											1		1		fields_temporal.Datetime	
 account.journal	display_name	char					_compute_display_name								lang	currency_id,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 account.journal	activity_ids	one2many	mail.activity	res_id				1															fields_relational.One2many	{"bypass_search_access":true,"groups":"base.group_user","prefetch":false}
 account.journal	activity_state	selection					_compute_activity_state									activity_ids.state					1	_search_activity_state	fields_selection.Selection	{"_selection":{"overdue":"Overdue","today":"Today","planned":"Planned"},"groups":"base.group_user","prefetch":false,"selection":[["overdue","Overdue"],["today","Today"],["planned","Planned"]]}
@@ -2133,6 +2141,46 @@ payment.token	create_uid	many2one	res.users					1											1	set null	1		fields
 payment.token	create_date	datetime						1											1		1		fields_temporal.Datetime	
 payment.token	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 payment.token	write_date	datetime						1											1		1		fields_temporal.Datetime	
+payment.transaction	display_name	char					_compute_display_name									reference					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+payment.transaction	provider_id	many2one	payment.provider					1											1	restrict	1		fields_relational.Many2one	{"required":true}
+payment.transaction	provider_code	selection				provider_id.code										provider_id.code					1	?	fields_selection.Selection	{"_selection":null,"compute_sudo":true,"prefetch":false,"?":["selection"]}
+payment.transaction	company_id	many2one	res.company			provider_id.company_id		1								provider_id.company_id					1		fields_relational.Many2one	{"compute_sudo":true,"index":true}
+payment.transaction	payment_method_id	many2one	payment.method					1											1	restrict	1		fields_relational.Many2one	{"required":true}
+payment.transaction	payment_method_code	char				payment_method_id.code										payment_method_id.code					1	?	fields_textual.Char	{"compute_sudo":true,"prefetch":false}
+payment.transaction	primary_payment_method_id	many2one	payment.method				_compute_primary_payment_method_id														1		fields_relational.Many2one	{"prefetch":false}
+payment.transaction	reference	char						1											1		1		fields_textual.Char	{"required":true}
+payment.transaction	provider_reference	char						1											1		1		fields_textual.Char	
+payment.transaction	amount	monetary						1			currency_id								1		1		fields_numeric.Monetary	{"required":true}
+payment.transaction	currency_id	many2one	res.currency					1											1	restrict	1		fields_relational.Many2one	{"required":true}
+payment.transaction	token_id	many2one	payment.token					1											1	restrict	1		fields_relational.Many2one	{"domain":"[(\"provider_id\", \"=\", \"provider_id\")]","index":"btree_not_null"}
+payment.transaction	state	selection						1					"draft"								1		fields_selection.Selection	{"_selection":{"draft":"Draft","pending":"Pending","authorized":"Authorized","done":"Confirmed","cancel":"Canceled","error":"Error"},"index":true,"required":true,"selection":[["draft","Draft"],["pending","Pending"],["authorized","Authorized"],["done","Confirmed"],["cancel","Canceled"],["error","Error"]]}
+payment.transaction	state_message	text						1											1		1		fields_textual.Text	
+payment.transaction	last_state_change	datetime						1					?odoo.orm.fields_temporal.Datetime.now						1		1		fields_temporal.Datetime	
+payment.transaction	operation	selection						1											1		1		fields_selection.Selection	{"_selection":{"online_redirect":"Online payment with redirection","online_direct":"Online direct payment","online_token":"Online payment by token","validation":"Validation of the payment method","offline":"Offline payment by token","refund":"Refund"},"index":true,"selection":[["online_redirect","Online payment with redirection"],["online_direct","Online direct payment"],["online_token","Online payment by token"],["validation","Validation of the payment method"],["offline","Offline payment by token"],["refund","Refund"]]}
+payment.transaction	is_live	boolean						1											1				fields_misc.Boolean	
+payment.transaction	source_transaction_id	many2one	payment.transaction					1											1	set null	1		fields_relational.Many2one	{"index":"btree_not_null"}
+payment.transaction	child_transaction_ids	one2many	payment.transaction	source_transaction_id				1													1		fields_relational.One2many	{"prefetch":false}
+payment.transaction	refunds_count	integer					_compute_refunds_count														1		fields_numeric.Integer	{"prefetch":false}
+payment.transaction	is_post_processed	boolean						1											1				fields_misc.Boolean	
+payment.transaction	tokenize	boolean						1											1				fields_misc.Boolean	
+payment.transaction	landing_route	char						1											1				fields_textual.Char	
+payment.transaction	partner_id	many2one	res.partner					1											1	restrict	1		fields_relational.Many2one	{"required":true}
+payment.transaction	partner_name	char						1											1				fields_textual.Char	
+payment.transaction	partner_lang	selection						1											1				fields_selection.Selection	{"_selection":null,"?":["selection"]}
+payment.transaction	partner_email	char						1											1				fields_textual.Char	
+payment.transaction	partner_address	char						1											1				fields_textual.Char	
+payment.transaction	partner_zip	char						1											1				fields_textual.Char	
+payment.transaction	partner_city	char						1											1				fields_textual.Char	
+payment.transaction	partner_state_id	many2one	res.country.state					1											1	set null			fields_relational.Many2one	
+payment.transaction	partner_country_id	many2one	res.country					1											1	set null			fields_relational.Many2one	
+payment.transaction	partner_phone	char						1											1				fields_textual.Char	
+payment.transaction	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+payment.transaction	create_date	datetime						1											1		1		fields_temporal.Datetime	
+payment.transaction	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+payment.transaction	write_date	datetime						1											1		1		fields_temporal.Datetime	
+payment.transaction	payment_id	many2one	account.payment					1											1	set null	1		fields_relational.Many2one	
+payment.transaction	invoice_ids	many2many	account.move					1								invoice_ids.move_type	account_invoice_transaction_rel:transaction_id:invoice_id				1		fields_relational.Many2many	{"domain":[["move_type","in",["out_invoice","out_refund","in_invoice","in_refund"]]],"prefetch":false}
+payment.transaction	invoices_count	integer					_compute_invoices_count									invoice_ids					1		fields_numeric.Integer	{"prefetch":false}
 product.attribute	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 product.attribute	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
 product.attribute	active	boolean						1					true						1				fields_misc.Boolean	

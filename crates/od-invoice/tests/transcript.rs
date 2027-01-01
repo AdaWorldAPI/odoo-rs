@@ -1,6 +1,6 @@
 //! Actions done again without a database: the fixture has what each asked
 //! PostgreSQL, and what that answered, in a run whose tables Odoo's equal
-//! (`scripts/oracle/edit_parity.sh`); `scripts/oracle/pick_actions.py` makes it
+//! (`scripts/oracle/edit_parity.sh`, `form_parity.sh`); `scripts/oracle/pick_actions.py` makes it
 //! anew. The same actions must ask the same again,
 //! word for word, and end the same way.
 
@@ -60,6 +60,7 @@ fn every_action_asks_and_answers_as_it_did() {
     let wanted = [
         "bank",
         "cancel",
+        "form",
         "pay",
         "payment",
         "post",
