@@ -1258,6 +1258,8 @@ impl Form<'_> {
             text,
             &limit.to_string(),
             &format::repr(&domain),
+            // What is found can depend on it, as taxes do on the fiscal position.
+            &format::repr(&self.context(&records)?),
         ]
         .join("\n");
         if let Some(known) = self.known.borrow().get(&asked) {

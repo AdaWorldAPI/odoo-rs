@@ -46,7 +46,7 @@
 <form class="form" method="post" action="{{ href }}">
 <input type="hidden" name="state" value="{{ page.state }}">
 {#- What Enter presses. -#}
-<button type="submit" name="again" class="first" tabindex="-1" aria-hidden="true"></button>
+<button type="submit" name="again" class="first" formnovalidate tabindex="-1" aria-hidden="true"></button>
 {%- for (at, names) in page.offers.iter().enumerate() %}
 <datalist id="offers{{ at }}">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>
 {%- endfor %}
@@ -68,16 +68,16 @@
 {%- for (at, cell) in row.cells.iter().enumerate() -%}
 <td class="c-{{ list.columns[at].kind }}{% if cell.is_none() %} empty{% endif %}" data-caption="{{ list.columns[at].text }}">{% if let Some(f) = cell %}{% call field(f) %}{% endif %}</td>
 {%- endfor -%}
-<td class="ends">{% if !list.adds.is_empty() %}<button type="submit" name="press" value="drop:{{ list.name }}:{{ row.key }}" class="drop" title="Zeile löschen" aria-label="Zeile löschen">×</button>{% endif %}</td>
+<td class="ends">{% if !list.adds.is_empty() %}<button type="submit" name="press" value="drop:{{ list.name }}:{{ row.key }}" class="drop" formnovalidate title="Zeile löschen" aria-label="Zeile löschen">×</button>{% endif %}</td>
 </tr>
 {%- endfor %}
 </tbody>
 </table>
 </div>
-<p class="adds">{% for (press, said) in list.adds %}<button type="submit" name="press" value="{{ press }}">{{ said }}</button> {% endfor %}</p>
+<p class="adds">{% for (press, said) in list.adds %}<button type="submit" name="press" value="{{ press }}" formnovalidate>{{ said }}</button> {% endfor %}</p>
 {%- endfor %}
 {%- if let Some(wide) = page.wide %}
-<p class="wide"><label><input type="checkbox" name="wide"{% if wide %} checked{% endif %}> Alle Spalten</label> <button type="submit" name="again">Zeigen</button></p>
+<p class="wide"><label><input type="checkbox" name="wide"{% if wide %} checked{% endif %}> Alle Spalten</label> <button type="submit" name="again" formnovalidate>Zeigen</button></p>
 {%- endif %}
 {%- if !page.totals.is_empty() %}
 <table class="totals">
@@ -99,7 +99,7 @@
 </div>
 </details>
 {%- endfor %}
-<p class="save"><button type="submit" name="save" value="1" data-do="{{ address }}">Speichern</button> <button type="submit" name="again" class="other">Neu berechnen</button> <a href="{{ back }}">Verwerfen</a></p>
+<p class="save"><button type="submit" name="save" value="1" data-do="{{ address }}">Speichern</button> <button type="submit" name="again" class="other" formnovalidate>Neu berechnen</button> <a href="{{ back }}">Verwerfen</a></p>
 </form>
 </section>
 <section class="preview" aria-label="Voransicht">

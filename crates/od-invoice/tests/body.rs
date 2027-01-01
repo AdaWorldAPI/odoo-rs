@@ -76,7 +76,10 @@ fn an_assignment_is_kept_as_odoo_keeps_it() {
     for line in include_str!("fixtures/assigned.ndjson").lines() {
         let (given, kept): (String, String) = serde_json::from_str(line).unwrap();
         match body::of_assignment(&given) {
-            None if kept.contains("quote") => refused += 1,
+            here if kept.contains("quote") => {
+                assert_eq!(here, None, "{given:?}");
+                refused += 1;
+            }
             here => {
                 assert_eq!(here.as_deref(), Some(&*kept), "{given:?}");
                 taken += 1;

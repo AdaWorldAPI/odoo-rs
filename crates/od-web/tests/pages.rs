@@ -170,16 +170,51 @@ async fn a_form_is_for_those_who_may_act() {
     }
 }
 
+/// A text that a template wrote, read once from the left.
+fn plain(text: &str) -> String {
+    const WRITTEN: [(&str, char); 10] = [
+        ("&quot;", '"'),
+        ("&#34;", '"'),
+        ("&#x27;", '\''),
+        ("&#39;", '\''),
+        ("&lt;", '<'),
+        ("&#60;", '<'),
+        ("&gt;", '>'),
+        ("&#62;", '>'),
+        ("&amp;", '&'),
+        ("&#38;", '&'),
+    ];
+    let (mut left, mut all) = (text, String::new());
+    while let Some(at) = left.find('&') {
+        all.push_str(&left[..at]);
+        left = &left[at..];
+        let of = WRITTEN.iter().find(|(from, _)| left.starts_with(from));
+        let (from, to) = of.expect("one of those that are written");
+        all.push(*to);
+        left = &left[from.len()..];
+    }
+    all + left
+}
+
+#[test]
+fn what_a_template_wrote_is_read_again() {
+    use askama::Template;
+    #[derive(Template)]
+    #[template(source = "{{ text }}", ext = "html")]
+    struct Of<'a> {
+        text: &'a str,
+    }
+    let text = r#"{"a": "b & c's <d> &amp; &lt;"}"#;
+    assert_eq!(plain(&Of { text }.render().unwrap()), text);
+}
+
 /// What a page's form holds, and the names of its fields.
 fn held(page: &str) -> (String, Vec<&str>) {
     let (_, state) = page.split_once("name=\"state\" value=\"").expect("a form");
     let state = state.split('"').next().unwrap();
-    let state = state.replace("&#34;", "\"").replace("&quot;", "\"");
-    let state = state.replace("&#39;", "'").replace("&#60;", "<");
-    let state = state.replace("&#62;", ">").replace("&#38;", "&");
     let names = page.split(" name=\"").skip(1);
     (
-        state,
+        plain(state),
         names.filter_map(|name| name.split('"').next()).collect(),
     )
 }

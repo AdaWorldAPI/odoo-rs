@@ -272,11 +272,9 @@ fn form_once(
         Of::Move(id) => (Some(*id), ""),
         Of::New(kind) => (None, &**kind),
     };
-    if let Some(id) = id {
-        // One that the user may not see is none, as on the other pages.
-        if !read::sees(&mut tx, context, company, id)? {
-            return Ok(None);
-        }
+    // One that the user may not see or not change is none, as on the other pages.
+    if !read::fills(&mut tx, context, company, id)? {
+        return Ok(None);
     }
     match form::on_page(&mut tx, context, company, id, kind, fills.clone())? {
         Came::Shown(page, problems) => Ok(Some(Filed::Shown(page, problems))),
@@ -546,7 +544,11 @@ impl Odoo {
             Of::Move(id) => format!("move {id}"),
             Of::New(kind) => format!("a new {kind}"),
         };
-        let writes = matches!(&fills, Fills::Sent(sent) if sent.save);
+        let writes = match &fills {
+            Fills::Steps(_) => true,
+            Fills::Sent(sent) => sent.save,
+            Fills::Opens => false,
+        };
         let late = if writes { Failed::Unsure } else { Failed::Away };
         let done = self.connected(late, move |client| {
             let mut tries = 1;

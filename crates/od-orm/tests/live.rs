@@ -1131,6 +1131,18 @@ fn what_was_held_is_forgotten_with_a_deletion() {
     assert!(!shown().truthy(), "{:?}", shown());
 }
 
+/// What Odoo asks its registry when a text in several languages is searched.
+#[test]
+fn the_registry_says_what_a_search_asks_of_it() {
+    let (_, _, ctx) = open_with(&[]);
+    let env = ops::attr(&ctx, &docs(&[]), "env").unwrap();
+    let registry = ops::attr(&ctx, &env, "registry").unwrap();
+    for (name, is) in [("ready", true), ("has_trigram", false)] {
+        let said = ops::attr(&ctx, &registry, name).unwrap();
+        assert!(said.py_eq(&Value::Bool(is)), "{name} is {said:?}");
+    }
+}
+
 /// What was held when a change was made stays as it is at every step from
 /// there, also when what depends on the change is searched for later.
 #[test]

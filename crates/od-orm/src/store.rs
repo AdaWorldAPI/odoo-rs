@@ -3466,7 +3466,7 @@ fn with_arguments(method: &str) -> (&str, impl Iterator<Item = &str>) {
 
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
-        const OWN: [(&str, &str); 11] = [
+        const OWN: [(&str, &str); 12] = [
             (POOL, "_field_trigger_trees"),
             (CURSOR, "cache"),
             (CURSOR, "dbname"),
@@ -3478,6 +3478,7 @@ impl Host for Store {
             (POOL, "field_inverses"),
             (POOL, "not_null_fields"),
             (POOL, "ready"),
+            (POOL, "has_trigram"),
         ];
         // `registry[model]`: the class of a model.
         if OWN.contains(&(model, name)) || (model == POOL && self.0.registry.names_a_class(name)) {
@@ -3539,6 +3540,9 @@ impl Host for Store {
                 "_field_triggers" => self.field_triggers(),
                 // No addon is being installed.
                 "ready" => Ok(Value::Bool(true)),
+                // With it a search of a text in several languages gets one more condition, for
+                // an index that makes it faster. What it finds is the same.
+                "has_trigram" => Ok(Value::Bool(false)),
                 // The modules that are loaded: those that are installed.
                 "_init_modules" => {
                     let sql =

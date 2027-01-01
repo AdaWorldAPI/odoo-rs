@@ -255,10 +255,24 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
     })
 }
 
-/// Whether the user may see this move of the company.
-pub fn sees(tx: &mut Transaction<'_>, context: Context, company: i32, id: i32) -> Done<bool> {
+/// Whether the user may change this move of the company, or make one. One that they may
+/// not see they cannot change either.
+///
+/// # Errors
+///
+/// As [`list`].
+pub fn fills(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    company: i32,
+    id: Option<i32>,
+) -> Done<bool> {
     within(tx, context, Some(company), &[], |session, _| {
-        Ok(!session.ids(&session.found(company, id)?)?.is_empty())
+        let Some(id) = id else {
+            return Ok(may(session, &session.records(MOVE, &[]), "create")?);
+        };
+        let found = session.found(company, id)?;
+        Ok(!session.ids(&found)?.is_empty() && may(session, &found, "write")?)
     })
 }
 

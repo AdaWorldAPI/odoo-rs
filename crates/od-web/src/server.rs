@@ -512,12 +512,11 @@ async fn form_sent(
     };
     let (place, of) = form_at(&site, &reader, at, &asked)?;
     let sent = form_of(&body).ok_or_else(nothing)?;
-    let again = Fills::Sent(form::Sent {
-        fields: BTreeMap::new(),
+    let unsaved = form::Sent {
         button: None,
         save: false,
         ..sent.clone()
-    });
+    };
     let filed = site
         .odoo
         .form(reader.user, place.company, of.clone(), Fills::Sent(sent));
@@ -533,13 +532,33 @@ async fn form_sent(
         .href())),
         Ok(Some(Filed::Shown(form, problems))) => show(&form, &problems, None),
         Ok(None) => Err(nothing()),
-        // What Odoo refuses can be put right, so the form stays as it was.
+        // What Odoo refuses can be put right, so the form stays with what was written.
         Err(Failed::Refused(why)) => {
-            let shown = site.odoo.form(reader.user, place.company, of, again).await;
-            match shown {
-                Ok(Some(Filed::Shown(form, problems))) => show(&form, &problems, Some(&why)),
-                _ => Err(failed_at(&Failed::Refused(why), Some(&place.href()))),
+            let again = |sent| {
+                let of = of.clone();
+                let shown = site
+                    .odoo
+                    .form(reader.user, place.company, of, Fills::Sent(sent));
+                async {
+                    match shown.await {
+                        Ok(Some(Filed::Shown(form, problems))) => Some((form, problems)),
+                        _ => None,
+                    }
+                }
+            };
+            if let Some((form, problems)) = again(unsaved.clone()).await {
+                return show(&form, &problems, Some(&why));
             }
+            // It was one of the changes that Odoo refused, and not to keep them.
+            let before = form::Sent {
+                fields: BTreeMap::new(),
+                ..unsaved
+            };
+            let Some((form, problems)) = again(before).await else {
+                return Err(failed_at(&Failed::Refused(why), Some(&place.href())));
+            };
+            let why = format!("{why} Ihre letzten Eingaben wurden deshalb nicht übernommen.");
+            show(&form, &problems, Some(&why))
         }
         Err(e) => Err(failed_at(&e, Some(&place.href()))),
     }
