@@ -268,15 +268,19 @@ fn form_once(
         return Ok(None);
     }
     let context = Odoo::context(&mut tx, user, beside)?;
-    let (id, kind) = match of {
-        Of::Move(id) => (Some(*id), ""),
-        Of::New(kind) => (None, &**kind),
-    };
+    let on = (of.model, of.id);
     // One that the user may not see or not change is none, as on the other pages.
-    if !read::fills(&mut tx, context, company, id)? {
+    if !read::fills(&mut tx, context, company, on)? {
         return Ok(None);
     }
-    match form::on_page(&mut tx, context, company, id, kind, fills.clone())? {
+    match form::on_page(
+        &mut tx,
+        context,
+        company,
+        on,
+        of.context.clone(),
+        fills.clone(),
+    )? {
         Came::Shown(page, problems) => Ok(Some(Filed::Shown(page, problems))),
         Came::Written(id) => {
             kept(tx)?;
@@ -298,11 +302,13 @@ fn kept(tx: Transaction<'_>) -> Result<(), Failed> {
     })
 }
 
-/// Whose form it is: that of a move, or of a new one of this type.
+/// Whose form it is: that of this record, or of a new one.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Of {
-    Move(i32),
-    New(String),
+pub struct Of {
+    pub model: &'static str,
+    pub id: Option<i32>,
+    /// What the list that it is opened from has in its context.
+    pub context: serde_json::Value,
 }
 
 /// What became of a button.
@@ -335,8 +341,9 @@ pub struct Odoo {
     lanes: Option<&'static Lanes>,
     turns: Arc<Semaphore>,
     workers: Workers,
-    /// Connections that nobody uses now, and since when.
-    idle: Arc<Mutex<Vec<(Client, Instant)>>>,
+    /// Connections that nobody uses now, and since when. They are never dropped with this:
+    /// one that is closed blocks, which a thread of the server may not.
+    idle: &'static Mutex<Vec<(Client, Instant)>>,
 }
 
 /// The hot tier, for one page at a time: others ask the database meanwhile.
@@ -416,7 +423,7 @@ impl Odoo {
             },
             turns: Arc::new(Semaphore::new(AT_ONCE)),
             workers: Workers::default(),
-            idle: Arc::default(),
+            idle: Box::leak(Box::default()),
         }
     }
 
@@ -460,13 +467,13 @@ impl Odoo {
         work: impl FnOnce(&mut Client) -> Result<T, Failed> + Send + 'static,
     ) -> Result<T, Failed> {
         let (turns, config) = (Arc::clone(&self.turns), self.config.clone());
-        let idle = Arc::clone(&self.idle);
+        let idle = self.idle;
         let turn = tokio::time::timeout(PATIENCE, turns.acquire_owned()).await;
         let Ok(Ok(turn)) = turn else {
             return Err(Failed::Away);
         };
         let ran = self.workers.run(turn, move || {
-            let mut client = match unused(&idle) {
+            let mut client = match unused(idle) {
                 Some(client) => client,
                 None => config.connect(NoTls).map_err(|e| away(&e))?,
             };
@@ -538,8 +545,8 @@ impl Odoo {
         done
     }
 
-    /// Open the form of a move, or do with it what somebody sent. There is no answer when
-    /// the company is not the user's, or the move is none for them.
+    /// Open a form, or do with it what somebody sent. There is no answer when
+    /// the company is not the user's, or the record is none for them.
     pub async fn form(
         &self,
         user: i32,
@@ -548,9 +555,9 @@ impl Odoo {
         fills: Fills,
     ) -> Result<Option<Filed>, Failed> {
         let beside = self.beside;
-        let what = match &of {
-            Of::Move(id) => format!("move {id}"),
-            Of::New(kind) => format!("a new {kind}"),
+        let what = match of.id {
+            Some(id) => format!("{} {id}", of.model),
+            None => format!("a new {}", of.model),
         };
         let writes = match &fills {
             Fills::Steps(_) => true,

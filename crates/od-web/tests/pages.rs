@@ -151,7 +151,12 @@ async fn a_form_is_for_those_who_may_act() {
     let acts = site.session(&["books"]).await;
     let reads = site.session(&["audit"]).await;
     let sent = || "state=%7B%7D&save=1".to_owned();
-    for uri in ["/forms/1/customers/new?page=2", "/forms/1/customers/3"] {
+    for uri in [
+        "/forms/1/customers/new?page=2",
+        "/forms/1/customers/3",
+        "/forms/1/supplier-payments/new",
+        "/forms/1/supplier-payments/3",
+    ] {
         let away = StatusCode::SERVICE_UNAVAILABLE;
         assert_eq!(site.get(uri, &acts).await.status, away, "{uri}");
         assert_eq!(site.get(uri, &reads).await.status, StatusCode::NOT_FOUND);
@@ -173,9 +178,10 @@ async fn a_form_is_for_those_who_may_act() {
     for uri in [
         "/forms/1/nonsense/new",
         "/forms/1/customers/x",
-        // Only moves are made and changed here.
-        "/forms/1/customer-payments/new",
+        // Contacts and products are not made or changed here.
+        "/forms/1/customer-contacts/new",
         "/forms/1/customer-contacts/3",
+        "/forms/1/customer-products/new",
     ] {
         let answer = site.get(uri, &acts).await;
         assert_eq!(answer.status, StatusCode::NOT_FOUND, "{uri}");
@@ -209,7 +215,15 @@ async fn what_is_no_move_is_shown_as_its_form() {
             assert!(page.body.contains("class=\"preview card\""), "{label}");
             assert!(page.body.contains("fieldview-value"), "{}", page.body);
             assert!(!page.body.contains("<iframe"), "{shelf}");
-            assert!(!page.body.contains("/forms/"), "{shelf}");
+            // Only a payment is made and changed here, by who may act.
+            let fills = shelf == "customer-payments" && session == &acts;
+            let to = [
+                format!("/forms/1/{shelf}/new"),
+                format!("/forms/1/{shelf}/{id}"),
+            ];
+            for to in to {
+                assert_eq!(page.body.contains(&to), fills, "{to}");
+            }
             buttons.push(page.body.matches("<form method=\"post\"").count());
         }
         // Who only reads has none, and only a payment has some that the pages offer.

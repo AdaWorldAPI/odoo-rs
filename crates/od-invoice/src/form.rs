@@ -1,5 +1,5 @@
-//! The form of a move, as somebody fills it in: a new one, or one that is there. Those of
-//! payments and contacts are only looked at.
+//! The form of a move, a payment, a contact or a product, as somebody fills it in: a new one,
+//! or one that is there.
 //!
 //! What the form has, what of it can be changed when and what a relation offers comes
 //! from Odoo's view (`scripts/oracle/export_form.py`), and the conditions are compiled.
@@ -23,7 +23,7 @@ use serde_json::{json, Value as Json};
 use crate::lines::{self, Kind, Total};
 use crate::read::{self, Named};
 use crate::wizard::{Field, Input};
-use crate::{behaviour, decode_json, i18n, note, Session, MOVE};
+use crate::{behaviour, decode_json, i18n, note, Session, MOVE, PARTNER, PAYMENT, PRODUCT};
 
 const LAYOUTS: [&str; 4] = [
     include_str!("../../../harvest/views/account_move_form.json"),
@@ -492,9 +492,9 @@ fn as_note(text: &str) -> R<Value> {
 }
 
 impl<'a> Form<'a> {
-    /// The form of a new move of this type, or of the move `id`.
-    pub(crate) fn open(session: &'a Session, id: Option<i32>, kind: &str) -> R<Self> {
-        let mut form = Self::empty(session, MOVE, id, kind)?;
+    /// The form of a new record, or of the one with this `id`.
+    fn open(session: &'a Session, model: &'static str, id: Option<i32>, context: &Json) -> R<Self> {
+        let mut form = Self::empty(session, model, id, context)?;
         match id {
             None => {
                 form.sheet
@@ -523,13 +523,20 @@ impl<'a> Form<'a> {
         Ok(())
     }
 
-    fn empty(session: &'a Session, model: &'static str, id: Option<i32>, kind: &str) -> R<Self> {
+    fn empty(
+        session: &'a Session,
+        model: &'static str,
+        id: Option<i32>,
+        context: &Json,
+    ) -> R<Self> {
         let layout = layout(model)?;
         let ids: Vec<i32> = id.into_iter().collect();
         let mut record = session.records(model, &ids);
-        if model == MOVE {
+        if let Some(context) = context.as_object().filter(|all| !all.is_empty()) {
             let mut more = Dict::default();
-            more.insert(Value::str("default_move_type"), Value::str(kind))?;
+            for (name, value) in context {
+                more.insert(Value::str(&**name), session.argument(value)?)?;
+            }
             record = session.with_context(&record, &Value::dict(more))?;
         }
         let mut form = Self {
@@ -1165,17 +1172,19 @@ impl<'a> Form<'a> {
     pub(crate) fn save(&self) -> R<i32> {
         let session = self.session;
         let values = self.values(&self.head, &self.sheet, For::Save)?;
+        let address = address(self.head.model, self.id.is_none());
+        let address = address.ok_or_else(|| wrong("it is not written here"))?;
         match self.id {
             Some(id) => {
                 if !values.map.is_empty() {
                     let values = Args::new().pos(Value::dict(values));
-                    session.act_at(&self.record, behaviour::at::MOVE_WRITE, values)?;
+                    session.act_at(&self.record, address, values)?;
                 }
                 Ok(id)
             }
             None => {
                 let values = Args::new().pos(Value::list(vec![Value::dict(values)]));
-                let made = session.act_at(&self.record, behaviour::at::MOVE_CREATE, values)?;
+                let made = session.act_at(&self.record, address, values)?;
                 let made = session.ids(&made)?;
                 made.first()
                     .copied()
@@ -2089,30 +2098,55 @@ pub enum Came {
     Shown(Box<Page>, Vec<Problem>),
 }
 
-pub(crate) fn fill(session: &Session, id: Option<i32>, kind: &str, fills: &Fills) -> R<Came> {
+/// A model whose form is filled in here.
+#[must_use]
+pub fn model(name: &str) -> Option<&'static str> {
+    let all = [MOVE, PAYMENT, PARTNER, PRODUCT];
+    all.into_iter().find(|known| *known == name)
+}
+
+/// The context of the form of a move of this type.
+#[must_use]
+pub fn of_type(kind: &str) -> Json {
+    json!({ "default_move_type": kind })
+}
+
+/// What the form does at the end with a new record or with one that is there, `ON :: DO`.
+#[must_use]
+pub fn address(model: &str, is_new: bool) -> Option<u32> {
+    behaviour::address(model, if is_new { "create" } else { "write" })
+}
+
+pub(crate) fn fill(
+    session: &Session,
+    model: &'static str,
+    id: Option<i32>,
+    context: &Json,
+    fills: &Fills,
+) -> R<Came> {
     let own;
-    let kind = match id {
-        Some(id) if kind.is_empty() => {
+    let context = match id {
+        Some(id) if model == MOVE && context.is_null() => {
             let of = ops::attr(&session.ctx, &session.records(MOVE, &[id]), "move_type")?;
-            own = read::text(&of)?;
+            own = of_type(&read::text(&of)?);
             &own
         }
-        _ => kind,
+        _ => context,
     };
     match fills {
         Fills::Steps(steps) => {
-            let mut form = Form::open(session, id, kind)?;
+            let mut form = Form::open(session, model, id, context)?;
             for step in steps {
                 form.step(step)?;
             }
             Ok(Came::Written(form.save()?))
         }
         Fills::Opens => {
-            let mut form = Form::open(session, id, kind)?;
+            let mut form = Form::open(session, model, id, context)?;
             Ok(Came::Shown(Box::new(form.page()?), Vec::new()))
         }
         Fills::Sent(sent) => {
-            let mut form = Form::empty(session, MOVE, id, kind)?;
+            let mut form = Form::empty(session, model, id, context)?;
             form.back(&sent.state)?;
             form.wide = sent.wide;
             let mut problems = form.take(&sent.fields)?;
@@ -2132,33 +2166,34 @@ pub(crate) fn fill(session: &Session, id: Option<i32>, kind: &str, fills: &Fills
 
 /// The form of a record as it is, which nobody changes there.
 pub(crate) fn look(session: &Session, model: &'static str, id: i32) -> R<Page> {
-    let mut form = Form::empty(session, model, Some(id), "")?;
+    let mut form = Form::empty(session, model, Some(id), &Json::Null)?;
     form.fixed = true;
     form.load()?;
     form.page()
 }
 
-/// Open the form of a move of the company, or of a new one of this type, and do in it
-/// what somebody does. What is written is in the transaction, which is the caller's.
+/// Open the form of a record, or of a new one of the company, and do in it what somebody
+/// does. Without a `context` a move that is there has the one of its type. What is written is in the transaction, which is the caller's.
 ///
 /// # Errors
 ///
 /// What Odoo says, or what of it is not here.
 pub fn on_page(
     tx: &mut postgres::Transaction<'_>,
-    context: crate::Context,
+    who: crate::Context,
     company: i32,
-    id: Option<i32>,
-    kind: &str,
+    (model, id): (&'static str, Option<i32>),
+    context: Json,
     fills: Fills,
 ) -> crate::Done<Came> {
     let action = crate::Action::Form {
+        model,
         ids: id.into_iter().collect(),
         company,
-        kind: kind.to_owned(),
+        context,
         fills,
     };
-    let did = crate::did(tx, context, None, &action, |_, _| {})?;
+    let did = crate::did(tx, who, None, &action, |_, _| {})?;
     Ok(match (did.page, &did.ids[..]) {
         (Some((page, problems)), _) => Came::Shown(Box::new(page), problems),
         (None, [id, ..]) => Came::Written(*id),

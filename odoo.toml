@@ -602,6 +602,7 @@ roots = [
     "account.payment._compute_suitable_payment_token_ids",
     "account.payment._compute_use_electronic_payment_method",
     "account.payment._inverse_memo",
+    "account.payment._onchange_set_payment_token_id",
     "account.payment._search_reconciled_invoice_ids",
     "account.payment.action_cancel",
     "account.payment.action_draft",

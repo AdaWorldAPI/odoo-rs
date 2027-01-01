@@ -80,8 +80,8 @@ buttons of a payment.
 every state, for firms with addresses, bank accounts and tags, and for products of each type
 with variants and prices.
 
-Not here yet: to make or change a payment, a contact or a product, the receipt of a payment, pictures,
-and the counts that lead to other lists.
+Not here yet: to make or change a contact or a product, the receipt of a payment, pictures with
+the code to pay with among them, and the counts that lead to other lists.
 
 ## Buttons
 
@@ -123,7 +123,7 @@ A form is taken only when the browser says that it is from a page of this server
 
 The log has who pressed what on which move and how that ended, by numbers only.
 
-## New moves and editing
+## New moves and payments, and editing
 
 "Neu" above a list and "Bearbeiten" beside the buttons open the form of a move
 (`GET /forms/<company>/<list>/new` or `/<id>`), with the document as it is kept on the
@@ -151,6 +151,11 @@ the name, with up to 300 to choose from. Not there are the fields whose widget i
 of its own: the analytic distribution, tags, and the order of the lines by hand. The
 columns that Odoo's client shows only to who asks for them come with "Alle Spalten". A note with
 more than paragraphs is shown and cannot be changed.
+
+A payment has the form of Odoo in the same way (`harvest/views/account_payment_form.*`), and
+opens with what its list gives a new one: one received from a customer, or one sent to a
+supplier. `FORM_MODEL=account.payment scripts/oracle/form_parity.sh <database>` compares
+what is written with Odoo.
 
 Whoever is made responsible for a move of somebody else is told so by Odoo, with a mail in
 its queue, and so here. One who reads messages in Odoo's inbox is told by `discuss.Store`,

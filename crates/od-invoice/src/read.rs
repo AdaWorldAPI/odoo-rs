@@ -241,6 +241,8 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             changes: false,
             menus: Vec::new(),
         };
+        let none = session.records(&menu.model, &[]);
+        page.makes = wanted.buttons && menu.fills() && may(session, &none, "create")?;
         if menu.model == MOVE {
             open_move(session, menu, wanted, &mut page)?;
         } else if let Some(id) = wanted.open {
@@ -254,7 +256,6 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
 /// Add the move that is open, and what the user may do here.
 fn open_move(session: &Session, menu: &Menu, wanted: &Wanted, page: &mut Page) -> Done<()> {
     let none = session.records(MOVE, &[]);
-    page.makes = wanted.buttons && may(session, &none, "create")?;
     let Some(id) = wanted.open else { return Ok(()) };
     // One that the filters do not find any more, as after a button, stays open.
     let mut one = menu.domain.clone();
@@ -304,11 +305,12 @@ fn open_other(
     page.form = Some(form);
     if wanted.buttons {
         page.buttons = buttons::of_session(session, &found)?;
+        page.changes = model == PAYMENT && may(session, &found, "write")?;
     }
     Ok(())
 }
 
-/// Whether the user may change this move of the company, or make one. One that they may
+/// Whether the user may change this record in the company, or make one of its model. One that they may
 /// not see they cannot change either.
 ///
 /// # Errors
@@ -318,13 +320,13 @@ pub fn fills(
     tx: &mut Transaction<'_>,
     context: Context,
     company: i32,
-    id: Option<i32>,
+    (model, id): (&str, Option<i32>),
 ) -> Done<bool> {
     within(tx, context, Some(company), &[], |session, _| {
         let Some(id) = id else {
-            return Ok(may(session, &session.records(MOVE, &[]), "create")?);
+            return Ok(may(session, &session.records(model, &[]), "create")?);
         };
-        let found = session.found(company, id)?;
+        let found = session.found_of(model, company, id)?;
         Ok(!session.ids(&found)?.is_empty() && may(session, &found, "write")?)
     })
 }

@@ -10,9 +10,9 @@ _action_send_mail	NOT_FOUND	2	-	undeclared
 _avatar_generate_svg	NOT_FOUND	1	-	undeclared
 _build_no_journal_error_msg	ORE	1	addons/account/models/account_journal_dashboard.py:923	-
 _bus_send	NOT_FOUND	7	-	-
-_check_company_domain	BASE+ORM	3	odoo/addons/base/models/res_users.py:169,odoo/orm/models.py:4003	undeclared
+_check_company_domain	BASE+ORM	4	odoo/addons/base/models/res_users.py:169,odoo/orm/models.py:4003	undeclared
 _compute_field_value	MAIL+ORM	1	addons/mail/models/mail_thread.py:481,odoo/orm/models.py:4960	-
-_description_selection	NOT_FOUND	11	-	-
+_description_selection	NOT_FOUND	12	-	-
 _description_string	ORM	1	odoo/orm/fields.py:955	-
 _determine_fields_to_fetch	ORM	2	odoo/orm/models.py:3826	-
 _extend_with_attachments	INSTEAD	1	addons/account/models/account_document_import_mixin.py:282,addons/account/models/account_move.py:4902	a message has no files here

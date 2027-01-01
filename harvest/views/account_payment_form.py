@@ -20,7 +20,6 @@ class IrUiView(models.Model):
             bool(((not payment['show_partner_bank_account'] or payment['partner_type'] != 'customer' or payment['payment_type'] == 'inbound') and (not payment['show_partner_bank_account'] or payment['partner_type'] != 'supplier' or payment['payment_type'] == 'inbound')) and (not payment['show_partner_bank_account'] or payment['payment_type'] == 'outbound')),
             bool((payment['require_partner_bank_account'] and payment['require_partner_bank_account']) and payment['require_partner_bank_account']),
             bool(not payment.get('source_payment_id')),
-            bool(not payment['qr_code']),
             bool(payment['partner_type'] != 'customer'),
             bool(payment['partner_type'] != 'supplier'),
             bool(not payment['show_partner_bank_account'] or payment['partner_type'] != 'customer' or payment['payment_type'] == 'inbound'),

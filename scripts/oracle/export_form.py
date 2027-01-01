@@ -19,8 +19,8 @@ PICTURES = ("image", "contact_image", "x2many_buttons", "statinfo", "boolean_fav
 
 
 def is_unread(field):
-    """ What no page shows or asks for. """
-    return isinstance(field, Image) or field.type in ("properties", "properties_definition")
+    """ What no page shows or asks for: pictures, and the code to pay with that Odoo draws. """
+    return isinstance(field, Image) or str(field) == "account.payment.qr_code" or field.type in ("properties", "properties_definition")
 
 
 # The fields of a form that not everybody gets, by the model.
@@ -164,6 +164,10 @@ def stands(node, conditions, domains, all_of_it, hidden=(), groups=(), caption=N
     found = []
     for child in node:
         if not isinstance(child.tag, str) or child.tag in ("button", "widget", "notebook", "header"):
+            continue
+        # What is around nothing but them has no condition either.
+        fields = [env[conditions.of[0]]._fields.get(field.get("name")) for field in child.iter("field")]
+        if fields and all(field and is_unread(field) for field in fields):
             continue
         within = [*hidden, child.get("invisible")]
         needs = [*groups, *filter(None, [child.get("groups")])]

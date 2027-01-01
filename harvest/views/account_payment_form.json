@@ -188,12 +188,6 @@
    "type": "many2one",
    "fixed": true,
    "hidden": 12
-  },
-  {
-   "name": "qr_code",
-   "type": "html",
-   "fixed": true,
-   "hidden": 13
   }
  ],
  "head": [
@@ -219,7 +213,7 @@
   ],
   [
    "partner_id",
-   14,
+   13,
    6,
    null,
    [],
@@ -234,7 +228,7 @@
   ],
   [
    "partner_id",
-   15,
+   14,
    6,
    null,
    [],
@@ -326,9 +320,9 @@
   ],
   [
    "partner_bank_id",
-   16,
+   15,
    null,
-   17,
+   16,
    [],
    [
     [
@@ -341,9 +335,9 @@
   ],
   [
    "partner_bank_id",
-   18,
-   null,
    17,
+   null,
+   16,
    [],
    [
     [
@@ -356,9 +350,9 @@
   ],
   [
    "partner_bank_id",
-   19,
+   18,
    null,
-   17,
+   16,
    [],
    [
     [
@@ -377,16 +371,6 @@
    [],
    [],
    1,
-   null
-  ],
-  [
-   "qr_code",
-   13,
-   null,
-   null,
-   [],
-   [],
-   null,
    null
   ]
  ],

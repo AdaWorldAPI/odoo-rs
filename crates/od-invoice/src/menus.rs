@@ -8,7 +8,7 @@ use ruff_python_polyfill::{ops, Args, Dict, Exc, Host as _, Value, R};
 use serde_json::{json, Value as Json};
 
 use crate::periods::Period;
-use crate::{Session, MOVE};
+use crate::{form, Session, MOVE, PAYMENT};
 
 const SAID: &str = include_str!("../../../harvest/views/menus.tsv");
 
@@ -183,6 +183,12 @@ fn filled(domain: &Json, text: &str, user: i32) -> Json {
 }
 
 impl Menu {
+    /// Whether the form of its records is filled in here.
+    #[must_use]
+    pub fn fills(&self) -> bool {
+        self.makes.is_some() || self.model == PAYMENT
+    }
+
     /// The context in which the client asks for the list.
     pub(crate) fn context(&self, session: &Session) -> R {
         let mut all = Dict::default();
@@ -285,15 +291,20 @@ pub fn model(menu: &str) -> Result<Option<String>, String> {
     Ok(of.map(|menu| menu.model))
 }
 
-/// The type of a new move that somebody makes from this list, if they can.
+/// The context of the form of a new record that somebody makes from this list, and nothing
+/// where there is no such form here.
 ///
 /// # Errors
 ///
 /// When the table is not one of lists.
-pub fn makes(menu: &str) -> Result<Option<String>, String> {
+pub fn makes(menu: &str) -> Result<Option<Json>, String> {
     let menus = said("en_US").map_err(|e| e.to_string())?;
     let of = menus.into_iter().find(|known| known.name == menu);
-    Ok(of.and_then(|menu| menu.makes))
+    Ok(of.and_then(|menu| match &*menu.model {
+        MOVE => menu.makes.as_deref().map(form::of_type),
+        PAYMENT => Some(menu.context),
+        _ => None,
+    }))
 }
 
 /// The lists that find moves of a type, the ones first that are for some types only.

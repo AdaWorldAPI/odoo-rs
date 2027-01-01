@@ -298,6 +298,7 @@ CALLEE_NOT_NAMED	odoo::account.payment::_compute_use_electronic_payment_method
 CALLEE_NOT_NAMED	odoo::account.payment::_create_payment_transaction
 CALLEE_NOT_NAMED	odoo::account.payment::_fetch_duplicate_reference
 CALLEE_NOT_NAMED	odoo::account.payment::_generate_journal_entry
+CALLEE_NOT_NAMED	odoo::account.payment::_onchange_set_payment_token_id
 CALLEE_NOT_NAMED	odoo::account.payment::_synchronize_to_moves
 CALLEE_NOT_NAMED	odoo::account.payment::action_cancel
 CALLEE_NOT_NAMED	odoo::account.payment::create

@@ -1,4 +1,4 @@
-# Fills in the form of moves, new ones and some that are there, with Odoo's own stand-in
+# Fills in the form of moves, or with FORM_MODEL=account.payment of payments, new ones and some that are there, with Odoo's own stand-in
 # for its client, `odoo.tests.Form`, and writes them, a transaction each. Prints what was
 # done as od-edit takes it, after `EDIT `, with Odoo's message as one item more where it
 # refused it.
@@ -18,6 +18,19 @@ from odoo.tests.form import Form, O2MProxy
 
 # No mail leaves, as with od-edit: it stays in the queue.
 type(env["mail.mail"]).send_after_commit = lambda self: None
+
+
+def at_the_end(self, clear=type(env).clear):
+    """ `Form` empties the cache when it has saved, before what Odoo does at the end of the
+    transaction. A request of its client does not: what was changed is then noted with the
+    values that are still there. An amount that is computed would be computed again, and
+    rounded with the currency that the record has got. """
+    if self.cr.precommit:
+        self.cr.flush()
+    clear(self)
+
+
+type(env).clear = at_the_end
 rng = random.Random(int(os.environ["FORM_SEED"]))
 user = int(os.environ["FORM_USER"])
 if user != 1:
@@ -193,7 +206,7 @@ def fill(form, company, steps):
         form.invoice_date = "2026-12-15"
 
 
-def attempt(act, printed):
+def attempt(act, printed, is_new):
     """ Do it in a transaction of its own. What the client itself would not send is not
     printed. """
     before = sequences()
@@ -226,7 +239,7 @@ def attempt(act, printed):
             return None
         why = [e.args[0] if isinstance(e, RedirectWarning) else str(e)]
     print("EDIT " + json.dumps([*printed, *why]))
-    counts["refused" if why else "done", "new" if "company" in printed[1] else "there"] += 1
+    counts["refused" if why else "done", "new" if is_new else "there"] += 1
     return done
 
 
@@ -247,17 +260,85 @@ def write(move, kind, company):
         return form.save().id
 
     on = {"id": move.id, "type": kind} if move else {"company": company.id, "type": kind}
-    return attempt(act, ["form", on, steps])
+    return attempt(act, ["form", on, steps], not move)
+
+
+def paid(form, company, steps):
+    """ Some fields of a payment, one after the other. """
+    for _ in range(rng.choice([2, 4, 6, 9])):
+        bank = {"partner_bank_id": form.available_partner_bank_ids.ids, "journal_id": form.available_journal_ids.ids, "payment_method_line_id": form.available_payment_method_line_ids.ids}
+        relations = {
+            "partner_id": ("res.partner", ["|", ("company_id", "=", False), ("company_id", "parent_of", company.ids), "|", ("parent_id", "=", False), ("is_company", "=", True)]),
+            "currency_id": ("res.currency", []),
+            **{name: (env["account.payment"]._fields[name].comodel_name, [("id", "in", ids)]) for name, ids in bank.items()},
+        }
+        values = {
+            "amount": lambda: rng.choice([0.0, 100.0, 12.34, 1234.567]),
+            "date": lambda: rng.choice(DAYS),
+            "memo": lambda: rng.choice(["R-1", "A & <b>", False]),
+            "payment_type": lambda: rng.choice(["inbound", "outbound"]),
+        }
+        name = rng.choice(["partner_id", "amount", "amount", *relations, *values])
+        if not may_pay(form, name):
+            continue
+        if name in values:
+            value = given = values[name]()
+        elif name in ("partner_id", "partner_bank_id") and not form._get_modifier(name, "required") and rng.random() < 0.2:
+            value, given = False, env[relations[name][0]]
+        elif given := one_of(*relations[name], company):
+            value = given.id
+        else:
+            continue
+        steps.append({"set": [name, value]})
+        setattr(form, name, given)
+
+
+def may_pay(form, name):
+    # The view has it twice. One is hidden and could be changed, which this stand-in goes
+    # by, and the other is there for who may see currencies, as long as it is a draft.
+    if name == "currency_id" and (form.state != "draft" or not env.user.has_group("base.group_multi_currency")):
+        return False
+    return name in form._view["fields"] and not form._get_modifier(name, "readonly") and not form._get_modifier(name, "invisible")
+
+
+# What the lists of the menu give the form of a new one.
+CONTEXTS = [
+    {"default_payment_type": way, "default_partner_type": of, "default_move_journal_types": ["bank", "cash"], "display_account_trust": True}
+    for way, of in (("inbound", "customer"), ("outbound", "supplier"))
+]
+
+
+def write_payment(payment, context, company):
+    steps = []
+
+    def act():
+        form = Form(payment.with_context(allowed_company_ids=company.ids, **context), view="account.view_account_payment_form")
+        paid(form, company, steps)
+        env.cr.flush()
+        env.invalidate_all()
+        return form.save().id
+
+    on = {"model": "account.payment", "context": context, "company": company.id, **({"id": payment.id} if payment else {})}
+    return attempt(act, ["form", on, steps], not payment)
 
 
 companies = env.user.company_ids if user != 1 else env["res.company"].sudo().search([])
 companies = companies.filtered(lambda company: env["account.journal"].sudo().search_count([("company_id", "=", company.id)]))
-there = env["account.move"].sudo().search([("company_id", "in", companies.ids)], order="id")
-for _ in range(int(os.environ["FORM_CASES"])):
-    company = rng.choice(list(companies))
-    made = write(env["account.move"], rng.choice(NEW), company)
-    some = [move for move in [env["account.move"].browse(made or ()), rng.choice(list(there)) if there else None] if move]
-    for move in some:
-        if rng.random() < 0.6:
-            write(move, move.sudo().move_type, move.sudo().company_id)
+if os.environ.get("FORM_MODEL") == "account.payment":
+    there = env["account.payment"].sudo().search([("company_id", "in", companies.ids)], order="id")
+    for _ in range(int(os.environ["FORM_CASES"])):
+        company = rng.choice(list(companies))
+        made = write_payment(env["account.payment"], rng.choice(CONTEXTS), company)
+        for payment in [env["account.payment"].browse(made or ()), rng.choice(list(there)) if there else None]:
+            if payment and rng.random() < 0.6:
+                write_payment(payment, rng.choice(CONTEXTS), payment.sudo().company_id)
+else:
+    there = env["account.move"].sudo().search([("company_id", "in", companies.ids)], order="id")
+    for _ in range(int(os.environ["FORM_CASES"])):
+        company = rng.choice(list(companies))
+        made = write(env["account.move"], rng.choice(NEW), company)
+        some = [move for move in [env["account.move"].browse(made or ()), rng.choice(list(there)) if there else None] if move]
+        for move in some:
+            if rng.random() < 0.6:
+                write(move, move.sudo().move_type, move.sudo().company_id)
 print("FILLED", dict(counts))
