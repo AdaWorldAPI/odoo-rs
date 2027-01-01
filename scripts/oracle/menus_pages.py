@@ -12,7 +12,8 @@ from lxml import html
 said, conf, user, cookie, address = sys.argv[1:]
 wanted = next(of for of in map(json.loads, open(said)) if of["user"] == int(user))
 shelves = dict(line.strip().removeprefix("shelf=").split("|")[::-1] for line in open(conf) if line.startswith("shelf="))
-differences = cells = asked = of_lines = 0
+does = {tuple(line.strip().removeprefix("do=").split("|")) for line in open(conf) if line.startswith("do=")}
+differences = cells = asked = of_lines = of_fields = 0
 
 
 def differ(what, odoo, here):
@@ -35,6 +36,22 @@ def text(node):
     return " ".join(node.text_content().split())
 
 
+def compare_card(what, model, wanted, shown):
+    """ The whole form of a payment or a contact: parts, lists and buttons. """
+    global of_fields
+    plain = lambda cells: [" ".join(str(cell).split()) for cell in cells]
+    shown = html.fromstring("<section/>") if shown is None else shown
+    parts = [[text(part.find(".//h2")), [[text(field.find("dt")), text(field.find("dd"))] for field in part.iterfind(".//dl/div")]] for part in shown.iterfind(".//section[@class='ogar-fieldview']")]
+    lists = [{"caption": text(of.find("summary")), "columns": [text(cell) for cell in of.iterfind(".//thead//th")], "lines": [[text(cell) for cell in row.iterfind("td")] for row in of.iterfind(".//tbody/tr")]} for of in shown.iterfind(".//details[@class='lines']")]
+    wanted_parts = [[" ".join(title.split()), [plain(field) for field in fields]] for title, fields in wanted["parts"]]
+    differ(f"the parts of {what}", [title for title, _ in wanted_parts], [title for title, _ in parts])
+    for (title, fields), (_, others) in zip(wanted_parts, parts):
+        differ(f"{title} of {what}", fields, others)
+        of_fields += len(fields)
+    differ(f"the lists of {what}", [{"caption": of["caption"], "columns": of["columns"], "lines": [plain(line) for line in of["lines"]]} for of in wanted["lists"]], lists)
+    differ(f"the buttons of {what}", [caption for method, caption in wanted["buttons"] if (model, method) in does], [text(button) for button in shown.iterfind(".//div[@class='deeds']//button")])
+
+
 start = f"/moves/{wanted['company']}/"
 for name, word in shelves.items():
     here = next((of for of in wanted["lists"] if of["name"] == name), None)
@@ -46,6 +63,9 @@ for name, word in shelves.items():
     differ("the menu", [[of["section"], of["caption"], start + shelves[of["name"]]] for of in wanted["lists"]], menu)
     title = first.find(".//h1")
     makes = title.find("a[@class='make']")
+    # Only moves are made and changed on the pages.
+    of_moves = here["model"] == "account.move"
+    here["makes"] &= of_moves
     differ(f"who makes one from {name}", here["makes"], makes is not None)
     status_of_new, _ = page(f"/forms/{wanted['company']}/{word}/new")
     differ(f"who has a new form from {name}", 200 if here["makes"] else 404, status_of_new)
@@ -65,7 +85,7 @@ for name, word in shelves.items():
         differ(f"the columns of {name}", here["columns"], [text(cell) for cell in first.iterfind(".//thead//th")])
     odoo = [[line[0], *(" ".join(cell.split()) for cell in line[1:])] for line in here["lines"]]
     # A draft without a number would have nothing to click on.
-    odoo = [[line[0], line[1] or "Entwurf", *line[2:]] for line in odoo]
+    odoo = [[line[0], line[1] or "Entwurf", *line[2:]] for line in odoo] if of_moves else odoo
     differ(f"which moves {name} has", [line[0] for line in odoo], [line[0] for line in lines])
     differ(f"what {name} is searched by", here["search"], first.find(".//form[@class='search']/input[@type='search']").get("placeholder"))
     ways = []
@@ -80,7 +100,12 @@ for name, word in shelves.items():
         differ(f"what {name} finds with {chosen} and {looked!r}", ids, found)
         asked += 1
     for id, tabs, changes in here["opened"]:
-        _, half = page(f"{start}{word}?open={id}")
+        status, half = page(f"{start}{word}?open={id}")
+        differ(f"whether {id} of {name} opens", 200, status)
+        if not of_moves:
+            if half is not None:
+                compare_card(f"{name} {id}", here["model"], tabs, half.find(".//section[@class='preview card']"))
+            continue
         edit = [] if half is None else [a for a in half.iterfind(".//div[@class='deeds']/a") if a.get("href").startswith("/forms/")]
         differ(f"who changes {id}", changes, len(edit) == 1)
         status, _ = page(f"/forms/{wanted['company']}/{word}/{id}")
@@ -103,5 +128,5 @@ for name, word in shelves.items():
     for one, other in zip(odoo, lines):
         differ(f"{name}, move {one[0]}", one, other)
         cells += len(one) - 1
-print(f"user {user} in {wanted['language']}: {len(wanted['lists'])} lists, {cells} cells, {asked} times narrowed, {of_lines} lines of moves, {differences} differences")
+print(f"user {user} in {wanted['language']}: {len(wanted['lists'])} lists, {cells} cells, {asked} times narrowed, {of_lines} lines of moves, {of_fields} fields of others, {differences} differences")
 sys.exit(differences > 0)

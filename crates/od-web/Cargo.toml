@@ -17,6 +17,7 @@ od-ontology = { path = "../od-ontology", features = ["fieldmask"] }
 web-login = { git = "https://github.com/AdaWorldAPI/openproject-nexgen-rs", branch = "main", features = ["reqwest", "axum"] }
 ogar-auth = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 ogar-rbac = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
+ogar-vocab = { git = "https://github.com/AdaWorldAPI/OGAR", branch = "main" }
 lance-graph-contract = { git = "https://github.com/AdaWorldAPI/lance-graph", branch = "main" }
 
 # The zones of a page, its colours, and the fields of a record.

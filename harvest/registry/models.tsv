@@ -71,12 +71,15 @@ mail.scheduled.message	id					mail_scheduled_message			base
 mail.template	user_id, name, id	name	active			mail_template			base mail.render.mixin template.reset.mixin	{"model":["_onchange_model"]}
 mail.tracking.value	id DESC	field_id				mail_tracking_value			base	
 payment.link.wizard	id			1		payment_link_wizard			base	
+payment.method	active desc, sequence, name	name	active			payment_method			base	{"provider_ids":["_onchange_provider_ids_warn_before_attaching_payment_method","_onchange_warn_before_disabling_tokens"],"active":["_onchange_warn_before_disabling_tokens"],"support_tokenization":["_onchange_warn_before_disabling_tokens"]}
 payment.provider	module_state, state desc, sequence, name	name				payment_provider			base	{"company_id":["_onchange_company_block_if_existing_transactions"],"state":["_onchange_state_switch_is_published","_onchange_state_warn_before_disabling_tokens"]}
 payment.token	partner_id, id desc		active			payment_token			base	
 payment.transaction	id desc	reference				payment_transaction			base	
 product.attribute	sequence, id	name	active			product_attribute			base	{"display_type":["_onchange_display_type"]}
 product.attribute.value	attribute_id, sequence, id	name	active			product_attribute_value			base	
 product.category	complete_name	complete_name				product_category			base mail.thread	
+product.pricelist	sequence, id, name	name	active			product_pricelist			base mail.activity.mixin mail.thread	
+product.pricelist.item	applied_on, min_quantity desc, categ_id desc, id desc	name				product_pricelist_item			base	{"base":["_onchange_base"],"base_pricelist_id":["_onchange_base_pricelist_id"],"compute_price":["_onchange_compute_price"],"display_applied_on":["_onchange_display_applied_on"],"price_round":["_onchange_price_round"],"product_id":["_onchange_product_id","_onchange_rule_content"],"product_tmpl_id":["_onchange_product_tmpl_id","_onchange_rule_content"],"categ_id":["_onchange_rule_content"],"date_start":["_onchange_validity_period"],"date_end":["_onchange_validity_period"]}
 product.product	default_code, name, id	name	active			product_product			base mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"uom_id":["_onchange_uom_id"],"lst_price":["_set_product_lst_price"]}
 product.supplierinfo	sequence, min_qty DESC, price, id	partner_id				product_supplierinfo			base	{"product_tmpl_id":["_onchange_product_tmpl_id"]}
 product.template	is_favorite desc, name	name	active			product_template			base image.mixin mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"type":["_onchange_type"],"uom_id":["_onchange_uom_id"]}
@@ -92,7 +95,7 @@ res.currency	active desc, name	name	active			res_currency			base
 res.currency.rate	name desc, id	name				res_currency_rate			base	{"company_rate":["_inverse_company_rate","_onchange_rate_warning"],"inverse_company_rate":["_inverse_inverse_company_rate"]}
 res.groups	privilege_id, sequence, name, id	full_name				res_groups			base bus.listener.mixin	
 res.lang	active desc,name	name	active			res_lang			base	{"time_format":["_onchange_format"],"date_format":["_onchange_format"]}
-res.partner	complete_name ASC, id DESC	name	active			res_partner			avatar.mixin base bus.listener.mixin format.address.mixin format.vat.label.mixin image.mixin mail.activity.mixin mail.thread mail.thread.blacklist mail.thread.phone properties.base.definition.mixin	{"parent_id":["_onchange_company_id","onchange_parent_id"],"company_id":["_onchange_company_id","_onchange_phone_validation"],"country_id":["_onchange_country_id","_onchange_phone_validation"],"phone":["_onchange_phone_validation"],"state_id":["_onchange_state"],"company_type":["onchange_company_type"],"zip":[""]}
+res.partner	?complete_name ASC, id DESC	name	active			res_partner			avatar.mixin base bus.listener.mixin format.address.mixin format.vat.label.mixin image.mixin mail.activity.mixin mail.thread mail.thread.blacklist mail.thread.phone properties.base.definition.mixin	{"parent_id":["_onchange_company_id","onchange_parent_id"],"company_id":["_onchange_company_id","_onchange_phone_validation"],"country_id":["_onchange_country_id","_onchange_phone_validation"],"phone":["_onchange_phone_validation"],"state_id":["_onchange_state"],"company_type":["onchange_company_type"],"zip":[""]}
 res.partner.bank	sequence, id	acc_number	active			res_partner_bank			base mail.activity.mixin mail.thread	
 res.partner.category	name, id	name	active			res_partner_category			base	
 res.users	name, login	name	active			res_users			base bus.listener.mixin	{"role":["_onchange_role"],"login":["on_change_login"],"parent_id":["onchange_parent_id"]}

@@ -9,7 +9,7 @@ use serde_json::{json, Value as Json};
 
 use crate::buttons::Answer;
 use crate::form::Fills;
-use crate::{Action, Bank, Given, Line, Press};
+use crate::{Action, Bank, Given, Line, Press, MOVE, PAYMENT};
 
 fn id(of: &Json) -> Option<i32> {
     i32::try_from(of.as_i64()?).ok()
@@ -38,6 +38,7 @@ impl Action {
     ///   `["delete", id]`.
     /// - `["post", [ids]]`, and so `reset`, `cancel`, `unlink`, and of journal
     ///   items `reconcile` and `unreconcile`.
+    /// - `["press", {"payment": id}, "action_post"]`: a button of the form of a payment.
     /// - `["press", id, "action_post"]`: a button of the form of a move, and with
     ///   `{"ignore_abnormal_amount": true}` or `{}` after it the window that asks
     ///   first is confirmed, with this box ticked or none. With
@@ -70,8 +71,11 @@ impl Action {
             return Self::parse_bank(kind, of.get(2)?, of.get(3)?);
         }
         if first.as_str() == Some("press") {
+            let on = of.get(1)?;
+            let payment = on.get("payment");
             return Some(Self::Button {
-                id: id(of.get(1)?)?,
+                on: if payment.is_some() { PAYMENT } else { MOVE },
+                id: id(payment.unwrap_or(on))?,
                 name: of.get(2)?.as_str()?.to_owned(),
                 answer: match of.get(3) {
                     Some(Json::Object(of)) if of.contains_key("steps") => {

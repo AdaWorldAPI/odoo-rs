@@ -965,6 +965,11 @@
 {"s":"odoo:product_category","p":"has_callback","o":"depends:odoo:stock/product_category._compute_total_route_ids","f":0.95,"c":0.9}
 {"s":"odoo:product_category","p":"has_callback","o":"ondelete:odoo:delivery/product_category._unlink_except_delivery_category","f":0.95,"c":0.9}
 {"s":"odoo:stock_account/product_category.write","p":"virtually_overrides","o":"odoo:product_category.write","f":0.95,"c":0.9}
+{"s":"odoo:product_pricelist","p":"has_callback","o":"constrains:odoo:website_sale/product_pricelist._check_websites_in_company","f":0.95,"c":0.9}
+{"s":"odoo:loyalty/product_pricelist.action_archive","p":"virtually_overrides","o":"odoo:product_pricelist.action_archive","f":0.95,"c":0.9}
+{"s":"odoo:website_sale/product_pricelist.create","p":"virtually_overrides","o":"odoo:product_pricelist.create","f":0.95,"c":0.9}
+{"s":"odoo:website_sale/product_pricelist.unlink","p":"virtually_overrides","o":"odoo:product_pricelist.unlink","f":0.95,"c":0.9}
+{"s":"odoo:website_sale/product_pricelist.write","p":"virtually_overrides","o":"odoo:product_pricelist.write","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"constrains:odoo:website_sale/product_product._check_base_unit_count","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"constrains:odoo:event_product/product_product._check_event_ticket_service_tracking","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"constrains:odoo:l10n_tr_nilvera_einvoice_extended/product_product._check_l10n_tr_ctsp_number","f":0.95,"c":0.9}
@@ -991,6 +996,8 @@
 {"s":"odoo:product_product","p":"has_callback","o":"onchange:odoo:stock/product_product._onchange_tracking","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"onchange:odoo:sale/product_product._onchange_type","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"onchange:odoo:event_booth_sale/product_product._onchange_type_event_booth","f":0.95,"c":0.9}
+{"s":"odoo:product_margin/product_product._read_group","p":"virtually_overrides","o":"odoo:product_product._read_group","f":0.95,"c":0.9}
+{"s":"odoo:product_margin/product_product._read_group_select","p":"virtually_overrides","o":"odoo:product_product._read_group_select","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"ondelete:odoo:point_of_sale/product_product._unlink_except_active_pos_session","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"ondelete:odoo:loyalty/product_product._unlink_except_loyalty_products","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"ondelete:odoo:sale_timesheet/product_product._unlink_except_master_data","f":0.95,"c":0.9}
@@ -1305,11 +1312,9 @@
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:l10n_tr_nilvera/res_partner._compute_nilvera_customer_alias_id","f":0.95,"c":0.9}
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:purchase_stock/res_partner._compute_on_time_rate","f":0.95,"c":0.9}
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:website_crm_partner_assign/res_partner._compute_partner_weight","f":0.95,"c":0.9}
-{"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:payment/res_partner._compute_payment_token_count","f":0.95,"c":0.9}
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:l10n_fr_pdp/res_partner._compute_pdp_verification_display_state","f":0.95,"c":0.9}
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:base_vat/res_partner._compute_perform_vies_validation","f":0.95,"c":0.9}
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:point_of_sale/res_partner._compute_pos_contact_address","f":0.95,"c":0.9}
-{"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:product/res_partner._compute_product_pricelist","f":0.95,"c":0.9}
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:website_slides/res_partner._compute_slide_channel_company_count","f":0.95,"c":0.9}
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:event/res_partner._compute_static_map_url","f":0.95,"c":0.9}
 {"s":"odoo:res_partner","p":"has_callback","o":"depends:odoo:event/res_partner._compute_static_map_url_is_valid","f":0.95,"c":0.9}

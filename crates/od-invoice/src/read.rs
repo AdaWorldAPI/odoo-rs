@@ -1,8 +1,8 @@
-//! What a page shows of moves: a list of them, the fields of one, and its
-//! document. Nothing is written, and all of it is read as the user of the
+//! What a page shows of moves, payments and contacts: a list of them, the fields of one,
+//! and the document of a move. Nothing is written, and all of it is read as the user of the
 //! [`Context`], with Odoo's access rights and record rules.
 //!
-//! What is asked of moves is asked by address ([`behaviour`](crate::behaviour)):
+//! What is asked of them is asked by address ([`behaviour`](crate::behaviour)):
 //! ON is the class with the records of it that were found, DO the arm. When a
 //! page is asked for is the caller's business.
 
@@ -15,7 +15,7 @@ use crate::buttons::{self, Button};
 use crate::lines::{self, Tab};
 use crate::menus::{self, Menu};
 use crate::print;
-use crate::{within, Context, Done, Session, MOVE};
+use crate::{form, within, Context, Done, Session, MOVE, PARTNER, PAYMENT};
 
 /// Odoo's report of an invoice.
 const REPORT: &str = "account.account_invoices";
@@ -93,12 +93,14 @@ pub fn list(
     range: (u32, u32),
 ) -> Done<Listed> {
     within(tx, context, Some(company), &[], |session, _| {
-        listed(session, domain, fields, range)
+        listed(session, &session.records(MOVE, &[]), domain, fields, range)
     })
 }
 
+/// Of the model of `records`, in their context.
 fn listed(
     session: &Session,
+    records: &Value,
     domain: &Json,
     fields: &[&str],
     (offset, limit): (u32, u32),
@@ -107,16 +109,21 @@ fn listed(
         .pos(session.argument(domain)?)
         .kw("offset", Value::Int(offset.into()))
         .kw("limit", Value::Int(limit.into()));
-    let found = session.act_at(&session.records(MOVE, &[]), at::MOVE_SEARCH, found)?;
-    let fields = labels(session, MOVE, fields)?;
-    let ids = session.ids(&found)?;
-    let row = |id: &i32| shown(session, *id, &fields);
-    let rows = ids.iter().map(row).collect::<R<_>>()?;
+    let found = session.search(records, found)?;
+    let Value::Records(found) = &found else {
+        return Err(unexpected("records", &found).into());
+    };
+    let fields = labels(session, &found.model, fields)?;
+    let row = |id: &i64| {
+        let one = Value::records(&found.model, vec![*id], std::rc::Rc::clone(&found.env));
+        shown(session, &one, &fields)
+    };
+    let rows = found.ids.iter().map(row).collect::<R<_>>()?;
     let labels = fields.into_iter().map(|of| of.label).collect();
     Ok(Listed { labels, rows })
 }
 
-/// What a page of moves is asked for.
+/// What a page is asked for.
 #[derive(Debug, Clone)]
 pub struct Wanted {
     pub company: i32,
@@ -130,20 +137,23 @@ pub struct Wanted {
     pub columns: Vec<String>,
     /// From where, and how many.
     pub range: (u32, u32),
-    /// One of them with its form.
+    /// One of them with its form: of a move with these fields, and of something else with
+    /// those of Odoo's form that are among them.
     pub open: Option<i32>,
     pub form: Vec<String>,
     /// Whether the buttons of that one are wanted too.
     pub buttons: bool,
 }
 
-/// A page of moves: a list, one of them, and what can be done with it.
+/// A page: a list, one of them, and what can be done with it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Page {
     /// The lists that the user has in Odoo's menu.
     pub menus: Vec<Menu>,
     pub listed: Listed,
     pub open: Option<Listed>,
+    /// The form of one that is no move.
+    pub form: Option<form::Page>,
     /// The tabs with the lines of that one.
     pub tabs: Vec<Tab>,
     pub buttons: Vec<Button>,
@@ -205,54 +215,87 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
             .collect();
         let fields: Vec<&str> = columns.iter().map(|of| &*of.field).collect();
         let domain = menu.finds(wanted.filters.as_deref(), &wanted.search, context.user);
-        let mut listed = listed(session, &domain, &fields, wanted.range)?;
+        let records = session.records(&menu.model, &[]);
+        let records = session.with_context(&records, &menu.context(session)?)?;
+        let mut listed = listed(session, &records, &domain, &fields, wanted.range)?;
         // A list can call a field something else than its form does.
         for (label, column) in listed.labels.iter_mut().zip(columns) {
             label.text.clone_from(&column.caption);
         }
-        let mut open = None;
-        if let Some(id) = wanted.open {
-            // One that the filters do not find any more, as after a button, stays open.
-            let mut one = menu.domain.clone();
-            if let Json::Array(all) = &mut one {
-                all.push(serde_json::json!({ "tuple": ["id", "=", id] }));
-            }
-            let form: Vec<&str> = wanted.form.iter().map(String::as_str).collect();
-            let one = self::listed(session, &one, &form, (0, 1))?;
-            open = Some(one).filter(|one| !one.rows.is_empty());
-        }
-        let buttons = match (&open, wanted.open) {
-            (Some(_), Some(id)) if wanted.buttons => {
-                buttons::of_session(session, wanted.company, id)?
-            }
-            _ => Vec::new(),
-        };
-        let tabs = match (&open, wanted.open) {
-            (Some(_), Some(id)) => lines::of_session(session, &session.records(MOVE, &[id]))?,
-            _ => Vec::new(),
-        };
-        let electronic = match (&open, wanted.open) {
-            (Some(_), Some(id)) => has_electronic(session, &session.records(MOVE, &[id]))?,
-            _ => false,
-        };
-        let makes = wanted.buttons && may(session, &session.records(MOVE, &[]), "create")?;
-        let changes = match (&open, wanted.open) {
-            (Some(_), Some(id)) if wanted.buttons => {
-                may(session, &session.records(MOVE, &[id]), "write")?
-            }
-            _ => false,
-        };
-        Ok(Some(Page {
-            makes,
-            changes,
-            menus,
+        let mut page = Page {
             listed,
-            open,
-            tabs,
-            buttons,
-            electronic,
-        }))
+            open: None,
+            form: None,
+            tabs: Vec::new(),
+            buttons: Vec::new(),
+            electronic: false,
+            makes: false,
+            changes: false,
+            menus: Vec::new(),
+        };
+        if menu.model == MOVE {
+            open_move(session, menu, wanted, &mut page)?;
+        } else if let Some(id) = wanted.open {
+            open_other(session, &menu.model, id, wanted, &mut page)?;
+        }
+        page.menus = menus;
+        Ok(Some(page))
     })
+}
+
+/// Add the move that is open, and what the user may do here.
+fn open_move(session: &Session, menu: &Menu, wanted: &Wanted, page: &mut Page) -> Done<()> {
+    let none = session.records(MOVE, &[]);
+    page.makes = wanted.buttons && may(session, &none, "create")?;
+    let Some(id) = wanted.open else { return Ok(()) };
+    // One that the filters do not find any more, as after a button, stays open.
+    let mut one = menu.domain.clone();
+    if let Json::Array(all) = &mut one {
+        all.push(serde_json::json!({ "tuple": ["id", "=", id] }));
+    }
+    let form: Vec<&str> = wanted.form.iter().map(String::as_str).collect();
+    let one = listed(session, &none, &one, &form, (0, 1))?;
+    if one.rows.is_empty() {
+        return Ok(());
+    }
+    page.open = Some(one);
+    let record = session.records(MOVE, &[id]);
+    if wanted.buttons {
+        page.buttons = buttons::of_session(session, &session.found(wanted.company, id)?)?;
+    }
+    page.tabs = lines::of_session(session, &record)?;
+    page.electronic = has_electronic(session, &record)?;
+    page.changes = wanted.buttons && may(session, &record, "write")?;
+    Ok(())
+}
+
+/// Add the payment or the contact that is open.
+fn open_other(
+    session: &Session,
+    model: &str,
+    id: i32,
+    wanted: &Wanted,
+    page: &mut Page,
+) -> Done<()> {
+    let known = [PAYMENT, PARTNER].into_iter().find(|known| *known == model);
+    let Some(model) = known else { return Ok(()) };
+    let found = session.found_of(model, wanted.company, id)?;
+    if session.ids(&found)?.is_empty() {
+        return Ok(());
+    }
+    let mut form = form::look(session, model, id)?;
+    let may_see = |name: &String| wanted.form.contains(name);
+    form.head.retain(|field| may_see(&field.name));
+    form.lists.retain(|list| may_see(&list.name));
+    for (_, fields) in &mut form.more {
+        fields.retain(|field| may_see(&field.name));
+    }
+    form.more.retain(|(_, fields)| !fields.is_empty());
+    page.form = Some(form);
+    if wanted.buttons {
+        page.buttons = buttons::of_session(session, &found)?;
+    }
+    Ok(())
 }
 
 /// Whether the user may change this move of the company, or make one. One that they may
@@ -443,6 +486,7 @@ pub(crate) fn labels(session: &Session, model: &str, fields: &[&str]) -> R<Vec<N
                 _ => None,
             },
             at_least: of.get(&Value::str("min_display_digits")).and_then(count),
+            own_digits: false,
         })
     };
     fields.iter().map(one).collect()
@@ -459,6 +503,8 @@ pub(crate) struct Named {
     /// How many digits a number has after its point, or how many at least.
     digits: Option<usize>,
     at_least: Option<usize>,
+    /// Whether an amount keeps these, and has not those of its currency.
+    own_digits: bool,
 }
 
 fn count(of: &Value) -> Option<usize> {
@@ -469,6 +515,13 @@ fn count(of: &Value) -> Option<usize> {
 }
 
 impl Named {
+    /// A view shows this number as an amount in the currency of that field.
+    pub(crate) fn as_money(&mut self, currency: &str, own_digits: bool) {
+        "monetary".clone_into(&mut self.label.kind);
+        currency.clone_into(&mut self.currency);
+        self.own_digits = own_digits;
+    }
+
     /// A number as `formatFloat` of Odoo's client has it: with the digits of the field, or
     /// as many as it takes, up to six. A half goes away from zero, which `formatLang` does
     /// not do by itself.
@@ -534,9 +587,18 @@ pub(crate) fn show_value(
             };
             of.ids.iter().map(one).collect::<R<Vec<_>>>()?.join(", ")
         }
-        Value::Float(_) if of.label.kind == "monetary" => {
+        Value::Float(number) if of.label.kind == "monetary" => {
             let currency = currency()?;
             match ops::truth(&currency)? {
+                true if of.own_digits => {
+                    // As `formatCurrency` of Odoo's client has it.
+                    let part = |name| text(&ops::attr(&session.ctx, &currency, name)?);
+                    let (amount, symbol) = (of.number(session, *number)?, part("symbol")?);
+                    match &*part("position")? {
+                        "after" => format!("{amount}\u{a0}{symbol}"),
+                        _ => format!("{symbol}\u{a0}{amount}"),
+                    }
+                }
                 true => {
                     let amount = Args::new().pos(value.clone());
                     text(&session.call(&currency, "format", amount)?)?
@@ -562,11 +624,11 @@ pub(crate) fn show_value(
     })
 }
 
-fn shown(session: &Session, id: i32, fields: &[Named]) -> R<Row> {
-    let record = session.records(MOVE, &[id]);
-    let values = fields.iter().map(|of| show(session, &record, of));
+fn shown(session: &Session, record: &Value, fields: &[Named]) -> R<Row> {
+    let ids = session.ids(record)?;
+    let values = fields.iter().map(|of| show(session, record, of));
     Ok(Row {
-        id,
+        id: ids.first().copied().unwrap_or_default(),
         values: values.collect::<R<_>>()?,
     })
 }

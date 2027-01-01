@@ -123,11 +123,17 @@ async fn a_button_is_for_those_who_may_act() {
     for uri in [
         "/moves/1/customers/3/unlink",
         "/moves/1/customers/3/_post",
+        // A button is one of the form that the list leads to.
+        "/moves/1/customers/3/mark_as_sent",
+        "/moves/1/customer-payments/3/button_draft",
+        "/moves/1/customer-contacts/3/action_post",
         "/moves/1/nonsense/3/action_post",
     ] {
         let answer = status(uri, acts.clone(), "same-origin").await;
         assert_eq!(answer, StatusCode::NOT_FOUND, "{uri}");
     }
+    let of_payment = "/moves/1/supplier-payments/3/mark_as_sent";
+    assert_eq!(status(of_payment, acts.clone(), "same-origin").await, away);
     let asked = site.get(POST, &acts).await;
     assert_eq!(asked.status, StatusCode::METHOD_NOT_ALLOWED);
     // Without a session nothing is done, and the way back is a link: a form must
@@ -164,9 +170,51 @@ async fn a_form_is_for_those_who_may_act() {
         let answer = site.post(uri, &acts, here).await;
         assert_eq!(answer.status, StatusCode::NOT_FOUND, "{uri}");
     }
-    for uri in ["/forms/1/nonsense/new", "/forms/1/customers/x"] {
+    for uri in [
+        "/forms/1/nonsense/new",
+        "/forms/1/customers/x",
+        // Only moves are made and changed here.
+        "/forms/1/customer-payments/new",
+        "/forms/1/customer-contacts/3",
+    ] {
         let answer = site.get(uri, &acts).await;
         assert_eq!(answer.status, StatusCode::NOT_FOUND, "{uri}");
+    }
+}
+
+/// A payment and a contact stand on the right as Odoo's form has them, and have no document.
+#[tokio::test]
+async fn a_payment_and_a_contact_are_shown_as_their_form() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let site = Site::new(&database, "books=2+act, audit=2");
+    let acts = site.session(&["books"]).await;
+    let reads = site.session(&["audit"]).await;
+    for (shelf, label) in [
+        ("customer-payments", "payment_type"),
+        ("customer-contacts", "company_type"),
+    ] {
+        let uri = format!("/moves/1/{shelf}");
+        let list = site.get(&uri, &acts).await;
+        assert_eq!(list.status, StatusCode::OK, "{}", list.body);
+        assert!(!list.body.contains("class=\"preview card\""), "{shelf}");
+        let (_, first) = list.body.split_once("<tr id=\"m").expect("a line");
+        let id = first.split('"').next().unwrap();
+        let mut buttons = Vec::new();
+        for session in [&acts, &reads] {
+            let page = site.get(&format!("{uri}?open={id}"), session).await;
+            assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+            assert!(page.body.contains("class=\"preview card\""), "{label}");
+            assert!(page.body.contains("fieldview-value"), "{}", page.body);
+            assert!(!page.body.contains("<iframe"), "{shelf}");
+            assert!(!page.body.contains("/forms/"), "{shelf}");
+            buttons.push(page.body.matches("<form method=\"post\"").count());
+        }
+        // Who only reads has none, and a contact has none that the pages offer.
+        assert_eq!(buttons[1], 0, "{shelf}");
+        assert_eq!(buttons[0] > 0, shelf == "customer-payments", "{buttons:?}");
     }
 }
 
@@ -482,7 +530,14 @@ fn an_invoice_is_made_without_a_mail() {
                               WHERE message_type = 'comment')";
         let before: i64 = tx.query_one(mails, &[]).unwrap().get(0);
         let mut press = |answer| {
-            let done = press_on(&mut tx, reader(), id, "action_invoice_sent", answer);
+            let done = press_on(
+                &mut tx,
+                reader(),
+                "account.move",
+                id,
+                "action_invoice_sent",
+                answer,
+            );
             done.unwrap_or_else(|e| panic!("{id}: {e:?}"))
         };
         let window = press(None).expect("it asks how").asks;
@@ -505,7 +560,15 @@ fn an_invoice_is_made_without_a_mail() {
         assert_eq!(after, before);
         // Nobody gets one by asking for what was not offered.
         let answer = Answer::Do(mail, "action_send_and_print".into());
-        assert!(press_on(&mut tx, reader(), id, "action_invoice_sent", Some(answer)).is_err());
+        assert!(press_on(
+            &mut tx,
+            reader(),
+            "account.move",
+            id,
+            "action_invoice_sent",
+            Some(answer)
+        )
+        .is_err());
         tx.rollback().unwrap();
     };
     let thread = std::thread::Builder::new().stack_size(od_invoice::warm::STACK);

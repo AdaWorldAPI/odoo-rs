@@ -20,7 +20,7 @@ use serde::Deserialize;
 use web_login::{routes_with, urlencode, Admit, Login, OidcHttp};
 
 use crate::odoo::{Failed, Filed, Odoo, Of, Pressed, Sent, AT_ONCE};
-use crate::pages::{self, Conf, Place, Shelf, Way, WAYS};
+use crate::pages::{self, Conf, Place, Shelf, Way, MOVE, PARTNER, PAYMENT, WAYS};
 use crate::rights::{Rights, READ};
 use crate::settings::Settings;
 
@@ -47,8 +47,8 @@ struct Site {
     login: Arc<Login>,
     rights: Rights,
     conf: Conf,
-    /// What the lists show, all of them together.
-    columns: Vec<String>,
+    /// What the lists of each model show, all of them together, and its form.
+    columns: BTreeMap<&'static str, (Vec<String>, Vec<String>)>,
     theme: &'static str,
 }
 
@@ -61,10 +61,26 @@ type Shared = State<Arc<Site>>;
 /// When the settings or what is compiled in do not fit together.
 pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String> {
     let conf = Conf::read()?;
-    let columns = od_invoice::menus::columns()?;
-    let mut fields = columns.clone();
-    fields.extend(conf.form.iter().cloned());
-    let rights = Rights::new(settings.roles, &fields)?;
+    let mut columns = BTreeMap::new();
+    for model in [MOVE, PAYMENT, PARTNER] {
+        let form = match model {
+            MOVE => conf.form.clone(),
+            // One that the form has by another addon is not in the registry here.
+            model => {
+                let known = od_ontology::field_census::registered(model);
+                let mut all = form::shown_fields(model)?;
+                all.retain(|name| known.contains_key(name));
+                all
+            }
+        };
+        columns.insert(model, (od_invoice::menus::columns(model)?, form));
+    }
+    let fields = columns.iter().map(|(model, (columns, form))| {
+        let mut all = columns.clone();
+        all.extend(form.iter().filter(|name| !columns.contains(name)).cloned());
+        (*model, all)
+    });
+    let rights = Rights::new(settings.roles, &fields.collect::<Vec<_>>())?;
     let login = Login::new(settings.login, http).map_err(|e| e.to_string())?;
     let login = Arc::new(login);
     let users = rights.users();
@@ -147,10 +163,10 @@ async fn look(site: Arc<Site>, user: i32) {
         menu: shelf.menu.clone(),
         filters: None,
         search: String::new(),
-        columns: site.columns.clone(),
+        columns: site.columns[shelf.model].0.clone(),
         range: (0, LINES + 1),
         open,
-        form: site.conf.form.clone(),
+        form: site.columns[shelf.model].1.clone(),
         buttons: true,
     };
     let Ok(Some((_, found))) = site.odoo.moves(user, wanted(None)).await else {
@@ -200,12 +216,13 @@ impl Site {
 
     /// The ways from a move that somebody may take.
     fn ways(&self, who: &AuthenticatedUser) -> Vec<Way> {
-        let may = |way: &Way| self.rights.may(who, way.needs());
+        let may = |way: &Way| self.rights.may(who, MOVE, way.needs());
         WAYS.into_iter().filter(may).collect()
     }
 
-    fn may_press(&self, who: &AuthenticatedUser, method: &str) -> bool {
-        self.rights.may(who, Operation::Act { action: method })
+    fn may_press(&self, who: &AuthenticatedUser, model: &str, method: &str) -> bool {
+        let act = Operation::Act { action: method };
+        self.rights.may(who, model, act)
     }
 }
 
@@ -224,7 +241,7 @@ async fn reader(site: &Site, headers: &HeaderMap, uri: &Uri) -> Result<Reader, R
         let user = site
             .rights
             .user_of(who.user.roles.iter().map(String::as_str));
-        let user = user.filter(|_| site.rights.may(&who, READ));
+        let user = user.filter(|_| site.rights.may(&who, MOVE, READ));
         return match user {
             Some(user) => Ok(Reader { who, user }),
             None => Err(notice(
@@ -341,7 +358,7 @@ async fn moves(
     uri: Uri,
 ) -> Result<Response, Response> {
     let reader = reader(&site, &headers, &uri).await?;
-    let menu = site.shelf(&shelf)?.menu.clone();
+    let Shelf { menu, model, .. } = site.shelf(&shelf)?.clone();
     let mut ways = site.ways(&reader.who);
     let way = match &asked.show {
         Some(word) => ways.iter().find(|way| way.word == word),
@@ -357,8 +374,9 @@ async fn moves(
         filters: asked.filters(),
         search: asked.search(),
     };
-    let columns = site.rights.visible(&reader.who, &site.columns);
-    let form = site.rights.visible(&reader.who, &site.conf.form);
+    let (columns, form) = &site.columns[model];
+    let columns = site.rights.visible(&reader.who, model, columns);
+    let form = site.rights.visible(&reader.who, model, form);
     let names = |of: &[crate::rights::Placed]| of.iter().map(|p| p.name.clone()).collect();
     let wanted = Wanted {
         company,
@@ -371,21 +389,20 @@ async fn moves(
         open: place.open,
         form: names(&form),
         // Whoever may read may see the document, so each reader has some of them.
-        buttons: !site.conf.sees.is_empty()
-            || may_fill(&site, &reader)
-            || deeds.any(|deed| site.may_press(&reader.who, deed)),
+        buttons: model == MOVE && (!site.conf.sees.is_empty() || may_fill(&site, &reader))
+            || deeds.any(|(of, deed)| of == model && site.may_press(&reader.who, model, deed)),
     };
     let found = site.odoo.moves(reader.user, wanted).await;
     let (companies, mut found) = found.map_err(|e| failed(&e))?.ok_or_else(nothing)?;
     let lines = LINES as usize;
     let more = found.listed.rows.len() > lines && place.page < PAGES;
     found.listed.rows.truncate(lines);
-    let may = |method: &str| site.may_press(&reader.who, method);
+    let may = |method: &str| site.may_press(&reader.who, model, method);
     let shows = |button: &Button| Some((button.clone(), site.conf.shows(button)?));
     let sees: Vec<_> = found.buttons.iter().filter_map(shows).collect();
     found
         .buttons
-        .retain(|button| site.conf.has(button) && may(&button.name));
+        .retain(|button| site.conf.has(model, button) && may(&button.name));
     // Whoever came from a move that has one sees the first way of one that has none. A
     // list without an open move keeps the way for the next one.
     let electronic = found.open.is_none() || found.electronic;
@@ -401,6 +418,11 @@ async fn moves(
         listed: &found.listed,
         more,
         open: found.open.as_ref().map(|one| (one, &form[..])),
+        card: found
+            .form
+            .as_ref()
+            .zip(place.open)
+            .map(|(one, id)| (id, one, &form[..])),
         tabs: &found.tabs,
         buttons: &found.buttons,
         sees: &sees,
@@ -415,7 +437,7 @@ async fn moves(
 fn may_fill(site: &Site, reader: &Reader) -> bool {
     ["create", "write"]
         .iter()
-        .any(|method| site.may_press(&reader.who, method))
+        .any(|method| site.may_press(&reader.who, MOVE, method))
 }
 
 /// Whose form an address is, and where it leads back to. Whoever may not fill it in learns
@@ -434,12 +456,15 @@ fn form_at(
         }
         id => Of::Move(id.parse().map_err(|_| nothing())?),
     };
-    site.shelf(&shelf)?;
+    // What is no move has no form here yet.
+    if site.shelf(&shelf)?.model != MOVE {
+        return Err(nothing());
+    }
     let (open, method) = match of {
         Of::Move(id) => (Some(id), "write"),
         Of::New(_) => (None, "create"),
     };
-    if !site.may_press(&reader.who, method) {
+    if !site.may_press(&reader.who, MOVE, method) {
         return Err(nothing());
     }
     let way = asked.show.as_deref().and_then(pages::way);
@@ -630,11 +655,14 @@ async fn press(
         }
         Err(response) => return Err(response),
     };
-    site.shelf(&place.shelf)?;
-    let known = site.conf.deeds.iter().find(|known| **known == deed);
-    let known = known.filter(|deed| site.may_press(&reader.who, deed));
-    let deed = known.ok_or_else(nothing)?.clone();
-    let done = site.odoo.press(reader.user, company, id, deed, sent(&form));
+    let model = site.shelf(&place.shelf)?.model;
+    let mut deeds = site.conf.deeds.iter();
+    let known = deeds.any(|(of, known)| of == model && *known == deed);
+    if !known || !site.may_press(&reader.who, model, &deed) {
+        return Err(nothing());
+    }
+    let on = (model, id);
+    let done = site.odoo.press(reader.user, company, on, deed, sent(&form));
     let done = done.await;
     let done = done.map_err(|e| failed_at(&e, Some(&back)))?;
     let told =
@@ -723,7 +751,7 @@ async fn document(
         }
         Err(response) => return Err(framed(response)),
     };
-    let way = pages::way(&word).filter(|way| site.rights.may(&reader.who, way.needs()));
+    let way = pages::way(&word).filter(|way| site.rights.may(&reader.who, MOVE, way.needs()));
     let way = way.ok_or_else(|| framed(nothing()))?;
     if as_file.file.is_some() && way.kind != Kind::Electronic {
         let proforma = way.kind == Kind::Proforma;

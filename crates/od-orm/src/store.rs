@@ -13,6 +13,7 @@
 //! not loaded, one whose compute method is not compiled, or a default that was
 //! not given is an error that names it.
 
+use std::borrow::Cow;
 use std::cell::{Cell, OnceCell, RefCell};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -26,7 +27,7 @@ use ruff_python_polyfill::{
 
 use crate::columns::{Record, RecordMut, Table, Tables};
 use crate::database::{decode_json, Cell as Column, Database};
-use crate::registry::{Dependent, Field, Registry};
+use crate::registry::{ordered_by, Dependent, Field, Registry};
 use crate::triggers::{Id, Triggers};
 
 /// Values by the name of their field.
@@ -513,6 +514,26 @@ fn single(model: &str, id: i64, env: &Rc<Env>) -> Value {
 }
 
 impl Store {
+    /// What a field can be where a function says it, and not its table.
+    fn selection_of(&self, ctx: &Ctx, model: &str, field: &Field, env: &Value) -> R {
+        let name = &field.name;
+        let known = format!("selection {model}.{name}");
+        let (Some(answer), Value::Env(of)) = (self.0.answers.get(known.as_str()), env) else {
+            return match self.field_behind(model, name, false)? {
+                Value::None => Err(Exc::not_lowered(known)),
+                behind => {
+                    let env = Args::new().pos(env.clone());
+                    ops::call_method(ctx, &behind, "_description_selection", env)
+                }
+            };
+        };
+        let none = Value::records(model, Vec::new(), Rc::clone(of));
+        let Value::Records(none) = &none else {
+            return Err(Exc::not_lowered(known));
+        };
+        answer(self, ctx, none, Args::new())
+    }
+
     /// The field that another one is related to, or only one that it inherits, or nothing.
     fn field_behind(&self, model: &str, name: &str, inherited: bool) -> R {
         let field = self.known(model, name)?;
@@ -1168,6 +1189,17 @@ impl Store {
         if let (true, Some(value)) = (created || only_given, given) {
             return Ok(value);
         }
+        // A function gives it, which reads the record itself.
+        if only_given {
+            let record = single(model, id, env);
+            let asked = Args::new().pos(Value::list(vec![Value::str(name)]));
+            let defaults = ops::call_method(ctx, &record, "default_get", asked)?;
+            let name = Value::str(name);
+            if ops::contains(ctx, &defaults, &name)? {
+                let value = ops::getitem(ctx, &defaults, &name)?;
+                return self.convert_field(ctx, field, &record, &value);
+            }
+        }
         Err(Exc::not_lowered(if created {
             format!("the default of {model}.{name} was not given")
         } else {
@@ -1214,7 +1246,14 @@ impl Store {
             .into_iter()
             .filter(|other| *other == id || !live.see(model, *other, name))
             .collect();
-        let order = self.0.registry.order(&field.comodel).unwrap_or_default();
+        // What failed was not read: a later read orders them again.
+        let not_read = || {
+            for owner in &others {
+                live.unsee(model, *owner, name);
+            }
+        };
+        let order = self.order(ctx, &field.comodel, env);
+        let order = order.inspect_err(|_| not_read())?;
         let computed = |by: &str| {
             let by = self.0.registry.field(&field.comodel, by);
             by.is_some_and(|f| f.stored && !(f.compute.is_empty() && f.related.is_empty()))
@@ -1251,13 +1290,7 @@ impl Store {
             }
             Ok(())
         })();
-        // What failed was not read: a later read orders them again.
-        if ordered.is_err() {
-            for owner in &others {
-                live.unsee(model, *owner, name);
-            }
-        }
-        ordered
+        ordered.inspect_err(|_| not_read())
     }
 
     /// What a record that is not stored adds to: another such, with the values
@@ -3308,18 +3341,27 @@ impl Store {
         });
     }
 
+    /// What a model is ordered by, which a method of it can say by the context.
+    fn order(&self, ctx: &Ctx, model: &str, env: &Rc<Env>) -> R<Cow<'_, [(String, bool)]>> {
+        let registry = &self.0.registry;
+        let order = registry.order(model);
+        let order = order.ok_or_else(|| Exc::not_lowered(format!("the order of {model}")))?;
+        if registry.attribute(model, "_order").is_some() {
+            return Ok(Cow::Borrowed(order));
+        }
+        let none = Value::records(model, Vec::new(), Rc::clone(env));
+        let order = ops::attr(ctx, &none, "_order")?;
+        Ok(Cow::Owned(ordered_by(&text(&order)?)))
+    }
+
     /// Records in the order of their model. What of it is due is computed, but
     /// not for those that were `in_order` before.
     fn ordered(&self, ctx: &Ctx, model: &str, records: &Records, in_order: bool) -> R<Vec<i64>> {
-        let order = self
-            .0
-            .registry
-            .order(model)
-            .ok_or_else(|| Exc::not_lowered(format!("the order of {model}")))?;
+        let order = self.order(ctx, model, &records.env)?;
         let mut keyed = Vec::with_capacity(records.ids.len());
         for id in records.ids.iter() {
             let mut key = Vec::with_capacity(order.len());
-            for (field, _) in order {
+            for (field, _) in order.iter() {
                 let value = match field.as_str() {
                     "id" => Value::Int(*id),
                     field => match self.slot(model, *id, field) {
@@ -3334,7 +3376,7 @@ impl Store {
         }
         let mut failed = None;
         keyed.sort_by(|(a, x), (b, y)| {
-            for ((p, q), (_, descending)) in a.iter().zip(b).zip(order) {
+            for ((p, q), (_, descending)) in a.iter().zip(b).zip(order.iter()) {
                 // PostgreSQL takes NULL for greater than any value.
                 let found = match (p, q) {
                     (Some(p), Some(q)) => ops::compare(p, q),
@@ -3836,6 +3878,10 @@ impl Host for Store {
                     FROM ir_model_fields_selection s JOIN ir_model_fields f ON f.id = s.field_id
                     WHERE f.model = %s ORDER BY s.sequence, s.id";
                 let all = self.said_of_fields(sql, env, model)?;
+                let field = self.known(model, name)?;
+                if !all.contains_key(name) && field.lacks("selection") {
+                    return self.selection_of(ctx, model, field, env);
+                }
                 let all = all.get(name).into_iter().flatten().cloned();
                 Ok(Value::list(all.map(Value::tuple).collect()))
             }

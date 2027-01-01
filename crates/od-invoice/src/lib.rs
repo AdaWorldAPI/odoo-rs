@@ -57,6 +57,7 @@ const FULL: &str = "account.full.reconcile";
 /// The wizard that reverses moves. Its records are not kept.
 const REVERSAL: &str = "account.move.reversal";
 const PAYMENT: &str = "account.payment";
+const PARTNER: &str = "res.partner";
 /// The wizard that pays invoices. Its records are not kept.
 const REGISTER: &str = "account.payment.register";
 /// The wizard that sends an invoice. Its records are not kept.
@@ -150,6 +151,8 @@ pub enum Action {
     /// context that the form gives it ([`buttons`]). It must have the button. An
     /// `answer` is for the window that it opens ([`question`], [`wizard`]).
     Button {
+        /// The model of the form.
+        on: &'static str,
         id: i32,
         name: String,
         answer: Option<buttons::Answer>,
@@ -560,7 +563,7 @@ impl Action {
             Self::Reset(_) => at::MOVE_DRAFT,
             Self::Cancel(_) => at::MOVE_CANCEL,
             Self::Unlink(_) => at::MOVE_UNLINK,
-            Self::Button { name, .. } => return behaviour::address(MOVE, name),
+            Self::Button { on, name, .. } => return behaviour::address(on, name),
             Self::Reconcile(_) => at::LINE_RECONCILE,
             Self::Unreconcile(_) => at::LINE_UNRECONCILE,
             Self::CreatePayment { .. } => at::PAYMENT_CREATE,
@@ -589,7 +592,7 @@ impl Action {
             Self::Send { .. } => true,
             // Somebody else than who makes a move is told that it is theirs.
             Self::Form { .. } => true,
-            Self::Button { name, .. } => name == buttons::SEND,
+            Self::Button { on, name, .. } => *on == MOVE && name == buttons::SEND,
             _ => false,
         }
     }
@@ -598,9 +601,8 @@ impl Action {
     fn records(&self) -> (&'static str, &[i32]) {
         match self {
             Self::Create { .. } => (MOVE, &[]),
-            Self::Write { id, .. } | Self::Button { id, .. } | Self::Send { id, .. } => {
-                (MOVE, std::slice::from_ref(id))
-            }
+            Self::Button { on, id, .. } => (on, std::slice::from_ref(id)),
+            Self::Write { id, .. } | Self::Send { id, .. } => (MOVE, std::slice::from_ref(id)),
             Self::Post(ids)
             | Self::Reset(ids)
             | Self::Cancel(ids)
@@ -964,6 +966,36 @@ impl Session {
         let only = Value::list(vec![is("id", id), is("company_id", company)]);
         let moves = self.records(MOVE, &[]);
         self.act_at(&moves, behaviour::at::MOVE_SEARCH, Args::new().pos(only))
+    }
+
+    /// The record `id` of this model, if the user may see it in the company. Which those are
+    /// Odoo's record rules say, as for a list: a contact has mostly no company.
+    fn found_of(&self, model: &str, company: i32, id: i32) -> R {
+        if model == MOVE {
+            return self.found(company, id);
+        }
+        let only = vec![Value::str("id"), Value::str("="), Value::Int(id.into())];
+        // One that is archived is still there.
+        let mut all = Dict::default();
+        all.insert(Value::str("active_test"), Value::Bool(false))?;
+        let records = self.with_context(&self.records(model, &[]), &Value::dict(all))?;
+        let found = self.search(
+            &records,
+            Args::new().pos(Value::list(vec![Value::tuple(only)])),
+        )?;
+        // What is asked of it is not asked of archived ones.
+        Ok(self.records(model, &self.ids(&found)?))
+    }
+
+    /// Search, at the address that it has on the class of these records.
+    fn search(&self, records: &Value, asked: Args) -> R {
+        let model = match records {
+            Value::Records(records) => &*records.model,
+            _ => "",
+        };
+        let address = behaviour::address(model, "search");
+        let address = address.ok_or_else(|| Exc::not_lowered(format!("{model}.search()")))?;
+        self.act_at(records, address, asked)
     }
 
     fn records(&self, model: &str, ids: &[i32]) -> Value {

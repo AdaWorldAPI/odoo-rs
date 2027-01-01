@@ -2,13 +2,14 @@
 # context that the form gives them, with which Odoo checks analytic plans too. After enough bills of a vendor, one with an
 # unusual amount is not posted: Odoo asks first. That window is left alone, or
 # confirmed with some of the boxes that it has. The windows of a payment and of a credit
-# note are filled in, and one of their buttons pressed.
+# note are filled in, and one of their buttons pressed. The buttons of payments come last.
 from odoo import fields
 
 exec(open(os.path.join(os.environ["ORACLE"], "form_buttons.py")).read())
 exec(open(os.path.join(os.environ["ORACLE"], "window_form.py")).read())
 FILLED = ("action_register_payment", "action_reverse")
 PRESSED = (*FILLED, "action_post", "button_draft", "button_cancel", "button_hash", "button_set_checked")
+OF_PAYMENT = ("action_post", "action_validate", "action_reject", "action_draft", "action_cancel", "mark_as_sent", "unmark_as_sent")
 opened = collections.Counter()
 QUESTION = "validate.account.move"
 # The boxes of that window, each with the moves that it has it for.
@@ -83,4 +84,18 @@ for _ in range(3):
     for move in env["account.move"].search([("company_id", "=", company_ids[0]), ("id", "not in", seeded["leave"])], order="id"):
         if rng.random() < 0.4:
             press(move)
+
+
+def press_payment(payment):
+    own = payment.with_context(allowed_company_ids=company_ids)
+    known = [(name, context) for name, _, context, _ in buttons_of(own) if name in OF_PAYMENT]
+    if known:
+        name, context = rng.choice(known)
+        opened["payment", name] += 1
+        attempt(lambda: getattr(own.with_context(**context), name)() or True, "pressed", ["press", {"payment": payment.id}, name])
+
+
+for _ in range(3):
+    for payment in env["account.payment"].search([("company_id", "=", company_ids[0])], order="id"):
+        press_payment(payment)
 print("PRESSED", dict(opened))

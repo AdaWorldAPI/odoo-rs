@@ -4,6 +4,7 @@
 # Run through `odoo-bin shell` on a database with `account` installed.
 # REGISTRY_OUT is the directory, REGISTRY_MODELS a space-separated list of models.
 import functools
+import inspect
 import json
 import os
 
@@ -101,7 +102,7 @@ def onchange(model):
 rows, orders, checks, deletions = [], [], [], []
 for model in sorted(os.environ["REGISTRY_MODELS"].split()):
     # Odoo sets the last two when it loads the model.
-    orders.append([model, env[model]._order, env[model]._rec_name, env[model]._active_name, flag(env[model]._transient), flag(env[model]._abstract), env[model]._table, env[model]._table_query and "?", env[model]._depends and "?", " ".join(sorted({c._name for c in type(env[model]).__mro__ if getattr(c, "_name", None)} - {model})), onchange(env[model])])
+    orders.append([model, "?" * isinstance(inspect.getattr_static(type(env[model]), "_order"), property) + env[model]._order, env[model]._rec_name, env[model]._active_name, flag(env[model]._transient), flag(env[model]._abstract), env[model]._table, env[model]._table_query and "?", env[model]._depends and "?", " ".join(sorted({c._name for c in type(env[model]).__mro__ if getattr(c, "_name", None)} - {model})), onchange(env[model])])
     for check in env[model]._constraint_methods:
         # One whose fields a function names is wrapped once they are known.
         inner = [c.cell_contents for c in check.__closure__ or () if callable(c.cell_contents)] if check.__name__ == "wrapper" else []

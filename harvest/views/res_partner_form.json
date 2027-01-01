@@ -1,0 +1,1338 @@
+{
+ "model": "res.partner",
+ "view": "base.view_partner_form",
+ "own": "partner",
+ "tests": "_form_of_partner",
+ "domain": "_form_domain_of_partner",
+ "context": "_form_context_of_partner",
+ "fields": [
+  {
+   "name": "id",
+   "type": "id",
+   "fixed": true
+  },
+  {
+   "name": "same_vat_partner_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": 0,
+   "context": true
+  },
+  {
+   "name": "same_company_registry_partner_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": 1,
+   "context": true
+  },
+  {
+   "name": "duplicate_bank_partner_ids",
+   "type": "many2many",
+   "fixed": true,
+   "hidden": 3,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "currency_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": true,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "supplier_invoice_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 4,
+   "groups": [
+    [
+     "account.group_account_invoice"
+    ]
+   ]
+  },
+  {
+   "name": "payment_token_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 5
+  },
+  {
+   "name": "company_type",
+   "type": "selection",
+   "changes": true
+  },
+  {
+   "name": "name",
+   "type": "char",
+   "changes": true,
+   "hidden": 6,
+   "needed": 7
+  },
+  {
+   "name": "email",
+   "type": "char",
+   "changes": true,
+   "needed": 8
+  },
+  {
+   "name": "phone",
+   "type": "char",
+   "changes": true
+  },
+  {
+   "name": "parent_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": 9,
+   "context": true
+  },
+  {
+   "name": "company_name",
+   "type": "char",
+   "hidden": 10
+  },
+  {
+   "name": "type_address_label",
+   "type": "char",
+   "fixed": true,
+   "hidden": 11
+  },
+  {
+   "name": "street",
+   "type": "char"
+  },
+  {
+   "name": "street2",
+   "type": "char"
+  },
+  {
+   "name": "zip",
+   "type": "char",
+   "changes": true
+  },
+  {
+   "name": "city",
+   "type": "char"
+  },
+  {
+   "name": "state_id",
+   "type": "many2one",
+   "changes": true,
+   "context": true
+  },
+  {
+   "name": "country_id",
+   "type": "many2one",
+   "changes": true
+  },
+  {
+   "name": "function",
+   "type": "char",
+   "hidden": 11
+  },
+  {
+   "name": "perform_vies_validation",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "vat",
+   "type": "char",
+   "changes": true
+  },
+  {
+   "name": "vies_valid",
+   "type": "boolean",
+   "hidden": 12
+  },
+  {
+   "name": "website",
+   "type": "char"
+  },
+  {
+   "name": "lang",
+   "type": "selection",
+   "changes": true,
+   "hidden": 13
+  },
+  {
+   "name": "category_id",
+   "type": "many2many"
+  },
+  {
+   "name": "child_ids",
+   "type": "one2many",
+   "context": true,
+   "back": "parent_id"
+  },
+  {
+   "name": "user_id",
+   "type": "many2one"
+  },
+  {
+   "name": "property_payment_term_id",
+   "type": "many2one",
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "property_inbound_payment_method_line_id",
+   "type": "many2one",
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "property_product_pricelist",
+   "type": "many2one",
+   "groups": [
+    [
+     "product.group_product_pricelist"
+    ]
+   ]
+  },
+  {
+   "name": "property_supplier_payment_term_id",
+   "type": "many2one",
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "property_outbound_payment_method_line_id",
+   "type": "many2one",
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "property_account_position_id",
+   "type": "many2one",
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "company_registry",
+   "type": "char",
+   "changes": true,
+   "hidden": 14
+  },
+  {
+   "name": "ref",
+   "type": "char"
+  },
+  {
+   "name": "company_id",
+   "type": "many2one",
+   "changes": true
+  },
+  {
+   "name": "industry_id",
+   "type": "many2one",
+   "hidden": 15
+  },
+  {
+   "name": "global_location_number",
+   "type": "char",
+   "hidden": 16
+  },
+  {
+   "name": "bank_ids",
+   "type": "one2many",
+   "changes": true,
+   "hidden": 17,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ],
+   "context": true,
+   "back": "partner_id"
+  },
+  {
+   "name": "property_account_receivable_id",
+   "type": "many2one",
+   "hidden": 17,
+   "needed": true,
+   "groups": [
+    [
+     "account.group_account_user",
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "property_account_payable_id",
+   "type": "many2one",
+   "hidden": 17,
+   "needed": true,
+   "groups": [
+    [
+     "account.group_account_user",
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "autopost_bills",
+   "type": "selection",
+   "hidden": 17,
+   "needed": true,
+   "groups": [
+    [
+     "account.group_account_user",
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "ignore_abnormal_invoice_amount",
+   "type": "boolean",
+   "hidden": true,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "ignore_abnormal_invoice_date",
+   "type": "boolean",
+   "hidden": true,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "invoice_sending_method",
+   "type": "selection",
+   "changes": true,
+   "hidden": true,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "invoice_edi_format",
+   "type": "selection",
+   "changes": true,
+   "hidden": true,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "invoice_template_pdf_report_id",
+   "type": "many2one",
+   "hidden": 18,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "peppol_verification_state",
+   "type": "selection",
+   "changes": true,
+   "sent": true,
+   "hidden": 19,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ],
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ],
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "peppol_eas",
+   "type": "selection",
+   "changes": true,
+   "hidden": 17,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "peppol_endpoint",
+   "type": "char",
+   "changes": true,
+   "hidden": 17,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "credit",
+   "type": "monetary",
+   "changes": true,
+   "fixed": true,
+   "hidden": 20,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "days_sales_outstanding",
+   "type": "float",
+   "fixed": true,
+   "hidden": 20,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "use_partner_credit_limit",
+   "type": "boolean",
+   "hidden": 20,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "credit_limit",
+   "type": "float",
+   "hidden": 21,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly",
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "comment",
+   "type": "html"
+  },
+  {
+   "name": "is_company",
+   "type": "boolean",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "type",
+   "type": "selection",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "user_ids",
+   "type": "one2many",
+   "changes": true,
+   "fixed": true,
+   "hidden": true,
+   "back": "partner_id"
+  },
+  {
+   "name": "active_lang_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "display_invoice_edi_format",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "available_invoice_template_pdf_report_ids",
+   "type": "one2many",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "display_invoice_template_pdf_report_id",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "peppol_response_support",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "country_code",
+   "type": "char",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "show_credit_limit",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  }
+ ],
+ "head": [
+  [
+   "company_type",
+   null,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "name",
+   15,
+   null,
+   22,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "name",
+   11,
+   null,
+   22,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "email",
+   null,
+   null,
+   8,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "phone",
+   null,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "parent_id",
+   9,
+   null,
+   null,
+   [],
+   [
+    [
+     null,
+     "Company"
+    ]
+   ],
+   0,
+   null
+  ],
+  [
+   "company_name",
+   10,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "type_address_label",
+   11,
+   true,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "street",
+   null,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "street2",
+   null,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "city",
+   null,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "state_id",
+   null,
+   null,
+   null,
+   [],
+   [],
+   1,
+   null
+  ],
+  [
+   "zip",
+   null,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "country_id",
+   null,
+   null,
+   null,
+   [],
+   [],
+   2,
+   null
+  ],
+  [
+   "function",
+   11,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "vat",
+   null,
+   null,
+   null,
+   [],
+   [
+    [
+     null,
+     "Tax ID"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "vies_valid",
+   12,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "website",
+   null,
+   null,
+   null,
+   [],
+   [
+    [
+     null,
+     "Website"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "lang",
+   13,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "category_id",
+   null,
+   null,
+   null,
+   [],
+   [],
+   2,
+   null
+  ]
+ ],
+ "address": [
+  "street",
+  "street2",
+  "city",
+  "state_id",
+  "zip",
+  "country_id"
+ ],
+ "more": [
+  [
+   null,
+   "Contacts",
+   []
+  ],
+  [
+   null,
+   "Sales & Purchase",
+   [
+    [
+     "user_id",
+     null,
+     null,
+     null,
+     [],
+     [],
+     3,
+     null
+    ],
+    [
+     "property_payment_term_id",
+     null,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [
+      [
+       null,
+       "Payment Terms"
+      ]
+     ],
+     4,
+     null
+    ],
+    [
+     "property_inbound_payment_method_line_id",
+     null,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [
+      [
+       null,
+       "Payment Method"
+      ]
+     ],
+     5,
+     null
+    ],
+    [
+     "property_product_pricelist",
+     null,
+     null,
+     null,
+     [
+      "product.group_product_pricelist"
+     ],
+     [],
+     6,
+     null
+    ],
+    [
+     "property_supplier_payment_term_id",
+     null,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [
+      [
+       null,
+       "Payment Terms"
+      ]
+     ],
+     4,
+     null
+    ],
+    [
+     "property_outbound_payment_method_line_id",
+     null,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [
+      [
+       null,
+       "Payment Method"
+      ]
+     ],
+     7,
+     null
+    ],
+    [
+     "property_account_position_id",
+     null,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     4,
+     null
+    ],
+    [
+     "company_registry",
+     14,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "ref",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Reference"
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     "company_id",
+     null,
+     23,
+     null,
+     [
+      "base.group_multi_company"
+     ],
+     [],
+     2,
+     null
+    ],
+    [
+     "industry_id",
+     15,
+     null,
+     null,
+     [],
+     [],
+     2,
+     null
+    ],
+    [
+     "global_location_number",
+     16,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ]
+   ]
+  ],
+  [
+   17,
+   "Invoicing",
+   [
+    [
+     "bank_ids",
+     17,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [
+      [
+       null,
+       "Bank accounts"
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     "property_account_receivable_id",
+     17,
+     null,
+     true,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_user"
+     ],
+     [],
+     8,
+     null
+    ],
+    [
+     "property_account_payable_id",
+     17,
+     null,
+     true,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_user"
+     ],
+     [],
+     9,
+     null
+    ],
+    [
+     "autopost_bills",
+     17,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_user"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "invoice_template_pdf_report_id",
+     18,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     10,
+     null
+    ],
+    [
+     "peppol_verification_state",
+     26,
+     true,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "peppol_verification_state",
+     27,
+     true,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "peppol_eas",
+     17,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "peppol_endpoint",
+     17,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "credit",
+     29,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "days_sales_outstanding",
+     29,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "use_partner_credit_limit",
+     29,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "credit_limit",
+     30,
+     null,
+     null,
+     [
+      "account.group_account_invoice,account.group_account_readonly",
+      "account.group_account_invoice,account.group_account_readonly"
+     ],
+     [],
+     null,
+     null
+    ]
+   ]
+  ],
+  [
+   31,
+   "Invoicing",
+   []
+  ],
+  [
+   null,
+   "Notes",
+   [
+    [
+     "comment",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ]
+   ]
+  ]
+ ],
+ "money": {
+  "credit_limit": [
+   "currency_id",
+   false
+  ]
+ },
+ "lists": {
+  "child_ids": {
+   "model": "res.partner",
+   "tests": "_form_of_address",
+   "fields": [
+    {
+     "name": "id",
+     "type": "id",
+     "fixed": true
+    },
+    {
+     "name": "type",
+     "type": "selection",
+     "changes": true,
+     "needed": true
+    },
+    {
+     "name": "name",
+     "type": "char",
+     "changes": true,
+     "needed": 0
+    },
+    {
+     "name": "email",
+     "type": "char",
+     "changes": true,
+     "needed": 1,
+     "context": true
+    },
+    {
+     "name": "phone",
+     "type": "char",
+     "changes": true
+    },
+    {
+     "name": "function",
+     "type": "char",
+     "hidden": 2
+    },
+    {
+     "name": "type_address_label",
+     "type": "char",
+     "fixed": true,
+     "hidden": 0
+    },
+    {
+     "name": "street",
+     "type": "char",
+     "hidden": 0
+    },
+    {
+     "name": "street2",
+     "type": "char",
+     "hidden": 0
+    },
+    {
+     "name": "zip",
+     "type": "char",
+     "changes": true,
+     "hidden": 0
+    },
+    {
+     "name": "city",
+     "type": "char",
+     "hidden": 0
+    },
+    {
+     "name": "state_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": 0,
+     "context": true
+    },
+    {
+     "name": "country_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": 0
+    },
+    {
+     "name": "company_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": true
+    },
+    {
+     "name": "global_location_number",
+     "type": "char",
+     "hidden": 3
+    },
+    {
+     "name": "fiscal_country_codes",
+     "type": "char",
+     "fixed": true,
+     "hidden": true
+    },
+    {
+     "name": "comment",
+     "type": "html"
+    },
+    {
+     "name": "lang",
+     "type": "selection",
+     "changes": true,
+     "hidden": true
+    },
+    {
+     "name": "user_ids",
+     "type": "one2many",
+     "changes": true,
+     "fixed": true,
+     "hidden": true,
+     "back": "partner_id"
+    },
+    {
+     "name": "is_company",
+     "type": "boolean",
+     "changes": true,
+     "fixed": true,
+     "hidden": true
+    }
+   ],
+   "columns": [
+    [
+     "name",
+     null,
+     true,
+     null,
+     [],
+     [],
+     null,
+     4
+    ],
+    [
+     "type",
+     null,
+     true,
+     null,
+     [],
+     [],
+     null,
+     5
+    ],
+    [
+     "email",
+     null,
+     true,
+     null,
+     [],
+     [],
+     null,
+     6
+    ],
+    [
+     "phone",
+     null,
+     true,
+     null,
+     [],
+     [],
+     null,
+     7
+    ],
+    [
+     "function",
+     null,
+     true,
+     null,
+     [],
+     [],
+     null,
+     8
+    ],
+    [
+     "city",
+     null,
+     true,
+     null,
+     [],
+     [],
+     null,
+     9
+    ],
+    [
+     "country_id",
+     null,
+     true,
+     null,
+     [],
+     [],
+     11,
+     9
+    ]
+   ],
+   "aside": [],
+   "creates": [],
+   "caption": "Contacts"
+  }
+ }
+}

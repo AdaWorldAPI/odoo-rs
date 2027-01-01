@@ -2088,6 +2088,27 @@ payment.link.wizard	display_open_installments	boolean					_compute_display_open_
 payment.link.wizard	has_eligible_epd	boolean						1											1				fields_misc.Boolean	
 payment.link.wizard	discount_date	date						1											1				fields_temporal.Date	
 payment.link.wizard	epd_info	char					_compute_epd_info									amount					1		fields_textual.Char	{"prefetch":false}
+payment.method	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+payment.method	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+payment.method	code	char						1											1				fields_textual.Char	{"required":true}
+payment.method	sequence	integer						1					1						1				fields_numeric.Integer	{"aggregator":null}
+payment.method	primary_payment_method_id	many2one	payment.method					1											1	set null			fields_relational.Many2one	{"index":"btree_not_null"}
+payment.method	brand_ids	one2many	payment.method	primary_payment_method_id				1															fields_relational.One2many	{"prefetch":false}
+payment.method	is_primary	boolean					_compute_is_primary														1	_search_is_primary	fields_misc.Boolean	{"prefetch":false}
+payment.method	provider_ids	many2many	payment.provider					1									payment_method_payment_provider_rel:payment_method_id:payment_provider_id		1				fields_relational.Many2many	{"prefetch":false}
+payment.method	active	boolean						1					true						1				fields_misc.Boolean	
+payment.method	image	binary						1							bin_size				1				fields_binary.Image	{"max_height":64,"max_width":64,"required":true}
+payment.method	image_payment_form	binary				image		1							bin_size	image					1		fields_binary.Image	{"compute_sudo":true,"max_height":30,"max_width":45}
+payment.method	support_tokenization	boolean						1											1				fields_misc.Boolean	
+payment.method	support_express_checkout	boolean						1											1				fields_misc.Boolean	
+payment.method	support_manual_capture	selection						1					"none"						1				fields_selection.Selection	{"_selection":{"none":"Unsupported","full_only":"Full Only","partial":"Full & Partial"},"required":true,"selection":[["none","Unsupported"],["full_only","Full Only"],["partial","Full & Partial"]]}
+payment.method	support_refund	selection						1					"none"						1				fields_selection.Selection	{"_selection":{"none":"Unsupported","full_only":"Full Only","partial":"Full & Partial"},"required":true,"selection":[["none","Unsupported"],["full_only","Full Only"],["partial","Full & Partial"]]}
+payment.method	supported_country_ids	many2many	res.country					1									payment_method_res_country_rel:payment_method_id:res_country_id		1				fields_relational.Many2many	{"prefetch":false}
+payment.method	supported_currency_ids	many2many	res.currency					1									payment_method_res_currency_rel:payment_method_id:res_currency_id		1				fields_relational.Many2many	{"context":{"active_test":false},"prefetch":false}
+payment.method	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+payment.method	create_date	datetime						1											1		1		fields_temporal.Datetime	
+payment.method	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+payment.method	write_date	datetime						1											1		1		fields_temporal.Datetime	
 payment.provider	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 payment.provider	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
 payment.provider	sequence	integer						1											1				fields_numeric.Integer	{"aggregator":null}
@@ -2240,6 +2261,73 @@ product.category	write_uid	many2one	res.users					1											1	set null	1		fiel
 product.category	write_date	datetime						1											1		1		fields_temporal.Datetime	
 product.category	property_account_income_categ_id	many2one	account.account					1				1			company					restrict			fields_relational.Many2one	{"domain":"[('account_type', 'not in', ('asset_receivable','liability_payable','asset_cash','liability_credit_card','off_balance'))]","index":"btree_not_null","prefetch":"company_dependent","tracking":true}
 product.category	property_account_expense_categ_id	many2one	account.account					1				1			company					restrict			fields_relational.Many2one	{"domain":"[('account_type', 'not in', ('asset_receivable','liability_payable','asset_cash','liability_credit_card','off_balance'))]","index":"btree_not_null","prefetch":"company_dependent","tracking":true}
+product.pricelist	display_name	char					_compute_display_name								lang	currency_id,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+product.pricelist	activity_ids	one2many	mail.activity	res_id				1															fields_relational.One2many	{"bypass_search_access":true,"groups":"base.group_user","prefetch":false}
+product.pricelist	activity_state	selection					_compute_activity_state									activity_ids.state					1	_search_activity_state	fields_selection.Selection	{"_selection":{"overdue":"Overdue","today":"Today","planned":"Planned"},"groups":"base.group_user","prefetch":false,"selection":[["overdue","Overdue"],["today","Today"],["planned","Planned"]]}
+product.pricelist	activity_user_id	many2one	res.users				_compute_activity_user_id									activity_ids.user_id					1	_search_activity_user_id	fields_relational.Many2one	{"groups":"base.group_user","prefetch":false}
+product.pricelist	activity_type_id	many2one	mail.activity.type			activity_ids.activity_type_id										activity_ids.activity_type_id						?	fields_relational.Many2one	{"compute_sudo":true,"domain":null,"groups":"base.group_user","prefetch":false}
+product.pricelist	activity_type_icon	char				activity_ids.icon										activity_ids.icon					1	?	fields_textual.Char	{"compute_sudo":true,"prefetch":false}
+product.pricelist	activity_date_deadline	date					_compute_activity_date_deadline									activity_ids.date_deadline					1	_search_activity_date_deadline	fields_temporal.Date	{"groups":"base.group_user","prefetch":false}
+product.pricelist	my_activity_date_deadline	date					_compute_my_activity_date_deadline								uid	activity_ids.date_deadline,activity_ids.user_id					1	_search_my_activity_date_deadline	fields_temporal.Date	{"groups":"base.group_user","prefetch":false}
+product.pricelist	activity_summary	char				activity_ids.summary										activity_ids.summary						?	fields_textual.Char	{"compute_sudo":true,"groups":"base.group_user","prefetch":false}
+product.pricelist	activity_exception_decoration	selection					_compute_activity_exception_type									activity_ids.activity_type_id.decoration_type,activity_ids.activity_type_id.icon					1	_search_activity_exception_decoration	fields_selection.Selection	{"_selection":{"warning":"Alert","danger":"Error"},"prefetch":false,"selection":[["warning","Alert"],["danger","Error"]]}
+product.pricelist	activity_exception_icon	char					_compute_activity_exception_type									activity_ids.activity_type_id.decoration_type,activity_ids.activity_type_id.icon					1		fields_textual.Char	{"prefetch":false}
+product.pricelist	message_is_follower	boolean					_compute_message_is_follower									message_follower_ids					1	_search_message_is_follower	fields_misc.Boolean	{"prefetch":false}
+product.pricelist	message_follower_ids	one2many	mail.followers	res_id				1															fields_relational.One2many	{"groups":"base.group_user","prefetch":false}
+product.pricelist	message_partner_ids	many2many	res.partner				_compute_message_partner_ids		1					_inverse_message_partner_ids		message_follower_ids						_search_message_partner_ids	fields_relational.Many2many	{"groups":"base.group_user","prefetch":false}
+product.pricelist	message_ids	one2many	mail.message	res_id	?			1															fields_relational.One2many	{"bypass_search_access":true,"prefetch":false,"?":["domain"]}
+product.pricelist	has_message	boolean					_compute_has_message														1	_search_has_message	fields_misc.Boolean	{"prefetch":false}
+product.pricelist	message_needaction	boolean					_compute_message_needaction														1	_search_message_needaction	fields_misc.Boolean	{"prefetch":false}
+product.pricelist	message_needaction_counter	integer					_compute_message_needaction														1		fields_numeric.Integer	{"prefetch":false}
+product.pricelist	message_has_error	boolean					_compute_message_has_error														1	_search_message_has_error	fields_misc.Boolean	{"prefetch":false}
+product.pricelist	message_has_error_counter	integer					_compute_message_has_error														1		fields_numeric.Integer	{"prefetch":false}
+product.pricelist	message_attachment_count	integer					_compute_message_attachment_count														1		fields_numeric.Integer	{"groups":"base.group_user","prefetch":false}
+product.pricelist	website_message_ids	one2many	mail.message	res_id	?			1															fields_relational.One2many	{"bypass_search_access":true,"prefetch":false,"?":["domain"]}
+product.pricelist	message_has_sms_error	boolean					_compute_message_has_sms_error														1	_search_message_has_sms_error	fields_misc.Boolean	{"prefetch":false}
+product.pricelist	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+product.pricelist	active	boolean						1					true						1				fields_misc.Boolean	
+product.pricelist	sequence	integer						1					16						1				fields_numeric.Integer	{"aggregator":null}
+product.pricelist	currency_id	many2one	res.currency					1					?odoo.addons.product.models.product_pricelist.ProductPricelist._default_currency_id						1	restrict			fields_relational.Many2one	{"required":true,"tracking":1}
+product.pricelist	company_id	many2one	res.company					1					?						1	set null			fields_relational.Many2one	{"tracking":5}
+product.pricelist	country_group_ids	many2many	res.country.group					1									res_country_group_pricelist_rel:pricelist_id:res_country_group_id		1				fields_relational.Many2many	{"prefetch":false,"tracking":10}
+product.pricelist	item_ids	one2many	product.pricelist.item	pricelist_id	?			1											1				fields_relational.One2many	{"prefetch":false,"?":["domain"]}
+product.pricelist	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.pricelist	create_date	datetime						1											1		1		fields_temporal.Datetime	
+product.pricelist	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.pricelist	write_date	datetime						1											1		1		fields_temporal.Datetime	
+product.pricelist.item	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+product.pricelist.item	pricelist_id	many2one	product.pricelist					1					?odoo.addons.product.models.product_pricelist_item.ProductPricelistItem._default_pricelist_id						1	cascade			fields_relational.Many2one	{"index":true}
+product.pricelist.item	is_pricelist_required	boolean					_compute_is_pricelist_required														1		fields_misc.Boolean	{"prefetch":false}
+product.pricelist.item	company_id	many2one	res.company				_compute_company_id	1								pricelist_id.company_id,product_tmpl_id				set null	1		fields_relational.Many2one	{"compute_sudo":true}
+product.pricelist.item	currency_id	many2one	res.currency				_compute_currency_id	1								pricelist_id.currency_id,company_id				set null	1		fields_relational.Many2one	{"compute_sudo":true}
+product.pricelist.item	date_start	datetime						1											1				fields_temporal.Datetime	
+product.pricelist.item	date_end	datetime						1											1				fields_temporal.Datetime	
+product.pricelist.item	min_quantity	float						1		2			0						1				fields_numeric.Float	{"_digits":"Product Unit"}
+product.pricelist.item	applied_on	selection						1					"3_global"						1				fields_selection.Selection	{"_selection":{"3_global":"All Products","2_product_category":"Product Category","1_product":"Product","0_product_variant":"Product Variant"},"required":true,"selection":[["3_global","All Products"],["2_product_category","Product Category"],["1_product","Product"],["0_product_variant","Product Variant"]]}
+product.pricelist.item	display_applied_on	selection						1					"1_product"						1				fields_selection.Selection	{"_selection":{"1_product":"Product","2_product_category":"Category"},"required":true,"selection":[["1_product","Product"],["2_product_category","Category"]]}
+product.pricelist.item	categ_id	many2one	product.category					1											1	cascade			fields_relational.Many2one	
+product.pricelist.item	product_tmpl_id	many2one	product.template					1											1	cascade			fields_relational.Many2one	{"check_company":true,"index":"btree_not_null"}
+product.pricelist.item	product_id	many2one	product.product					1											1	cascade			fields_relational.Many2one	{"check_company":true,"domain":"[('product_tmpl_id', '=', product_tmpl_id)]","index":"btree_not_null"}
+product.pricelist.item	product_uom_name	char				product_tmpl_id.uom_name										product_tmpl_id.uom_name					1	?	fields_textual.Char	{"compute_sudo":true,"prefetch":false,"translate":true}
+product.pricelist.item	product_variant_count	integer				product_tmpl_id.product_variant_count										product_tmpl_id.product_variant_count					1		fields_numeric.Integer	{"compute_sudo":true,"prefetch":false}
+product.pricelist.item	base	selection						1					"list_price"						1				fields_selection.Selection	{"_selection":{"list_price":"Sales Price","standard_price":"Cost","pricelist":"Other Pricelist"},"required":true,"selection":[["list_price","Sales Price"],["standard_price","Cost"],["pricelist","Other Pricelist"]]}
+product.pricelist.item	base_pricelist_id	many2one	product.pricelist					1											1	set null			fields_relational.Many2one	{"check_company":true}
+product.pricelist.item	compute_price	selection						1					"fixed"						1				fields_selection.Selection	{"_selection":{"percentage":"Discount","formula":"Formula","fixed":"Fixed Price"},"index":true,"required":true,"selection":[["percentage","Discount"],["formula","Formula"],["fixed","Fixed Price"]]}
+product.pricelist.item	fixed_price	float						1											1				fields_numeric.Float	{"_digits":false,"_min_display_digits":"Product Price"}
+product.pricelist.item	percent_price	float						1											1				fields_numeric.Float	
+product.pricelist.item	price_discount	float						1		2			0						1				fields_numeric.Float	{"_digits":[16,2]}
+product.pricelist.item	price_round	float						1											1				fields_numeric.Float	{"_digits":false,"_min_display_digits":"Product Price"}
+product.pricelist.item	price_surcharge	float						1											1				fields_numeric.Float	{"_digits":false,"_min_display_digits":"Product Price"}
+product.pricelist.item	price_markup	float					_compute_price_markup	1	1	2				_inverse_price_markup		price_discount							fields_numeric.Float	{"_digits":[16,2],"compute_sudo":true}
+product.pricelist.item	price_min_margin	float						1											1				fields_numeric.Float	{"_digits":false,"_min_display_digits":"Product Price"}
+product.pricelist.item	price_max_margin	float						1											1				fields_numeric.Float	{"_digits":false,"_min_display_digits":"Product Price"}
+product.pricelist.item	name	char					_compute_name									applied_on,categ_id,product_tmpl_id,product_id					1		fields_textual.Char	{"prefetch":false}
+product.pricelist.item	price	char					_compute_price_label									compute_price,fixed_price,pricelist_id,percent_price,price_discount,price_markup,price_surcharge,base,base_pricelist_id					1		fields_textual.Char	{"prefetch":false}
+product.pricelist.item	rule_tip	char					_compute_rule_tip								lang	base,compute_price,price_discount,price_markup,price_round,price_surcharge					1		fields_textual.Char	{"prefetch":false}
+product.pricelist.item	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.pricelist.item	create_date	datetime						1											1		1		fields_temporal.Datetime	
+product.pricelist.item	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.pricelist.item	write_date	datetime						1											1		1		fields_temporal.Datetime	
 product.product	display_name	char					_compute_display_name								display_default_code,seller_id,company_id,partner_id,formatted_display_name,lang	name,default_code,product_tmpl_id,purchase_ok,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 product.product	activity_ids	one2many	mail.activity	res_id				1															fields_relational.One2many	{"bypass_search_access":true,"groups":"base.group_user","prefetch":false}
 product.product	activity_state	selection					_compute_activity_state									activity_ids.state					1	_search_activity_state	fields_selection.Selection	{"_selection":{"overdue":"Overdue","today":"Today","planned":"Planned"},"groups":"base.group_user","prefetch":false,"selection":[["overdue","Overdue"],["today","Today"],["planned","Planned"]]}

@@ -7,7 +7,7 @@ use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
 use od_invoice::form::{Page as Form, Problem, Why};
 use od_invoice::lines::{self, Tab, Total};
-use od_invoice::menus::Menu;
+use od_invoice::menus::{self, Menu};
 use od_invoice::question::{Part, Question};
 use od_invoice::read::{Company, Document, Kind, Label, Listed};
 use od_invoice::wizard::{Entry, Field, Input, Window as Wizard};
@@ -18,19 +18,25 @@ use crate::rights::{Placed, READ};
 
 const CONF: &str = include_str!("../data/pages.conf");
 
-/// A list of moves: a word of the address, and its name in Odoo's menu.
+/// The models that the pages have lists of.
+pub const MOVE: &str = "account.move";
+pub const PAYMENT: &str = "account.payment";
+pub const PARTNER: &str = "res.partner";
+
+/// A list: a word of the address, its name in Odoo's menu, and its model.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Shelf {
     pub key: String,
     pub menu: String,
+    pub model: &'static str,
 }
 
 /// `data/pages.conf`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Conf {
     pub form: Vec<String>,
-    /// The buttons, by the methods that they call.
-    pub deeds: Vec<String>,
+    /// The buttons, by the models and the methods that they call.
+    pub deeds: Vec<(String, String)>,
     /// Those that only show the document, and whether they do as a file.
     pub sees: Vec<(String, bool)>,
     pub shelves: Vec<Shelf>,
@@ -47,7 +53,10 @@ impl Conf {
             let wrong = || format!("pages.conf: {line}");
             match line.split_once('=').ok_or_else(wrong)? {
                 ("form", field) => conf.form.push(field.to_owned()),
-                ("do", method) => conf.deeds.push(method.to_owned()),
+                ("do", deed) => {
+                    let (model, method) = deed.split_once('|').unwrap_or((MOVE, deed));
+                    conf.deeds.push((model.to_owned(), method.to_owned()));
+                }
                 ("see", see) => match see.split_once('|').ok_or_else(wrong)? {
                     (method, how @ ("page" | "file")) => {
                         conf.sees.push((method.to_owned(), how == "file"));
@@ -56,9 +65,13 @@ impl Conf {
                 },
                 ("shelf", shelf) => {
                     let (key, menu) = shelf.split_once('|').ok_or_else(wrong)?;
+                    let model = menus::model(menu)?;
+                    let models = [MOVE, PAYMENT, PARTNER];
+                    let model = models.iter().find(|of| model.as_deref() == Some(**of));
                     conf.shelves.push(Shelf {
                         key: key.to_owned(),
                         menu: menu.to_owned(),
+                        model: model.ok_or_else(wrong)?,
                     });
                 }
                 _ => return Err(wrong()),
@@ -70,8 +83,9 @@ impl Conf {
     /// Whether the pages have this button. One that asks something before is not
     /// here, nor one whose method is not compiled.
     #[must_use]
-    pub fn has(&self, button: &Button) -> bool {
-        let known = self.deeds.contains(&button.name);
+    pub fn has(&self, model: &str, button: &Button) -> bool {
+        let mut deeds = self.deeds.iter();
+        let known = deeds.any(|(of, method)| of == model && *method == button.name);
         known && button.address.is_some() && button.confirm.is_empty()
     }
 
@@ -300,8 +314,13 @@ struct Halves<'a> {
     /// To a new move, and to change the one that is open.
     make: Option<Link>,
     edit: Option<Link>,
+    /// What a line is called that has no name yet.
+    unnamed: &'a str,
     /// The form, of ogar-render-askama.
     form: &'a str,
+    /// The payment or the contact that is open, which has the other half. The form and the
+    /// tabs are then there.
+    has_card: bool,
     tabs: Vec<Tabbed<'a>>,
     document: Option<String>,
 }
@@ -364,6 +383,8 @@ pub struct Moves<'a> {
     pub more: bool,
     /// The move that is open, with the places of its fields.
     pub open: Option<(&'a Listed, &'a [Placed])>,
+    /// The payment or the contact that is open, with the places of its fields.
+    pub card: Option<(i32, &'a Form, &'a [Placed])>,
     /// The tabs with its lines.
     pub tabs: &'a [Tab],
     /// Those of its buttons that somebody may press here.
@@ -420,6 +441,40 @@ fn tabbed(tab: &Tab) -> Tabbed<'_> {
         sums: tab.sums.iter().zip(&numbers).map(cell).collect(),
         totals: &tab.totals,
     }
+}
+
+/// The lines of a card, as the addresses of a contact, if it has some.
+fn of_card(list: &od_invoice::form::Lines) -> Option<Tabbed<'_>> {
+    if list.rows.is_empty() {
+        return None;
+    }
+    let text = |row: &od_invoice::form::Row, at: usize| {
+        let cell = row.cells[at].as_ref();
+        cell.map_or(String::new(), |cell| cell.text.clone())
+    };
+    // A column of which no line has anything is not there.
+    let all = 0..list.columns.len();
+    let has = |at: &usize| list.rows.iter().any(|row| !text(row, *at).is_empty());
+    let there: Vec<usize> = all.filter(has).collect();
+    let line = |row: &od_invoice::form::Row| {
+        let cells = there.iter().map(|at| Wide {
+            text: text(row, *at),
+            number: is_number(&list.columns[*at]),
+            span: 1,
+        });
+        ("", cells.collect())
+    };
+    let column = |at: &usize| Shown {
+        text: list.columns[*at].text.clone(),
+        number: is_number(&list.columns[*at]),
+    };
+    Some(Tabbed {
+        caption: &list.caption,
+        columns: there.iter().map(column).collect(),
+        lines: list.rows.iter().map(line).collect(),
+        sums: Vec::new(),
+        totals: &[],
+    })
 }
 
 fn shown_address(address: Option<u32>) -> String {
@@ -510,10 +565,16 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         text: label.text.clone(),
         number: is_number(label),
     });
-    let form = match of.open {
-        Some((one, placed)) => form(one, placed)?,
-        None => String::new(),
+    let form = match (of.open, of.card) {
+        (Some((one, placed)), _) => form(one, placed)?,
+        (None, Some((id, one, placed))) => card(id, one, placed)?,
+        (None, None) => String::new(),
     };
+    let tabs = match of.card {
+        Some((_, one, _)) => one.lists.iter().filter_map(of_card).collect(),
+        None => of.tabs.iter().map(tabbed).collect(),
+    };
+    let is_move = open_menu.is_none_or(|menu| menu.model == MOVE);
     let deeds = of.buttons.iter().filter_map(|button| {
         Some(Link {
             href: place.deed(&button.name)?,
@@ -573,8 +634,10 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
             .open
             .filter(|_| of.changes)
             .map(|id| to_form(place, Some(id))),
+        unnamed: if is_move { "Entwurf" } else { "–" },
         form: &form,
-        tabs: of.tabs.iter().map(tabbed).collect(),
+        has_card: of.card.is_some(),
+        tabs,
         document: of.open.and_then(|_| place.document()),
     };
     let ways = of.ways.iter().filter(|_| of.open.is_some()).map(|way| {
@@ -745,6 +808,41 @@ pub fn fill(
     .render()
 }
 
+fn concept(class: u16) -> &'static str {
+    let mut all = od_ontology::class_ids::ALL.iter();
+    all.find(|(_, c)| *c == class).map_or("", |(name, _)| name)
+}
+
+/// The form of a payment or a contact as it is: what stands in it and is not empty, first
+/// that of its head, and then tab by tab.
+fn card(id: i32, one: &Form, placed: &[Placed]) -> Rendered {
+    let Some(class) = placed.first().map(|place| place.class) else {
+        return Ok(String::new());
+    };
+    let mut html = String::new();
+    let tabs = one
+        .more
+        .iter()
+        .map(|(caption, fields)| (&**caption, fields));
+    for (title, fields) in std::iter::once((&*one.name, &one.head)).chain(tabs) {
+        let of = |field: &Field| {
+            let place = placed.iter().find(|place| place.name == field.name)?;
+            (!field.text.is_empty()).then(|| FieldView {
+                position: place.position,
+                label: field.caption.clone(),
+                predicate: format!("odoo:{}", field.name),
+                value: field.text.clone(),
+            })
+        };
+        let fields: Vec<FieldView> = fields.iter().filter_map(of).collect();
+        if !fields.is_empty() {
+            let key = id.to_string();
+            html += &render_field_view(class, concept(class), &key, title, &fields, &[])?;
+        }
+    }
+    Ok(html)
+}
+
 /// The fields of a move at their places, for each of its graphs.
 fn form(one: &Listed, placed: &[Placed]) -> Rendered {
     let Some(row) = one.rows.first() else {
@@ -772,22 +870,12 @@ fn form(one: &Listed, placed: &[Placed]) -> Rendered {
                 })
             })
             .collect();
-        let concept = od_ontology::class_ids::ALL
-            .iter()
-            .find(|(_, c)| *c == class);
         let title = match html.is_empty() {
             true => shown("name"),
             false => "Weitere Angaben",
         };
         let key = row.id.to_string();
-        html += &render_field_view(
-            class,
-            concept.map_or("", |(name, _)| name),
-            &key,
-            title,
-            &fields,
-            &[],
-        )?;
+        html += &render_field_view(class, concept(class), &key, title, &fields, &[])?;
     }
     Ok(html)
 }

@@ -1,4 +1,5 @@
-//! The form of a move, as somebody fills it in: a new one, or one that is there.
+//! The form of a move, as somebody fills it in: a new one, or one that is there. Those of
+//! payments and contacts are only looked at.
 //!
 //! What the form has, what of it can be changed when and what a relation offers comes
 //! from Odoo's view (`scripts/oracle/export_form.py`), and the conditions are compiled.
@@ -15,17 +16,20 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::rc::Rc;
 use std::sync::OnceLock;
 
-use ruff_python_polyfill::{format, iter, ops, Args, Dict, Exc, Value, R};
+use ruff_python_polyfill::{call, class, format, iter, ops, Args, Dict, Exc, Value, R};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value as Json};
 
 use crate::lines::{self, Kind, Total};
 use crate::read::{self, Named};
 use crate::wizard::{Field, Input};
-use crate::{behaviour, decode_json, i18n, note, Session, LINE, MOVE};
+use crate::{behaviour, decode_json, i18n, note, Session, MOVE};
 
-const VIEW: &str = "account.view_move_form";
-const LAYOUT: &str = include_str!("../../../harvest/views/account_move_form.json");
+const LAYOUTS: [&str; 3] = [
+    include_str!("../../../harvest/views/account_move_form.json"),
+    include_str!("../../../harvest/views/account_payment_form.json"),
+    include_str!("../../../harvest/views/res_partner_form.json"),
+];
 /// The lines that somebody gives an invoice, and all those of an entry.
 const ENTRY: &str = "line_ids";
 /// How many records a list of choices has. Of more, somebody writes the name.
@@ -63,7 +67,8 @@ struct Has {
 
 /// Where a field stands: its name, what hides it, what fixes it, what needs it, who sees
 /// it, its captions, each with what hides it, the number of its domain, and the field that
-/// says what it would be, or the kinds of a line that have nothing there.
+/// says what it would be, or the kinds of a line that have nothing there, or the condition
+/// for that.
 #[derive(Debug, Deserialize)]
 struct Stands(
     String,
@@ -78,6 +83,11 @@ struct Stands(
 
 #[derive(Debug, Deserialize)]
 struct List {
+    model: String,
+    /// The method of the conditions of a line.
+    tests: String,
+    /// The tab that it stands in, if that has nothing else.
+    caption: Option<String>,
     fields: Vec<Has>,
     columns: Vec<Stands>,
     /// Which of the columns are not shown unless somebody asks Odoo's client for them.
@@ -88,16 +98,60 @@ struct List {
 
 #[derive(Debug, Deserialize)]
 struct Layout {
+    model: String,
+    /// The view, by which its captions are known.
+    view: String,
+    /// How the code of its conditions calls a record.
+    own: String,
+    /// The methods of its conditions, of its domains and of its contexts.
+    tests: String,
+    domain: String,
+    context: String,
     fields: Vec<Has>,
     head: Vec<Stands>,
+    /// Those of them that are an address, whose order follows the country of the company.
+    #[serde(default)]
+    address: Vec<String>,
     more: Vec<(Json, String, Vec<Stands>)>,
+    /// The numbers of it that are shown as amounts: the field of their currency, and
+    /// whether they keep their own digits.
+    #[serde(default)]
+    money: BTreeMap<String, (String, bool)>,
     lists: BTreeMap<String, List>,
 }
 
-fn layout() -> R<&'static Layout> {
-    static KNOWN: OnceLock<Result<Layout, String>> = OnceLock::new();
-    let known = KNOWN.get_or_init(|| serde_json::from_str(LAYOUT).map_err(|e| e.to_string()));
-    known.as_ref().map_err(|e| wrong(e))
+fn layouts() -> Result<&'static [Layout], String> {
+    static KNOWN: OnceLock<Result<Vec<Layout>, String>> = OnceLock::new();
+    let known = KNOWN.get_or_init(|| {
+        let read = |text| serde_json::from_str(text).map_err(|e| e.to_string());
+        LAYOUTS.into_iter().map(read).collect()
+    });
+    known.as_deref().map_err(Clone::clone)
+}
+
+fn layout(model: &str) -> R<&'static Layout> {
+    let known = layouts().map_err(|e| wrong(&e))?.iter();
+    let mut known = known.filter(|of| of.model == model);
+    known.next().ok_or_else(|| wrong(model))
+}
+
+/// The fields that the form of this model shows, or nothing where there is none.
+///
+/// # Errors
+///
+/// When a layout is none.
+pub fn shown_fields(model: &str) -> Result<Vec<String>, String> {
+    let of = layouts()?.iter().find(|of| of.model == model);
+    let more = of.into_iter().flat_map(|of| &of.more);
+    let stands = of.into_iter().flat_map(|of| &of.head);
+    let mut all: Vec<String> = Vec::new();
+    let names = stands.chain(more.flat_map(|(.., all)| all)).map(|of| &of.0);
+    for name in names.chain(of.into_iter().flat_map(|of| of.lists.keys())) {
+        if !all.contains(name) {
+            all.push(name.clone());
+        }
+    }
+    Ok(all)
 }
 
 fn wrong(what: &str) -> Exc {
@@ -298,6 +352,7 @@ type Names = Rc<Vec<(i64, String)>>;
 
 pub(crate) struct Form<'a> {
     session: &'a Session,
+    layout: &'static Layout,
     /// The move, or none for a new one, in the context of the form.
     record: Value,
     id: Option<i32>,
@@ -307,6 +362,8 @@ pub(crate) struct Form<'a> {
     head: Level,
     lists: BTreeMap<&'static str, Level>,
     warning: Option<String>,
+    /// Whether it is only looked at.
+    fixed: bool,
     /// Whether the page has the columns too that are only there on demand.
     wide: bool,
     groups: RefCell<HashMap<String, bool>>,
@@ -431,7 +488,7 @@ fn as_note(text: &str) -> R<Value> {
 impl<'a> Form<'a> {
     /// The form of a new move of this type, or of the move `id`.
     pub(crate) fn open(session: &'a Session, id: Option<i32>, kind: &str) -> R<Self> {
-        let mut form = Self::empty(session, id, kind)?;
+        let mut form = Self::empty(session, MOVE, id, kind)?;
         match id {
             None => {
                 form.sheet
@@ -443,58 +500,63 @@ impl<'a> Form<'a> {
                 } = &mut form;
                 complete(sheet, head, lists);
             }
-            Some(id) => {
-                let read = Args::new().pos(form.spec()?);
-                let given = session.call(&form.record, "web_read", read)?;
-                let given = iter(&given)?.collect()?;
-                let [given] = &given[..] else {
-                    return Err(wrong(&format!("no move {id}")));
-                };
-                form.sheet = form.read(&form.head, given)?;
-            }
+            Some(_) => form.load()?,
         }
         Ok(form)
     }
 
-    fn empty(session: &'a Session, id: Option<i32>, kind: &str) -> R<Self> {
-        let layout = layout()?;
+    /// Read what is there.
+    fn load(&mut self) -> R<()> {
+        let read = Args::new().pos(self.spec()?);
+        let given = self.session.call(&self.record, "web_read", read)?;
+        let given = iter(&given)?.collect()?;
+        let [given] = &given[..] else {
+            return Err(wrong("there is no such record"));
+        };
+        self.sheet = self.read(&self.head, given)?;
+        Ok(())
+    }
+
+    fn empty(session: &'a Session, model: &'static str, id: Option<i32>, kind: &str) -> R<Self> {
+        let layout = layout(model)?;
         let ids: Vec<i32> = id.into_iter().collect();
-        let mut more = Dict::default();
-        more.insert(Value::str("default_move_type"), Value::str(kind))?;
-        let record = session.with_context(&session.records(MOVE, &ids), &Value::dict(more))?;
+        let mut record = session.records(model, &ids);
+        if model == MOVE {
+            let mut more = Dict::default();
+            more.insert(Value::str("default_move_type"), Value::str(kind))?;
+            record = session.with_context(&record, &Value::dict(more))?;
+        }
         let mut form = Self {
             session,
+            layout,
             record,
             id,
             sheet: Sheet::default(),
             made: 0,
             head: Level {
-                model: MOVE,
+                model,
                 of: "",
                 fields: Vec::new(),
-                tests: "_form_of_move",
+                tests: &layout.tests,
                 named: HashMap::new(),
             },
             lists: BTreeMap::new(),
             warning: None,
+            fixed: false,
             wide: false,
             groups: RefCell::default(),
             known: RefCell::default(),
         };
-        form.head.fields = form.fields(MOVE, &layout.fields)?;
+        form.head.fields = form.fields(model, &layout.fields)?;
         for (name, list) in &layout.lists {
             if form.head.has(name).is_none() {
                 continue;
             }
             let level = Level {
-                model: LINE,
+                model: &list.model,
                 of: name,
-                fields: form.fields(LINE, &list.fields)?,
-                tests: if name == ENTRY {
-                    "_form_of_item"
-                } else {
-                    "_form_of_line"
-                },
+                fields: form.fields(&list.model, &list.fields)?,
+                tests: &list.tests,
                 named: HashMap::new(),
             };
             form.lists.insert(name, level);
@@ -725,12 +787,16 @@ impl<'a> Form<'a> {
         let session = self.session;
         let views = session.records("ir.ui.view", &[]);
         let args = Args::new()
-            .pos(Value::str(if of.is_empty() { "move" } else { of }))
+            .pos(Value::str(if of.is_empty() {
+                &self.layout.own
+            } else {
+                of
+            }))
             .pos(Value::str(name))
             .pos(line.clone())
             .pos(self.all(&self.sheet)?)
             .pos(self.context(records)?);
-        session.call(&views, "_form_context", args)
+        session.call(&views, &self.layout.context, args)
     }
 
     /// Ask what follows, and say what there is to say.
@@ -859,7 +925,12 @@ impl<'a> Form<'a> {
     /// The model of the lines, in the context that the view gives them.
     fn lines_of(&self, name: &str, kind: Option<&str>) -> R<Value> {
         let session = self.session;
-        let lines = Value::records(LINE, Vec::new(), env_of(&self.record)?);
+        let model = self
+            .lists
+            .get(name)
+            .ok_or_else(|| wrong("no such list"))?
+            .model;
+        let lines = Value::records(model, Vec::new(), env_of(&self.record)?);
         let more = self.context_of("", name, &Value::None, &self.record)?;
         let lines = session.with_context(&lines, &more)?;
         let Some(kind) = kind else {
@@ -882,7 +953,7 @@ impl<'a> Form<'a> {
         let level = self.lists.get(list).ok_or_else(|| wrong("no such list"))?;
         let mut records = self.lines_of(list, kind)?;
         if let Key::Id(id) = key {
-            records = Value::records(LINE, vec![*id], env_of(&records)?);
+            records = Value::records(level.model, vec![*id], env_of(&records)?);
         }
         if let Some(name) = name {
             line.changed.insert(name.to_owned());
@@ -951,7 +1022,7 @@ impl<'a> Form<'a> {
 
     /// Whether somebody can change the field now: of the move, or of a line.
     fn offers(&self, list: Option<(&str, &Sheet)>, name: &str) -> R<bool> {
-        let layout = layout()?;
+        let layout = self.layout;
         let of_move = self.tests(&self.head, None)?;
         let may = |tests: &Tests, of: &Stands| {
             R::Ok(of.0 == name && !tests.hold(&of.1)? && !tests.hold(&of.2)? && self.is_in(&of.4)?)
@@ -990,12 +1061,13 @@ impl<'a> Form<'a> {
         let Some(of) = self.head.has(list) else {
             return Ok(false);
         };
-        let is_entry = self.sheet.told("move_type") == "entry";
-        Ok(
-            (list == ENTRY) == is_entry
-                && !of_move.hold(&of.fixed)?
-                && !of_move.hold(&of.hidden)?,
-        )
+        Ok(self.is_shown(list) && !of_move.hold(&of.fixed)? && !of_move.hold(&of.hidden)?)
+    }
+
+    /// Whether the page has this list: of an invoice its invoice lines, and of an entry all.
+    fn is_shown(&self, list: &str) -> bool {
+        let is_entry = || self.sheet.told("move_type") == "entry";
+        self.head.model != MOVE || (list == ENTRY) == is_entry()
     }
 
     fn line(&self, list: &str, at: usize) -> R<&(Key, Sheet)> {
@@ -1032,7 +1104,7 @@ impl<'a> Form<'a> {
                 if !self.may_edit(list, &self.tests(&self.head, None)?)? {
                     return Err(refused(list));
                 }
-                let known = layout()?.lists[&**list].creates.iter();
+                let known = self.layout.lists[&**list].creates.iter();
                 if kind.is_some() && !known.clone().any(|(_, known)| known == kind) {
                     return Err(refused(list));
                 }
@@ -1237,22 +1309,12 @@ impl Form<'_> {
         let args = args
             .pos(self.all(&self.sheet)?)
             .pos(self.context(&self.record)?);
-        let domain = session.call(&session.records("ir.ui.view", &[]), "_form_domain", args)?;
-        let mut records = Value::records(&of.named.comodel, Vec::new(), env_of(&self.record)?);
-        let (list, line) = match of.line {
-            Some((list, line)) => (list, self.all(line)?),
-            None => ("", Value::None),
-        };
-        let level = if list.is_empty() {
-            Some(&self.head)
-        } else {
-            self.lists.get(list)
-        };
-        let has = level.and_then(|level| level.has(&of.named.label.name));
-        if has.is_some_and(|has| has.context) {
-            let more = self.context_of(list, &of.named.label.name, &line, &self.record)?;
-            records = session.with_context(&records, &more)?;
-        }
+        let domain = session.call(
+            &session.records("ir.ui.view", &[]),
+            &self.layout.domain,
+            args,
+        )?;
+        let records = self.related(of, Vec::new())?;
         let asked = [
             &*of.named.comodel,
             text,
@@ -1284,8 +1346,31 @@ impl Form<'_> {
         Ok(all)
     }
 
-    fn name_of(&self, model: &str, id: i64) -> R<String> {
-        let one = Value::records(model, vec![id], env_of(&self.record)?);
+    /// Records of a relation, with what the view adds to the context for its field.
+    fn related(&self, of: &Asked<'_>, ids: Vec<i64>) -> R<Value> {
+        let records = Value::records(&of.named.comodel, ids, env_of(&self.record)?);
+        let (list, line) = match of.line {
+            Some((list, line)) => (list, self.all(line)?),
+            None => ("", Value::None),
+        };
+        let level = match list {
+            "" => Some(&self.head),
+            list => self.lists.get(list),
+        };
+        let name = &*of.named.label.name;
+        if !level
+            .and_then(|level| level.has(name))
+            .is_some_and(|has| has.context)
+        {
+            return Ok(records);
+        }
+        let more = self.context_of(list, name, &line, &self.record)?;
+        self.session.with_context(&records, &more)
+    }
+
+    /// What one of a relation is called in this field.
+    fn name_of(&self, asked: &Asked<'_>, id: i64) -> R<String> {
+        let one = self.related(asked, vec![id])?;
         let name = ops::attr(&self.session.ctx, &one, "display_name")?;
         Ok(first_line(&match &name {
             Value::Str(_) | Value::Markup(_) => read::text(&name)?,
@@ -1295,11 +1380,13 @@ impl Form<'_> {
     }
 
     /// What a field shows that nobody can change now.
-    fn shown(&self, sheet: &Sheet, named: &Named) -> R<String> {
+    fn shown(&self, asked: &Asked<'_>) -> R<String> {
+        let named = asked.named;
+        let sheet = asked.line.map_or(&self.sheet, |(_, line)| line);
         let name = &*named.label.name;
         let value = match sheet.held.get(name) {
             Some(Held::Many(ids, _)) => {
-                let names = ids.iter().map(|id| self.name_of(&named.comodel, *id));
+                let names = ids.iter().map(|id| self.name_of(asked, *id));
                 return Ok(names.collect::<R<Vec<_>>>()?.join(", "));
             }
             Some(Held::One(value)) => value,
@@ -1307,7 +1394,7 @@ impl Form<'_> {
         };
         match (&*named.label.kind, value) {
             (_, Value::Bool(false) | Value::None) => Ok(String::new()),
-            ("many2one", Value::Int(id)) => self.name_of(&named.comodel, *id),
+            ("many2one", Value::Int(id)) => self.name_of(asked, *id),
             ("date", Value::Str(day)) => read::show_value(
                 self.session,
                 &Value::Date(ruff_python_polyfill::Date::parse(day)?),
@@ -1371,13 +1458,12 @@ impl Form<'_> {
                     _ => None,
                 };
                 if found.len() > CHOICES {
-                    let text =
-                        now.map_or(Ok(String::new()), |id| self.name_of(&named.comodel, id))?;
+                    let text = now.map_or(Ok(String::new()), |id| self.name_of(asked, id))?;
                     return Ok(Some(Input::Find(text, offers.of(&found))));
                 }
                 let mut all: Vec<_> = found.iter().cloned().collect();
                 if let Some(id) = now.filter(|now| !all.iter().any(|(id, _)| id == now)) {
-                    all.insert(0, (id, self.name_of(&named.comodel, id)?));
+                    all.insert(0, (id, self.name_of(asked, id)?));
                 }
                 let one = |(id, name): (i64, String)| (id.to_string(), name, now == Some(id));
                 let mut all: Vec<_> = all.into_iter().map(one).collect();
@@ -1394,7 +1480,7 @@ impl Form<'_> {
                 let mut all: Vec<_> = self.matches(asked, "", OFFERS)?.iter().cloned().collect();
                 for id in now {
                     if !all.iter().any(|(known, _)| known == id) {
-                        all.push((*id, self.name_of(&named.comodel, *id)?));
+                        all.push((*id, self.name_of(asked, *id)?));
                     }
                 }
                 let one = |(id, name): (i64, String)| (id.to_string(), name, now.contains(&id));
@@ -1420,7 +1506,6 @@ impl Form<'_> {
         if tests.hold(&of.1)? || !self.is_in(&of.4)? {
             return Ok(None);
         }
-        let sheet = line.map_or(&self.sheet, |(_, line)| line);
         let needed = tests.hold(&of.3)?
             || level
                 .has(&of.0)
@@ -1435,7 +1520,7 @@ impl Form<'_> {
             false => None,
         };
         let text = match &input {
-            None => self.shown(sheet, named)?,
+            None => self.shown(&asked)?,
             // What it would be if nobody says more.
             Some(_) => match &of.7 {
                 Json::String(hint) => self.sheet.told(hint),
@@ -1452,6 +1537,9 @@ impl Form<'_> {
     }
 
     fn caption(&self, of: &Stands, tests: &Tests, named: &Named) -> R<String> {
+        if let Some(text) = self.of_country(&of.0)? {
+            return Ok(text);
+        }
         for (hidden, said) in &of.5 {
             if !tests.hold(hidden)? {
                 return Ok(self.said(said));
@@ -1460,9 +1548,28 @@ impl Form<'_> {
         Ok(named.label.text.clone())
     }
 
+    /// What the country of the company calls a tax number, which `format.vat.label.mixin`
+    /// writes over any caption that the view has.
+    fn of_country(&self, name: &str) -> R<Option<String>> {
+        if (self.layout.model.as_str(), name) != (crate::PARTNER, "vat") {
+            return Ok(None);
+        }
+        let ctx = &self.session.ctx;
+        let env = Value::Env(env_of(&self.record)?);
+        let company = ops::attr(ctx, &env, "company")?;
+        let country = ops::attr(ctx, &company, "country_id")?;
+        let label = ops::attr(ctx, &country, "vat_label")?;
+        Ok(match label.truthy() {
+            true => Some(read::text(&label)?),
+            false => None,
+        })
+    }
+
     fn said(&self, text: &str) -> String {
         let language = self.session.language();
-        i18n::text(VIEW, &language, text).unwrap_or(text).to_owned()
+        i18n::text(&self.layout.view, &language, text)
+            .unwrap_or(text)
+            .to_owned()
     }
 
     /// Read what the fields are called, before a page is made.
@@ -1484,24 +1591,56 @@ impl Form<'_> {
                 .collect();
             R::Ok(())
         };
-        let layout = layout()?;
+        let layout = self.layout;
         let more = layout.more.iter().flat_map(|(.., all)| all);
         name(&mut self.head, &mut layout.head.iter().chain(more))?;
+        for (name, (currency, own_digits)) in &layout.money {
+            if let Some(named) = self.head.named.get_mut(name) {
+                named.as_money(currency, *own_digits);
+            }
+        }
         for (list, level) in &mut self.lists {
             name(level, &mut layout.lists[*list].columns.iter())?;
         }
         Ok(())
     }
 
+    /// What stands in the head, an address as the country of the company writes it.
+    fn stand(&self) -> R<Vec<&'static Stands>> {
+        let layout = self.layout;
+        let mut all: Vec<_> = layout.head.iter().collect();
+        let places: Vec<usize> = (0..all.len())
+            .filter(|at| layout.address.contains(&all[*at].0))
+            .collect();
+        if places.is_empty() {
+            return Ok(all);
+        }
+        let ctx = &self.session.ctx;
+        let names = places.iter().map(|at| Value::str(&*all[*at].0)).collect();
+        let class = class::named(ctx, "odoo_rs.lxml.Address")?;
+        let address = call::call(ctx, &class, Args::new().pos(Value::list(names)))?;
+        let address = Args::new().pos(address);
+        let address = self
+            .session
+            .call(&self.record, "_view_get_address", address)?;
+        let ordered = iter(&ops::attr(ctx, &address, "names")?)?.collect()?;
+        for (at, name) in places.into_iter().zip(ordered) {
+            let name = read::text(&name)?;
+            let of = layout.head.iter().find(|of| of.0 == name);
+            all[at] = of.ok_or_else(|| wrong(&name))?;
+        }
+        Ok(all)
+    }
+
     /// What the page shows.
     pub(crate) fn page(&mut self) -> R<Page> {
         self.name()?;
-        let layout = layout()?;
+        let layout = self.layout;
         let tests = self.tests(&self.head, None)?;
         let mut offers = Offers::default();
         let mut head = Vec::new();
-        for of in &layout.head {
-            head.extend(self.field(of, &tests, &self.head, None, true, &mut offers)?);
+        for of in self.stand()? {
+            head.extend(self.field(of, &tests, &self.head, None, !self.fixed, &mut offers)?);
         }
         let mut more = Vec::new();
         for (hidden, caption, all) in &layout.more {
@@ -1510,14 +1649,22 @@ impl Form<'_> {
             }
             let mut fields = Vec::new();
             for of in all {
-                fields.extend(self.field(of, &tests, &self.head, None, true, &mut offers)?);
+                fields.extend(self.field(
+                    of,
+                    &tests,
+                    &self.head,
+                    None,
+                    !self.fixed,
+                    &mut offers,
+                )?);
             }
-            more.push((self.said(caption), fields));
+            if !fields.is_empty() {
+                more.push((self.said(caption), fields));
+            }
         }
         let mut lists = Vec::new();
         for (name, level) in &self.lists {
-            let is_entry = self.sheet.told("move_type") == "entry";
-            if (*name == ENTRY) == is_entry {
+            if self.is_shown(name) {
                 lists.push(self.list(name, level, &tests, &mut offers)?);
             }
         }
@@ -1557,8 +1704,8 @@ impl Form<'_> {
     }
 
     fn list(&self, name: &str, level: &Level, tests: &Tests, offers: &mut Offers) -> R<Lines> {
-        let list = &layout()?.lists[name];
-        let may = self.may_edit(name, tests)?;
+        let list = &self.layout.lists[name];
+        let may = !self.fixed && self.may_edit(name, tests)?;
         // A column is there for all lines or for none.
         let of_none = self.tests(
             level,
@@ -1595,9 +1742,10 @@ impl Form<'_> {
             let tests = self.tests(level, Some(line))?;
             let mut cells = Vec::new();
             for (of, label) in &columns {
-                let none =
-                    of.7.as_array()
-                        .is_some_and(|all| all.iter().any(|kind| *kind == of_line));
+                let none = match &of.7 {
+                    Json::Array(kinds) => kinds.iter().any(|kind| *kind == of_line),
+                    condition => tests.hold(condition)?,
+                };
                 if none || (kind != Kind::Amounts && of.0 != "name") {
                     cells.push(None);
                     continue;
@@ -1630,10 +1778,11 @@ impl Form<'_> {
             rows.sort_by_key(|(at, _)| *at);
         }
         let caption = self.head.named.get(name).map(|of| of.label.text.clone());
-        let caption = match caption {
+        let of_tab = list.caption.as_deref().map(|caption| self.said(caption));
+        let caption = match of_tab.or(caption) {
             Some(caption) => caption,
             None => {
-                let of = read::labels(self.session, MOVE, &[name])?;
+                let of = read::labels(self.session, self.head.model, &[name])?;
                 of.into_iter()
                     .next()
                     .map(|of| of.label.text)
@@ -1786,7 +1935,7 @@ impl Form<'_> {
         if text.is_empty() {
             return Ok(Some(Json::Bool(false)));
         }
-        let layout = layout()?;
+        let layout = self.layout;
         let of_move = self.tests(&self.head, None)?;
         let (level, line, stands): (_, _, Vec<&Stands>) = match of {
             None => {
@@ -1954,7 +2103,7 @@ pub(crate) fn fill(session: &Session, id: Option<i32>, kind: &str, fills: &Fills
             Ok(Came::Shown(Box::new(form.page()?), Vec::new()))
         }
         Fills::Sent(sent) => {
-            let mut form = Form::empty(session, id, kind)?;
+            let mut form = Form::empty(session, MOVE, id, kind)?;
             form.back(&sent.state)?;
             form.wide = sent.wide;
             let mut problems = form.take(&sent.fields)?;
@@ -1970,6 +2119,14 @@ pub(crate) fn fill(session: &Session, id: Option<i32>, kind: &str, fills: &Fills
             Ok(Came::Shown(Box::new(form.page()?), problems))
         }
     }
+}
+
+/// The form of a record as it is, which nobody changes there.
+pub(crate) fn look(session: &Session, model: &'static str, id: i32) -> R<Page> {
+    let mut form = Form::empty(session, model, Some(id), "")?;
+    form.fixed = true;
+    form.load()?;
+    form.page()
 }
 
 /// Open the form of a move of the company, or of a new one of this type, and do in it
@@ -2053,14 +2210,23 @@ mod tests {
     /// condition is one of those that are compiled.
     #[test]
     fn the_layout_has_what_it_names() {
-        const CODE: &str = include_str!("../../../harvest/views/account_move_form.py");
+        const CODE: [&str; 3] = [
+            include_str!("../../../harvest/views/account_move_form.py"),
+            include_str!("../../../harvest/views/account_payment_form.py"),
+            include_str!("../../../harvest/views/res_partner_form.py"),
+        ];
+        for (layout, code) in layouts().unwrap().iter().zip(CODE) {
+            has_what_it_names(layout, code);
+        }
+    }
+
+    fn has_what_it_names(layout: &Layout, code: &str) {
         let conditions = |method: &str| {
-            let from = CODE.split(&format!("def {method}(")).nth(1).unwrap();
+            let from = code.split(&format!("def {method}(")).nth(1).unwrap();
             let all = from.split("        ]\n").next().unwrap();
             all.matches("            bool(").count() as u64
         };
-        let domains = CODE.matches("        if number == ").count();
-        let layout = layout().unwrap();
+        let domains = code.matches("        if number == ").count();
         let check = |fields: &[Has], all: &mut dyn Iterator<Item = &Stands>, count: u64| {
             let is = |of: &Json| of.as_u64().is_none_or(|at| at < count);
             for of in fields {
@@ -2074,13 +2240,13 @@ mod tests {
         };
         let more = layout.more.iter().flat_map(|(.., all)| all);
         let mut stands = layout.head.iter().chain(more);
-        check(&layout.fields, &mut stands, conditions("_form_of_move"));
-        for (name, method) in [
-            ("invoice_line_ids", "_form_of_line"),
-            (ENTRY, "_form_of_item"),
-        ] {
-            let list = &layout.lists[name];
-            check(&list.fields, &mut list.columns.iter(), conditions(method));
+        check(&layout.fields, &mut stands, conditions(&layout.tests));
+        for list in layout.lists.values() {
+            check(
+                &list.fields,
+                &mut list.columns.iter(),
+                conditions(&list.tests),
+            );
         }
     }
 }

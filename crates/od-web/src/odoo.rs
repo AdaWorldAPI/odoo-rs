@@ -190,7 +190,7 @@ fn press_once(
     beside: Beside,
     user: i32,
     company: i32,
-    id: i32,
+    (on, id): (&'static str, i32),
     name: &str,
     sent: Option<&Sent>,
 ) -> Result<Option<Pressed>, Failed> {
@@ -200,7 +200,7 @@ fn press_once(
         return Ok(None);
     }
     let context = Odoo::context(&mut tx, user, beside)?;
-    let has = buttons::of(&mut tx, context, company, id)?;
+    let has = buttons::of(&mut tx, context, company, on, id)?;
     if !has.iter().any(|button| button.name == name) {
         return Ok(Some(Pressed::Gone));
     }
@@ -211,7 +211,7 @@ fn press_once(
         Some(Sent::Wizard { fields, does }) => {
             let open = |steps| {
                 let change = Some(Answer::Change(steps));
-                let window = buttons::press_on(&mut tx, context, id, name, change)?;
+                let window = buttons::press_on(&mut tx, context, on, id, name, change)?;
                 Ok(match window.and_then(|window| window.asks) {
                     Some(Asks::Wizard(window)) => Some(window),
                     _ => None,
@@ -226,7 +226,7 @@ fn press_once(
             }
         }
     };
-    let window = buttons::press_on(&mut tx, context, id, name, answer)?;
+    let window = buttons::press_on(&mut tx, context, on, id, name, answer)?;
     let done = match window {
         // Nothing but the record of the window was made, and the answer makes its own.
         Some(window) => match window.asks {
@@ -492,14 +492,14 @@ impl Odoo {
         }
     }
 
-    /// Press the button `name` on a move of the company, if `user` has it there now.
+    /// Press the button `name` on a record of the company, by its model and id, if `user` has it there now.
     /// What Odoo does then is kept, or nothing of it. `sent` is for the window that it
     /// opens. There is no answer when the company is not the user's.
     pub async fn press(
         &self,
         user: i32,
         company: i32,
-        id: i32,
+        (on, id): (&'static str, i32),
         name: String,
         sent: Option<Sent>,
     ) -> Result<Option<Pressed>, Failed> {
@@ -508,7 +508,15 @@ impl Odoo {
         let done = self.connected(Failed::Unsure, move |client| {
             let mut tries = 1;
             loop {
-                match press_once(client, beside, user, company, id, &method, sent.as_ref()) {
+                match press_once(
+                    client,
+                    beside,
+                    user,
+                    company,
+                    (on, id),
+                    &method,
+                    sent.as_ref(),
+                ) {
                     Err(Failed::Busy) if tries < TRIES => tries += 1,
                     done => return done,
                 }
@@ -526,7 +534,7 @@ impl Odoo {
             Err(Failed::Away | Failed::Busy) => "not done",
             Err(Failed::Unsure) => "perhaps done",
         };
-        eprintln!("od-web: user {user}, move {id}, {name}: {what}");
+        eprintln!("od-web: user {user}, {on} {id}, {name}: {what}");
         done
     }
 

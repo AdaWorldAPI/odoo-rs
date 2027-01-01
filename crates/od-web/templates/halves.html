@@ -18,16 +18,16 @@
 {%- endfor %}
 </div>
 {%- if lines.is_empty() %}
-<p class="none">Hier ist kein Beleg.</p>
+<p class="none">Hier ist nichts.</p>
 {%- else %}
-<div class="list{% if !form.is_empty() %} short{% endif %}">
+<div class="list{% if !form.is_empty() %}{% if has_card %} opened{% else %} short{% endif %}{% endif %}">
 <table>
 <thead><tr>{% for column in columns %}<th{% if column.number %} class="number"{% endif %}>{{ column.text }}</th>{% endfor %}</tr></thead>
 <tbody>
 {%- for line in lines %}
 <tr id="m{{ line.id }}"{% if line.here %} aria-selected="true"{% endif %}>
 {%- for cell in line.cells -%}
-<td{% if cell.number %} class="number"{% endif %}><a href="{{ line.href }}"{% if !loop.first %} tabindex="-1"{% endif %}>{% if cell.text.is_empty() && loop.first %}Entwurf{% else %}{{ cell.text }}{% endif %}</a></td>
+<td{% if cell.number %} class="number"{% endif %}><a href="{{ line.href }}"{% if !loop.first %} tabindex="-1"{% endif %}>{% if cell.text.is_empty() && loop.first %}{{ unnamed }}{% else %}{{ cell.text }}{% endif %}</a></td>
 {%- endfor -%}
 </tr>
 {%- endfor %}
@@ -39,6 +39,10 @@
 {%- match before %}{% when Some with (href) %}<a href="{{ href }}" rel="prev">Zurück</a>{% when None %}{% endmatch %}
 {%- match after %}{% when Some with (href) %}<a href="{{ href }}" rel="next">Weiter</a>{% when None %}{% endmatch -%}
 </p>
+{%- if has_card %}
+</section>
+<section class="preview card" aria-label="Ansicht">
+{%- endif %}
 {%- if !deeds.is_empty() || !sees.is_empty() || edit.is_some() %}
 <div class="deeds">
 {%- for deed in deeds %}
@@ -85,12 +89,14 @@
 </details>
 {%- endfor %}
 </section>
+{%- if !has_card %}
 <section class="preview" aria-label="Voransicht">
 {%- match document %}
 {%- when Some with (href) %}
 <iframe src="{{ href }}" title="Voransicht des Belegs"></iframe>
 {%- when None %}
-<p class="none">Wählen Sie links einen Beleg.</p>
+<p class="none">Wählen Sie links eine Zeile.</p>
 {%- endmatch %}
 </section>
+{%- endif %}
 </div>

@@ -1,5 +1,5 @@
-//! The buttons in the head of a move's form: which there are for whom and when,
-//! and what each does.
+//! The buttons in the head of the form of a move or a payment: which there are for whom
+//! and when, and what each does.
 //!
 //! Odoo's view has a condition for every button, the groups that see it and the
 //! context that it calls its method with. `scripts/oracle/export_buttons.py` takes
@@ -13,10 +13,18 @@ use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Value, R};
 use crate::question::{self, Question};
 use crate::{
     behaviour, i18n, perform_and, within, wizard, Action, Context, Done, Given, Session, MOVE,
+    PAYMENT,
 };
 
-/// Where the captions are from.
-const VIEW: &str = "account.view_move_form";
+/// The forms that have some: the model, the method that says which, and the view.
+const HEADS: [(&str, &str, &str); 2] = [
+    (MOVE, "_move_buttons", "account.view_move_form"),
+    (
+        PAYMENT,
+        "_payment_buttons",
+        "account.view_account_payment_form",
+    ),
+];
 
 /// The method of the buttons that open the window in which an invoice is sent.
 pub(crate) const SEND: &str = "action_invoice_sent";
@@ -63,42 +71,65 @@ pub enum Answer {
     Do(wizard::Steps, String),
 }
 
-/// The buttons that the form of a move of the company has for the user, in Odoo's
-/// order, and none where the user may see no such move.
-pub fn of(tx: &mut Transaction<'_>, context: Context, company: i32, id: i32) -> Done<Vec<Button>> {
+/// The buttons that the form of a record of the company has for the user, in Odoo's
+/// order, and none where the user may see no such record.
+pub fn of(
+    tx: &mut Transaction<'_>,
+    context: Context,
+    company: i32,
+    on: &str,
+    id: i32,
+) -> Done<Vec<Button>> {
     within(tx, context, Some(company), &[], |session, _| {
-        Ok(of_session(session, company, id)?)
+        Ok(of_session(session, &session.found_of(on, company, id)?)?)
     })
 }
 
-pub(crate) fn of_session(session: &Session, company: i32, id: i32) -> R<Vec<Button>> {
-    let found = session.found(company, id)?;
-    if session.ids(&found)?.is_empty() {
+pub(crate) fn of_session(session: &Session, found: &Value) -> R<Vec<Button>> {
+    if session.ids(found)?.is_empty() {
         return Ok(Vec::new());
     }
-    let all = offered(session, &found)?;
+    let all = offered(session, found)?;
     Ok(all.into_iter().map(|(button, _)| button).collect())
 }
 
-/// Press a button of a move. The answer is what Odoo's client opens then, as the
+/// Press a button of a record of the model `on`. The answer is what Odoo's client opens then, as the
 /// question whether an unusual amount is right. With `answer` something is done in
 /// that window at once. The transaction is the caller's, as with
 /// [`perform`](crate::perform).
 pub fn press_on(
     tx: &mut Transaction<'_>,
     context: Context,
+    on: &'static str,
     id: i32,
     name: &str,
     answer: Option<Answer>,
 ) -> Done<Option<Window>> {
     let name = name.to_owned();
-    perform_and(tx, context, &Action::Button { id, name, answer })
+    let action = Action::Button {
+        on,
+        id,
+        name,
+        answer,
+    };
+    perform_and(tx, context, &action)
+}
+
+fn model_of(records: &Value) -> &str {
+    match records {
+        Value::Records(records) => &records.model,
+        _ => "",
+    }
 }
 
 /// The buttons, each with its context.
 fn offered(session: &Session, record: &Value) -> R<Vec<(Button, Value)>> {
+    let on = model_of(record);
+    let Some((_, which, view)) = HEADS.iter().find(|(model, ..)| *model == on) else {
+        return Ok(Vec::new());
+    };
     let views = session.records("ir.ui.view", &[]);
-    let all = session.call(&views, "_move_buttons", Args::new().pos(record.clone()))?;
+    let all = session.call(&views, which, Args::new().pos(record.clone()))?;
     let language = session.language();
     let one = |button: &Value| {
         let Value::Tuple(parts) = button else {
@@ -108,12 +139,12 @@ fn offered(session: &Session, record: &Value) -> R<Vec<(Button, Value)>> {
         else {
             return Err(Exc::type_error("a button"));
         };
-        let said = |text: &str| i18n::text(VIEW, &language, text).unwrap_or(text).to_owned();
+        let said = |text: &str| i18n::text(view, &language, text).unwrap_or(text).to_owned();
         let button = Button {
             name: name.to_string(),
             caption: said(caption),
             confirm: said(confirm),
-            address: behaviour::address(MOVE, name),
+            address: behaviour::address(on, name),
         };
         Ok((button, context.clone()))
     };
@@ -129,7 +160,7 @@ pub(crate) fn press(
     let mut all = offered(session, record)?.into_iter();
     let found = all.find(|(button, _)| button.name == name);
     let (button, context) =
-        found.ok_or_else(|| Exc::not_lowered(format!("no button {name} on this move now")))?;
+        found.ok_or_else(|| Exc::not_lowered(format!("no button {name} here now")))?;
     let address = button.address;
     let address = address.ok_or_else(|| Exc::not_lowered(format!("the button {name}")))?;
     let record = session.with_context(record, &context)?;
@@ -141,7 +172,11 @@ pub(crate) fn press(
             _ => (Vec::new(), None),
         };
         // The client keeps the context of the button, and says on what it was pressed.
-        let contexts = [context, active(&session.ids(&record)?)?, of_action(&opens)?];
+        let contexts = [
+            context,
+            active(&record, &session.ids(&record)?)?,
+            of_action(&opens)?,
+        ];
         let (mut window, done) = wizard::fill(session, known, &contexts, &steps, does)?;
         window.title = title(&opens);
         return match done {
@@ -185,11 +220,11 @@ fn title(opens: &Value) -> String {
     part(opens, "name").as_ref().map(told).unwrap_or_default()
 }
 
-/// What the client adds to the context of an action: the move that it is from.
-fn active(ids: &[i32]) -> R {
+/// What the client adds to the context of an action: the record that it is from.
+fn active(record: &Value, ids: &[i32]) -> R {
     let mut all = Dict::default();
     let ids: Vec<Value> = ids.iter().map(|id| Value::Int((*id).into())).collect();
-    all.insert(Value::str("active_model"), Value::str(MOVE))?;
+    all.insert(Value::str("active_model"), Value::str(model_of(record)))?;
     if let [id] = &ids[..] {
         all.insert(Value::str("active_id"), id.clone())?;
     }

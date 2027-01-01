@@ -25,7 +25,7 @@ roots = [
     # How an amount is written, for od-orm.
     "odoo.orm.fields_numeric.Monetary.convert_to_column_insert",
     # The fields of a model are of these, as the registry says.
-    "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition", "odoo.orm.fields_temporal.Datetime",
+    "odoo_rs.lxml.Address", "odoo_rs.lxml.Line", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition", "odoo.orm.fields_temporal.Datetime",
     "account.tax._prepare_base_line_for_taxes_computation",
     "account.tax._add_tax_details_in_base_lines",
     "account.tax._round_base_lines_tax_details",
@@ -175,6 +175,7 @@ roots = [
     "account.move.write",
     "account.move.line.create",
     "account.move.line._prepare_create_values",
+    "base._read_group",
     "account.move.line.write",
     "account.move.line.unlink",
     "account.move.line._except_hashed_entry_lines",
@@ -708,7 +709,8 @@ apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html", "mail.render.
 named = [
     "ir.actions.report._render_qweb_html",
     # Which buttons and lines the form of a move has.
-    "ir.ui.view._move_buttons", "ir.ui.view._move_lines", "ir.ui.view._question", "ir.ui.view._payment_window", "ir.ui.view._reversal_window", "ir.ui.view._sending_window", "ir.ui.view._form_of_move", "ir.ui.view._form_of_line", "ir.ui.view._form_of_item", "ir.ui.view._form_domain", "ir.ui.view._form_context",
+    "ir.ui.view._move_buttons", "ir.ui.view._move_lines", "ir.ui.view._question", "ir.ui.view._payment_window", "ir.ui.view._reversal_window", "ir.ui.view._sending_window", "ir.ui.view._form_of_move", "ir.ui.view._form_of_line", "ir.ui.view._form_of_item", "ir.ui.view._form_domain", "ir.ui.view._form_context", "ir.ui.view._payment_buttons", "ir.ui.view._form_of_payment", "ir.ui.view._form_domain_of_payment", "ir.ui.view._form_context_of_payment", "ir.ui.view._form_of_partner", "ir.ui.view._form_of_address", "ir.ui.view._form_domain_of_partner", "ir.ui.view._form_context_of_partner",
+    "res.partner._compute_payment_token_count", "product.pricelist._compute_display_name", "format.address.mixin._view_get_address", "res.partner._compute_is_ubl_format", "res.partner._compute_is_peppol_edi_format", "res.partner._compute_peppol_endpoint", "res.partner._compute_contact_address_inline", "res.partner.bank._compute_duplicate_bank_partner_ids", "res.partner.bank._compute_lock_trust_fields", "res.partner.bank._compute_display_account_warning", "res.partner.bank._compute_money_transfer_service_name", "res.partner.bank._compute_user_has_group_validate_bank_account", "res.partner._default_display_invoice_template_pdf_report_id", "res.partner._compute_product_pricelist",
     # How the client looks for a record by what somebody writes.
     "base.name_search", "account.tax.name_search", "account.account.name_search", "product.product.name_search", "res.users.name_search",
     "account.move._compute_authorized_transaction_ids", "account.move._compute_transaction_count",
@@ -802,7 +804,7 @@ named = [
 classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.misc.Callbacks", "odoo.orm.registry.Registry", "odoo.orm.registry.TriggerTree", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
-    "odoo_rs.lxml.Element", "odoo_rs.lxml.QName", "odoo_rs.lxml.HTMLParser", "odoo_rs.lxml.XMLParser", "odoo_rs.lxml.Pictures", "odoo_rs.files.BytesIO", "odoo_rs.files.OdooPdfFileReader", "odoo_rs.files.OdooPdfFileWriter", "odoo.addons.account_edi_ubl_cii.models.account_edi_common.FloatFmt",
+    "odoo_rs.lxml.Element", "odoo_rs.lxml.Address", "odoo_rs.lxml.Line", "odoo_rs.lxml.QName", "odoo_rs.lxml.HTMLParser", "odoo_rs.lxml.XMLParser", "odoo_rs.lxml.Pictures", "odoo_rs.files.BytesIO", "odoo_rs.text.Zones", "odoo_rs.files.OdooPdfFileReader", "odoo_rs.files.OdooPdfFileWriter", "odoo.addons.account_edi_ubl_cii.models.account_edi_common.FloatFmt",
     "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchMany2one", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
@@ -856,6 +858,9 @@ modules = [
     { name = "odoo.addons.base.models.ir_ui_view", path = "odoo/addons/base/models/ir_ui_view.py" },
     { name = "odoo_rs.views.account_move_buttons", path = "harvest/views/account_move_buttons.py", beside = true },
     { name = "odoo_rs.views.account_move_form", path = "harvest/views/account_move_form.py", beside = true },
+    { name = "odoo_rs.views.account_payment_buttons", path = "harvest/views/account_payment_buttons.py", beside = true },
+    { name = "odoo_rs.views.account_payment_form", path = "harvest/views/account_payment_form.py", beside = true },
+    { name = "odoo_rs.views.res_partner_form", path = "harvest/views/res_partner_form.py", beside = true },
     { name = "odoo_rs.views.account_move_lines", path = "harvest/views/account_move_lines.py", beside = true },
     { name = "odoo_rs.views.account_move_reversal", path = "harvest/views/account_move_reversal.py", beside = true },
     { name = "odoo_rs.views.account_move_send_wizard", path = "harvest/views/account_move_send_wizard.py", beside = true },
@@ -1024,9 +1029,12 @@ modules = [
     { name = "odoo.addons.uom.models.uom_uom", path = "addons/uom/models/uom_uom.py" },
     { name = "odoo.addons.account.models.uom_uom", path = "addons/account/models/uom_uom.py" },
     { name = "odoo.addons.product.models.product_product", path = "addons/product/models/product_product.py" },
+    { name = "odoo.addons.product.models.product_pricelist", path = "addons/product/models/product_pricelist.py" },
+    { name = "odoo.addons.product.models.res_partner", path = "addons/product/models/res_partner.py" },
     { name = "odoo.addons.product.models.product_template_attribute_line", path = "addons/product/models/product_template_attribute_line.py" },
     { name = "odoo.addons.product.models.product_template_attribute_value", path = "addons/product/models/product_template_attribute_value.py" },
     { name = "odoo.addons.account.models.account_full_reconcile", path = "addons/account/models/account_full_reconcile.py" },
+    { name = "odoo.addons.payment.models.res_partner", path = "addons/payment/models/res_partner.py" },
     { name = "odoo.addons.payment.models.payment_transaction", path = "addons/payment/models/payment_transaction.py" },
     { name = "odoo.addons.account_payment.models.payment_transaction", path = "addons/account_payment/models/payment_transaction.py" },
     { name = "odoo.addons.account_payment.models.account_journal", path = "addons/account_payment/models/account_journal.py" },
@@ -1104,6 +1112,8 @@ model = "base"
 # What a name outside the slice means: a primitive of ruff_python_polyfill, or
 # the module of the slice that defines it (Odoo re-exports most of its tools).
 [aliases]
+"pytz.all_timezones_set" = "odoo_rs.text.all_timezones_set"
+"datetime.datetime.utcnow" = "odoo_rs.text.utcnow"
 "odoo._" = "odoo.translate"
 "odoo.tools.translate._" = "odoo.translate"
 "odoo.tools._" = "odoo.translate"
@@ -1232,6 +1242,10 @@ model = "base"
 # the same as interleaving them, because of what the loop does.
 [generators.eager]
 "odoo._monkeypatches.werkzeug._url_encode_impl" = "makes texts of a dictionary, and join() takes all of them"
+"base._read_group_postprocess_groupby.<genexpr>" = "makes records of ids, and zip() takes all of it"
+"base._read_group_postprocess_aggregate.recordset.<genexpr>" = "reads only, and unique() and tuple() take all of it"
+"base._read_group_postprocess_aggregate.<genexpr>" = "makes records of ids, and zip() takes all of it"
+"account.analytic.account._read_group_postprocess_aggregate.<genexpr>" = "reads only, and zip() takes all of it"
 "mail.tracking.value._tracking_value_format_model.<genexpr>" = "reads trackings, which nothing changes, and sorted() takes all of it"
 "base.web_read.<genexpr>" = "OrderedSet() takes all of it, and next() the first of what nothing changes"
 "ir.rule._get_failing.<genexpr>" = "evaluates the domains of rules, which Domain.OR takes all of"
@@ -1310,7 +1324,7 @@ model = "base"
 functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "odoo_rs.refused", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "odoo_rs.pdf_with", "odoo_rs.pdf_files", "mimetypes.guess_type", "odoo.tools.image.ImageProcess", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "stdnum.be.vat.compact", "stdnum.be.vat.is_valid", "stdnum.no.mva.is_valid", "stdnum.fr.siret.is_valid", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
-base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "_prepare_create_values", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
+base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "_prepare_create_values", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
 calls = [
     # not here yet
     # what `ormcache` keeps is forgotten

@@ -9,7 +9,7 @@ class IrUiView(models.Model):
         return [
             bool(not move['alerts']),
             bool(not move['is_exact_move_duplicate'] and (not move['duplicated_ref_ids'] or move['is_exact_move_duplicate'] or move['state'] != 'draft')),
-            bool(not move['payment_count']),
+            bool(not move.get('payment_count')),
             bool(not move['adjusting_entries_move_ids']),
             bool(move['adjusting_entry_origin_moves_count'] != 1 or not move['adjusting_entry_origin_move_ids']),
             bool(not move['adjusting_entry_origin_move_ids'] or move['adjusting_entry_origin_moves_count'] == 1),
@@ -69,9 +69,9 @@ class IrUiView(models.Model):
             bool(move['show_journal']),
             bool(move['posted_before'] and move['name'] not in (False, '', '/')),
             bool(move['move_type'] == 'entry' or not move['show_journal']),
-            bool((move['move_type'] == 'entry' or not move['show_journal']) or (move['state'] != 'draft' or move['invoice_currency_rate'] == move['expected_currency_rate'])),
+            bool((move['move_type'] == 'entry' or not move['show_journal']) or (move['state'] != 'draft' or move.get('invoice_currency_rate') == move['expected_currency_rate'])),
             bool(move['move_type'] == 'entry' or move['currency_id'] == move['company_currency_id']),
-            bool(move['move_type'] == 'entry' or move['currency_id'] == move['company_currency_id'] or (move['show_journal'] or move['state'] != 'draft' or move['invoice_currency_rate'] == move['expected_currency_rate'])),
+            bool(move['move_type'] == 'entry' or move['currency_id'] == move['company_currency_id'] or (move['show_journal'] or move['state'] != 'draft' or move.get('invoice_currency_rate') == move['expected_currency_rate'])),
             bool(move['move_type'] == 'entry' or move['move_type'] not in ('out_invoice', 'out_refund')),
             bool(move['move_type'] == 'entry' or move['move_type'] not in ('out_invoice', 'out_refund') or move['move_type'] != 'out_invoice'),
             bool(move['move_type'] == 'entry' or move['move_type'] not in ('out_invoice', 'out_refund') or move['move_type'] != 'out_refund'),
@@ -157,7 +157,7 @@ class IrUiView(models.Model):
         if of == 'move' and name == 'invoice_line_ids':
             return {'default_move_type': context.get('default_move_type'), 'journal_id': move['journal_id'], 'default_partner_id': move['commercial_partner_id'], 'default_currency_id': move['currency_id'] or move['company_currency_id'], 'default_display_type': 'product', 'quick_encoding_vals': move['quick_encoding_vals']}
         if of == 'move' and name == 'line_ids':
-            return {'default_move_type': context.get('default_move_type'), 'line_ids': move['line_ids'], 'journal_id': move['journal_id'], 'default_partner_id': move['commercial_partner_id'], 'default_currency_id': move['currency_id'] or move['company_currency_id'], 'kanban_view_ref': 'account.account_move_line_view_kanban_mobile'}
+            return {'default_move_type': context.get('default_move_type'), 'line_ids': move.get('line_ids'), 'journal_id': move['journal_id'], 'default_partner_id': move['commercial_partner_id'], 'default_currency_id': move['currency_id'] or move['company_currency_id'], 'kanban_view_ref': 'account.account_move_line_view_kanban_mobile'}
         if of == 'invoice_line_ids' and name == 'account_id':
             return {'partner_id': line['partner_id'], 'move_type': move['move_type'], 'search_default_type_asset_fixed': 'in_' in move['move_type'], 'search_default_type_expense': 'in_' in move['move_type'], 'search_default_type_expense_direct_cost': 'in_' in move['move_type'], 'search_default_account_type': 'out_' in move['move_type'] and 'income', 'preferred_account_type': 'out_' in move['move_type'] and 'income' or ('in_' in move['move_type'] and 'expense')}
         if of == 'invoice_line_ids' and name == 'tax_ids':
