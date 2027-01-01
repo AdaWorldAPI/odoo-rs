@@ -112,6 +112,10 @@ struct Layout {
     #[serde(default)]
     address: Vec<String>,
     more: Vec<(Json, String, Vec<Stands>)>,
+    /// The numbers of it that are shown as amounts: the field of their currency, and
+    /// whether they keep their own digits.
+    #[serde(default)]
+    money: BTreeMap<String, (String, bool)>,
     lists: BTreeMap<String, List>,
 }
 
@@ -1589,6 +1593,11 @@ impl Form<'_> {
         let layout = self.layout;
         let more = layout.more.iter().flat_map(|(.., all)| all);
         name(&mut self.head, &mut layout.head.iter().chain(more))?;
+        for (name, (currency, own_digits)) in &layout.money {
+            if let Some(named) = self.head.named.get_mut(name) {
+                named.as_money(currency, *own_digits);
+            }
+        }
         for (list, level) in &mut self.lists {
             name(level, &mut layout.lists[*list].columns.iter())?;
         }

@@ -486,6 +486,7 @@ pub(crate) fn labels(session: &Session, model: &str, fields: &[&str]) -> R<Vec<N
                 _ => None,
             },
             at_least: of.get(&Value::str("min_display_digits")).and_then(count),
+            own_digits: false,
         })
     };
     fields.iter().map(one).collect()
@@ -502,6 +503,8 @@ pub(crate) struct Named {
     /// How many digits a number has after its point, or how many at least.
     digits: Option<usize>,
     at_least: Option<usize>,
+    /// Whether an amount keeps these, and has not those of its currency.
+    own_digits: bool,
 }
 
 fn count(of: &Value) -> Option<usize> {
@@ -512,6 +515,13 @@ fn count(of: &Value) -> Option<usize> {
 }
 
 impl Named {
+    /// A view shows this number as an amount in the currency of that field.
+    pub(crate) fn as_money(&mut self, currency: &str, own_digits: bool) {
+        "monetary".clone_into(&mut self.label.kind);
+        currency.clone_into(&mut self.currency);
+        self.own_digits = own_digits;
+    }
+
     /// A number as `formatFloat` of Odoo's client has it: with the digits of the field, or
     /// as many as it takes, up to six. A half goes away from zero, which `formatLang` does
     /// not do by itself.
@@ -577,9 +587,18 @@ pub(crate) fn show_value(
             };
             of.ids.iter().map(one).collect::<R<Vec<_>>>()?.join(", ")
         }
-        Value::Float(_) if of.label.kind == "monetary" => {
+        Value::Float(number) if of.label.kind == "monetary" => {
             let currency = currency()?;
             match ops::truth(&currency)? {
+                true if of.own_digits => {
+                    // As `formatCurrency` of Odoo's client has it.
+                    let part = |name| text(&ops::attr(&session.ctx, &currency, name)?);
+                    let (amount, symbol) = (of.number(session, *number)?, part("symbol")?);
+                    match &*part("position")? {
+                        "after" => format!("{amount}\u{a0}{symbol}"),
+                        _ => format!("{symbol}\u{a0}{amount}"),
+                    }
+                }
                 true => {
                     let amount = Args::new().pos(value.clone());
                     text(&session.call(&currency, "format", amount)?)?

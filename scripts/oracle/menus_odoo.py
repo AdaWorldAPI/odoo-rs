@@ -27,8 +27,18 @@ OTHERS = ("account.payment", "res.partner")
 WIDGETS = ("image", "contact_image", "list_activity", "contact_statistics", "statinfo", "x2many_buttons")
 
 
-def shown(record, name):
+def shown(record, name, node=None):
     field, value = record._fields[name], record[name]
+    if field.type in ("float", "integer") and node is not None and node.get("widget") == "monetary":
+        # As `MonetaryField` of the web client.
+        options = ast.literal_eval(node.get("options") or "{}")
+        currency = record[options.get("currency_field", "currency_id")]
+        if not options.get("field_digits"):
+            return currency.format(value)
+        amount = number(record.env, value, field)
+        return f"{amount}\N{NO-BREAK SPACE}{currency.symbol}" if currency.position == "after" else f"{currency.symbol}\N{NO-BREAK SPACE}{amount}"
+    if field.type == "boolean":
+        return "✓" if value else ""
     if field.type == "many2one":
         return value.display_name or ""
     if field.type == "date":
@@ -136,13 +146,13 @@ def tabs(move):
     return shown_tabs
 
 
-def of_form(form, name):
+def of_form(form, name, node):
     """ A field as the form shows it, whose relations have the names that it asks for. """
     record, field = form._record, form._record._fields[name]
     if field.type == "html":
         return " ".join(html.fromstring(f"<div>{record[name] or ''}</div>").itertext())
     if field.type not in ("many2one", "many2many", "one2many"):
-        return shown(record, name)
+        return shown(record, name, node)
     [read] = record.web_read({name: {"fields": {"display_name": {}}, "context": form._get_context(name)}})
     return ", ".join(one["display_name"] or "" for one in (read[name] if field.type != "many2one" else [read[name]] if read[name] else []))
 
@@ -172,7 +182,7 @@ def card(record, view):
                 cells = [cell for cell in dict.fromkeys(cell.get("name") for cell in cards.iterfind(".//templates//field") if cell.get("widget") not in WIDGETS)]
                 texts = record[name].fields_get(attributes=["string"])
                 lists.append({"columns": [texts[cell]["string"] for cell in cells], "lines": [[shown(line, cell) for cell in cells] for line in record[name]]})
-            elif text := of_form(form, name):
+            elif text := of_form(form, name, child):
                 found.append([child.get("string") or labels.get(name) or names[name]["string"], str(text)])
         return found
 
@@ -289,13 +299,14 @@ for kind in ("out_invoice", "in_invoice"):
         ],
     })
 
-# Contacts of which much is known, whose names come first.
+# Contacts of which much is known, whose names come first. What they may owe is asked.
+company.account_use_credit_limit = True
 places = {"street": "Am Markt 1", "street2": "Hof", "zip": "14467", "city": "Potsdam", "state_id": env["res.country.state"].search([("country_id", "=", env.ref("base.de").id)], limit=1).id, "country_id": env.ref("base.de").id}
 tags = env["res.partner.category"].create([{"name": "Bau"}, {"name": "Stamm <b>"}])
 firm = env["res.partner"].create({
     "name": "1. Regalbau & Söhne", "is_company": True, **places, "vat": "DE136695976", "phone": "+49 331 1234", "email": "post@example.com", "website": "https://example.com",
     "lang": languages[0], "category_id": [Command.set(tags.ids)], "user_id": env.user.id, "ref": "K 17", "comment": "<p>erst</p><ul><li>eins</li><li>zwei</li></ul>",
-    "property_payment_term_id": env["account.payment.term"].search([], limit=1).id, "credit_limit": 1234.5, "customer_rank": 1, "supplier_rank": 1,
+    "property_payment_term_id": env["account.payment.term"].search([], limit=1).id, "use_partner_credit_limit": True, "credit_limit": 1234.5, "customer_rank": 1, "supplier_rank": 1,
     "bank_ids": [Command.create({"acc_number": "DE89 3704 0044 0532 0130 00"}), Command.create({"acc_number": "4711", "acc_holder_name": "Sohn"})],
     "child_ids": [Command.create({"name": "Zoe", "function": "Leitung", "email": "zoe@example.com"}), Command.create({"name": "Lager", "type": "delivery", **places}), Command.create({"type": "invoice", "city": "Berlin"})],
 })

@@ -124,6 +124,9 @@ def held(view, conditions, needs):
 
 
 captions_of_form = set()
+# The numbers that a widget shows as amounts: the field of their currency, and whether they
+# keep the digits that they have themselves.
+money_of_form = {}
 
 
 def of_company(model, name):
@@ -171,6 +174,9 @@ def stands(node, conditions, domains, all_of_it, hidden=(), groups=(), caption=N
         elif not (widget in PICTURES if all_of_it else widget in WIDGETS or child.get("readonly") == "True") and not is_unread(env[conditions.of[0]]._fields[name]):
             if child.get("string"):
                 captions_of_form.add(child.get("string"))
+            if widget == "monetary" and env[conditions.of[0]]._fields[name].type != "monetary":
+                options = ast.literal_eval(child.get("options") or "{}")
+                money_of_form[name] = [options.get("currency_field", "currency_id"), bool(options.get("field_digits"))]
             labels = [[None, child.get("string")]] if child.get("string") else [label for label in caption.pop(name, []) if label[1]]
             captions_of_form.update(text for _, text in labels)
             hint = ast.literal_eval((child.get("options") or "{}").replace("true", "True").replace("false", "False")).get("placeholder_field")
@@ -210,8 +216,8 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
     """ The form of a model, whose records are `own` in the code. `lists` has the lines of it by
     their field, with the name of the method of their conditions. `tabs` says which tabs are
     taken, or none for all, and then with all that they show. """
-    global captions_of_form
-    captions_of_form = set()
+    global captions_of_form, money_of_form
+    captions_of_form, money_of_form = set(), {}
     model, slug, all_of_it, domains = form.model, form.model.replace(".", "_"), tabs is None, {}
     of_record = (model, own, (model, own))
     view = Form(env[model].with_context(**context), form.get_external_id()[form.id])._view
@@ -278,13 +284,15 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
     if all_of_it:
         # What is read only, stands nowhere and decides nothing is not read at all.
         uses = {of[0] for of in [*head, *(of for page in more for of in page[2])]} | set(lists) | set(re.findall(r"'(\w+)'", "".join(code)))
+        uses |= {env[model]._fields[name].get_currency_field(env[model]) for name in uses if name in env[model]._fields and env[model]._fields[name].type == "monetary"}
+        uses |= {currency for currency, _ in money_of_form.values()}
         for of in [*head, *(of for page in more for of in page[2])]:
             # What it would be is for who fills it in.
             of[7] = None
         fields = [of for of in fields if of["name"] in uses or of.get("fixed") is not True]
     structure = {
         "model": model, "view": form.get_external_id()[form.id], "own": own, "tests": tests, "domain": domain_method, "context": context_method,
-        "fields": fields, "head": head, **({"address": [of[0] for of in head if of[0] in within]} if within else {}), "more": more, "lists": shown,
+        "fields": fields, "head": head, **({"address": [of[0] for of in head if of[0] in within]} if within else {}), "more": more, **({"money": money_of_form} if money_of_form else {}), "lists": shown,
     }
     with open(f"{out}/{slug}_form.json", "w") as f:
         json.dump(structure, f, indent=1, ensure_ascii=False)

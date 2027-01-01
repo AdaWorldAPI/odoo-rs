@@ -37,6 +37,17 @@
    ]
   },
   {
+   "name": "currency_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": true,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
    "name": "supplier_invoice_count",
    "type": "integer",
    "fixed": true,
@@ -1119,6 +1130,12 @@
    ]
   ]
  ],
+ "money": {
+  "credit_limit": [
+   "currency_id",
+   false
+  ]
+ },
  "lists": {
   "child_ids": {
    "model": "res.partner",
