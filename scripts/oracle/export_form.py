@@ -1,4 +1,4 @@
-# Writes the forms of moves, payments and contacts as somebody fills them in: which fields Odoo's client holds,
+# Writes the forms of moves, payments, contacts and products as somebody fills them in: which fields Odoo's client holds,
 # what of them may be changed when, and how they stand on the page. `exec`uted by
 # export_buttons.py, whose names it uses, in a transaction that is taken back.
 #
@@ -15,7 +15,7 @@ LINE = "account.move.line"
 # buttons open, warnings, the payments of an invoice and what its lines come to.
 WIDGETS = ("statinfo", "statusbar", "actionable_errors", "x2many_buttons", "payment", "account-tax-totals-field", "receipt_selector", "many2many_tags", "handle", "analytic_distribution")
 # Of a form that is only looked at less is left out.
-PICTURES = ("image", "contact_image", "x2many_buttons", "statinfo")
+PICTURES = ("image", "contact_image", "x2many_buttons", "statinfo", "boolean_favorite")
 
 
 def is_unread(field):
@@ -192,12 +192,12 @@ def answers(method, conditions, given):
     return [f"    def {method}(self, {given}):\n", "        return [\n", *(f"            bool({test}),\n" for test in conditions), "        ]\n\n"]
 
 
-def of_columns(listed, conditions, domains):
+def of_columns(listed, conditions, domains, left_out):
     """ The columns of a list, and which of them Odoo's client shows only to who asks. """
     columns, aside = [], []
     for column in listed.iterfind("field"):
         hidden = conditions.number([column.get("column_invisible")])
-        if hidden is True or column.get("widget") in WIDGETS:
+        if hidden is True or column.get("widget") in left_out:
             continue
         if column.get("string"):
             captions_of_form.add(column.get("string"))
@@ -250,8 +250,10 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
             captions_of_form.add(page.get("string"))
             for name in lists if all_of_it else ():
                 for node in page.iterfind(f".//field[@name='{name}']"):
+                    around = [of.get("groups") for of in (node, *node.iterancestors()) if of.get("groups")]
+                    hides = of_own.number([of.get("invisible") for of in (node, *node.iterancestors()) if of in page.iter()])
                     node.getparent().remove(node)
-                    known[name] = page.get("string"), node
+                    known[name] = page.get("string"), node, around, hides
             more.append([of_own.number([page.get("invisible")]), page.get("string"), stands(page, of_own, domains, all_of_it, [page.get("invisible")], [page.get("groups")] if page.get("groups") else [])])
     if notes:
         head.append([notes, of_own.number(["move_type == 'entry'"]), None, None, [], [], None, None])
@@ -261,11 +263,11 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
         line_model = env[model]._fields[name].comodel_name
         of_line = Conditions(line_model, "line", (model, own))
         edition = view["fields"][name]["edition_view"]
-        caption, node = known.get(name) or (None, arch.find(f".//notebook/page/field[@name='{name}']"))
+        caption, node, around, hides = known.get(name) or (None, arch.find(f".//notebook/page/field[@name='{name}']"), [], None)
         listed = node.find("list")
         kanban = node.find("kanban") if listed is None else None
         lines = held(edition, of_line, by_name(listed.iterfind("field")) if kanban is None else {})
-        columns, aside = of_columns(listed, of_line, domains) if kanban is None else of_cards(kanban, of_line, domains)
+        columns, aside = of_columns(listed, of_line, domains, (*PICTURES, "handle") if all_of_it else WIDGETS) if kanban is None else of_cards(kanban, of_line, domains)
         if kanban is not None:
             there = {line["name"] for line in lines}
             columns = [column for column in columns if column[0] in there]
@@ -274,6 +276,8 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
         shown[name] = {"model": line_model, "tests": method, "fields": lines, "columns": columns, "aside": aside, "creates": creates}
         if caption:
             shown[name]["caption"] = caption
+        # Who has it where it stands, and when not.
+        shown[name].update({key: value for key, value in (("groups", around), ("hidden", hides)) if value is not None and value != []})
         rules[method] = of_line.all
         contexts += [(name, field, of_values(text, *of_line.of)) for field, text in edition["contexts"].items()]
     tests, domain_method, context_method = f"_form_of_{own}", f"_form_domain{suffix}", f"_form_context{suffix}"
@@ -301,6 +305,9 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
             # What it would be is for who fills it in.
             of[7] = None
         fields = [of for of in fields if of["name"] in uses or of.get("fixed") is not True]
+        for of in shown.values():
+            there = uses | {"id"} | {column[0] for column in of["columns"]}
+            of["fields"] = [field for field in of["fields"] if field["name"] in there or field.get("fixed") is not True]
     structure = {
         "model": model, "view": form.get_external_id()[form.id], "own": own, "tests": tests, "domain": domain_method, "context": context_method,
         "fields": fields, "head": head, **({"address": [of[0] for of in head if of[0] in within]} if within else {}), "more": more, **({"money": money_of_form} if money_of_form else {}), "lists": shown,
@@ -313,9 +320,10 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
 
 
 # Somebody with all groups gets every field.
-env.user.group_ids = [(4, env.ref(name).id) for of in (form, payment_form, partner_form) for node in of._get_combined_arch().iter() if isinstance(node.tag, str) for name in (node.get("groups") or "").split(",") if name and not name.startswith("!")]
+env.user.group_ids = [(4, env.ref(name).id) for of in (form, payment_form, partner_form, product_form) for node in of._get_combined_arch().iter() if isinstance(node.tag, str) for name in (node.get("groups") or "").split(",") if name and not name.startswith("!")]
 write_form(form, "move", ("other_info",), {"invoice_line_ids": "_form_of_line", "line_ids": "_form_of_item"}, notes="narration", default_move_type="out_invoice")
 write_form(payment_form, "payment", None, {}, "_of_payment", default_payment_type="inbound", default_partner_type="customer")
 write_form(partner_form, "partner", None, {"child_ids": "_form_of_address"}, "_of_partner")
+write_form(product_form, "product", None, {"attribute_line_ids": "_form_of_variant", "pricelist_rule_ids": "_form_of_price"}, "_of_product")
 env.cr.rollback()
 env.invalidate_all()

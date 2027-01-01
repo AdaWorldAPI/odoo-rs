@@ -58,6 +58,7 @@ ir.sequence	name, id	name	active			ir_sequence			base
 ir.sequence.date_range	id	sequence_id				ir_sequence_date_range			base	
 ir.ui.view	priority,name,id	name	active			ir_ui_view			base	
 mail.activity	date_deadline ASC, id ASC	summary	active			mail_activity			base	{"previous_activity_type_id":["_compute_has_recommended_activities","_onchange_previous_activity_type_id"],"activity_type_id":["_onchange_activity_type_id"],"recommended_activity_type_id":["_onchange_recommended_activity_type_id"]}
+mail.activity.type	sequence, id	name	active			mail_activity_type			base	{"res_model":["_onchange_res_model"]}
 mail.alias	alias_model_id, alias_name	alias_name				mail_alias			base	
 mail.alias.domain	sequence ASC, id ASC	name				mail_alias_domain			base	
 mail.followers	id	name				mail_followers			base	
@@ -78,10 +79,13 @@ payment.transaction	id desc	reference				payment_transaction			base
 product.attribute	sequence, id	name	active			product_attribute			base	{"display_type":["_onchange_display_type"]}
 product.attribute.value	attribute_id, sequence, id	name	active			product_attribute_value			base	
 product.category	complete_name	complete_name				product_category			base mail.thread	
+product.combo	sequence, id	name				product_combo			base	
+product.combo.item	id					product_combo_item			base	
 product.pricelist	sequence, id, name	name	active			product_pricelist			base mail.activity.mixin mail.thread	
 product.pricelist.item	applied_on, min_quantity desc, categ_id desc, id desc	name				product_pricelist_item			base	{"base":["_onchange_base"],"base_pricelist_id":["_onchange_base_pricelist_id"],"compute_price":["_onchange_compute_price"],"display_applied_on":["_onchange_display_applied_on"],"price_round":["_onchange_price_round"],"product_id":["_onchange_product_id","_onchange_rule_content"],"product_tmpl_id":["_onchange_product_tmpl_id","_onchange_rule_content"],"categ_id":["_onchange_rule_content"],"date_start":["_onchange_validity_period"],"date_end":["_onchange_validity_period"]}
 product.product	default_code, name, id	name	active			product_product			base mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"uom_id":["_onchange_uom_id"],"lst_price":["_set_product_lst_price"]}
 product.supplierinfo	sequence, min_qty DESC, price, id	partner_id				product_supplierinfo			base	{"product_tmpl_id":["_onchange_product_tmpl_id"]}
+product.tag	sequence, id	name				product_tag			base	
 product.template	is_favorite desc, name	name	active			product_template			base image.mixin mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"type":["_onchange_type"],"uom_id":["_onchange_uom_id"]}
 product.template.attribute.line	sequence, attribute_id, id	attribute_id	active			product_template_attribute_line			base	{"attribute_id":["_onchange_attribute_id"]}
 product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name				product_template_attribute_value			base	

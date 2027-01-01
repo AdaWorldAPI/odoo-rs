@@ -18,6 +18,7 @@ const GEN: &str = include_str!("../src/codebook_gen.rs");
 const MENUS: &str = include_str!("../../../harvest/views/menus.tsv");
 const PAYMENT_FORM: &str = include_str!("../../../harvest/views/account_payment_form.json");
 const PARTNER_FORM: &str = include_str!("../../../harvest/views/res_partner_form.json");
+const PRODUCT_FORM: &str = include_str!("../../../harvest/views/product_template_form.json");
 
 fn pin() -> String {
     let d = Sha256::digest(HARVEST.as_bytes());
@@ -46,11 +47,12 @@ fn regenerated() -> Codebook {
         })
         .collect();
     cb.extend(&admitted);
-    // And every field that a page shows of a payment or a contact: the columns of their
+    // And every field that a page shows of a payment, a contact or a product: the columns of their
     // lists, and what stands in their forms.
     for (model, form) in [
         ("account.payment", PAYMENT_FORM),
         ("res.partner", PARTNER_FORM),
+        ("product.template", PRODUCT_FORM),
     ] {
         let of = model.replace('.', "_");
         let there = registered(model);

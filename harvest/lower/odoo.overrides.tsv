@@ -972,6 +972,7 @@ product.pricelist	action_archive	method	loyalty	addons/loyalty/models/product_pr
 product.pricelist	create	method	website_sale	addons/website_sale/models/product_pricelist.py:57
 product.pricelist	unlink	method	website_sale	addons/website_sale/models/product_pricelist.py:77
 product.pricelist	write	method	website_sale	addons/website_sale/models/product_pricelist.py:72
+product.pricelist.item	_onchange_event_sale_warning	onchange	website_event_sale	addons/website_event_sale/models/product_pricelist.py:9
 product.product	_check_base_unit_count	constrains	website_sale	addons/website_sale/models/product_product.py:85
 product.product	_check_event_ticket_service_tracking	constrains	event_product	addons/event_product/models/product_product.py:10
 product.product	_check_l10n_tr_ctsp_number	constrains	l10n_tr_nilvera_einvoice_extended	addons/l10n_tr_nilvera_einvoice_extended/models/product_product.py:11

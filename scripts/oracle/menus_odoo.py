@@ -1,4 +1,5 @@
-# Makes users who see different lists of moves, payments and contacts, and says what Odoo's client shows each of
+# Makes users who see different lists of moves, payments, contacts
+# and products, and says what Odoo's client shows each of
 # them: the lists in the menu, and of each its columns and its first lines. Run through
 # `odoo-bin shell` on a copy of a database, by menus_parity.sh. What the client does with
 # the menu and an action is done here once more: it takes the menus that are visible, the
@@ -12,19 +13,19 @@ import json
 import math
 from types import SimpleNamespace
 
-from lxml import etree, html
+from lxml import etree
 from odoo import Command
 from odoo.fields import Domain
 from odoo.tests.form import Form
-from odoo.tools import float_round, format_date, formatLang
+from odoo.tools import float_round, format_date, formatLang, html2plaintext
 from odoo.tools.translate import code_translations
 
 LINES = 30
 OPENED = 5
 MOVE = "account.move"
-OTHERS = ("account.payment", "res.partner")
+OTHERS = ("account.payment", "res.partner", "product.template")
 # What the client makes more of than a value: pictures, activities, counts.
-WIDGETS = ("image", "contact_image", "list_activity", "contact_statistics", "statinfo", "x2many_buttons")
+WIDGETS = ("image", "contact_image", "list_activity", "contact_statistics", "statinfo", "x2many_buttons", "boolean_favorite", "activity_exception")
 
 
 def shown(record, name, node=None):
@@ -150,7 +151,7 @@ def of_form(form, name, node):
     """ A field as the form shows it, whose relations have the names that it asks for. """
     record, field = form._record, form._record._fields[name]
     if field.type == "html":
-        return " ".join(html.fromstring(f"<div>{record[name] or ''}</div>").itertext())
+        return html2plaintext(record[name] or "")
     if field.type not in ("many2one", "many2many", "one2many"):
         return shown(record, name, node)
     [read] = record.web_read({name: {"fields": {"display_name": {}}, "context": form._get_context(name)}})
@@ -172,6 +173,29 @@ def of_cards(cards, lines):
     rows = [[said(line, cell) for cell in cells] for line in lines]
     there = [at for at in range(len(cells)) if any(row[at] for row in rows)]
     return {"columns": [texts[cells[at].get("name")]["string"] for at in there], "lines": [[row[at] for at in there] for row in rows]}
+
+
+def of_list(listed, lines, above):
+    """ The list of a tab, without the columns that are empty. """
+    context = {**lines.env.context}
+    parent = SimpleNamespace(**{name: value for name, value in above.items() if name != "context"})
+    cells = [cell for cell in listed.iterfind("field") if cell.get("widget") not in (*WIDGETS, "handle") and cell.get("optional") != "hide"
+             and not eval(cell.get("column_invisible") or "False", {"parent": parent, "context": context})]
+    texts = lines.fields_get(attributes=["string"])
+
+    def said(line, cell):
+        def so(text):
+            text = " ".join(text.split())
+            names = {node.id for node in ast.walk(ast.parse(text, mode="eval")) if isinstance(node, ast.Name) and node.id in line._fields}
+            return eval(text, {"parent": parent}, {name: line[name].id if line._fields[name].type == "many2one" else line[name] for name in names})
+
+        if so(cell.get("invisible") or "False"):
+            return ""
+        return shown(line.with_context(**so(cell.get("context") or "{}")), cell.get("name"), cell)
+
+    rows = [[said(line, cell) for cell in cells] for line in lines]
+    there = [at for at in range(len(cells)) if any(row[at] for row in rows)]
+    return {"columns": [cells[at].get("string") or texts[cells[at].get("name")]["string"] for at in there], "lines": [[row[at] for at in there] for row in rows]}
 
 
 def card(record, view):
@@ -197,6 +221,8 @@ def card(record, view):
                 continue
             elif (cards := child.find("kanban")) is not None:
                 lists.append(of_cards(cards, record[name]))
+            elif child.get("widget") in (None, "one2many") and (listed := child.find("list")) is not None:
+                lists.append(of_list(listed, record[name], values))
             elif text := of_form(form, name, child):
                 found.append([child.get("string") or labels.get(name) or names[name]["string"], str(text)])
         return found
@@ -253,14 +279,14 @@ def of(user, company):
             names_of = list(filters)
             narrowed = [([], ""), *(([name], "") for name in names_of), *(([names_of[at - 1], name], "") for at, name in enumerate(names_of)), ([names_of[0], names_of[-1]], "")]
             some = found[:1]
-            partner = some if model == "res.partner" else some.partner_id
+            partner = some.partner_id if "partner_id" in some._fields else some
             texts = {str(partner.name or "")[:4], str(some.name or "")[-5:], str("ref" in some._fields and some.ref or "none"), "%", "a_b", "O'x \\ \"&=#", "zz zz"} - {""}
             narrowed += [(begins, text) for text in sorted(texts)] + [([], sorted(texts)[-1])]
             if model == MOVE:
                 opened = [[move.id, tabs(move), move.has_access("write")] for move in found[:OPENED] | found.filtered("invoice_payments_widget")[:OPENED]]
             else:
                 form = next((line.view_id.id for line in action.view_ids if line.view_mode == "form"), False)
-                several = moves.search(domain([]), limit=200).grouped("state" if model == "account.payment" else lambda one: (one.is_company, bool(one.child_ids), "bank_ids" in one._fields and one.has_access("write"))).values()
+                several = moves.search(domain([]), limit=200).grouped({"account.payment": "state", "product.template": "type"}.get(model) or (lambda one: (one.is_company, bool(one.child_ids), "bank_ids" in one._fields and one.has_access("write")))).values()
                 # Without what the list sets for new ones.
                 plain = {key: value for key, value in moves.env.context.items() if not key.startswith("search_default_")}
                 opened = [[one.id, card(one.with_context(plain), form), one.has_access("write")] for one in found[:OPENED] | moves.union(*(some[:3] for some in several))]
@@ -272,7 +298,7 @@ def of(user, company):
                 "filters": [[name, filters[name][0], name in begins] for name in filters],
                 "narrowed": [[chosen, text, moves.search(domain(chosen, text), limit=LINES).ids] for chosen, text in narrowed],
                 "opened": opened,
-                "lines": [[move.id, *(shown(move, node.get("name")) for node in columns)] for move in found],
+                "lines": [[move.id, *(shown(move, node.get("name"), node) for node in columns)] for move in found],
             })
         for child in env["ir.ui.menu"].search([("parent_id", "=", menu.id)]):
             if child.id in visible:
@@ -328,8 +354,23 @@ firm = env["res.partner"].create({
 firm.child_ids.write({"customer_rank": 1, "supplier_rank": 1})
 env["res.partner"].create({"name": "1. wer allein ist", "company_name": "Ohne Firma", "function": "Meister", "customer_rank": 1, "supplier_rank": 1})
 
+# Products of every kind.
+colours = env["product.attribute"].create({"name": "Farbe", "value_ids": [Command.create({"name": name}) for name in ("rot", "blau")]})
+plain_ones = env["product.template"].create([
+    {"name": "1. Regal", "default_code": "R 17", "barcode": "4006381333931", "list_price": 1234.567, "standard_price": 99.994, "type": "consu", "product_tag_ids": [Command.create({"name": "Neu <b>"})], "description": "<p>nur <b>intern</b></p>", "description_sale": "zwei\nZeilen", "is_favorite": True},
+    {"name": "1. Montage", "type": "service", "list_price": 0, "purchase_ok": False, "taxes_id": [Command.clear()]},
+    {"name": "1. Tisch", "list_price": 10, "sale_ok": False, "attribute_line_ids": [Command.create({"attribute_id": colours.id, "value_ids": [Command.set(colours.value_ids.ids)]})]},
+])
+env["product.template"].create({"name": "1. Paket", "type": "combo", "purchase_ok": False, "combo_ids": [Command.create({"name": "Wahl", "combo_item_ids": [Command.create({"product_id": plain_ones[0].product_variant_id.id})]})]})
+prices = env["product.pricelist"].create({"name": "Händler", "currency_id": company.currency_id.id, "item_ids": [
+    Command.create({"applied_on": "1_product", "product_tmpl_id": plain_ones[0].id, "compute_price": "fixed", "fixed_price": 1000, "min_quantity": 2}),
+    Command.create({"applied_on": "1_product", "product_tmpl_id": plain_ones[0].id, "compute_price": "percentage", "percent_price": 12.5}),
+    Command.create({"applied_on": "0_product_variant", "product_tmpl_id": plain_ones[2].id, "product_id": plain_ones[2].product_variant_ids[0].id, "compute_price": "formula", "base": "list_price", "price_discount": 5, "price_surcharge": 1}),
+]})
+plain_ones[0].write({"weight": 12.5, "volume": 0.25})
+
 users = []
-for number_of, groups in enumerate([["group_account_invoice"], ["group_account_manager"], ["group_account_readonly"], ["group_account_user"], ["group_account_readonly", "base.group_multi_company"]]):
+for number_of, groups in enumerate([["group_account_invoice"], ["group_account_manager"], ["group_account_readonly"], ["group_account_user"], ["group_account_readonly", "base.group_multi_company", "product.group_product_variant", "product.group_product_pricelist", "uom.group_uom"]]):
     groups = [env.ref(group if "." in group else f"account.{group}").id for group in ["base.group_user", *groups]]
     users.append(env["res.users"].create({
         "name": f"menus {number_of}", "login": f"menus_{number_of}", "company_id": company.id, "company_ids": [Command.set(company.ids)],

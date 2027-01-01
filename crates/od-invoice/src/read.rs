@@ -15,7 +15,7 @@ use crate::buttons::{self, Button};
 use crate::lines::{self, Tab};
 use crate::menus::{self, Menu};
 use crate::print;
-use crate::{form, within, Context, Done, Session, MOVE, PARTNER, PAYMENT};
+use crate::{form, within, Context, Done, Session, MOVE, PARTNER, PAYMENT, PRODUCT};
 
 /// Odoo's report of an invoice.
 const REPORT: &str = "account.account_invoices";
@@ -93,7 +93,8 @@ pub fn list(
     range: (u32, u32),
 ) -> Done<Listed> {
     within(tx, context, Some(company), &[], |session, _| {
-        listed(session, &session.records(MOVE, &[]), domain, fields, range)
+        let fields: Vec<_> = fields.iter().map(|field| (*field, None)).collect();
+        listed(session, &session.records(MOVE, &[]), domain, &fields, range)
     })
 }
 
@@ -102,7 +103,7 @@ fn listed(
     session: &Session,
     records: &Value,
     domain: &Json,
-    fields: &[&str],
+    columns: &[(&str, Option<&(String, bool)>)],
     (offset, limit): (u32, u32),
 ) -> Done<Listed> {
     let found = Args::new()
@@ -113,7 +114,13 @@ fn listed(
     let Value::Records(found) = &found else {
         return Err(unexpected("records", &found).into());
     };
-    let fields = labels(session, &found.model, fields)?;
+    let fields: Vec<&str> = columns.iter().map(|(field, _)| *field).collect();
+    let mut fields = labels(session, &found.model, &fields)?;
+    for (of, (_, money)) in fields.iter_mut().zip(columns) {
+        if let Some((currency, own_digits)) = money {
+            of.as_money(currency, *own_digits);
+        }
+    }
     let row = |id: &i64| {
         let one = Value::records(&found.model, vec![*id], std::rc::Rc::clone(&found.env));
         shown(session, &one, &fields)
@@ -213,7 +220,8 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
         let columns: Vec<_> = columns
             .filter(|of| wanted.columns.contains(&of.field))
             .collect();
-        let fields: Vec<&str> = columns.iter().map(|of| &*of.field).collect();
+        let fields = columns.iter().map(|of| (&*of.field, of.money.as_ref()));
+        let fields: Vec<_> = fields.collect();
         let domain = menu.finds(wanted.filters.as_deref(), &wanted.search, context.user);
         let records = session.records(&menu.model, &[]);
         let records = session.with_context(&records, &menu.context(session)?)?;
@@ -253,7 +261,7 @@ fn open_move(session: &Session, menu: &Menu, wanted: &Wanted, page: &mut Page) -
     if let Json::Array(all) = &mut one {
         all.push(serde_json::json!({ "tuple": ["id", "=", id] }));
     }
-    let form: Vec<&str> = wanted.form.iter().map(String::as_str).collect();
+    let form: Vec<_> = wanted.form.iter().map(|field| (&**field, None)).collect();
     let one = listed(session, &none, &one, &form, (0, 1))?;
     if one.rows.is_empty() {
         return Ok(());
@@ -269,7 +277,7 @@ fn open_move(session: &Session, menu: &Menu, wanted: &Wanted, page: &mut Page) -
     Ok(())
 }
 
-/// Add the payment or the contact that is open.
+/// Add the payment, the contact or the product that is open.
 fn open_other(
     session: &Session,
     model: &str,
@@ -277,7 +285,9 @@ fn open_other(
     wanted: &Wanted,
     page: &mut Page,
 ) -> Done<()> {
-    let known = [PAYMENT, PARTNER].into_iter().find(|known| *known == model);
+    let known = [PAYMENT, PARTNER, PRODUCT]
+        .into_iter()
+        .find(|known| *known == model);
     let Some(model) = known else { return Ok(()) };
     let found = session.found_of(model, wanted.company, id)?;
     if session.ids(&found)?.is_empty() {

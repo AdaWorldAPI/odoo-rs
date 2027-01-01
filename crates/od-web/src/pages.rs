@@ -22,6 +22,8 @@ const CONF: &str = include_str!("../data/pages.conf");
 pub const MOVE: &str = "account.move";
 pub const PAYMENT: &str = "account.payment";
 pub const PARTNER: &str = "res.partner";
+pub const PRODUCT: &str = "product.template";
+pub const MODELS: [&str; 4] = [MOVE, PAYMENT, PARTNER, PRODUCT];
 
 /// A list: a word of the address, its name in Odoo's menu, and its model.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,8 +68,7 @@ impl Conf {
                 ("shelf", shelf) => {
                     let (key, menu) = shelf.split_once('|').ok_or_else(wrong)?;
                     let model = menus::model(menu)?;
-                    let models = [MOVE, PAYMENT, PARTNER];
-                    let model = models.iter().find(|of| model.as_deref() == Some(**of));
+                    let model = MODELS.iter().find(|of| model.as_deref() == Some(**of));
                     conf.shelves.push(Shelf {
                         key: key.to_owned(),
                         menu: menu.to_owned(),

@@ -1753,6 +1753,32 @@ mail.activity	create_uid	many2one	res.users					1											1	set null	1		fields
 mail.activity	create_date	datetime						1											1		1		fields_temporal.Datetime	
 mail.activity	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 mail.activity	write_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.activity.type	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+mail.activity.type	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+mail.activity.type	summary	char						1											1				fields_textual.Char	{"translate":true}
+mail.activity.type	sequence	integer						1					10						1				fields_numeric.Integer	{"aggregator":null}
+mail.activity.type	active	boolean						1					true						1				fields_misc.Boolean	
+mail.activity.type	create_uid	many2one	res.users					1											1	set null			fields_relational.Many2one	{"index":true}
+mail.activity.type	delay_count	integer						1					0						1				fields_numeric.Integer	
+mail.activity.type	delay_unit	selection						1					"days"						1				fields_selection.Selection	{"_selection":{"days":"days","weeks":"weeks","months":"months"},"required":true,"selection":[["days","days"],["weeks","weeks"],["months","months"]]}
+mail.activity.type	delay_label	char					_compute_delay_label									delay_unit,delay_count					1		fields_textual.Char	{"prefetch":false}
+mail.activity.type	delay_from	selection						1					"previous_activity"						1				fields_selection.Selection	{"_selection":{"current_date":"after previous activity completion date","previous_activity":"after previous activity deadline"},"required":true,"selection":[["current_date","after previous activity completion date"],["previous_activity","after previous activity deadline"]]}
+mail.activity.type	icon	char						1											1				fields_textual.Char	
+mail.activity.type	decoration_type	selection						1											1				fields_selection.Selection	{"_selection":{"warning":"Alert","danger":"Error"},"selection":[["warning","Alert"],["danger","Error"]]}
+mail.activity.type	res_model	selection						1											1				fields_selection.Selection	{"_selection":null,"?":["selection"]}
+mail.activity.type	triggered_next_type_id	many2one	mail.activity.type				_compute_triggered_next_type_id	1	1					_inverse_triggered_next_type_id		chaining_type			1	restrict			fields_relational.Many2one	{"compute_sudo":true,"domain":"['|', ('res_model', '=', False), ('res_model', '=', res_model)]"}
+mail.activity.type	chaining_type	selection						1					"suggest"						1				fields_selection.Selection	{"_selection":{"suggest":"Suggest Next Activity","trigger":"Trigger Next Activity"},"required":true,"selection":[["suggest","Suggest Next Activity"],["trigger","Trigger Next Activity"]]}
+mail.activity.type	suggested_next_type_ids	many2many	mail.activity.type				_compute_suggested_next_type_ids	1	1					_inverse_suggested_next_type_ids		chaining_type	mail_activity_rel:activity_id:recommended_id		1				fields_relational.Many2many	{"compute_sudo":true,"domain":"['|', ('res_model', '=', False), ('res_model', '=', res_model)]","prefetch":false}
+mail.activity.type	previous_type_ids	many2many	mail.activity.type					1									mail_activity_rel:recommended_id:activity_id		1				fields_relational.Many2many	{"domain":"['|', ('res_model', '=', False), ('res_model', '=', res_model)]","prefetch":false}
+mail.activity.type	category	selection						1					"default"						1				fields_selection.Selection	{"_selection":{"default":"None","upload_file":"Upload Document","phonecall":"Phonecall"},"selection":[["default","None"],["upload_file","Upload Document"],["phonecall","Phonecall"]]}
+mail.activity.type	mail_template_ids	many2many	mail.template					1									mail_activity_type_mail_template_rel:mail_activity_type_id:mail_template_id		1				fields_relational.Many2many	{"prefetch":false}
+mail.activity.type	default_user_id	many2one	res.users					1											1	set null			fields_relational.Many2one	
+mail.activity.type	default_note	html						1											1				fields_textual.Html	{"?":["translate"]}
+mail.activity.type	initial_res_model	selection					_compute_initial_res_model														1		fields_selection.Selection	{"_selection":null,"prefetch":false,"?":["selection"]}
+mail.activity.type	res_model_change	boolean											false						1				fields_misc.Boolean	{"prefetch":false}
+mail.activity.type	create_date	datetime						1											1		1		fields_temporal.Datetime	
+mail.activity.type	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+mail.activity.type	write_date	datetime						1											1		1		fields_temporal.Datetime	
 mail.alias	display_name	char					_compute_display_name									alias_domain,alias_name,alias_name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 mail.alias	alias_name	char						1															fields_textual.Char	
 mail.alias	alias_full_name	char					_compute_alias_full_name	1								alias_domain_id.name,alias_name					1		fields_textual.Char	{"compute_sudo":true,"index":"btree_not_null"}
@@ -2261,6 +2287,29 @@ product.category	write_uid	many2one	res.users					1											1	set null	1		fiel
 product.category	write_date	datetime						1											1		1		fields_temporal.Datetime	
 product.category	property_account_income_categ_id	many2one	account.account					1				1			company					restrict			fields_relational.Many2one	{"domain":"[('account_type', 'not in', ('asset_receivable','liability_payable','asset_cash','liability_credit_card','off_balance'))]","index":"btree_not_null","prefetch":"company_dependent","tracking":true}
 product.category	property_account_expense_categ_id	many2one	account.account					1				1			company					restrict			fields_relational.Many2one	{"domain":"[('account_type', 'not in', ('asset_receivable','liability_payable','asset_cash','liability_credit_card','off_balance'))]","index":"btree_not_null","prefetch":"company_dependent","tracking":true}
+product.combo	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+product.combo	name	char						1											1				fields_textual.Char	{"required":true}
+product.combo	sequence	integer						1					10										fields_numeric.Integer	{"aggregator":null}
+product.combo	company_id	many2one	res.company					1											1	set null			fields_relational.Many2one	{"index":true}
+product.combo	combo_item_ids	one2many	product.combo.item	combo_id				1											1				fields_relational.One2many	{"prefetch":false}
+product.combo	combo_item_count	integer					_compute_combo_item_count									combo_item_ids					1		fields_numeric.Integer	{"prefetch":false}
+product.combo	currency_id	many2one	res.currency				_compute_currency_id									company_id					1		fields_relational.Many2one	{"prefetch":false}
+product.combo	base_price	float					_compute_base_price									combo_item_ids					1		fields_numeric.Float	{"_digits":false,"_min_display_digits":"Product Price","prefetch":false}
+product.combo	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.combo	create_date	datetime						1											1		1		fields_temporal.Datetime	
+product.combo	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.combo	write_date	datetime						1											1		1		fields_temporal.Datetime	
+product.combo.item	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
+product.combo.item	company_id	many2one	res.company			combo_id.company_id		1								combo_id.company_id		1			1		fields_relational.Many2one	{"compute_sudo":true}
+product.combo.item	combo_id	many2one	product.combo					1											1	cascade			fields_relational.Many2one	{"index":true,"required":true}
+product.combo.item	product_id	many2one	product.product					1											1	restrict			fields_relational.Many2one	{"check_company":true,"domain":[["type","!=","combo"]],"required":true}
+product.combo.item	currency_id	many2one	res.currency			product_id.currency_id										product_id.currency_id					1		fields_relational.Many2one	{"compute_sudo":true,"prefetch":false,"related_sudo":false}
+product.combo.item	lst_price	float				product_id.lst_price									uom	product_id.lst_price					1		fields_numeric.Float	{"_digits":false,"_min_display_digits":"Product Price","compute_sudo":true,"prefetch":false}
+product.combo.item	extra_price	float						1					0.0						1				fields_numeric.Float	{"_digits":false,"_min_display_digits":"Product Price"}
+product.combo.item	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.combo.item	create_date	datetime						1											1		1		fields_temporal.Datetime	
+product.combo.item	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.combo.item	write_date	datetime						1											1		1		fields_temporal.Datetime	
 product.pricelist	display_name	char					_compute_display_name								lang	currency_id,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 product.pricelist	activity_ids	one2many	mail.activity	res_id				1															fields_relational.One2many	{"bypass_search_access":true,"groups":"base.group_user","prefetch":false}
 product.pricelist	activity_state	selection					_compute_activity_state									activity_ids.state					1	_search_activity_state	fields_selection.Selection	{"_selection":{"overdue":"Overdue","today":"Today","planned":"Planned"},"groups":"base.group_user","prefetch":false,"selection":[["overdue","Overdue"],["today","Today"],["planned","Planned"]]}
@@ -2453,6 +2502,19 @@ product.supplierinfo	create_uid	many2one	res.users					1											1	set null	1	
 product.supplierinfo	create_date	datetime						1											1		1		fields_temporal.Datetime	
 product.supplierinfo	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 product.supplierinfo	write_date	datetime						1											1		1		fields_temporal.Datetime	
+product.tag	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+product.tag	name	char						1											1				fields_textual.Char	{"required":true,"translate":true}
+product.tag	sequence	integer						1					10						1				fields_numeric.Integer	{"aggregator":null}
+product.tag	color	char						1					"#3C3C3C"						1				fields_textual.Char	
+product.tag	product_template_ids	many2many	product.template					1					?odoo.addons.product.models.product_tag.ProductTag._get_default_template_id				product_tag_product_template_rel:product_tag_id:product_template_id		1				fields_relational.Many2many	{"prefetch":false}
+product.tag	product_product_ids	many2many	product.product					1					?odoo.addons.product.models.product_tag.ProductTag._get_default_variant_id				product_tag_product_product_rel:product_tag_id:product_product_id		1				fields_relational.Many2many	{"domain":"[('attribute_line_ids', '!=', False), ('product_tmpl_id', 'not in', product_template_ids)]","prefetch":false}
+product.tag	product_ids	many2many	product.product				_compute_product_ids									product_template_ids,product_product_ids					1	_search_product_ids	fields_relational.Many2many	{"prefetch":false}
+product.tag	visible_to_customers	boolean						1					true						1				fields_misc.Boolean	
+product.tag	image	binary						1							bin_size				1				fields_binary.Image	{"max_height":200,"max_width":200}
+product.tag	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.tag	create_date	datetime						1											1		1		fields_temporal.Datetime	
+product.tag	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.tag	write_date	datetime						1											1		1		fields_temporal.Datetime	
 product.template	display_name	char					_compute_display_name								formatted_display_name,display_default_code,lang	name,default_code,name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 product.template	image_1920	binary						1							bin_size				1				fields_binary.Image	{"max_height":1920,"max_width":1920}
 product.template	image_1024	binary				image_1920		1							bin_size	image_1920					1		fields_binary.Image	{"compute_sudo":true,"max_height":1024,"max_width":1024}

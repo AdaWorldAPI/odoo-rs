@@ -428,7 +428,7 @@ one of a model with a classid now has an address, `class :: F###`:
 
 - **DO.** `crates/od-invoice/src/behaviour.rs` places 9,810 methods of 98 models
   at 9,737 addresses, with arms from the one ledger of this repository
-  (`data/account_move.arms.tsv`, now 3,308 behaviours, all of them appended after
+  (`data/account_move.arms.tsv`, now 3,353 behaviours, all of them appended after
   the 361 that were there). An arm is unique on its class, not in the ledger, and
   never goes without its class: alone it would be one of `0xFFFF`. A method that a model has from `BaseModel` has one arm
   for all models and stands on each class that does not override it. What a user
@@ -445,8 +445,8 @@ fields of the same record are computed after its change.
 
 | fields | |
 |---|---|
-| 3,054 | the same as Odoo |
-| 37 | less, for want of methods that are not compiled |
+| 3,059 | the same as Odoo |
+| 32 | less, for want of methods that are not compiled |
 | 6 | less: these change the lines of a move, and those the move again |
 
 No field has more than Odoo. What goes through a relation is not in a mask of one
@@ -463,13 +463,13 @@ field: to those due after its change, to the method that computes it, and to the
 methods that check it. A question is one reach over a relation; the answer is a mask.
 
 `tests/spog.rs` asks it for each field that something depends on in the trigger trees
-of a running Odoo, through any number of steps. 281 of the 296 fields are of a model
+of a running Odoo, through any number of steps. 281 of the 299 fields are of a model
 with a class, and for each the same stored fields are due as in Odoo, 2,053 in all.
 
-- Eleven models have fields here and no class: `account.code.mapping`, `account.incoterms`,
-  `mail.mail`, `mail.message.schedule`, `payment.method`, `payment.provider`, `payment.token`,
-  `payment.transaction`, `product.attribute`, `product.attribute.value`,
-  `report.paperformat`. The graph names them
+- Fifteen models have fields here and no class: `account.code.mapping`, `account.incoterms`,
+  `mail.activity.type`, `mail.mail`, `mail.message.schedule`, `payment.method`, `payment.provider`, `payment.token`,
+  `payment.transaction`, `product.attribute`, `product.attribute.value`, `product.combo`,
+  `product.combo.item`, `product.tag`, `report.paperformat`. The graph names them
   (`without_class`), and what leads to them is not in it.
 - `ir.actions.server` is not harvested, so what Odoo reaches over it is missing.
 - The graph says which fields are due, not on which records. The store does not ask it

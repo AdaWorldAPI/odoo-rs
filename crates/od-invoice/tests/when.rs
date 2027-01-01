@@ -91,7 +91,7 @@ fn a_change_calls_what_odoo_computes_after_it() {
             }
         }
     }
-    assert_eq!((same, for_want_of_a_method, due), (3054, 37, 747));
+    assert_eq!((same, for_want_of_a_method, due), (3059, 32, 754));
     // These change something on the lines, and that something on the move again.
     let by_lines = [
         "company_currency_id",
@@ -121,7 +121,7 @@ fn what_has_no_address_is_named() {
         related.count(),
         not_compiled.count(),
     );
-    assert_eq!(counts, (587, 602, 267));
+    assert_eq!(counts, (595, 602, 259));
 }
 
 /// ON is the class that the address names. What sets a method off is not in it.

@@ -970,6 +970,7 @@
 {"s":"odoo:website_sale/product_pricelist.create","p":"virtually_overrides","o":"odoo:product_pricelist.create","f":0.95,"c":0.9}
 {"s":"odoo:website_sale/product_pricelist.unlink","p":"virtually_overrides","o":"odoo:product_pricelist.unlink","f":0.95,"c":0.9}
 {"s":"odoo:website_sale/product_pricelist.write","p":"virtually_overrides","o":"odoo:product_pricelist.write","f":0.95,"c":0.9}
+{"s":"odoo:product_pricelist_item","p":"has_callback","o":"onchange:odoo:website_event_sale/product_pricelist_item._onchange_event_sale_warning","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"constrains:odoo:website_sale/product_product._check_base_unit_count","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"constrains:odoo:event_product/product_product._check_event_ticket_service_tracking","f":0.95,"c":0.9}
 {"s":"odoo:product_product","p":"has_callback","o":"constrains:odoo:l10n_tr_nilvera_einvoice_extended/product_product._check_l10n_tr_ctsp_number","f":0.95,"c":0.9}

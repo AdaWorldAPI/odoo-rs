@@ -1155,7 +1155,7 @@ impl Store {
             }
             let mut lines = Vec::new();
             for line in self.lines(field, id) {
-                if self.in_domain(ctx, field, line, env)? {
+                if self.in_domain(ctx, model, field, line, env)? {
                     lines.push(line);
                 }
             }
@@ -1327,10 +1327,35 @@ impl Store {
             .collect()
     }
 
-    fn in_domain(&self, ctx: &Ctx, field: &Field, line: i64, env: &Rc<Env>) -> R<bool> {
+    /// Whether a line is one of this field of `model`, which can have a domain.
+    fn in_domain(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        field: &Field,
+        line: i64,
+        env: &Rc<Env>,
+    ) -> R<bool> {
         match &field.domain {
             None => Ok(true),
-            Some(Err(domain)) => Err(Exc::not_lowered(format!("the one2many domain {domain}"))),
+            // A method says it, and the database is asked without the rights of anybody.
+            Some(Err(domain)) => {
+                let known = format!("domain {model}.{}", field.name);
+                let Some(answer) = self.0.answers.get(known.as_str()) else {
+                    return Err(Exc::not_lowered(format!("the one2many domain {domain}")));
+                };
+                let env = Rc::new(Env {
+                    su: true,
+                    ..(**env).clone()
+                });
+                let Value::Records(none) = Value::records(model, Vec::new(), Rc::clone(&env))
+                else {
+                    return Err(Exc::not_lowered(known));
+                };
+                let domain = Args::new().pos(answer(self, ctx, &none, Args::new())?);
+                let line = single(&field.comodel, line, &env);
+                ops::truth(&ops::call_method(ctx, &line, "filtered_domain", domain)?)
+            }
             Some(Ok(leaves)) => {
                 for (name, accepted, wanted) in leaves {
                     let value = self.read(ctx, &field.comodel, line, name, env)?;
@@ -1688,7 +1713,7 @@ impl Store {
                 let known = known(*of);
                 // One that is to be computed stays so: a list with nothing but
                 // this record in it would be taken for all of it.
-                if known != Some(None) && self.in_domain(ctx, field, id, env)? {
+                if known != Some(None) && self.in_domain(ctx, owner, field, id, env)? {
                     let mut ids = known.flatten().unwrap_or_default();
                     ids.push(id);
                     once(&mut ids);

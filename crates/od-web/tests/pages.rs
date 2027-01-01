@@ -184,7 +184,7 @@ async fn a_form_is_for_those_who_may_act() {
 
 /// A payment and a contact stand on the right as Odoo's form has them, and have no document.
 #[tokio::test]
-async fn a_payment_and_a_contact_are_shown_as_their_form() {
+async fn what_is_no_move_is_shown_as_its_form() {
     let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
         eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
         return;
@@ -212,7 +212,7 @@ async fn a_payment_and_a_contact_are_shown_as_their_form() {
             assert!(!page.body.contains("/forms/"), "{shelf}");
             buttons.push(page.body.matches("<form method=\"post\"").count());
         }
-        // Who only reads has none, and a contact has none that the pages offer.
+        // Who only reads has none, and only a payment has some that the pages offer.
         assert_eq!(buttons[1], 0, "{shelf}");
         assert_eq!(buttons[0] > 0, shelf == "customer-payments", "{buttons:?}");
     }

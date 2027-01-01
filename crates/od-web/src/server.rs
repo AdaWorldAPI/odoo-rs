@@ -20,7 +20,7 @@ use serde::Deserialize;
 use web_login::{routes_with, urlencode, Admit, Login, OidcHttp};
 
 use crate::odoo::{Failed, Filed, Odoo, Of, Pressed, Sent, AT_ONCE};
-use crate::pages::{self, Conf, Place, Shelf, Way, MOVE, PARTNER, PAYMENT, WAYS};
+use crate::pages::{self, Conf, Place, Shelf, Way, MODELS, MOVE, WAYS};
 use crate::rights::{Rights, READ};
 use crate::settings::Settings;
 
@@ -62,7 +62,7 @@ type Shared = State<Arc<Site>>;
 pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String> {
     let conf = Conf::read()?;
     let mut columns = BTreeMap::new();
-    for model in [MOVE, PAYMENT, PARTNER] {
+    for model in MODELS {
         let form = match model {
             MOVE => conf.form.clone(),
             // One that the form has by another addon is not in the registry here.

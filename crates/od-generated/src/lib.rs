@@ -44,6 +44,7 @@
 //! - `harvest/views/account_payment_buttons.py`
 //! - `harvest/views/account_payment_form.py`
 //! - `harvest/views/res_partner_form.py`
+//! - `harvest/views/product_template_form.py`
 //! - `harvest/views/account_move_lines.py`
 //! - `harvest/views/account_move_reversal.py`
 //! - `harvest/views/account_move_send_wizard.py`
@@ -208,6 +209,8 @@
 //! - `addons/account/models/uom_uom.py`
 //! - `addons/product/models/product_product.py`
 //! - `addons/product/models/product_pricelist.py`
+//! - `addons/product/models/product_pricelist_item.py`
+//! - `addons/product/models/product_attribute_value.py`
 //! - `addons/product/models/res_partner.py`
 //! - `addons/product/models/product_template_attribute_line.py`
 //! - `addons/product/models/product_template_attribute_value.py`
@@ -440,7 +443,7 @@ Ok(rt::Value::None)
 
 /// `account.account._check_company_domain`, addons/account/models/account_account.py:25-25
 pub fn account_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._check_company_domain#161.706", |ctx| {
+rt::ops::class_value(ctx.global("account.account._check_company_domain#162.706", |ctx| {
 Ok(ctx.global("odoo.models.check_companies_domain_parent_of", |_| Ok(rt::func("odoo.models.check_companies_domain_parent_of", self::odoo_orm_models__check_companies_domain_parent_of)))?)
 })?, args)
 }
@@ -1029,7 +1032,7 @@ Ok(rt::Value::None)
 
 /// `account.account._description`, addons/account/models/account_account.py:22-22
 pub fn account_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._description#161.604", |ctx| {
+rt::ops::class_value(ctx.global("account.account._description#162.604", |ctx| {
 Ok(rt::Value::str("Account"))
 })?, args)
 }
@@ -1265,7 +1268,7 @@ Ok(rt::Value::None)
 
 /// `account.account._name`, addons/account/models/account_account.py:20-20
 pub fn account_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._name#161.520", |ctx| {
+rt::ops::class_value(ctx.global("account.account._name#162.520", |ctx| {
 Ok(rt::Value::str("account.account"))
 })?, args)
 }
@@ -1295,7 +1298,7 @@ Ok(rt::Value::None)
 
 /// `account.account._order`, addons/account/models/account_account.py:23-23
 pub fn account_account___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account._order#161.633", |ctx| {
+rt::ops::class_value(ctx.global("account.account._order#162.633", |ctx| {
 Ok(rt::Value::str("code, placeholder_code, id"))
 })?, args)
 }
@@ -1751,7 +1754,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._description`, addons/account/models/account_account_tag.py:9-9
 pub fn account_account_tag___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._description#196.222", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._description#197.222", |ctx| {
 Ok(rt::Value::str("Account Tag"))
 })?, args)
 }
@@ -1787,7 +1790,7 @@ Ok(rt::Value::None)
 
 /// `account.account.tag._name`, addons/account/models/account_account_tag.py:8-8
 pub fn account_account_tag___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.account.tag._name#196.188", |ctx| {
+rt::ops::class_value(ctx.global("account.account.tag._name#197.188", |ctx| {
 Ok(rt::Value::str("account.account.tag"))
 })?, args)
 }
@@ -1864,7 +1867,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._check_company_domain`, addons/analytic/models/analytic_account.py:17-17
 pub fn account_analytic_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._check_company_domain#153.506", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._check_company_domain#154.506", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -2021,21 +2024,21 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._description`, addons/analytic/models/analytic_account.py:14-14
 pub fn account_analytic_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._description#153.404", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._description#154.404", |ctx| {
 Ok(rt::Value::str("Analytic Account"))
 })?, args)
 }
 
 /// `account.analytic.account._name`, addons/analytic/models/analytic_account.py:12-12
 pub fn account_analytic_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._name#153.334", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._name#154.334", |ctx| {
 Ok(rt::Value::str("account.analytic.account"))
 })?, args)
 }
 
 /// `account.analytic.account._order`, addons/analytic/models/analytic_account.py:15-15
 pub fn account_analytic_account___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._order#153.442", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._order#154.442", |ctx| {
 Ok(rt::Value::str("plan_id, name asc"))
 })?, args)
 }
@@ -2101,7 +2104,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.account._rec_names_search`, addons/analytic/models/analytic_account.py:18-18
 pub fn account_analytic_account___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.account._rec_names_search#153.572", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.account._rec_names_search#154.572", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -2222,14 +2225,14 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._check_company_domain`, addons/analytic/models/analytic_plan.py:451-451
 pub fn account_analytic_applicability___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._check_company_domain#155.18358", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._check_company_domain#156.18358", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.analytic.applicability._description`, addons/analytic/models/analytic_plan.py:449-449
 pub fn account_analytic_applicability___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._description#155.18274", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._description#156.18274", |ctx| {
 Ok(rt::Value::str("Analytic Plan's Applicabilities"))
 })?, args)
 }
@@ -2239,7 +2242,7 @@ pub fn account_analytic_applicability___description_get(ctx: &rt::Ctx, args: rt:
     if !rt::call::installed(ctx, "account")? {
         return self::account_analytic_applicability___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("account.analytic.applicability._description#166.155", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._description#167.155", |ctx| {
 Ok(rt::Value::str("Analytic Plan's Applicabilities"))
 })?, args)
 }
@@ -2311,7 +2314,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.applicability._name`, addons/analytic/models/analytic_plan.py:448-448
 pub fn account_analytic_applicability___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.applicability._name#155.18229", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.applicability._name#156.18229", |ctx| {
 Ok(rt::Value::str("account.analytic.applicability"))
 })?, args)
 }
@@ -2331,7 +2334,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._check_company_domain`, addons/analytic/models/analytic_distribution_model.py:16-16
 pub fn account_analytic_distribution_model___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._check_company_domain#156.492", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._check_company_domain#157.492", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -2379,7 +2382,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._description`, addons/analytic/models/analytic_distribution_model.py:12-12
 pub fn account_analytic_distribution_model___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._description#156.349", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._description#157.349", |ctx| {
 Ok(rt::Value::str("Analytic Distribution Model"))
 })?, args)
 }
@@ -2525,21 +2528,21 @@ Ok(rt::Value::None)
 
 /// `account.analytic.distribution.model._name`, addons/analytic/models/analytic_distribution_model.py:10-10
 pub fn account_analytic_distribution_model___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._name#156.265", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._name#157.265", |ctx| {
 Ok(rt::Value::str("account.analytic.distribution.model"))
 })?, args)
 }
 
 /// `account.analytic.distribution.model._order`, addons/analytic/models/analytic_distribution_model.py:14-14
 pub fn account_analytic_distribution_model___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._order#156.428", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._order#157.428", |ctx| {
 Ok(rt::Value::str("sequence, id desc"))
 })?, args)
 }
 
 /// `account.analytic.distribution.model._rec_name`, addons/analytic/models/analytic_distribution_model.py:13-13
 pub fn account_analytic_distribution_model___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.distribution.model._rec_name#156.398", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.distribution.model._rec_name#157.398", |ctx| {
 Ok(rt::Value::str("create_date"))
 })?, args)
 }
@@ -2678,7 +2681,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._description`, addons/analytic/models/analytic_line.py:166-166
 pub fn account_analytic_line___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._description#154.7096", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._description#155.7096", |ctx| {
 Ok(rt::Value::str("Analytic Line"))
 })?, args)
 }
@@ -2688,7 +2691,7 @@ pub fn account_analytic_line___description_get(ctx: &rt::Ctx, args: rt::Args) ->
     if !rt::call::installed(ctx, "account")? {
         return self::account_analytic_line___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("account.analytic.line._description#167.229", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._description#168.229", |ctx| {
 Ok(rt::Value::str("Analytic Line"))
 })?, args)
 }
@@ -2770,14 +2773,14 @@ Ok(rt::Value::None)
 
 /// `account.analytic.line._name`, addons/analytic/models/analytic_line.py:164-164
 pub fn account_analytic_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._name#154.7014", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._name#155.7014", |ctx| {
 Ok(rt::Value::str("account.analytic.line"))
 })?, args)
 }
 
 /// `account.analytic.line._order`, addons/analytic/models/analytic_line.py:167-167
 pub fn account_analytic_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.line._order#154.7131", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.line._order#155.7131", |ctx| {
 Ok(rt::Value::str("date desc, id desc"))
 })?, args)
 }
@@ -3082,7 +3085,7 @@ Ok(rt::Value::None)
 
 /// `account.analytic.plan._description`, addons/analytic/models/analytic_plan.py:15-15
 pub fn account_analytic_plan___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._description#155.441", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._description#156.441", |ctx| {
 Ok(rt::Value::str("Analytic Plans"))
 })?, args)
 }
@@ -3173,28 +3176,28 @@ Ok(rt::Value::None)
 
 /// `account.analytic.plan._name`, addons/analytic/models/analytic_plan.py:14-14
 pub fn account_analytic_plan___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._name#155.405", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._name#156.405", |ctx| {
 Ok(rt::Value::str("account.analytic.plan"))
 })?, args)
 }
 
 /// `account.analytic.plan._order`, addons/analytic/models/analytic_plan.py:18-18
 pub fn account_analytic_plan___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._order#155.534", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._order#156.534", |ctx| {
 Ok(rt::Value::str("sequence asc, id"))
 })?, args)
 }
 
 /// `account.analytic.plan._parent_store`, addons/analytic/models/analytic_plan.py:16-16
 pub fn account_analytic_plan___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._parent_store#155.477", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._parent_store#156.477", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `account.analytic.plan._rec_name`, addons/analytic/models/analytic_plan.py:17-17
 pub fn account_analytic_plan___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.analytic.plan._rec_name#155.502", |ctx| {
+rt::ops::class_value(ctx.global("account.analytic.plan._rec_name#156.502", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -3716,7 +3719,7 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._description`, addons/account/models/account_bank_statement.py:12-12
 pub fn account_bank_statement___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._description#182.305", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._description#183.305", |ctx| {
 Ok(rt::Value::str("Bank Statement"))
 })?, args)
 }
@@ -3760,14 +3763,14 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement._name`, addons/account/models/account_bank_statement.py:11-11
 pub fn account_bank_statement___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._name#182.268", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._name#183.268", |ctx| {
 Ok(rt::Value::str("account.bank.statement"))
 })?, args)
 }
 
 /// `account.bank.statement._order`, addons/account/models/account_bank_statement.py:13-13
 pub fn account_bank_statement___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement._order#182.341", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement._order#183.341", |ctx| {
 Ok(rt::Value::str("first_line_index desc"))
 })?, args)
 }
@@ -4257,28 +4260,28 @@ Ok(rt::Value::None)
 
 /// `account.bank.statement.line._description`, addons/account/models/account_bank_statement_line.py:14-14
 pub fn account_bank_statement_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._description#183.372", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._description#184.372", |ctx| {
 Ok(rt::Value::str("Bank Statement Line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._inherits`, addons/account/models/account_bank_statement_line.py:13-13
 pub fn account_bank_statement_line___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#183.328", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._inherits#184.328", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("account.move"), rt::Value::str("move_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `account.bank.statement.line._name`, addons/account/models/account_bank_statement_line.py:12-12
 pub fn account_bank_statement_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._name#183.286", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._name#184.286", |ctx| {
 Ok(rt::Value::str("account.bank.statement.line"))
 })?, args)
 }
 
 /// `account.bank.statement.line._order`, addons/account/models/account_bank_statement_line.py:15-15
 pub fn account_bank_statement_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.bank.statement.line._order#183.413", |ctx| {
+rt::ops::class_value(ctx.global("account.bank.statement.line._order#184.413", |ctx| {
 Ok(rt::Value::str("internal_index desc"))
 })?, args)
 }
@@ -4773,14 +4776,14 @@ Ok(rt::Value::None)
 
 /// `account.cash.rounding._description`, addons/account/models/account_cash_rounding.py:16-16
 pub fn account_cash_rounding___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.cash.rounding._description#165.626", |ctx| {
+rt::ops::class_value(ctx.global("account.cash.rounding._description#166.626", |ctx| {
 Ok(rt::Value::str("Account Cash Rounding"))
 })?, args)
 }
 
 /// `account.cash.rounding._name`, addons/account/models/account_cash_rounding.py:15-15
 pub fn account_cash_rounding___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.cash.rounding._name#165.590", |ctx| {
+rt::ops::class_value(ctx.global("account.cash.rounding._name#166.590", |ctx| {
 Ok(rt::Value::str("account.cash.rounding"))
 })?, args)
 }
@@ -4842,7 +4845,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._description`, addons/account/models/chart_template.py:93-93
 pub fn account_chart_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._description#179.2991", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._description#180.2991", |ctx| {
 Ok(rt::Value::str("Account Chart Template"))
 })?, args)
 }
@@ -4890,7 +4893,7 @@ Ok(rt::Value::None)
 
 /// `account.chart.template._name`, addons/account/models/chart_template.py:92-92
 pub fn account_chart_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.chart.template._name#179.2954", |ctx| {
+rt::ops::class_value(ctx.global("account.chart.template._name#180.2954", |ctx| {
 Ok(rt::Value::str("account.chart.template"))
 })?, args)
 }
@@ -4984,14 +4987,14 @@ Ok(rt::Value::None)
 
 /// `account.document.import.mixin._description`, addons/account/models/account_document_import_mixin.py:128-128
 pub fn account_document_import_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.document.import.mixin._description#176.4063", |ctx| {
+rt::ops::class_value(ctx.global("account.document.import.mixin._description#177.4063", |ctx| {
 Ok(rt::Value::str("Business document import mixin"))
 })?, args)
 }
 
 /// `account.document.import.mixin._name`, addons/account/models/account_document_import_mixin.py:127-127
 pub fn account_document_import_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.document.import.mixin._name#176.4019", |ctx| {
+rt::ops::class_value(ctx.global("account.document.import.mixin._name#177.4019", |ctx| {
 Ok(rt::Value::str("account.document.import.mixin"))
 })?, args)
 }
@@ -6578,14 +6581,14 @@ Ok(rt::Value::None)
 
 /// `account.edi.cii._description`, addons/account_edi_ubl_cii/models/account_edi_cii.py:22-22
 pub fn account_edi_cii___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.cii._description#253.529", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.cii._description#256.529", |ctx| {
 Ok(rt::Value::str("Base helpers for CII"))
 })?, args)
 }
 
 /// `account.edi.cii._name`, addons/account_edi_ubl_cii/models/account_edi_cii.py:20-20
 pub fn account_edi_cii___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.cii._name#253.463", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.cii._name#256.463", |ctx| {
 Ok(rt::Value::str("account.edi.cii"))
 })?, args)
 }
@@ -6667,7 +6670,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.common._description`, addons/account_edi_ubl_cii/models/account_edi_common.py:307-307
 pub fn account_edi_common___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.common._description#240.18347", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.common._description#243.18347", |ctx| {
 Ok(rt::Value::str("Common functions for EDI documents: generate the data, the constraints, etc"))
 })?, args)
 }
@@ -6921,7 +6924,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.common._name`, addons/account_edi_ubl_cii/models/account_edi_common.py:306-306
 pub fn account_edi_common___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.common._name#240.18314", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.common._name#243.18314", |ctx| {
 Ok(rt::Value::str("account.edi.common"))
 })?, args)
 }
@@ -7056,7 +7059,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.ubl._description`, addons/account_edi_ubl_cii/models/account_edi_ubl.py:37-37
 pub fn account_edi_ubl___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.ubl._description#241.1137", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.ubl._description#244.1137", |ctx| {
 Ok(rt::Value::str("Base helpers for UBL"))
 })?, args)
 }
@@ -7445,7 +7448,7 @@ Ok(())
 
 /// `account.edi.ubl._name`, addons/account_edi_ubl_cii/models/account_edi_ubl.py:35-35
 pub fn account_edi_ubl___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.ubl._name#241.1071", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.ubl._name#244.1071", |ctx| {
 Ok(rt::Value::str("account.edi.ubl"))
 })?, args)
 }
@@ -10998,7 +11001,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.ubl_cen_en16931._description`, addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py:9-9
 pub fn account_edi_ubl_cen_en16931___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.ubl_cen_en16931._description#242.212", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.ubl_cen_en16931._description#245.212", |ctx| {
 Ok(rt::Value::str("UBL CEN-EN16931"))
 })?, args)
 }
@@ -11188,7 +11191,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.ubl_cen_en16931._name`, addons/account_edi_ubl_cii/models/account_edi_ubl_cen_en16931.py:7-7
 pub fn account_edi_ubl_cen_en16931___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.ubl_cen_en16931._name#242.137", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.ubl_cen_en16931._name#245.137", |ctx| {
 Ok(rt::Value::str("account.edi.ubl_cen_en16931"))
 })?, args)
 }
@@ -11449,7 +11452,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.ubl_pint._description`, addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:10-10
 pub fn account_edi_ubl_pint___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.ubl_pint._description#243.324", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.ubl_pint._description#246.324", |ctx| {
 Ok(rt::Value::str("UBL PINT"))
 })?, args)
 }
@@ -11727,7 +11730,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.ubl_pint._name`, addons/account_edi_ubl_cii/models/account_edi_ubl_pint.py:8-8
 pub fn account_edi_ubl_pint___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.ubl_pint._name#243.256", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.ubl_pint._name#246.256", |ctx| {
 Ok(rt::Value::str("account.edi.ubl_pint"))
 })?, args)
 }
@@ -12606,7 +12609,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.ubl_pint_eu._description`, addons/account_edi_ubl_cii/models/account_edi_ubl_pint_eu.py:9-9
 pub fn account_edi_ubl_pint_eu___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.ubl_pint_eu._description#244.348", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.ubl_pint_eu._description#247.348", |ctx| {
 Ok(rt::Value::str("UBL PINT-EU Layer"))
 })?, args)
 }
@@ -12677,7 +12680,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.ubl_pint_eu._name`, addons/account_edi_ubl_cii/models/account_edi_ubl_pint_eu.py:7-7
 pub fn account_edi_ubl_pint_eu___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.ubl_pint_eu._name#244.239", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.ubl_pint_eu._name#247.239", |ctx| {
 Ok(rt::Value::str("account.edi.ubl_pint_eu"))
 })?, args)
 }
@@ -12893,7 +12896,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.cii._description`, addons/account_edi_ubl_cii/models/account_edi_xml_cii_facturx.py:31-31
 pub fn account_edi_xml_cii___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.cii._description#254.992", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.cii._description#257.992", |ctx| {
 Ok(rt::Value::str("Factur-x/ZUGFeRD CII 2.2.0"))
 })?, args)
 }
@@ -13327,7 +13330,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.cii._name`, addons/account_edi_ubl_cii/models/account_edi_xml_cii_facturx.py:29-29
 pub fn account_edi_xml_cii___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.cii._name#254.923", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.cii._name#257.923", |ctx| {
 Ok(rt::Value::str("account.edi.xml.cii"))
 })?, args)
 }
@@ -14556,7 +14559,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_20._description`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_20.py:16-16
 pub fn account_edi_xml_ubl_20___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_20._description#245.865", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_20._description#248.865", |ctx| {
 Ok(rt::Value::str("UBL 2.0"))
 })?, args)
 }
@@ -15063,7 +15066,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_20._name`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_20.py:14-14
 pub fn account_edi_xml_ubl_20___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_20._name#245.795", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_20._name#248.795", |ctx| {
 Ok(rt::Value::str("account.edi.xml.ubl_20"))
 })?, args)
 }
@@ -15352,7 +15355,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_21._description`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_21.py:7-7
 pub fn account_edi_xml_ubl_21___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_21._description#246.158", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_21._description#249.158", |ctx| {
 Ok(rt::Value::str("UBL 2.1"))
 })?, args)
 }
@@ -15394,14 +15397,14 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_21._name`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_21.py:5-5
 pub fn account_edi_xml_ubl_21___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_21._name#246.79", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_21._name#249.79", |ctx| {
 Ok(rt::Value::str("account.edi.xml.ubl_21"))
 })?, args)
 }
 
 /// `account.edi.xml.ubl_a_nz._description`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_a_nz.py:9-9
 pub fn account_edi_xml_ubl_a_nz___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_a_nz._description#250.189", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_a_nz._description#253.189", |ctx| {
 Ok(rt::Value::str("A-NZ BIS Billing 3.0"))
 })?, args)
 }
@@ -15438,7 +15441,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_a_nz._name`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_a_nz.py:7-7
 pub fn account_edi_xml_ubl_a_nz___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_a_nz._name#250.106", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_a_nz._name#253.106", |ctx| {
 Ok(rt::Value::str("account.edi.xml.ubl_a_nz"))
 })?, args)
 }
@@ -16031,7 +16034,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_bis3._description`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py:14-14
 pub fn account_edi_xml_ubl_bis3___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_bis3._description#247.362", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_bis3._description#250.362", |ctx| {
 Ok(rt::Value::str("UBL BIS Billing 3.0.12"))
 })?, args)
 }
@@ -16185,7 +16188,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_bis3._name`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_bis3.py:12-12
 pub fn account_edi_xml_ubl_bis3___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_bis3._name#247.254", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_bis3._name#250.254", |ctx| {
 Ok(rt::Value::str("account.edi.xml.ubl_bis3"))
 })?, args)
 }
@@ -16237,7 +16240,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_de._description`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_xrechnung.py:8-8
 pub fn account_edi_xml_ubl_de___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_de._description#249.184", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_de._description#252.184", |ctx| {
 Ok(rt::Value::str("BIS3 DE (XRechnung)"))
 })?, args)
 }
@@ -16292,7 +16295,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_de._name`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_xrechnung.py:6-6
 pub fn account_edi_xml_ubl_de___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_de._name#249.103", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_de._name#252.103", |ctx| {
 Ok(rt::Value::str("account.edi.xml.ubl_de"))
 })?, args)
 }
@@ -16485,7 +16488,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_efff._description`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_efff.py:11-11
 pub fn account_edi_xml_ubl_efff___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_efff._description#252.198", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_efff._description#255.198", |ctx| {
 Ok(rt::Value::str("E-FFF (BE)"))
 })?, args)
 }
@@ -16508,14 +16511,14 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_efff._name`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_efff.py:9-9
 pub fn account_edi_xml_ubl_efff___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_efff._name#252.117", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_efff._name#255.117", |ctx| {
 Ok(rt::Value::str("account.edi.xml.ubl_efff"))
 })?, args)
 }
 
 /// `account.edi.xml.ubl_nl._description`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_nlcius.py:9-9
 pub fn account_edi_xml_ubl_nl___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_nl._description#248.185", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_nl._description#251.185", |ctx| {
 Ok(rt::Value::str("SI-UBL 2.0 (NLCIUS)"))
 })?, args)
 }
@@ -16552,7 +16555,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_nl._name`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_nlcius.py:7-7
 pub fn account_edi_xml_ubl_nl___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_nl._name#248.104", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_nl._name#251.104", |ctx| {
 Ok(rt::Value::str("account.edi.xml.ubl_nl"))
 })?, args)
 }
@@ -16749,7 +16752,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_sg._description`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_sg.py:8-8
 pub fn account_edi_xml_ubl_sg___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_sg._description#251.184", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_sg._description#254.184", |ctx| {
 Ok(rt::Value::str("SG BIS Billing 3.0"))
 })?, args)
 }
@@ -16786,7 +16789,7 @@ Ok(rt::Value::None)
 
 /// `account.edi.xml.ubl_sg._name`, addons/account_edi_ubl_cii/models/account_edi_xml_ubl_sg.py:6-6
 pub fn account_edi_xml_ubl_sg___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.edi.xml.ubl_sg._name#251.103", |ctx| {
+rt::ops::class_value(ctx.global("account.edi.xml.ubl_sg._name#254.103", |ctx| {
 Ok(rt::Value::str("account.edi.xml.ubl_sg"))
 })?, args)
 }
@@ -16940,7 +16943,7 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._check_company_domain`, addons/account/models/partner.py:31-31
 pub fn account_fiscal_position___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._check_company_domain#170.808", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._check_company_domain#171.808", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -17115,7 +17118,7 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._description`, addons/account/models/partner.py:28-28
 pub fn account_fiscal_position___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._description#170.712", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._description#171.712", |ctx| {
 Ok(rt::Value::str("Fiscal Position"))
 })?, args)
 }
@@ -17295,14 +17298,14 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position._name`, addons/account/models/partner.py:27-27
 pub fn account_fiscal_position___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._name#170.674", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._name#171.674", |ctx| {
 Ok(rt::Value::str("account.fiscal.position"))
 })?, args)
 }
 
 /// `account.fiscal.position._order`, addons/account/models/partner.py:29-29
 pub fn account_fiscal_position___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position._order#170.749", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position._order#171.749", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -17399,42 +17402,42 @@ Ok(rt::Value::None)
 
 /// `account.fiscal.position.account._check_company_domain`, addons/account/models/partner.py:316-316
 pub fn account_fiscal_position_account___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._check_company_domain#170.15032", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._check_company_domain#171.15032", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.fiscal.position.account._description`, addons/account/models/partner.py:313-313
 pub fn account_fiscal_position_account___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._description#170.14914", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._description#171.14914", |ctx| {
 Ok(rt::Value::str("Accounts Mapping of Fiscal Position"))
 })?, args)
 }
 
 /// `account.fiscal.position.account._name`, addons/account/models/partner.py:312-312
 pub fn account_fiscal_position_account___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._name#170.14868", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._name#171.14868", |ctx| {
 Ok(rt::Value::str("account.fiscal.position.account"))
 })?, args)
 }
 
 /// `account.fiscal.position.account._rec_name`, addons/account/models/partner.py:314-314
 pub fn account_fiscal_position_account___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.fiscal.position.account._rec_name#170.14971", |ctx| {
+rt::ops::class_value(ctx.global("account.fiscal.position.account._rec_name#171.14971", |ctx| {
 Ok(rt::Value::str("position_id"))
 })?, args)
 }
 
 /// `account.full.reconcile._description`, addons/account/models/account_full_reconcile.py:7-7
 pub fn account_full_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._description#210.155", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._description#213.155", |ctx| {
 Ok(rt::Value::str("Full Reconcile"))
 })?, args)
 }
 
 /// `account.full.reconcile._name`, addons/account/models/account_full_reconcile.py:6-6
 pub fn account_full_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.full.reconcile._name#210.118", |ctx| {
+rt::ops::class_value(ctx.global("account.full.reconcile._name#213.118", |ctx| {
 Ok(rt::Value::str("account.full.reconcile"))
 })?, args)
 }
@@ -17532,7 +17535,7 @@ Ok(rt::Value::None)
 
 /// `account.group._check_company_domain`, addons/account/models/account_account.py:1530-1530
 pub fn account_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._check_company_domain#161.75890", |ctx| {
+rt::ops::class_value(ctx.global("account.group._check_company_domain#162.75890", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -17655,21 +17658,21 @@ Ok(rt::Value::None)
 
 /// `account.group._description`, addons/account/models/account_account.py:1527-1527
 pub fn account_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._description#161.75791", |ctx| {
+rt::ops::class_value(ctx.global("account.group._description#162.75791", |ctx| {
 Ok(rt::Value::str("Account Group"))
 })?, args)
 }
 
 /// `account.group._name`, addons/account/models/account_account.py:1526-1526
 pub fn account_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._name#161.75763", |ctx| {
+rt::ops::class_value(ctx.global("account.group._name#162.75763", |ctx| {
 Ok(rt::Value::str("account.group"))
 })?, args)
 }
 
 /// `account.group._order`, addons/account/models/account_account.py:1528-1528
 pub fn account_group___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.group._order#161.75826", |ctx| {
+rt::ops::class_value(ctx.global("account.group._order#162.75826", |ctx| {
 Ok(rt::Value::str("code_prefix_start"))
 })?, args)
 }
@@ -17745,35 +17748,35 @@ Ok(rt::Value::None)
 
 /// `account.incoterms._description`, addons/account/models/account_incoterms.py:9-9
 pub fn account_incoterms___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.incoterms._description#164.213", |ctx| {
+rt::ops::class_value(ctx.global("account.incoterms._description#165.213", |ctx| {
 Ok(rt::Value::str("Incoterms"))
 })?, args)
 }
 
 /// `account.incoterms._name`, addons/account/models/account_incoterms.py:8-8
 pub fn account_incoterms___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.incoterms._name#164.181", |ctx| {
+rt::ops::class_value(ctx.global("account.incoterms._name#165.181", |ctx| {
 Ok(rt::Value::str("account.incoterms"))
 })?, args)
 }
 
 /// `account.invoice.report._auto`, addons/account/report/account_invoice_report.py:14-14
 pub fn account_invoice_report___auto_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.invoice.report._auto#55.359", |ctx| {
+rt::ops::class_value(ctx.global("account.invoice.report._auto#56.359", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
 
 /// `account.invoice.report._depends`, addons/account/report/account_invoice_report.py:60-75
 pub fn account_invoice_report___depends_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.invoice.report._depends#55.3071", |ctx| {
+rt::ops::class_value(ctx.global("account.invoice.report._depends#56.3071", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("account.move"), rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("state"), rt::Value::str("move_type"), rt::Value::str("partner_id"), rt::Value::str("invoice_user_id"), rt::Value::str("fiscal_position_id"), rt::Value::str("invoice_date"), rt::Value::str("invoice_date_due"), rt::Value::str("invoice_payment_term_id"), rt::Value::str("partner_bank_id"), rt::Value::str("invoice_currency_rate")]))?; d1.insert(rt::Value::str("account.move.line"), rt::Value::list(vec![rt::Value::str("quantity"), rt::Value::str("price_subtotal"), rt::Value::str("price_total"), rt::Value::str("amount_residual"), rt::Value::str("balance"), rt::Value::str("amount_currency"), rt::Value::str("move_id"), rt::Value::str("product_id"), rt::Value::str("product_uom_id"), rt::Value::str("account_id"), rt::Value::str("journal_id"), rt::Value::str("company_id"), rt::Value::str("currency_id"), rt::Value::str("partner_id")]))?; d1.insert(rt::Value::str("product.product"), rt::Value::list(vec![rt::Value::str("product_tmpl_id"), rt::Value::str("standard_price")]))?; d1.insert(rt::Value::str("product.template"), rt::Value::list(vec![rt::Value::str("categ_id")]))?; d1.insert(rt::Value::str("uom.uom"), rt::Value::list(vec![rt::Value::str("factor"), rt::Value::str("name")]))?; d1.insert(rt::Value::str("res.currency.rate"), rt::Value::list(vec![rt::Value::str("currency_id"), rt::Value::str("name")]))?; d1.insert(rt::Value::str("res.partner"), rt::Value::list(vec![rt::Value::str("country_id")]))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `account.invoice.report._description`, addons/account/report/account_invoice_report.py:13-13
 pub fn account_invoice_report___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.invoice.report._description#55.318", |ctx| {
+rt::ops::class_value(ctx.global("account.invoice.report._description#56.318", |ctx| {
 Ok(rt::Value::str("Invoices Statistics"))
 })?, args)
 }
@@ -17793,14 +17796,14 @@ Ok(rt::Value::None)
 
 /// `account.invoice.report._name`, addons/account/report/account_invoice_report.py:12-12
 pub fn account_invoice_report___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.invoice.report._name#55.281", |ctx| {
+rt::ops::class_value(ctx.global("account.invoice.report._name#56.281", |ctx| {
 Ok(rt::Value::str("account.invoice.report"))
 })?, args)
 }
 
 /// `account.invoice.report._order`, addons/account/report/account_invoice_report.py:16-16
 pub fn account_invoice_report___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.invoice.report._order#55.408", |ctx| {
+rt::ops::class_value(ctx.global("account.invoice.report._order#56.408", |ctx| {
 Ok(rt::Value::str("invoice_date desc"))
 })?, args)
 }
@@ -17825,7 +17828,7 @@ Ok(rt::Value::None)
 
 /// `account.invoice.report._rec_name`, addons/account/report/account_invoice_report.py:15-15
 pub fn account_invoice_report___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.invoice.report._rec_name#55.377", |ctx| {
+rt::ops::class_value(ctx.global("account.invoice.report._rec_name#56.377", |ctx| {
 Ok(rt::Value::str("invoice_date"))
 })?, args)
 }
@@ -17971,7 +17974,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._check_company_domain`, addons/account/models/account_journal.py:52-52
 pub fn account_journal___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._check_company_domain#174.1757", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._check_company_domain#175.1757", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -18771,7 +18774,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._description`, addons/account/models/account_journal.py:44-44
 pub fn account_journal___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._description#174.1497", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._description#175.1497", |ctx| {
 Ok(rt::Value::str("Journal"))
 })?, args)
 }
@@ -18988,7 +18991,7 @@ Ok(rt::Value::None)
 
 /// `account.journal._name`, addons/account/models/account_journal.py:43-43
 pub fn account_journal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._name#174.1467", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._name#175.1467", |ctx| {
 Ok(rt::Value::str("account.journal"))
 })?, args)
 }
@@ -19078,35 +19081,35 @@ Ok(rt::Value::None)
 
 /// `account.journal._order`, addons/account/models/account_journal.py:45-45
 pub fn account_journal___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._order#174.1526", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._order#175.1526", |ctx| {
 Ok(rt::Value::str("sequence, type, code"))
 })?, args)
 }
 
 /// `account.journal._rec_names_search`, addons/account/models/account_journal.py:53-53
 pub fn account_journal___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal._rec_names_search#174.1823", |ctx| {
+rt::ops::class_value(ctx.global("account.journal._rec_names_search#175.1823", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
 
 /// `account.journal.group._check_company_domain`, addons/account/models/account_journal.py:20-20
 pub fn account_journal_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._check_company_domain#174.608", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._check_company_domain#175.608", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
 
 /// `account.journal.group._description`, addons/account/models/account_journal.py:18-18
 pub fn account_journal_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._description#174.534", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._description#175.534", |ctx| {
 Ok(rt::Value::str("Account Journal Group"))
 })?, args)
 }
 
 /// `account.journal.group._name`, addons/account/models/account_journal.py:17-17
 pub fn account_journal_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.journal.group._name#174.498", |ctx| {
+rt::ops::class_value(ctx.global("account.journal.group._name#175.498", |ctx| {
 Ok(rt::Value::str("account.journal.group"))
 })?, args)
 }
@@ -19185,7 +19188,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._description`, addons/account/models/account_lock_exception.py:13-13
 pub fn account_lock_exception___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._description#195.362", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._description#196.362", |ctx| {
 Ok(rt::Value::str("Account Lock Exception"))
 })?, args)
 }
@@ -19211,7 +19214,7 @@ Ok(rt::Value::None)
 
 /// `account.lock_exception._name`, addons/account/models/account_lock_exception.py:12-12
 pub fn account_lock_exception___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.lock_exception._name#195.325", |ctx| {
+rt::ops::class_value(ctx.global("account.lock_exception._name#196.325", |ctx| {
 Ok(rt::Value::str("account.lock_exception"))
 })?, args)
 }
@@ -23514,7 +23517,7 @@ Ok(rt::Value::None)
 
 /// `account.move._description`, addons/account/models/account_move.py:76-76
 pub fn account_move___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._description#177.2118", |ctx| {
+rt::ops::class_value(ctx.global("account.move._description#178.2118", |ctx| {
 Ok(rt::Value::str("Journal Entry"))
 })?, args)
 }
@@ -27888,7 +27891,7 @@ Ok(rt::Value::None)
 
 /// `account.move._mail_post_access`, addons/account/models/account_move.py:78-78
 pub fn account_move___mail_post_access_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._mail_post_access#177.2217", |ctx| {
+rt::ops::class_value(ctx.global("account.move._mail_post_access#178.2217", |ctx| {
 Ok(rt::Value::str("read"))
 })?, args)
 }
@@ -28110,7 +28113,7 @@ Ok(rt::Value::None)
 
 /// `account.move._name`, addons/account/models/account_move.py:74-74
 pub fn account_move___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._name#177.1929", |ctx| {
+rt::ops::class_value(ctx.global("account.move._name#178.1929", |ctx| {
 Ok(rt::Value::str("account.move"))
 })?, args)
 }
@@ -28525,7 +28528,7 @@ Ok(rt::Value::None)
 
 /// `account.move._order`, addons/account/models/account_move.py:77-77
 pub fn account_move___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._order#177.2153", |ctx| {
+rt::ops::class_value(ctx.global("account.move._order#178.2153", |ctx| {
 Ok(rt::Value::str("date desc, name desc, invoice_date desc, id desc"))
 })?, args)
 }
@@ -29683,7 +29686,7 @@ Ok(rt::Value::None)
 
 /// `account.move._rec_names_search`, addons/account/models/account_move.py:81-81
 pub fn account_move___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._rec_names_search#177.2314", |ctx| {
+rt::ops::class_value(ctx.global("account.move._rec_names_search#178.2314", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("partner_id.name"), rt::Value::str("ref")]))
 })?, args)
 }
@@ -30359,7 +30362,7 @@ Ok(rt::Value::None)
 
 /// `account.move._sequence_index`, addons/account/models/account_move.py:80-80
 pub fn account_move___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move._sequence_index#177.2279", |ctx| {
+rt::ops::class_value(ctx.global("account.move._sequence_index#178.2279", |ctx| {
 Ok(rt::Value::str("journal_id"))
 })?, args)
 }
@@ -36785,7 +36788,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._description`, addons/account/models/account_move_line.py:23-23
 pub fn account_move_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._description#178.682", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._description#179.682", |ctx| {
 Ok(rt::Value::str("Journal Item"))
 })?, args)
 }
@@ -37710,7 +37713,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._name`, addons/account/models/account_move_line.py:21-21
 pub fn account_move_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._name#178.616", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._name#179.616", |ctx| {
 Ok(rt::Value::str("account.move.line"))
 })?, args)
 }
@@ -37878,7 +37881,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._order`, addons/account/models/account_move_line.py:24-24
 pub fn account_move_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._order#178.716", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._order#179.716", |ctx| {
 Ok(rt::Value::str("date desc, move_name desc, id"))
 })?, args)
 }
@@ -38730,7 +38733,7 @@ Ok(rt::Value::None)
 
 /// `account.move.line._rec_names_search`, addons/account/models/account_move_line.py:26-26
 pub fn account_move_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.line._rec_names_search#178.792", |ctx| {
+rt::ops::class_value(ctx.global("account.move.line._rec_names_search#179.792", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("move_id"), rt::Value::str("product_id")]))
 })?, args)
 }
@@ -40695,7 +40698,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._description`, addons/account/wizard/account_move_reversal.py:12-12
 pub fn account_move_reversal___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._description#190.328", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._description#191.328", |ctx| {
 Ok(rt::Value::str("Account Move Reversal"))
 })?, args)
 }
@@ -40723,7 +40726,7 @@ Ok(rt::Value::None)
 
 /// `account.move.reversal._name`, addons/account/wizard/account_move_reversal.py:11-11
 pub fn account_move_reversal___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.reversal._name#190.292", |ctx| {
+rt::ops::class_value(ctx.global("account.move.reversal._name#191.292", |ctx| {
 Ok(rt::Value::str("account.move.reversal"))
 })?, args)
 }
@@ -41127,7 +41130,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send._description`, addons/account/models/account_move_send.py:20-20
 pub fn account_move_send___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send._description#186.594", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send._description#187.594", |ctx| {
 Ok(rt::Value::str("Account Move Send"))
 })?, args)
 }
@@ -43430,7 +43433,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send._name`, addons/account/models/account_move_send.py:19-19
 pub fn account_move_send___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send._name#186.562", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send._name#187.562", |ctx| {
 Ok(rt::Value::str("account.move.send"))
 })?, args)
 }
@@ -43983,14 +43986,14 @@ Ok(rt::Value::None)
 
 /// `account.move.send.batch.wizard._description`, addons/account/wizard/account_move_send_batch_wizard.py:11-11
 pub fn account_move_send_batch_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.batch.wizard._description#188.346", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.batch.wizard._description#189.346", |ctx| {
 Ok(rt::Value::str("Account Move Send Batch Wizard"))
 })?, args)
 }
 
 /// `account.move.send.batch.wizard._name`, addons/account/wizard/account_move_send_batch_wizard.py:9-9
 pub fn account_move_send_batch_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.batch.wizard._name#188.264", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.batch.wizard._name#189.264", |ctx| {
 Ok(rt::Value::str("account.move.send.batch.wizard"))
 })?, args)
 }
@@ -44747,7 +44750,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send.wizard._description`, addons/account/wizard/account_move_send_wizard.py:12-12
 pub fn account_move_send_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.wizard._description#187.453", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.wizard._description#188.453", |ctx| {
 Ok(rt::Value::str("Account Move Send Wizard"))
 })?, args)
 }
@@ -44908,7 +44911,7 @@ Ok(rt::Value::None)
 
 /// `account.move.send.wizard._name`, addons/account/wizard/account_move_send_wizard.py:10-10
 pub fn account_move_send_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.move.send.wizard._name#187.354", |ctx| {
+rt::ops::class_value(ctx.global("account.move.send.wizard._name#188.354", |ctx| {
 Ok(rt::Value::str("account.move.send.wizard"))
 })?, args)
 }
@@ -45455,7 +45458,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._description`, addons/account/models/account_partial_reconcile.py:12-12
 pub fn account_partial_reconcile___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._description#227.332", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._description#230.332", |ctx| {
 Ok(rt::Value::str("Partial Reconcile"))
 })?, args)
 }
@@ -45628,7 +45631,7 @@ Ok(rt::Value::None)
 
 /// `account.partial.reconcile._name`, addons/account/models/account_partial_reconcile.py:11-11
 pub fn account_partial_reconcile___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.partial.reconcile._name#227.292", |ctx| {
+rt::ops::class_value(ctx.global("account.partial.reconcile._name#230.292", |ctx| {
 Ok(rt::Value::str("account.partial.reconcile"))
 })?, args)
 }
@@ -47089,7 +47092,7 @@ Ok(rt::Value::None)
 
 /// `account.payment._description`, addons/account/models/account_payment.py:10-10
 pub fn account_payment___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._description#181.307", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._description#182.307", |ctx| {
 Ok(rt::Value::str("Payments"))
 })?, args)
 }
@@ -47375,14 +47378,14 @@ Ok(rt::Value::None)
 
 /// `account.payment._name`, addons/account/models/account_payment.py:8-8
 pub fn account_payment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._name#181.207", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._name#182.207", |ctx| {
 Ok(rt::Value::str("account.payment"))
 })?, args)
 }
 
 /// `account.payment._order`, addons/account/models/account_payment.py:11-11
 pub fn account_payment___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment._order#181.337", |ctx| {
+rt::ops::class_value(ctx.global("account.payment._order#182.337", |ctx| {
 Ok(rt::Value::str("date desc, name desc"))
 })?, args)
 }
@@ -48159,7 +48162,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._description`, addons/account/models/account_payment_method.py:9-9
 pub fn account_payment_method___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._description#180.229", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._description#181.229", |ctx| {
 Ok(rt::Value::str("Payment Methods"))
 })?, args)
 }
@@ -48251,7 +48254,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method._name`, addons/account/models/account_payment_method.py:8-8
 pub fn account_payment_method___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method._name#180.192", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method._name#181.192", |ctx| {
 Ok(rt::Value::str("account.payment.method"))
 })?, args)
 }
@@ -48290,7 +48293,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._check_company_domain`, addons/account/models/account_payment_method.py:99-99
 pub fn account_payment_method_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#180.4274", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._check_company_domain#181.4274", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -48443,7 +48446,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._description`, addons/account/models/account_payment_method.py:97-97
 pub fn account_payment_method_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._description#180.4209", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._description#181.4209", |ctx| {
 Ok(rt::Value::str("Payment Methods"))
 })?, args)
 }
@@ -48463,14 +48466,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.method.line._name`, addons/account/models/account_payment_method.py:96-96
 pub fn account_payment_method_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._name#180.4167", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._name#181.4167", |ctx| {
 Ok(rt::Value::str("account.payment.method.line"))
 })?, args)
 }
 
 /// `account.payment.method.line._order`, addons/account/models/account_payment_method.py:98-98
 pub fn account_payment_method_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.method.line._order#180.4246", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.method.line._order#181.4246", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -50114,7 +50117,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._description`, addons/account/wizard/account_payment_register.py:14-14
 pub fn account_payment_register___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._description#184.355", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._description#185.355", |ctx| {
 Ok(rt::Value::str("Pay"))
 })?, args)
 }
@@ -50602,7 +50605,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.register._name`, addons/account/wizard/account_payment_register.py:13-13
 pub fn account_payment_register___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.register._name#184.316", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.register._name#185.316", |ctx| {
 Ok(rt::Value::str("account.payment.register"))
 })?, args)
 }
@@ -50869,7 +50872,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._check_company_domain`, addons/account/models/account_payment_term.py:15-15
 pub fn account_payment_term___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._check_company_domain#163.441", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._check_company_domain#164.441", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -51230,7 +51233,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._description`, addons/account/models/account_payment_term.py:13-13
 pub fn account_payment_term___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._description#163.378", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._description#164.378", |ctx| {
 Ok(rt::Value::str("Payment Terms"))
 })?, args)
 }
@@ -51361,14 +51364,14 @@ Ok(rt::Value::None)
 
 /// `account.payment.term._name`, addons/account/models/account_payment_term.py:12-12
 pub fn account_payment_term___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._name#163.343", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._name#164.343", |ctx| {
 Ok(rt::Value::str("account.payment.term"))
 })?, args)
 }
 
 /// `account.payment.term._order`, addons/account/models/account_payment_term.py:14-14
 pub fn account_payment_term___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term._order#163.413", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term._order#164.413", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -51542,7 +51545,7 @@ Ok(rt::Value::None)
 
 /// `account.payment.term.line._description`, addons/account/models/account_payment_term.py:283-283
 pub fn account_payment_term_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._description#163.15451", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._description#164.15451", |ctx| {
 Ok(rt::Value::str("Payment Terms Line"))
 })?, args)
 }
@@ -51595,28 +51598,28 @@ Ok(rt::Value::None)
 
 /// `account.payment.term.line._name`, addons/account/models/account_payment_term.py:282-282
 pub fn account_payment_term_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._name#163.15411", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._name#164.15411", |ctx| {
 Ok(rt::Value::str("account.payment.term.line"))
 })?, args)
 }
 
 /// `account.payment.term.line._order`, addons/account/models/account_payment_term.py:284-284
 pub fn account_payment_term_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.payment.term.line._order#163.15491", |ctx| {
+rt::ops::class_value(ctx.global("account.payment.term.line._order#164.15491", |ctx| {
 Ok(rt::Value::str("id"))
 })?, args)
 }
 
 /// `account.peppol.response._description`, addons/account_peppol_response/models/account_peppol_response.py:6-6
 pub fn account_peppol_response___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.peppol.response._description#273.119", |ctx| {
+rt::ops::class_value(ctx.global("account.peppol.response._description#276.119", |ctx| {
 Ok(rt::Value::str("Business Level Responses for Peppol"))
 })?, args)
 }
 
 /// `account.peppol.response._name`, addons/account_peppol_response/models/account_peppol_response.py:5-5
 pub fn account_peppol_response___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.peppol.response._name#273.81", |ctx| {
+rt::ops::class_value(ctx.global("account.peppol.response._name#276.81", |ctx| {
 Ok(rt::Value::str("account.peppol.response"))
 })?, args)
 }
@@ -52712,7 +52715,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._check_company_domain`, addons/account/models/account_tax.py:77-77
 pub fn account_tax___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._check_company_domain#162.2994", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._check_company_domain#163.2994", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -53239,7 +53242,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._description`, addons/account/models/account_tax.py:73-73
 pub fn account_tax___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._description#162.2846", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._description#163.2846", |ctx| {
 Ok(rt::Value::str("Tax"))
 })?, args)
 }
@@ -55263,7 +55266,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._name`, addons/account/models/account_tax.py:71-71
 pub fn account_tax___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._name#162.2789", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._name#163.2789", |ctx| {
 Ok(rt::Value::str("account.tax"))
 })?, args)
 }
@@ -55312,7 +55315,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._order`, addons/account/models/account_tax.py:74-74
 pub fn account_tax___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._order#162.2871", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._order#163.2871", |ctx| {
 Ok(rt::Value::str("sequence,id"))
 })?, args)
 }
@@ -55842,7 +55845,7 @@ Ok(rt::Value::None)
 
 /// `account.tax._rec_names_search`, addons/account/models/account_tax.py:76-76
 pub fn account_tax___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax._rec_names_search#162.2929", |ctx| {
+rt::ops::class_value(ctx.global("account.tax._rec_names_search#163.2929", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("description"), rt::Value::str("invoice_label")]))
 })?, args)
 }
@@ -57435,7 +57438,7 @@ Ok(rt::Value::None)
 
 /// `account.tax.group._check_company_domain`, addons/account/models/account_tax.py:29-29
 pub fn account_tax_group___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._check_company_domain#162.779", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._check_company_domain#163.779", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -57465,28 +57468,28 @@ Ok(rt::Value::None)
 
 /// `account.tax.group._description`, addons/account/models/account_tax.py:26-26
 pub fn account_tax_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._description#162.685", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._description#163.685", |ctx| {
 Ok(rt::Value::str("Tax Group"))
 })?, args)
 }
 
 /// `account.tax.group._name`, addons/account/models/account_tax.py:25-25
 pub fn account_tax_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._name#162.653", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._name#163.653", |ctx| {
 Ok(rt::Value::str("account.tax.group"))
 })?, args)
 }
 
 /// `account.tax.group._order`, addons/account/models/account_tax.py:27-27
 pub fn account_tax_group___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.group._order#162.716", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.group._order#163.716", |ctx| {
 Ok(rt::Value::str("sequence asc, id"))
 })?, args)
 }
 
 /// `account.tax.repartition.line._check_company_domain`, addons/account/models/account_tax.py:5348-5348
 pub fn account_tax_repartition_line___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._check_company_domain#162.279661", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._check_company_domain#163.279661", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -57564,7 +57567,7 @@ Ok(rt::Value::None)
 
 /// `account.tax.repartition.line._description`, addons/account/models/account_tax.py:5345-5345
 pub fn account_tax_repartition_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._description#162.279527", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._description#163.279527", |ctx| {
 Ok(rt::Value::str("Tax Repartition Line"))
 })?, args)
 }
@@ -57590,14 +57593,14 @@ Ok(rt::Value::None)
 
 /// `account.tax.repartition.line._name`, addons/account/models/account_tax.py:5344-5344
 pub fn account_tax_repartition_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._name#162.279484", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._name#163.279484", |ctx| {
 Ok(rt::Value::str("account.tax.repartition.line"))
 })?, args)
 }
 
 /// `account.tax.repartition.line._order`, addons/account/models/account_tax.py:5346-5346
 pub fn account_tax_repartition_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account.tax.repartition.line._order#162.279569", |ctx| {
+rt::ops::class_value(ctx.global("account.tax.repartition.line._order#163.279569", |ctx| {
 Ok(rt::Value::str("document_type, repartition_type, sequence, id"))
 })?, args)
 }
@@ -57609,7 +57612,7 @@ pub fn account_edi_proxy_client_user___call_peppol_proxy(_ctx: &rt::Ctx, _args: 
 
 /// `account_edi_proxy_client.user._description`, addons/account_edi_proxy_client/models/account_edi_proxy_user.py:33-33
 pub fn account_edi_proxy_client_user___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account_edi_proxy_client.user._description#228.1025", |ctx| {
+rt::ops::class_value(ctx.global("account_edi_proxy_client.user._description#231.1025", |ctx| {
 Ok(rt::Value::str("Account EDI proxy user"))
 })?, args)
 }
@@ -57720,7 +57723,7 @@ pub fn account_edi_proxy_client_user___make_request(_ctx: &rt::Ctx, _args: rt::A
 
 /// `account_edi_proxy_client.user._name`, addons/account_edi_proxy_client/models/account_edi_proxy_user.py:32-32
 pub fn account_edi_proxy_client_user___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("account_edi_proxy_client.user._name#228.981", |ctx| {
+rt::ops::class_value(ctx.global("account_edi_proxy_client.user._name#231.981", |ctx| {
 Ok(rt::Value::str("account_edi_proxy_client.user"))
 })?, args)
 }
@@ -57980,7 +57983,7 @@ Ok(rt::Value::None)
 
 /// `analytic.mixin._description`, addons/analytic/models/analytic_mixin.py:14-14
 pub fn analytic_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.mixin._description#152.472", |ctx| {
+rt::ops::class_value(ctx.global("analytic.mixin._description#153.472", |ctx| {
 Ok(rt::Value::str("Analytic Mixin"))
 })?, args)
 }
@@ -58177,7 +58180,7 @@ Ok(rt::Value::None)
 
 /// `analytic.mixin._name`, addons/analytic/models/analytic_mixin.py:13-13
 pub fn analytic_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.mixin._name#152.443", |ctx| {
+rt::ops::class_value(ctx.global("analytic.mixin._name#153.443", |ctx| {
 Ok(rt::Value::str("analytic.mixin"))
 })?, args)
 }
@@ -58397,7 +58400,7 @@ Ok(rt::Value::None)
 
 /// `analytic.plan.fields.mixin._description`, addons/analytic/models/analytic_line.py:14-14
 pub fn analytic_plan_fields_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._description#154.458", |ctx| {
+rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._description#155.458", |ctx| {
 Ok(rt::Value::str("Analytic Plan Fields"))
 })?, args)
 }
@@ -58515,7 +58518,7 @@ Ok(rt::Value::None)
 
 /// `analytic.plan.fields.mixin._name`, addons/analytic/models/analytic_line.py:13-13
 pub fn analytic_plan_fields_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._name#154.417", |ctx| {
+rt::ops::class_value(ctx.global("analytic.plan.fields.mixin._name#155.417", |ctx| {
 Ok(rt::Value::str("analytic.plan.fields.mixin"))
 })?, args)
 }
@@ -59728,7 +59731,7 @@ Ok(rt::Value::None)
 
 /// `base._mail_defaults_to_email`, addons/mail/models/models.py:24-24
 pub fn base___mail_defaults_to_email_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("base._mail_defaults_to_email#117.675", |ctx| {
+rt::ops::class_value(ctx.global("base._mail_defaults_to_email#118.675", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -63422,70 +63425,70 @@ Ok(rt::Value::None)
 
 /// `base_import.import._description`, addons/base_import/models/base_import.py:178-178
 pub fn base_import_import___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("base_import.import._description#118.6598", |ctx| {
+rt::ops::class_value(ctx.global("base_import.import._description#119.6598", |ctx| {
 Ok(rt::Value::str("Base Import"))
 })?, args)
 }
 
 /// `base_import.import._name`, addons/base_import/models/base_import.py:177-177
 pub fn base_import_import___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("base_import.import._name#118.6565", |ctx| {
+rt::ops::class_value(ctx.global("base_import.import._name#119.6565", |ctx| {
 Ok(rt::Value::str("base_import.import"))
 })?, args)
 }
 
 /// `base_import.mapping._description`, addons/base_import/models/base_import.py:109-109
 pub fn base_import_mapping___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("base_import.mapping._description#118.3227", |ctx| {
+rt::ops::class_value(ctx.global("base_import.mapping._description#119.3227", |ctx| {
 Ok(rt::Value::str("Base Import Mapping"))
 })?, args)
 }
 
 /// `base_import.mapping._name`, addons/base_import/models/base_import.py:108-108
 pub fn base_import_mapping___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("base_import.mapping._name#118.3193", |ctx| {
+rt::ops::class_value(ctx.global("base_import.mapping._name#119.3193", |ctx| {
 Ok(rt::Value::str("base_import.mapping"))
 })?, args)
 }
 
 /// `change.password.own._description`, odoo/addons/base/models/res_users.py:1488-1488
 pub fn change_password_own___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.own._description#114.64741", |ctx| {
+rt::ops::class_value(ctx.global("change.password.own._description#115.64741", |ctx| {
 Ok(rt::Value::str("User, change own password wizard"))
 })?, args)
 }
 
 /// `change.password.own._name`, odoo/addons/base/models/res_users.py:1487-1487
 pub fn change_password_own___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.own._name#114.64707", |ctx| {
+rt::ops::class_value(ctx.global("change.password.own._name#115.64707", |ctx| {
 Ok(rt::Value::str("change.password.own"))
 })?, args)
 }
 
 /// `change.password.user._description`, odoo/addons/base/models/res_users.py:1472-1472
 pub fn change_password_user___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.user._description#114.63994", |ctx| {
+rt::ops::class_value(ctx.global("change.password.user._description#115.63994", |ctx| {
 Ok(rt::Value::str("User, Change Password Wizard"))
 })?, args)
 }
 
 /// `change.password.user._name`, odoo/addons/base/models/res_users.py:1471-1471
 pub fn change_password_user___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.user._name#114.63959", |ctx| {
+rt::ops::class_value(ctx.global("change.password.user._name#115.63959", |ctx| {
 Ok(rt::Value::str("change.password.user"))
 })?, args)
 }
 
 /// `change.password.wizard._description`, odoo/addons/base/models/res_users.py:1449-1449
 pub fn change_password_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.wizard._description#114.63052", |ctx| {
+rt::ops::class_value(ctx.global("change.password.wizard._description#115.63052", |ctx| {
 Ok(rt::Value::str("Change Password Wizard"))
 })?, args)
 }
 
 /// `change.password.wizard._name`, odoo/addons/base/models/res_users.py:1448-1448
 pub fn change_password_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("change.password.wizard._name#114.63015", |ctx| {
+rt::ops::class_value(ctx.global("change.password.wizard._name#115.63015", |ctx| {
 Ok(rt::Value::str("change.password.wizard"))
 })?, args)
 }
@@ -63604,7 +63607,7 @@ Ok(rt::Value::None)
 
 /// `format.address.mixin._description`, odoo/addons/base/models/res_partner.py:63-63
 pub fn format_address_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.address.mixin._description#150.1849", |ctx| {
+rt::ops::class_value(ctx.global("format.address.mixin._description#151.1849", |ctx| {
 Ok(rt::Value::str("Address Format"))
 })?, args)
 }
@@ -63667,7 +63670,7 @@ Ok(rt::Value::None)
 
 /// `format.address.mixin._name`, odoo/addons/base/models/res_partner.py:62-62
 pub fn format_address_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.address.mixin._name#150.1814", |ctx| {
+rt::ops::class_value(ctx.global("format.address.mixin._name#151.1814", |ctx| {
 Ok(rt::Value::str("format.address.mixin"))
 })?, args)
 }
@@ -63793,7 +63796,7 @@ Ok(rt::Value::None)
 
 /// `format.vat.label.mixin._description`, odoo/addons/base/models/res_partner.py:47-47
 pub fn format_vat_label_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.vat.label.mixin._description#150.1161", |ctx| {
+rt::ops::class_value(ctx.global("format.vat.label.mixin._description#151.1161", |ctx| {
 Ok(rt::Value::str("Country Specific VAT Label"))
 })?, args)
 }
@@ -63845,14 +63848,14 @@ Ok(rt::Value::None)
 
 /// `format.vat.label.mixin._name`, odoo/addons/base/models/res_partner.py:46-46
 pub fn format_vat_label_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("format.vat.label.mixin._name#150.1124", |ctx| {
+rt::ops::class_value(ctx.global("format.vat.label.mixin._name#151.1124", |ctx| {
 Ok(rt::Value::str("format.vat.label.mixin"))
 })?, args)
 }
 
 /// `ir.actions.act_url._description`, odoo/addons/base/models/ir_actions.py:447-447
 pub fn ir_actions_act_url___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_url._description#48.20693", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_url._description#49.20693", |ctx| {
 Ok(rt::Value::str("Action URL"))
 })?, args)
 }
@@ -63872,21 +63875,21 @@ Ok(rt::Value::None)
 
 /// `ir.actions.act_url._name`, odoo/addons/base/models/ir_actions.py:446-446
 pub fn ir_actions_act_url___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_url._name#48.20660", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_url._name#49.20660", |ctx| {
 Ok(rt::Value::str("ir.actions.act_url"))
 })?, args)
 }
 
 /// `ir.actions.act_url._order`, odoo/addons/base/models/ir_actions.py:450-450
 pub fn ir_actions_act_url___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_url._order#48.20789", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_url._order#49.20789", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `ir.actions.act_url._table`, odoo/addons/base/models/ir_actions.py:448-448
 pub fn ir_actions_act_url___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_url._table#48.20725", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_url._table#49.20725", |ctx| {
 Ok(rt::Value::str("ir_act_url"))
 })?, args)
 }
@@ -64033,7 +64036,7 @@ Ok(rt::Value::None)
 
 /// `ir.actions.act_window._description`, odoo/addons/base/models/ir_actions.py:263-263
 pub fn ir_actions_act_window___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window._description#48.11269", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window._description#49.11269", |ctx| {
 Ok(rt::Value::str("Action Window"))
 })?, args)
 }
@@ -64099,21 +64102,21 @@ Ok(rt::Value::None)
 
 /// `ir.actions.act_window._name`, odoo/addons/base/models/ir_actions.py:262-262
 pub fn ir_actions_act_window___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window._name#48.11233", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window._name#49.11233", |ctx| {
 Ok(rt::Value::str("ir.actions.act_window"))
 })?, args)
 }
 
 /// `ir.actions.act_window._order`, odoo/addons/base/models/ir_actions.py:266-266
 pub fn ir_actions_act_window___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window._order#48.11371", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window._order#49.11371", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `ir.actions.act_window._table`, odoo/addons/base/models/ir_actions.py:264-264
 pub fn ir_actions_act_window___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window._table#48.11304", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window._table#49.11304", |ctx| {
 Ok(rt::Value::str("ir_act_window"))
 })?, args)
 }
@@ -64247,42 +64250,42 @@ Ok(rt::Value::None)
 
 /// `ir.actions.act_window.view._description`, odoo/addons/base/models/ir_actions.py:413-413
 pub fn ir_actions_act_window_view___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window.view._description#48.19318", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window.view._description#49.19318", |ctx| {
 Ok(rt::Value::str("Action Window View"))
 })?, args)
 }
 
 /// `ir.actions.act_window.view._name`, odoo/addons/base/models/ir_actions.py:412-412
 pub fn ir_actions_act_window_view___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window.view._name#48.19277", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window.view._name#49.19277", |ctx| {
 Ok(rt::Value::str("ir.actions.act_window.view"))
 })?, args)
 }
 
 /// `ir.actions.act_window.view._order`, odoo/addons/base/models/ir_actions.py:416-416
 pub fn ir_actions_act_window_view___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window.view._order#48.19418", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window.view._order#49.19418", |ctx| {
 Ok(rt::Value::str("sequence,id"))
 })?, args)
 }
 
 /// `ir.actions.act_window.view._rec_name`, odoo/addons/base/models/ir_actions.py:415-415
 pub fn ir_actions_act_window_view___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window.view._rec_name#48.19392", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window.view._rec_name#49.19392", |ctx| {
 Ok(rt::Value::str("view_id"))
 })?, args)
 }
 
 /// `ir.actions.act_window.view._table`, odoo/addons/base/models/ir_actions.py:414-414
 pub fn ir_actions_act_window_view___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window.view._table#48.19358", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window.view._table#49.19358", |ctx| {
 Ok(rt::Value::str("ir_act_window_view"))
 })?, args)
 }
 
 /// `ir.actions.act_window_close._description`, odoo/addons/base/models/ir_actions.py:430-430
 pub fn ir_actions_act_window_close___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window_close._description#48.20091", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window_close._description#49.20091", |ctx| {
 Ok(rt::Value::str("Action Window Close"))
 })?, args)
 }
@@ -64302,14 +64305,14 @@ Ok(rt::Value::None)
 
 /// `ir.actions.act_window_close._name`, odoo/addons/base/models/ir_actions.py:429-429
 pub fn ir_actions_act_window_close___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window_close._name#48.20049", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window_close._name#49.20049", |ctx| {
 Ok(rt::Value::str("ir.actions.act_window_close"))
 })?, args)
 }
 
 /// `ir.actions.act_window_close._table`, odoo/addons/base/models/ir_actions.py:432-432
 pub fn ir_actions_act_window_close___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.act_window_close._table#48.20170", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.act_window_close._table#49.20170", |ctx| {
 Ok(rt::Value::str("ir_actions"))
 })?, args)
 }
@@ -64382,7 +64385,7 @@ Ok(rt::Value::None)
 
 /// `ir.actions.actions._description`, odoo/addons/base/models/ir_actions.py:57-57
 pub fn ir_actions_actions___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.actions._description#48.2012", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.actions._description#49.2012", |ctx| {
 Ok(rt::Value::str("Actions"))
 })?, args)
 }
@@ -64444,21 +64447,21 @@ Ok(rt::Value::None)
 
 /// `ir.actions.actions._name`, odoo/addons/base/models/ir_actions.py:56-56
 pub fn ir_actions_actions___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.actions._name#48.1979", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.actions._name#49.1979", |ctx| {
 Ok(rt::Value::str("ir.actions.actions"))
 })?, args)
 }
 
 /// `ir.actions.actions._order`, odoo/addons/base/models/ir_actions.py:59-59
 pub fn ir_actions_actions___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.actions._order#48.2067", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.actions._order#49.2067", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `ir.actions.actions._table`, odoo/addons/base/models/ir_actions.py:58-58
 pub fn ir_actions_actions___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.actions._table#48.2041", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.actions._table#49.2041", |ctx| {
 Ok(rt::Value::str("ir_actions"))
 })?, args)
 }
@@ -64534,7 +64537,7 @@ Ok(rt::Value::None)
 
 /// `ir.actions.client._description`, odoo/addons/base/models/ir_actions.py:1442-1442
 pub fn ir_actions_client___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.client._description#48.67161", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.client._description#49.67161", |ctx| {
 Ok(rt::Value::str("Client Action"))
 })?, args)
 }
@@ -64554,21 +64557,21 @@ Ok(rt::Value::None)
 
 /// `ir.actions.client._name`, odoo/addons/base/models/ir_actions.py:1441-1441
 pub fn ir_actions_client___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.client._name#48.67129", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.client._name#49.67129", |ctx| {
 Ok(rt::Value::str("ir.actions.client"))
 })?, args)
 }
 
 /// `ir.actions.client._order`, odoo/addons/base/models/ir_actions.py:1445-1445
 pub fn ir_actions_client___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.client._order#48.67263", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.client._order#49.67263", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `ir.actions.client._table`, odoo/addons/base/models/ir_actions.py:1444-1444
 pub fn ir_actions_client___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.client._table#48.67234", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.client._table#49.67234", |ctx| {
 Ok(rt::Value::str("ir_act_client"))
 })?, args)
 }
@@ -64629,7 +64632,7 @@ Ok(rt::Value::None)
 
 /// `ir.actions.report._description`, odoo/addons/base/models/ir_actions_report.py:160-160
 pub fn ir_actions_report___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.report._description#50.5141", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.report._description#51.5141", |ctx| {
 Ok(rt::Value::str("Report Action"))
 })?, args)
 }
@@ -64991,14 +64994,14 @@ Ok(rt::Value::None)
 
 /// `ir.actions.report._name`, odoo/addons/base/models/ir_actions_report.py:159-159
 pub fn ir_actions_report___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.report._name#50.5109", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.report._name#51.5109", |ctx| {
 Ok(rt::Value::str("ir.actions.report"))
 })?, args)
 }
 
 /// `ir.actions.report._order`, odoo/addons/base/models/ir_actions_report.py:163-163
 pub fn ir_actions_report___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.report._order#50.5247", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.report._order#51.5247", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
@@ -65711,7 +65714,7 @@ pub fn ir_actions_report___search_model_id(_ctx: &rt::Ctx, _args: rt::Args) -> r
 
 /// `ir.actions.report._table`, odoo/addons/base/models/ir_actions_report.py:162-162
 pub fn ir_actions_report___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.report._table#50.5214", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.report._table#51.5214", |ctx| {
 Ok(rt::Value::str("ir_act_report_xml"))
 })?, args)
 }
@@ -65822,7 +65825,7 @@ Ok(rt::Value::None)
 
 /// `ir.actions.server._description`, odoo/addons/base/models/ir_actions.py:587-587
 pub fn ir_actions_server___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.server._description#48.25838", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.server._description#49.25838", |ctx| {
 Ok(rt::Value::str("Server Actions"))
 })?, args)
 }
@@ -65870,21 +65873,21 @@ Ok(rt::Value::None)
 
 /// `ir.actions.server._name`, odoo/addons/base/models/ir_actions.py:586-586
 pub fn ir_actions_server___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.server._name#48.25806", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.server._name#49.25806", |ctx| {
 Ok(rt::Value::str("ir.actions.server"))
 })?, args)
 }
 
 /// `ir.actions.server._order`, odoo/addons/base/models/ir_actions.py:590-590
 pub fn ir_actions_server___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.server._order#48.25941", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.server._order#49.25941", |ctx| {
 Ok(rt::Value::str("sequence,name,id"))
 })?, args)
 }
 
 /// `ir.actions.server._table`, odoo/addons/base/models/ir_actions.py:588-588
 pub fn ir_actions_server___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.server._table#48.25874", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.server._table#49.25874", |ctx| {
 Ok(rt::Value::str("ir_act_server"))
 })?, args)
 }
@@ -65996,49 +65999,49 @@ Ok(rt::Value::None)
 
 /// `ir.actions.server.history._description`, odoo/addons/base/models/ir_actions.py:505-505
 pub fn ir_actions_server_history___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.server.history._description#48.22950", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.server.history._description#49.22950", |ctx| {
 Ok(rt::Value::str("Server Action History"))
 })?, args)
 }
 
 /// `ir.actions.server.history._name`, odoo/addons/base/models/ir_actions.py:504-504
 pub fn ir_actions_server_history___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.server.history._name#48.22910", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.server.history._name#49.22910", |ctx| {
 Ok(rt::Value::str("ir.actions.server.history"))
 })?, args)
 }
 
 /// `ir.actions.server.history._order`, odoo/addons/base/models/ir_actions.py:506-506
 pub fn ir_actions_server_history___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.server.history._order#48.22993", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.server.history._order#49.22993", |ctx| {
 Ok(rt::Value::str("create_date desc, id desc"))
 })?, args)
 }
 
 /// `ir.actions.todo._description`, odoo/addons/base/models/ir_actions.py:1366-1366
 pub fn ir_actions_todo___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.todo._description#48.64634", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.todo._description#49.64634", |ctx| {
 Ok(rt::Value::str("Configuration Wizards"))
 })?, args)
 }
 
 /// `ir.actions.todo._name`, odoo/addons/base/models/ir_actions.py:1365-1365
 pub fn ir_actions_todo___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.todo._name#48.64604", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.todo._name#49.64604", |ctx| {
 Ok(rt::Value::str("ir.actions.todo"))
 })?, args)
 }
 
 /// `ir.actions.todo._order`, odoo/addons/base/models/ir_actions.py:1368-1368
 pub fn ir_actions_todo___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.todo._order#48.64705", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.todo._order#49.64705", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
 
 /// `ir.actions.todo._rec_name`, odoo/addons/base/models/ir_actions.py:1367-1367
 pub fn ir_actions_todo___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.actions.todo._rec_name#48.64677", |ctx| {
+rt::ops::class_value(ctx.global("ir.actions.todo._rec_name#49.64677", |ctx| {
 Ok(rt::Value::str("action_id"))
 })?, args)
 }
@@ -66539,7 +66542,7 @@ Ok(rt::Value::None)
 
 /// `ir.attachment._description`, odoo/addons/base/models/ir_attachment.py:77-77
 pub fn ir_attachment___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.attachment._description#103.2164", |ctx| {
+rt::ops::class_value(ctx.global("ir.attachment._description#104.2164", |ctx| {
 Ok(rt::Value::str("Attachment"))
 })?, args)
 }
@@ -66830,7 +66833,7 @@ Ok(rt::Value::None)
 
 /// `ir.attachment._name`, odoo/addons/base/models/ir_attachment.py:76-76
 pub fn ir_attachment___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.attachment._name#103.2136", |ctx| {
+rt::ops::class_value(ctx.global("ir.attachment._name#104.2136", |ctx| {
 Ok(rt::Value::str("ir.attachment"))
 })?, args)
 }
@@ -66840,14 +66843,14 @@ pub fn ir_attachment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "bus")? {
         return self::ir_attachment___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.attachment._name#104.140", |ctx| {
+rt::ops::class_value(ctx.global("ir.attachment._name#105.140", |ctx| {
 Ok(rt::Value::str("ir.attachment"))
 })?, args)
 }
 
 /// `ir.attachment._order`, odoo/addons/base/models/ir_attachment.py:78-78
 pub fn ir_attachment___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.attachment._order#103.2196", |ctx| {
+rt::ops::class_value(ctx.global("ir.attachment._order#104.2196", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -67606,7 +67609,7 @@ Ok(rt::Value::None)
 
 /// `ir.config_parameter._description`, odoo/addons/base/models/ir_config_parameter.py:31-31
 pub fn ir_config_parameter___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._description#111.930", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._description#112.930", |ctx| {
 Ok(rt::Value::str("System Parameter"))
 })?, args)
 }
@@ -67634,21 +67637,21 @@ Ok(rt::Value::None)
 
 /// `ir.config_parameter._name`, odoo/addons/base/models/ir_config_parameter.py:30-30
 pub fn ir_config_parameter___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._name#111.896", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._name#112.896", |ctx| {
 Ok(rt::Value::str("ir.config_parameter"))
 })?, args)
 }
 
 /// `ir.config_parameter._order`, odoo/addons/base/models/ir_config_parameter.py:33-33
 pub fn ir_config_parameter___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._order#111.990", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._order#112.990", |ctx| {
 Ok(rt::Value::str("key"))
 })?, args)
 }
 
 /// `ir.config_parameter._rec_name`, odoo/addons/base/models/ir_config_parameter.py:32-32
 pub fn ir_config_parameter___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.config_parameter._rec_name#111.968", |ctx| {
+rt::ops::class_value(ctx.global("ir.config_parameter._rec_name#112.968", |ctx| {
 Ok(rt::Value::str("key"))
 })?, args)
 }
@@ -67771,28 +67774,28 @@ Ok(rt::Value::None)
 
 /// `ir.cron._description`, odoo/addons/base/models/ir_cron.py:101-101
 pub fn ir_cron___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._description#102.2898", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._description#103.2898", |ctx| {
 Ok(rt::Value::str("Scheduled Actions"))
 })?, args)
 }
 
 /// `ir.cron._inherits`, odoo/addons/base/models/ir_cron.py:104-104
 pub fn ir_cron___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._inherits#102.2971", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._inherits#103.2971", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("ir.actions.server"), rt::Value::str("ir_actions_server_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `ir.cron._name`, odoo/addons/base/models/ir_cron.py:99-99
 pub fn ir_cron___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._name#102.2847", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._name#103.2847", |ctx| {
 Ok(rt::Value::str("ir.cron"))
 })?, args)
 }
 
 /// `ir.cron._order`, odoo/addons/base/models/ir_cron.py:100-100
 pub fn ir_cron___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron._order#102.2869", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron._order#103.2869", |ctx| {
 Ok(rt::Value::str("cron_name, id"))
 })?, args)
 }
@@ -67860,42 +67863,42 @@ pub fn ir_cron__write(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `ir.cron.progress._description`, odoo/addons/base/models/ir_cron.py:920-920
 pub fn ir_cron_progress___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._description#102.37298", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._description#103.37298", |ctx| {
 Ok(rt::Value::str("Progress of Scheduled Actions"))
 })?, args)
 }
 
 /// `ir.cron.progress._name`, odoo/addons/base/models/ir_cron.py:919-919
 pub fn ir_cron_progress___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._name#102.37267", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._name#103.37267", |ctx| {
 Ok(rt::Value::str("ir.cron.progress"))
 })?, args)
 }
 
 /// `ir.cron.progress._rec_name`, odoo/addons/base/models/ir_cron.py:921-921
 pub fn ir_cron_progress___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.progress._rec_name#102.37349", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.progress._rec_name#103.37349", |ctx| {
 Ok(rt::Value::str("cron_id"))
 })?, args)
 }
 
 /// `ir.cron.trigger._description`, odoo/addons/base/models/ir_cron.py:899-899
 pub fn ir_cron_trigger___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._description#102.36540", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._description#103.36540", |ctx| {
 Ok(rt::Value::str("Triggered actions"))
 })?, args)
 }
 
 /// `ir.cron.trigger._name`, odoo/addons/base/models/ir_cron.py:898-898
 pub fn ir_cron_trigger___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._name#102.36510", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._name#103.36510", |ctx| {
 Ok(rt::Value::str("ir.cron.trigger"))
 })?, args)
 }
 
 /// `ir.cron.trigger._rec_name`, odoo/addons/base/models/ir_cron.py:900-900
 pub fn ir_cron_trigger___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.cron.trigger._rec_name#102.36579", |ctx| {
+rt::ops::class_value(ctx.global("ir.cron.trigger._rec_name#103.36579", |ctx| {
 Ok(rt::Value::str("cron_id"))
 })?, args)
 }
@@ -67932,7 +67935,7 @@ Ok(rt::Value::None)
 
 /// `ir.default._description`, odoo/addons/base/models/ir_default.py:16-16
 pub fn ir_default___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._description#110.409", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._description#111.409", |ctx| {
 Ok(rt::Value::str("Default Values"))
 })?, args)
 }
@@ -68038,14 +68041,14 @@ Ok(rt::Value::None)
 
 /// `ir.default._name`, odoo/addons/base/models/ir_default.py:15-15
 pub fn ir_default___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._name#110.384", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._name#111.384", |ctx| {
 Ok(rt::Value::str("ir.default"))
 })?, args)
 }
 
 /// `ir.default._rec_name`, odoo/addons/base/models/ir_default.py:17-17
 pub fn ir_default___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.default._rec_name#110.445", |ctx| {
+rt::ops::class_value(ctx.global("ir.default._rec_name#111.445", |ctx| {
 Ok(rt::Value::str("field_id"))
 })?, args)
 }
@@ -68326,7 +68329,7 @@ Ok(rt::Value::None)
 
 /// `ir.embedded.actions._description`, odoo/addons/base/models/ir_embedded_actions.py:10-10
 pub fn ir_embedded_actions___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.embedded.actions._description#49.259", |ctx| {
+rt::ops::class_value(ctx.global("ir.embedded.actions._description#50.259", |ctx| {
 Ok(rt::Value::str("Embedded Actions"))
 })?, args)
 }
@@ -68346,14 +68349,14 @@ Ok(rt::Value::None)
 
 /// `ir.embedded.actions._name`, odoo/addons/base/models/ir_embedded_actions.py:9-9
 pub fn ir_embedded_actions___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.embedded.actions._name#49.225", |ctx| {
+rt::ops::class_value(ctx.global("ir.embedded.actions._name#50.225", |ctx| {
 Ok(rt::Value::str("ir.embedded.actions"))
 })?, args)
 }
 
 /// `ir.embedded.actions._order`, odoo/addons/base/models/ir_embedded_actions.py:11-11
 pub fn ir_embedded_actions___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.embedded.actions._order#49.297", |ctx| {
+rt::ops::class_value(ctx.global("ir.embedded.actions._order#50.297", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -68417,14 +68420,14 @@ Ok(rt::Value::None)
 
 /// `ir.http._description`, odoo/addons/base/models/ir_http.py:140-140
 pub fn ir_http___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.http._description#58.4402", |ctx| {
+rt::ops::class_value(ctx.global("ir.http._description#59.4402", |ctx| {
 Ok(rt::Value::str("HTTP Routing"))
 })?, args)
 }
 
 /// `ir.http._name`, odoo/addons/base/models/ir_http.py:139-139
 pub fn ir_http___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.http._name#58.4380", |ctx| {
+rt::ops::class_value(ctx.global("ir.http._name#59.4380", |ctx| {
 Ok(rt::Value::str("ir.http"))
 })?, args)
 }
@@ -69483,7 +69486,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb._description`, odoo/addons/base/models/ir_qweb.py:693-693
 pub fn ir_qweb___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb._description#60.26480", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb._description#61.26480", |ctx| {
 Ok(rt::Value::str("Qweb"))
 })?, args)
 }
@@ -69755,7 +69758,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb._name`, odoo/addons/base/models/ir_qweb.py:692-692
 pub fn ir_qweb___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb._name#60.26458", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb._name#61.26458", |ctx| {
 Ok(rt::Value::str("ir.qweb"))
 })?, args)
 }
@@ -70080,7 +70083,7 @@ Ok(())
 
 /// `ir.qweb.field._description`, odoo/addons/base/models/ir_qweb_fields.py:59-59
 pub fn ir_qweb_field___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field._description#61.1924", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field._description#62.1924", |ctx| {
 Ok(rt::Value::str("Qweb Field"))
 })?, args)
 }
@@ -70090,14 +70093,14 @@ pub fn ir_qweb_field___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field._description#63.7714", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field._description#64.7714", |ctx| {
 Ok(rt::Value::str("Qweb Field"))
 })?, args)
 }
 
 /// `ir.qweb.field._name`, odoo/addons/base/models/ir_qweb_fields.py:58-58
 pub fn ir_qweb_field___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field._name#61.1896", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field._name#62.1896", |ctx| {
 Ok(rt::Value::str("ir.qweb.field"))
 })?, args)
 }
@@ -70107,7 +70110,7 @@ pub fn ir_qweb_field___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field._name#63.7686", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field._name#64.7686", |ctx| {
 Ok(rt::Value::str("ir.qweb.field"))
 })?, args)
 }
@@ -70292,14 +70295,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.barcode._description`, odoo/addons/base/models/ir_qweb_fields.py:791-791
 pub fn ir_qweb_field_barcode___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.barcode._description#61.29766", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.barcode._description#62.29766", |ctx| {
 Ok(rt::Value::str("Qweb Field Barcode"))
 })?, args)
 }
 
 /// `ir.qweb.field.barcode._name`, odoo/addons/base/models/ir_qweb_fields.py:790-790
 pub fn ir_qweb_field_barcode___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.barcode._name#61.29730", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.barcode._name#62.29730", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.barcode"))
 })?, args)
 }
@@ -70311,7 +70314,7 @@ pub fn ir_qweb_field_barcode__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) -> 
 
 /// `ir.qweb.field.contact._description`, odoo/addons/base/models/ir_qweb_fields.py:831-831
 pub fn ir_qweb_field_contact___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#61.31578", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#62.31578", |ctx| {
 Ok(rt::Value::str("Qweb Field Contact"))
 })?, args)
 }
@@ -70321,14 +70324,14 @@ pub fn ir_qweb_field_contact___description_get(ctx: &rt::Ctx, args: rt::Args) ->
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_contact___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#63.12300", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._description#64.12300", |ctx| {
 Ok(rt::Value::str("Qweb Field Contact"))
 })?, args)
 }
 
 /// `ir.qweb.field.contact._name`, odoo/addons/base/models/ir_qweb_fields.py:830-830
 pub fn ir_qweb_field_contact___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#61.31542", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#62.31542", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.contact"))
 })?, args)
 }
@@ -70338,7 +70341,7 @@ pub fn ir_qweb_field_contact___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R 
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_contact___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#63.12264", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.contact._name#64.12264", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.contact"))
 })?, args)
 }
@@ -70422,7 +70425,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.date._description`, odoo/addons/base/models/ir_qweb_fields.py:261-261
 pub fn ir_qweb_field_date___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.date._description#61.9030", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._description#62.9030", |ctx| {
 Ok(rt::Value::str("Qweb Field Date"))
 })?, args)
 }
@@ -70432,14 +70435,14 @@ pub fn ir_qweb_field_date___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_date___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.date._description#63.13003", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._description#64.13003", |ctx| {
 Ok(rt::Value::str("Qweb Field Date"))
 })?, args)
 }
 
 /// `ir.qweb.field.date._name`, odoo/addons/base/models/ir_qweb_fields.py:260-260
 pub fn ir_qweb_field_date___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.date._name#61.8997", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._name#62.8997", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.date"))
 })?, args)
 }
@@ -70449,7 +70452,7 @@ pub fn ir_qweb_field_date___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_date___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.date._name#63.12970", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.date._name#64.12970", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.date"))
 })?, args)
 }
@@ -70527,7 +70530,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.datetime._description`, odoo/addons/base/models/ir_qweb_fields.py:279-279
 pub fn ir_qweb_field_datetime___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#61.9552", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#62.9552", |ctx| {
 Ok(rt::Value::str("Qweb Field Datetime"))
 })?, args)
 }
@@ -70537,14 +70540,14 @@ pub fn ir_qweb_field_datetime___description_get(ctx: &rt::Ctx, args: rt::Args) -
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_datetime___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#63.14465", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._description#64.14465", |ctx| {
 Ok(rt::Value::str("Qweb Field Datetime"))
 })?, args)
 }
 
 /// `ir.qweb.field.datetime._name`, odoo/addons/base/models/ir_qweb_fields.py:278-278
 pub fn ir_qweb_field_datetime___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#61.9515", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#62.9515", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.datetime"))
 })?, args)
 }
@@ -70554,7 +70557,7 @@ pub fn ir_qweb_field_datetime___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_datetime___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#63.14428", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.datetime._name#64.14428", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.datetime"))
 })?, args)
 }
@@ -70574,7 +70577,7 @@ pub fn ir_qweb_field_datetime__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `ir.qweb.field.duration._description`, odoo/addons/base/models/ir_qweb_fields.py:663-663
 pub fn ir_qweb_field_duration___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#61.24639", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#62.24639", |ctx| {
 Ok(rt::Value::str("Qweb Field Duration"))
 })?, args)
 }
@@ -70584,14 +70587,14 @@ pub fn ir_qweb_field_duration___description_get(ctx: &rt::Ctx, args: rt::Args) -
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_duration___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#63.23828", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._description#64.23828", |ctx| {
 Ok(rt::Value::str("Qweb Field Duration"))
 })?, args)
 }
 
 /// `ir.qweb.field.duration._name`, odoo/addons/base/models/ir_qweb_fields.py:662-662
 pub fn ir_qweb_field_duration___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#61.24602", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#62.24602", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.duration"))
 })?, args)
 }
@@ -70601,7 +70604,7 @@ pub fn ir_qweb_field_duration___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_duration___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#63.23791", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.duration._name#64.23791", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.duration"))
 })?, args)
 }
@@ -70641,7 +70644,7 @@ pub fn ir_qweb_field_duration__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `ir.qweb.field.float._description`, odoo/addons/base/models/ir_qweb_fields.py:208-208
 pub fn ir_qweb_field_float___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.float._description#61.6584", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._description#62.6584", |ctx| {
 Ok(rt::Value::str("Qweb Field Float"))
 })?, args)
 }
@@ -70651,14 +70654,14 @@ pub fn ir_qweb_field_float___description_get(ctx: &rt::Ctx, args: rt::Args) -> r
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_float___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.float._description#63.10041", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._description#64.10041", |ctx| {
 Ok(rt::Value::str("Qweb Field Float"))
 })?, args)
 }
 
 /// `ir.qweb.field.float._name`, odoo/addons/base/models/ir_qweb_fields.py:207-207
 pub fn ir_qweb_field_float___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.float._name#61.6550", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._name#62.6550", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.float"))
 })?, args)
 }
@@ -70668,7 +70671,7 @@ pub fn ir_qweb_field_float___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_float___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.float._name#63.10007", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float._name#64.10007", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.float"))
 })?, args)
 }
@@ -70763,14 +70766,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.float_time._description`, odoo/addons/base/models/ir_qweb_fields.py:612-612
 pub fn ir_qweb_field_float_time___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.float_time._description#61.22870", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float_time._description#62.22870", |ctx| {
 Ok(rt::Value::str("Qweb Field Float Time"))
 })?, args)
 }
 
 /// `ir.qweb.field.float_time._name`, odoo/addons/base/models/ir_qweb_fields.py:611-611
 pub fn ir_qweb_field_float_time___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.float_time._name#61.22831", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.float_time._name#62.22831", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.float_time"))
 })?, args)
 }
@@ -70792,7 +70795,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.html._description`, odoo/addons/base/models/ir_qweb_fields.py:420-420
 pub fn ir_qweb_field_html___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.html._description#61.14291", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._description#62.14291", |ctx| {
 Ok(rt::Value::str("Qweb Field HTML"))
 })?, args)
 }
@@ -70802,14 +70805,14 @@ pub fn ir_qweb_field_html___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_html___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.html._description#63.17859", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._description#64.17859", |ctx| {
 Ok(rt::Value::str("Qweb Field HTML"))
 })?, args)
 }
 
 /// `ir.qweb.field.html._name`, odoo/addons/base/models/ir_qweb_fields.py:419-419
 pub fn ir_qweb_field_html___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.html._name#61.14258", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._name#62.14258", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.html"))
 })?, args)
 }
@@ -70819,7 +70822,7 @@ pub fn ir_qweb_field_html___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_html___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.html._name#63.17826", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.html._name#64.17826", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.html"))
 })?, args)
 }
@@ -70919,7 +70922,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.image._description`, odoo/addons/base/models/ir_qweb_fields.py:448-448
 pub fn ir_qweb_field_image___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.image._description#61.15476", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._description#62.15476", |ctx| {
 Ok(rt::Value::str("Qweb Field Image"))
 })?, args)
 }
@@ -70929,7 +70932,7 @@ pub fn ir_qweb_field_image___description_get(ctx: &rt::Ctx, args: rt::Args) -> r
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_image___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.image._description#63.19987", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._description#64.19987", |ctx| {
 Ok(rt::Value::str("Qweb Field Image"))
 })?, args)
 }
@@ -70946,7 +70949,7 @@ pub fn ir_qweb_field_image___get_src_urls(_ctx: &rt::Ctx, _args: rt::Args) -> rt
 
 /// `ir.qweb.field.image._name`, odoo/addons/base/models/ir_qweb_fields.py:447-447
 pub fn ir_qweb_field_image___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.image._name#61.15442", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._name#62.15442", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.image"))
 })?, args)
 }
@@ -70956,7 +70959,7 @@ pub fn ir_qweb_field_image___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_image___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.image._name#63.19953", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image._name#64.19953", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.image"))
 })?, args)
 }
@@ -71106,7 +71109,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.image_url._description`, odoo/addons/base/models/ir_qweb_fields.py:483-483
 pub fn ir_qweb_field_image_url___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.image_url._description#61.16790", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image_url._description#62.16790", |ctx| {
 Ok(rt::Value::str("Qweb Field Image"))
 })?, args)
 }
@@ -71131,7 +71134,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.image_url._name`, odoo/addons/base/models/ir_qweb_fields.py:482-482
 pub fn ir_qweb_field_image_url___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.image_url._name#61.16752", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.image_url._name#62.16752", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.image_url"))
 })?, args)
 }
@@ -71153,7 +71156,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.integer._description`, odoo/addons/base/models/ir_qweb_fields.py:187-187
 pub fn ir_qweb_field_integer___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#61.5768", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#62.5768", |ctx| {
 Ok(rt::Value::str("Qweb Field Integer"))
 })?, args)
 }
@@ -71163,14 +71166,14 @@ pub fn ir_qweb_field_integer___description_get(ctx: &rt::Ctx, args: rt::Args) ->
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_integer___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#63.9671", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._description#64.9671", |ctx| {
 Ok(rt::Value::str("Qweb Field Integer"))
 })?, args)
 }
 
 /// `ir.qweb.field.integer._name`, odoo/addons/base/models/ir_qweb_fields.py:186-186
 pub fn ir_qweb_field_integer___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#61.5732", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#62.5732", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.integer"))
 })?, args)
 }
@@ -71180,7 +71183,7 @@ pub fn ir_qweb_field_integer___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R 
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_integer___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#63.9635", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.integer._name#64.9635", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.integer"))
 })?, args)
 }
@@ -71205,14 +71208,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.many2many._description`, odoo/addons/base/models/ir_qweb_fields.py:394-394
 pub fn ir_qweb_field_many2many___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.many2many._description#61.13580", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2many._description#62.13580", |ctx| {
 Ok(rt::Value::str("Qweb field many2many"))
 })?, args)
 }
 
 /// `ir.qweb.field.many2many._name`, odoo/addons/base/models/ir_qweb_fields.py:393-393
 pub fn ir_qweb_field_many2many___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.many2many._name#61.13542", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2many._name#62.13542", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.many2many"))
 })?, args)
 }
@@ -71239,7 +71242,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.many2one._description`, odoo/addons/base/models/ir_qweb_fields.py:379-379
 pub fn ir_qweb_field_many2one___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#61.13188", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#62.13188", |ctx| {
 Ok(rt::Value::str("Qweb Field Many to One"))
 })?, args)
 }
@@ -71249,14 +71252,14 @@ pub fn ir_qweb_field_many2one___description_get(ctx: &rt::Ctx, args: rt::Args) -
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_many2one___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#63.10475", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._description#64.10475", |ctx| {
 Ok(rt::Value::str("Qweb Field Many to One"))
 })?, args)
 }
 
 /// `ir.qweb.field.many2one._name`, odoo/addons/base/models/ir_qweb_fields.py:378-378
 pub fn ir_qweb_field_many2one___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#61.13151", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#62.13151", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.many2one"))
 })?, args)
 }
@@ -71266,7 +71269,7 @@ pub fn ir_qweb_field_many2one___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_many2one___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#63.10438", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.many2one._name#64.10438", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.many2one"))
 })?, args)
 }
@@ -71354,14 +71357,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.monetary._description`, odoo/addons/base/models/ir_qweb_fields.py:506-506
 pub fn ir_qweb_field_monetary___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.monetary._description#61.17745", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.monetary._description#62.17745", |ctx| {
 Ok(rt::Value::str("Qweb Field Monetary"))
 })?, args)
 }
 
 /// `ir.qweb.field.monetary._name`, odoo/addons/base/models/ir_qweb_fields.py:505-505
 pub fn ir_qweb_field_monetary___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.monetary._name#61.17708", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.monetary._name#62.17708", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.monetary"))
 })?, args)
 }
@@ -71502,14 +71505,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.one2many._description`, odoo/addons/base/models/ir_qweb_fields.py:407-407
 pub fn ir_qweb_field_one2many___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.one2many._description#61.13940", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.one2many._description#62.13940", |ctx| {
 Ok(rt::Value::str("Qweb field one2many"))
 })?, args)
 }
 
 /// `ir.qweb.field.one2many._name`, odoo/addons/base/models/ir_qweb_fields.py:406-406
 pub fn ir_qweb_field_one2many___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.one2many._name#61.13903", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.one2many._name#62.13903", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.one2many"))
 })?, args)
 }
@@ -71536,7 +71539,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.qweb._description`, odoo/addons/base/models/ir_qweb_fields.py:908-908
 pub fn ir_qweb_field_qweb___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#61.35408", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#62.35408", |ctx| {
 Ok(rt::Value::str("Qweb Field qweb"))
 })?, args)
 }
@@ -71546,14 +71549,14 @@ pub fn ir_qweb_field_qweb___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_qweb___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#63.24693", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._description#64.24693", |ctx| {
 Ok(rt::Value::str("Qweb Field qweb"))
 })?, args)
 }
 
 /// `ir.qweb.field.qweb._name`, odoo/addons/base/models/ir_qweb_fields.py:907-907
 pub fn ir_qweb_field_qweb___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#61.35375", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#62.35375", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.qweb"))
 })?, args)
 }
@@ -71563,7 +71566,7 @@ pub fn ir_qweb_field_qweb___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_qweb___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#63.24660", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.qweb._name#64.24660", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.qweb"))
 })?, args)
 }
@@ -71595,7 +71598,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.relative._description`, odoo/addons/base/models/ir_qweb_fields.py:755-755
 pub fn ir_qweb_field_relative___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#61.28410", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#62.28410", |ctx| {
 Ok(rt::Value::str("Qweb Field Relative"))
 })?, args)
 }
@@ -71605,14 +71608,14 @@ pub fn ir_qweb_field_relative___description_get(ctx: &rt::Ctx, args: rt::Args) -
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_relative___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#63.24449", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._description#64.24449", |ctx| {
 Ok(rt::Value::str("Qweb Field Relative"))
 })?, args)
 }
 
 /// `ir.qweb.field.relative._name`, odoo/addons/base/models/ir_qweb_fields.py:754-754
 pub fn ir_qweb_field_relative___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#61.28373", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#62.28373", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.relative"))
 })?, args)
 }
@@ -71622,7 +71625,7 @@ pub fn ir_qweb_field_relative___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_relative___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#63.24412", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.relative._name#64.24412", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.relative"))
 })?, args)
 }
@@ -71653,7 +71656,7 @@ pub fn ir_qweb_field_relative__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `ir.qweb.field.selection._description`, odoo/addons/base/models/ir_qweb_fields.py:350-350
 pub fn ir_qweb_field_selection___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#61.12068", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#62.12068", |ctx| {
 Ok(rt::Value::str("Qweb Field Selection"))
 })?, args)
 }
@@ -71663,14 +71666,14 @@ pub fn ir_qweb_field_selection___description_get(ctx: &rt::Ctx, args: rt::Args) 
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_selection___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#63.17315", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._description#64.17315", |ctx| {
 Ok(rt::Value::str("Qweb Field Selection"))
 })?, args)
 }
 
 /// `ir.qweb.field.selection._name`, odoo/addons/base/models/ir_qweb_fields.py:349-349
 pub fn ir_qweb_field_selection___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#61.12030", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#62.12030", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.selection"))
 })?, args)
 }
@@ -71680,7 +71683,7 @@ pub fn ir_qweb_field_selection___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_selection___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#63.17277", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.selection._name#64.17277", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.selection"))
 })?, args)
 }
@@ -71724,7 +71727,7 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.text._description`, odoo/addons/base/models/ir_qweb_fields.py:337-337
 pub fn ir_qweb_field_text___description_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.text._description#61.11705", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._description#62.11705", |ctx| {
 Ok(rt::Value::str("Qweb Field Text"))
 })?, args)
 }
@@ -71734,14 +71737,14 @@ pub fn ir_qweb_field_text___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_text___description_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.text._description#63.17049", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._description#64.17049", |ctx| {
 Ok(rt::Value::str("Qweb Field Text"))
 })?, args)
 }
 
 /// `ir.qweb.field.text._name`, odoo/addons/base/models/ir_qweb_fields.py:336-336
 pub fn ir_qweb_field_text___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.text._name#61.11672", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._name#62.11672", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.text"))
 })?, args)
 }
@@ -71751,7 +71754,7 @@ pub fn ir_qweb_field_text___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "html_editor")? {
         return self::ir_qweb_field_text___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("ir.qweb.field.text._name#63.17016", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.text._name#64.17016", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.text"))
 })?, args)
 }
@@ -71773,14 +71776,14 @@ Ok(rt::Value::None)
 
 /// `ir.qweb.field.time._description`, odoo/addons/base/models/ir_qweb_fields.py:628-628
 pub fn ir_qweb_field_time___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.time._description#61.23357", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.time._description#62.23357", |ctx| {
 Ok(rt::Value::str("QWeb Field Time"))
 })?, args)
 }
 
 /// `ir.qweb.field.time._name`, odoo/addons/base/models/ir_qweb_fields.py:627-627
 pub fn ir_qweb_field_time___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.qweb.field.time._name#61.23324", |ctx| {
+rt::ops::class_value(ctx.global("ir.qweb.field.time._name#62.23324", |ctx| {
 Ok(rt::Value::str("ir.qweb.field.time"))
 })?, args)
 }
@@ -71792,7 +71795,7 @@ pub fn ir_qweb_field_time__value_to_html(_ctx: &rt::Ctx, _args: rt::Args) -> rt:
 
 /// `ir.rule._MODES`, odoo/addons/base/models/ir_rule.py:19-19
 pub fn ir_rule___MODES_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._MODES#149.495", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._MODES#150.495", |ctx| {
 Ok(rt::Value::tuple(vec![rt::Value::str("read"), rt::Value::str("write"), rt::Value::str("create"), rt::Value::str("unlink")]))
 })?, args)
 }
@@ -71912,7 +71915,7 @@ Ok(rt::Value::None)
 
 /// `ir.rule._description`, odoo/addons/base/models/ir_rule.py:17-17
 pub fn ir_rule___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._description#149.430", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._description#150.430", |ctx| {
 Ok(rt::Value::str("Record Rule"))
 })?, args)
 }
@@ -72122,14 +72125,14 @@ Ok(rt::Value::None)
 
 /// `ir.rule._name`, odoo/addons/base/models/ir_rule.py:16-16
 pub fn ir_rule___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._name#149.408", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._name#150.408", |ctx| {
 Ok(rt::Value::str("ir.rule"))
 })?, args)
 }
 
 /// `ir.rule._order`, odoo/addons/base/models/ir_rule.py:18-18
 pub fn ir_rule___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("ir.rule._order#149.463", |ctx| {
+rt::ops::class_value(ctx.global("ir.rule._order#150.463", |ctx| {
 Ok(rt::Value::str("model_id DESC,id"))
 })?, args)
 }
@@ -73259,6 +73262,45 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.ui.view._form_context_of_payment")
 }
 
+/// `ir.ui.view._form_context_of_product`, harvest/views/product_template_form.py:65-80
+pub fn ir_ui_view___form_context_of_product(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_form_context_of_product", args);
+let mut l_self = p.required("self")?;
+let mut l_of = p.required("of")?;
+let mut l_name = p.required("name")?;
+let mut l_line = p.required("line")?;
+let mut l_product = p.required("product")?;
+let mut l_context = p.required("context")?;
+p.finish()?;
+if (({ let c1 = rt::call::load(&l_of, "of")?; let c2 = rt::Value::str("product"); rt::ops::eq(&c1, &c2)? }) && ({ let c3 = rt::call::load(&l_name, "name")?; let c4 = rt::Value::str("taxes_id"); rt::ops::eq(&c3, &c4)? })) {
+return Ok({ let mut d5 = rt::Dict::default(); d5.insert(rt::Value::str("default_type_tax_use"), rt::Value::str("sale"))?; d5.insert(rt::Value::str("search_default_sale"), rt::Value::Int(1))?; d5.insert(rt::Value::str("search_default_domestictax"), rt::Value::Int(1))?; d5.insert(rt::Value::str("append_fields"), rt::Value::list(vec![rt::Value::str("company_id")]))?; rt::Value::dict(d5) });
+}
+if (({ let c6 = rt::call::load(&l_of, "of")?; let c7 = rt::Value::str("product"); rt::ops::eq(&c6, &c7)? }) && ({ let c8 = rt::call::load(&l_name, "name")?; let c9 = rt::Value::str("supplier_taxes_id"); rt::ops::eq(&c8, &c9)? })) {
+return Ok({ let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("default_type_tax_use"), rt::Value::str("purchase"))?; d10.insert(rt::Value::str("search_default_purchase"), rt::Value::Int(1))?; d10.insert(rt::Value::str("search_default_domestictax"), rt::Value::Int(1))?; d10.insert(rt::Value::str("append_fields"), rt::Value::list(vec![rt::Value::str("company_id")]))?; rt::Value::dict(d10) });
+}
+if (({ let c11 = rt::call::load(&l_of, "of")?; let c12 = rt::Value::str("product"); rt::ops::eq(&c11, &c12)? }) && ({ let c13 = rt::call::load(&l_name, "name")?; let c14 = rt::Value::str("attribute_line_ids"); rt::ops::eq(&c13, &c14)? })) {
+return Ok({ let mut d15 = rt::Dict::default(); d15.insert(rt::Value::str("show_attribute"), rt::Value::Bool(false))?; rt::Value::dict(d15) });
+}
+if (({ let c16 = rt::call::load(&l_of, "of")?; let c17 = rt::Value::str("product"); rt::ops::eq(&c16, &c17)? }) && ({ let c18 = rt::call::load(&l_name, "name")?; let c19 = rt::Value::str("uom_ids"); rt::ops::eq(&c18, &c19)? })) {
+return Ok({ let mut d20 = rt::Dict::default(); d20.insert(rt::Value::str("product_id"), if { let c21 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c22 = rt::Value::Int(1); rt::ops::eq(&c21, &c22)? } { rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_id")))? } else { rt::Value::Bool(false) })?; d20.insert(rt::Value::str("product_ids"), rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_ids")))?)?; d20.insert(rt::Value::str("show_variant_name"), rt::Value::Bool({ let c23 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c24 = rt::Value::Int(1); rt::ops::gt(&c23, &c24)? }))?; rt::Value::dict(d20) });
+}
+if (({ let c25 = rt::call::load(&l_of, "of")?; let c26 = rt::Value::str("product"); rt::ops::eq(&c25, &c26)? }) && ({ let c27 = rt::call::load(&l_name, "name")?; let c28 = rt::Value::str("product_tag_ids"); rt::ops::eq(&c27, &c28)? })) {
+return Ok({ let mut d29 = rt::Dict::default(); d29.insert(rt::Value::str("product_template_id"), rt::ops::getitem(ctx, &rt::call::load(&l_product, "product")?, &rt::Value::str("id"))?)?; rt::Value::dict(d29) });
+}
+if (({ let c30 = rt::call::load(&l_of, "of")?; let c31 = rt::Value::str("product"); rt::ops::eq(&c30, &c31)? }) && ({ let c32 = rt::call::load(&l_name, "name")?; let c33 = rt::Value::str("pricelist_rule_ids"); rt::ops::eq(&c32, &c33)? })) {
+return Ok({ let mut d34 = rt::Dict::default(); d34.insert(rt::Value::str("form_view_ref"), rt::Value::str("product.product_pricelist_item_product_template_form_view"))?; rt::Value::dict(d34) });
+}
+if (({ let c35 = rt::call::load(&l_of, "of")?; let c36 = rt::Value::str("attribute_line_ids"); rt::ops::eq(&c35, &c36)? }) && ({ let c37 = rt::call::load(&l_name, "name")?; let c38 = rt::Value::str("value_ids"); rt::ops::eq(&c37, &c38)? })) {
+return Ok({ let mut d39 = rt::Dict::default(); d39.insert(rt::Value::str("default_attribute_id"), rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("attribute_id")))?)?; d39.insert(rt::Value::str("show_attribute"), rt::Value::Bool(false))?; rt::Value::dict(d39) });
+}
+return Ok({ let mut d40 = rt::Dict::default(); rt::Value::dict(d40) });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.ui.view._form_context_of_product")
+}
+
 /// `ir.ui.view._form_domain`, harvest/views/account_move_form.py:107-144
 pub fn ir_ui_view___form_domain(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -73418,6 +73460,44 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.ui.view._form_domain_of_payment")
 }
 
+/// `ir.ui.view._form_domain_of_product`, harvest/views/product_template_form.py:48-63
+pub fn ir_ui_view___form_domain_of_product(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_form_domain_of_product", args);
+let mut l_self = p.required("self")?;
+let mut l_number = p.required("number")?;
+let mut l_line = p.required("line")?;
+let mut l_product = p.required("product")?;
+let mut l_context = p.required("context")?;
+p.finish()?;
+if { let c1 = rt::call::load(&l_number, "number")?; let c2 = rt::Value::Int(0); rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::ops::binary(rt::ops::Op::Add, &{ let b3 = { let b4 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("company_id")))?; if !rt::ops::truth(&b4)? { b4 } else { rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("company_id"), rt::Value::str("in"), rt::ops::binary(rt::ops::Op::Add, &rt::Value::list(vec![rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("company_id")))?]), &rt::Value::list(vec![rt::Value::Bool(false)]))?])]) } }; if rt::ops::truth(&b3)? { b3 } else { rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("company_id"), rt::Value::str("="), rt::Value::Bool(false)])]) } }, &rt::Value::list(vec![]))?);
+}
+if { let c5 = rt::call::load(&l_number, "number")?; let c6 = rt::Value::Int(1); rt::ops::eq(&c5, &c6)? } {
+return Ok(rt::Value::list(vec![]));
+}
+if { let c7 = rt::call::load(&l_number, "number")?; let c8 = rt::Value::Int(2); rt::ops::eq(&c7, &c8)? } {
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("type_tax_use"), rt::Value::str("="), rt::Value::str("sale")])]));
+}
+if { let c9 = rt::call::load(&l_number, "number")?; let c10 = rt::Value::Int(3); rt::ops::eq(&c9, &c10)? } {
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("type_tax_use"), rt::Value::str("="), rt::Value::str("purchase")])]));
+}
+if { let c11 = rt::call::load(&l_number, "number")?; let c12 = rt::Value::Int(4); rt::ops::eq(&c11, &c12)? } {
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("account_type"), rt::Value::str("not in"), rt::Value::tuple(vec![rt::Value::str("asset_receivable"), rt::Value::str("liability_payable"), rt::Value::str("asset_cash"), rt::Value::str("liability_credit_card"), rt::Value::str("off_balance")])])]));
+}
+if { let c13 = rt::call::load(&l_number, "number")?; let c14 = rt::Value::Int(5); rt::ops::eq(&c13, &c14)? } {
+return Ok(rt::Value::list(vec![]));
+}
+if { let c15 = rt::call::load(&l_number, "number")?; let c16 = rt::Value::Int(6); rt::ops::eq(&c15, &c16)? } {
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("attribute_id"), rt::Value::str("="), rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("attribute_id")))?])]));
+}
+return Ok(rt::Value::list(vec![]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.ui.view._form_domain_of_product")
+}
+
 /// `ir.ui.view._form_of_address`, harvest/views/res_partner_form.py:44-56
 pub fn ir_ui_view___form_of_address(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -73509,6 +73589,53 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "ir.ui.view._form_of_payment")
+}
+
+/// `ir.ui.view._form_of_price`, harvest/views/product_template_form.py:31-46
+pub fn ir_ui_view___form_of_price(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_form_of_price", args);
+let mut l_self = p.required("self")?;
+let mut l_line = p.required("line")?;
+let mut l_product = p.required("product")?;
+let mut l_context = p.required("context")?;
+p.finish()?;
+return Ok(rt::Value::list(vec![rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c1 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("display_applied_on")))?; let c2 = rt::Value::str("2_product_category"); !rt::ops::eq(&c1, &c2)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c3 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("display_applied_on")))?; let c4 = rt::Value::str("1_product"); !rt::ops::eq(&c3, &c4)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c5 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c6 = rt::Value::Int(2); rt::ops::lt(&c5, &c6)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b7 = rt::Value::Bool({ let c8 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("display_applied_on")))?; let c9 = rt::Value::str("1_product"); rt::ops::eq(&c8, &c9)? }); if !rt::ops::truth(&b7)? { b7 } else { rt::Value::Bool({ let c10 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c11 = rt::Value::str("fixed_price"); rt::ops::eq(&c10, &c11)? }) } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c12 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c13 = rt::Value::str("fixed"); !rt::ops::eq(&c12, &c13)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b14 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("product_uom_name")))?)?)); if rt::ops::truth(&b14)? { b14 } else { rt::Value::Bool({ let c15 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c16 = rt::Value::str("fixed"); !rt::ops::eq(&c15, &c16)? }) } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c17 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c18 = rt::Value::str("percentage"); !rt::ops::eq(&c17, &c18)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b19 = rt::Value::Bool({ let c20 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c21 = rt::Value::str("percentage"); !rt::ops::eq(&c20, &c21)? }); if !rt::ops::truth(&b19)? { b19 } else { { let b22 = rt::Value::Bool({ let c23 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c24 = rt::Value::str("formula"); !rt::ops::eq(&c23, &c24)? }); if rt::ops::truth(&b22)? { b22 } else { rt::Value::Bool({ let c25 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("base")))?; let c26 = rt::Value::str("pricelist"); !rt::ops::eq(&c25, &c26)? }) } } } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c27 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c28 = rt::Value::str("formula"); !rt::ops::eq(&c27, &c28)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b29 = rt::Value::Bool({ let c30 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("base")))?; let c31 = rt::Value::str("standard_price"); rt::ops::eq(&c30, &c31)? }); if rt::ops::truth(&b29)? { b29 } else { rt::Value::Bool({ let c32 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c33 = rt::Value::str("formula"); !rt::ops::eq(&c32, &c33)? }) } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b34 = rt::Value::Bool({ let c35 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("base")))?; let c36 = rt::Value::str("standard_price"); !rt::ops::eq(&c35, &c36)? }); if rt::ops::truth(&b34)? { b34 } else { rt::Value::Bool({ let c37 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("compute_price")))?; let c38 = rt::Value::str("formula"); !rt::ops::eq(&c37, &c38)? }) } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("is_pricelist_required")))?))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c39 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c40 = rt::Value::Int(2); rt::ops::lt(&c39, &c40)? })))?]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.ui.view._form_of_price")
+}
+
+/// `ir.ui.view._form_of_product`, harvest/views/product_template_form.py:8-24
+pub fn ir_ui_view___form_of_product(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_form_of_product", args);
+let mut l_self = p.required("self")?;
+let mut l_product = p.required("product")?;
+let mut l_context = p.required("context")?;
+p.finish()?;
+return Ok(rt::Value::list(vec![rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c1 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c2 = rt::Value::Int(1); rt::ops::le(&c1, &c2)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c3 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c4 = rt::Value::str("combo"); rt::ops::eq(&c3, &c4)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c5 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c6 = rt::Value::str("combo"); !rt::ops::eq(&c5, &c6)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_tooltip")))?)?))))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b7 = rt::Value::Bool({ let c8 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c9 = rt::Value::str("combo"); rt::ops::eq(&c8, &c9)? }); if !rt::ops::truth(&b7)? { b7 } else { { let b10 = rt::Value::Bool({ let c11 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c12 = rt::Value::str("combo"); rt::ops::eq(&c11, &c12)? }); if rt::ops::truth(&b10)? { b10 } else { { let b13 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("is_product_variant")))?)?)); if !rt::ops::truth(&b13)? { b13 } else { { let b14 = rt::Value::Bool({ let c15 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c16 = rt::Value::Int(1); rt::ops::gt(&c15, &c16)? }); if rt::ops::truth(&b14)? { b14 } else { { let b17 = rt::Value::Bool({ let c18 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c19 = rt::Value::Int(0); rt::ops::eq(&c18, &c19)? }); if !rt::ops::truth(&b17)? { b17 } else { rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("is_dynamically_created")))? } } } } } } } } } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b20 = rt::Value::Bool({ let c21 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c22 = rt::Value::str("combo"); rt::ops::eq(&c21, &c22)? }); if rt::ops::truth(&b20)? { b20 } else { { let b23 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("is_product_variant")))?)?)); if !rt::ops::truth(&b23)? { b23 } else { { let b24 = rt::Value::Bool({ let c25 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c26 = rt::Value::Int(1); rt::ops::gt(&c25, &c26)? }); if rt::ops::truth(&b24)? { b24 } else { { let b27 = rt::Value::Bool({ let c28 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c29 = rt::Value::Int(0); rt::ops::eq(&c28, &c29)? }); if !rt::ops::truth(&b27)? { b27 } else { rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("is_dynamically_created")))? } } } } } } } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b30 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("purchase_ok")))?)?)); if rt::ops::truth(&b30)? { b30 } else { rt::Value::Bool({ let c31 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c32 = rt::Value::str("combo"); rt::ops::eq(&c31, &c32)? }) } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c33 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c34 = rt::Value::Int(1); rt::ops::gt(&c33, &c34)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b35 = rt::Value::Bool({ let c36 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c37 = rt::Value::Int(1); rt::ops::gt(&c36, &c37)? }); if rt::ops::truth(&b35)? { b35 } else { let b38 = { let b39 = rt::Value::Bool({ let c40 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c41 = rt::Value::Int(0); rt::ops::eq(&c40, &c41)? }); if !rt::ops::truth(&b39)? { b39 } else { rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("valid_product_template_attribute_line_ids")))? } }; if rt::ops::truth(&b38)? { b38 } else { rt::Value::Bool({ let c42 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c43 = rt::Value::list(vec![rt::Value::str("service"), rt::Value::str("combo")]); rt::ops::contains(ctx, &c43, &c42)? }) } } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("sale_ok")))?)?))))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b44 = { let b45 = rt::Value::Bool({ let c46 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c47 = rt::Value::Int(1); rt::ops::gt(&c46, &c47)? }); if !rt::ops::truth(&b45)? { b45 } else { rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("is_product_variant")))?)?)) } }; if rt::ops::truth(&b44)? { b44 } else { { let b48 = rt::Value::Bool({ let c49 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c50 = rt::Value::str("consu"); !rt::ops::eq(&c49, &c50)? }); if rt::ops::truth(&b48)? { b48 } else { rt::Value::Bool({ let c51 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c52 = rt::Value::list(vec![rt::Value::str("service"), rt::Value::str("combo")]); rt::ops::contains(ctx, &c52, &c51)? }) } } } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c53 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c54 = rt::Value::list(vec![rt::Value::str("service"), rt::Value::str("combo")]); rt::ops::contains(ctx, &c54, &c53)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b55 = rt::Value::Bool({ let c56 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c57 = rt::Value::list(vec![rt::Value::str("service"), rt::Value::str("combo")]); rt::ops::contains(ctx, &c57, &c56)? }); if rt::ops::truth(&b55)? { b55 } else { rt::Value::Bool({ let c58 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c59 = rt::Value::str("consu"); !rt::ops::eq(&c58, &c59)? }) } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b60 = rt::Value::Bool({ let c61 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c62 = rt::Value::list(vec![rt::Value::str("service"), rt::Value::str("combo")]); rt::ops::contains(ctx, &c62, &c61)? }); if rt::ops::truth(&b60)? { b60 } else { let b63 = rt::Value::Bool({ let c64 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c65 = rt::Value::str("consu"); !rt::ops::eq(&c64, &c65)? }); if rt::ops::truth(&b63)? { b63 } else { { let b66 = rt::Value::Bool({ let c67 = rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("product_variant_count")))?; let c68 = rt::Value::Int(1); rt::ops::gt(&c67, &c68)? }); if !rt::ops::truth(&b66)? { b66 } else { rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_get, rt::Args::new().pos(rt::Value::str("is_product_variant")))?)?)) } } } } }))?]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.ui.view._form_of_product")
+}
+
+/// `ir.ui.view._form_of_variant`, harvest/views/product_template_form.py:26-29
+pub fn ir_ui_view___form_of_variant(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_form_of_variant", args);
+let mut l_self = p.required("self")?;
+let mut l_line = p.required("line")?;
+let mut l_product = p.required("product")?;
+let mut l_context = p.required("context")?;
+p.finish()?;
+return Ok(rt::Value::list(vec![rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_line, "line")?, &rt::Value::str("id"))?))?]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "ir.ui.view._form_of_variant")
 }
 
 /// `ir.ui.view._get_default_view_domain`, odoo/addons/base/models/ir_ui_view.py:706-708
@@ -74365,7 +74492,7 @@ Ok(rt::Value::None)
 
 /// `mail.activity._description`, addons/mail/models/mail_activity.py:27-27
 pub fn mail_activity___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._description#140.981", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._description#141.981", |ctx| {
 Ok(rt::Value::str("Activity"))
 })?, args)
 }
@@ -74386,21 +74513,21 @@ Ok(rt::Value::None)
 
 /// `mail.activity._name`, addons/mail/models/mail_activity.py:26-26
 pub fn mail_activity___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._name#140.953", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._name#141.953", |ctx| {
 Ok(rt::Value::str("mail.activity"))
 })?, args)
 }
 
 /// `mail.activity._order`, addons/mail/models/mail_activity.py:28-28
 pub fn mail_activity___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._order#140.1011", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._order#141.1011", |ctx| {
 Ok(rt::Value::str("date_deadline ASC, id ASC"))
 })?, args)
 }
 
 /// `mail.activity._rec_name`, addons/mail/models/mail_activity.py:29-29
 pub fn mail_activity___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity._rec_name#140.1052", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity._rec_name#141.1052", |ctx| {
 Ok(rt::Value::str("summary"))
 })?, args)
 }
@@ -74865,14 +74992,14 @@ Ok(rt::Value::None)
 
 /// `mail.activity.mixin._description`, addons/mail/models/mail_activity_mixin.py:39-39
 pub fn mail_activity_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity.mixin._description#122.1566", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity.mixin._description#123.1566", |ctx| {
 Ok(rt::Value::str("Activity Mixin"))
 })?, args)
 }
 
 /// `mail.activity.mixin._name`, addons/mail/models/mail_activity_mixin.py:38-38
 pub fn mail_activity_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.activity.mixin._name#122.1532", |ctx| {
+rt::ops::class_value(ctx.global("mail.activity.mixin._name#123.1532", |ctx| {
 Ok(rt::Value::str("mail.activity.mixin"))
 })?, args)
 }
@@ -74910,6 +75037,21 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "mail.activity.mixin._read_group_groupby")
+}
+
+/// `mail.activity.mixin._search_activity_exception_decoration`, addons/mail/models/mail_activity_mixin.py:118-119
+pub fn mail_activity_mixin___search_activity_exception_decoration(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_search_activity_exception_decoration", args);
+let mut l_self = p.required("self")?;
+let mut l_operator = p.required("operator")?;
+let mut l_operand = p.required("operand")?;
+p.finish()?;
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("activity_ids.activity_type_id.decoration_type"), rt::call::load(&l_operator, "operator")?, rt::call::load(&l_operand, "operand")?])]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "mail.activity.mixin._search_activity_exception_decoration")
 }
 
 /// `mail.activity.mixin.write`, addons/mail/models/mail_activity_mixin.py:255-269
@@ -74979,7 +75121,7 @@ pub fn mail_alias___check_unique(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `mail.alias._description`, addons/mail/models/mail_alias.py:33-33
 pub fn mail_alias___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._description#138.1341", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._description#139.1341", |ctx| {
 Ok(rt::Value::str("Email Aliases"))
 })?, args)
 }
@@ -75082,28 +75224,28 @@ Ok(rt::Value::None)
 
 /// `mail.alias._name`, addons/mail/models/mail_alias.py:32-32
 pub fn mail_alias___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._name#138.1316", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._name#139.1316", |ctx| {
 Ok(rt::Value::str("mail.alias"))
 })?, args)
 }
 
 /// `mail.alias._order`, addons/mail/models/mail_alias.py:34-34
 pub fn mail_alias___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._order#138.1376", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._order#139.1376", |ctx| {
 Ok(rt::Value::str("alias_model_id, alias_name"))
 })?, args)
 }
 
 /// `mail.alias._rec_name`, addons/mail/models/mail_alias.py:35-35
 pub fn mail_alias___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._rec_name#138.1418", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._rec_name#139.1418", |ctx| {
 Ok(rt::Value::str("alias_name"))
 })?, args)
 }
 
 /// `mail.alias._rec_names_search`, addons/mail/models/mail_alias.py:36-36
 pub fn mail_alias___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias._rec_names_search#138.1447", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias._rec_names_search#139.1447", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("alias_name"), rt::Value::str("alias_domain")]))
 })?, args)
 }
@@ -75230,7 +75372,7 @@ Ok(rt::Value::None)
 
 /// `mail.alias.domain._description`, addons/mail/models/mail_alias_domain.py:17-17
 pub fn mail_alias_domain___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._description#137.628", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._description#138.628", |ctx| {
 Ok(rt::Value::str("Email Domain"))
 })?, args)
 }
@@ -75325,14 +75467,14 @@ Ok(rt::Value::None)
 
 /// `mail.alias.domain._name`, addons/mail/models/mail_alias_domain.py:16-16
 pub fn mail_alias_domain___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._name#137.596", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._name#138.596", |ctx| {
 Ok(rt::Value::str("mail.alias.domain"))
 })?, args)
 }
 
 /// `mail.alias.domain._order`, addons/mail/models/mail_alias_domain.py:18-18
 pub fn mail_alias_domain___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.alias.domain._order#137.662", |ctx| {
+rt::ops::class_value(ctx.global("mail.alias.domain._order#138.662", |ctx| {
 Ok(rt::Value::str("sequence ASC, id ASC"))
 })?, args)
 }
@@ -75603,7 +75745,7 @@ Ok(rt::Value::None)
 
 /// `mail.followers._description`, addons/mail/models/mail_followers.py:22-22
 pub fn mail_followers___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.followers._description#126.763", |ctx| {
+rt::ops::class_value(ctx.global("mail.followers._description#127.763", |ctx| {
 Ok(rt::Value::str("Document Followers"))
 })?, args)
 }
@@ -76007,7 +76149,7 @@ Ok(rt::Value::None)
 
 /// `mail.followers._name`, addons/mail/models/mail_followers.py:20-20
 pub fn mail_followers___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.followers._name#126.710", |ctx| {
+rt::ops::class_value(ctx.global("mail.followers._name#127.710", |ctx| {
 Ok(rt::Value::str("mail.followers"))
 })?, args)
 }
@@ -76069,7 +76211,7 @@ Ok(rt::Value::None)
 
 /// `mail.guest._description`, addons/mail/models/discuss/mail_guest.py:18-18
 pub fn mail_guest___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.guest._description#141.513", |ctx| {
+rt::ops::class_value(ctx.global("mail.guest._description#142.513", |ctx| {
 Ok(rt::Value::str("Guest"))
 })?, args)
 }
@@ -76097,7 +76239,7 @@ Ok(rt::Value::None)
 
 /// `mail.guest._name`, addons/mail/models/discuss/mail_guest.py:17-17
 pub fn mail_guest___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.guest._name#141.488", |ctx| {
+rt::ops::class_value(ctx.global("mail.guest._name#142.488", |ctx| {
 Ok(rt::Value::str("mail.guest"))
 })?, args)
 }
@@ -76205,7 +76347,7 @@ Ok(rt::Value::None)
 
 /// `mail.mail._description`, addons/mail/models/mail_mail.py:30-30
 pub fn mail_mail___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.mail._description#109.899", |ctx| {
+rt::ops::class_value(ctx.global("mail.mail._description#110.899", |ctx| {
 Ok(rt::Value::str("Outgoing Mails"))
 })?, args)
 }
@@ -76261,7 +76403,7 @@ Ok(rt::Value::None)
 
 /// `mail.mail._inherits`, addons/mail/models/mail_mail.py:31-31
 pub fn mail_mail___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.mail._inherits#109.935", |ctx| {
+rt::ops::class_value(ctx.global("mail.mail._inherits#110.935", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("mail.message"), rt::Value::str("mail_message_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
@@ -76298,14 +76440,14 @@ Ok(rt::Value::None)
 
 /// `mail.mail._name`, addons/mail/models/mail_mail.py:29-29
 pub fn mail_mail___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.mail._name#109.875", |ctx| {
+rt::ops::class_value(ctx.global("mail.mail._name#110.875", |ctx| {
 Ok(rt::Value::str("mail.mail"))
 })?, args)
 }
 
 /// `mail.mail._order`, addons/mail/models/mail_mail.py:32-32
 pub fn mail_mail___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.mail._order#109.987", |ctx| {
+rt::ops::class_value(ctx.global("mail.mail._order#110.987", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -76536,7 +76678,7 @@ Ok(rt::Value::None)
 
 /// `mail.mail._rec_name`, addons/mail/models/mail_mail.py:33-33
 pub fn mail_mail___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.mail._rec_name#109.1010", |ctx| {
+rt::ops::class_value(ctx.global("mail.mail._rec_name#110.1010", |ctx| {
 Ok(rt::Value::str("subject"))
 })?, args)
 }
@@ -77243,7 +77385,7 @@ Ok(rt::Value::None)
 
 /// `mail.message._description`, addons/mail/models/mail_message.py:73-73
 pub fn mail_message___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._description#124.2355", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._description#125.2355", |ctx| {
 Ok(rt::Value::str("Message"))
 })?, args)
 }
@@ -77784,7 +77926,7 @@ pub fn mail_message___message_notifications_to_store(_ctx: &rt::Ctx, _args: rt::
 
 /// `mail.message._name`, addons/mail/models/mail_message.py:71-71
 pub fn mail_message___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._name#124.2290", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._name#125.2290", |ctx| {
 Ok(rt::Value::str("mail.message"))
 })?, args)
 }
@@ -77898,14 +78040,14 @@ Ok(rt::Value::None)
 
 /// `mail.message._order`, addons/mail/models/mail_message.py:74-74
 pub fn mail_message___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._order#124.2384", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._order#125.2384", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
 
 /// `mail.message._rec_name`, addons/mail/models/mail_message.py:75-75
 pub fn mail_message___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message._rec_name#124.2407", |ctx| {
+rt::ops::class_value(ctx.global("mail.message._rec_name#125.2407", |ctx| {
 Ok(rt::Value::str("subject"))
 })?, args)
 }
@@ -78574,7 +78716,7 @@ Ok(rt::Value::None)
 
 /// `mail.message.subtype._description`, addons/mail/models/mail_message_subtype.py:12-12
 pub fn mail_message_subtype___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._description#127.404", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._description#128.404", |ctx| {
 Ok(rt::Value::str("Message subtypes"))
 })?, args)
 }
@@ -78645,14 +78787,14 @@ Ok(rt::Value::None)
 
 /// `mail.message.subtype._name`, addons/mail/models/mail_message_subtype.py:11-11
 pub fn mail_message_subtype___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._name#127.369", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._name#128.369", |ctx| {
 Ok(rt::Value::str("mail.message.subtype"))
 })?, args)
 }
 
 /// `mail.message.subtype._order`, addons/mail/models/mail_message_subtype.py:13-13
 pub fn mail_message_subtype___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.message.subtype._order#127.442", |ctx| {
+rt::ops::class_value(ctx.global("mail.message.subtype._order#128.442", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
@@ -78730,28 +78872,28 @@ Ok(rt::Value::None)
 
 /// `mail.notification._description`, addons/mail/models/mail_notification.py:17-17
 pub fn mail_notification___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._description#142.502", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._description#143.502", |ctx| {
 Ok(rt::Value::str("Message Notifications"))
 })?, args)
 }
 
 /// `mail.notification._name`, addons/mail/models/mail_notification.py:13-13
 pub fn mail_notification___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._name#142.380", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._name#143.380", |ctx| {
 Ok(rt::Value::str("mail.notification"))
 })?, args)
 }
 
 /// `mail.notification._rec_name`, addons/mail/models/mail_notification.py:15-15
 pub fn mail_notification___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._rec_name#142.445", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._rec_name#143.445", |ctx| {
 Ok(rt::Value::str("res_partner_id"))
 })?, args)
 }
 
 /// `mail.notification._table`, addons/mail/models/mail_notification.py:14-14
 pub fn mail_notification___table_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.notification._table#142.412", |ctx| {
+rt::ops::class_value(ctx.global("mail.notification._table#143.412", |ctx| {
 Ok(rt::Value::str("mail_notification"))
 })?, args)
 }
@@ -78874,7 +79016,7 @@ Ok(rt::Value::None)
 
 /// `mail.render.mixin._description`, addons/mail/models/mail_render_mixin.py:48-48
 pub fn mail_render_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.render.mixin._description#134.1528", |ctx| {
+rt::ops::class_value(ctx.global("mail.render.mixin._description#135.1528", |ctx| {
 Ok(rt::Value::str("Mail Render Mixin"))
 })?, args)
 }
@@ -79004,7 +79146,7 @@ Ok(rt::Value::None)
 
 /// `mail.render.mixin._name`, addons/mail/models/mail_render_mixin.py:47-47
 pub fn mail_render_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.render.mixin._name#134.1496", |ctx| {
+rt::ops::class_value(ctx.global("mail.render.mixin._name#135.1496", |ctx| {
 Ok(rt::Value::str("mail.render.mixin"))
 })?, args)
 }
@@ -79951,7 +80093,7 @@ Ok(rt::Value::None)
 
 /// `mail.render.mixin._unrestricted_rendering`, addons/mail/models/mail_render_mixin.py:52-52
 pub fn mail_render_mixin___unrestricted_rendering_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.render.mixin._unrestricted_rendering#134.1708", |ctx| {
+rt::ops::class_value(ctx.global("mail.render.mixin._unrestricted_rendering#135.1708", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -80041,14 +80183,14 @@ Ok(rt::Value::None)
 
 /// `mail.scheduled.message._description`, addons/mail/models/mail_scheduled_message.py:32-32
 pub fn mail_scheduled_message___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.scheduled.message._description#139.1405", |ctx| {
+rt::ops::class_value(ctx.global("mail.scheduled.message._description#140.1405", |ctx| {
 Ok(rt::Value::str("Scheduled Message"))
 })?, args)
 }
 
 /// `mail.scheduled.message._name`, addons/mail/models/mail_scheduled_message.py:31-31
 pub fn mail_scheduled_message___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.scheduled.message._name#139.1368", |ctx| {
+rt::ops::class_value(ctx.global("mail.scheduled.message._name#140.1368", |ctx| {
 Ok(rt::Value::str("mail.scheduled.message"))
 })?, args)
 }
@@ -80343,7 +80485,7 @@ Ok(rt::Value::None)
 
 /// `mail.template._description`, addons/mail/models/mail_template.py:21-21
 pub fn mail_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.template._description#135.580", |ctx| {
+rt::ops::class_value(ctx.global("mail.template._description#136.580", |ctx| {
 Ok(rt::Value::str("Email Templates"))
 })?, args)
 }
@@ -80894,14 +81036,14 @@ Ok(rt::Value::None)
 
 /// `mail.template._name`, addons/mail/models/mail_template.py:19-19
 pub fn mail_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.template._name#135.491", |ctx| {
+rt::ops::class_value(ctx.global("mail.template._name#136.491", |ctx| {
 Ok(rt::Value::str("mail.template"))
 })?, args)
 }
 
 /// `mail.template._order`, addons/mail/models/mail_template.py:22-22
 pub fn mail_template___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.template._order#135.617", |ctx| {
+rt::ops::class_value(ctx.global("mail.template._order#136.617", |ctx| {
 Ok(rt::Value::str("user_id, name, id"))
 })?, args)
 }
@@ -80961,7 +81103,7 @@ Ok(rt::Value::None)
 
 /// `mail.template._unrestricted_rendering`, addons/mail/models/mail_template.py:24-24
 pub fn mail_template___unrestricted_rendering_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.template._unrestricted_rendering#135.651", |ctx| {
+rt::ops::class_value(ctx.global("mail.template._unrestricted_rendering#136.651", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -81266,7 +81408,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT`, addons/mail/models/mail_thread.py:135-135
 pub fn mail_thread___CUSTOMER_HEADERS_LIMIT_COUNT_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT#119.6125", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._CUSTOMER_HEADERS_LIMIT_COUNT#120.6125", |ctx| {
 Ok(rt::Value::Int(50))
 })?, args)
 }
@@ -81359,7 +81501,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._description`, addons/mail/models/mail_thread.py:129-129
 pub fn mail_thread___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._description#119.5761", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._description#120.5761", |ctx| {
 Ok(rt::Value::str("Email Thread"))
 })?, args)
 }
@@ -81707,28 +81849,28 @@ Ok(rt::Value::None)
 
 /// `mail.thread._mail_flat_thread`, addons/mail/models/mail_thread.py:130-130
 pub fn mail_thread___mail_flat_thread_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_flat_thread#119.5795", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_flat_thread#120.5795", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `mail.thread._mail_post_access`, addons/mail/models/mail_thread.py:132-132
 pub fn mail_thread___mail_post_access_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_post_access#119.5955", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_post_access#120.5955", |ctx| {
 Ok(rt::Value::str("write"))
 })?, args)
 }
 
 /// `mail.thread._mail_post_token_field`, addons/portal/models/mail_thread.py:13-13
 pub fn mail_thread___mail_post_token_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_post_token_field#120.315", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_post_token_field#121.315", |ctx| {
 Ok(rt::Value::str("access_token"))
 })?, args)
 }
 
 /// `mail.thread._mail_thread_customer`, addons/mail/models/mail_thread.py:131-131
 pub fn mail_thread___mail_thread_customer_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._mail_thread_customer#119.5869", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._mail_thread_customer#120.5869", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -82401,7 +82543,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._name`, addons/mail/models/mail_thread.py:128-128
 pub fn mail_thread___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._name#119.5735", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._name#120.5735", |ctx| {
 Ok(rt::Value::str("mail.thread"))
 })?, args)
 }
@@ -83885,7 +84027,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread._primary_email`, addons/mail/models/mail_thread.py:133-133
 pub fn mail_thread___primary_email_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread._primary_email#119.6036", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread._primary_email#120.6036", |ctx| {
 Ok(rt::Value::str("email"))
 })?, args)
 }
@@ -85444,28 +85586,28 @@ Ok(rt::Value::None)
 
 /// `mail.thread.blacklist._description`, addons/mail/models/mail_thread_blacklist.py:31-31
 pub fn mail_thread_blacklist___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.blacklist._description#128.1227", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.blacklist._description#129.1227", |ctx| {
 Ok(rt::Value::str("Mail Blacklist mixin"))
 })?, args)
 }
 
 /// `mail.thread.blacklist._name`, addons/mail/models/mail_thread_blacklist.py:29-29
 pub fn mail_thread_blacklist___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.blacklist._name#128.1160", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.blacklist._name#129.1160", |ctx| {
 Ok(rt::Value::str("mail.thread.blacklist"))
 })?, args)
 }
 
 /// `mail.thread.blacklist._primary_email`, addons/mail/models/mail_thread_blacklist.py:32-32
 pub fn mail_thread_blacklist___primary_email_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.blacklist._primary_email#128.1269", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.blacklist._primary_email#129.1269", |ctx| {
 Ok(rt::Value::str("email"))
 })?, args)
 }
 
 /// `mail.thread.main.attachment._description`, addons/mail/models/mail_thread_main_attachment.py:13-13
 pub fn mail_thread_main_attachment___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.main.attachment._description#121.392", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.main.attachment._description#122.392", |ctx| {
 Ok(rt::Value::str("Mail Main Attachment management"))
 })?, args)
 }
@@ -85530,7 +85672,7 @@ Ok(rt::Value::None)
 
 /// `mail.thread.main.attachment._name`, addons/mail/models/mail_thread_main_attachment.py:11-11
 pub fn mail_thread_main_attachment___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.thread.main.attachment._name#121.319", |ctx| {
+rt::ops::class_value(ctx.global("mail.thread.main.attachment._name#122.319", |ctx| {
 Ok(rt::Value::str("mail.thread.main.attachment"))
 })?, args)
 }
@@ -85649,7 +85791,7 @@ Ok(rt::Value::None)
 
 /// `mail.tracking.value._description`, addons/mail/models/mail_tracking_value.py:11-11
 pub fn mail_tracking_value___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._description#125.247", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._description#126.247", |ctx| {
 Ok(rt::Value::str("Mail Tracking Value"))
 })?, args)
 }
@@ -85764,21 +85906,21 @@ Ok(rt::Value::None)
 
 /// `mail.tracking.value._name`, addons/mail/models/mail_tracking_value.py:10-10
 pub fn mail_tracking_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._name#125.213", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._name#126.213", |ctx| {
 Ok(rt::Value::str("mail.tracking.value"))
 })?, args)
 }
 
 /// `mail.tracking.value._order`, addons/mail/models/mail_tracking_value.py:13-13
 pub fn mail_tracking_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._order#125.315", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._order#126.315", |ctx| {
 Ok(rt::Value::str("id DESC"))
 })?, args)
 }
 
 /// `mail.tracking.value._rec_name`, addons/mail/models/mail_tracking_value.py:12-12
 pub fn mail_tracking_value___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("mail.tracking.value._rec_name#125.288", |ctx| {
+rt::ops::class_value(ctx.global("mail.tracking.value._rec_name#126.288", |ctx| {
 Ok(rt::Value::str("field_id"))
 })?, args)
 }
@@ -86145,14 +86287,14 @@ Ok(rt::Value::None)
 
 /// `payment.link.wizard._description`, addons/payment/wizards/payment_link_wizard.py:12-12
 pub fn payment_link_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.link.wizard._description#224.287", |ctx| {
+rt::ops::class_value(ctx.global("payment.link.wizard._description#227.287", |ctx| {
 Ok(rt::Value::str("Generate Payment Link"))
 })?, args)
 }
 
 /// `payment.link.wizard._name`, addons/payment/wizards/payment_link_wizard.py:11-11
 pub fn payment_link_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.link.wizard._name#224.253", |ctx| {
+rt::ops::class_value(ctx.global("payment.link.wizard._name#227.253", |ctx| {
 Ok(rt::Value::str("payment.link.wizard"))
 })?, args)
 }
@@ -86510,7 +86652,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._description`, addons/payment/models/payment_transaction.py:26-26
 pub fn payment_transaction___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._description#212.742", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._description#215.742", |ctx| {
 Ok(rt::Value::str("Payment Transaction"))
 })?, args)
 }
@@ -86729,14 +86871,14 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._name`, addons/payment/models/payment_transaction.py:25-25
 pub fn payment_transaction___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._name#212.708", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._name#215.708", |ctx| {
 Ok(rt::Value::str("payment.transaction"))
 })?, args)
 }
 
 /// `payment.transaction._order`, addons/payment/models/payment_transaction.py:27-27
 pub fn payment_transaction___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._order#212.783", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._order#215.783", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -86845,7 +86987,7 @@ Ok(rt::Value::None)
 
 /// `payment.transaction._rec_name`, addons/payment/models/payment_transaction.py:28-28
 pub fn payment_transaction___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("payment.transaction._rec_name#212.806", |ctx| {
+rt::ops::class_value(ctx.global("payment.transaction._rec_name#215.806", |ctx| {
 Ok(rt::Value::str("reference"))
 })?, args)
 }
@@ -87034,14 +87176,14 @@ Ok(rt::Value::None)
 
 /// `peppol.registration._description`, addons/account_peppol/wizard/peppol_registration.py:24-24
 pub fn peppol_registration___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("peppol.registration._description#269.824", |ctx| {
+rt::ops::class_value(ctx.global("peppol.registration._description#272.824", |ctx| {
 Ok(rt::Value::str("Peppol Registration"))
 })?, args)
 }
 
 /// `peppol.registration._name`, addons/account_peppol/wizard/peppol_registration.py:23-23
 pub fn peppol_registration___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("peppol.registration._name#269.790", |ctx| {
+rt::ops::class_value(ctx.global("peppol.registration._name#272.790", |ctx| {
 Ok(rt::Value::str("peppol.registration"))
 })?, args)
 }
@@ -87071,14 +87213,14 @@ Ok(rt::Value::None)
 
 /// `portal.mixin._description`, addons/portal/models/portal_mixin.py:11-11
 pub fn portal_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("portal.mixin._description#123.303", |ctx| {
+rt::ops::class_value(ctx.global("portal.mixin._description#124.303", |ctx| {
 Ok(rt::Value::str("Portal Mixin"))
 })?, args)
 }
 
 /// `portal.mixin._name`, addons/portal/models/portal_mixin.py:10-10
 pub fn portal_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("portal.mixin._name#123.276", |ctx| {
+rt::ops::class_value(ctx.global("portal.mixin._name#124.276", |ctx| {
 Ok(rt::Value::str("portal.mixin"))
 })?, args)
 }
@@ -87120,6 +87262,142 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "portal.mixin.get_portal_url")
 }
 
+/// `product.attribute.value._compute_display_name`, addons/product/models/product_attribute_value.py:59-73
+pub fn product_attribute_value___compute_display_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_display_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_value = rt::Value::Unbound;
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_context)?, n::_get, rt::Args::new().pos(rt::Value::str("show_attribute")).pos(rt::Value::Bool(true)))?)?) {
+return Ok(self::base___compute_display_name(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?);
+}
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_value = v2;
+{
+let v3 = rt::Value::str([rt::format::text(&rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_value, "value")?, n::_attribute_id)?, n::_name)?)?, ": ".to_string(), rt::format::text(&rt::ops::attr(ctx, &rt::call::load(&l_value, "value")?, n::_name)?)?].concat());
+rt::ops::setattr(ctx, &rt::call::load(&l_value, "value")?, &n::_display_name, v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.attribute.value._compute_display_name")
+}
+
+/// `product.attribute.value._description`, addons/product/models/product_attribute_value.py:14-14
+pub fn product_attribute_value___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("product.attribute.value._description#209.424", |ctx| {
+Ok(rt::Value::str("Attribute Value"))
+})?, args)
+}
+
+/// `product.attribute.value._name`, addons/product/models/product_attribute_value.py:12-12
+pub fn product_attribute_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("product.attribute.value._name#209.344", |ctx| {
+Ok(rt::Value::str("product.attribute.value"))
+})?, args)
+}
+
+/// `product.attribute.value._order`, addons/product/models/product_attribute_value.py:13-13
+pub fn product_attribute_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("product.attribute.value._order#209.382", |ctx| {
+Ok(rt::Value::str("attribute_id, sequence, id"))
+})?, args)
+}
+
+/// `product.attribute.value._without_no_variant_attributes`, addons/product/models/product_attribute_value.py:147-148
+pub fn product_attribute_value___without_no_variant_attributes(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_without_no_variant_attributes", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_filtered, rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_pav = p.required("pav")?;
+p.finish()?;
+Ok(rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, n::_attribute_id)?, n::_create_variant)?; let c2 = rt::Value::str("no_variant"); !rt::ops::eq(&c1, &c2)? }))
+})
+}))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.attribute.value._without_no_variant_attributes")
+}
+
+/// `product.attribute.value.unlink`, addons/product/models/product_attribute_value.py:132-145
+pub fn product_attribute_value__unlink(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("unlink", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_active_linked_products = rt::Value::Unbound;
+let mut l_linked_products = rt::Value::Unbound;
+let mut l_pav = rt::Value::Unbound;
+let mut l_pavs_to_archive = rt::Value::Unbound;
+l_pavs_to_archive = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, &rt::Value::str("product.attribute.value"))?;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_pav = v2;
+l_linked_products = rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, n::_env)?, &rt::Value::str("product.template.attribute.value"))?, n::_search, rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("product_attribute_value_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, n::_id)?])])))?, n::_with_context, rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, n::_ptav_product_variant_ids)?;
+l_active_linked_products = rt::ops::call_method(ctx, &rt::call::load(&l_linked_products, "linked_products")?, n::_filtered, rt::Args::new().pos(rt::Value::str("active")))?;
+if ((!(rt::ops::truth(&rt::call::load(&l_active_linked_products, "active_linked_products")?)?)) && (rt::ops::truth(&rt::call::load(&l_linked_products, "linked_products")?)?)) {
+l_pavs_to_archive = rt::ops::inplace(rt::ops::Op::BitOr, &rt::call::load(&l_pavs_to_archive, "pavs_to_archive")?, &rt::call::load(&l_pav, "pav")?)?;
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_pavs_to_archive, "pavs_to_archive")?)? {
+rt::ops::call_method(ctx, &rt::call::load(&l_pavs_to_archive, "pavs_to_archive")?, n::_action_archive, rt::Args::new())?;
+}
+return Ok(self::base__unlink(ctx, rt::Args::new().pos(rt::call::of_model(rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_self, "self")?, &rt::call::load(&l_pavs_to_archive, "pavs_to_archive")?)?, &["product.attribute.value"])?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.attribute.value.unlink")
+}
+
+/// `product.attribute.value.write`, addons/product/models/product_attribute_value.py:97-115
+pub fn product_attribute_value__write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("write", args);
+let mut l_self = p.required("self")?;
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+let mut l_invalidate = rt::Value::Unbound;
+let mut l_pav = rt::Value::Unbound;
+let mut l_res = rt::Value::Unbound;
+if { let c1 = rt::Value::str("attribute_id"); let c2 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c2, &c1)? } {
+{
+let mut it3 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v4) = it3.next()? {
+l_pav = v4;
+if (({ let c5 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, n::_attribute_id)?, n::_id)?; let c6 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("attribute_id"))?; !rt::ops::eq(&c5, &c6)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, n::_is_used_on_products)?)?)) {
+let e = rt::call::exception("odoo.exceptions.UserError", &rt::Args::new().pos(rt::translate::told(ctx, "odoo.addons.product.models.product_attribute_value", rt::Args::new().pos(rt::Value::str("You cannot change the attribute of the value %(value)s because it is used on the following products: %(products)s")).kw("value", rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, n::_display_name)?).kw("products", rt::ops::call_method(ctx, &rt::Value::str(", "), n::_join, rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_pav, "pav")?, n::_pav_attribute_line_ids)?, n::_product_tmpl_id)?, n::_mapped, rt::Args::new().pos(rt::Value::str("display_name")))?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?));
+return Err(e);
+}
+}
+}
+}
+l_invalidate = { let b7 = rt::Value::Bool({ let c8 = rt::Value::str("sequence"); let c9 = rt::call::load(&l_vals, "vals")?; rt::ops::contains(ctx, &c9, &c8)? }); if !rt::ops::truth(&b7)? { b7 } else { 'g10: {  let mut it11 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?; let mut l_record = rt::Value::Unbound;
+while let Some(v12) = it11.next()? { l_record = v12;
+if rt::ops::truth(&rt::Value::Bool({ let c13 = rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, n::_sequence)?; let c14 = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("sequence"))?; !rt::ops::eq(&c13, &c14)? }))? { break 'g10 rt::Value::Bool(true); } } rt::Value::Bool(false) } } };
+l_res = rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?;
+if rt::ops::truth(&rt::call::load(&l_invalidate, "invalidate")?)? {
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_flush_all, rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_invalidate_all, rt::Args::new())?;
+}
+return Ok(rt::call::load(&l_res, "res")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.attribute.value.write")
+}
+
 /// `product.catalog.mixin._default_order_line_values`, addons/product/models/product_catalog_mixin.py:33-37
 pub fn product_catalog_mixin___default_order_line_values(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
@@ -87136,7 +87414,7 @@ Ok(rt::Value::None)
 
 /// `product.catalog.mixin._description`, addons/product/models/product_catalog_mixin.py:14-14
 pub fn product_catalog_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.catalog.mixin._description#175.539", |ctx| {
+rt::ops::class_value(ctx.global("product.catalog.mixin._description#176.539", |ctx| {
 Ok(rt::Value::str("Product Catalog Mixin"))
 })?, args)
 }
@@ -87254,7 +87532,7 @@ Ok(rt::Value::None)
 
 /// `product.catalog.mixin._name`, addons/product/models/product_catalog_mixin.py:13-13
 pub fn product_catalog_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.catalog.mixin._name#175.503", |ctx| {
+rt::ops::class_value(ctx.global("product.catalog.mixin._name#176.503", |ctx| {
 Ok(rt::Value::str("product.catalog.mixin"))
 })?, args)
 }
@@ -87383,42 +87661,42 @@ Ok(rt::Value::None)
 
 /// `product.category._description`, addons/product/models/product_category.py:11-11
 pub fn product_category___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._description#200.289", |ctx| {
+rt::ops::class_value(ctx.global("product.category._description#201.289", |ctx| {
 Ok(rt::Value::str("Product Category"))
 })?, args)
 }
 
 /// `product.category._name`, addons/product/models/product_category.py:9-9
 pub fn product_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._name#200.227", |ctx| {
+rt::ops::class_value(ctx.global("product.category._name#201.227", |ctx| {
 Ok(rt::Value::str("product.category"))
 })?, args)
 }
 
 /// `product.category._order`, addons/product/models/product_category.py:15-15
 pub fn product_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._order#200.415", |ctx| {
+rt::ops::class_value(ctx.global("product.category._order#201.415", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
 
 /// `product.category._parent_name`, addons/product/models/product_category.py:12-12
 pub fn product_category___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_name#200.327", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_name#201.327", |ctx| {
 Ok(rt::Value::str("parent_id"))
 })?, args)
 }
 
 /// `product.category._parent_store`, addons/product/models/product_category.py:13-13
 pub fn product_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._parent_store#200.358", |ctx| {
+rt::ops::class_value(ctx.global("product.category._parent_store#201.358", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
 
 /// `product.category._rec_name`, addons/product/models/product_category.py:14-14
 pub fn product_category___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.category._rec_name#200.383", |ctx| {
+rt::ops::class_value(ctx.global("product.category._rec_name#201.383", |ctx| {
 Ok(rt::Value::str("complete_name"))
 })?, args)
 }
@@ -87483,11 +87761,130 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "product.pricelist._compute_display_name")
 }
 
+/// `product.pricelist._compute_price_rule`, addons/product/models/product_pricelist.py:169-236
+pub fn product_pricelist___compute_price_rule(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_price_rule", args);
+let mut l_self = p.required("self")?;
+let mut l_products = p.required("products")?;
+let mut l_quantity = p.required("quantity")?;
+let mut l_currency = p.keyword_only("currency").unwrap_or(rt::Value::None);
+let mut l_uom = p.keyword_only("uom").unwrap_or(rt::Value::None);
+let mut l_date = p.keyword_only("date").unwrap_or(rt::Value::Bool(false));
+let mut l_compute_price = p.keyword_only("compute_price").unwrap_or(rt::Value::Bool(true));
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+let mut l_price = rt::Value::Unbound;
+let mut l_product = rt::Value::Unbound;
+let mut l_product_uom = rt::Value::Unbound;
+let mut l_qty_in_product_uom = rt::Value::Unbound;
+let mut l_results = rt::Value::Unbound;
+let mut l_rule = rt::Value::Unbound;
+let mut l_rules = rt::Value::Unbound;
+let mut l_suitable_rule = rt::Value::Unbound;
+let mut l_target_uom = rt::Value::Unbound;
+{ let b1 = rt::call::load(&l_self, "self")?; if !rt::ops::truth(&b1)? { b1 } else { rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())? } };
+l_currency = { let b2 = rt::call::load(&l_currency, "currency")?; if rt::ops::truth(&b2)? { b2 } else { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_currency_id)?; if rt::ops::truth(&b3)? { b3 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_company)?, n::_currency_id)? } } };
+rt::ops::call_method(ctx, &rt::call::load(&l_currency, "currency")?, n::_ensure_one, rt::Args::new())?;
+if !(rt::ops::truth(&rt::call::load(&l_products, "products")?)?) {
+return Ok({ let mut d4 = rt::Dict::default(); rt::Value::dict(d4) });
+}
+if !(rt::ops::truth(&rt::call::load(&l_date, "date")?)?) {
+l_date = rt::ops::call_method(ctx, &rt::class::named(ctx, "odoo.orm.fields_temporal.Datetime")?, n::_now, rt::Args::new())?;
+}
+l_rules = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__get_applicable_rules, rt::Args::new().pos(rt::call::load(&l_products, "products")?).pos(rt::call::load(&l_date, "date")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?;
+l_results = { let mut d5 = rt::Dict::default(); rt::Value::dict(d5) };
+{
+let mut it6 = rt::builtins::iterate(ctx, &rt::call::load(&l_products, "products")?)?;
+while let Some(v7) = it6.next()? {
+l_product = v7;
+l_suitable_rule = rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, &rt::Value::str("product.pricelist.item"))?;
+l_product_uom = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_uom_id)?;
+l_target_uom = { let b8 = rt::call::load(&l_uom, "uom")?; if rt::ops::truth(&b8)? { b8 } else { rt::call::load(&l_product_uom, "product_uom")? } };
+if { let c9 = rt::call::load(&l_target_uom, "target_uom")?; let c10 = rt::call::load(&l_product_uom, "product_uom")?; !rt::ops::eq(&c9, &c10)? } {
+l_qty_in_product_uom = rt::ops::call_method(ctx, &rt::call::load(&l_target_uom, "target_uom")?, n::__compute_quantity, rt::Args::new().pos(rt::call::load(&l_quantity, "quantity")?).pos(rt::call::load(&l_product_uom, "product_uom")?).kw("raise_if_failure", rt::Value::Bool(false)))?;
+} else {
+l_qty_in_product_uom = rt::call::load(&l_quantity, "quantity")?;
+}
+{
+let mut it11 = rt::builtins::iterate(ctx, &rt::call::load(&l_rules, "rules")?)?;
+while let Some(v12) = it11.next()? {
+l_rule = v12;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_rule, "rule")?, n::__is_applicable_for, rt::Args::new().pos(rt::call::load(&l_product, "product")?).pos(rt::call::load(&l_qty_in_product_uom, "qty_in_product_uom")?))?)? {
+l_suitable_rule = rt::call::load(&l_rule, "rule")?;
+break;
+}
+}
+}
+if rt::ops::truth(&rt::call::load(&l_compute_price, "compute_price")?)? {
+l_price = rt::ops::call_method(ctx, &rt::call::load(&l_suitable_rule, "suitable_rule")?, n::__compute_price, rt::Args::new().pos(rt::call::load(&l_product, "product")?).pos(rt::call::load(&l_quantity, "quantity")?).pos(rt::call::load(&l_target_uom, "target_uom")?).kw("date", rt::call::load(&l_date, "date")?).kw("currency", rt::call::load(&l_currency, "currency")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?;
+} else {
+l_price = rt::Value::Float(0.0f64);
+}
+{
+let v13 = rt::Value::tuple(vec![rt::call::load(&l_price, "price")?, rt::ops::attr(ctx, &rt::call::load(&l_suitable_rule, "suitable_rule")?, n::_id)?]);
+rt::ops::setitem(ctx, &rt::call::load(&l_results, "results")?, rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_id)?, v13.clone())?;
+}
+}
+}
+return Ok(rt::call::load(&l_results, "results")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist._compute_price_rule")
+}
+
 /// `product.pricelist._description`, addons/product/models/product_pricelist.py:12-12
 pub fn product_pricelist___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.pricelist._description#206.321", |ctx| {
+rt::ops::class_value(ctx.global("product.pricelist._description#207.321", |ctx| {
 Ok(rt::Value::str("Pricelist"))
 })?, args)
+}
+
+/// `product.pricelist._get_applicable_rules`, addons/product/models/product_pricelist.py:239-246
+pub fn product_pricelist___get_applicable_rules(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_applicable_rules", args);
+let mut l_self = p.required("self")?;
+let mut l_products = p.required("products")?;
+let mut l_date = p.required("date")?;
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+{ let b1 = rt::call::load(&l_self, "self")?; if !rt::ops::truth(&b1)? { b1 } else { rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())? } };
+if !(rt::ops::truth(&rt::call::load(&l_self, "self")?)?) {
+return Ok(rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, &rt::Value::str("product.pricelist.item"))?);
+}
+return Ok(rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, &rt::Value::str("product.pricelist.item"))?, n::_search, rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__get_applicable_rules_domain, rt::Args::new().kw("products", rt::call::load(&l_products, "products")?).kw("date", rt::call::load(&l_date, "date")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist._get_applicable_rules")
+}
+
+/// `product.pricelist._get_applicable_rules_domain`, addons/product/models/product_pricelist.py:248-264
+pub fn product_pricelist___get_applicable_rules_domain(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_applicable_rules_domain", args);
+let mut l_self = p.required("self")?;
+let mut l_products = p.required("products")?;
+let mut l_date = p.required("date")?;
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+let mut l_products_domain = rt::Value::Unbound;
+let mut l_templates_domain = rt::Value::Unbound;
+{ let b1 = rt::call::load(&l_self, "self")?; if !rt::ops::truth(&b1)? { b1 } else { rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())? } };
+if { let c2 = rt::ops::attr(ctx, &rt::call::load(&l_products, "products")?, n::__name)?; let c3 = rt::Value::str("product.template"); rt::ops::eq(&c2, &c3)? } {
+l_templates_domain = rt::Value::tuple(vec![rt::Value::str("product_tmpl_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_products, "products")?, n::_ids)?]);
+l_products_domain = rt::Value::tuple(vec![rt::Value::str("product_id.product_tmpl_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_products, "products")?, n::_ids)?]);
+} else {
+l_templates_domain = rt::Value::tuple(vec![rt::Value::str("product_tmpl_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_products, "products")?, n::_product_tmpl_id)?, n::_ids)?]);
+l_products_domain = rt::Value::tuple(vec![rt::Value::str("product_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_products, "products")?, n::_ids)?]);
+}
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("pricelist_id"), rt::Value::str("="), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_id)?]), rt::Value::str("|"), rt::Value::tuple(vec![rt::Value::str("categ_id"), rt::Value::str("="), rt::Value::Bool(false)]), rt::Value::tuple(vec![rt::Value::str("categ_id"), rt::Value::str("parent_of"), rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_products, "products")?, n::_categ_id)?, n::_ids)?]), rt::Value::str("|"), rt::Value::tuple(vec![rt::Value::str("product_tmpl_id"), rt::Value::str("="), rt::Value::Bool(false)]), rt::call::load(&l_templates_domain, "templates_domain")?, rt::Value::str("|"), rt::Value::tuple(vec![rt::Value::str("product_id"), rt::Value::str("="), rt::Value::Bool(false)]), rt::call::load(&l_products_domain, "products_domain")?, rt::Value::str("|"), rt::Value::tuple(vec![rt::Value::str("date_start"), rt::Value::str("="), rt::Value::Bool(false)]), rt::Value::tuple(vec![rt::Value::str("date_start"), rt::Value::str("<="), rt::call::load(&l_date, "date")?]), rt::Value::str("|"), rt::Value::tuple(vec![rt::Value::str("date_end"), rt::Value::str("="), rt::Value::Bool(false)]), rt::Value::tuple(vec![rt::Value::str("date_end"), rt::Value::str(">="), rt::call::load(&l_date, "date")?])]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist._get_applicable_rules_domain")
 }
 
 /// `product.pricelist._get_country_pricelist_multi`, addons/product/models/product_pricelist.py:288-330
@@ -87670,23 +88067,40 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "product.pricelist._get_partner_pricelist_multi_search_domain_hook")
 }
 
+/// `product.pricelist._get_product_price`, addons/product/models/product_pricelist.py:112-129
+pub fn product_pricelist___get_product_price(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_product_price", args);
+let mut l_self = p.required("self")?;
+let mut l_product = p.required("product")?;
+let mut l_args = p.varargs();
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+{ let b1 = rt::call::load(&l_self, "self")?; if !rt::ops::truth(&b1)? { b1 } else { rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())? } };
+return Ok(rt::ops::getitem(ctx, &rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__compute_price_rule, rt::Args::new().pos(rt::call::load(&l_product, "product")?).star(&rt::call::load(&l_args, "args")?)?.star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_id)?)?, &rt::Value::Int(0))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist._get_product_price")
+}
+
 /// `product.pricelist._name`, addons/product/models/product_pricelist.py:10-10
 pub fn product_pricelist___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.pricelist._name#206.235", |ctx| {
+rt::ops::class_value(ctx.global("product.pricelist._name#207.235", |ctx| {
 Ok(rt::Value::str("product.pricelist"))
 })?, args)
 }
 
 /// `product.pricelist._order`, addons/product/models/product_pricelist.py:14-14
 pub fn product_pricelist___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.pricelist._order#206.435", |ctx| {
+rt::ops::class_value(ctx.global("product.pricelist._order#207.435", |ctx| {
 Ok(rt::Value::str("sequence, id, name"))
 })?, args)
 }
 
 /// `product.pricelist._rec_names_search`, addons/product/models/product_pricelist.py:13-13
 pub fn product_pricelist___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.pricelist._rec_names_search#206.352", |ctx| {
+rt::ops::class_value(ctx.global("product.pricelist._rec_names_search#207.352", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("currency_id")]))
 })?, args)
 }
@@ -87745,9 +88159,482 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "product.pricelist.write")
 }
 
+/// `product.pricelist.item._compute_base_price`, addons/product/models/product_pricelist_item.py:628-659
+pub fn product_pricelist_item___compute_base_price(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_base_price", args);
+let mut l_self = p.required("self")?;
+let mut l_product = p.required("product")?;
+let mut l_quantity = p.required("quantity")?;
+let mut l_uom = p.required("uom")?;
+let mut l_date = p.required("date")?;
+let mut l_currency = p.required("currency")?;
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+let mut l_price = rt::Value::Unbound;
+let mut l_rule_base = rt::Value::Unbound;
+let mut l_src_currency = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_currency, "currency")?, n::_ensure_one, rt::Args::new())?;
+l_rule_base = { let b1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base)?; if rt::ops::truth(&b1)? { b1 } else { rt::Value::str("list_price") } };
+if (({ let c2 = rt::call::load(&l_rule_base, "rule_base")?; let c3 = rt::Value::str("pricelist"); rt::ops::eq(&c2, &c3)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base_pricelist_id)?)?)) {
+l_price = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base_pricelist_id)?, n::__get_product_price, rt::Args::new().pos(rt::call::load(&l_product, "product")?).pos(rt::call::load(&l_quantity, "quantity")?).kw("currency", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base_pricelist_id)?, n::_currency_id)?).kw("uom", rt::call::load(&l_uom, "uom")?).kw("date", rt::call::load(&l_date, "date")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?;
+l_src_currency = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base_pricelist_id)?, n::_currency_id)?;
+} else if { let c4 = rt::call::load(&l_rule_base, "rule_base")?; let c5 = rt::Value::str("standard_price"); rt::ops::eq(&c4, &c5)? } {
+l_src_currency = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_cost_currency_id)?;
+l_price = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::__price_compute, rt::Args::new().pos(rt::call::load(&l_rule_base, "rule_base")?).kw("uom", rt::call::load(&l_uom, "uom")?).kw("date", rt::call::load(&l_date, "date")?))?, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_id)?)?;
+} else {
+l_src_currency = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_currency_id)?;
+l_price = rt::ops::getitem(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::__price_compute, rt::Args::new().pos(rt::call::load(&l_rule_base, "rule_base")?).kw("uom", rt::call::load(&l_uom, "uom")?).kw("date", rt::call::load(&l_date, "date")?))?, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_id)?)?;
+}
+if { let c6 = rt::call::load(&l_src_currency, "src_currency")?; let c7 = rt::call::load(&l_currency, "currency")?; !rt::ops::eq(&c6, &c7)? } {
+l_price = rt::ops::call_method(ctx, &rt::call::load(&l_src_currency, "src_currency")?, n::__convert, rt::Args::new().pos(rt::call::load(&l_price, "price")?).pos(rt::call::load(&l_currency, "currency")?).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_company)?).pos(rt::call::load(&l_date, "date")?).kw("round", rt::Value::Bool(false)))?;
+}
+return Ok(rt::call::load(&l_price, "price")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._compute_base_price")
+}
+
+/// `product.pricelist.item._compute_company_id`, addons/product/models/product_pricelist_item.py:170-173
+pub fn product_pricelist_item___compute_company_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_company_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_item = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_item = v2;
+{
+let v4 = { let b3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_pricelist_id)?, n::_company_id)?; if rt::ops::truth(&b3)? { b3 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_product_tmpl_id)?, n::_company_id)? } };
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_company_id, v4.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._compute_company_id")
+}
+
+/// `product.pricelist.item._compute_currency_id`, addons/product/models/product_pricelist_item.py:175-182
+pub fn product_pricelist_item___compute_currency_id(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_currency_id", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_item = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_item = v2;
+{
+let v5 = { let b3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_pricelist_id)?, n::_currency_id)?; if rt::ops::truth(&b3)? { b3 } else { let b4 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_company_id)?, n::_currency_id)?; if rt::ops::truth(&b4)? { b4 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_env)?, n::_company)?, n::_currency_id)? } } };
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_currency_id, v5.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._compute_currency_id")
+}
+
+/// `product.pricelist.item._compute_name`, addons/product/models/product_pricelist_item.py:184-196
+pub fn product_pricelist_item___compute_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_name", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_item = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_item = v2;
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_categ_id)?)?) && ({ let c3 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_applied_on)?; let c4 = rt::Value::str("2_product_category"); rt::ops::eq(&c3, &c4)? })) {
+{
+let v5 = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("Category: %s")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_categ_id)?, n::_display_name)?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_name, v5.clone())?;
+}
+} else if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_product_tmpl_id)?)?) && ({ let c6 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_applied_on)?; let c7 = rt::Value::str("1_product"); rt::ops::eq(&c6, &c7)? })) {
+{
+let v8 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_product_tmpl_id)?, n::_display_name)?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_name, v8.clone())?;
+}
+} else if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_product_id)?)?) && ({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_applied_on)?; let c10 = rt::Value::str("0_product_variant"); rt::ops::eq(&c9, &c10)? })) {
+{
+let v11 = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("Variant: %s")).pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_product_id)?, n::_display_name)?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_name, v11.clone())?;
+}
+} else if { let c12 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_display_applied_on)?; let c13 = rt::Value::str("2_product_category"); rt::ops::eq(&c12, &c13)? } {
+{
+let v14 = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("All Categories")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_name, v14.clone())?;
+}
+} else {
+{
+let v15 = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("All Products")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_name, v15.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._compute_name")
+}
+
+/// `product.pricelist.item._compute_price`, addons/product/models/product_pricelist_item.py:570-626
+pub fn product_pricelist_item___compute_price(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_price", args);
+let mut l_self = p.required("self")?;
+let mut l_product = p.required("product")?;
+let mut l_quantity = p.required("quantity")?;
+let mut l_uom = p.required("uom")?;
+let mut l_date = p.required("date")?;
+let mut l_currency = p.optional("currency")?.unwrap_or(rt::Value::None);
+let mut l_kwargs = p.kwargs()?;
+p.finish()?;
+let l_uom = rt::Cell::new(l_uom);
+let mut l_base_price = rt::Value::Unbound;
+let mut l_convert = rt::Value::Unbound;
+let mut l_discount = rt::Value::Unbound;
+let mut l_price = rt::Value::Unbound;
+let mut l_price_limit = rt::Value::Unbound;
+let l_product_uom = rt::unbound();
+{ let b1 = rt::call::load(&l_self, "self")?; if !rt::ops::truth(&b1)? { b1 } else { rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())? } };
+rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_ensure_one, rt::Args::new())?;
+rt::ops::call_method(ctx, &l_uom.get("uom")?, n::_ensure_one, rt::Args::new())?;
+l_currency = { let b2 = rt::call::load(&l_currency, "currency")?; if rt::ops::truth(&b2)? { b2 } else { let b3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_currency_id)?; if rt::ops::truth(&b3)? { b3 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_company)?, n::_currency_id)? } } };
+rt::ops::call_method(ctx, &rt::call::load(&l_currency, "currency")?, n::_ensure_one, rt::Args::new())?;
+l_product_uom.set(rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_uom_id)?);
+if { let c4 = l_product_uom.get("product_uom")?; let c5 = l_uom.get("uom")?; !rt::ops::eq(&c4, &c5)? } {
+l_convert = {
+let l_product_uom = l_product_uom.clone();
+let l_uom = l_uom.clone();
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_p = p.required("p")?;
+p.finish()?;
+Ok(rt::ops::call_method(ctx, &l_product_uom.get("product_uom")?, n::__compute_price, rt::Args::new().pos(rt::call::load(&l_p, "p")?).pos(l_uom.get("uom")?))?)
+})
+};
+} else {
+l_convert = {
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_p = p.required("p")?;
+p.finish()?;
+Ok(rt::call::load(&l_p, "p")?)
+})
+};
+}
+if { let c6 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_compute_price)?; let c7 = rt::Value::str("fixed"); rt::ops::eq(&c6, &c7)? } {
+l_price = rt::call::call(ctx, &rt::call::load(&l_convert, "convert")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_fixed_price)?))?;
+} else if { let c8 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_compute_price)?; let c9 = rt::Value::str("percentage"); rt::ops::eq(&c8, &c9)? } {
+l_base_price = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__compute_base_price, rt::Args::new().pos(rt::call::load(&l_product, "product")?).pos(rt::call::load(&l_quantity, "quantity")?).pos(l_uom.get("uom")?).pos(rt::call::load(&l_date, "date")?).pos(rt::call::load(&l_currency, "currency")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?;
+l_price = { let b10 = rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_base_price, "base_price")?, &rt::ops::binary(rt::ops::Op::Mul, &rt::call::load(&l_base_price, "base_price")?, &rt::ops::binary(rt::ops::Op::Div, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_percent_price)?, &rt::Value::Int(100))?)?)?; if rt::ops::truth(&b10)? { b10 } else { rt::Value::Float(0.0f64) } };
+} else if { let c11 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_compute_price)?; let c12 = rt::Value::str("formula"); rt::ops::eq(&c11, &c12)? } {
+l_base_price = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__compute_base_price, rt::Args::new().pos(rt::call::load(&l_product, "product")?).pos(rt::call::load(&l_quantity, "quantity")?).pos(l_uom.get("uom")?).pos(rt::call::load(&l_date, "date")?).pos(rt::call::load(&l_currency, "currency")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?;
+l_price_limit = rt::call::load(&l_base_price, "base_price")?;
+l_discount = if { let c13 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base)?; let c14 = rt::Value::str("standard_price"); !rt::ops::eq(&c13, &c14)? } { rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_discount)? } else { rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_markup)?)? };
+l_price = rt::ops::binary(rt::ops::Op::Sub, &rt::call::load(&l_base_price, "base_price")?, &rt::ops::binary(rt::ops::Op::Mul, &rt::call::load(&l_base_price, "base_price")?, &rt::ops::binary(rt::ops::Op::Div, &rt::call::load(&l_discount, "discount")?, &rt::Value::Int(100))?)?)?;
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_round)?)? {
+l_price = self::odoo_tools_float_utils__float_round(ctx, rt::Args::new().pos(rt::call::load(&l_price, "price")?).kw("precision_rounding", rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_round)?))?;
+}
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_surcharge)?)? {
+l_price = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_price, "price")?, &rt::call::call(ctx, &rt::call::load(&l_convert, "convert")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_surcharge)?))?)?;
+}
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_min_margin)?)? {
+l_price = rt::builtins::call(ctx, "max", rt::Args::new().pos(rt::call::load(&l_price, "price")?).pos(rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_price_limit, "price_limit")?, &rt::call::call(ctx, &rt::call::load(&l_convert, "convert")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_min_margin)?))?)?))?;
+}
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_max_margin)?)? {
+l_price = rt::builtins::call(ctx, "min", rt::Args::new().pos(rt::call::load(&l_price, "price")?).pos(rt::ops::binary(rt::ops::Op::Add, &rt::call::load(&l_price_limit, "price_limit")?, &rt::call::call(ctx, &rt::call::load(&l_convert, "convert")?, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_max_margin)?))?)?))?;
+}
+} else {
+l_price = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__compute_base_price, rt::Args::new().pos(rt::call::load(&l_product, "product")?).pos(rt::call::load(&l_quantity, "quantity")?).pos(l_uom.get("uom")?).pos(rt::call::load(&l_date, "date")?).pos(rt::call::load(&l_currency, "currency")?).star_kw(&rt::call::load(&l_kwargs, "kwargs")?)?)?;
+}
+return Ok(rt::call::load(&l_price, "price")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._compute_price")
+}
+
+/// `product.pricelist.item._compute_price_label`, addons/product/models/product_pricelist_item.py:212-262
+pub fn product_pricelist_item___compute_price_label(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_price_label", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_base_str = rt::Value::Unbound;
+let mut l_discount_type = rt::Value::Unbound;
+let mut l_extra_fee_str = rt::Value::Unbound;
+let mut l_item = rt::Value::Unbound;
+let mut l_percentage = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_item = v2;
+if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_compute_price)?; let c4 = rt::Value::str("fixed"); rt::ops::eq(&c3, &c4)? } {
+{
+let v5 = self::odoo_tools_misc__formatLang(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_env)?).pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_fixed_price)?).kw("dp", rt::Value::str("Product Price")).kw("currency_obj", rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_currency_id)?))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_price, v5.clone())?;
+}
+} else if { let c6 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_compute_price)?; let c7 = rt::Value::str("percentage"); rt::ops::eq(&c6, &c7)? } {
+l_percentage = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__get_integer, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_percent_price)?))?;
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_base_pricelist_id)?)? {
+{
+let v8 = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("%(percentage)s %% discount on %(pricelist)s")).kw("percentage", rt::call::load(&l_percentage, "percentage")?).kw("pricelist", rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_base_pricelist_id)?, n::_display_name)?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_price, v8.clone())?;
+}
+} else {
+{
+let v9 = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("%(percentage)s %% discount on sales price")).kw("percentage", rt::call::load(&l_percentage, "percentage")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_price, v9.clone())?;
+}
+}
+} else {
+l_base_str = rt::ops::call_method(ctx, &rt::call::load(&l_item, "item")?, n::__get_price_label_base_str, rt::Args::new())?;
+l_extra_fee_str = rt::Value::str("");
+if { let c10 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_price_surcharge)?; let c11 = rt::Value::Int(0); rt::ops::gt(&c10, &c11)? } {
+l_extra_fee_str = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("+ %(amount)s extra fee")).kw("amount", self::odoo_tools_misc__format_amount(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_env)?).pos(rt::builtins::call(ctx, "abs", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_price_surcharge)?))?).kw("currency", rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_currency_id)?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+} else if { let c12 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_price_surcharge)?; let c13 = rt::Value::Int(0); rt::ops::lt(&c12, &c13)? } {
+l_extra_fee_str = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("- %(amount)s rebate")).kw("amount", self::odoo_tools_misc__format_amount(ctx, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_env)?).pos(rt::builtins::call(ctx, "abs", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_price_surcharge)?))?).kw("currency", rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_currency_id)?))?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+}
+{
+let v14 = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__get_displayed_discount, rt::Args::new().pos(rt::call::load(&l_item, "item")?))?;
+let mut u15 = rt::ops::unpack(&v14.clone(), 2)?;
+let i16 = u15.next().unwrap_or(rt::Value::None);
+l_discount_type = i16;
+let i17 = u15.next().unwrap_or(rt::Value::None);
+l_percentage = i17;
+}
+{
+let v18 = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("%(percentage)s %% %(discount_type)s on %(base)s %(extra)s")).kw("percentage", rt::call::load(&l_percentage, "percentage")?).kw("discount_type", rt::call::load(&l_discount_type, "discount_type")?).kw("base", rt::call::load(&l_base_str, "base_str")?).kw("extra", rt::call::load(&l_extra_fee_str, "extra_fee_str")?), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_price, v18.clone())?;
+}
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._compute_price_label")
+}
+
+/// `product.pricelist.item._compute_price_markup`, addons/product/models/product_pricelist_item.py:264-267
+pub fn product_pricelist_item___compute_price_markup(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_price_markup", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_item = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_item = v2;
+{
+let v3 = rt::ops::neg(&rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_price_discount)?)?;
+rt::ops::setattr(ctx, &rt::call::load(&l_item, "item")?, &n::_price_markup, v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._compute_price_markup")
+}
+
+/// `product.pricelist.item._description`, addons/product/models/product_pricelist_item.py:10-10
+pub fn product_pricelist_item___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("product.pricelist.item._description#208.324", |ctx| {
+Ok(rt::Value::str("Pricelist Rule"))
+})?, args)
+}
+
+/// `product.pricelist.item._get_displayed_discount`, addons/product/models/product_pricelist_item.py:309-312
+pub fn product_pricelist_item___get_displayed_discount(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_displayed_discount", args);
+let mut l_self = p.required("self")?;
+let mut l_item = p.required("item")?;
+p.finish()?;
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_base)?; let c2 = rt::Value::str("standard_price"); rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::Value::tuple(vec![rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("markup")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__get_integer, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_price_markup)?))?]));
+}
+return Ok(rt::Value::tuple(vec![rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("discount")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?, rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__get_integer, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_item, "item")?, n::_price_discount)?))?]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._get_displayed_discount")
+}
+
+/// `product.pricelist.item._get_integer`, addons/product/models/product_pricelist_item.py:306-307
+pub fn product_pricelist_item___get_integer(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_integer", args);
+let mut l_self = p.required("self")?;
+let mut l_percentage = p.required("percentage")?;
+p.finish()?;
+return Ok(if { let c1 = rt::call::load(&l_percentage, "percentage")?; let c2 = rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_percentage, "percentage")?))?; rt::ops::eq(&c1, &c2)? } { rt::builtins::call(ctx, "int", rt::Args::new().pos(rt::call::load(&l_percentage, "percentage")?))? } else { rt::call::load(&l_percentage, "percentage")? });
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._get_integer")
+}
+
+/// `product.pricelist.item._get_price_label_base_str`, addons/product/models/product_pricelist_item.py:198-210
+pub fn product_pricelist_item___get_price_label_base_str(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_price_label_base_str", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_base_str = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())?;
+l_base_str = rt::Value::str("");
+if (({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base)?; let c2 = rt::Value::str("pricelist"); rt::ops::eq(&c1, &c2)? }) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base_pricelist_id)?)?)) {
+l_base_str = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base_pricelist_id)?, n::_display_name)?;
+} else if { let c3 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_base)?; let c4 = rt::Value::str("standard_price"); rt::ops::eq(&c3, &c4)? } {
+l_base_str = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("product cost")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+} else {
+l_base_str = rt::translate::told(ctx, "odoo.addons.product.models.product_pricelist_item", rt::Args::new().pos(rt::Value::str("sales price")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+}
+return Ok(rt::call::load(&l_base_str, "base_str")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._get_price_label_base_str")
+}
+
+/// `product.pricelist.item._is_applicable_for`, addons/product/models/product_pricelist_item.py:526-568
+pub fn product_pricelist_item___is_applicable_for(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_is_applicable_for", args);
+let mut l_self = p.required("self")?;
+let mut l_product = p.required("product")?;
+let mut l_qty_in_product_uom = p.required("qty_in_product_uom")?;
+p.finish()?;
+let mut l_is_product_template = rt::Value::Unbound;
+let mut l_res = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())?;
+rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::_ensure_one, rt::Args::new())?;
+l_res = rt::Value::Bool(true);
+l_is_product_template = rt::Value::Bool({ let c1 = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::__name)?; let c2 = rt::Value::str("product.template"); rt::ops::eq(&c1, &c2)? });
+if ((rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_min_quantity)?)?) && ({ let c3 = rt::call::load(&l_qty_in_product_uom, "qty_in_product_uom")?; let c4 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_min_quantity)?; rt::ops::lt(&c3, &c4)? })) {
+l_res = rt::Value::Bool(false);
+} else if { let c5 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_applied_on)?; let c6 = rt::Value::str("2_product_category"); rt::ops::eq(&c5, &c6)? } {
+if ((!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_categ_id)?)?)) || ((({ let c7 = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_categ_id)?; let c8 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_categ_id)?; !rt::ops::eq(&c7, &c8)? }) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_categ_id)?, n::_parent_path)?, n::_startswith, rt::Args::new().pos(rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_categ_id)?, n::_parent_path)?))?)?))))) {
+l_res = rt::Value::Bool(false);
+}
+} else if rt::ops::truth(&rt::call::load(&l_is_product_template, "is_product_template")?)? {
+if (({ let c9 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_applied_on)?; let c10 = rt::Value::str("1_product"); rt::ops::eq(&c9, &c10)? }) && ({ let c11 = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_id)?; let c12 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_product_tmpl_id)?, n::_id)?; !rt::ops::eq(&c11, &c12)? })) {
+l_res = rt::Value::Bool(false);
+} else if (({ let c13 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_applied_on)?; let c14 = rt::Value::str("0_product_variant"); rt::ops::eq(&c13, &c14)? }) && (!((({ let c15 = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_product_variant_count)?; let c16 = rt::Value::Int(1); rt::ops::eq(&c15, &c16)? }) && ({ let c17 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_product_variant_id)?, n::_id)?; let c18 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_product_id)?, n::_id)?; rt::ops::eq(&c17, &c18)? }))))) {
+l_res = rt::Value::Bool(false);
+}
+} else if (((({ let c19 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_applied_on)?; let c20 = rt::Value::str("1_product"); rt::ops::eq(&c19, &c20)? }) && ({ let c21 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_product_tmpl_id)?, n::_id)?; let c22 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_product_tmpl_id)?, n::_id)?; !rt::ops::eq(&c21, &c22)? }))) || ((({ let c23 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_applied_on)?; let c24 = rt::Value::str("0_product_variant"); rt::ops::eq(&c23, &c24)? }) && ({ let c25 = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_id)?; let c26 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_product_id)?, n::_id)?; !rt::ops::eq(&c25, &c26)? })))) {
+l_res = rt::Value::Bool(false);
+}
+return Ok(rt::call::load(&l_res, "res")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item._is_applicable_for")
+}
+
+/// `product.pricelist.item._name`, addons/product/models/product_pricelist_item.py:9-9
+pub fn product_pricelist_item___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("product.pricelist.item._name#208.287", |ctx| {
+Ok(rt::Value::str("product.pricelist.item"))
+})?, args)
+}
+
+/// `product.pricelist.item._order`, addons/product/models/product_pricelist_item.py:11-11
+pub fn product_pricelist_item___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+rt::ops::class_value(ctx.global("product.pricelist.item._order#208.360", |ctx| {
+Ok(rt::Value::str("applied_on, min_quantity desc, categ_id desc, id desc"))
+})?, args)
+}
+
+/// `product.pricelist.item.create`, addons/product/models/product_pricelist_item.py:479-508
+pub fn product_pricelist_item__create(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("create", args);
+let mut l_self = p.required("self")?;
+let mut l_vals_list = p.required("vals_list")?;
+p.finish()?;
+let mut l_applied_on = rt::Value::Unbound;
+let mut l_values = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_vals_list, "vals_list")?)?;
+while let Some(v2) = it1.next()? {
+l_values = v2;
+if ((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_get, rt::Args::new().pos(rt::Value::str("product_id")))?)?) && (!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_get, rt::Args::new().pos(rt::Value::str("product_tmpl_id")))?)?))) {
+{
+let v3 = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, &rt::Value::str("product.product"))?, n::_browse, rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_get, rt::Args::new().pos(rt::Value::str("product_id")))?))?, n::_product_tmpl_id)?, n::_id)?;
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("product_tmpl_id"), v3.clone())?;
+}
+}
+if !(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_get, rt::Args::new().pos(rt::Value::str("applied_on")))?)?) {
+{
+let v4 = if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_get, rt::Args::new().pos(rt::Value::str("product_id")))?)? { rt::Value::str("0_product_variant") } else { if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_get, rt::Args::new().pos(rt::Value::str("product_tmpl_id")))?)? { rt::Value::str("1_product") } else { if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_get, rt::Args::new().pos(rt::Value::str("categ_id")))?)? { rt::Value::str("2_product_category") } else { rt::Value::str("3_global") } } };
+rt::ops::setitem(ctx, &rt::call::load(&l_values, "values")?, rt::Value::str("applied_on"), v4.clone())?;
+}
+}
+l_applied_on = rt::ops::getitem(ctx, &rt::call::load(&l_values, "values")?, &rt::Value::str("applied_on"))?;
+if { let c5 = rt::call::load(&l_applied_on, "applied_on")?; let c6 = rt::Value::str("3_global"); rt::ops::eq(&c5, &c6)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_update, rt::Args::new().pos({ let mut d7 = rt::Dict::default(); d7.insert(rt::Value::str("product_id"), rt::Value::None)?; d7.insert(rt::Value::str("product_tmpl_id"), rt::Value::None)?; d7.insert(rt::Value::str("categ_id"), rt::Value::None)?; rt::Value::dict(d7) }))?;
+} else if { let c8 = rt::call::load(&l_applied_on, "applied_on")?; let c9 = rt::Value::str("2_product_category"); rt::ops::eq(&c8, &c9)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_update, rt::Args::new().pos({ let mut d10 = rt::Dict::default(); d10.insert(rt::Value::str("product_id"), rt::Value::None)?; d10.insert(rt::Value::str("product_tmpl_id"), rt::Value::None)?; rt::Value::dict(d10) }))?;
+} else if { let c11 = rt::call::load(&l_applied_on, "applied_on")?; let c12 = rt::Value::str("1_product"); rt::ops::eq(&c11, &c12)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_update, rt::Args::new().pos({ let mut d13 = rt::Dict::default(); d13.insert(rt::Value::str("product_id"), rt::Value::None)?; d13.insert(rt::Value::str("categ_id"), rt::Value::None)?; rt::Value::dict(d13) }))?;
+} else if { let c14 = rt::call::load(&l_applied_on, "applied_on")?; let c15 = rt::Value::str("0_product_variant"); rt::ops::eq(&c14, &c15)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_values, "values")?, n::_update, rt::Args::new().pos({ let mut d16 = rt::Dict::default(); d16.insert(rt::Value::str("categ_id"), rt::Value::None)?; rt::Value::dict(d16) }))?;
+}
+}
+}
+return Ok(rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "create", rt::Args::new().pos(rt::call::load(&l_vals_list, "vals_list")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, rt::call::create_multi(args)), "product.pricelist.item.create")
+}
+
+/// `product.pricelist.item.write`, addons/product/models/product_pricelist_item.py:510-522
+pub fn product_pricelist_item__write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("write", args);
+let mut l_self = p.required("self")?;
+let mut l_vals = p.required("vals")?;
+p.finish()?;
+let mut l_applied_on = rt::Value::Unbound;
+if rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, n::_get, rt::Args::new().pos(rt::Value::str("applied_on")).pos(rt::Value::Bool(false)))?)? {
+l_applied_on = rt::ops::getitem(ctx, &rt::call::load(&l_vals, "vals")?, &rt::Value::str("applied_on"))?;
+if { let c1 = rt::call::load(&l_applied_on, "applied_on")?; let c2 = rt::Value::str("3_global"); rt::ops::eq(&c1, &c2)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, n::_update, rt::Args::new().pos({ let mut d3 = rt::Dict::default(); d3.insert(rt::Value::str("product_id"), rt::Value::None)?; d3.insert(rt::Value::str("product_tmpl_id"), rt::Value::None)?; d3.insert(rt::Value::str("categ_id"), rt::Value::None)?; rt::Value::dict(d3) }))?;
+} else if { let c4 = rt::call::load(&l_applied_on, "applied_on")?; let c5 = rt::Value::str("2_product_category"); rt::ops::eq(&c4, &c5)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, n::_update, rt::Args::new().pos({ let mut d6 = rt::Dict::default(); d6.insert(rt::Value::str("product_id"), rt::Value::None)?; d6.insert(rt::Value::str("product_tmpl_id"), rt::Value::None)?; rt::Value::dict(d6) }))?;
+} else if { let c7 = rt::call::load(&l_applied_on, "applied_on")?; let c8 = rt::Value::str("1_product"); rt::ops::eq(&c7, &c8)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, n::_update, rt::Args::new().pos({ let mut d9 = rt::Dict::default(); d9.insert(rt::Value::str("product_id"), rt::Value::None)?; d9.insert(rt::Value::str("categ_id"), rt::Value::None)?; rt::Value::dict(d9) }))?;
+} else if { let c10 = rt::call::load(&l_applied_on, "applied_on")?; let c11 = rt::Value::str("0_product_variant"); rt::ops::eq(&c10, &c11)? } {
+rt::ops::call_method(ctx, &rt::call::load(&l_vals, "vals")?, n::_update, rt::Args::new().pos({ let mut d12 = rt::Dict::default(); d12.insert(rt::Value::str("categ_id"), rt::Value::None)?; rt::Value::dict(d12) }))?;
+}
+}
+return Ok(rt::ops::call_super(ctx, &rt::call::load(&l_self, "self")?, "write", rt::Args::new().pos(rt::call::load(&l_vals, "vals")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.pricelist.item.write")
+}
+
 /// `product.product._check_company_domain`, addons/product/models/product_product.py:22-22
 pub fn product_product___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._check_company_domain#205.676", |ctx| {
+rt::ops::class_value(ctx.global("product.product._check_company_domain#206.676", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -88140,7 +89027,7 @@ Ok(rt::Value::None)
 
 /// `product.product._description`, addons/product/models/product_product.py:18-18
 pub fn product_product___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._description#205.491", |ctx| {
+rt::ops::class_value(ctx.global("product.product._description#206.491", |ctx| {
 Ok(rt::Value::str("Product Variant"))
 })?, args)
 }
@@ -88156,6 +89043,20 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "product.product._filter_to_unlink")
+}
+
+/// `product.product._get_attributes_extra_price`, addons/product/models/product_product.py:1124-1127
+pub fn product_product___get_attributes_extra_price(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_attributes_extra_price", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())?;
+return Ok(rt::ops::binary(rt::ops::Op::Add, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_price_extra)?, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_context)?, n::_get, rt::Args::new().pos(rt::Value::str("no_variant_attributes_price_extra")).pos(rt::Value::Int(0)))?)?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.product._get_attributes_extra_price")
 }
 
 /// `product.product._get_filtered_sellers`, addons/product/models/product_product.py:1048-1075
@@ -88313,21 +89214,21 @@ Ok(rt::Value::None)
 
 /// `product.product._inherits`, addons/product/models/product_product.py:19-19
 pub fn product_product___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._inherits#205.528", |ctx| {
+rt::ops::class_value(ctx.global("product.product._inherits#206.528", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("product.template"), rt::Value::str("product_tmpl_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
 
 /// `product.product._name`, addons/product/models/product_product.py:17-17
 pub fn product_product___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._name#205.461", |ctx| {
+rt::ops::class_value(ctx.global("product.product._name#206.461", |ctx| {
 Ok(rt::Value::str("product.product"))
 })?, args)
 }
 
 /// `product.product._order`, addons/product/models/product_product.py:21-21
 pub fn product_product___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.product._order#205.638", |ctx| {
+rt::ops::class_value(ctx.global("product.product._order#206.638", |ctx| {
 Ok(rt::Value::str("default_code, name, id"))
 })?, args)
 }
@@ -88353,6 +89254,58 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "product.product._prepare_sellers")
+}
+
+/// `product.product._price_compute`, addons/product/models/product_product.py:1129-1159
+pub fn product_product___price_compute(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_price_compute", args);
+let mut l_self = p.required("self")?;
+let mut l_price_type = p.required("price_type")?;
+let mut l_uom = p.optional("uom")?.unwrap_or(rt::Value::None);
+let mut l_currency = p.optional("currency")?.unwrap_or(rt::Value::None);
+let mut l_company = p.optional("company")?.unwrap_or(rt::Value::None);
+let mut l_date = p.optional("date")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l_price = rt::Value::Unbound;
+let mut l_price_currency = rt::Value::Unbound;
+let mut l_prices = rt::Value::Unbound;
+let mut l_product = rt::Value::Unbound;
+l_company = { let b1 = rt::call::load(&l_company, "company")?; if rt::ops::truth(&b1)? { b1 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_company)? } };
+l_date = { let b2 = rt::call::load(&l_date, "date")?; if rt::ops::truth(&b2)? { b2 } else { rt::builtins::call(ctx, "odoo.fields.Date.context_today", rt::Args::new().pos(rt::call::load(&l_self, "self")?))? } };
+l_self = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_with_company, rt::Args::new().pos(rt::call::load(&l_company, "company")?))?;
+if { let c3 = rt::call::load(&l_price_type, "price_type")?; let c4 = rt::Value::str("standard_price"); rt::ops::eq(&c3, &c4)? } {
+l_self = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_sudo, rt::Args::new())?;
+}
+l_prices = rt::builtins::call(ctx, "dict.fromkeys", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_ids)?).pos(rt::Value::Float(0.0f64)))?;
+{
+let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v6) = it5.next()? {
+l_product = v6;
+l_price = { let b7 = rt::ops::getitem(ctx, &rt::call::load(&l_product, "product")?, &rt::call::load(&l_price_type, "price_type")?)?; if rt::ops::truth(&b7)? { b7 } else { rt::Value::Float(0.0f64) } };
+l_price_currency = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_currency_id)?;
+if { let c8 = rt::call::load(&l_price_type, "price_type")?; let c9 = rt::Value::str("standard_price"); rt::ops::eq(&c8, &c9)? } {
+l_price_currency = rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_cost_currency_id)?;
+} else if { let c10 = rt::call::load(&l_price_type, "price_type")?; let c11 = rt::Value::str("list_price"); rt::ops::eq(&c10, &c11)? } {
+l_price = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_price, "price")?, &rt::ops::call_method(ctx, &rt::call::load(&l_product, "product")?, n::__get_attributes_extra_price, rt::Args::new())?)?;
+}
+if rt::ops::truth(&rt::call::load(&l_uom, "uom")?)? {
+l_price = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_uom_id)?, n::__compute_price, rt::Args::new().pos(rt::call::load(&l_price, "price")?).pos(rt::call::load(&l_uom, "uom")?))?;
+}
+if rt::ops::truth(&rt::call::load(&l_currency, "currency")?)? {
+l_price = rt::ops::call_method(ctx, &rt::call::load(&l_price_currency, "price_currency")?, n::__convert, rt::Args::new().pos(rt::call::load(&l_price, "price")?).pos(rt::call::load(&l_currency, "currency")?).pos(rt::call::load(&l_company, "company")?).pos(rt::call::load(&l_date, "date")?))?;
+}
+{
+let v12 = rt::call::load(&l_price, "price")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_prices, "prices")?, rt::ops::attr(ctx, &rt::call::load(&l_product, "product")?, n::_id)?, v12.clone())?;
+}
+}
+}
+return Ok(rt::call::load(&l_prices, "prices")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.product._price_compute")
 }
 
 /// `product.product._search`, addons/product/models/product_product.py:819-824
@@ -88569,6 +89522,29 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "product.product._update_uom")
+}
+
+/// `product.product.action_archive`, addons/product/models/product_product.py:708-714
+pub fn product_product__action_archive(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("action_archive", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_records = rt::Value::Unbound;
+l_records = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_filtered, rt::Args::new().pos(rt::Value::str("active")))?;
+self::base__action_archive(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?;
+rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_records, "records")?, n::_product_tmpl_id)?, n::_filtered, rt::Args::new().pos({
+rt::func("<lambda>", move |ctx, args| {
+let mut p = rt::Params::new("<lambda>", args);
+let mut l_product_tmpl = p.required("product_tmpl")?;
+p.finish()?;
+Ok({ let b1 = rt::ops::attr(ctx, &rt::call::load(&l_product_tmpl, "product_tmpl")?, n::_active)?; if !rt::ops::truth(&b1)? { b1 } else { rt::Value::Bool(!(rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_product_tmpl, "product_tmpl")?, n::_product_variant_ids)?)?)) } })
+})
+}))?, n::_action_archive, rt::Args::new())?;
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.product.action_archive")
 }
 
 /// `product.product.action_unarchive`, addons/product/models/product_product.py:716-722
@@ -88865,7 +89841,7 @@ Ok(rt::Value::None)
 
 /// `product.supplierinfo._description`, addons/product/models/product_supplierinfo.py:9-9
 pub fn product_supplierinfo___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._description#158.222", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._description#159.222", |ctx| {
 Ok(rt::Value::str("Supplier Pricelist"))
 })?, args)
 }
@@ -88899,21 +89875,21 @@ Ok(rt::Value::None)
 
 /// `product.supplierinfo._name`, addons/product/models/product_supplierinfo.py:8-8
 pub fn product_supplierinfo___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._name#158.187", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._name#159.187", |ctx| {
 Ok(rt::Value::str("product.supplierinfo"))
 })?, args)
 }
 
 /// `product.supplierinfo._order`, addons/product/models/product_supplierinfo.py:10-10
 pub fn product_supplierinfo___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._order#158.262", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._order#159.262", |ctx| {
 Ok(rt::Value::str("sequence, min_qty DESC, price, id"))
 })?, args)
 }
 
 /// `product.supplierinfo._rec_name`, addons/product/models/product_supplierinfo.py:11-11
 pub fn product_supplierinfo___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.supplierinfo._rec_name#158.311", |ctx| {
+rt::ops::class_value(ctx.global("product.supplierinfo._rec_name#159.311", |ctx| {
 Ok(rt::Value::str("partner_id"))
 })?, args)
 }
@@ -88976,9 +89952,22 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "product.supplierinfo.write")
 }
 
+/// `product.template._base_domain_item_ids`, addons/product/models/product_template.py:192-202
+pub fn product_template___base_domain_item_ids(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_base_domain_item_ids", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::Value::list(vec![rt::Value::str("|"), rt::Value::tuple(vec![rt::Value::str("pricelist_id"), rt::Value::str("="), rt::Value::Bool(false)]), rt::Value::tuple(vec![rt::Value::str("pricelist_id.active"), rt::Value::str("="), rt::Value::Bool(true)]), rt::Value::str("|"), rt::Value::str("|"), rt::Value::tuple(vec![rt::Value::str("product_tmpl_id.active"), rt::Value::str("="), rt::Value::Bool(false)]), rt::Value::tuple(vec![rt::Value::str("product_id"), rt::Value::str("="), rt::Value::Bool(false)]), rt::Value::tuple(vec![rt::Value::str("product_id.active"), rt::Value::str("="), rt::Value::Bool(true)])]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._base_domain_item_ids")
+}
+
 /// `product.template._check_company_domain`, addons/product/models/product_template.py:24-24
 pub fn product_template___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._check_company_domain#201.701", |ctx| {
+rt::ops::class_value(ctx.global("product.template._check_company_domain#202.701", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -89193,6 +90182,33 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "product.template._compute_is_product_variant")
+}
+
+/// `product.template._compute_product_tooltip`, addons/product/models/product_template.py:453-457
+pub fn product_template___compute_product_tooltip(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_product_tooltip", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_template = rt::Value::Unbound;
+{
+let v1 = rt::Value::Bool(false);
+rt::ops::setattr(ctx, &rt::call::load(&l_self, "self")?, &n::_product_tooltip, v1.clone())?;
+}
+{
+let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v3) = it2.next()? {
+l_template = v3;
+{
+let v4 = rt::ops::call_method(ctx, &rt::call::load(&l_template, "template")?, n::__prepare_tooltip, rt::Args::new())?;
+rt::ops::setattr(ctx, &rt::call::load(&l_template, "template")?, &n::_product_tooltip, v4.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._compute_product_tooltip")
 }
 
 /// `product.template._compute_product_variant_count`, addons/product/models/product_template.py:421-424
@@ -89536,9 +90552,22 @@ pub fn product_template___create_variant_ids(_ctx: &rt::Ctx, _args: rt::Args) ->
 
 /// `product.template._description`, addons/product/models/product_template.py:21-21
 pub fn product_template___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._description#201.603", |ctx| {
+rt::ops::class_value(ctx.global("product.template._description#202.603", |ctx| {
 Ok(rt::Value::str("Product"))
 })?, args)
+}
+
+/// `product.template._domain_pricelist_rule_ids`, addons/product/models/product_template.py:204-205
+pub fn product_template___domain_pricelist_rule_ids(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_domain_pricelist_rule_ids", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+return Ok(rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::__base_domain_item_ids, rt::Args::new())?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._domain_pricelist_rule_ids")
 }
 
 /// `product.template._filter_combinations_impossible_by_config`, addons/product/models/product_template.py:1085-1120
@@ -89694,6 +90723,20 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "product.template._force_default_tax")
+}
+
+/// `product.template._get_attributes_extra_price`, addons/product/models/product_template.py:741-744
+pub fn product_template___get_attributes_extra_price(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_get_attributes_extra_price", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())?;
+return Ok(rt::builtins::call(ctx, "sum", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_context)?, n::_get, rt::Args::new().pos(rt::Value::str("current_attributes_price_extra")).pos(rt::Value::list(vec![])))?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._get_attributes_extra_price")
 }
 
 /// `product.template._get_category_account`, addons/account/models/product.py:83-94
@@ -90102,16 +91145,122 @@ Ok(rt::Value::None)
 
 /// `product.template._name`, addons/product/models/product_template.py:19-19
 pub fn product_template___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._name#201.503", |ctx| {
+rt::ops::class_value(ctx.global("product.template._name#202.503", |ctx| {
 Ok(rt::Value::str("product.template"))
 })?, args)
 }
 
 /// `product.template._order`, addons/product/models/product_template.py:22-22
 pub fn product_template___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template._order#201.632", |ctx| {
+rt::ops::class_value(ctx.global("product.template._order#202.632", |ctx| {
 Ok(rt::Value::str("is_favorite desc, name"))
 })?, args)
+}
+
+/// `product.template._prepare_tooltip`, addons/product/models/product_template.py:459-466
+pub fn product_template___prepare_tooltip(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_prepare_tooltip", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_tooltip = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())?;
+l_tooltip = rt::Value::str("");
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_type)?; let c2 = rt::Value::str("combo"); rt::ops::eq(&c1, &c2)? } {
+l_tooltip = rt::translate::told(ctx, "odoo.addons.product.models.product_template", rt::Args::new().pos(rt::Value::str("Combos allow to choose one product amongst a selection of choices per category.")), [rt::Value::Unbound, rt::Value::Unbound, l_self.clone()])?;
+}
+return Ok(rt::call::load(&l_tooltip, "tooltip")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._prepare_tooltip")
+}
+
+/// `product.template._price_compute`, addons/product/models/product_template.py:746-777
+pub fn product_template___price_compute(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_price_compute", args);
+let mut l_self = p.required("self")?;
+let mut l_price_type = p.required("price_type")?;
+let mut l_uom = p.optional("uom")?.unwrap_or(rt::Value::None);
+let mut l_currency = p.optional("currency")?.unwrap_or(rt::Value::None);
+let mut l_company = p.optional("company")?.unwrap_or(rt::Value::None);
+let mut l_date = p.optional("date")?.unwrap_or(rt::Value::Bool(false));
+p.finish()?;
+let mut l_price = rt::Value::Unbound;
+let mut l_price_currency = rt::Value::Unbound;
+let mut l_prices = rt::Value::Unbound;
+let mut l_template = rt::Value::Unbound;
+l_company = { let b1 = rt::call::load(&l_company, "company")?; if rt::ops::truth(&b1)? { b1 } else { rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, n::_company)? } };
+l_date = { let b2 = rt::call::load(&l_date, "date")?; if rt::ops::truth(&b2)? { b2 } else { rt::builtins::call(ctx, "odoo.fields.Date.context_today", rt::Args::new().pos(rt::call::load(&l_self, "self")?))? } };
+l_self = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_with_company, rt::Args::new().pos(rt::call::load(&l_company, "company")?))?;
+if { let c3 = rt::call::load(&l_price_type, "price_type")?; let c4 = rt::Value::str("standard_price"); rt::ops::eq(&c3, &c4)? } {
+l_self = rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_sudo, rt::Args::new())?;
+}
+l_prices = rt::builtins::call(ctx, "dict.fromkeys", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_ids)?).pos(rt::Value::Float(0.0f64)))?;
+{
+let mut it5 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v6) = it5.next()? {
+l_template = v6;
+l_price = { let b7 = rt::ops::getitem(ctx, &rt::call::load(&l_template, "template")?, &rt::call::load(&l_price_type, "price_type")?)?; if rt::ops::truth(&b7)? { b7 } else { rt::Value::Float(0.0f64) } };
+l_price_currency = rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, n::_currency_id)?;
+if { let c8 = rt::call::load(&l_price_type, "price_type")?; let c9 = rt::Value::str("standard_price"); rt::ops::eq(&c8, &c9)? } {
+if ((!(rt::ops::truth(&rt::call::load(&l_price, "price")?)?)) && (rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, n::_product_variant_ids)?)?)) {
+l_price = rt::ops::attr(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, n::_product_variant_ids)?, &rt::Value::Int(0))?, n::_standard_price)?;
+}
+l_price_currency = rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, n::_cost_currency_id)?;
+} else if { let c10 = rt::call::load(&l_price_type, "price_type")?; let c11 = rt::Value::str("list_price"); rt::ops::eq(&c10, &c11)? } {
+l_price = rt::ops::inplace(rt::ops::Op::Add, &rt::call::load(&l_price, "price")?, &rt::ops::call_method(ctx, &rt::call::load(&l_template, "template")?, n::__get_attributes_extra_price, rt::Args::new())?)?;
+}
+if rt::ops::truth(&rt::call::load(&l_uom, "uom")?)? {
+l_price = rt::ops::call_method(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, n::_uom_id)?, n::__compute_price, rt::Args::new().pos(rt::call::load(&l_price, "price")?).pos(rt::call::load(&l_uom, "uom")?))?;
+}
+if rt::ops::truth(&rt::call::load(&l_currency, "currency")?)? {
+l_price = rt::ops::call_method(ctx, &rt::call::load(&l_price_currency, "price_currency")?, n::__convert, rt::Args::new().pos(rt::call::load(&l_price, "price")?).pos(rt::call::load(&l_currency, "currency")?).pos(rt::call::load(&l_company, "company")?).pos(rt::call::load(&l_date, "date")?))?;
+}
+{
+let v12 = rt::call::load(&l_price, "price")?;
+rt::ops::setitem(ctx, &rt::call::load(&l_prices, "prices")?, rt::ops::attr(ctx, &rt::call::load(&l_template, "template")?, n::_id)?, v12.clone())?;
+}
+}
+}
+return Ok(rt::call::load(&l_prices, "prices")?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._price_compute")
+}
+
+/// `product.template._search_barcode`, addons/product/models/product_template.py:353-357
+pub fn product_template___search_barcode(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_search_barcode", args);
+let mut l_self = p.required("self")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+let mut l_subquery = rt::Value::Unbound;
+l_subquery = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_with_context, rt::Args::new().kw("active_test", rt::Value::Bool(false)))?, n::__search, rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("product_variant_ids.barcode"), rt::call::load(&l_operator, "operator")?, rt::call::load(&l_value, "value")?])])))?;
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("id"), rt::Value::str("in"), rt::call::load(&l_subquery, "subquery")?])]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._search_barcode")
+}
+
+/// `product.template._search_standard_price`, addons/product/models/product_template.py:329-330
+pub fn product_template___search_standard_price(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_search_standard_price", args);
+let mut l_self = p.required("self")?;
+let mut l_operator = p.required("operator")?;
+let mut l_value = p.required("value")?;
+p.finish()?;
+return Ok(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("product_variant_ids.standard_price"), rt::call::load(&l_operator, "operator")?, rt::call::load(&l_value, "value")?])]));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template._search_standard_price")
 }
 
 /// `product.template.copy`, addons/product/models/product_template.py:625-635
@@ -90409,9 +91558,32 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "product.template.write")
 }
 
+/// `product.template.attribute.line._compute_value_count`, addons/product/models/product_template_attribute_line.py:44-47
+pub fn product_template_attribute_line___compute_value_count(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_compute_value_count", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_record = rt::Value::Unbound;
+{
+let mut it1 = rt::builtins::iterate(ctx, &rt::call::load(&l_self, "self")?)?;
+while let Some(v2) = it1.next()? {
+l_record = v2;
+{
+let v3 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_record, "record")?, n::_value_ids)?))?;
+rt::ops::setattr(ctx, &rt::call::load(&l_record, "record")?, &n::_value_count, v3.clone())?;
+}
+}
+}
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template.attribute.line._compute_value_count")
+}
+
 /// `product.template.attribute.line._description`, addons/product/models/product_template_attribute_line.py:15-15
 pub fn product_template_attribute_line___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._description#208.581", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._description#211.581", |ctx| {
 Ok(rt::Value::str("Product Template Attribute Line"))
 })?, args)
 }
@@ -90432,28 +91604,28 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.line._name`, addons/product/models/product_template_attribute_line.py:12-12
 pub fn product_template_attribute_line___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._name#208.450", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._name#211.450", |ctx| {
 Ok(rt::Value::str("product.template.attribute.line"))
 })?, args)
 }
 
 /// `product.template.attribute.line._order`, addons/product/models/product_template_attribute_line.py:16-16
 pub fn product_template_attribute_line___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._order#208.634", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._order#211.634", |ctx| {
 Ok(rt::Value::str("sequence, attribute_id, id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_name`, addons/product/models/product_template_attribute_line.py:13-13
 pub fn product_template_attribute_line___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#208.496", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_name#211.496", |ctx| {
 Ok(rt::Value::str("attribute_id"))
 })?, args)
 }
 
 /// `product.template.attribute.line._rec_names_search`, addons/product/models/product_template_attribute_line.py:14-14
 pub fn product_template_attribute_line___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#208.527", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.line._rec_names_search#211.527", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("attribute_id"), rt::Value::str("value_ids")]))
 })?, args)
 }
@@ -90700,7 +91872,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._description`, addons/product/models/product_template_attribute_value.py:16-16
 pub fn product_template_attribute_value___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._description#209.507", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._description#212.507", |ctx| {
 Ok(rt::Value::str("Product Template Attribute Value"))
 })?, args)
 }
@@ -90763,14 +91935,33 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "product.template.attribute.value._ids2str")
 }
 
-/// `product.template.attribute.value._is_from_single_value_line`, addons/product/models/product_template_attribute_value.py:203-212. Not lowered.
-pub fn product_template_attribute_value___is_from_single_value_line(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
-    rt::call::not_lowered("product.template.attribute.value._is_from_single_value_line: generator_not_declared_eager (product.template.attribute.value._is_from_single_value_line.<genexpr>) at addons/product/models/product_template_attribute_value.py:210")
+/// `product.template.attribute.value._is_from_single_value_line`, addons/product/models/product_template_attribute_value.py:203-212
+pub fn product_template_attribute_value___is_from_single_value_line(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("_is_from_single_value_line", args);
+let mut l_self = p.required("self")?;
+let mut l_only_active = p.optional("only_active")?.unwrap_or(rt::Value::Bool(true));
+p.finish()?;
+let mut l_active_values = rt::Value::Unbound;
+let mut l_all_values = rt::Value::Unbound;
+rt::ops::call_method(ctx, &rt::call::load(&l_self, "self")?, n::_ensure_one, rt::Args::new())?;
+l_all_values = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_attribute_line_id)?, n::_product_template_value_ids)?;
+if rt::ops::truth(&rt::call::load(&l_only_active, "only_active")?)? {
+l_active_values = { let mut x1: Vec<rt::Value> = Vec::new(); let mut it2 = rt::builtins::iterate(ctx, &rt::call::load(&l_all_values, "all_values")?)?; let mut l_v = rt::Value::Unbound;
+while let Some(v3) = it2.next()? { l_v = v3;
+if rt::ops::truth(&rt::ops::attr(ctx, &rt::call::load(&l_v, "v")?, n::_ptav_active)?)? { x1.push(rt::call::load(&l_v, "v")?); } } rt::generator(x1) };
+return Ok(rt::Value::Bool({ let c4 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::builtins::call(ctx, "list", rt::Args::new().pos(rt::builtins::call(ctx, "itertools.islice", rt::Args::new().pos(rt::call::load(&l_active_values, "active_values")?).pos(rt::Value::Int(2)))?))?))?; let c5 = rt::Value::Int(1); rt::ops::eq(&c4, &c5)? }));
+}
+return Ok(rt::Value::Bool({ let c6 = rt::builtins::call(ctx, "len", rt::Args::new().pos(rt::call::load(&l_all_values, "all_values")?))?; let c7 = rt::Value::Int(1); rt::ops::eq(&c6, &c7)? }));
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "product.template.attribute.value._is_from_single_value_line")
 }
 
 /// `product.template.attribute.value._name`, addons/product/models/product_template_attribute_value.py:15-15
 pub fn product_template_attribute_value___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._name#209.460", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._name#212.460", |ctx| {
 Ok(rt::Value::str("product.template.attribute.value"))
 })?, args)
 }
@@ -90797,7 +91988,7 @@ Ok(rt::Value::None)
 
 /// `product.template.attribute.value._order`, addons/product/models/product_template_attribute_value.py:17-17
 pub fn product_template_attribute_value___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("product.template.attribute.value._order#209.561", |ctx| {
+rt::ops::class_value(ctx.global("product.template.attribute.value._order#212.561", |ctx| {
 Ok(rt::Value::str("attribute_line_id, product_attribute_value_id, id"))
 })?, args)
 }
@@ -90895,7 +92086,7 @@ Ok(rt::Value::None)
 
 /// `report.account.report_invoice._description`, addons/account/report/account_invoice_report.py:175-175
 pub fn report_account_report_invoice___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("report.account.report_invoice._description#55.9860", |ctx| {
+rt::ops::class_value(ctx.global("report.account.report_invoice._description#56.9860", |ctx| {
 Ok(rt::Value::str("Account report without payment lines"))
 })?, args)
 }
@@ -90938,14 +92129,14 @@ Ok(rt::Value::None)
 
 /// `report.account.report_invoice._name`, addons/account/report/account_invoice_report.py:174-174
 pub fn report_account_report_invoice___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("report.account.report_invoice._name#55.9816", |ctx| {
+rt::ops::class_value(ctx.global("report.account.report_invoice._name#56.9816", |ctx| {
 Ok(rt::Value::str("report.account.report_invoice"))
 })?, args)
 }
 
 /// `report.account.report_invoice_with_payments._description`, addons/account/report/account_invoice_report.py:198-198
 pub fn report_account_report_invoice_with_payments___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("report.account.report_invoice_with_payments._description#55.10632", |ctx| {
+rt::ops::class_value(ctx.global("report.account.report_invoice_with_payments._description#56.10632", |ctx| {
 Ok(rt::Value::str("Account report with payment lines"))
 })?, args)
 }
@@ -90973,7 +92164,7 @@ Ok(rt::Value::None)
 
 /// `report.account.report_invoice_with_payments._name`, addons/account/report/account_invoice_report.py:197-197
 pub fn report_account_report_invoice_with_payments___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("report.account.report_invoice_with_payments._name#55.10574", |ctx| {
+rt::ops::class_value(ctx.global("report.account.report_invoice_with_payments._name#56.10574", |ctx| {
 Ok(rt::Value::str("report.account.report_invoice_with_payments"))
 })?, args)
 }
@@ -91037,42 +92228,42 @@ Ok(rt::Value::None)
 
 /// `report.paperformat._description`, odoo/addons/base/models/report_paperformat.py:167-167
 pub fn report_paperformat___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("report.paperformat._description#51.4353", |ctx| {
+rt::ops::class_value(ctx.global("report.paperformat._description#52.4353", |ctx| {
 Ok(rt::Value::str("Paper Format Config"))
 })?, args)
 }
 
 /// `report.paperformat._name`, odoo/addons/base/models/report_paperformat.py:166-166
 pub fn report_paperformat___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("report.paperformat._name#51.4320", |ctx| {
+rt::ops::class_value(ctx.global("report.paperformat._name#52.4320", |ctx| {
 Ok(rt::Value::str("report.paperformat"))
 })?, args)
 }
 
 /// `res.bank._description`, odoo/addons/base/models/res_bank.py:18-18
 pub fn res_bank___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._description#146.355", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._description#147.355", |ctx| {
 Ok(rt::Value::str("Bank"))
 })?, args)
 }
 
 /// `res.bank._name`, odoo/addons/base/models/res_bank.py:17-17
 pub fn res_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._name#146.332", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._name#147.332", |ctx| {
 Ok(rt::Value::str("res.bank"))
 })?, args)
 }
 
 /// `res.bank._order`, odoo/addons/base/models/res_bank.py:19-19
 pub fn res_bank___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._order#146.381", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._order#147.381", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.bank._rec_names_search`, odoo/addons/base/models/res_bank.py:20-20
 pub fn res_bank___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.bank._rec_names_search#146.405", |ctx| {
+rt::ops::class_value(ctx.global("res.bank._rec_names_search#147.405", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("bic")]))
 })?, args)
 }
@@ -92268,7 +93459,7 @@ Ok(rt::Value::None)
 
 /// `res.company._description`, odoo/addons/base/models/res_company.py:33-33
 pub fn res_company___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._description#112.880", |ctx| {
+rt::ops::class_value(ctx.global("res.company._description#113.880", |ctx| {
 Ok(rt::Value::str("Companies"))
 })?, args)
 }
@@ -92943,7 +94134,7 @@ Ok(rt::Value::None)
 
 /// `res.company._name`, odoo/addons/base/models/res_company.py:32-32
 pub fn res_company___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._name#112.854", |ctx| {
+rt::ops::class_value(ctx.global("res.company._name#113.854", |ctx| {
 Ok(rt::Value::str("res.company"))
 })?, args)
 }
@@ -92953,21 +94144,21 @@ pub fn res_company___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::res_company___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("res.company._name#168.2105", |ctx| {
+rt::ops::class_value(ctx.global("res.company._name#169.2105", |ctx| {
 Ok(rt::Value::str("res.company"))
 })?, args)
 }
 
 /// `res.company._order`, odoo/addons/base/models/res_company.py:34-34
 pub fn res_company___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._order#112.911", |ctx| {
+rt::ops::class_value(ctx.global("res.company._order#113.911", |ctx| {
 Ok(rt::Value::str("sequence, name"))
 })?, args)
 }
 
 /// `res.company._parent_store`, odoo/addons/base/models/res_company.py:36-36
 pub fn res_company___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.company._parent_store#112.1007", |ctx| {
+rt::ops::class_value(ctx.global("res.company._parent_store#113.1007", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -93326,28 +94517,28 @@ Ok(rt::Value::None)
 
 /// `res.country._description`, odoo/addons/base/models/res_country.py:34-34
 pub fn res_country___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._description#202.674", |ctx| {
+rt::ops::class_value(ctx.global("res.country._description#203.674", |ctx| {
 Ok(rt::Value::str("Country"))
 })?, args)
 }
 
 /// `res.country._name`, odoo/addons/base/models/res_country.py:33-33
 pub fn res_country___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._name#202.648", |ctx| {
+rt::ops::class_value(ctx.global("res.country._name#203.648", |ctx| {
 Ok(rt::Value::str("res.country"))
 })?, args)
 }
 
 /// `res.country._order`, odoo/addons/base/models/res_country.py:35-35
 pub fn res_country___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._order#202.703", |ctx| {
+rt::ops::class_value(ctx.global("res.country._order#203.703", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.country._rec_names_search`, odoo/addons/base/models/res_country.py:36-36
 pub fn res_country___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country._rec_names_search#202.727", |ctx| {
+rt::ops::class_value(ctx.global("res.country._rec_names_search#203.727", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -93424,14 +94615,14 @@ Ok(rt::Value::None)
 
 /// `res.country.group._description`, odoo/addons/base/models/res_country.py:183-183
 pub fn res_country_group___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._description#202.7704", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._description#203.7704", |ctx| {
 Ok(rt::Value::str("Country Group"))
 })?, args)
 }
 
 /// `res.country.group._name`, odoo/addons/base/models/res_country.py:182-182
 pub fn res_country_group___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.group._name#202.7672", |ctx| {
+rt::ops::class_value(ctx.global("res.country.group._name#203.7672", |ctx| {
 Ok(rt::Value::str("res.country.group"))
 })?, args)
 }
@@ -93520,28 +94711,28 @@ Ok(rt::Value::None)
 
 /// `res.country.state._description`, odoo/addons/base/models/res_country.py:210-210
 pub fn res_country_state___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._description#202.8571", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._description#203.8571", |ctx| {
 Ok(rt::Value::str("Country state"))
 })?, args)
 }
 
 /// `res.country.state._name`, odoo/addons/base/models/res_country.py:209-209
 pub fn res_country_state___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._name#202.8539", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._name#203.8539", |ctx| {
 Ok(rt::Value::str("res.country.state"))
 })?, args)
 }
 
 /// `res.country.state._order`, odoo/addons/base/models/res_country.py:211-211
 pub fn res_country_state___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._order#202.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._order#203.8606", |ctx| {
 Ok(rt::Value::str("code, id"))
 })?, args)
 }
 
 /// `res.country.state._rec_names_search`, odoo/addons/base/models/res_country.py:212-212
 pub fn res_country_state___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.country.state._rec_names_search#202.8630", |ctx| {
+rt::ops::class_value(ctx.global("res.country.state._rec_names_search#203.8630", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("code")]))
 })?, args)
 }
@@ -93736,7 +94927,7 @@ Ok(rt::Value::None)
 
 /// `res.currency._description`, odoo/addons/base/models/res_currency.py:22-22
 pub fn res_currency___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._description#151.597", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._description#152.597", |ctx| {
 Ok(rt::Value::str("Currency"))
 })?, args)
 }
@@ -93853,21 +95044,21 @@ Ok(rt::Value::None)
 
 /// `res.currency._name`, odoo/addons/base/models/res_currency.py:21-21
 pub fn res_currency___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._name#151.570", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._name#152.570", |ctx| {
 Ok(rt::Value::str("res.currency"))
 })?, args)
 }
 
 /// `res.currency._order`, odoo/addons/base/models/res_currency.py:24-24
 pub fn res_currency___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._order#151.673", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._order#152.673", |ctx| {
 Ok(rt::Value::str("active desc, name"))
 })?, args)
 }
 
 /// `res.currency._rec_names_search`, odoo/addons/base/models/res_currency.py:23-23
 pub fn res_currency___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency._rec_names_search#151.627", |ctx| {
+rt::ops::class_value(ctx.global("res.currency._rec_names_search#152.627", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("full_name")]))
 })?, args)
 }
@@ -93940,7 +95131,7 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._check_company_domain`, odoo/addons/base/models/res_currency.py:351-351
 pub fn res_currency_rate___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._check_company_domain#151.16691", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._check_company_domain#152.16691", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -94026,7 +95217,7 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._description`, odoo/addons/base/models/res_currency.py:348-348
 pub fn res_currency_rate___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._description#151.16586", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._description#152.16586", |ctx| {
 Ok(rt::Value::str("Currency Rate"))
 })?, args)
 }
@@ -94186,21 +95377,21 @@ Ok(rt::Value::None)
 
 /// `res.currency.rate._name`, odoo/addons/base/models/res_currency.py:347-347
 pub fn res_currency_rate___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._name#151.16554", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._name#152.16554", |ctx| {
 Ok(rt::Value::str("res.currency.rate"))
 })?, args)
 }
 
 /// `res.currency.rate._order`, odoo/addons/base/models/res_currency.py:350-350
 pub fn res_currency_rate___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._order#151.16662", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._order#152.16662", |ctx| {
 Ok(rt::Value::str("name desc, id"))
 })?, args)
 }
 
 /// `res.currency.rate._rec_names_search`, odoo/addons/base/models/res_currency.py:349-349
 pub fn res_currency_rate___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.currency.rate._rec_names_search#151.16621", |ctx| {
+rt::ops::class_value(ctx.global("res.currency.rate._rec_names_search#152.16621", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("name"), rt::Value::str("rate")]))
 })?, args)
 }
@@ -94530,7 +95721,7 @@ Ok(rt::Value::None)
 
 /// `res.groups._description`, odoo/addons/base/models/res_groups.py:11-11
 pub fn res_groups___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._description#113.315", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._description#114.315", |ctx| {
 Ok(rt::Value::str("Access Groups"))
 })?, args)
 }
@@ -94640,21 +95831,21 @@ Ok(rt::Value::None)
 
 /// `res.groups._name`, odoo/addons/base/models/res_groups.py:10-10
 pub fn res_groups___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._name#113.290", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._name#114.290", |ctx| {
 Ok(rt::Value::str("res.groups"))
 })?, args)
 }
 
 /// `res.groups._order`, odoo/addons/base/models/res_groups.py:14-14
 pub fn res_groups___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._order#113.411", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._order#114.411", |ctx| {
 Ok(rt::Value::str("privilege_id, sequence, name, id"))
 })?, args)
 }
 
 /// `res.groups._rec_name`, odoo/addons/base/models/res_groups.py:12-12
 pub fn res_groups___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.groups._rec_name#113.350", |ctx| {
+rt::ops::class_value(ctx.global("res.groups._rec_name#114.350", |ctx| {
 Ok(rt::Value::str("full_name"))
 })?, args)
 }
@@ -94970,7 +96161,7 @@ Ok(rt::Value::None)
 
 /// `res.lang._description`, odoo/addons/base/models/res_lang.py:59-59
 pub fn res_lang___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._description#148.1624", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._description#149.1624", |ctx| {
 Ok(rt::Value::str("Languages"))
 })?, args)
 }
@@ -95063,14 +96254,14 @@ Ok(rt::Value::None)
 
 /// `res.lang._name`, odoo/addons/base/models/res_lang.py:58-58
 pub fn res_lang___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._name#148.1601", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._name#149.1601", |ctx| {
 Ok(rt::Value::str("res.lang"))
 })?, args)
 }
 
 /// `res.lang._order`, odoo/addons/base/models/res_lang.py:60-60
 pub fn res_lang___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.lang._order#148.1655", |ctx| {
+rt::ops::class_value(ctx.global("res.lang._order#149.1655", |ctx| {
 Ok(rt::Value::str("active desc,name"))
 })?, args)
 }
@@ -95416,7 +96607,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._check_company_domain`, odoo/addons/base/models/res_partner.py:192-192
 pub fn res_partner___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._check_company_domain#150.8862", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._check_company_domain#151.8862", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -95473,7 +96664,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._complete_name_displayed_types`, odoo/addons/base/models/res_partner.py:195-195
 pub fn res_partner___complete_name_displayed_types_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._complete_name_displayed_types#150.9018", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._complete_name_displayed_types#151.9018", |ctx| {
 Ok(rt::Value::tuple(vec![rt::Value::str("invoice"), rt::Value::str("delivery"), rt::Value::str("other")]))
 })?, args)
 }
@@ -97102,7 +98293,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._description`, odoo/addons/base/models/res_partner.py:186-186
 pub fn res_partner___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._description#150.8459", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._description#151.8459", |ctx| {
 Ok(rt::Value::str("Contact"))
 })?, args)
 }
@@ -97886,7 +99077,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._mail_flat_thread`, addons/mail/models/res_partner.py:17-17
 pub fn res_partner___mail_flat_thread_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._mail_flat_thread#129.626", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._mail_flat_thread#130.626", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -97909,14 +99100,14 @@ Ok(rt::Value::None)
 
 /// `res.partner._name`, odoo/addons/base/models/res_partner.py:185-185
 pub fn res_partner___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._name#150.8433", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._name#151.8433", |ctx| {
 Ok(rt::Value::str("res.partner"))
 })?, args)
 }
 
 /// `res.partner._order`, odoo/addons/base/models/res_partner.py:188-188
 pub fn res_partner___order_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._order#150.8606", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._order#151.8606", |ctx| {
 Ok(rt::Value::str("complete_name ASC, id DESC"))
 })?, args)
 }
@@ -98132,7 +99323,7 @@ Ok(rt::Value::None)
 
 /// `res.partner._rec_names_search`, odoo/addons/base/models/res_partner.py:189-189
 pub fn res_partner___rec_names_search_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner._rec_names_search#150.8648", |ctx| {
+rt::ops::class_value(ctx.global("res.partner._rec_names_search#151.8648", |ctx| {
 Ok(rt::Value::list(vec![rt::Value::str("complete_name"), rt::Value::str("email"), rt::Value::str("ref"), rt::Value::str("vat"), rt::Value::str("company_registry")]))
 })?, args)
 }
@@ -98543,7 +99734,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._check_company_domain`, odoo/addons/base/models/res_bank.py:78-78
 pub fn res_partner_bank___check_company_domain_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._check_company_domain#146.2423", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._check_company_domain#147.2423", |ctx| {
 Ok(ctx.global("odoo.models.check_company_domain_parent_of", |_| Ok(rt::func("odoo.models.check_company_domain_parent_of", self::odoo_orm_models__check_company_domain_parent_of)))?)
 })?, args)
 }
@@ -98878,7 +100069,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._description`, odoo/addons/base/models/res_bank.py:76-76
 pub fn res_partner_bank___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._description#146.2360", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._description#147.2360", |ctx| {
 Ok(rt::Value::str("Bank Accounts"))
 })?, args)
 }
@@ -98952,7 +100143,7 @@ Ok(rt::Value::None)
 
 /// `res.partner.bank._name`, odoo/addons/base/models/res_bank.py:74-74
 pub fn res_partner_bank___name_get__0(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._name#146.2300", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._name#147.2300", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
 }
@@ -98962,21 +100153,21 @@ pub fn res_partner_bank___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     if !rt::call::installed(ctx, "account")? {
         return self::res_partner_bank___name_get__0(ctx, args);
     }
-rt::ops::class_value(ctx.global("res.partner.bank._name#172.347", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._name#173.347", |ctx| {
 Ok(rt::Value::str("res.partner.bank"))
 })?, args)
 }
 
 /// `res.partner.bank._order`, odoo/addons/base/models/res_bank.py:77-77
 pub fn res_partner_bank___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._order#146.2395", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._order#147.2395", |ctx| {
 Ok(rt::Value::str("sequence, id"))
 })?, args)
 }
 
 /// `res.partner.bank._rec_name`, odoo/addons/base/models/res_bank.py:75-75
 pub fn res_partner_bank___rec_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.bank._rec_name#146.2331", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.bank._rec_name#147.2331", |ctx| {
 Ok(rt::Value::str("acc_number"))
 })?, args)
 }
@@ -99584,28 +100775,28 @@ Ok(rt::Value::None)
 
 /// `res.partner.category._description`, odoo/addons/base/models/res_partner.py:141-141
 pub fn res_partner_category___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._description#150.6598", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._description#151.6598", |ctx| {
 Ok(rt::Value::str("Partner Tags"))
 })?, args)
 }
 
 /// `res.partner.category._name`, odoo/addons/base/models/res_partner.py:140-140
 pub fn res_partner_category___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._name#150.6563", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._name#151.6563", |ctx| {
 Ok(rt::Value::str("res.partner.category"))
 })?, args)
 }
 
 /// `res.partner.category._order`, odoo/addons/base/models/res_partner.py:142-142
 pub fn res_partner_category___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._order#150.6632", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._order#151.6632", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
 
 /// `res.partner.category._parent_store`, odoo/addons/base/models/res_partner.py:143-143
 pub fn res_partner_category___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.category._parent_store#150.6656", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.category._parent_store#151.6656", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -99635,21 +100826,21 @@ Ok(rt::Value::None)
 
 /// `res.partner.industry._description`, odoo/addons/base/models/res_partner.py:1278-1278
 pub fn res_partner_industry___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._description#150.63384", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._description#151.63384", |ctx| {
 Ok(rt::Value::str("Industry"))
 })?, args)
 }
 
 /// `res.partner.industry._name`, odoo/addons/base/models/res_partner.py:1277-1277
 pub fn res_partner_industry___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._name#150.63349", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._name#151.63349", |ctx| {
 Ok(rt::Value::str("res.partner.industry"))
 })?, args)
 }
 
 /// `res.partner.industry._order`, odoo/addons/base/models/res_partner.py:1279-1279
 pub fn res_partner_industry___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.partner.industry._order#150.63414", |ctx| {
+rt::ops::class_value(ctx.global("res.partner.industry._order#151.63414", |ctx| {
 Ok(rt::Value::str("name, id"))
 })?, args)
 }
@@ -100258,7 +101449,7 @@ pub fn res_users___compute_tz_offset(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `res.users._description`, odoo/addons/base/models/res_users.py:164-164
 pub fn res_users___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._description#114.5202", |ctx| {
+rt::ops::class_value(ctx.global("res.users._description#115.5202", |ctx| {
 Ok(rt::Value::str("User"))
 })?, args)
 }
@@ -100389,7 +101580,7 @@ Ok(rt::Value::None)
 
 /// `res.users._inherits`, odoo/addons/base/models/res_users.py:165-165
 pub fn res_users___inherits_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._inherits#114.5228", |ctx| {
+rt::ops::class_value(ctx.global("res.users._inherits#115.5228", |ctx| {
 Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("res.partner"), rt::Value::str("partner_id"))?; rt::Value::dict(d1) })
 })?, args)
 }
@@ -100480,7 +101671,7 @@ Ok(rt::Value::None)
 
 /// `res.users._name`, odoo/addons/base/models/res_users.py:163-163
 pub fn res_users___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._name#114.5178", |ctx| {
+rt::ops::class_value(ctx.global("res.users._name#115.5178", |ctx| {
 Ok(rt::Value::str("res.users"))
 })?, args)
 }
@@ -100606,7 +101797,7 @@ Ok(rt::Value::None)
 
 /// `res.users._order`, odoo/addons/base/models/res_users.py:166-166
 pub fn res_users___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users._order#114.5274", |ctx| {
+rt::ops::class_value(ctx.global("res.users._order#115.5274", |ctx| {
 Ok(rt::Value::str("name, login"))
 })?, args)
 }
@@ -100685,6 +101876,25 @@ Ok(rt::Value::None)
     };
     rt::call::pending()?;
     rt::call::left(run(ctx, args), "res.users._self_accessible_fields")
+}
+
+/// `res.users.action_archive`, addons/mail/models/res_users.py:258-261
+pub fn res_users__action_archive(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
+    if !rt::call::installed(ctx, "mail")? {
+        return self::base__action_archive(ctx, args);
+    }
+    let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
+let mut p = rt::Params::new("action_archive", args);
+let mut l_self = p.required("self")?;
+p.finish()?;
+let mut l_activities_to_delete = rt::Value::Unbound;
+l_activities_to_delete = rt::ops::call_method(ctx, &rt::ops::call_method(ctx, &rt::ops::getitem(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_env)?, &rt::Value::str("mail.activity"))?, n::_sudo, rt::Args::new())?, n::_search, rt::Args::new().pos(rt::Value::list(vec![rt::Value::tuple(vec![rt::Value::str("user_id"), rt::Value::str("in"), rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_ids)?])])))?;
+rt::ops::call_method(ctx, &rt::call::load(&l_activities_to_delete, "activities_to_delete")?, n::_unlink, rt::Args::new())?;
+return Ok(self::base__action_archive(ctx, rt::Args::new().pos(rt::call::load(&l_self, "self")?))?);
+Ok(rt::Value::None)
+    };
+    rt::call::pending()?;
+    rt::call::left(run(ctx, args), "res.users.action_archive")
 }
 
 /// `res.users.context_get`, odoo/addons/base/models/res_users.py:694-723
@@ -101373,7 +102583,7 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys._auto`, odoo/addons/base/models/res_users.py:1522-1522
 pub fn res_users_apikeys___auto_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._auto#114.66182", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._auto#115.66182", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -101412,14 +102622,14 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys._description`, odoo/addons/base/models/res_users.py:1521-1521
 pub fn res_users_apikeys___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._description#114.66146", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._description#115.66146", |ctx| {
 Ok(rt::Value::str("Users API Keys"))
 })?, args)
 }
 
 /// `res.users.apikeys._name`, odoo/addons/base/models/res_users.py:1520-1520
 pub fn res_users_apikeys___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys._name#114.66114", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys._name#115.66114", |ctx| {
 Ok(rt::Value::str("res.users.apikeys"))
 })?, args)
 }
@@ -101431,14 +102641,14 @@ pub fn res_users_apikeys__remove(_ctx: &rt::Ctx, _args: rt::Args) -> rt::R {
 
 /// `res.users.apikeys.description._description`, odoo/addons/base/models/res_users.py:1757-1757
 pub fn res_users_apikeys_description___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.description._description#114.77669", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.description._description#115.77669", |ctx| {
 Ok(rt::Value::str("API Key Description"))
 })?, args)
 }
 
 /// `res.users.apikeys.description._name`, odoo/addons/base/models/res_users.py:1756-1756
 pub fn res_users_apikeys_description___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.description._name#114.77625", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.description._name#115.77625", |ctx| {
 Ok(rt::Value::str("res.users.apikeys.description"))
 })?, args)
 }
@@ -101462,49 +102672,49 @@ Ok(rt::Value::None)
 
 /// `res.users.apikeys.show._description`, odoo/addons/base/models/res_users.py:1841-1841
 pub fn res_users_apikeys_show___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.show._description#114.80800", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.show._description#115.80800", |ctx| {
 Ok(rt::Value::str("Show API Key"))
 })?, args)
 }
 
 /// `res.users.apikeys.show._name`, odoo/addons/base/models/res_users.py:1840-1840
 pub fn res_users_apikeys_show___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.apikeys.show._name#114.80763", |ctx| {
+rt::ops::class_value(ctx.global("res.users.apikeys.show._name#115.80763", |ctx| {
 Ok(rt::Value::str("res.users.apikeys.show"))
 })?, args)
 }
 
 /// `res.users.identitycheck._description`, odoo/addons/base/models/res_users.py:1410-1410
 pub fn res_users_identitycheck___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.identitycheck._description#114.61441", |ctx| {
+rt::ops::class_value(ctx.global("res.users.identitycheck._description#115.61441", |ctx| {
 Ok(rt::Value::str("Password Check Wizard"))
 })?, args)
 }
 
 /// `res.users.identitycheck._name`, odoo/addons/base/models/res_users.py:1409-1409
 pub fn res_users_identitycheck___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.identitycheck._name#114.61403", |ctx| {
+rt::ops::class_value(ctx.global("res.users.identitycheck._name#115.61403", |ctx| {
 Ok(rt::Value::str("res.users.identitycheck"))
 })?, args)
 }
 
 /// `res.users.log._description`, odoo/addons/base/models/res_users.py:137-137
 pub fn res_users_log___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._description#114.4131", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._description#115.4131", |ctx| {
 Ok(rt::Value::str("Users Log"))
 })?, args)
 }
 
 /// `res.users.log._name`, odoo/addons/base/models/res_users.py:135-135
 pub fn res_users_log___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._name#114.4080", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._name#115.4080", |ctx| {
 Ok(rt::Value::str("res.users.log"))
 })?, args)
 }
 
 /// `res.users.log._order`, odoo/addons/base/models/res_users.py:136-136
 pub fn res_users_log___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("res.users.log._order#114.4108", |ctx| {
+rt::ops::class_value(ctx.global("res.users.log._order#115.4108", |ctx| {
 Ok(rt::Value::str("id desc"))
 })?, args)
 }
@@ -101670,7 +102880,7 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._description`, addons/account/models/sequence_mixin.py:25-25
 pub fn sequence_mixin___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._description#160.641", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._description#161.641", |ctx| {
 Ok(rt::Value::str("Automatic sequence"))
 })?, args)
 }
@@ -102142,28 +103352,28 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._name`, addons/account/models/sequence_mixin.py:24-24
 pub fn sequence_mixin___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._name#160.612", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._name#161.612", |ctx| {
 Ok(rt::Value::str("sequence.mixin"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_date_field`, addons/account/models/sequence_mixin.py:28-28
 pub fn sequence_mixin___sequence_date_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_date_field#160.711", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_date_field#161.711", |ctx| {
 Ok(rt::Value::str("date"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_field`, addons/account/models/sequence_mixin.py:27-27
 pub fn sequence_mixin___sequence_field_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_field#160.682", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_field#161.682", |ctx| {
 Ok(rt::Value::str("name"))
 })?, args)
 }
 
 /// `sequence.mixin._sequence_fixed_regex`, addons/account/models/sequence_mixin.py:45-45
 pub fn sequence_mixin___sequence_fixed_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_fixed_regex#160.1644", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_fixed_regex#161.1644", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_suffix = self::sequence_mixin__suffix_get(ctx, rt::Args::new())?;
 Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, "prefix")?)?, "(?P<seq>\\d{0,9})".to_string(), rt::format::text(&rt::call::load(&l_suffix, "suffix")?)?, "$".to_string()].concat()))
@@ -102172,7 +103382,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_index`, addons/account/models/sequence_mixin.py:29-29
 pub fn sequence_mixin___sequence_index_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_index#160.745", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_index#161.745", |ctx| {
 Ok(rt::Value::Bool(false))
 })?, args)
 }
@@ -102224,7 +103434,7 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin._sequence_monthly_regex`, addons/account/models/sequence_mixin.py:43-43
 pub fn sequence_mixin___sequence_monthly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_monthly_regex#160.1427", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_monthly_regex#161.1427", |ctx| {
 let l_month = self::sequence_mixin__month_get(ctx, rt::Args::new())?;
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix3 = self::sequence_mixin__prefix3_get(ctx, rt::Args::new())?;
@@ -102237,7 +103447,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_year_range_monthly_regex`, addons/account/models/sequence_mixin.py:41-41
 pub fn sequence_mixin___sequence_year_range_monthly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_monthly_regex#160.1194", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_monthly_regex#161.1194", |ctx| {
 let l_month = self::sequence_mixin__month_get(ctx, rt::Args::new())?;
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix2 = self::sequence_mixin__prefix2_get(ctx, rt::Args::new())?;
@@ -102251,7 +103461,7 @@ Ok(rt::Value::str(["^".to_string(), rt::format::text(&rt::call::load(&l_prefix, 
 
 /// `sequence.mixin._sequence_year_range_regex`, addons/account/models/sequence_mixin.py:42-42
 pub fn sequence_mixin___sequence_year_range_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_regex#160.1327", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_year_range_regex#161.1327", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_prefix2 = self::sequence_mixin__prefix2_get(ctx, rt::Args::new())?;
 let l_prefix3 = self::sequence_mixin__prefix3_get(ctx, rt::Args::new())?;
@@ -102265,7 +103475,7 @@ Ok(rt::Value::str(["^(?:".to_string(), rt::format::text(&rt::call::load(&l_prefi
 
 /// `sequence.mixin._sequence_yearly_regex`, addons/account/models/sequence_mixin.py:44-44
 pub fn sequence_mixin___sequence_yearly_regex_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin._sequence_yearly_regex#160.1524", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin._sequence_yearly_regex#161.1524", |ctx| {
 let l_prefix = self::sequence_mixin__prefix_get(ctx, rt::Args::new())?;
 let l_seq = self::sequence_mixin__seq_get(ctx, rt::Args::new())?;
 let l_suffix = self::sequence_mixin__suffix_get(ctx, rt::Args::new())?;
@@ -102369,42 +103579,42 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin.month`, addons/account/models/sequence_mixin.py:35-35
 pub fn sequence_mixin__month_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.month#160.901", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.month#161.901", |ctx| {
 Ok(rt::Value::str("(?P<month>(0[1-9]|1[0-2]))"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix2`, addons/account/models/sequence_mixin.py:32-32
 pub fn sequence_mixin__prefix2_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix2#160.807", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix2#161.807", |ctx| {
 Ok(rt::Value::str("(?P<prefix2>\\D)"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix3`, addons/account/models/sequence_mixin.py:33-33
 pub fn sequence_mixin__prefix3_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix3#160.840", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix3#161.840", |ctx| {
 Ok(rt::Value::str("(?P<prefix3>\\D+?)"))
 })?, args)
 }
 
 /// `sequence.mixin.prefix`, addons/account/models/sequence_mixin.py:31-31
 pub fn sequence_mixin__prefix_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.prefix#160.774", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.prefix#161.774", |ctx| {
 Ok(rt::Value::str("(?P<prefix1>.*?)"))
 })?, args)
 }
 
 /// `sequence.mixin.seq`, addons/account/models/sequence_mixin.py:34-34
 pub fn sequence_mixin__seq_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.seq#160.875", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.seq#161.875", |ctx| {
 Ok(rt::Value::str("(?P<seq>\\d*)"))
 })?, args)
 }
 
 /// `sequence.mixin.suffix`, addons/account/models/sequence_mixin.py:39-39
 pub fn sequence_mixin__suffix_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.suffix#160.1160", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.suffix#161.1160", |ctx| {
 Ok(rt::Value::str("(?P<suffix>\\D*?)"))
 })?, args)
 }
@@ -102428,28 +103638,28 @@ Ok(rt::Value::None)
 
 /// `sequence.mixin.year`, addons/account/models/sequence_mixin.py:37-37
 pub fn sequence_mixin__year_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.year#160.1008", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.year#161.1008", |ctx| {
 Ok(rt::Value::str("(?P<year>((?<=\\D)|(?<=^))((19|20|21)\\d{2}|(\\d{2}(?=\\D))))"))
 })?, args)
 }
 
 /// `sequence.mixin.year_end`, addons/account/models/sequence_mixin.py:38-38
 pub fn sequence_mixin__year_end_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("sequence.mixin.year_end#160.1080", |ctx| {
+rt::ops::class_value(ctx.global("sequence.mixin.year_end#161.1080", |ctx| {
 Ok(rt::Value::str("(?P<year_end>((?<=\\D)|(?<=^))((19|20|21)\\d{2}|(\\d{2}(?=\\D))))"))
 })?, args)
 }
 
 /// `server.action.history.wizard._description`, odoo/addons/base/models/ir_actions.py:467-467
 pub fn server_action_history_wizard___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("server.action.history.wizard._description#48.21446", |ctx| {
+rt::ops::class_value(ctx.global("server.action.history.wizard._description#49.21446", |ctx| {
 Ok(rt::Value::str("Server Action History Wizard"))
 })?, args)
 }
 
 /// `server.action.history.wizard._name`, odoo/addons/base/models/ir_actions.py:466-466
 pub fn server_action_history_wizard___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("server.action.history.wizard._name#48.21403", |ctx| {
+rt::ops::class_value(ctx.global("server.action.history.wizard._name#49.21403", |ctx| {
 Ok(rt::Value::str("server.action.history.wizard"))
 })?, args)
 }
@@ -102485,7 +103695,7 @@ Ok(rt::Value::None)
 
 /// `snailmail.letter._description`, addons/snailmail/models/snailmail_letter.py:36-36
 pub fn snailmail_letter___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("snailmail.letter._description#101.970", |ctx| {
+rt::ops::class_value(ctx.global("snailmail.letter._description#102.970", |ctx| {
 Ok(rt::Value::str("Snailmail Letter"))
 })?, args)
 }
@@ -102650,7 +103860,7 @@ Ok(rt::Value::None)
 
 /// `snailmail.letter._name`, addons/snailmail/models/snailmail_letter.py:35-35
 pub fn snailmail_letter___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("snailmail.letter._name#101.939", |ctx| {
+rt::ops::class_value(ctx.global("snailmail.letter._name#102.939", |ctx| {
 Ok(rt::Value::str("snailmail.letter"))
 })?, args)
 }
@@ -103031,7 +104241,7 @@ Ok(rt::Value::None)
 
 /// `uom.uom._description`, addons/uom/models/uom_uom.py:19-19
 pub fn uom_uom___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._description#203.471", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._description#204.471", |ctx| {
 Ok(rt::Value::str("Product Unit of Measure"))
 })?, args)
 }
@@ -103055,28 +104265,28 @@ Ok(rt::Value::None)
 
 /// `uom.uom._name`, addons/uom/models/uom_uom.py:18-18
 pub fn uom_uom___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._name#203.449", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._name#204.449", |ctx| {
 Ok(rt::Value::str("uom.uom"))
 })?, args)
 }
 
 /// `uom.uom._order`, addons/uom/models/uom_uom.py:22-22
 pub fn uom_uom___order_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._order#203.578", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._order#204.578", |ctx| {
 Ok(rt::Value::str("sequence, relative_uom_id, id"))
 })?, args)
 }
 
 /// `uom.uom._parent_name`, addons/uom/models/uom_uom.py:20-20
 pub fn uom_uom___parent_name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_name#203.516", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_name#204.516", |ctx| {
 Ok(rt::Value::str("relative_uom_id"))
 })?, args)
 }
 
 /// `uom.uom._parent_store`, addons/uom/models/uom_uom.py:21-21
 pub fn uom_uom___parent_store_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("uom.uom._parent_store#203.553", |ctx| {
+rt::ops::class_value(ctx.global("uom.uom._parent_store#204.553", |ctx| {
 Ok(rt::Value::Bool(true))
 })?, args)
 }
@@ -103243,14 +104453,14 @@ Ok(rt::Value::None)
 
 /// `validate.account.move._description`, addons/account/wizard/account_validate_account_move.py:7-7
 pub fn validate_account_move___description_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("validate.account.move._description#189.179", |ctx| {
+rt::ops::class_value(ctx.global("validate.account.move._description#190.179", |ctx| {
 Ok(rt::Value::str("Validate Account Move"))
 })?, args)
 }
 
 /// `validate.account.move._name`, addons/account/wizard/account_validate_account_move.py:6-6
 pub fn validate_account_move___name_get(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
-rt::ops::class_value(ctx.global("validate.account.move._name#189.143", |ctx| {
+rt::ops::class_value(ctx.global("validate.account.move._name#190.143", |ctx| {
 Ok(rt::Value::str("validate.account.move"))
 })?, args)
 }
@@ -170175,6 +171385,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.account", name: "_routing_warn", f: mail_thread___routing_warn },
     rt::Method { model: "account.account", name: "_search", f: base___search },
     rt::Method { model: "account.account", name: "_search_account_root", f: account_account___search_account_root },
+    rt::Method { model: "account.account", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "account.account", name: "_search_code", f: account_account___search_code },
     rt::Method { model: "account.account", name: "_search_display_name", f: account_account___search_display_name },
     rt::Method { model: "account.account", name: "_search_include_initial_balance", f: account_account___search_include_initial_balance },
@@ -176964,6 +178175,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.journal", name: "_routing_create_bounce_email", f: mail_thread___routing_create_bounce_email },
     rt::Method { model: "account.journal", name: "_routing_warn", f: mail_thread___routing_warn },
     rt::Method { model: "account.journal", name: "_search", f: base___search },
+    rt::Method { model: "account.journal", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "account.journal", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "account.journal", name: "_sign_token", f: mail_thread___sign_token },
     rt::Method { model: "account.journal", name: "_sort_suggested_messages", f: base___sort_suggested_messages },
@@ -177672,6 +178884,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.move", name: "_routing_warn", f: mail_thread___routing_warn },
     rt::Method { model: "account.move", name: "_sanitize_vals", f: account_move___sanitize_vals },
     rt::Method { model: "account.move", name: "_search", f: base___search },
+    rt::Method { model: "account.move", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "account.move", name: "_search_default_journal", f: account_move___search_default_journal },
     rt::Method { model: "account.move", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "account.move", name: "_search_journal_group_id", f: account_move___search_journal_group_id },
@@ -179069,6 +180282,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "account.payment", name: "_routing_create_bounce_email", f: mail_thread___routing_create_bounce_email },
     rt::Method { model: "account.payment", name: "_routing_warn", f: mail_thread___routing_warn },
     rt::Method { model: "account.payment", name: "_search", f: base___search },
+    rt::Method { model: "account.payment", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "account.payment", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "account.payment", name: "_search_reconciled_invoice_ids", f: account_payment___search_reconciled_invoice_ids },
     rt::Method { model: "account.payment", name: "_seek_for_lines", f: account_payment___seek_for_lines },
@@ -188229,15 +189443,20 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "ir.ui.view", name: "_form_context", f: ir_ui_view___form_context },
     rt::Method { model: "ir.ui.view", name: "_form_context_of_partner", f: ir_ui_view___form_context_of_partner },
     rt::Method { model: "ir.ui.view", name: "_form_context_of_payment", f: ir_ui_view___form_context_of_payment },
+    rt::Method { model: "ir.ui.view", name: "_form_context_of_product", f: ir_ui_view___form_context_of_product },
     rt::Method { model: "ir.ui.view", name: "_form_domain", f: ir_ui_view___form_domain },
     rt::Method { model: "ir.ui.view", name: "_form_domain_of_partner", f: ir_ui_view___form_domain_of_partner },
     rt::Method { model: "ir.ui.view", name: "_form_domain_of_payment", f: ir_ui_view___form_domain_of_payment },
+    rt::Method { model: "ir.ui.view", name: "_form_domain_of_product", f: ir_ui_view___form_domain_of_product },
     rt::Method { model: "ir.ui.view", name: "_form_of_address", f: ir_ui_view___form_of_address },
     rt::Method { model: "ir.ui.view", name: "_form_of_item", f: ir_ui_view___form_of_item },
     rt::Method { model: "ir.ui.view", name: "_form_of_line", f: ir_ui_view___form_of_line },
     rt::Method { model: "ir.ui.view", name: "_form_of_move", f: ir_ui_view___form_of_move },
     rt::Method { model: "ir.ui.view", name: "_form_of_partner", f: ir_ui_view___form_of_partner },
     rt::Method { model: "ir.ui.view", name: "_form_of_payment", f: ir_ui_view___form_of_payment },
+    rt::Method { model: "ir.ui.view", name: "_form_of_price", f: ir_ui_view___form_of_price },
+    rt::Method { model: "ir.ui.view", name: "_form_of_product", f: ir_ui_view___form_of_product },
+    rt::Method { model: "ir.ui.view", name: "_form_of_variant", f: ir_ui_view___form_of_variant },
     rt::Method { model: "ir.ui.view", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "ir.ui.view", name: "_get_default_view_domain", f: ir_ui_view___get_default_view_domain },
     rt::Method { model: "ir.ui.view", name: "_get_external_ids", f: base___get_external_ids },
@@ -188657,6 +189876,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "mail.activity.mixin", name: "_read_group_select", f: base___read_group_select },
     rt::Method { model: "mail.activity.mixin", name: "_rec_names_search@get", f: base___rec_names_search_get },
     rt::Method { model: "mail.activity.mixin", name: "_search", f: base___search },
+    rt::Method { model: "mail.activity.mixin", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "mail.activity.mixin", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "mail.activity.mixin", name: "_sort_suggested_messages", f: base___sort_suggested_messages },
     rt::Method { model: "mail.activity.mixin", name: "_table_has_rows", f: base___table_has_rows },
@@ -191268,6 +192488,120 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "portal.mixin", name: "update", f: base__update },
     rt::Method { model: "portal.mixin", name: "web_read", f: base__web_read },
     rt::Method { model: "portal.mixin", name: "with_user", f: base__with_user },
+    rt::Method { model: "product.attribute.value", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "product.attribute.value", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "product.attribute.value", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "product.attribute.value", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "product.attribute.value", name: "_as_query", f: base___as_query },
+    rt::Method { model: "product.attribute.value", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "product.attribute.value", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "product.attribute.value", name: "_check_access", f: base___check_access },
+    rt::Method { model: "product.attribute.value", name: "_check_company", f: base___check_company },
+    rt::Method { model: "product.attribute.value", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "product.attribute.value", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "product.attribute.value", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "product.attribute.value", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "product.attribute.value", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.attribute.value", name: "_compute_display_name", f: product_attribute_value___compute_display_name },
+    rt::Method { model: "product.attribute.value", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "product.attribute.value", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "product.attribute.value", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "product.attribute.value", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "product.attribute.value", name: "_description@get", f: product_attribute_value___description_get },
+    rt::Method { model: "product.attribute.value", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "product.attribute.value", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "product.attribute.value", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "product.attribute.value", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "product.attribute.value", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "product.attribute.value", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "product.attribute.value", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "product.attribute.value", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "product.attribute.value", name: "_get_view", f: base___get_view },
+    rt::Method { model: "product.attribute.value", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "product.attribute.value", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "product.attribute.value", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "product.attribute.value", name: "_init_column", f: base___init_column },
+    rt::Method { model: "product.attribute.value", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "product.attribute.value", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "product.attribute.value", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "product.attribute.value", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "product.attribute.value", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "product.attribute.value", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "product.attribute.value", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "product.attribute.value", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "product.attribute.value", name: "_message_add_suggested_recipients", f: base___message_add_suggested_recipients },
+    rt::Method { model: "product.attribute.value", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "product.attribute.value", name: "_message_get_suggested_recipients_batch", f: base___message_get_suggested_recipients_batch },
+    rt::Method { model: "product.attribute.value", name: "_module@get", f: base___module_get },
+    rt::Method { model: "product.attribute.value", name: "_name@get", f: product_attribute_value___name_get },
+    rt::Method { model: "product.attribute.value", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "product.attribute.value", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "product.attribute.value", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "product.attribute.value", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "product.attribute.value", name: "_order@get", f: product_attribute_value___order_get },
+    rt::Method { model: "product.attribute.value", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "product.attribute.value", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "product.attribute.value", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "product.attribute.value", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "product.attribute.value", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "product.attribute.value", name: "_read_format", f: base___read_format },
+    rt::Method { model: "product.attribute.value", name: "_read_group", f: base___read_group },
+    rt::Method { model: "product.attribute.value", name: "_read_group_empty_value", f: base___read_group_empty_value },
+    rt::Method { model: "product.attribute.value", name: "_read_group_groupby", f: base___read_group_groupby },
+    rt::Method { model: "product.attribute.value", name: "_read_group_groupby_properties", f: base___read_group_groupby_properties },
+    rt::Method { model: "product.attribute.value", name: "_read_group_having", f: base___read_group_having },
+    rt::Method { model: "product.attribute.value", name: "_read_group_orderby", f: base___read_group_orderby },
+    rt::Method { model: "product.attribute.value", name: "_read_group_postprocess_aggregate", f: base___read_group_postprocess_aggregate },
+    rt::Method { model: "product.attribute.value", name: "_read_group_postprocess_groupby", f: base___read_group_postprocess_groupby },
+    rt::Method { model: "product.attribute.value", name: "_read_group_select", f: base___read_group_select },
+    rt::Method { model: "product.attribute.value", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "product.attribute.value", name: "_search", f: base___search },
+    rt::Method { model: "product.attribute.value", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "product.attribute.value", name: "_sort_suggested_messages", f: base___sort_suggested_messages },
+    rt::Method { model: "product.attribute.value", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "product.attribute.value", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "product.attribute.value", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "product.attribute.value", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "product.attribute.value", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "product.attribute.value", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "product.attribute.value", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "product.attribute.value", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "product.attribute.value", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "product.attribute.value", name: "_without_no_variant_attributes", f: product_attribute_value___without_no_variant_attributes },
+    rt::Method { model: "product.attribute.value", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "product.attribute.value", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "product.attribute.value", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.attribute.value", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "product.attribute.value", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "product.attribute.value", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "product.attribute.value", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "product.attribute.value", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "product.attribute.value", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "product.attribute.value", name: "has_access", f: base__has_access },
+    rt::Method { model: "product.attribute.value", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "product.attribute.value", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "product.attribute.value", name: "mail_allowed_qweb_expressions", f: base__mail_allowed_qweb_expressions },
+    rt::Method { model: "product.attribute.value", name: "name_search", f: base__name_search },
+    rt::Method { model: "product.attribute.value", name: "onchange", f: base__onchange },
+    rt::Method { model: "product.attribute.value", name: "read", f: base__read },
+    rt::Method { model: "product.attribute.value", name: "search", f: base__search },
+    rt::Method { model: "product.attribute.value", name: "search_count", f: base__search_count },
+    rt::Method { model: "product.attribute.value", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "product.attribute.value", name: "search_read", f: base__search_read },
+    rt::Method { model: "product.attribute.value", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "product.attribute.value", name: "unlink", f: product_attribute_value__unlink },
+    rt::Method { model: "product.attribute.value", name: "update", f: base__update },
+    rt::Method { model: "product.attribute.value", name: "web_read", f: base__web_read },
+    rt::Method { model: "product.attribute.value", name: "with_user", f: base__with_user },
+    rt::Method { model: "product.attribute.value", name: "write", f: product_attribute_value__write },
     rt::Method { model: "product.catalog.mixin", name: "_add_sql_constraints", f: base___add_sql_constraints },
     rt::Method { model: "product.catalog.mixin", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
     rt::Method { model: "product.catalog.mixin", name: "_alias_get_error", f: base___alias_get_error },
@@ -191607,6 +192941,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.pricelist", name: "_compute_display_name", f: product_pricelist___compute_display_name },
     rt::Method { model: "product.pricelist", name: "_compute_field_value", f: mail_thread___compute_field_value },
     rt::Method { model: "product.pricelist", name: "_compute_message_partner_ids", f: mail_thread___compute_message_partner_ids },
+    rt::Method { model: "product.pricelist", name: "_compute_price_rule", f: product_pricelist___compute_price_rule },
     rt::Method { model: "product.pricelist", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "product.pricelist", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "product.pricelist", name: "_convert_to_write", f: base___convert_to_write },
@@ -191622,6 +192957,8 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.pricelist", name: "_filtered_access", f: base___filtered_access },
     rt::Method { model: "product.pricelist", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "product.pricelist", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
+    rt::Method { model: "product.pricelist", name: "_get_applicable_rules", f: product_pricelist___get_applicable_rules },
+    rt::Method { model: "product.pricelist", name: "_get_applicable_rules_domain", f: product_pricelist___get_applicable_rules_domain },
     rt::Method { model: "product.pricelist", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "product.pricelist", name: "_get_country_pricelist_multi", f: product_pricelist___get_country_pricelist_multi },
     rt::Method { model: "product.pricelist", name: "_get_customer_information", f: mail_thread___get_customer_information },
@@ -191635,6 +192972,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.pricelist", name: "_get_partner_pricelist_multi", f: product_pricelist___get_partner_pricelist_multi },
     rt::Method { model: "product.pricelist", name: "_get_partner_pricelist_multi_filter_hook", f: product_pricelist___get_partner_pricelist_multi_filter_hook },
     rt::Method { model: "product.pricelist", name: "_get_partner_pricelist_multi_search_domain_hook", f: product_pricelist___get_partner_pricelist_multi_search_domain_hook },
+    rt::Method { model: "product.pricelist", name: "_get_product_price", f: product_pricelist___get_product_price },
     rt::Method { model: "product.pricelist", name: "_get_records_action", f: base___get_records_action },
     rt::Method { model: "product.pricelist", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
     rt::Method { model: "product.pricelist", name: "_get_source_from_ref", f: mail_thread___get_source_from_ref },
@@ -191734,6 +193072,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.pricelist", name: "_routing_create_bounce_email", f: mail_thread___routing_create_bounce_email },
     rt::Method { model: "product.pricelist", name: "_routing_warn", f: mail_thread___routing_warn },
     rt::Method { model: "product.pricelist", name: "_search", f: base___search },
+    rt::Method { model: "product.pricelist", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "product.pricelist", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "product.pricelist", name: "_sign_token", f: mail_thread___sign_token },
     rt::Method { model: "product.pricelist", name: "_sort_suggested_messages", f: base___sort_suggested_messages },
@@ -191793,6 +193132,131 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.pricelist", name: "web_read", f: base__web_read },
     rt::Method { model: "product.pricelist", name: "with_user", f: base__with_user },
     rt::Method { model: "product.pricelist", name: "write", f: product_pricelist__write },
+    rt::Method { model: "product.pricelist.item", name: "_add_sql_constraints", f: base___add_sql_constraints },
+    rt::Method { model: "product.pricelist.item", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
+    rt::Method { model: "product.pricelist.item", name: "_alias_get_error", f: base___alias_get_error },
+    rt::Method { model: "product.pricelist.item", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
+    rt::Method { model: "product.pricelist.item", name: "_as_query", f: base___as_query },
+    rt::Method { model: "product.pricelist.item", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "product.pricelist.item", name: "_cache@get", f: base___cache_get },
+    rt::Method { model: "product.pricelist.item", name: "_check_access", f: base___check_access },
+    rt::Method { model: "product.pricelist.item", name: "_check_company", f: base___check_company },
+    rt::Method { model: "product.pricelist.item", name: "_check_company_domain", f: base___check_company_domain },
+    rt::Method { model: "product.pricelist.item", name: "_check_field_access", f: base___check_field_access },
+    rt::Method { model: "product.pricelist.item", name: "_check_parent_path", f: base___check_parent_path },
+    rt::Method { model: "product.pricelist.item", name: "_check_qorder", f: base___check_qorder },
+    rt::Method { model: "product.pricelist.item", name: "_check_removed_columns", f: base___check_removed_columns },
+    rt::Method { model: "product.pricelist.item", name: "_compute_base_price", f: product_pricelist_item___compute_base_price },
+    rt::Method { model: "product.pricelist.item", name: "_compute_company_id", f: product_pricelist_item___compute_company_id },
+    rt::Method { model: "product.pricelist.item", name: "_compute_currency_id", f: product_pricelist_item___compute_currency_id },
+    rt::Method { model: "product.pricelist.item", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "product.pricelist.item", name: "_compute_name", f: product_pricelist_item___compute_name },
+    rt::Method { model: "product.pricelist.item", name: "_compute_price", f: product_pricelist_item___compute_price },
+    rt::Method { model: "product.pricelist.item", name: "_compute_price_label", f: product_pricelist_item___compute_price_label },
+    rt::Method { model: "product.pricelist.item", name: "_compute_price_markup", f: product_pricelist_item___compute_price_markup },
+    rt::Method { model: "product.pricelist.item", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
+    rt::Method { model: "product.pricelist.item", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
+    rt::Method { model: "product.pricelist.item", name: "_convert_to_write", f: base___convert_to_write },
+    rt::Method { model: "product.pricelist.item", name: "_depends@get", f: base___depends_get },
+    rt::Method { model: "product.pricelist.item", name: "_description@get", f: product_pricelist_item___description_get },
+    rt::Method { model: "product.pricelist.item", name: "_fetch_query", f: base___fetch_query },
+    rt::Method { model: "product.pricelist.item", name: "_field_to_sql", f: base___field_to_sql },
+    rt::Method { model: "product.pricelist.item", name: "_filtered_access", f: base___filtered_access },
+    rt::Method { model: "product.pricelist.item", name: "_get_base_lang", f: base___get_base_lang },
+    rt::Method { model: "product.pricelist.item", name: "_get_displayed_discount", f: product_pricelist_item___get_displayed_discount },
+    rt::Method { model: "product.pricelist.item", name: "_get_external_ids", f: base___get_external_ids },
+    rt::Method { model: "product.pricelist.item", name: "_get_html_link", f: base___get_html_link },
+    rt::Method { model: "product.pricelist.item", name: "_get_integer", f: product_pricelist_item___get_integer },
+    rt::Method { model: "product.pricelist.item", name: "_get_price_label_base_str", f: product_pricelist_item___get_price_label_base_str },
+    rt::Method { model: "product.pricelist.item", name: "_get_records_action", f: base___get_records_action },
+    rt::Method { model: "product.pricelist.item", name: "_get_redirect_suggested_company", f: base___get_redirect_suggested_company },
+    rt::Method { model: "product.pricelist.item", name: "_get_view", f: base___get_view },
+    rt::Method { model: "product.pricelist.item", name: "_has_cycle", f: base___has_cycle },
+    rt::Method { model: "product.pricelist.item", name: "_has_field_access", f: base___has_field_access },
+    rt::Method { model: "product.pricelist.item", name: "_inherits@get", f: base___inherits_get },
+    rt::Method { model: "product.pricelist.item", name: "_init_column", f: base___init_column },
+    rt::Method { model: "product.pricelist.item", name: "_is_an_ordinary_table", f: base___is_an_ordinary_table },
+    rt::Method { model: "product.pricelist.item", name: "_is_applicable_for", f: product_pricelist_item___is_applicable_for },
+    rt::Method { model: "product.pricelist.item", name: "_mail_defaults_to_email@get", f: base___mail_defaults_to_email_get },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_alias_domains", f: base___mail_get_alias_domains },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_companies", f: base___mail_get_companies },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_company_field", f: base___mail_get_company_field },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_customer", f: base___mail_get_customer },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_operation_for_mail_message_operation", f: base___mail_get_operation_for_mail_message_operation },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_partner_fields", f: base___mail_get_partner_fields },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_partners", f: base___mail_get_partners },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_primary_email", f: base___mail_get_primary_email },
+    rt::Method { model: "product.pricelist.item", name: "_mail_get_primary_email_field", f: base___mail_get_primary_email_field },
+    rt::Method { model: "product.pricelist.item", name: "_mail_group_by_operation_for_mail_message_operation", f: base___mail_group_by_operation_for_mail_message_operation },
+    rt::Method { model: "product.pricelist.item", name: "_mail_track", f: base___mail_track },
+    rt::Method { model: "product.pricelist.item", name: "_mail_track_get_field_sequence", f: base___mail_track_get_field_sequence },
+    rt::Method { model: "product.pricelist.item", name: "_mail_track_order_fields", f: base___mail_track_order_fields },
+    rt::Method { model: "product.pricelist.item", name: "_message_add_default_recipients", f: base___message_add_default_recipients },
+    rt::Method { model: "product.pricelist.item", name: "_message_add_suggested_recipients", f: base___message_add_suggested_recipients },
+    rt::Method { model: "product.pricelist.item", name: "_message_get_default_recipients", f: base___message_get_default_recipients },
+    rt::Method { model: "product.pricelist.item", name: "_message_get_suggested_recipients_batch", f: base___message_get_suggested_recipients_batch },
+    rt::Method { model: "product.pricelist.item", name: "_module@get", f: base___module_get },
+    rt::Method { model: "product.pricelist.item", name: "_name@get", f: product_pricelist_item___name_get },
+    rt::Method { model: "product.pricelist.item", name: "_notify_by_email_get_headers", f: base___notify_by_email_get_headers },
+    rt::Method { model: "product.pricelist.item", name: "_notify_get_reply_to", f: base___notify_get_reply_to },
+    rt::Method { model: "product.pricelist.item", name: "_notify_get_reply_to_batch", f: base___notify_get_reply_to_batch },
+    rt::Method { model: "product.pricelist.item", name: "_notify_get_reply_to_formatted_email", f: base___notify_get_reply_to_formatted_email },
+    rt::Method { model: "product.pricelist.item", name: "_order@get", f: product_pricelist_item___order_get },
+    rt::Method { model: "product.pricelist.item", name: "_order_field_to_sql", f: base___order_field_to_sql },
+    rt::Method { model: "product.pricelist.item", name: "_order_to_sql", f: base___order_to_sql },
+    rt::Method { model: "product.pricelist.item", name: "_parent_name@get", f: base___parent_name_get },
+    rt::Method { model: "product.pricelist.item", name: "_parent_store@get", f: base___parent_store_get },
+    rt::Method { model: "product.pricelist.item", name: "_parent_store_compute", f: base___parent_store_compute },
+    rt::Method { model: "product.pricelist.item", name: "_read_format", f: base___read_format },
+    rt::Method { model: "product.pricelist.item", name: "_read_group", f: base___read_group },
+    rt::Method { model: "product.pricelist.item", name: "_read_group_empty_value", f: base___read_group_empty_value },
+    rt::Method { model: "product.pricelist.item", name: "_read_group_groupby", f: base___read_group_groupby },
+    rt::Method { model: "product.pricelist.item", name: "_read_group_groupby_properties", f: base___read_group_groupby_properties },
+    rt::Method { model: "product.pricelist.item", name: "_read_group_having", f: base___read_group_having },
+    rt::Method { model: "product.pricelist.item", name: "_read_group_orderby", f: base___read_group_orderby },
+    rt::Method { model: "product.pricelist.item", name: "_read_group_postprocess_aggregate", f: base___read_group_postprocess_aggregate },
+    rt::Method { model: "product.pricelist.item", name: "_read_group_postprocess_groupby", f: base___read_group_postprocess_groupby },
+    rt::Method { model: "product.pricelist.item", name: "_read_group_select", f: base___read_group_select },
+    rt::Method { model: "product.pricelist.item", name: "_rec_names_search@get", f: base___rec_names_search_get },
+    rt::Method { model: "product.pricelist.item", name: "_search", f: base___search },
+    rt::Method { model: "product.pricelist.item", name: "_search_display_name", f: base___search_display_name },
+    rt::Method { model: "product.pricelist.item", name: "_sort_suggested_messages", f: base___sort_suggested_messages },
+    rt::Method { model: "product.pricelist.item", name: "_table_has_rows", f: base___table_has_rows },
+    rt::Method { model: "product.pricelist.item", name: "_table_objects@get", f: base___table_objects_get },
+    rt::Method { model: "product.pricelist.item", name: "_table_query@get", f: base___table_query_get },
+    rt::Method { model: "product.pricelist.item", name: "_table_sql@get", f: base___table_sql_get },
+    rt::Method { model: "product.pricelist.item", name: "_transient@get", f: base___transient_get },
+    rt::Method { model: "product.pricelist.item", name: "_translate@get", f: base___translate_get },
+    rt::Method { model: "product.pricelist.item", name: "_traverse_related_sql", f: base___traverse_related_sql },
+    rt::Method { model: "product.pricelist.item", name: "_update_cache", f: base___update_cache },
+    rt::Method { model: "product.pricelist.item", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "product.pricelist.item", name: "action_archive", f: base__action_archive },
+    rt::Method { model: "product.pricelist.item", name: "action_unarchive", f: base__action_unarchive },
+    rt::Method { model: "product.pricelist.item", name: "check_access", f: base__check_access },
+    rt::Method { model: "product.pricelist.item", name: "check_field_access_rights", f: base__check_field_access_rights },
+    rt::Method { model: "product.pricelist.item", name: "create", f: product_pricelist_item__create },
+    rt::Method { model: "product.pricelist.item", name: "filtered_domain", f: base__filtered_domain },
+    rt::Method { model: "product.pricelist.item", name: "get_base_url", f: base__get_base_url },
+    rt::Method { model: "product.pricelist.item", name: "get_empty_list_help", f: base__get_empty_list_help },
+    rt::Method { model: "product.pricelist.item", name: "get_external_id", f: base__get_external_id },
+    rt::Method { model: "product.pricelist.item", name: "get_property_definition", f: base__get_property_definition },
+    rt::Method { model: "product.pricelist.item", name: "has_access", f: base__has_access },
+    rt::Method { model: "product.pricelist.item", name: "is_transient", f: base__is_transient },
+    rt::Method { model: "product.pricelist.item", name: "lock_for_update", f: base__lock_for_update },
+    rt::Method { model: "product.pricelist.item", name: "mail_allowed_qweb_expressions", f: base__mail_allowed_qweb_expressions },
+    rt::Method { model: "product.pricelist.item", name: "name_search", f: base__name_search },
+    rt::Method { model: "product.pricelist.item", name: "onchange", f: base__onchange },
+    rt::Method { model: "product.pricelist.item", name: "read", f: base__read },
+    rt::Method { model: "product.pricelist.item", name: "search", f: base__search },
+    rt::Method { model: "product.pricelist.item", name: "search_count", f: base__search_count },
+    rt::Method { model: "product.pricelist.item", name: "search_fetch", f: base__search_fetch },
+    rt::Method { model: "product.pricelist.item", name: "search_read", f: base__search_read },
+    rt::Method { model: "product.pricelist.item", name: "try_lock_for_update", f: base__try_lock_for_update },
+    rt::Method { model: "product.pricelist.item", name: "unlink", f: base__unlink },
+    rt::Method { model: "product.pricelist.item", name: "update", f: base__update },
+    rt::Method { model: "product.pricelist.item", name: "web_read", f: base__web_read },
+    rt::Method { model: "product.pricelist.item", name: "with_user", f: base__with_user },
+    rt::Method { model: "product.pricelist.item", name: "write", f: product_pricelist_item__write },
     rt::Method { model: "product.product", name: "_CUSTOMER_HEADERS_LIMIT_COUNT@get", f: mail_thread___CUSTOMER_HEADERS_LIMIT_COUNT_get },
     rt::Method { model: "product.product", name: "_add_sql_constraints", f: base___add_sql_constraints },
     rt::Method { model: "product.product", name: "_additional_allowed_keys_properties_definition", f: base___additional_allowed_keys_properties_definition },
@@ -191836,6 +193300,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_filtered_access", f: base___filtered_access },
     rt::Method { model: "product.product", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "product.product", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
+    rt::Method { model: "product.product", name: "_get_attributes_extra_price", f: product_product___get_attributes_extra_price },
     rt::Method { model: "product.product", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "product.product", name: "_get_customer_information", f: mail_thread___get_customer_information },
     rt::Method { model: "product.product", name: "_get_external_ids", f: base___get_external_ids },
@@ -191929,6 +193394,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_partner_find_from_emails", f: mail_thread___partner_find_from_emails },
     rt::Method { model: "product.product", name: "_partner_find_from_emails_single", f: mail_thread___partner_find_from_emails_single },
     rt::Method { model: "product.product", name: "_prepare_sellers", f: product_product___prepare_sellers },
+    rt::Method { model: "product.product", name: "_price_compute", f: product_product___price_compute },
     rt::Method { model: "product.product", name: "_primary_email@get", f: mail_thread___primary_email_get },
     rt::Method { model: "product.product", name: "_process_attachments_for_post", f: mail_thread___process_attachments_for_post },
     rt::Method { model: "product.product", name: "_process_attachments_for_template_post", f: mail_thread___process_attachments_for_template_post },
@@ -191948,6 +193414,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_routing_create_bounce_email", f: mail_thread___routing_create_bounce_email },
     rt::Method { model: "product.product", name: "_routing_warn", f: mail_thread___routing_warn },
     rt::Method { model: "product.product", name: "_search", f: product_product___search },
+    rt::Method { model: "product.product", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "product.product", name: "_search_all_product_tag_ids", f: product_product___search_all_product_tag_ids },
     rt::Method { model: "product.product", name: "_search_display_name", f: product_product___search_display_name },
     rt::Method { model: "product.product", name: "_search_is_in_selected_section_of_order", f: product_product___search_is_in_selected_section_of_order },
@@ -191978,6 +193445,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.product", name: "_web_push_get_partners_parameters", f: mail_thread___web_push_get_partners_parameters },
     rt::Method { model: "product.product", name: "_web_push_send_notification", f: mail_thread___web_push_send_notification },
     rt::Method { model: "product.product", name: "_web_push_truncate_payload", f: mail_thread___web_push_truncate_payload },
+    rt::Method { model: "product.product", name: "action_archive", f: product_product__action_archive },
     rt::Method { model: "product.product", name: "action_unarchive", f: product_product__action_unarchive },
     rt::Method { model: "product.product", name: "check_access", f: base__check_access },
     rt::Method { model: "product.product", name: "check_field_access_rights", f: base__check_field_access_rights },
@@ -192138,6 +193606,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_apply_onchange_methods", f: base___apply_onchange_methods },
     rt::Method { model: "product.template", name: "_as_query", f: base___as_query },
     rt::Method { model: "product.template", name: "_auto_init", f: base___auto_init },
+    rt::Method { model: "product.template", name: "_base_domain_item_ids", f: product_template___base_domain_item_ids },
     rt::Method { model: "product.template", name: "_cache@get", f: base___cache_get },
     rt::Method { model: "product.template", name: "_check_access", f: base___check_access },
     rt::Method { model: "product.template", name: "_check_company", f: base___check_company },
@@ -192157,6 +193626,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_compute_is_dynamically_created", f: product_template___compute_is_dynamically_created },
     rt::Method { model: "product.template", name: "_compute_is_product_variant", f: product_template___compute_is_product_variant },
     rt::Method { model: "product.template", name: "_compute_message_partner_ids", f: mail_thread___compute_message_partner_ids },
+    rt::Method { model: "product.template", name: "_compute_product_tooltip", f: product_template___compute_product_tooltip },
     rt::Method { model: "product.template", name: "_compute_product_variant_count", f: product_template___compute_product_variant_count },
     rt::Method { model: "product.template", name: "_compute_product_variant_id", f: product_template___compute_product_variant_id },
     rt::Method { model: "product.template", name: "_compute_purchase_ok", f: product_template___compute_purchase_ok },
@@ -192181,6 +193651,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_creation_subtype", f: mail_thread___creation_subtype },
     rt::Method { model: "product.template", name: "_depends@get", f: base___depends_get },
     rt::Method { model: "product.template", name: "_description@get", f: product_template___description_get },
+    rt::Method { model: "product.template", name: "_domain_pricelist_rule_ids", f: product_template___domain_pricelist_rule_ids },
     rt::Method { model: "product.template", name: "_encode_link", f: mail_thread___encode_link },
     rt::Method { model: "product.template", name: "_fallback_lang", f: mail_thread___fallback_lang },
     rt::Method { model: "product.template", name: "_fetch_query", f: base___fetch_query },
@@ -192192,6 +193663,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_force_default_tax", f: product_template___force_default_tax },
     rt::Method { model: "product.template", name: "_generate_tracking_message", f: mail_thread___generate_tracking_message },
     rt::Method { model: "product.template", name: "_get_action_link_params", f: mail_thread___get_action_link_params },
+    rt::Method { model: "product.template", name: "_get_attributes_extra_price", f: product_template___get_attributes_extra_price },
     rt::Method { model: "product.template", name: "_get_base_lang", f: base___get_base_lang },
     rt::Method { model: "product.template", name: "_get_category_account", f: product_template___get_category_account },
     rt::Method { model: "product.template", name: "_get_customer_information", f: mail_thread___get_customer_information },
@@ -192296,6 +193768,8 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_parent_store_compute", f: base___parent_store_compute },
     rt::Method { model: "product.template", name: "_partner_find_from_emails", f: mail_thread___partner_find_from_emails },
     rt::Method { model: "product.template", name: "_partner_find_from_emails_single", f: mail_thread___partner_find_from_emails_single },
+    rt::Method { model: "product.template", name: "_prepare_tooltip", f: product_template___prepare_tooltip },
+    rt::Method { model: "product.template", name: "_price_compute", f: product_template___price_compute },
     rt::Method { model: "product.template", name: "_primary_email@get", f: mail_thread___primary_email_get },
     rt::Method { model: "product.template", name: "_process_attachments_for_post", f: mail_thread___process_attachments_for_post },
     rt::Method { model: "product.template", name: "_process_attachments_for_template_post", f: mail_thread___process_attachments_for_template_post },
@@ -192315,6 +193789,9 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template", name: "_routing_create_bounce_email", f: mail_thread___routing_create_bounce_email },
     rt::Method { model: "product.template", name: "_routing_warn", f: mail_thread___routing_warn },
     rt::Method { model: "product.template", name: "_search", f: base___search },
+    rt::Method { model: "product.template", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
+    rt::Method { model: "product.template", name: "_search_barcode", f: product_template___search_barcode },
+    rt::Method { model: "product.template", name: "_search_standard_price", f: product_template___search_standard_price },
     rt::Method { model: "product.template", name: "_sign_token", f: mail_thread___sign_token },
     rt::Method { model: "product.template", name: "_sort_suggested_messages", f: base___sort_suggested_messages },
     rt::Method { model: "product.template", name: "_table_has_rows", f: base___table_has_rows },
@@ -192391,6 +193868,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "product.template.attribute.line", name: "_check_qorder", f: base___check_qorder },
     rt::Method { model: "product.template.attribute.line", name: "_check_removed_columns", f: base___check_removed_columns },
     rt::Method { model: "product.template.attribute.line", name: "_compute_display_name", f: base___compute_display_name },
+    rt::Method { model: "product.template.attribute.line", name: "_compute_value_count", f: product_template_attribute_line___compute_value_count },
     rt::Method { model: "product.template.attribute.line", name: "_convert_to_cache_properties_definition", f: base___convert_to_cache_properties_definition },
     rt::Method { model: "product.template.attribute.line", name: "_convert_to_column_properties_definition", f: base___convert_to_column_properties_definition },
     rt::Method { model: "product.template.attribute.line", name: "_convert_to_write", f: base___convert_to_write },
@@ -194417,6 +195895,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner", name: "_routing_warn", f: mail_thread___routing_warn },
     rt::Method { model: "res.partner", name: "_run_vat_checks", f: res_partner___run_vat_checks },
     rt::Method { model: "res.partner", name: "_search", f: base___search },
+    rt::Method { model: "res.partner", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "res.partner", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "res.partner", name: "_sign_token", f: mail_thread___sign_token },
     rt::Method { model: "res.partner", name: "_sort_suggested_messages", f: base___sort_suggested_messages },
@@ -194644,6 +196123,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.partner.bank", name: "_sanitize_vals", f: res_partner_bank___sanitize_vals },
     rt::Method { model: "res.partner.bank", name: "_search", f: base___search },
     rt::Method { model: "res.partner.bank", name: "_search_acc_number", f: res_partner_bank___search_acc_number },
+    rt::Method { model: "res.partner.bank", name: "_search_activity_exception_decoration", f: mail_activity_mixin___search_activity_exception_decoration },
     rt::Method { model: "res.partner.bank", name: "_search_display_name", f: base___search_display_name },
     rt::Method { model: "res.partner.bank", name: "_sign_token", f: mail_thread___sign_token },
     rt::Method { model: "res.partner.bank", name: "_sort_suggested_messages", f: base___sort_suggested_messages },
@@ -195062,6 +196542,7 @@ pub static METHODS: &[rt::Method] = &[
     rt::Method { model: "res.users", name: "_traverse_related_sql", f: base___traverse_related_sql },
     rt::Method { model: "res.users", name: "_update_cache", f: base___update_cache },
     rt::Method { model: "res.users", name: "_validate_properties_definition", f: base___validate_properties_definition },
+    rt::Method { model: "res.users", name: "action_archive", f: res_users__action_archive },
     rt::Method { model: "res.users", name: "action_unarchive", f: base__action_unarchive },
     rt::Method { model: "res.users", name: "check_access", f: base__check_access },
     rt::Method { model: "res.users", name: "check_field_access_rights", f: base__check_field_access_rights },
@@ -196544,6 +198025,7 @@ pub static NAMES: &[&str] = &[
     "_auto",
     "_auto_link_payment_methods",
     "_avatar_generate_svg",
+    "_base_domain_item_ids",
     "_batch_for_taxes_computation",
     "_build_credit_warning_message",
     "_build_email__",
@@ -196684,6 +198166,7 @@ pub static NAMES: &[&str] = &[
     "_compute_amount",
     "_compute_application_statistics_hook",
     "_compute_audit_log_related_record_id",
+    "_compute_base_price",
     "_compute_checksum",
     "_compute_code",
     "_compute_defaults",
@@ -196695,6 +198178,7 @@ pub static NAMES: &[&str] = &[
     "_compute_partner_bank_id",
     "_compute_peppol_endpoint",
     "_compute_price",
+    "_compute_price_rule",
     "_compute_quantity",
     "_compute_reference",
     "_compute_split_sequence",
@@ -196903,9 +198387,12 @@ pub static NAMES: &[&str] = &[
     "_get_analytic_distribution_arguments",
     "_get_applicability",
     "_get_applicable_models",
+    "_get_applicable_rules",
+    "_get_applicable_rules_domain",
     "_get_applicable_sending_methods",
     "_get_asset_links",
     "_get_asset_nodes",
+    "_get_attributes_extra_price",
     "_get_auto_subscription_subtypes",
     "_get_automatic_balancing_account",
     "_get_available_action_reports",
@@ -196977,6 +198464,7 @@ pub static NAMES: &[&str] = &[
     "_get_detailed_lines",
     "_get_discount_allocation_account",
     "_get_discount_amount_without_tax",
+    "_get_displayed_discount",
     "_get_distribution",
     "_get_distribution_key",
     "_get_document_allowance_charge_node",
@@ -197020,6 +198508,7 @@ pub static NAMES: &[&str] = &[
     "_get_id",
     "_get_ids",
     "_get_installments_data",
+    "_get_integer",
     "_get_integrity_hash_fields",
     "_get_internal_group",
     "_get_invalid_statement_ids",
@@ -197131,11 +198620,13 @@ pub static NAMES: &[&str] = &[
     "_get_portal_payment_link",
     "_get_possible_combinations",
     "_get_prefix_suffix",
+    "_get_price_label_base_str",
     "_get_price_unit_without_tax",
     "_get_product_accounts",
     "_get_product_base_line_currency_rate",
     "_get_product_catalog_domain",
     "_get_product_catalog_lines_data",
+    "_get_product_price",
     "_get_product_price_and_data",
     "_get_properties_definition",
     "_get_protected_vals",
@@ -197281,6 +198772,7 @@ pub static NAMES: &[&str] = &[
     "_invoice_paid_hook",
     "_is_action_report_available",
     "_is_an_ordinary_table",
+    "_is_applicable_for",
     "_is_applicable_to_company",
     "_is_applicable_to_move",
     "_is_cocontractant_fiscal_position",
@@ -197515,8 +199007,10 @@ pub static NAMES: &[&str] = &[
     "_prepare_tax_line_repartition_grouping_key",
     "_prepare_tax_lines",
     "_prepare_tax_lines_for_taxes_computation",
+    "_prepare_tooltip",
     "_prepare_url",
     "_preprocess_base_lines",
+    "_price_compute",
     "_process_attachments_for_post",
     "_process_attachments_for_template_post",
     "_process_scheduled_date",
@@ -198004,6 +199498,7 @@ pub static NAMES: &[&str] = &[
     "applicability",
     "applicability_ids",
     "application_statistics",
+    "applied_on",
     "apply",
     "apply_to_database",
     "arch",
@@ -198053,7 +199548,9 @@ pub static NAMES: &[&str] = &[
     "bank_ids",
     "bank_partner_id",
     "barcode",
+    "base",
     "base_field",
+    "base_pricelist_id",
     "base_url",
     "batch_payment_sequence_id",
     "batches",
@@ -198152,6 +199649,7 @@ pub static NAMES: &[&str] = &[
     "compute_all",
     "compute_difference",
     "compute_fiscalyear_dates",
+    "compute_price",
     "compute_sudo",
     "concat",
     "condition_to_sql",
@@ -198288,6 +199786,7 @@ pub static NAMES: &[&str] = &[
     "display_account_storno",
     "display_alias_fields",
     "display_alternative_taxes_field",
+    "display_applied_on",
     "display_attachments_widget",
     "display_days_next_month",
     "display_force_hash",
@@ -198411,6 +199910,7 @@ pub static NAMES: &[&str] = &[
     "fiscal_position_ids",
     "fiscalyear_last_day",
     "fiscalyear_last_month",
+    "fixed_price",
     "flag_image",
     "flag_image_url",
     "flatten_taxes_hierarchy",
@@ -198666,6 +200166,7 @@ pub static NAMES: &[&str] = &[
     "is_ubl_format",
     "is_universal",
     "is_used",
+    "is_used_on_products",
     "is_valid",
     "is_visible",
     "is_zero",
@@ -198761,6 +200262,7 @@ pub static NAMES: &[&str] = &[
     "mimetype",
     "min_dp",
     "min_qty",
+    "min_quantity",
     "minute",
     "missing_account_partners",
     "mode",
@@ -198878,6 +200380,7 @@ pub static NAMES: &[&str] = &[
     "path",
     "path_xml",
     "pattern",
+    "pav_attribute_line_ids",
     "payment_account_id",
     "payment_count",
     "payment_date",
@@ -198916,6 +200419,7 @@ pub static NAMES: &[&str] = &[
     "peppol_state",
     "peppol_supported_documents",
     "peppol_verification_state",
+    "percent_price",
     "phone",
     "placeholder",
     "placeholder_code",
@@ -198941,13 +200445,20 @@ pub static NAMES: &[&str] = &[
     "presence_ids",
     "preview",
     "price",
+    "price_discount",
     "price_discounted",
     "price_extra",
     "price_include",
     "price_include_override",
+    "price_markup",
+    "price_max_margin",
+    "price_min_margin",
+    "price_round",
     "price_subtotal",
+    "price_surcharge",
     "price_total",
     "price_unit",
+    "pricelist_id",
     "primary_payment_method_id",
     "print_page_height",
     "print_page_width",
@@ -198965,6 +200476,7 @@ pub static NAMES: &[&str] = &[
     "product_template_attribute_value_ids",
     "product_template_value_ids",
     "product_tmpl_id",
+    "product_tooltip",
     "product_uom_id",
     "product_variant_count",
     "product_variant_id",
@@ -199346,6 +200858,7 @@ pub static NAMES: &[&str] = &[
     "validate",
     "value",
     "value_amount",
+    "value_count",
     "value_ids",
     "value_to_html",
     "values",
@@ -199559,2863 +201072,2895 @@ mod n {
     pub const __auto: Name = Name::new(149, "_auto");
     pub const __auto_link_payment_methods: Name = Name::new(150, "_auto_link_payment_methods");
     pub const __avatar_generate_svg: Name = Name::new(151, "_avatar_generate_svg");
-    pub const __batch_for_taxes_computation: Name = Name::new(152, "_batch_for_taxes_computation");
-    pub const __build_credit_warning_message: Name = Name::new(153, "_build_credit_warning_message");
-    pub const __build_email__: Name = Name::new(154, "_build_email__");
-    pub const __build_error_peppol_endpoint: Name = Name::new(155, "_build_error_peppol_endpoint");
-    pub const __build_no_journal_error_msg: Name = Name::new(156, "_build_no_journal_error_msg");
-    pub const __build_qr_code_vals: Name = Name::new(157, "_build_qr_code_vals");
-    pub const __bus_send: Name = Name::new(158, "_bus_send");
-    pub const __by_type__: Name = Name::new(159, "_by_type__");
-    pub const __cache: Name = Name::new(160, "_cache");
-    pub const __calculate_hashes: Name = Name::new(161, "_calculate_hashes");
-    pub const __call_peppol_proxy: Name = Name::new(162, "_call_peppol_proxy");
-    pub const __call_web_service_after_invoice_pdf_render: Name = Name::new(163, "_call_web_service_after_invoice_pdf_render");
-    pub const __call_web_service_before_invoice_pdf_render: Name = Name::new(164, "_call_web_service_before_invoice_pdf_render");
-    pub const __can_be_discounted: Name = Name::new(165, "_can_be_discounted");
-    pub const __can_be_unlinked: Name = Name::new(166, "_can_be_unlinked");
-    pub const __can_commit: Name = Name::new(167, "_can_commit");
-    pub const __can_export_selfbilling: Name = Name::new(168, "_can_export_selfbilling");
-    pub const __charge_with_token: Name = Name::new(169, "_charge_with_token");
-    pub const __check: Name = Name::new(170, "_check");
-    pub const __check_abstract_models: Name = Name::new(171, "_check_abstract_models");
-    pub const __check_access: Name = Name::new(172, "_check_access");
-    pub const __check_access_right_dynamic_template: Name = Name::new(173, "_check_access_right_dynamic_template");
-    pub const __check_accessible_field_id: Name = Name::new(174, "_check_accessible_field_id");
-    pub const __check_allow_out_payment: Name = Name::new(175, "_check_allow_out_payment");
-    pub const __check_amls_exigibility_for_reconciliation: Name = Name::new(176, "_check_amls_exigibility_for_reconciliation");
-    pub const __check_at_least_one_administrator: Name = Name::new(177, "_check_at_least_one_administrator");
-    pub const __check_attachments: Name = Name::new(178, "_check_attachments");
-    pub const __check_balanced: Name = Name::new(179, "_check_balanced");
-    pub const __check_can_be_rendered: Name = Name::new(180, "_check_can_be_rendered");
-    pub const __check_company: Name = Name::new(181, "_check_company");
-    pub const __check_company_domain: Name = Name::new(182, "_check_company_domain");
-    pub const __check_constrains_account_id_journal_id: Name = Name::new(183, "_check_constrains_account_id_journal_id");
-    pub const __check_contents: Name = Name::new(184, "_check_contents");
-    pub const __check_default_from_not_used_by_users: Name = Name::new(185, "_check_default_from_not_used_by_users");
-    pub const __check_disjoint_groups: Name = Name::new(186, "_check_disjoint_groups");
-    pub const __check_draftable: Name = Name::new(187, "_check_draftable");
-    pub const __check_edi_line_tax_required: Name = Name::new(188, "_check_edi_line_tax_required");
-    pub const __check_expiration_date: Name = Name::new(189, "_check_expiration_date");
-    pub const __check_field_access: Name = Name::new(190, "_check_field_access");
-    pub const __check_fiscal_lock_dates: Name = Name::new(191, "_check_fiscal_lock_dates");
-    pub const __check_for_qr_code_errors: Name = Name::new(192, "_check_for_qr_code_errors");
-    pub const __check_groups: Name = Name::new(193, "_check_groups");
-    pub const __check_invoice_report: Name = Name::new(194, "_check_invoice_report");
-    pub const __check_move_constraints: Name = Name::new(195, "_check_move_constraints");
-    pub const __check_move_for_group_ungroup_lines_by_tax: Name = Name::new(196, "_check_move_for_group_ungroup_lines_by_tax");
-    pub const __check_non_0_rate_tax: Name = Name::new(197, "_check_non_0_rate_tax");
-    pub const __check_parent_path: Name = Name::new(198, "_check_parent_path");
-    pub const __check_payment_method_line_ids_multiplicity: Name = Name::new(199, "_check_payment_method_line_ids_multiplicity");
-    pub const __check_peppol_endpoint_number: Name = Name::new(200, "_check_peppol_endpoint_number");
-    pub const __check_phonenumbers_import: Name = Name::new(201, "_check_phonenumbers_import");
-    pub const __check_qorder: Name = Name::new(202, "_check_qorder");
-    pub const __check_removed_columns: Name = Name::new(203, "_check_removed_columns");
-    pub const __check_repartition_lines: Name = Name::new(204, "_check_repartition_lines");
-    pub const __check_required_fields: Name = Name::new(205, "_check_required_fields");
-    pub const __check_required_tax: Name = Name::new(206, "_check_required_tax");
-    pub const __check_sending_data: Name = Name::new(207, "_check_sending_data");
-    pub const __check_serving_attachments: Name = Name::new(208, "_check_serving_attachments");
-    pub const __check_tax_lock_date: Name = Name::new(209, "_check_tax_lock_date");
-    pub const __check_total_amount: Name = Name::new(210, "_check_total_amount");
-    pub const __check_unique: Name = Name::new(211, "_check_unique");
-    pub const __check_user_disjoint_groups: Name = Name::new(212, "_check_user_disjoint_groups");
-    pub const __check_xml: Name = Name::new(213, "_check_xml");
-    pub const __cii_add_exchanged_document_context_node: Name = Name::new(214, "_cii_add_exchanged_document_context_node");
-    pub const __cii_add_exchanged_document_node: Name = Name::new(215, "_cii_add_exchanged_document_node");
-    pub const __cii_add_invoice_config_vals: Name = Name::new(216, "_cii_add_invoice_config_vals");
-    pub const __cii_add_line_allowance_charge_nodes_for_excise_taxes: Name = Name::new(217, "_cii_add_line_allowance_charge_nodes_for_excise_taxes");
-    pub const __cii_add_line_allowance_charge_nodes_for_recycling_contribution_taxes: Name = Name::new(218, "_cii_add_line_allowance_charge_nodes_for_recycling_contribution_taxes");
-    pub const __cii_add_monetary_summation_due_payable_amount_node: Name = Name::new(219, "_cii_add_monetary_summation_due_payable_amount_node");
-    pub const __cii_add_monetary_summation_grand_total_amount_node: Name = Name::new(220, "_cii_add_monetary_summation_grand_total_amount_node");
-    pub const __cii_add_monetary_summation_line_total_amount_node: Name = Name::new(221, "_cii_add_monetary_summation_line_total_amount_node");
-    pub const __cii_add_monetary_summation_rounding_amount_node: Name = Name::new(222, "_cii_add_monetary_summation_rounding_amount_node");
-    pub const __cii_add_monetary_summation_tax_basis_total_amount_node: Name = Name::new(223, "_cii_add_monetary_summation_tax_basis_total_amount_node");
-    pub const __cii_add_monetary_summation_tax_total_amount_node: Name = Name::new(224, "_cii_add_monetary_summation_tax_total_amount_node");
-    pub const __cii_add_monetary_summation_total_prepaid_amount: Name = Name::new(225, "_cii_add_monetary_summation_total_prepaid_amount");
-    pub const __cii_add_supply_chain_trade_transaction_node: Name = Name::new(226, "_cii_add_supply_chain_trade_transaction_node");
-    pub const __cii_add_values_billing_dates: Name = Name::new(227, "_cii_add_values_billing_dates");
-    pub const __cii_add_values_delivery_date: Name = Name::new(228, "_cii_add_values_delivery_date");
-    pub const __cii_check_buyer: Name = Name::new(229, "_cii_check_buyer");
-    pub const __cii_check_buyer_postal_address: Name = Name::new(230, "_cii_check_buyer_postal_address");
-    pub const __cii_check_igi_tax_rate: Name = Name::new(231, "_cii_check_igi_tax_rate");
-    pub const __cii_check_intracom_delivery: Name = Name::new(232, "_cii_check_intracom_delivery");
-    pub const __cii_check_invoice_payment_instructions: Name = Name::new(233, "_cii_check_invoice_payment_instructions");
-    pub const __cii_check_seller: Name = Name::new(234, "_cii_check_seller");
-    pub const __cii_check_seller_contact: Name = Name::new(235, "_cii_check_seller_contact");
-    pub const __cii_check_seller_identifier: Name = Name::new(236, "_cii_check_seller_identifier");
-    pub const __cii_check_seller_postal_address: Name = Name::new(237, "_cii_check_seller_postal_address");
-    pub const __cii_constraints: Name = Name::new(238, "_cii_constraints");
-    pub const __cii_extract_cash_rounding_lines: Name = Name::new(239, "_cii_extract_cash_rounding_lines");
-    pub const __cii_extract_early_pay_discount_lines: Name = Name::new(240, "_cii_extract_early_pay_discount_lines");
-    pub const __cii_get_applicable_header_trade_agreement_node: Name = Name::new(241, "_cii_get_applicable_header_trade_agreement_node");
-    pub const __cii_get_applicable_header_trade_delivery_node: Name = Name::new(242, "_cii_get_applicable_header_trade_delivery_node");
-    pub const __cii_get_applicable_header_trade_settlement_node: Name = Name::new(243, "_cii_get_applicable_header_trade_settlement_node");
-    pub const __cii_get_applicable_trade_tax_node: Name = Name::new(244, "_cii_get_applicable_trade_tax_node");
-    pub const __cii_get_applicable_trade_tax_nodes: Name = Name::new(245, "_cii_get_applicable_trade_tax_nodes");
-    pub const __cii_get_applied_trade_allowance_charge_node: Name = Name::new(246, "_cii_get_applied_trade_allowance_charge_node");
-    pub const __cii_get_billing_specified_period_node: Name = Name::new(247, "_cii_get_billing_specified_period_node");
-    pub const __cii_get_buyer_trade_party_node: Name = Name::new(248, "_cii_get_buyer_trade_party_node");
-    pub const __cii_get_date_time_string_node: Name = Name::new(249, "_cii_get_date_time_string_node");
-    pub const __cii_get_default_applicable_trade_tax_grouping_key: Name = Name::new(250, "_cii_get_default_applicable_trade_tax_grouping_key");
-    pub const __cii_get_default_tax_grouping_key: Name = Name::new(251, "_cii_get_default_tax_grouping_key");
-    pub const __cii_get_defined_trade_contact_node: Name = Name::new(252, "_cii_get_defined_trade_contact_node");
-    pub const __cii_get_gross_price_product_trade_price_node: Name = Name::new(253, "_cii_get_gross_price_product_trade_price_node");
-    pub const __cii_get_included_note: Name = Name::new(254, "_cii_get_included_note");
-    pub const __cii_get_included_note_node: Name = Name::new(255, "_cii_get_included_note_node");
-    pub const __cii_get_included_supply_chain_trade_line_item_node: Name = Name::new(256, "_cii_get_included_supply_chain_trade_line_item_node");
-    pub const __cii_get_included_supply_chain_trade_line_item_nodes: Name = Name::new(257, "_cii_get_included_supply_chain_trade_line_item_nodes");
-    pub const __cii_get_line_allowance_charge_excise_node: Name = Name::new(258, "_cii_get_line_allowance_charge_excise_node");
-    pub const __cii_get_line_allowance_charge_recycling_contribution_node: Name = Name::new(259, "_cii_get_line_allowance_charge_recycling_contribution_node");
-    pub const __cii_get_line_applicable_trade_tax_node: Name = Name::new(260, "_cii_get_line_applicable_trade_tax_node");
-    pub const __cii_get_line_applicable_trade_tax_nodes: Name = Name::new(261, "_cii_get_line_applicable_trade_tax_nodes");
-    pub const __cii_get_line_specified_trade_product_node: Name = Name::new(262, "_cii_get_line_specified_trade_product_node");
-    pub const __cii_get_net_price_product_trade_price_node: Name = Name::new(263, "_cii_get_net_price_product_trade_price_node");
-    pub const __cii_get_partner_trade_party_node: Name = Name::new(264, "_cii_get_partner_trade_party_node");
-    pub const __cii_get_payee_party_creditor_financial_account_node: Name = Name::new(265, "_cii_get_payee_party_creditor_financial_account_node");
-    pub const __cii_get_postal_trade_address_node: Name = Name::new(266, "_cii_get_postal_trade_address_node");
-    pub const __cii_get_seller_trade_party_node: Name = Name::new(267, "_cii_get_seller_trade_party_node");
-    pub const __cii_get_ship_to_trade_party_node: Name = Name::new(268, "_cii_get_ship_to_trade_party_node");
-    pub const __cii_get_specified_line_trade_allowance_charge_nodes: Name = Name::new(269, "_cii_get_specified_line_trade_allowance_charge_nodes");
-    pub const __cii_get_specified_line_trade_settlement_node: Name = Name::new(270, "_cii_get_specified_line_trade_settlement_node");
-    pub const __cii_get_specified_trade_payment_terms_node: Name = Name::new(271, "_cii_get_specified_trade_payment_terms_node");
-    pub const __cii_get_specified_trade_settlement_header_monetary_summary_node: Name = Name::new(272, "_cii_get_specified_trade_settlement_header_monetary_summary_node");
-    pub const __cii_get_specified_trade_settlement_line_monetary_summation_node: Name = Name::new(273, "_cii_get_specified_trade_settlement_line_monetary_summation_node");
-    pub const __cii_is_excise_tax: Name = Name::new(274, "_cii_is_excise_tax");
-    pub const __cii_is_recycling_contribution_tax: Name = Name::new(275, "_cii_is_recycling_contribution_tax");
-    pub const __cii_is_vat_void: Name = Name::new(276, "_cii_is_vat_void");
-    pub const __classify_by_model: Name = Name::new(277, "_classify_by_model");
-    pub const __classify_per_lang: Name = Name::new(278, "_classify_per_lang");
-    pub const __clean_stale_analytic_distributions: Name = Name::new(279, "_clean_stale_analytic_distributions");
-    pub const __cleanup_write_orm_values: Name = Name::new(280, "_cleanup_write_orm_values");
-    pub const __cnx: Name = Name::new(281, "_cnx");
-    pub const __collect_tax_cash_basis_values: Name = Name::new(282, "_collect_tax_cash_basis_values");
-    pub const __column_name: Name = Name::new(283, "_column_name");
-    pub const __column_type: Name = Name::new(284, "_column_type");
-    pub const __commit_progress: Name = Name::new(285, "_commit_progress");
-    pub const __compile: Name = Name::new(286, "_compile");
-    pub const __compile_to_str: Name = Name::new(287, "_compile_to_str");
-    pub const __complete_name_displayed_types: Name = Name::new(288, "_complete_name_displayed_types");
-    pub const __compute_amount: Name = Name::new(289, "_compute_amount");
-    pub const __compute_application_statistics_hook: Name = Name::new(290, "_compute_application_statistics_hook");
-    pub const __compute_audit_log_related_record_id: Name = Name::new(291, "_compute_audit_log_related_record_id");
-    pub const __compute_checksum: Name = Name::new(292, "_compute_checksum");
-    pub const __compute_code: Name = Name::new(293, "_compute_code");
-    pub const __compute_defaults: Name = Name::new(294, "_compute_defaults");
-    pub const __compute_domain: Name = Name::new(295, "_compute_domain");
-    pub const __compute_domain_context_values: Name = Name::new(296, "_compute_domain_context_values");
-    pub const __compute_domain_keys: Name = Name::new(297, "_compute_domain_keys");
-    pub const __compute_mimetype: Name = Name::new(298, "_compute_mimetype");
-    pub const __compute_name: Name = Name::new(299, "_compute_name");
-    pub const __compute_partner_bank_id: Name = Name::new(300, "_compute_partner_bank_id");
-    pub const __compute_peppol_endpoint: Name = Name::new(301, "_compute_peppol_endpoint");
-    pub const __compute_price: Name = Name::new(302, "_compute_price");
-    pub const __compute_quantity: Name = Name::new(303, "_compute_quantity");
-    pub const __compute_reference: Name = Name::new(304, "_compute_reference");
-    pub const __compute_split_sequence: Name = Name::new(305, "_compute_split_sequence");
-    pub const __compute_tax_country_id: Name = Name::new(306, "_compute_tax_country_id");
-    pub const __compute_template_field_from_variant_field: Name = Name::new(307, "_compute_template_field_from_variant_field");
-    pub const __compute_terms: Name = Name::new(308, "_compute_terms");
-    pub const __condition_to_sql: Name = Name::new(309, "_condition_to_sql");
-    pub const __condition_to_sql_company: Name = Name::new(310, "_condition_to_sql_company");
-    pub const __condition_to_sql_relational: Name = Name::new(311, "_condition_to_sql_relational");
-    pub const __conditional_add_to_compute: Name = Name::new(312, "_conditional_add_to_compute");
-    pub const __connect__: Name = Name::new(313, "_connect__");
-    pub const __constraint_queue: Name = Name::new(314, "_constraint_queue");
-    pub const __construct_tax_string: Name = Name::new(315, "_construct_tax_string");
-    pub const __convert: Name = Name::new(316, "_convert");
-    pub const __convert_db_column: Name = Name::new(317, "_convert_db_column");
-    pub const __convert_to_cache_properties_definition: Name = Name::new(318, "_convert_to_cache_properties_definition");
-    pub const __convert_to_column_properties_definition: Name = Name::new(319, "_convert_to_column_properties_definition");
-    pub const __convert_to_wizard_currency: Name = Name::new(320, "_convert_to_wizard_currency");
-    pub const __convert_to_write: Name = Name::new(321, "_convert_to_write");
-    pub const __copy_data_extend_business_fields: Name = Name::new(322, "_copy_data_extend_business_fields");
-    pub const __copy_recurring_entries: Name = Name::new(323, "_copy_recurring_entries");
-    pub const __count_pages_pdf: Name = Name::new(324, "_count_pages_pdf");
-    pub const __create_analytic_lines: Name = Name::new(325, "_create_analytic_lines");
-    pub const __create_attachments_for_post: Name = Name::new(326, "_create_attachments_for_post");
-    pub const __create_date_range_seq: Name = Name::new(327, "_create_date_range_seq");
-    pub const __create_domain: Name = Name::new(328, "_create_domain");
-    pub const __create_exchange_difference_moves: Name = Name::new(329, "_create_exchange_difference_moves");
-    pub const __create_first_product_variant: Name = Name::new(330, "_create_first_product_variant");
-    pub const __create_payment: Name = Name::new(331, "_create_payment");
-    pub const __create_payment_transaction: Name = Name::new(332, "_create_payment_transaction");
-    pub const __create_payment_vals_from_batch: Name = Name::new(333, "_create_payment_vals_from_batch");
-    pub const __create_payment_vals_from_wizard: Name = Name::new(334, "_create_payment_vals_from_wizard");
-    pub const __create_payments: Name = Name::new(335, "_create_payments");
-    pub const __create_product_variant: Name = Name::new(336, "_create_product_variant");
-    pub const __create_tax_cash_basis_moves: Name = Name::new(337, "_create_tax_cash_basis_moves");
-    pub const __create_tracking_values: Name = Name::new(338, "_create_tracking_values");
-    pub const __create_tracking_values_property: Name = Name::new(339, "_create_tracking_values_property");
-    pub const __create_variant_ids: Name = Name::new(340, "_create_variant_ids");
-    pub const __creation_message: Name = Name::new(341, "_creation_message");
-    pub const __creation_subtype: Name = Name::new(342, "_creation_subtype");
-    pub const __data__: Name = Name::new(343, "_data__");
-    pub const __deduce_country_code: Name = Name::new(344, "_deduce_country_code");
-    pub const __deduce_sequence_number_reset: Name = Name::new(345, "_deduce_sequence_number_reset");
-    pub const __default_inbound_payment_methods: Name = Name::new(346, "_default_inbound_payment_methods");
-    pub const __default_lang: Name = Name::new(347, "_default_lang");
-    pub const __default_outbound_payment_methods: Name = Name::new(348, "_default_outbound_payment_methods");
-    pub const __default_subtypes: Name = Name::new(349, "_default_subtypes");
-    pub const __define_document_type: Name = Name::new(350, "_define_document_type");
-    pub const __depends: Name = Name::new(351, "_depends");
-    pub const __description: Name = Name::new(352, "_description");
-    pub const __description_domain: Name = Name::new(353, "_description_domain");
-    pub const __description_searchable: Name = Name::new(354, "_description_searchable");
-    pub const __description_selection: Name = Name::new(355, "_description_selection");
-    pub const __description_string: Name = Name::new(356, "_description_string");
-    pub const __detach_attachments: Name = Name::new(357, "_detach_attachments");
-    pub const __determine_fields_to_fetch: Name = Name::new(358, "_determine_fields_to_fetch");
-    pub const __digits: Name = Name::new(359, "_digits");
-    pub const __disable_discount_precision: Name = Name::new(360, "_disable_discount_precision");
-    pub const __disable_recursion: Name = Name::new(361, "_disable_recursion");
-    pub const __disable_send: Name = Name::new(362, "_disable_send");
-    pub const __dispatch_base_lines_recycling_contribution_taxes: Name = Name::new(363, "_dispatch_base_lines_recycling_contribution_taxes");
-    pub const __dispatch_taxes_into_new_base_lines: Name = Name::new(364, "_dispatch_taxes_into_new_base_lines");
-    pub const __display_address: Name = Name::new(365, "_display_address");
-    pub const __display_attachments_widget: Name = Name::new(366, "_display_attachments_widget");
-    pub const __distribute_delta_amount_smoothly: Name = Name::new(367, "_distribute_delta_amount_smoothly");
-    pub const __do_peppol_pre_send: Name = Name::new(368, "_do_peppol_pre_send");
-    pub const __early_payment_discount_move_types: Name = Name::new(369, "_early_payment_discount_move_types");
-    pub const __encode_link: Name = Name::new(370, "_encode_link");
-    pub const __ensure_provider_is_not_disabled: Name = Name::new(371, "_ensure_provider_is_not_disabled");
-    pub const __env: Name = Name::new(372, "_env");
-    pub const __estimate_email_size: Name = Name::new(373, "_estimate_email_size");
-    pub const __eval_context: Name = Name::new(374, "_eval_context");
-    pub const __eval_tax_amount_fixed_amount: Name = Name::new(375, "_eval_tax_amount_fixed_amount");
-    pub const __eval_tax_amount_price_excluded: Name = Name::new(376, "_eval_tax_amount_price_excluded");
-    pub const __eval_tax_amount_price_included: Name = Name::new(377, "_eval_tax_amount_price_included");
-    pub const __eval_taxes_computation_prepare_product_default_values: Name = Name::new(378, "_eval_taxes_computation_prepare_product_default_values");
-    pub const __eval_taxes_computation_prepare_product_fields: Name = Name::new(379, "_eval_taxes_computation_prepare_product_fields");
-    pub const __eval_taxes_computation_prepare_product_uom_default_values: Name = Name::new(380, "_eval_taxes_computation_prepare_product_uom_default_values");
-    pub const __eval_taxes_computation_prepare_product_uom_fields: Name = Name::new(381, "_eval_taxes_computation_prepare_product_uom_fields");
-    pub const __eval_taxes_computation_prepare_product_uom_values: Name = Name::new(382, "_eval_taxes_computation_prepare_product_uom_values");
-    pub const __eval_taxes_computation_prepare_product_values: Name = Name::new(383, "_eval_taxes_computation_prepare_product_values");
-    pub const __eval_taxes_computation_turn_to_product_uom_values: Name = Name::new(384, "_eval_taxes_computation_turn_to_product_uom_values");
-    pub const __eval_taxes_computation_turn_to_product_values: Name = Name::new(385, "_eval_taxes_computation_turn_to_product_values");
-    pub const __evaluate_condition_with_fallback: Name = Name::new(386, "_evaluate_condition_with_fallback");
-    pub const __except_audit_log: Name = Name::new(387, "_except_audit_log");
-    pub const __except_audit_trail: Name = Name::new(388, "_except_audit_trail");
-    pub const __existing: Name = Name::new(389, "_existing");
-    pub const __existing_accounting: Name = Name::new(390, "_existing_accounting");
-    pub const __export_base_line_extra_tax_data: Name = Name::new(391, "_export_base_line_extra_tax_data");
-    pub const __export_document: Name = Name::new(392, "_export_document");
-    pub const __export_document_node_constraints: Name = Name::new(393, "_export_document_node_constraints");
-    pub const __export_invoice: Name = Name::new(394, "_export_invoice");
-    pub const __export_invoice_constraints: Name = Name::new(395, "_export_invoice_constraints");
-    pub const __export_invoice_constraints_new: Name = Name::new(396, "_export_invoice_constraints_new");
-    pub const __export_invoice_filename: Name = Name::new(397, "_export_invoice_filename");
-    pub const __export_invoice_new: Name = Name::new(398, "_export_invoice_new");
-    pub const __export_invoice_vals: Name = Name::new(399, "_export_invoice_vals");
-    pub const __expression_is_default: Name = Name::new(400, "_expression_is_default");
-    pub const __expression_property_getter: Name = Name::new(401, "_expression_property_getter");
-    pub const __extend_with_attachments: Name = Name::new(402, "_extend_with_attachments");
-    pub const __extract_fields_from_address: Name = Name::new(403, "_extract_fields_from_address");
-    pub const __fallback_lang: Name = Name::new(404, "_fallback_lang");
-    pub const __fetch_attachment: Name = Name::new(405, "_fetch_attachment");
-    pub const __fetch_duplicate_reference: Name = Name::new(406, "_fetch_duplicate_reference");
-    pub const __fetch_query: Name = Name::new(407, "_fetch_query");
-    pub const __field: Name = Name::new(408, "_field");
-    pub const __field_instance: Name = Name::new(409, "_field_instance");
-    pub const __field_to_sql: Name = Name::new(410, "_field_to_sql");
-    pub const __field_trigger_trees: Name = Name::new(411, "_field_trigger_trees");
-    pub const __field_triggers: Name = Name::new(412, "_field_triggers");
-    pub const __field_will_change: Name = Name::new(413, "_field_will_change");
-    pub const __fields: Name = Name::new(414, "_fields");
-    pub const __file_delete: Name = Name::new(415, "_file_delete");
-    pub const __file_read: Name = Name::new(416, "_file_read");
-    pub const __file_write: Name = Name::new(417, "_file_write");
-    pub const __fill_document_values: Name = Name::new(418, "_fill_document_values");
-    pub const __fill_document_values_credit_note: Name = Name::new(419, "_fill_document_values_credit_note");
-    pub const __fill_document_values_debit_note: Name = Name::new(420, "_fill_document_values_debit_note");
-    pub const __fill_document_values_invoice: Name = Name::new(421, "_fill_document_values_invoice");
-    pub const __fill_nsmap_values: Name = Name::new(422, "_fill_nsmap_values");
-    pub const __fill_template_values: Name = Name::new(423, "_fill_template_values");
-    pub const __filter_combinations_impossible_by_config: Name = Name::new(424, "_filter_combinations_impossible_by_config");
-    pub const __filter_free_field_access: Name = Name::new(425, "_filter_free_field_access");
-    pub const __filter_has_field_access: Name = Name::new(426, "_filter_has_field_access");
-    pub const __filter_mail_mail_servers: Name = Name::new(427, "_filter_mail_mail_servers");
-    pub const __filter_reconciled_by_number: Name = Name::new(428, "_filter_reconciled_by_number");
-    pub const __filter_records_for_message_operation: Name = Name::new(429, "_filter_records_for_message_operation");
-    pub const __filter_single_value_lines: Name = Name::new(430, "_filter_single_value_lines");
-    pub const __filter_taxes_by_company: Name = Name::new(431, "_filter_taxes_by_company");
-    pub const __filter_to_unlink: Name = Name::new(432, "_filter_to_unlink");
-    pub const __filtered: Name = Name::new(433, "_filtered");
-    pub const __filtered_access: Name = Name::new(434, "_filtered_access");
-    pub const __find_aliases: Name = Name::new(435, "_find_aliases");
-    pub const __find_allowed_doc_ids: Name = Name::new(436, "_find_allowed_doc_ids");
-    pub const __find_and_set_purchase_orders: Name = Name::new(437, "_find_and_set_purchase_orders");
-    pub const __find_mail_server: Name = Name::new(438, "_find_mail_server");
-    pub const __find_or_create_from_emails: Name = Name::new(439, "_find_or_create_from_emails");
-    pub const __fix_attachment_ownership: Name = Name::new(440, "_fix_attachment_ownership");
-    pub const __fix_attachments_on_record_from_files_data: Name = Name::new(441, "_fix_attachments_on_record_from_files_data");
-    pub const __fix_base_lines_tax_details_on_manual_tax_amounts: Name = Name::new(442, "_fix_base_lines_tax_details_on_manual_tax_amounts");
-    pub const __flatten: Name = Name::new(443, "_flatten");
-    pub const __flatten_taxes_and_sort_them: Name = Name::new(444, "_flatten_taxes_and_sort_them");
-    pub const __for_xml_id: Name = Name::new(445, "_for_xml_id");
-    pub const __force_default_purchase_tax: Name = Name::new(446, "_force_default_purchase_tax");
-    pub const __force_default_sale_tax: Name = Name::new(447, "_force_default_sale_tax");
-    pub const __force_default_tax: Name = Name::new(448, "_force_default_tax");
-    pub const __foreign_keys: Name = Name::new(449, "_foreign_keys");
-    pub const __format_aml_name: Name = Name::new(450, "_format_aml_name");
-    pub const __format_display_value: Name = Name::new(451, "_format_display_value");
-    pub const __format_error_html: Name = Name::new(452, "_format_error_html");
-    pub const __format_error_text: Name = Name::new(453, "_format_error_text");
-    pub const __format_lock_dates: Name = Name::new(454, "_format_lock_dates");
-    pub const __formatting_address_fields: Name = Name::new(455, "_formatting_address_fields");
-    pub const __from: Name = Name::new(456, "_from");
-    pub const __from_account_code: Name = Name::new(457, "_from_account_code");
-    pub const __from_files_data: Name = Name::new(458, "_from_files_data");
-    pub const __from_iterable: Name = Name::new(459, "_from_iterable");
-    pub const __from_sibling_companies: Name = Name::new(460, "_from_sibling_companies");
-    pub const __funcs: Name = Name::new(461, "_funcs");
-    pub const __generate_access_token: Name = Name::new(462, "_generate_access_token");
-    pub const __generate_action_name: Name = Name::new(463, "_generate_action_name");
-    pub const __generate_and_send_invoices: Name = Name::new(464, "_generate_and_send_invoices");
-    pub const __generate_code: Name = Name::new(465, "_generate_code");
-    pub const __generate_dynamic_reports: Name = Name::new(466, "_generate_dynamic_reports");
-    pub const __generate_invoice_documents: Name = Name::new(467, "_generate_invoice_documents");
-    pub const __generate_invoice_fallback_documents: Name = Name::new(468, "_generate_invoice_fallback_documents");
-    pub const __generate_journal_entry: Name = Name::new(469, "_generate_journal_entry");
-    pub const __generate_move_vals: Name = Name::new(470, "_generate_move_vals");
-    pub const __generate_portal_payment_qr: Name = Name::new(471, "_generate_portal_payment_qr");
-    pub const __generate_qr_code: Name = Name::new(472, "_generate_qr_code");
-    pub const __generate_report_pdf: Name = Name::new(473, "_generate_report_pdf");
-    pub const __generate_signup_token: Name = Name::new(474, "_generate_signup_token");
-    pub const __generate_template: Name = Name::new(475, "_generate_template");
-    pub const __generate_template_attachments: Name = Name::new(476, "_generate_template_attachments");
-    pub const __generate_template_recipients: Name = Name::new(477, "_generate_template_recipients");
-    pub const __generate_template_scheduled_date: Name = Name::new(478, "_generate_template_scheduled_date");
-    pub const __generate_template_static_values: Name = Name::new(479, "_generate_template_static_values");
-    pub const __generate_tracking_message: Name = Name::new(480, "_generate_tracking_message");
-    pub const __get: Name = Name::new(481, "_get");
-    pub const __get_account_node_context: Name = Name::new(482, "_get_account_node_context");
-    pub const __get_account_statistics_count: Name = Name::new(483, "_get_account_statistics_count");
-    pub const __get_accounting_date: Name = Name::new(484, "_get_accounting_date");
-    pub const __get_accounting_date_source: Name = Name::new(485, "_get_accounting_date_source");
-    pub const __get_action_add_from_catalog_extra_context: Name = Name::new(486, "_get_action_add_from_catalog_extra_context");
-    pub const __get_action_dict: Name = Name::new(487, "_get_action_dict");
-    pub const __get_action_link_params: Name = Name::new(488, "_get_action_link_params");
-    pub const __get_action_with_base_document_layout_configurator: Name = Name::new(489, "_get_action_with_base_document_layout_configurator");
-    pub const __get_active_by: Name = Name::new(490, "_get_active_by");
-    pub const __get_address_format: Name = Name::new(491, "_get_address_format");
-    pub const __get_address_node: Name = Name::new(492, "_get_address_node");
-    pub const __get_alerts: Name = Name::new(493, "_get_alerts");
-    pub const __get_alias_bounced_body: Name = Name::new(494, "_get_alias_bounced_body");
-    pub const __get_alias_bounced_body_fallback: Name = Name::new(495, "_get_alias_bounced_body_fallback");
-    pub const __get_alias_contact_description: Name = Name::new(496, "_get_alias_contact_description");
-    pub const __get_alias_invalid_body: Name = Name::new(497, "_get_alias_invalid_body");
-    pub const __get_all_extra_edis: Name = Name::new(498, "_get_all_extra_edis");
-    pub const __get_all_plans: Name = Name::new(499, "_get_all_plans");
-    pub const __get_all_reconciled_invoice_partials: Name = Name::new(500, "_get_all_reconciled_invoice_partials");
-    pub const __get_allowed_models: Name = Name::new(501, "_get_allowed_models");
-    pub const __get_aml_default_display_name_list: Name = Name::new(502, "_get_aml_default_display_name_list");
-    pub const __get_aml_target_tax_account: Name = Name::new(503, "_get_aml_target_tax_account");
-    pub const __get_aml_vals: Name = Name::new(504, "_get_aml_vals");
-    pub const __get_amount_by_date: Name = Name::new(505, "_get_amount_by_date");
-    pub const __get_amount_due_after_discount: Name = Name::new(506, "_get_amount_due_after_discount");
-    pub const __get_analytic_accounts: Name = Name::new(507, "_get_analytic_accounts");
-    pub const __get_analytic_distribution_arguments: Name = Name::new(508, "_get_analytic_distribution_arguments");
-    pub const __get_applicability: Name = Name::new(509, "_get_applicability");
-    pub const __get_applicable_models: Name = Name::new(510, "_get_applicable_models");
-    pub const __get_applicable_sending_methods: Name = Name::new(511, "_get_applicable_sending_methods");
-    pub const __get_asset_links: Name = Name::new(512, "_get_asset_links");
-    pub const __get_asset_nodes: Name = Name::new(513, "_get_asset_nodes");
-    pub const __get_auto_subscription_subtypes: Name = Name::new(514, "_get_auto_subscription_subtypes");
-    pub const __get_automatic_balancing_account: Name = Name::new(515, "_get_automatic_balancing_account");
-    pub const __get_available_action_reports: Name = Name::new(516, "_get_available_action_reports");
-    pub const __get_available_invoice_template_pdf_report_ids: Name = Name::new(517, "_get_available_invoice_template_pdf_report_ids");
-    pub const __get_available_payment_method_lines: Name = Name::new(518, "_get_available_payment_method_lines");
-    pub const __get_available_qr_methods: Name = Name::new(519, "_get_available_qr_methods");
-    pub const __get_base_lang: Name = Name::new(520, "_get_base_lang");
-    pub const __get_base_line_field_value_from_record: Name = Name::new(521, "_get_base_line_field_value_from_record");
-    pub const __get_batch_account: Name = Name::new(522, "_get_batch_account");
-    pub const __get_batch_available_journals: Name = Name::new(523, "_get_batch_available_journals");
-    pub const __get_batch_available_partner_banks: Name = Name::new(524, "_get_batch_available_partner_banks");
-    pub const __get_batch_journal: Name = Name::new(525, "_get_batch_journal");
-    pub const __get_belgian_cocontractant_note: Name = Name::new(526, "_get_belgian_cocontractant_note");
-    pub const __get_cache: Name = Name::new(527, "_get_cache");
-    pub const __get_can_send_domain: Name = Name::new(528, "_get_can_send_domain");
-    pub const __get_cash_basis_base_line_grouping_key_from_vals: Name = Name::new(529, "_get_cash_basis_base_line_grouping_key_from_vals");
-    pub const __get_cash_basis_tax_line_grouping_key_from_vals: Name = Name::new(530, "_get_cash_basis_tax_line_grouping_key_from_vals");
-    pub const __get_category_account: Name = Name::new(531, "_get_category_account");
-    pub const __get_chain_info: Name = Name::new(532, "_get_chain_info");
-    pub const __get_chains_to_hash: Name = Name::new(533, "_get_chains_to_hash");
-    pub const __get_chart_template_mapping: Name = Name::new(534, "_get_chart_template_mapping");
-    pub const __get_child_lines: Name = Name::new(535, "_get_child_lines");
-    pub const __get_closest_parent_account: Name = Name::new(536, "_get_closest_parent_account");
-    pub const __get_code: Name = Name::new(537, "_get_code");
-    pub const __get_collapsed_lines: Name = Name::new(538, "_get_collapsed_lines");
-    pub const __get_combination_name: Name = Name::new(539, "_get_combination_name");
-    pub const __get_combined_arch: Name = Name::new(540, "_get_combined_arch");
-    pub const __get_combined_archs: Name = Name::new(541, "_get_combined_archs");
-    pub const __get_communication: Name = Name::new(542, "_get_communication");
-    pub const __get_company_address_field_names: Name = Name::new(543, "_get_company_address_field_names");
-    pub const __get_company_address_update: Name = Name::new(544, "_get_company_address_update");
-    pub const __get_company_ids: Name = Name::new(545, "_get_company_ids");
-    pub const __get_company_registry_labels: Name = Name::new(546, "_get_company_registry_labels");
-    pub const __get_company_root_delegated_field_names: Name = Name::new(547, "_get_company_root_delegated_field_names");
-    pub const __get_complete_name: Name = Name::new(548, "_get_complete_name");
-    pub const __get_computed_taxes: Name = Name::new(549, "_get_computed_taxes");
-    pub const __get_conversion_rate: Name = Name::new(550, "_get_conversion_rate");
-    pub const __get_converted_image_data_uri: Name = Name::new(551, "_get_converted_image_data_uri");
-    pub const __get_copy_message_content: Name = Name::new(552, "_get_copy_message_content");
-    pub const __get_count_id: Name = Name::new(553, "_get_count_id");
-    pub const __get_country_name: Name = Name::new(554, "_get_country_name");
-    pub const __get_country_pricelist_multi: Name = Name::new(555, "_get_country_pricelist_multi");
-    pub const __get_cover_address_split: Name = Name::new(556, "_get_cover_address_split");
-    pub const __get_currency_decimal_places: Name = Name::new(557, "_get_currency_decimal_places");
-    pub const __get_customer_information: Name = Name::new(558, "_get_customer_information");
-    pub const __get_customization_id: Name = Name::new(559, "_get_customization_id");
-    pub const __get_data: Name = Name::new(560, "_get_data");
-    pub const __get_datas_related_values: Name = Name::new(561, "_get_datas_related_values");
-    pub const __get_default_address_format: Name = Name::new(562, "_get_default_address_format");
-    pub const __get_default_currency_rate_date: Name = Name::new(563, "_get_default_currency_rate_date");
-    pub const __get_default_extra_edis: Name = Name::new(564, "_get_default_extra_edis");
-    pub const __get_default_invoice_edi_format: Name = Name::new(565, "_get_default_invoice_edi_format");
-    pub const __get_default_mail_attachments_widget: Name = Name::new(566, "_get_default_mail_attachments_widget");
-    pub const __get_default_mail_body: Name = Name::new(567, "_get_default_mail_body");
-    pub const __get_default_mail_lang: Name = Name::new(568, "_get_default_mail_lang");
-    pub const __get_default_mail_partner_ids: Name = Name::new(569, "_get_default_mail_partner_ids");
-    pub const __get_default_mail_subject: Name = Name::new(570, "_get_default_mail_subject");
-    pub const __get_default_mail_template_id: Name = Name::new(571, "_get_default_mail_template_id");
-    pub const __get_default_notes: Name = Name::new(572, "_get_default_notes");
-    pub const __get_default_opening_move_values: Name = Name::new(573, "_get_default_opening_move_values");
-    pub const __get_default_payment_link_values: Name = Name::new(574, "_get_default_payment_link_values");
-    pub const __get_default_pdf_report_id: Name = Name::new(575, "_get_default_pdf_report_id");
-    pub const __get_default_read_fields: Name = Name::new(576, "_get_default_read_fields");
-    pub const __get_default_search_domain_vals: Name = Name::new(577, "_get_default_search_domain_vals");
-    pub const __get_default_sending_methods: Name = Name::new(578, "_get_default_sending_methods");
-    pub const __get_default_sending_settings: Name = Name::new(579, "_get_default_sending_settings");
-    pub const __get_default_view_domain: Name = Name::new(580, "_get_default_view_domain");
-    pub const __get_delta_amount_to_reach_target: Name = Name::new(581, "_get_delta_amount_to_reach_target");
-    pub const __get_detailed_lines: Name = Name::new(582, "_get_detailed_lines");
-    pub const __get_discount_allocation_account: Name = Name::new(583, "_get_discount_allocation_account");
-    pub const __get_discount_amount_without_tax: Name = Name::new(584, "_get_discount_amount_without_tax");
-    pub const __get_distribution: Name = Name::new(585, "_get_distribution");
-    pub const __get_distribution_key: Name = Name::new(586, "_get_distribution_key");
-    pub const __get_document_allowance_charge_node: Name = Name::new(587, "_get_document_allowance_charge_node");
-    pub const __get_document_nsmap: Name = Name::new(588, "_get_document_nsmap");
-    pub const __get_document_template: Name = Name::new(589, "_get_document_template");
-    pub const __get_document_type: Name = Name::new(590, "_get_document_type");
-    pub const __get_document_type_code_node: Name = Name::new(591, "_get_document_type_code_node");
-    pub const __get_draft_caba_move_vals: Name = Name::new(592, "_get_draft_caba_move_vals");
-    pub const __get_due_date: Name = Name::new(593, "_get_due_date");
-    pub const __get_dynamic_field_names: Name = Name::new(594, "_get_dynamic_field_names");
-    pub const __get_edi_builder: Name = Name::new(595, "_get_edi_builder");
-    pub const __get_einvoicing_network_name: Name = Name::new(596, "_get_einvoicing_network_name");
-    pub const __get_error_info: Name = Name::new(597, "_get_error_info");
-    pub const __get_error_messages_for_qr: Name = Name::new(598, "_get_error_messages_for_qr");
-    pub const __get_exchange_account: Name = Name::new(599, "_get_exchange_account");
-    pub const __get_exchange_journal: Name = Name::new(600, "_get_exchange_journal");
-    pub const __get_exchanged_document_vals: Name = Name::new(601, "_get_exchanged_document_vals");
-    pub const __get_expected_currency_rate_at: Name = Name::new(602, "_get_expected_currency_rate_at");
-    pub const __get_external_ids: Name = Name::new(603, "_get_external_ids");
-    pub const __get_failing: Name = Name::new(604, "_get_failing");
-    pub const __get_failure_type: Name = Name::new(605, "_get_failure_type");
-    pub const __get_field: Name = Name::new(606, "_get_field");
-    pub const __get_fields_cached: Name = Name::new(607, "_get_fields_cached");
-    pub const __get_fields_to_copy_recurring_entries: Name = Name::new(608, "_get_fields_to_copy_recurring_entries");
-    pub const __get_fields_to_detach: Name = Name::new(609, "_get_fields_to_detach");
-    pub const __get_filter_xmlid_query: Name = Name::new(610, "_get_filter_xmlid_query");
-    pub const __get_filtered_sellers: Name = Name::new(611, "_get_filtered_sellers");
-    pub const __get_filtered_supplier: Name = Name::new(612, "_get_filtered_supplier");
-    pub const __get_financial_account_node: Name = Name::new(613, "_get_financial_account_node");
-    pub const __get_first_matching_fpos: Name = Name::new(614, "_get_first_matching_fpos");
-    pub const __get_first_possible_combination: Name = Name::new(615, "_get_first_possible_combination");
-    pub const __get_fiscal_position: Name = Name::new(616, "_get_fiscal_position");
-    pub const __get_forbidden_access: Name = Name::new(617, "_get_forbidden_access");
-    pub const __get_fpos_validation_functions: Name = Name::new(618, "_get_fpos_validation_functions");
-    pub const __get_frequent_account_and_taxes: Name = Name::new(619, "_get_frequent_account_and_taxes");
-    pub const __get_gross_total_without_tax: Name = Name::new(620, "_get_gross_total_without_tax");
-    pub const __get_group_definitions: Name = Name::new(621, "_get_group_definitions");
-    pub const __get_group_ids: Name = Name::new(622, "_get_group_ids");
-    pub const __get_guest_from_context: Name = Name::new(623, "_get_guest_from_context");
-    pub const __get_html_link: Name = Name::new(624, "_get_html_link");
-    pub const __get_id: Name = Name::new(625, "_get_id");
-    pub const __get_ids: Name = Name::new(626, "_get_ids");
-    pub const __get_installments_data: Name = Name::new(627, "_get_installments_data");
-    pub const __get_integrity_hash_fields: Name = Name::new(628, "_get_integrity_hash_fields");
-    pub const __get_internal_group: Name = Name::new(629, "_get_internal_group");
-    pub const __get_invalid_statement_ids: Name = Name::new(630, "_get_invalid_statement_ids");
-    pub const __get_invalidation_fields: Name = Name::new(631, "_get_invalidation_fields");
-    pub const __get_invoice_computed_reference: Name = Name::new(632, "_get_invoice_computed_reference");
-    pub const __get_invoice_counterpart_amls_for_early_payment_discount: Name = Name::new(633, "_get_invoice_counterpart_amls_for_early_payment_discount");
-    pub const __get_invoice_counterpart_amls_for_early_payment_discount_per_payment_term_line: Name = Name::new(634, "_get_invoice_counterpart_amls_for_early_payment_discount_per_payment_term_line");
-    pub const __get_invoice_currency_rate_date: Name = Name::new(635, "_get_invoice_currency_rate_date");
-    pub const __get_invoice_extra_attachments: Name = Name::new(636, "_get_invoice_extra_attachments");
-    pub const __get_invoice_extra_attachments_data: Name = Name::new(637, "_get_invoice_extra_attachments_data");
-    pub const __get_invoice_filter_type_domain: Name = Name::new(638, "_get_invoice_filter_type_domain");
-    pub const __get_invoice_in_payment_state: Name = Name::new(639, "_get_invoice_in_payment_state");
-    pub const __get_invoice_legal_documents_all: Name = Name::new(640, "_get_invoice_legal_documents_all");
-    pub const __get_invoice_line_node: Name = Name::new(641, "_get_invoice_line_node");
-    pub const __get_invoice_mail_template_dynamic_report_filename: Name = Name::new(642, "_get_invoice_mail_template_dynamic_report_filename");
-    pub const __get_invoice_next_payment_values: Name = Name::new(643, "_get_invoice_next_payment_values");
-    pub const __get_invoice_node: Name = Name::new(644, "_get_invoice_node");
-    pub const __get_invoice_pdf_proforma: Name = Name::new(645, "_get_invoice_pdf_proforma");
-    pub const __get_invoice_proforma_pdf_report_filename: Name = Name::new(646, "_get_invoice_proforma_pdf_report_filename");
-    pub const __get_invoice_reference_odoo_invoice: Name = Name::new(647, "_get_invoice_reference_odoo_invoice");
-    pub const __get_invoice_reference_odoo_partner: Name = Name::new(648, "_get_invoice_reference_odoo_partner");
-    pub const __get_invoice_report_filename: Name = Name::new(649, "_get_invoice_report_filename");
-    pub const __get_invoices_to_notify: Name = Name::new(650, "_get_invoices_to_notify");
-    pub const __get_journal_notification_unsubscribe_scope: Name = Name::new(651, "_get_journal_notification_unsubscribe_scope");
-    pub const __get_journals_payment_method_information: Name = Name::new(652, "_get_journals_payment_method_information");
-    pub const __get_l10n_de_stnr: Name = Name::new(653, "_get_l10n_de_stnr");
-    pub const __get_last_discount_date: Name = Name::new(654, "_get_last_discount_date");
-    pub const __get_last_discount_date_formatted: Name = Name::new(655, "_get_last_discount_date_formatted");
-    pub const __get_last_rates_for_companies: Name = Name::new(656, "_get_last_rates_for_companies");
-    pub const __get_last_sequence: Name = Name::new(657, "_get_last_sequence");
-    pub const __get_last_sequence_domain: Name = Name::new(658, "_get_last_sequence_domain");
-    pub const __get_latest_rate: Name = Name::new(659, "_get_latest_rate");
-    pub const __get_line_batch_key: Name = Name::new(660, "_get_line_batch_key");
-    pub const __get_line_discount_allowance_charge_node: Name = Name::new(661, "_get_line_discount_allowance_charge_node");
-    pub const __get_line_fixed_tax_allowance_charge_nodes: Name = Name::new(662, "_get_line_fixed_tax_allowance_charge_nodes");
-    pub const __get_line_vals_group_by_tax: Name = Name::new(663, "_get_line_vals_group_by_tax");
-    pub const __get_lock_date_message: Name = Name::new(664, "_get_lock_date_message");
-    pub const __get_lock_date_protected_fields: Name = Name::new(665, "_get_lock_date_protected_fields");
-    pub const __get_lock_date_violations: Name = Name::new(666, "_get_lock_date_violations");
-    pub const __get_login_date: Name = Name::new(667, "_get_login_date");
-    pub const __get_logo: Name = Name::new(668, "_get_logo");
-    pub const __get_mail_default_field_value_from_template: Name = Name::new(669, "_get_mail_default_field_value_from_template");
-    pub const __get_mail_doc_to_followers: Name = Name::new(670, "_get_mail_doc_to_followers");
-    pub const __get_mail_layout: Name = Name::new(671, "_get_mail_layout");
-    pub const __get_mail_params: Name = Name::new(672, "_get_mail_params");
-    pub const __get_mail_template: Name = Name::new(673, "_get_mail_template");
-    pub const __get_mail_template_attachments_data: Name = Name::new(674, "_get_mail_template_attachments_data");
-    pub const __get_main_company: Name = Name::new(675, "_get_main_company");
-    pub const __get_max_email_size: Name = Name::new(676, "_get_max_email_size");
-    pub const __get_message_create_ignore_field_names: Name = Name::new(677, "_get_message_create_ignore_field_names");
-    pub const __get_message_create_valid_field_names: Name = Name::new(678, "_get_message_create_valid_field_names");
-    pub const __get_message_id: Name = Name::new(679, "_get_message_id");
-    pub const __get_method_codes_needing_bank_account: Name = Name::new(680, "_get_method_codes_needing_bank_account");
-    pub const __get_method_codes_using_bank_account: Name = Name::new(681, "_get_method_codes_using_bank_account");
-    pub const __get_model_defaults: Name = Name::new(682, "_get_model_defaults");
-    pub const __get_model_description: Name = Name::new(683, "_get_model_description");
-    pub const __get_money_transfer_services: Name = Name::new(684, "_get_money_transfer_services");
-    pub const __get_most_frequent_account_for_partner: Name = Name::new(685, "_get_most_frequent_account_for_partner");
-    pub const __get_most_frequent_accounts_for_partner: Name = Name::new(686, "_get_most_frequent_accounts_for_partner");
-    pub const __get_move_constraints: Name = Name::new(687, "_get_move_constraints");
-    pub const __get_move_display_name: Name = Name::new(688, "_get_move_display_name");
-    pub const __get_move_hash_domain: Name = Name::new(689, "_get_move_hash_domain");
-    pub const __get_move_lines_to_report: Name = Name::new(690, "_get_move_lines_to_report");
-    pub const __get_move_zip_export_docs: Name = Name::new(691, "_get_move_zip_export_docs");
-    pub const __get_moves_requiring_confirmation: Name = Name::new(692, "_get_moves_requiring_confirmation");
-    pub const __get_name_invoice_report: Name = Name::new(693, "_get_name_invoice_report");
-    pub const __get_name_search_account_types: Name = Name::new(694, "_get_name_search_account_types");
-    pub const __get_new_line_sequence: Name = Name::new(695, "_get_new_line_sequence");
-    pub const __get_next_journal_default_code: Name = Name::new(696, "_get_next_journal_default_code");
-    pub const __get_next_payment_date_in_context: Name = Name::new(697, "_get_next_payment_date_in_context");
-    pub const __get_next_sequence_format: Name = Name::new(698, "_get_next_sequence_format");
-    pub const __get_notify_valid_parameters: Name = Name::new(699, "_get_notify_valid_parameters");
-    pub const __get_outstanding_account: Name = Name::new(700, "_get_outstanding_account");
-    pub const __get_own_attribute_exclusions: Name = Name::new(701, "_get_own_attribute_exclusions");
-    pub const __get_param: Name = Name::new(702, "_get_param");
-    pub const __get_parent_attribute_exclusions: Name = Name::new(703, "_get_parent_attribute_exclusions");
-    pub const __get_partner_credit_warning_exclude_amount: Name = Name::new(704, "_get_partner_credit_warning_exclude_amount");
-    pub const __get_partner_pricelist_multi: Name = Name::new(705, "_get_partner_pricelist_multi");
-    pub const __get_partner_pricelist_multi_filter_hook: Name = Name::new(706, "_get_partner_pricelist_multi_filter_hook");
-    pub const __get_partner_pricelist_multi_search_domain_hook: Name = Name::new(707, "_get_partner_pricelist_multi_search_domain_hook");
-    pub const __get_partners_to_skip_peppol_computation: Name = Name::new(708, "_get_partners_to_skip_peppol_computation");
-    pub const __get_party_node: Name = Name::new(709, "_get_party_node");
-    pub const __get_path: Name = Name::new(710, "_get_path");
-    pub const __get_payment_method_codes_to_exclude: Name = Name::new(711, "_get_payment_method_codes_to_exclude");
-    pub const __get_payment_method_domain: Name = Name::new(712, "_get_payment_method_domain");
-    pub const __get_payment_method_information: Name = Name::new(713, "_get_payment_method_information");
-    pub const __get_pdp_module_info: Name = Name::new(714, "_get_pdp_module_info");
-    pub const __get_peppol_checkbox_addendum_disable_reason: Name = Name::new(715, "_get_peppol_checkbox_addendum_disable_reason");
-    pub const __get_peppol_checkbox_label: Name = Name::new(716, "_get_peppol_checkbox_label");
-    pub const __get_peppol_document_params: Name = Name::new(717, "_get_peppol_document_params");
-    pub const __get_peppol_edi_format: Name = Name::new(718, "_get_peppol_edi_format");
-    pub const __get_peppol_edi_mode: Name = Name::new(719, "_get_peppol_edi_mode");
-    pub const __get_peppol_endpoint_value: Name = Name::new(720, "_get_peppol_endpoint_value");
-    pub const __get_peppol_formats: Name = Name::new(721, "_get_peppol_formats");
-    pub const __get_peppol_partner_want_peppol_message: Name = Name::new(722, "_get_peppol_partner_want_peppol_message");
-    pub const __get_peppol_proxy_endpoint: Name = Name::new(723, "_get_peppol_proxy_endpoint");
-    pub const __get_peppol_proxy_type: Name = Name::new(724, "_get_peppol_proxy_type");
-    pub const __get_peppol_proxy_types: Name = Name::new(725, "_get_peppol_proxy_types");
-    pub const __get_peppol_verification_state: Name = Name::new(726, "_get_peppol_verification_state");
-    pub const __get_peppol_what_is_pdp_message: Name = Name::new(727, "_get_peppol_what_is_pdp_message");
-    pub const __get_peppol_what_is_peppol_alert: Name = Name::new(728, "_get_peppol_what_is_peppol_alert");
-    pub const __get_peppol_what_is_peppol_message: Name = Name::new(729, "_get_peppol_what_is_peppol_message");
-    pub const __get_personal_mail_servers_limit: Name = Name::new(730, "_get_personal_mail_servers_limit");
-    pub const __get_placeholder_mail_attachments_data: Name = Name::new(731, "_get_placeholder_mail_attachments_data");
-    pub const __get_placeholder_mail_template_dynamic_attachments_data: Name = Name::new(732, "_get_placeholder_mail_template_dynamic_attachments_data");
-    pub const __get_plan_domain: Name = Name::new(733, "_get_plan_domain");
-    pub const __get_plan_fnames: Name = Name::new(734, "_get_plan_fnames");
-    pub const __get_portal_access_update_body: Name = Name::new(735, "_get_portal_access_update_body");
-    pub const __get_portal_payment_link: Name = Name::new(736, "_get_portal_payment_link");
-    pub const __get_possible_combinations: Name = Name::new(737, "_get_possible_combinations");
-    pub const __get_prefix_suffix: Name = Name::new(738, "_get_prefix_suffix");
-    pub const __get_price_unit_without_tax: Name = Name::new(739, "_get_price_unit_without_tax");
-    pub const __get_product_accounts: Name = Name::new(740, "_get_product_accounts");
-    pub const __get_product_base_line_currency_rate: Name = Name::new(741, "_get_product_base_line_currency_rate");
-    pub const __get_product_catalog_domain: Name = Name::new(742, "_get_product_catalog_domain");
-    pub const __get_product_catalog_lines_data: Name = Name::new(743, "_get_product_catalog_lines_data");
-    pub const __get_product_price_and_data: Name = Name::new(744, "_get_product_price_and_data");
-    pub const __get_properties_definition: Name = Name::new(745, "_get_properties_definition");
-    pub const __get_protected_vals: Name = Name::new(746, "_get_protected_vals");
-    pub const __get_proxy_urls: Name = Name::new(747, "_get_proxy_urls");
-    pub const __get_qr_code_base64: Name = Name::new(748, "_get_qr_code_base64");
-    pub const __get_qr_code_generation_params: Name = Name::new(749, "_get_qr_code_generation_params");
-    pub const __get_query_for_condition_value: Name = Name::new(750, "_get_query_for_condition_value");
-    pub const __get_quick_edit_suggestions: Name = Name::new(751, "_get_quick_edit_suggestions");
-    pub const __get_rates: Name = Name::new(752, "_get_rates");
-    pub const __get_readable_fields: Name = Name::new(753, "_get_readable_fields");
-    pub const __get_received_message: Name = Name::new(754, "_get_received_message");
-    pub const __get_recipient_data: Name = Name::new(755, "_get_recipient_data");
-    pub const __get_reconciled_amls: Name = Name::new(756, "_get_reconciled_amls");
-    pub const __get_reconciliation_aml_field_value: Name = Name::new(757, "_get_reconciliation_aml_field_value");
-    pub const __get_records_action: Name = Name::new(758, "_get_records_action");
-    pub const __get_redirect_suggested_company: Name = Name::new(759, "_get_redirect_suggested_company");
-    pub const __get_related_fields_variant_template: Name = Name::new(760, "_get_related_fields_variant_template");
-    pub const __get_rendering_context: Name = Name::new(761, "_get_rendering_context");
-    pub const __get_rendering_context_model: Name = Name::new(762, "_get_rendering_context_model");
-    pub const __get_reply_to: Name = Name::new(763, "_get_reply_to");
-    pub const __get_report: Name = Name::new(764, "_get_report");
-    pub const __get_report_from_name: Name = Name::new(765, "_get_report_from_name");
-    pub const __get_report_values: Name = Name::new(766, "_get_report_values");
-    pub const __get_rounded_base_and_tax_lines: Name = Name::new(767, "_get_rounded_base_and_tax_lines");
-    pub const __get_rules: Name = Name::new(768, "_get_rules");
-    pub const __get_scheduled_delivery_time: Name = Name::new(769, "_get_scheduled_delivery_time");
-    pub const __get_score: Name = Name::new(770, "_get_score");
-    pub const __get_search_domain_share: Name = Name::new(771, "_get_search_domain_share");
-    pub const __get_section_lines: Name = Name::new(772, "_get_section_lines");
-    pub const __get_selected_checkboxes: Name = Name::new(773, "_get_selected_checkboxes");
-    pub const __get_sending_settings: Name = Name::new(774, "_get_sending_settings");
-    pub const __get_sent_message: Name = Name::new(775, "_get_sent_message");
-    pub const __get_sequence_cache: Name = Name::new(776, "_get_sequence_cache");
-    pub const __get_sequence_date_range: Name = Name::new(777, "_get_sequence_date_range");
-    pub const __get_sequence_format_param: Name = Name::new(778, "_get_sequence_format_param");
-    pub const __get_sequence_suffix: Name = Name::new(779, "_get_sequence_suffix");
-    pub const __get_server_url: Name = Name::new(780, "_get_server_url");
-    pub const __get_session_token_fields: Name = Name::new(781, "_get_session_token_fields");
-    pub const __get_signup_invitation_scope: Name = Name::new(782, "_get_signup_invitation_scope");
-    pub const __get_simple_currency_table: Name = Name::new(783, "_get_simple_currency_table");
-    pub const __get_source_from_ref: Name = Name::new(784, "_get_source_from_ref");
-    pub const __get_specific_create_values: Name = Name::new(785, "_get_specific_create_values");
-    pub const __get_splitted_report: Name = Name::new(786, "_get_splitted_report");
-    pub const __get_src_data_b64: Name = Name::new(787, "_get_src_data_b64");
-    pub const __get_src_urls: Name = Name::new(788, "_get_src_urls");
-    pub const __get_starting_sequence: Name = Name::new(789, "_get_starting_sequence");
-    pub const __get_statement_validity: Name = Name::new(790, "_get_statement_validity");
-    pub const __get_stored_translations: Name = Name::new(791, "_get_stored_translations");
-    pub const __get_subscription_data: Name = Name::new(792, "_get_subscription_data");
-    pub const __get_subsection_lines: Name = Name::new(793, "_get_subsection_lines");
-    pub const __get_suggested_invoice_edi_format: Name = Name::new(794, "_get_suggested_invoice_edi_format");
-    pub const __get_suggested_peppol_edi_format: Name = Name::new(795, "_get_suggested_peppol_edi_format");
-    pub const __get_suggested_ubl_cii_edi_format: Name = Name::new(796, "_get_suggested_ubl_cii_edi_format");
-    pub const __get_suitable_journal_ids: Name = Name::new(797, "_get_suitable_journal_ids");
-    pub const __get_sync_stack: Name = Name::new(798, "_get_sync_stack");
-    pub const __get_tags_for_document_type: Name = Name::new(799, "_get_tags_for_document_type");
-    pub const __get_tax_category_code: Name = Name::new(800, "_get_tax_category_code");
-    pub const __get_tax_category_node: Name = Name::new(801, "_get_tax_category_node");
-    pub const __get_tax_details: Name = Name::new(802, "_get_tax_details");
-    pub const __get_tax_exemption_reason: Name = Name::new(803, "_get_tax_exemption_reason");
-    pub const __get_tax_included_unit_price: Name = Name::new(804, "_get_tax_included_unit_price");
-    pub const __get_tax_included_unit_price_from_price: Name = Name::new(805, "_get_tax_included_unit_price_from_price");
-    pub const __get_tax_subtotal_node: Name = Name::new(806, "_get_tax_subtotal_node");
-    pub const __get_tax_total_node: Name = Name::new(807, "_get_tax_total_node");
-    pub const __get_tax_totals_summary: Name = Name::new(808, "_get_tax_totals_summary");
-    pub const __get_to_update_payments: Name = Name::new(809, "_get_to_update_payments");
-    pub const __get_total_amounts_to_pay: Name = Name::new(810, "_get_total_amounts_to_pay");
-    pub const __get_trigger_fields_to_synchronize: Name = Name::new(811, "_get_trigger_fields_to_synchronize");
-    pub const __get_ubl_available_attachments: Name = Name::new(812, "_get_ubl_available_attachments");
-    pub const __get_ubl_cii_edi_format: Name = Name::new(813, "_get_ubl_cii_edi_format");
-    pub const __get_ubl_cii_formats: Name = Name::new(814, "_get_ubl_cii_formats");
-    pub const __get_ubl_cii_formats_by_country: Name = Name::new(815, "_get_ubl_cii_formats_by_country");
-    pub const __get_ubl_cii_formats_info: Name = Name::new(816, "_get_ubl_cii_formats_info");
-    pub const __get_unbalanced_moves: Name = Name::new(817, "_get_unbalanced_moves");
-    pub const __get_unece_code: Name = Name::new(818, "_get_unece_code");
-    pub const __get_unlink_logger_message: Name = Name::new(819, "_get_unlink_logger_message");
-    pub const __get_uom_unece_code: Name = Name::new(820, "_get_uom_unece_code");
-    pub const __get_used_account_ids: Name = Name::new(821, "_get_used_account_ids");
-    pub const __get_user_fiscal_lock_date: Name = Name::new(822, "_get_user_fiscal_lock_date");
-    pub const __get_user_lock_date: Name = Name::new(823, "_get_user_lock_date");
-    pub const __get_user_type_groups: Name = Name::new(824, "_get_user_type_groups");
-    pub const __get_valid_journal_types: Name = Name::new(825, "_get_valid_journal_types");
-    pub const __get_valid_liquidity_accounts: Name = Name::new(826, "_get_valid_liquidity_accounts");
-    pub const __get_valid_payment_account_types: Name = Name::new(827, "_get_valid_payment_account_types");
-    pub const __get_variant_for_combination: Name = Name::new(828, "_get_variant_for_combination");
-    pub const __get_variant_id_for_combination: Name = Name::new(829, "_get_variant_id_for_combination");
-    pub const __get_vat_required_valid: Name = Name::new(830, "_get_vat_required_valid");
-    pub const __get_view: Name = Name::new(831, "_get_view");
-    pub const __get_view_group_hierarchy: Name = Name::new(832, "_get_view_group_hierarchy");
-    pub const __get_violated_lock_dates: Name = Name::new(833, "_get_violated_lock_dates");
-    pub const __get_violated_soft_lock_date: Name = Name::new(834, "_get_violated_soft_lock_date");
-    pub const __get_volume_uom_id_from_ir_config_parameter: Name = Name::new(835, "_get_volume_uom_id_from_ir_config_parameter");
-    pub const __get_volume_uom_name_from_ir_config_parameter: Name = Name::new(836, "_get_volume_uom_name_from_ir_config_parameter");
-    pub const __get_weight_uom_id_from_ir_config_parameter: Name = Name::new(837, "_get_weight_uom_id_from_ir_config_parameter");
-    pub const __get_weight_uom_name_from_ir_config_parameter: Name = Name::new(838, "_get_weight_uom_name_from_ir_config_parameter");
-    pub const __get_widget: Name = Name::new(839, "_get_widget");
-    pub const __get_wizard_values_from_batch: Name = Name::new(840, "_get_wizard_values_from_batch");
-    pub const __group_files_data_into_groups_of_mixed_types: Name = Name::new(841, "_group_files_data_into_groups_of_mixed_types");
-    pub const __group_lines_by_tax: Name = Name::new(842, "_group_lines_by_tax");
-    pub const __guess_chart_template: Name = Name::new(843, "_guess_chart_template");
-    pub const __handle_merge_pdfs_error: Name = Name::new(844, "_handle_merge_pdfs_error");
-    pub const __has_cycle: Name = Name::new(845, "_has_cycle");
-    pub const __has_field_access: Name = Name::new(846, "_has_field_access");
-    pub const __has_group: Name = Name::new(847, "_has_group");
-    pub const __has_lines_grouped: Name = Name::new(848, "_has_lines_grouped");
-    pub const __has_unsafe_expression: Name = Name::new(849, "_has_unsafe_expression");
-    pub const __has_unsafe_expression_template_inline_template: Name = Name::new(850, "_has_unsafe_expression_template_inline_template");
-    pub const __has_unsafe_expression_template_qweb: Name = Name::new(851, "_has_unsafe_expression_template_qweb");
-    pub const __hash_moves: Name = Name::new(852, "_hash_moves");
-    pub const __hook_compute_is_used: Name = Name::new(853, "_hook_compute_is_used");
-    pub const __hook_if_errors: Name = Name::new(854, "_hook_if_errors");
-    pub const __hook_if_success: Name = Name::new(855, "_hook_if_success");
-    pub const __hook_invoice_document_after_pdf_report_render: Name = Name::new(856, "_hook_invoice_document_after_pdf_report_render");
-    pub const __hook_invoice_document_before_pdf_report_render: Name = Name::new(857, "_hook_invoice_document_before_pdf_report_render");
-    pub const __ids: Name = Name::new(858, "_ids");
-    pub const __ids2str: Name = Name::new(859, "_ids2str");
-    pub const __import_base_line_extra_tax_data: Name = Name::new(860, "_import_base_line_extra_tax_data");
-    pub const __inaccessible_comodel_records: Name = Name::new(861, "_inaccessible_comodel_records");
-    pub const __increase_rank: Name = Name::new(862, "_increase_rank");
-    pub const __index: Name = Name::new(863, "_index");
-    pub const __inherit_children: Name = Name::new(864, "_inherit_children");
-    pub const __inherits: Name = Name::new(865, "_inherits");
-    pub const __init: Name = Name::new(866, "_init");
-    pub const __init_column: Name = Name::new(867, "_init_column");
-    pub const __init_invoice_export_values: Name = Name::new(868, "_init_invoice_export_values");
-    pub const __init_modules: Name = Name::new(869, "_init_modules");
-    pub const __init_payments: Name = Name::new(870, "_init_payments");
-    pub const __insert_cache: Name = Name::new(871, "_insert_cache");
-    pub const __insert_followers: Name = Name::new(872, "_insert_followers");
-    pub const __installed: Name = Name::new(873, "_installed");
-    pub const __internal_description_domain_raw: Name = Name::new(874, "_internal_description_domain_raw");
-    pub const __invalidate_affected_user_lock_dates: Name = Name::new(875, "_invalidate_affected_user_lock_dates");
-    pub const __invalidate_documents: Name = Name::new(876, "_invalidate_documents");
-    pub const __invalidation_flags: Name = Name::new(877, "_invalidation_flags");
-    pub const __inverse_amount_currency: Name = Name::new(878, "_inverse_amount_currency");
-    pub const __inverse_analytic_distribution: Name = Name::new(879, "_inverse_analytic_distribution");
-    pub const __inverse_name: Name = Name::new(880, "_inverse_name");
-    pub const __inverse_partner_id: Name = Name::new(881, "_inverse_partner_id");
-    pub const __inverse_payment_reference: Name = Name::new(882, "_inverse_payment_reference");
-    pub const __invoice_constraints_cen_en16931_ubl: Name = Name::new(883, "_invoice_constraints_cen_en16931_ubl");
-    pub const __invoice_constraints_common: Name = Name::new(884, "_invoice_constraints_common");
-    pub const __invoice_constraints_peppol_en16931_ubl: Name = Name::new(885, "_invoice_constraints_peppol_en16931_ubl");
-    pub const __invoice_paid_hook: Name = Name::new(886, "_invoice_paid_hook");
-    pub const __is_action_report_available: Name = Name::new(887, "_is_action_report_available");
-    pub const __is_an_ordinary_table: Name = Name::new(888, "_is_an_ordinary_table");
-    pub const __is_applicable_to_company: Name = Name::new(889, "_is_applicable_to_company");
-    pub const __is_applicable_to_move: Name = Name::new(890, "_is_applicable_to_move");
-    pub const __is_cocontractant_fiscal_position: Name = Name::new(891, "_is_cocontractant_fiscal_position");
-    pub const __is_combination_possible: Name = Name::new(892, "_is_combination_possible");
-    pub const __is_combination_possible_by_config: Name = Name::new(893, "_is_combination_possible_by_config");
-    pub const __is_configurable: Name = Name::new(894, "_is_configurable");
-    pub const __is_customer_behind_chorus_pro: Name = Name::new(895, "_is_customer_behind_chorus_pro");
-    pub const __is_document: Name = Name::new(896, "_is_document");
-    pub const __is_document_allowance_charge: Name = Name::new(897, "_is_document_allowance_charge");
-    pub const __is_eligible_for_early_payment_discount: Name = Name::new(898, "_is_eligible_for_early_payment_discount");
-    pub const __is_end_of_seq_chain: Name = Name::new(899, "_is_end_of_seq_chain");
-    pub const __is_exportable_as_self_invoice: Name = Name::new(900, "_is_exportable_as_self_invoice");
-    pub const __is_expression_allowed: Name = Name::new(901, "_is_expression_allowed");
-    pub const __is_feature_enabled: Name = Name::new(902, "_is_feature_enabled");
-    pub const __is_from_single_value_line: Name = Name::new(903, "_is_from_single_value_line");
-    pub const __is_install: Name = Name::new(904, "_is_install");
-    pub const __is_internal: Name = Name::new(905, "_is_internal");
-    pub const __is_invoice_report: Name = Name::new(906, "_is_invoice_report");
-    pub const __is_last_from_seq_chain: Name = Name::new(907, "_is_last_from_seq_chain");
-    pub const __is_line_in_section: Name = Name::new(908, "_is_line_in_section");
-    pub const __is_move_restricted: Name = Name::new(909, "_is_move_restricted");
-    pub const __is_notification_scheduled: Name = Name::new(910, "_is_notification_scheduled");
-    pub const __is_payment_method_available: Name = Name::new(911, "_is_payment_method_available");
-    pub const __is_portal: Name = Name::new(912, "_is_portal");
-    pub const __is_protected_by_audit_trail: Name = Name::new(913, "_is_protected_by_audit_trail");
-    pub const __is_public: Name = Name::new(914, "_is_public");
-    pub const __is_readonly: Name = Name::new(915, "_is_readonly");
-    pub const __is_ready_to_be_sent: Name = Name::new(916, "_is_ready_to_be_sent");
-    pub const __is_remote_source: Name = Name::new(917, "_is_remote_source");
-    pub const __is_restricted: Name = Name::new(918, "_is_restricted");
-    pub const __is_superuser: Name = Name::new(919, "_is_superuser");
-    pub const __is_thread_message: Name = Name::new(920, "_is_thread_message");
-    pub const __is_thread_message_visible: Name = Name::new(921, "_is_thread_message_visible");
-    pub const __is_user_able_to_review: Name = Name::new(922, "_is_user_able_to_review");
-    pub const __is_valid_address: Name = Name::new(923, "_is_valid_address");
-    pub const __is_xml_embedded_in_pdf: Name = Name::new(924, "_is_xml_embedded_in_pdf");
-    pub const __joins: Name = Name::new(925, "_joins");
-    pub const __lang: Name = Name::new(926, "_lang");
-    pub const __lang_get: Name = Name::new(927, "_lang_get");
-    pub const __line_nodes_filter_base_lines: Name = Name::new(928, "_line_nodes_filter_base_lines");
-    pub const __link_invoice_documents: Name = Name::new(929, "_link_invoice_documents");
-    pub const __link_to_node: Name = Name::new(930, "_link_to_node");
-    pub const __links_to_nodes: Name = Name::new(931, "_links_to_nodes");
-    pub const __load_module_terms: Name = Name::new(932, "_load_module_terms");
-    pub const __load_precommit_update_opening_move: Name = Name::new(933, "_load_precommit_update_opening_move");
-    pub const __load_records: Name = Name::new(934, "_load_records");
-    pub const __lock: Name = Name::new(935, "_lock");
-    pub const __locked_increment: Name = Name::new(936, "_locked_increment");
-    pub const __log_message_on_linked_documents: Name = Name::new(937, "_log_message_on_linked_documents");
-    pub const __log_received_message: Name = Name::new(938, "_log_received_message");
-    pub const __log_sent_message: Name = Name::new(939, "_log_sent_message");
-    pub const __log_verification_state_update: Name = Name::new(940, "_log_verification_state_update");
-    pub const __mail_flat_thread: Name = Name::new(941, "_mail_flat_thread");
-    pub const __mail_get_alias_domains: Name = Name::new(942, "_mail_get_alias_domains");
-    pub const __mail_get_companies: Name = Name::new(943, "_mail_get_companies");
-    pub const __mail_get_company_field: Name = Name::new(944, "_mail_get_company_field");
-    pub const __mail_get_customer: Name = Name::new(945, "_mail_get_customer");
-    pub const __mail_get_operation_for_mail_message_operation: Name = Name::new(946, "_mail_get_operation_for_mail_message_operation");
-    pub const __mail_get_partner_fields: Name = Name::new(947, "_mail_get_partner_fields");
-    pub const __mail_get_partners: Name = Name::new(948, "_mail_get_partners");
-    pub const __mail_get_primary_email: Name = Name::new(949, "_mail_get_primary_email");
-    pub const __mail_get_primary_email_field: Name = Name::new(950, "_mail_get_primary_email_field");
-    pub const __mail_group_by_operation_for_mail_message_operation: Name = Name::new(951, "_mail_group_by_operation_for_mail_message_operation");
-    pub const __mail_post_token_field: Name = Name::new(952, "_mail_post_token_field");
-    pub const __mail_template_default_values: Name = Name::new(953, "_mail_template_default_values");
-    pub const __mail_thread_customer: Name = Name::new(954, "_mail_thread_customer");
-    pub const __mail_track: Name = Name::new(955, "_mail_track");
-    pub const __mail_track_get_field_sequence: Name = Name::new(956, "_mail_track_get_field_sequence");
-    pub const __mail_track_order_fields: Name = Name::new(957, "_mail_track_order_fields");
-    pub const __make_access_error: Name = Name::new(958, "_make_access_error");
-    pub const __make_regex_non_capturing: Name = Name::new(959, "_make_regex_non_capturing");
-    pub const __make_request: Name = Name::new(960, "_make_request");
-    pub const __map: Name = Name::new(961, "_map");
-    pub const __mapping: Name = Name::new(962, "_mapping");
-    pub const __maps: Name = Name::new(963, "_maps");
-    pub const __match_from_filter: Name = Name::new(964, "_match_from_filter");
-    pub const __merge_distribution: Name = Name::new(965, "_merge_distribution");
-    pub const __merge_pdfs: Name = Name::new(966, "_merge_pdfs");
-    pub const __merge_tax_details: Name = Name::new(967, "_merge_tax_details");
-    pub const __message_add_default_recipients: Name = Name::new(968, "_message_add_default_recipients");
-    pub const __message_add_suggested_recipients: Name = Name::new(969, "_message_add_suggested_recipients");
-    pub const __message_auto_subscribe: Name = Name::new(970, "_message_auto_subscribe");
-    pub const __message_auto_subscribe_followers: Name = Name::new(971, "_message_auto_subscribe_followers");
-    pub const __message_auto_subscribe_notify: Name = Name::new(972, "_message_auto_subscribe_notify");
-    pub const __message_compute_author: Name = Name::new(973, "_message_compute_author");
-    pub const __message_compute_parent_id: Name = Name::new(974, "_message_compute_parent_id");
-    pub const __message_compute_real_author: Name = Name::new(975, "_message_compute_real_author");
-    pub const __message_compute_subject: Name = Name::new(976, "_message_compute_subject");
-    pub const __message_create: Name = Name::new(977, "_message_create");
-    pub const __message_get_default_recipients: Name = Name::new(978, "_message_get_default_recipients");
-    pub const __message_get_suggested_recipients_batch: Name = Name::new(979, "_message_get_suggested_recipients_batch");
-    pub const __message_log: Name = Name::new(980, "_message_log");
-    pub const __message_log_batch: Name = Name::new(981, "_message_log_batch");
-    pub const __message_log_repartition_lines: Name = Name::new(982, "_message_log_repartition_lines");
-    pub const __message_notifications_to_store: Name = Name::new(983, "_message_notifications_to_store");
-    pub const __message_post_after_hook: Name = Name::new(984, "_message_post_after_hook");
-    pub const __message_set_main_attachment_id: Name = Name::new(985, "_message_set_main_attachment_id");
-    pub const __message_subscribe: Name = Name::new(986, "_message_subscribe");
-    pub const __message_track: Name = Name::new(987, "_message_track");
-    pub const __message_track_post_template: Name = Name::new(988, "_message_track_post_template");
-    pub const __migrate_remote_to_local: Name = Name::new(989, "_migrate_remote_to_local");
-    pub const __min_display_digits: Name = Name::new(990, "_min_display_digits");
-    pub const __modifiying_distribution_values: Name = Name::new(991, "_modifiying_distribution_values");
-    pub const __modify_default_reverse_values: Name = Name::new(992, "_modify_default_reverse_values");
-    pub const __module: Name = Name::new(993, "_module");
-    pub const __must_check_constrains_date_sequence: Name = Name::new(994, "_must_check_constrains_date_sequence");
-    pub const __name: Name = Name::new(995, "_name");
-    pub const __need_cancel_request: Name = Name::new(996, "_need_cancel_request");
-    pub const __need_party_tax_scheme_nodes: Name = Name::new(997, "_need_party_tax_scheme_nodes");
-    pub const __need_ubl_cii_xml: Name = Name::new(998, "_need_ubl_cii_xml");
-    pub const __needs_ubl_postprocessing: Name = Name::new(999, "_needs_ubl_postprocessing");
-    pub const __negate: Name = Name::new(1000, "_negate");
-    pub const __next: Name = Name::new(1001, "_next");
-    pub const __next_do: Name = Name::new(1002, "_next_do");
-    pub const __normalize_target_factors: Name = Name::new(1003, "_normalize_target_factors");
-    pub const __notify_by_email_get_base_mail_values: Name = Name::new(1004, "_notify_by_email_get_base_mail_values");
-    pub const __notify_by_email_get_base_notification_values: Name = Name::new(1005, "_notify_by_email_get_base_notification_values");
-    pub const __notify_by_email_get_final_mail_values: Name = Name::new(1006, "_notify_by_email_get_final_mail_values");
-    pub const __notify_by_email_get_headers: Name = Name::new(1007, "_notify_by_email_get_headers");
-    pub const __notify_by_email_prepare_rendering_context: Name = Name::new(1008, "_notify_by_email_prepare_rendering_context");
-    pub const __notify_by_email_render_layout: Name = Name::new(1009, "_notify_by_email_render_layout");
-    pub const __notify_by_web_push_prepare_payload: Name = Name::new(1010, "_notify_by_web_push_prepare_payload");
-    pub const __notify_einvoices_received: Name = Name::new(1011, "_notify_einvoices_received");
-    pub const __notify_get_action_link: Name = Name::new(1012, "_notify_get_action_link");
-    pub const __notify_get_classified_recipients_iterator: Name = Name::new(1013, "_notify_get_classified_recipients_iterator");
-    pub const __notify_get_recipients: Name = Name::new(1014, "_notify_get_recipients");
-    pub const __notify_get_recipients_classify: Name = Name::new(1015, "_notify_get_recipients_classify");
-    pub const __notify_get_recipients_for_extra_notifications: Name = Name::new(1016, "_notify_get_recipients_for_extra_notifications");
-    pub const __notify_get_recipients_groups: Name = Name::new(1017, "_notify_get_recipients_groups");
-    pub const __notify_get_recipients_groups_fillup: Name = Name::new(1018, "_notify_get_recipients_groups_fillup");
-    pub const __notify_get_reply_to: Name = Name::new(1019, "_notify_get_reply_to");
-    pub const __notify_get_reply_to_batch: Name = Name::new(1020, "_notify_get_reply_to_batch");
-    pub const __notify_get_reply_to_formatted_email: Name = Name::new(1021, "_notify_get_reply_to_formatted_email");
-    pub const __notify_invoice_subscribers: Name = Name::new(1022, "_notify_invoice_subscribers");
-    pub const __notify_message_notification_update: Name = Name::new(1023, "_notify_message_notification_update");
-    pub const __notify_security_setting_update: Name = Name::new(1024, "_notify_security_setting_update");
-    pub const __notify_security_setting_update_prepare_values: Name = Name::new(1025, "_notify_security_setting_update_prepare_values");
-    pub const __notify_thread: Name = Name::new(1026, "_notify_thread");
-    pub const __notify_thread_by_email: Name = Name::new(1027, "_notify_thread_by_email");
-    pub const __notify_thread_by_inbox: Name = Name::new(1028, "_notify_thread_by_inbox");
-    pub const __notify_thread_by_sms: Name = Name::new(1029, "_notify_thread_by_sms");
-    pub const __notify_thread_by_web_push: Name = Name::new(1030, "_notify_thread_by_web_push");
-    pub const __notify_thread_with_out_of_office: Name = Name::new(1031, "_notify_thread_with_out_of_office");
-    pub const __notify_thread_with_out_of_office_get_additional_users: Name = Name::new(1032, "_notify_thread_with_out_of_office_get_additional_users");
-    pub const __onchange_code: Name = Name::new(1033, "_onchange_code");
-    pub const __onchange_methods: Name = Name::new(1034, "_onchange_methods");
-    pub const __only_active: Name = Name::new(1035, "_only_active");
-    pub const __opt_level: Name = Name::new(1036, "_opt_level");
-    pub const __optimize: Name = Name::new(1037, "_optimize");
-    pub const __optimize_field_search_method: Name = Name::new(1038, "_optimize_field_search_method");
-    pub const __optimize_reconciliation_plan: Name = Name::new(1039, "_optimize_reconciliation_plan");
-    pub const __optimize_step: Name = Name::new(1040, "_optimize_step");
-    pub const __order: Name = Name::new(1041, "_order");
-    pub const __order_accounts_by_frequency_for_partner: Name = Name::new(1042, "_order_accounts_by_frequency_for_partner");
-    pub const __order_field_to_sql: Name = Name::new(1043, "_order_field_to_sql");
-    pub const __order_groupby: Name = Name::new(1044, "_order_groupby");
-    pub const __order_to_sql: Name = Name::new(1045, "_order_to_sql");
-    pub const __ordinary_tables: Name = Name::new(1046, "_ordinary_tables");
-    pub const __origin: Name = Name::new(1047, "_origin");
-    pub const __overwrite_margins: Name = Name::new(1048, "_overwrite_margins");
-    pub const __parent_name: Name = Name::new(1049, "_parent_name");
-    pub const __parent_store: Name = Name::new(1050, "_parent_store");
-    pub const __parent_store_compute: Name = Name::new(1051, "_parent_store_compute");
-    pub const __parse_flush_fnames: Name = Name::new(1052, "_parse_flush_fnames");
-    pub const __parse_partner_to: Name = Name::new(1053, "_parse_partner_to");
-    pub const __parse_scheduled_datetime: Name = Name::new(1054, "_parse_scheduled_datetime");
-    pub const __partition_base_lines_taxes: Name = Name::new(1055, "_partition_base_lines_taxes");
-    pub const __partner_find_from_emails: Name = Name::new(1056, "_partner_find_from_emails");
-    pub const __partner_find_from_emails_single: Name = Name::new(1057, "_partner_find_from_emails_single");
-    pub const __patch_view: Name = Name::new(1058, "_patch_view");
-    pub const __peppol_fill_participant_supported_documents: Name = Name::new(1059, "_peppol_fill_participant_supported_documents");
-    pub const __peppol_is_french_company: Name = Name::new(1060, "_peppol_is_french_company");
-    pub const __peppol_lookup_participant_formats_accepted: Name = Name::new(1061, "_peppol_lookup_participant_formats_accepted");
-    pub const __peppol_send_response: Name = Name::new(1062, "_peppol_send_response");
-    pub const __personalize_outgoing_body: Name = Name::new(1063, "_personalize_outgoing_body");
-    pub const __phone_format: Name = Name::new(1064, "_phone_format");
-    pub const __portal_ensure_token: Name = Name::new(1065, "_portal_ensure_token");
-    pub const __post: Name = Name::new(1066, "_post");
-    pub const __post_init_queue: Name = Name::new(1067, "_post_init_queue");
-    pub const __post_payments: Name = Name::new(1068, "_post_payments");
-    pub const __post_process: Name = Name::new(1069, "_post_process");
-    pub const __post_processing_att: Name = Name::new(1070, "_post_processing_att");
-    pub const __postprocess_contents: Name = Name::new(1071, "_postprocess_contents");
-    pub const __postprocess_invoice_ubl_xml: Name = Name::new(1072, "_postprocess_invoice_ubl_xml");
-    pub const __postprocess_view: Name = Name::new(1073, "_postprocess_view");
-    pub const __pre_render_qweb_pdf: Name = Name::new(1074, "_pre_render_qweb_pdf");
-    pub const __prefetch_ids: Name = Name::new(1075, "_prefetch_ids");
-    pub const __prepare_access_token: Name = Name::new(1076, "_prepare_access_token");
-    pub const __prepare_analytic_distribution_line: Name = Name::new(1077, "_prepare_analytic_distribution_line");
-    pub const __prepare_analytic_lines: Name = Name::new(1078, "_prepare_analytic_lines");
-    pub const __prepare_anchor: Name = Name::new(1079, "_prepare_anchor");
-    pub const __prepare_base_line_for_taxes_computation: Name = Name::new(1080, "_prepare_base_line_for_taxes_computation");
-    pub const __prepare_base_line_grouping_key: Name = Name::new(1081, "_prepare_base_line_grouping_key");
-    pub const __prepare_base_line_tax_repartition_grouping_key: Name = Name::new(1082, "_prepare_base_line_tax_repartition_grouping_key");
-    pub const __prepare_cash_basis_base_line_vals: Name = Name::new(1083, "_prepare_cash_basis_base_line_vals");
-    pub const __prepare_cash_basis_counterpart_base_line_vals: Name = Name::new(1084, "_prepare_cash_basis_counterpart_base_line_vals");
-    pub const __prepare_cash_basis_counterpart_tax_line_vals: Name = Name::new(1085, "_prepare_cash_basis_counterpart_tax_line_vals");
-    pub const __prepare_cash_basis_tax_line_vals: Name = Name::new(1086, "_prepare_cash_basis_tax_line_vals");
-    pub const __prepare_cash_rounding_base_line_for_taxes_computation: Name = Name::new(1087, "_prepare_cash_rounding_base_line_for_taxes_computation");
-    pub const __prepare_default_reversal: Name = Name::new(1088, "_prepare_default_reversal");
-    pub const __prepare_display_address: Name = Name::new(1089, "_prepare_display_address");
-    pub const __prepare_edi_vals_to_export: Name = Name::new(1090, "_prepare_edi_vals_to_export");
-    pub const __prepare_environment: Name = Name::new(1091, "_prepare_environment");
-    pub const __prepare_epd_base_line_for_taxes_computation: Name = Name::new(1092, "_prepare_epd_base_line_for_taxes_computation");
-    pub const __prepare_epd_base_lines_for_taxes_computation_from_base_lines: Name = Name::new(1093, "_prepare_epd_base_lines_for_taxes_computation_from_base_lines");
-    pub const __prepare_exchange_difference_move_vals: Name = Name::new(1094, "_prepare_exchange_difference_move_vals");
-    pub const __prepare_html: Name = Name::new(1095, "_prepare_html");
-    pub const __prepare_invoice_aggregated_taxes: Name = Name::new(1096, "_prepare_invoice_aggregated_taxes");
-    pub const __prepare_invoice_pdf_report: Name = Name::new(1097, "_prepare_invoice_pdf_report");
-    pub const __prepare_invoice_proforma_pdf_report: Name = Name::new(1098, "_prepare_invoice_proforma_pdf_report");
-    pub const __prepare_local_attachments: Name = Name::new(1099, "_prepare_local_attachments");
-    pub const __prepare_move_counterpart_lines: Name = Name::new(1100, "_prepare_move_counterpart_lines");
-    pub const __prepare_move_line_default_vals: Name = Name::new(1101, "_prepare_move_line_default_vals");
-    pub const __prepare_move_line_residual_amounts: Name = Name::new(1102, "_prepare_move_line_residual_amounts");
-    pub const __prepare_move_lines_per_type: Name = Name::new(1103, "_prepare_move_lines_per_type");
-    pub const __prepare_move_liquidity_lines: Name = Name::new(1104, "_prepare_move_liquidity_lines");
-    pub const __prepare_move_withholding_lines: Name = Name::new(1105, "_prepare_move_withholding_lines");
-    pub const __prepare_non_deductible_base_line_for_taxes_computation: Name = Name::new(1106, "_prepare_non_deductible_base_line_for_taxes_computation");
-    pub const __prepare_non_deductible_base_lines_for_taxes_computation_from_base_lines: Name = Name::new(1107, "_prepare_non_deductible_base_lines_for_taxes_computation_from_base_lines");
-    pub const __prepare_outgoing_body: Name = Name::new(1108, "_prepare_outgoing_body");
-    pub const __prepare_outgoing_list: Name = Name::new(1109, "_prepare_outgoing_list");
-    pub const __prepare_payment_transaction_vals: Name = Name::new(1110, "_prepare_payment_transaction_vals");
-    pub const __prepare_pdf_report_attachment_vals_list: Name = Name::new(1111, "_prepare_pdf_report_attachment_vals_list");
-    pub const __prepare_product_base_line_for_taxes_computation: Name = Name::new(1112, "_prepare_product_base_line_for_taxes_computation");
-    pub const __prepare_query_params: Name = Name::new(1113, "_prepare_query_params");
-    pub const __prepare_reconciliation_amls: Name = Name::new(1114, "_prepare_reconciliation_amls");
-    pub const __prepare_reconciliation_plan: Name = Name::new(1115, "_prepare_reconciliation_plan");
-    pub const __prepare_reconciliation_single_partial: Name = Name::new(1116, "_prepare_reconciliation_single_partial");
-    pub const __prepare_sellers: Name = Name::new(1117, "_prepare_sellers");
-    pub const __prepare_snailmail_letter_values: Name = Name::new(1118, "_prepare_snailmail_letter_values");
-    pub const __prepare_tax_line_for_taxes_computation: Name = Name::new(1119, "_prepare_tax_line_for_taxes_computation");
-    pub const __prepare_tax_line_repartition_grouping_key: Name = Name::new(1120, "_prepare_tax_line_repartition_grouping_key");
-    pub const __prepare_tax_lines: Name = Name::new(1121, "_prepare_tax_lines");
-    pub const __prepare_tax_lines_for_taxes_computation: Name = Name::new(1122, "_prepare_tax_lines_for_taxes_computation");
-    pub const __prepare_url: Name = Name::new(1123, "_prepare_url");
-    pub const __preprocess_base_lines: Name = Name::new(1124, "_preprocess_base_lines");
-    pub const __process_attachments_for_post: Name = Name::new(1125, "_process_attachments_for_post");
-    pub const __process_attachments_for_template_post: Name = Name::new(1126, "_process_attachments_for_template_post");
-    pub const __process_scheduled_date: Name = Name::new(1127, "_process_scheduled_date");
-    pub const __propagate_extra_taxes_base: Name = Name::new(1128, "_propagate_extra_taxes_base");
-    pub const __raise: Name = Name::new(1129, "_raise");
-    pub const __raise_danger_alerts: Name = Name::new(1130, "_raise_danger_alerts");
-    pub const __raise_for_invalid_parameters: Name = Name::new(1131, "_raise_for_invalid_parameters");
-    pub const __raise_view_error: Name = Name::new(1132, "_raise_view_error");
-    pub const __read_format: Name = Name::new(1133, "_read_format");
-    pub const __read_group: Name = Name::new(1134, "_read_group");
-    pub const __read_group_empty_value: Name = Name::new(1135, "_read_group_empty_value");
-    pub const __read_group_groupby: Name = Name::new(1136, "_read_group_groupby");
-    pub const __read_group_groupby_properties: Name = Name::new(1137, "_read_group_groupby_properties");
-    pub const __read_group_having: Name = Name::new(1138, "_read_group_having");
-    pub const __read_group_orderby: Name = Name::new(1139, "_read_group_orderby");
-    pub const __read_group_postprocess_aggregate: Name = Name::new(1140, "_read_group_postprocess_aggregate");
-    pub const __read_group_postprocess_groupby: Name = Name::new(1141, "_read_group_postprocess_groupby");
-    pub const __read_group_select: Name = Name::new(1142, "_read_group_select");
-    pub const __rec_name: Name = Name::new(1143, "_rec_name");
-    pub const __rec_names_search: Name = Name::new(1144, "_rec_names_search");
-    pub const __recompute_cash_rounding_lines: Name = Name::new(1145, "_recompute_cash_rounding_lines");
-    pub const __reconcile_marked: Name = Name::new(1146, "_reconcile_marked");
-    pub const __reconcile_payments: Name = Name::new(1147, "_reconcile_payments");
-    pub const __reconcile_plan: Name = Name::new(1148, "_reconcile_plan");
-    pub const __reconcile_plan_with_sync: Name = Name::new(1149, "_reconcile_plan_with_sync");
-    pub const __reconcile_post_hook: Name = Name::new(1150, "_reconcile_post_hook");
-    pub const __reconcile_pre_hook: Name = Name::new(1151, "_reconcile_pre_hook");
-    pub const __reconcile_reversed_moves: Name = Name::new(1152, "_reconcile_reversed_moves");
-    pub const __reconciled_by_number: Name = Name::new(1153, "_reconciled_by_number");
-    pub const __reconciled_lines: Name = Name::new(1154, "_reconciled_lines");
-    pub const __record_by_message: Name = Name::new(1155, "_record_by_message");
-    pub const __records_by_model_name: Name = Name::new(1156, "_records_by_model_name");
-    pub const __reduce_base_lines_with_grouping_function: Name = Name::new(1157, "_reduce_base_lines_with_grouping_function");
-    pub const __reflect_relation: Name = Name::new(1158, "_reflect_relation");
-    pub const __refunds_origin_required: Name = Name::new(1159, "_refunds_origin_required");
-    pub const __related_analytic_distribution: Name = Name::new(1160, "_related_analytic_distribution");
-    pub const __remove_display_name: Name = Name::new(1161, "_remove_display_name");
-    pub const __render: Name = Name::new(1162, "_render");
-    pub const __render_encapsulate: Name = Name::new(1163, "_render_encapsulate");
-    pub const __render_eval_context: Name = Name::new(1164, "_render_eval_context");
-    pub const __render_field: Name = Name::new(1165, "_render_field");
-    pub const __render_iterall: Name = Name::new(1166, "_render_iterall");
-    pub const __render_lang: Name = Name::new(1167, "_render_lang");
-    pub const __render_qweb_html: Name = Name::new(1168, "_render_qweb_html");
-    pub const __render_qweb_pdf: Name = Name::new(1169, "_render_qweb_pdf");
-    pub const __render_qweb_pdf_prepare_streams: Name = Name::new(1170, "_render_qweb_pdf_prepare_streams");
-    pub const __render_template: Name = Name::new(1171, "_render_template");
-    pub const __render_template_get_valid_options: Name = Name::new(1172, "_render_template_get_valid_options");
-    pub const __render_template_inline_template: Name = Name::new(1173, "_render_template_inline_template");
-    pub const __render_template_inline_template_regex: Name = Name::new(1174, "_render_template_inline_template_regex");
-    pub const __render_template_postprocess: Name = Name::new(1175, "_render_template_postprocess");
-    pub const __render_template_qweb: Name = Name::new(1176, "_render_template_qweb");
-    pub const __render_template_qweb_regex: Name = Name::new(1177, "_render_template_qweb_regex");
-    pub const __render_template_qweb_view: Name = Name::new(1178, "_render_template_qweb_view");
-    pub const __replace_local_links: Name = Name::new(1179, "_replace_local_links");
-    pub const __reverse_moves: Name = Name::new(1180, "_reverse_moves");
-    pub const __reverse_quantity_base_line_extra_tax_data: Name = Name::new(1181, "_reverse_quantity_base_line_extra_tax_data");
-    pub const __round_analytic_distribution_line: Name = Name::new(1182, "_round_analytic_distribution_line");
-    pub const __round_base_lines_tax_details: Name = Name::new(1183, "_round_base_lines_tax_details");
-    pub const __round_raw_gross_total_excluded_and_discount: Name = Name::new(1184, "_round_raw_gross_total_excluded_and_discount");
-    pub const __round_raw_total_excluded: Name = Name::new(1185, "_round_raw_total_excluded");
-    pub const __round_tax_details_base_lines: Name = Name::new(1186, "_round_tax_details_base_lines");
-    pub const __round_tax_details_tax_amounts: Name = Name::new(1187, "_round_tax_details_tax_amounts");
-    pub const __round_tax_details_tax_amounts_from_tax_lines: Name = Name::new(1188, "_round_tax_details_tax_amounts_from_tax_lines");
-    pub const __routing_create_bounce_email: Name = Name::new(1189, "_routing_create_bounce_email");
-    pub const __routing_warn: Name = Name::new(1190, "_routing_warn");
-    pub const __run_vat_checks: Name = Name::new(1191, "_run_vat_checks");
-    pub const __run_wkhtmltopdf: Name = Name::new(1192, "_run_wkhtmltopdf");
-    pub const __sanitize_alias_name: Name = Name::new(1193, "_sanitize_alias_name");
-    pub const __sanitize_configuration: Name = Name::new(1194, "_sanitize_configuration");
-    pub const __sanitize_peppol_phone_number: Name = Name::new(1195, "_sanitize_peppol_phone_number");
-    pub const __sanitize_vals: Name = Name::new(1196, "_sanitize_vals");
-    pub const __sanitize_values: Name = Name::new(1197, "_sanitize_values");
-    pub const __search: Name = Name::new(1198, "_search");
-    pub const __search_account_audit_log_restricted: Name = Name::new(1199, "_search_account_audit_log_restricted");
-    pub const __search_default_journal: Name = Name::new(1200, "_search_default_journal");
-    pub const __search_journal_group_id: Name = Name::new(1201, "_search_journal_group_id");
-    pub const __search_lock_date: Name = Name::new(1202, "_search_lock_date");
-    pub const __seek_for_lines: Name = Name::new(1203, "_seek_for_lines");
-    pub const __select: Name = Name::new(1204, "_select");
-    pub const __select_chart_template: Name = Name::new(1205, "_select_chart_template");
-    pub const __select_seller: Name = Name::new(1206, "_select_seller");
-    pub const __selection: Name = Name::new(1207, "_selection");
-    pub const __self_accessible_fields: Name = Name::new(1208, "_self_accessible_fields");
-    pub const __send: Name = Name::new(1209, "_send");
-    pub const __send_check_access: Name = Name::new(1210, "_send_check_access");
-    pub const __send_mail: Name = Name::new(1211, "_send_mail");
-    pub const __send_mails: Name = Name::new(1212, "_send_mails");
-    pub const __send_notifications_to_partners: Name = Name::new(1213, "_send_notifications_to_partners");
-    pub const __send_payment_request: Name = Name::new(1214, "_send_payment_request");
-    pub const __send_peppol_documents: Name = Name::new(1215, "_send_peppol_documents");
-    pub const __sequence: Name = Name::new(1216, "_sequence");
-    pub const __sequence_date_field: Name = Name::new(1217, "_sequence_date_field");
-    pub const __sequence_field: Name = Name::new(1218, "_sequence_field");
-    pub const __sequence_fixed_regex: Name = Name::new(1219, "_sequence_fixed_regex");
-    pub const __sequence_index: Name = Name::new(1220, "_sequence_index");
-    pub const __sequence_matches_date: Name = Name::new(1221, "_sequence_matches_date");
-    pub const __sequence_monthly_regex: Name = Name::new(1222, "_sequence_monthly_regex");
-    pub const __sequence_year_range_monthly_regex: Name = Name::new(1223, "_sequence_year_range_monthly_regex");
-    pub const __sequence_year_range_regex: Name = Name::new(1224, "_sequence_year_range_regex");
-    pub const __sequence_yearly_regex: Name = Name::new(1225, "_sequence_yearly_regex");
-    pub const __set_attachment_data: Name = Name::new(1226, "_set_attachment_data");
-    pub const __set_draft_caba_move_vals: Name = Name::new(1227, "_set_draft_caba_move_vals");
-    pub const __set_error: Name = Name::new(1228, "_set_error");
-    pub const __set_next_sequence: Name = Name::new(1229, "_set_next_sequence");
-    pub const __set_opening_debit_credit: Name = Name::new(1230, "_set_opening_debit_credit");
-    pub const __setup_base_lines: Name = Name::new(1231, "_setup_base_lines");
-    pub const __should_attach_to_record: Name = Name::new(1232, "_should_attach_to_record");
-    pub const __should_detach_attachments: Name = Name::new(1233, "_should_detach_attachments");
-    pub const __show_autopost_bills_wizard: Name = Name::new(1234, "_show_autopost_bills_wizard");
-    pub const __sign_token: Name = Name::new(1235, "_sign_token");
-    pub const __slug: Name = Name::new(1236, "_slug");
-    pub const __slugify: Name = Name::new(1237, "_slugify");
-    pub const __slugify_one: Name = Name::new(1238, "_slugify_one");
-    pub const __snailmail_cover_address_split_de: Name = Name::new(1239, "_snailmail_cover_address_split_de");
-    pub const __snailmail_create: Name = Name::new(1240, "_snailmail_create");
-    pub const __snailmail_print: Name = Name::new(1241, "_snailmail_print");
-    pub const __snailmail_print_invalid_address: Name = Name::new(1242, "_snailmail_print_invalid_address");
-    pub const __snailmail_print_valid_address: Name = Name::new(1243, "_snailmail_print_valid_address");
-    pub const __sort_suggested_messages: Name = Name::new(1244, "_sort_suggested_messages");
-    pub const __source: Name = Name::new(1245, "_source");
-    pub const __split_amount_fname: Name = Name::new(1246, "_split_amount_fname");
-    pub const __split_by_delayed_batch: Name = Name::new(1247, "_split_by_delayed_batch");
-    pub const __split_by_mail_configuration: Name = Name::new(1248, "_split_by_mail_configuration");
-    pub const __split_tax_data: Name = Name::new(1249, "_split_tax_data");
-    pub const __sql: Name = Name::new(1250, "_sql");
-    pub const __stolen_move: Name = Name::new(1251, "_stolen_move");
-    pub const __storage: Name = Name::new(1252, "_storage");
-    pub const __strict_column_name: Name = Name::new(1253, "_strict_column_name");
-    pub const __sync_all_plan_column: Name = Name::new(1254, "_sync_all_plan_column");
-    pub const __sync_dynamic_line: Name = Name::new(1255, "_sync_dynamic_line");
-    pub const __sync_dynamic_line_needed_values: Name = Name::new(1256, "_sync_dynamic_line_needed_values");
-    pub const __sync_dynamic_lines: Name = Name::new(1257, "_sync_dynamic_lines");
-    pub const __sync_invoice: Name = Name::new(1258, "_sync_invoice");
-    pub const __sync_non_deductible_base_lines: Name = Name::new(1259, "_sync_non_deductible_base_lines");
-    pub const __sync_rounding_lines: Name = Name::new(1260, "_sync_rounding_lines");
-    pub const __sync_tax_lines: Name = Name::new(1261, "_sync_tax_lines");
-    pub const __sync_unbalanced_lines: Name = Name::new(1262, "_sync_unbalanced_lines");
-    pub const __synchronize_business_models: Name = Name::new(1263, "_synchronize_business_models");
-    pub const __synchronize_from_moves: Name = Name::new(1264, "_synchronize_from_moves");
-    pub const __synchronize_to_moves: Name = Name::new(1265, "_synchronize_to_moves");
-    pub const __table: Name = Name::new(1266, "_table");
-    pub const __table_has_rows: Name = Name::new(1267, "_table_has_rows");
-    pub const __table_objects: Name = Name::new(1268, "_table_objects");
-    pub const __table_query: Name = Name::new(1269, "_table_query");
-    pub const __table_sql: Name = Name::new(1270, "_table_sql");
-    pub const __tables: Name = Name::new(1271, "_tables");
-    pub const __to_files_data: Name = Name::new(1272, "_to_files_data");
-    pub const __to_sql: Name = Name::new(1273, "_to_sql");
-    pub const __track_discard: Name = Name::new(1274, "_track_discard");
-    pub const __track_filter_for_display: Name = Name::new(1275, "_track_filter_for_display");
-    pub const __track_finalize: Name = Name::new(1276, "_track_finalize");
-    pub const __track_get_default_log_message: Name = Name::new(1277, "_track_get_default_log_message");
-    pub const __track_get_fields: Name = Name::new(1278, "_track_get_fields");
-    pub const __track_post_template_finalize: Name = Name::new(1279, "_track_post_template_finalize");
-    pub const __track_prepare: Name = Name::new(1280, "_track_prepare");
-    pub const __track_subtype: Name = Name::new(1281, "_track_subtype");
-    pub const __track_template: Name = Name::new(1282, "_track_template");
-    pub const __tracking_value_format: Name = Name::new(1283, "_tracking_value_format");
-    pub const __tracking_value_format_model: Name = Name::new(1284, "_tracking_value_format_model");
-    pub const __transient: Name = Name::new(1285, "_transient");
-    pub const __translate: Name = Name::new(1286, "_translate");
-    pub const __translate_tax_tags: Name = Name::new(1287, "_translate_tax_tags");
-    pub const __traverse_related_sql: Name = Name::new(1288, "_traverse_related_sql");
-    pub const __trigger: Name = Name::new(1289, "_trigger");
-    pub const __trigger_list: Name = Name::new(1290, "_trigger_list");
-    pub const __truncate_payload_get_max_payload_length: Name = Name::new(1291, "_truncate_payload_get_max_payload_length");
-    pub const __truncate_year_to_length: Name = Name::new(1292, "_truncate_year_to_length");
-    pub const __turn_emptying_taxes_as_new_base_lines: Name = Name::new(1293, "_turn_emptying_taxes_as_new_base_lines");
-    pub const __turn_price_unit_positive: Name = Name::new(1294, "_turn_price_unit_positive");
-    pub const __turn_removed_taxes_into_new_base_lines: Name = Name::new(1295, "_turn_removed_taxes_into_new_base_lines");
-    pub const __ubl_add_accounting_customer_party_contact_node: Name = Name::new(1296, "_ubl_add_accounting_customer_party_contact_node");
-    pub const __ubl_add_accounting_customer_party_endpoint_id_node: Name = Name::new(1297, "_ubl_add_accounting_customer_party_endpoint_id_node");
-    pub const __ubl_add_accounting_customer_party_identification_nodes: Name = Name::new(1298, "_ubl_add_accounting_customer_party_identification_nodes");
-    pub const __ubl_add_accounting_customer_party_legal_entity_nodes: Name = Name::new(1299, "_ubl_add_accounting_customer_party_legal_entity_nodes");
-    pub const __ubl_add_accounting_customer_party_name_node: Name = Name::new(1300, "_ubl_add_accounting_customer_party_name_node");
-    pub const __ubl_add_accounting_customer_party_node: Name = Name::new(1301, "_ubl_add_accounting_customer_party_node");
-    pub const __ubl_add_accounting_customer_party_postal_address_node: Name = Name::new(1302, "_ubl_add_accounting_customer_party_postal_address_node");
-    pub const __ubl_add_accounting_customer_party_tax_scheme_nodes: Name = Name::new(1303, "_ubl_add_accounting_customer_party_tax_scheme_nodes");
-    pub const __ubl_add_accounting_supplier_party_contact_node: Name = Name::new(1304, "_ubl_add_accounting_supplier_party_contact_node");
-    pub const __ubl_add_accounting_supplier_party_endpoint_id_node: Name = Name::new(1305, "_ubl_add_accounting_supplier_party_endpoint_id_node");
-    pub const __ubl_add_accounting_supplier_party_identification_nodes: Name = Name::new(1306, "_ubl_add_accounting_supplier_party_identification_nodes");
-    pub const __ubl_add_accounting_supplier_party_legal_entity_nodes: Name = Name::new(1307, "_ubl_add_accounting_supplier_party_legal_entity_nodes");
-    pub const __ubl_add_accounting_supplier_party_name_node: Name = Name::new(1308, "_ubl_add_accounting_supplier_party_name_node");
-    pub const __ubl_add_accounting_supplier_party_node: Name = Name::new(1309, "_ubl_add_accounting_supplier_party_node");
-    pub const __ubl_add_accounting_supplier_party_postal_address_node: Name = Name::new(1310, "_ubl_add_accounting_supplier_party_postal_address_node");
-    pub const __ubl_add_accounting_supplier_party_tax_scheme_nodes: Name = Name::new(1311, "_ubl_add_accounting_supplier_party_tax_scheme_nodes");
-    pub const __ubl_add_allowance_charge_nodes: Name = Name::new(1312, "_ubl_add_allowance_charge_nodes");
-    pub const __ubl_add_allowance_charge_nodes_early_payment_discount: Name = Name::new(1313, "_ubl_add_allowance_charge_nodes_early_payment_discount");
-    pub const __ubl_add_allowance_charge_nodes_global_discount: Name = Name::new(1314, "_ubl_add_allowance_charge_nodes_global_discount");
-    pub const __ubl_add_billing_reference_nodes: Name = Name::new(1315, "_ubl_add_billing_reference_nodes");
-    pub const __ubl_add_buyer_reference_node: Name = Name::new(1316, "_ubl_add_buyer_reference_node");
-    pub const __ubl_add_copy_indicator_node: Name = Name::new(1317, "_ubl_add_copy_indicator_node");
-    pub const __ubl_add_credit_note_line_node: Name = Name::new(1318, "_ubl_add_credit_note_line_node");
-    pub const __ubl_add_credit_note_line_nodes: Name = Name::new(1319, "_ubl_add_credit_note_line_nodes");
-    pub const __ubl_add_credit_note_type_code_node: Name = Name::new(1320, "_ubl_add_credit_note_type_code_node");
-    pub const __ubl_add_customization_id_node: Name = Name::new(1321, "_ubl_add_customization_id_node");
-    pub const __ubl_add_debit_note_line_node: Name = Name::new(1322, "_ubl_add_debit_note_line_node");
-    pub const __ubl_add_debit_note_line_nodes: Name = Name::new(1323, "_ubl_add_debit_note_line_nodes");
-    pub const __ubl_add_delivery_nodes: Name = Name::new(1324, "_ubl_add_delivery_nodes");
-    pub const __ubl_add_delivery_party_contact_node: Name = Name::new(1325, "_ubl_add_delivery_party_contact_node");
-    pub const __ubl_add_delivery_party_endpoint_id_node: Name = Name::new(1326, "_ubl_add_delivery_party_endpoint_id_node");
-    pub const __ubl_add_delivery_party_identification_nodes: Name = Name::new(1327, "_ubl_add_delivery_party_identification_nodes");
-    pub const __ubl_add_delivery_party_legal_entity_nodes: Name = Name::new(1328, "_ubl_add_delivery_party_legal_entity_nodes");
-    pub const __ubl_add_delivery_party_name_node: Name = Name::new(1329, "_ubl_add_delivery_party_name_node");
-    pub const __ubl_add_delivery_party_postal_address_node: Name = Name::new(1330, "_ubl_add_delivery_party_postal_address_node");
-    pub const __ubl_add_delivery_party_tax_scheme_nodes: Name = Name::new(1331, "_ubl_add_delivery_party_tax_scheme_nodes");
-    pub const __ubl_add_document_currency_code_node: Name = Name::new(1332, "_ubl_add_document_currency_code_node");
-    pub const __ubl_add_due_date_node: Name = Name::new(1333, "_ubl_add_due_date_node");
-    pub const __ubl_add_id_node: Name = Name::new(1334, "_ubl_add_id_node");
-    pub const __ubl_add_invoice_line_node: Name = Name::new(1335, "_ubl_add_invoice_line_node");
-    pub const __ubl_add_invoice_line_nodes: Name = Name::new(1336, "_ubl_add_invoice_line_nodes");
-    pub const __ubl_add_invoice_period_nodes: Name = Name::new(1337, "_ubl_add_invoice_period_nodes");
-    pub const __ubl_add_invoice_type_code_node: Name = Name::new(1338, "_ubl_add_invoice_type_code_node");
-    pub const __ubl_add_issue_date_node: Name = Name::new(1339, "_ubl_add_issue_date_node");
-    pub const __ubl_add_legal_monetary_total_allowance_charge_total_amount_node: Name = Name::new(1340, "_ubl_add_legal_monetary_total_allowance_charge_total_amount_node");
-    pub const __ubl_add_legal_monetary_total_line_extension_amount_node: Name = Name::new(1341, "_ubl_add_legal_monetary_total_line_extension_amount_node");
-    pub const __ubl_add_legal_monetary_total_node: Name = Name::new(1342, "_ubl_add_legal_monetary_total_node");
-    pub const __ubl_add_legal_monetary_total_payable_rounding_amount_node: Name = Name::new(1343, "_ubl_add_legal_monetary_total_payable_rounding_amount_node");
-    pub const __ubl_add_legal_monetary_total_prepaid_payable_amount_node: Name = Name::new(1344, "_ubl_add_legal_monetary_total_prepaid_payable_amount_node");
-    pub const __ubl_add_legal_monetary_total_tax_exclusive_amount_node: Name = Name::new(1345, "_ubl_add_legal_monetary_total_tax_exclusive_amount_node");
-    pub const __ubl_add_legal_monetary_total_tax_inclusive_amount_node: Name = Name::new(1346, "_ubl_add_legal_monetary_total_tax_inclusive_amount_node");
-    pub const __ubl_add_line_allowance_charge_nodes: Name = Name::new(1347, "_ubl_add_line_allowance_charge_nodes");
-    pub const __ubl_add_line_allowance_charge_nodes_for_discount: Name = Name::new(1348, "_ubl_add_line_allowance_charge_nodes_for_discount");
-    pub const __ubl_add_line_allowance_charge_nodes_for_excise_taxes: Name = Name::new(1349, "_ubl_add_line_allowance_charge_nodes_for_excise_taxes");
-    pub const __ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes: Name = Name::new(1350, "_ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes");
-    pub const __ubl_add_line_credited_quantity_node: Name = Name::new(1351, "_ubl_add_line_credited_quantity_node");
-    pub const __ubl_add_line_debited_quantity_node: Name = Name::new(1352, "_ubl_add_line_debited_quantity_node");
-    pub const __ubl_add_line_extension_amount_node: Name = Name::new(1353, "_ubl_add_line_extension_amount_node");
-    pub const __ubl_add_line_id_node: Name = Name::new(1354, "_ubl_add_line_id_node");
-    pub const __ubl_add_line_invoiced_quantity_node: Name = Name::new(1355, "_ubl_add_line_invoiced_quantity_node");
-    pub const __ubl_add_line_item_additional_item_property_nodes: Name = Name::new(1356, "_ubl_add_line_item_additional_item_property_nodes");
-    pub const __ubl_add_line_item_classified_tax_category_nodes: Name = Name::new(1357, "_ubl_add_line_item_classified_tax_category_nodes");
-    pub const __ubl_add_line_item_commodity_classification_nodes: Name = Name::new(1358, "_ubl_add_line_item_commodity_classification_nodes");
-    pub const __ubl_add_line_item_identification_nodes: Name = Name::new(1359, "_ubl_add_line_item_identification_nodes");
-    pub const __ubl_add_line_item_name_description_nodes: Name = Name::new(1360, "_ubl_add_line_item_name_description_nodes");
-    pub const __ubl_add_line_item_node: Name = Name::new(1361, "_ubl_add_line_item_node");
-    pub const __ubl_add_line_note_nodes: Name = Name::new(1362, "_ubl_add_line_note_nodes");
-    pub const __ubl_add_line_period_nodes: Name = Name::new(1363, "_ubl_add_line_period_nodes");
-    pub const __ubl_add_line_price_node: Name = Name::new(1364, "_ubl_add_line_price_node");
-    pub const __ubl_add_line_pricing_reference_node: Name = Name::new(1365, "_ubl_add_line_pricing_reference_node");
-    pub const __ubl_add_line_tax_totals_nodes: Name = Name::new(1366, "_ubl_add_line_tax_totals_nodes");
-    pub const __ubl_add_notes_nodes: Name = Name::new(1367, "_ubl_add_notes_nodes");
-    pub const __ubl_add_notes_nodes_all_invoices: Name = Name::new(1368, "_ubl_add_notes_nodes_all_invoices");
-    pub const __ubl_add_order_reference_node: Name = Name::new(1369, "_ubl_add_order_reference_node");
-    pub const __ubl_add_party_contact_node: Name = Name::new(1370, "_ubl_add_party_contact_node");
-    pub const __ubl_add_party_endpoint_id_node: Name = Name::new(1371, "_ubl_add_party_endpoint_id_node");
-    pub const __ubl_add_party_identification_nodes: Name = Name::new(1372, "_ubl_add_party_identification_nodes");
-    pub const __ubl_add_party_identification_nodes_iso_6523_icd: Name = Name::new(1373, "_ubl_add_party_identification_nodes_iso_6523_icd");
-    pub const __ubl_add_party_legal_entity_nodes: Name = Name::new(1374, "_ubl_add_party_legal_entity_nodes");
-    pub const __ubl_add_party_legal_entity_nodes_iso_6523_icd: Name = Name::new(1375, "_ubl_add_party_legal_entity_nodes_iso_6523_icd");
-    pub const __ubl_add_party_name_node: Name = Name::new(1376, "_ubl_add_party_name_node");
-    pub const __ubl_add_party_postal_address_node: Name = Name::new(1377, "_ubl_add_party_postal_address_node");
-    pub const __ubl_add_party_tax_scheme_nodes: Name = Name::new(1378, "_ubl_add_party_tax_scheme_nodes");
-    pub const __ubl_add_payment_means_nodes: Name = Name::new(1379, "_ubl_add_payment_means_nodes");
-    pub const __ubl_add_payment_means_nodes_all_invoices: Name = Name::new(1380, "_ubl_add_payment_means_nodes_all_invoices");
-    pub const __ubl_add_payment_terms_nodes: Name = Name::new(1381, "_ubl_add_payment_terms_nodes");
-    pub const __ubl_add_profile_id_node: Name = Name::new(1382, "_ubl_add_profile_id_node");
-    pub const __ubl_add_requested_monetary_total_node: Name = Name::new(1383, "_ubl_add_requested_monetary_total_node");
-    pub const __ubl_add_tax_currency_code_node: Name = Name::new(1384, "_ubl_add_tax_currency_code_node");
-    pub const __ubl_add_tax_currency_code_node_empty: Name = Name::new(1385, "_ubl_add_tax_currency_code_node_empty");
-    pub const __ubl_add_tax_totals_nodes: Name = Name::new(1386, "_ubl_add_tax_totals_nodes");
-    pub const __ubl_add_values_company: Name = Name::new(1387, "_ubl_add_values_company");
-    pub const __ubl_add_values_currency: Name = Name::new(1388, "_ubl_add_values_currency");
-    pub const __ubl_add_values_customer: Name = Name::new(1389, "_ubl_add_values_customer");
-    pub const __ubl_add_values_delivery: Name = Name::new(1390, "_ubl_add_values_delivery");
-    pub const __ubl_add_values_document_type: Name = Name::new(1391, "_ubl_add_values_document_type");
-    pub const __ubl_add_values_supplier: Name = Name::new(1392, "_ubl_add_values_supplier");
-    pub const __ubl_add_version_id_node: Name = Name::new(1393, "_ubl_add_version_id_node");
-    pub const __ubl_default_allowance_charge_early_payment_grouping_key: Name = Name::new(1394, "_ubl_default_allowance_charge_early_payment_grouping_key");
-    pub const __ubl_default_allowance_charge_global_discount_grouping_key: Name = Name::new(1395, "_ubl_default_allowance_charge_global_discount_grouping_key");
-    pub const __ubl_default_base_line_item_classified_tax_category_grouping_key: Name = Name::new(1396, "_ubl_default_base_line_item_classified_tax_category_grouping_key");
-    pub const __ubl_default_tax_category_grouping_key: Name = Name::new(1397, "_ubl_default_tax_category_grouping_key");
-    pub const __ubl_get_allowance_charge_early_payment_node: Name = Name::new(1398, "_ubl_get_allowance_charge_early_payment_node");
-    pub const __ubl_get_allowance_charge_early_payment_tax_category_node: Name = Name::new(1399, "_ubl_get_allowance_charge_early_payment_tax_category_node");
-    pub const __ubl_get_allowance_charge_global_discount_node: Name = Name::new(1400, "_ubl_get_allowance_charge_global_discount_node");
-    pub const __ubl_get_allowance_charge_global_discount_tax_category_node: Name = Name::new(1401, "_ubl_get_allowance_charge_global_discount_tax_category_node");
-    pub const __ubl_get_collapsed_base_line_grouping_key: Name = Name::new(1402, "_ubl_get_collapsed_base_line_grouping_key");
-    pub const __ubl_get_delivery_node_from_delivery_address: Name = Name::new(1403, "_ubl_get_delivery_node_from_delivery_address");
-    pub const __ubl_get_line_allowance_charge_discount_node: Name = Name::new(1404, "_ubl_get_line_allowance_charge_discount_node");
-    pub const __ubl_get_line_allowance_charge_excise_node: Name = Name::new(1405, "_ubl_get_line_allowance_charge_excise_node");
-    pub const __ubl_get_line_allowance_charge_recycling_contribution_node: Name = Name::new(1406, "_ubl_get_line_allowance_charge_recycling_contribution_node");
-    pub const __ubl_get_line_item_commodity_classification_node_from_cg_code: Name = Name::new(1407, "_ubl_get_line_item_commodity_classification_node_from_cg_code");
-    pub const __ubl_get_line_item_commodity_classification_node_from_cpv_code: Name = Name::new(1408, "_ubl_get_line_item_commodity_classification_node_from_cpv_code");
-    pub const __ubl_get_line_item_commodity_classification_node_from_intrastat_code: Name = Name::new(1409, "_ubl_get_line_item_commodity_classification_node_from_intrastat_code");
-    pub const __ubl_get_line_item_commodity_classification_node_from_unspsc_code: Name = Name::new(1410, "_ubl_get_line_item_commodity_classification_node_from_unspsc_code");
-    pub const __ubl_get_line_item_node_classified_tax_category_node: Name = Name::new(1411, "_ubl_get_line_item_node_classified_tax_category_node");
-    pub const __ubl_get_partner_address_node: Name = Name::new(1412, "_ubl_get_partner_address_node");
-    pub const __ubl_get_partner_bank_address_node: Name = Name::new(1413, "_ubl_get_partner_bank_address_node");
-    pub const __ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank: Name = Name::new(1414, "_ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank");
-    pub const __ubl_get_payment_means_payee_financial_account_node_from_partner_bank: Name = Name::new(1415, "_ubl_get_payment_means_payee_financial_account_node_from_partner_bank");
-    pub const __ubl_get_payment_terms_node_from_payment_term: Name = Name::new(1416, "_ubl_get_payment_terms_node_from_payment_term");
-    pub const __ubl_get_tax_category_node: Name = Name::new(1417, "_ubl_get_tax_category_node");
-    pub const __ubl_get_tax_subtotal_node: Name = Name::new(1418, "_ubl_get_tax_subtotal_node");
-    pub const __ubl_get_tax_total_node: Name = Name::new(1419, "_ubl_get_tax_total_node");
-    pub const __ubl_is_cash_rounding_base_line: Name = Name::new(1420, "_ubl_is_cash_rounding_base_line");
-    pub const __ubl_is_early_payment_base_line: Name = Name::new(1421, "_ubl_is_early_payment_base_line");
-    pub const __ubl_is_excise_tax: Name = Name::new(1422, "_ubl_is_excise_tax");
-    pub const __ubl_is_global_discount_base_line: Name = Name::new(1423, "_ubl_is_global_discount_base_line");
-    pub const __ubl_is_recycling_contribution_tax: Name = Name::new(1424, "_ubl_is_recycling_contribution_tax");
-    pub const __ubl_is_reverse_charge_tax: Name = Name::new(1425, "_ubl_is_reverse_charge_tax");
-    pub const __ubl_should_export_cash_rounding_as_line: Name = Name::new(1426, "_ubl_should_export_cash_rounding_as_line");
-    pub const __ubl_should_export_early_payment_discount_as_line: Name = Name::new(1427, "_ubl_should_export_early_payment_discount_as_line");
-    pub const __ubl_should_export_global_discount_as_line: Name = Name::new(1428, "_ubl_should_export_global_discount_as_line");
-    pub const __ubl_tax_totals_node_grouping_key: Name = Name::new(1429, "_ubl_tax_totals_node_grouping_key");
-    pub const __ubl_truncate_allowance_charge_reason: Name = Name::new(1430, "_ubl_truncate_allowance_charge_reason");
-    pub const __ubl_turn_base_lines_price_unit_as_always_positive: Name = Name::new(1431, "_ubl_turn_base_lines_price_unit_as_always_positive");
-    pub const __ubl_turn_emptying_taxes_as_new_base_lines: Name = Name::new(1432, "_ubl_turn_emptying_taxes_as_new_base_lines");
-    pub const __unlink_next_draft_auto_post_moves: Name = Name::new(1433, "_unlink_next_draft_auto_post_moves");
-    pub const __unlink_or_archive: Name = Name::new(1434, "_unlink_or_archive");
-    pub const __unrestricted_rendering: Name = Name::new(1435, "_unrestricted_rendering");
-    pub const __unwrap_attachments: Name = Name::new(1436, "_unwrap_attachments");
-    pub const __update_accounts_in_analytic_lines: Name = Name::new(1437, "_update_accounts_in_analytic_lines");
-    pub const __update_analytic_distribution: Name = Name::new(1438, "_update_analytic_distribution");
-    pub const __update_cache: Name = Name::new(1439, "_update_cache");
-    pub const __update_inverse: Name = Name::new(1440, "_update_inverse");
-    pub const __update_matching_number: Name = Name::new(1441, "_update_matching_number");
-    pub const __update_opening_move: Name = Name::new(1442, "_update_opening_move");
-    pub const __update_preferred_settings: Name = Name::new(1443, "_update_preferred_settings");
-    pub const __update_product_template_attribute_values: Name = Name::new(1444, "_update_product_template_attribute_values");
-    pub const __update_sequence_made_gap: Name = Name::new(1445, "_update_sequence_made_gap");
-    pub const __update_state: Name = Name::new(1446, "_update_state");
-    pub const __update_translations: Name = Name::new(1447, "_update_translations");
-    pub const __update_uom: Name = Name::new(1448, "_update_uom");
-    pub const __user_can_trust: Name = Name::new(1449, "_user_can_trust");
-    pub const __valid_inheritance: Name = Name::new(1450, "_valid_inheritance");
-    pub const __validate_analytic_distribution: Name = Name::new(1451, "_validate_analytic_distribution");
-    pub const __validate_distribution: Name = Name::new(1452, "_validate_distribution");
-    pub const __validate_properties_definition: Name = Name::new(1453, "_validate_properties_definition");
-    pub const __validate_repartition_lines: Name = Name::new(1454, "_validate_repartition_lines");
-    pub const __validate_taxes: Name = Name::new(1455, "_validate_taxes");
-    pub const __validate_xml_encoding: Name = Name::new(1456, "_validate_xml_encoding");
-    pub const __view_get_address: Name = Name::new(1457, "_view_get_address");
-    pub const __web_push_get_partners_parameters: Name = Name::new(1458, "_web_push_get_partners_parameters");
-    pub const __web_push_send_notification: Name = Name::new(1459, "_web_push_send_notification");
-    pub const __web_push_truncate_payload: Name = Name::new(1460, "_web_push_truncate_payload");
-    pub const __where: Name = Name::new(1461, "_where");
-    pub const __where_clauses: Name = Name::new(1462, "_where_clauses");
-    pub const __with_locked_records: Name = Name::new(1463, "_with_locked_records");
-    pub const __without_no_variant_attributes: Name = Name::new(1464, "_without_no_variant_attributes");
-    pub const __xmlid_lookup: Name = Name::new(1465, "_xmlid_lookup");
-    pub const __xmlid_to_res_id: Name = Name::new(1466, "_xmlid_to_res_id");
-    pub const __xmlid_to_res_model_res_id: Name = Name::new(1467, "_xmlid_to_res_model_res_id");
-    pub const __year_match: Name = Name::new(1468, "_year_match");
-    pub const _abnormal_amount_partner_ids: Name = Name::new(1469, "abnormal_amount_partner_ids");
-    pub const _abnormal_amount_warning: Name = Name::new(1470, "abnormal_amount_warning");
-    pub const _abnormal_date_partner_ids: Name = Name::new(1471, "abnormal_date_partner_ids");
-    pub const _abnormal_date_warning: Name = Name::new(1472, "abnormal_date_warning");
-    pub const _acc_holder_name: Name = Name::new(1473, "acc_holder_name");
-    pub const _acc_number: Name = Name::new(1474, "acc_number");
-    pub const _acc_type: Name = Name::new(1475, "acc_type");
-    pub const _access_token: Name = Name::new(1476, "access_token");
-    pub const _access_url: Name = Name::new(1477, "access_url");
-    pub const _accesses_count: Name = Name::new(1478, "accesses_count");
-    pub const _account_audit_log_move_id: Name = Name::new(1479, "account_audit_log_move_id");
-    pub const _account_audit_log_preview: Name = Name::new(1480, "account_audit_log_preview");
-    pub const _account_audit_log_restricted: Name = Name::new(1481, "account_audit_log_restricted");
-    pub const _account_cash_basis_base_account_id: Name = Name::new(1482, "account_cash_basis_base_account_id");
-    pub const _account_count: Name = Name::new(1483, "account_count");
-    pub const _account_dest_id: Name = Name::new(1484, "account_dest_id");
-    pub const _account_discount_expense_allocation_id: Name = Name::new(1485, "account_discount_expense_allocation_id");
-    pub const _account_discount_income_allocation_id: Name = Name::new(1486, "account_discount_income_allocation_id");
-    pub const _account_edi_proxy_client_ids: Name = Name::new(1487, "account_edi_proxy_client_ids");
-    pub const _account_enabled_tax_country_ids: Name = Name::new(1488, "account_enabled_tax_country_ids");
-    pub const _account_fiscal_country_group_codes: Name = Name::new(1489, "account_fiscal_country_group_codes");
-    pub const _account_fiscal_country_id: Name = Name::new(1490, "account_fiscal_country_id");
-    pub const _account_id: Name = Name::new(1491, "account_id");
-    pub const _account_ids: Name = Name::new(1492, "account_ids");
-    pub const _account_journal_early_pay_discount_gain_account_id: Name = Name::new(1493, "account_journal_early_pay_discount_gain_account_id");
-    pub const _account_journal_early_pay_discount_loss_account_id: Name = Name::new(1494, "account_journal_early_pay_discount_loss_account_id");
-    pub const _account_journal_suspense_account_id: Name = Name::new(1495, "account_journal_suspense_account_id");
-    pub const _account_map: Name = Name::new(1496, "account_map");
-    pub const _account_move_count: Name = Name::new(1497, "account_move_count");
-    pub const _account_opening_date: Name = Name::new(1498, "account_opening_date");
-    pub const _account_opening_move_id: Name = Name::new(1499, "account_opening_move_id");
-    pub const _account_peppol_contact_email: Name = Name::new(1500, "account_peppol_contact_email");
-    pub const _account_peppol_edi_user: Name = Name::new(1501, "account_peppol_edi_user");
-    pub const _account_peppol_phone_number: Name = Name::new(1502, "account_peppol_phone_number");
-    pub const _account_peppol_proxy_state: Name = Name::new(1503, "account_peppol_proxy_state");
-    pub const _account_prefix: Name = Name::new(1504, "account_prefix");
-    pub const _account_purchase_receipt_fiscal_position_id: Name = Name::new(1505, "account_purchase_receipt_fiscal_position_id");
-    pub const _account_purchase_tax_id: Name = Name::new(1506, "account_purchase_tax_id");
-    pub const _account_sale_tax_id: Name = Name::new(1507, "account_sale_tax_id");
-    pub const _account_src_id: Name = Name::new(1508, "account_src_id");
-    pub const _account_storno: Name = Name::new(1509, "account_storno");
-    pub const _account_tag_ids: Name = Name::new(1510, "account_tag_ids");
-    pub const _account_token: Name = Name::new(1511, "account_token");
-    pub const _account_type: Name = Name::new(1512, "account_type");
-    pub const _account_use_credit_limit: Name = Name::new(1513, "account_use_credit_limit");
-    pub const _accounting_date: Name = Name::new(1514, "accounting_date");
-    pub const _action_archive: Name = Name::new(1515, "action_archive");
-    pub const _action_cancel: Name = Name::new(1516, "action_cancel");
-    pub const _action_force_register_payment: Name = Name::new(1517, "action_force_register_payment");
-    pub const _action_id: Name = Name::new(1518, "action_id");
-    pub const _action_invoice_download_ubl: Name = Name::new(1519, "action_invoice_download_ubl");
-    pub const _action_move_download_all: Name = Name::new(1520, "action_move_download_all");
-    pub const _action_notify: Name = Name::new(1521, "action_notify");
-    pub const _action_peppol_open_rejection_wizard: Name = Name::new(1522, "action_peppol_open_rejection_wizard");
-    pub const _action_peppol_send_approval_response: Name = Name::new(1523, "action_peppol_send_approval_response");
-    pub const _action_post: Name = Name::new(1524, "action_post");
-    pub const _action_register_payment: Name = Name::new(1525, "action_register_payment");
-    pub const _action_send_and_print: Name = Name::new(1526, "action_send_and_print");
-    pub const _action_unarchive: Name = Name::new(1527, "action_unarchive");
-    pub const _action_undo_reconciliation: Name = Name::new(1528, "action_undo_reconciliation");
-    pub const _action_what_is_peppol_activate: Name = Name::new(1529, "action_what_is_peppol_activate");
-    pub const _actionable_errors: Name = Name::new(1530, "actionable_errors");
-    pub const _active: Name = Name::new(1531, "active");
-    pub const _active_lang_count: Name = Name::new(1532, "active_lang_count");
-    pub const _activity_ids: Name = Name::new(1533, "activity_ids");
-    pub const _activity_type_id: Name = Name::new(1534, "activity_type_id");
-    pub const _add: Name = Name::new(1535, "add");
-    pub const _addAttachment: Name = Name::new(1536, "addAttachment");
-    pub const _addPage: Name = Name::new(1537, "addPage");
-    pub const _add_file_metadata: Name = Name::new(1538, "add_file_metadata");
-    pub const _add_foreign_key: Name = Name::new(1539, "add_foreign_key");
-    pub const _add_invoice_line_optional_nodes: Name = Name::new(1540, "add_invoice_line_optional_nodes");
-    pub const _add_invoice_optional_nodes: Name = Name::new(1541, "add_invoice_optional_nodes");
-    pub const _add_join: Name = Name::new(1542, "add_join");
-    pub const _add_padding: Name = Name::new(1543, "add_padding");
-    pub const _add_table: Name = Name::new(1544, "add_table");
-    pub const _add_to_compute: Name = Name::new(1545, "add_to_compute");
-    pub const _add_where: Name = Name::new(1546, "add_where");
-    pub const _additional_product_tag_ids: Name = Name::new(1547, "additional_product_tag_ids");
-    pub const _addnext: Name = Name::new(1548, "addnext");
-    pub const _address: Name = Name::new(1549, "address");
-    pub const _address_format: Name = Name::new(1550, "address_format");
-    pub const _address_get: Name = Name::new(1551, "address_get");
-    pub const _address_view_id: Name = Name::new(1552, "address_view_id");
-    pub const _adjusting_entries_count: Name = Name::new(1553, "adjusting_entries_count");
-    pub const _adjusting_entries_move_ids: Name = Name::new(1554, "adjusting_entries_move_ids");
-    pub const _adjusting_entry_origin_label: Name = Name::new(1555, "adjusting_entry_origin_label");
-    pub const _adjusting_entry_origin_move_ids: Name = Name::new(1556, "adjusting_entry_origin_move_ids");
-    pub const _adjusting_entry_origin_moves_count: Name = Name::new(1557, "adjusting_entry_origin_moves_count");
-    pub const _alerts: Name = Name::new(1558, "alerts");
-    pub const _alias_bounced_content: Name = Name::new(1559, "alias_bounced_content");
-    pub const _alias_contact: Name = Name::new(1560, "alias_contact");
-    pub const _alias_domain: Name = Name::new(1561, "alias_domain");
-    pub const _alias_domain_id: Name = Name::new(1562, "alias_domain_id");
-    pub const _alias_force_thread_id: Name = Name::new(1563, "alias_force_thread_id");
-    pub const _alias_full_name: Name = Name::new(1564, "alias_full_name");
-    pub const _alias_id: Name = Name::new(1565, "alias_id");
-    pub const _alias_incoming_local: Name = Name::new(1566, "alias_incoming_local");
-    pub const _alias_model_id: Name = Name::new(1567, "alias_model_id");
-    pub const _alias_name: Name = Name::new(1568, "alias_name");
-    pub const _alias_parent_model_id: Name = Name::new(1569, "alias_parent_model_id");
-    pub const _alias_parent_thread_id: Name = Name::new(1570, "alias_parent_thread_id");
-    pub const _alias_status: Name = Name::new(1571, "alias_status");
-    pub const _all_account_count: Name = Name::new(1572, "all_account_count");
-    pub const _all_group_ids: Name = Name::new(1573, "all_group_ids");
-    pub const _all_implied_by_ids: Name = Name::new(1574, "all_implied_by_ids");
-    pub const _all_implied_ids: Name = Name::new(1575, "all_implied_ids");
-    pub const _all_product_tag_ids: Name = Name::new(1576, "all_product_tag_ids");
-    pub const _all_user_ids: Name = Name::new(1577, "all_user_ids");
-    pub const _all_users_count: Name = Name::new(1578, "all_users_count");
-    pub const _allow_out_payment: Name = Name::new(1579, "allow_out_payment");
-    pub const _allowed_uom_ids: Name = Name::new(1580, "allowed_uom_ids");
-    pub const _always_tax_exigible: Name = Name::new(1581, "always_tax_exigible");
-    pub const _amount: Name = Name::new(1582, "amount");
-    pub const _amount_available_for_refund: Name = Name::new(1583, "amount_available_for_refund");
-    pub const _amount_company_currency_signed: Name = Name::new(1584, "amount_company_currency_signed");
-    pub const _amount_currency: Name = Name::new(1585, "amount_currency");
-    pub const _amount_max: Name = Name::new(1586, "amount_max");
-    pub const _amount_residual: Name = Name::new(1587, "amount_residual");
-    pub const _amount_residual_currency: Name = Name::new(1588, "amount_residual_currency");
-    pub const _amount_residual_signed: Name = Name::new(1589, "amount_residual_signed");
-    pub const _amount_signed: Name = Name::new(1590, "amount_signed");
-    pub const _amount_tax: Name = Name::new(1591, "amount_tax");
-    pub const _amount_tax_signed: Name = Name::new(1592, "amount_tax_signed");
-    pub const _amount_to_text: Name = Name::new(1593, "amount_to_text");
-    pub const _amount_total: Name = Name::new(1594, "amount_total");
-    pub const _amount_total_in_currency_signed: Name = Name::new(1595, "amount_total_in_currency_signed");
-    pub const _amount_total_signed: Name = Name::new(1596, "amount_total_signed");
-    pub const _amount_total_words: Name = Name::new(1597, "amount_total_words");
-    pub const _amount_type: Name = Name::new(1598, "amount_type");
-    pub const _amount_untaxed: Name = Name::new(1599, "amount_untaxed");
-    pub const _amount_untaxed_in_currency_signed: Name = Name::new(1600, "amount_untaxed_in_currency_signed");
-    pub const _amount_untaxed_signed: Name = Name::new(1601, "amount_untaxed_signed");
-    pub const _analytic: Name = Name::new(1602, "analytic");
-    pub const _analytic_distribution: Name = Name::new(1603, "analytic_distribution");
-    pub const _analytic_line_ids: Name = Name::new(1604, "analytic_line_ids");
-    pub const _analytic_profitability: Name = Name::new(1605, "analytic_profitability");
-    pub const _api_key_duration: Name = Name::new(1606, "api_key_duration");
-    pub const _append: Name = Name::new(1607, "append");
-    pub const _appendPagesFromReader: Name = Name::new(1608, "appendPagesFromReader");
-    pub const _applicability: Name = Name::new(1609, "applicability");
-    pub const _applicability_ids: Name = Name::new(1610, "applicability_ids");
-    pub const _application_statistics: Name = Name::new(1611, "application_statistics");
-    pub const _apply: Name = Name::new(1612, "apply");
-    pub const _apply_to_database: Name = Name::new(1613, "apply_to_database");
-    pub const _arch: Name = Name::new(1614, "arch");
-    pub const _arch_base: Name = Name::new(1615, "arch_base");
-    pub const _arch_db: Name = Name::new(1616, "arch_db");
-    pub const _arch_fs: Name = Name::new(1617, "arch_fs");
-    pub const _arch_prev: Name = Name::new(1618, "arch_prev");
-    pub const _arch_updated: Name = Name::new(1619, "arch_updated");
-    pub const _args: Name = Name::new(1620, "args");
-    pub const _as_bytes: Name = Name::new(1621, "as_bytes");
-    pub const _astimezone: Name = Name::new(1622, "astimezone");
-    pub const _attachment: Name = Name::new(1623, "attachment");
-    pub const _attachment_id: Name = Name::new(1624, "attachment_id");
-    pub const _attachment_ids: Name = Name::new(1625, "attachment_ids");
-    pub const _attachment_use: Name = Name::new(1626, "attachment_use");
-    pub const _attachments_not_supported: Name = Name::new(1627, "attachments_not_supported");
-    pub const _attrib: Name = Name::new(1628, "attrib");
-    pub const _attribute_id: Name = Name::new(1629, "attribute_id");
-    pub const _attribute_line_id: Name = Name::new(1630, "attribute_line_id");
-    pub const _attribute_line_ids: Name = Name::new(1631, "attribute_line_ids");
-    pub const _attributes: Name = Name::new(1632, "attributes");
-    pub const _author_id: Name = Name::new(1633, "author_id");
-    pub const _authorized_transaction_ids: Name = Name::new(1634, "authorized_transaction_ids");
-    pub const _auto_delete: Name = Name::new(1635, "auto_delete");
-    pub const _auto_post: Name = Name::new(1636, "auto_post");
-    pub const _auto_post_origin_id: Name = Name::new(1637, "auto_post_origin_id");
-    pub const _auto_post_until: Name = Name::new(1638, "auto_post_until");
-    pub const _automated_name: Name = Name::new(1639, "automated_name");
-    pub const _autopost_bills: Name = Name::new(1640, "autopost_bills");
-    pub const _available_fields: Name = Name::new(1641, "available_fields");
-    pub const _available_invoice_template_pdf_report_ids: Name = Name::new(1642, "available_invoice_template_pdf_report_ids");
-    pub const _available_journal_ids: Name = Name::new(1643, "available_journal_ids");
-    pub const _available_partner_bank_ids: Name = Name::new(1644, "available_partner_bank_ids");
-    pub const _available_payment_method_ids: Name = Name::new(1645, "available_payment_method_ids");
-    pub const _available_payment_method_line_ids: Name = Name::new(1646, "available_payment_method_line_ids");
-    pub const _available_pdf_report_ids: Name = Name::new(1647, "available_pdf_report_ids");
-    pub const _available_peppol_eas: Name = Name::new(1648, "available_peppol_eas");
-    pub const _available_peppol_edi_formats: Name = Name::new(1649, "available_peppol_edi_formats");
-    pub const _available_peppol_sending_methods: Name = Name::new(1650, "available_peppol_sending_methods");
-    pub const _balance: Name = Name::new(1651, "balance");
-    pub const _balance_end: Name = Name::new(1652, "balance_end");
-    pub const _balance_end_real: Name = Name::new(1653, "balance_end_real");
-    pub const _balance_start: Name = Name::new(1654, "balance_start");
-    pub const _bank_account_count: Name = Name::new(1655, "bank_account_count");
-    pub const _bank_account_id: Name = Name::new(1656, "bank_account_id");
-    pub const _bank_id: Name = Name::new(1657, "bank_id");
-    pub const _bank_ids: Name = Name::new(1658, "bank_ids");
-    pub const _bank_partner_id: Name = Name::new(1659, "bank_partner_id");
-    pub const _barcode: Name = Name::new(1660, "barcode");
-    pub const _base_field: Name = Name::new(1661, "base_field");
-    pub const _base_url: Name = Name::new(1662, "base_url");
-    pub const _batch_payment_sequence_id: Name = Name::new(1663, "batch_payment_sequence_id");
-    pub const _batches: Name = Name::new(1664, "batches");
-    pub const _below: Name = Name::new(1665, "below");
-    pub const _best_lang: Name = Name::new(1666, "best_lang");
-    pub const _bic: Name = Name::new(1667, "bic");
-    pub const _binding_model_id: Name = Name::new(1668, "binding_model_id");
-    pub const _body: Name = Name::new(1669, "body");
-    pub const _body_content: Name = Name::new(1670, "body_content");
-    pub const _body_html: Name = Name::new(1671, "body_html");
-    pub const _bounce_email: Name = Name::new(1672, "bounce_email");
-    pub const _bounce_formatted: Name = Name::new(1673, "bounce_formatted");
-    pub const _browse: Name = Name::new(1674, "browse");
-    pub const _browser: Name = Name::new(1675, "browser");
-    pub const _build_qr_code_base64: Name = Name::new(1676, "build_qr_code_base64");
-    pub const _bus_send: Name = Name::new(1677, "bus_send");
-    pub const _business_domain: Name = Name::new(1678, "business_domain");
-    pub const _button_account_peppol_check_partner_endpoint: Name = Name::new(1679, "button_account_peppol_check_partner_endpoint");
-    pub const _button_cancel: Name = Name::new(1680, "button_cancel");
-    pub const _button_draft: Name = Name::new(1681, "button_draft");
-    pub const _buyer_reference: Name = Name::new(1682, "buyer_reference");
-    pub const _bypass_search_access: Name = Name::new(1683, "bypass_search_access");
-    pub const _cache: Name = Name::new(1684, "cache");
-    pub const _cache_invalidated: Name = Name::new(1685, "cache_invalidated");
-    pub const _call_cache_clearing_methods: Name = Name::new(1686, "call_cache_clearing_methods");
-    pub const _can_edit_body: Name = Name::new(1687, "can_edit_body");
-    pub const _can_edit_role: Name = Name::new(1688, "can_edit_role");
-    pub const _can_edit_wizard: Name = Name::new(1689, "can_edit_wizard");
-    pub const _can_group_payments: Name = Name::new(1690, "can_group_payments");
-    pub const _capitalize: Name = Name::new(1691, "capitalize");
-    pub const _cash_basis_transition_account_id: Name = Name::new(1692, "cash_basis_transition_account_id");
-    pub const _catchall_email: Name = Name::new(1693, "catchall_email");
-    pub const _catchall_formatted: Name = Name::new(1694, "catchall_formatted");
-    pub const _categ_id: Name = Name::new(1695, "categ_id");
-    pub const _category: Name = Name::new(1696, "category");
-    pub const _category_id: Name = Name::new(1697, "category_id");
-    pub const _check: Name = Name::new(1698, "check");
-    pub const _check_access: Name = Name::new(1699, "check_access");
-    pub const _check_company: Name = Name::new(1700, "check_company");
-    pub const _check_move_sequence_chain: Name = Name::new(1701, "check_move_sequence_chain");
-    pub const _checked: Name = Name::new(1702, "checked");
-    pub const _child: Name = Name::new(1703, "child");
-    pub const _child_ids: Name = Name::new(1704, "child_ids");
-    pub const _child_transaction_ids: Name = Name::new(1705, "child_transaction_ids");
-    pub const _children: Name = Name::new(1706, "children");
-    pub const _children_count: Name = Name::new(1707, "children_count");
-    pub const _children_ids: Name = Name::new(1708, "children_ids");
-    pub const _children_tax_ids: Name = Name::new(1709, "children_tax_ids");
-    pub const _city: Name = Name::new(1710, "city");
-    pub const _clear: Name = Name::new(1711, "clear");
-    pub const _clear_cache: Name = Name::new(1712, "clear_cache");
-    pub const _cloneReaderDocumentRoot: Name = Name::new(1713, "cloneReaderDocumentRoot");
-    pub const _close: Name = Name::new(1714, "close");
-    pub const _co_filename: Name = Name::new(1715, "co_filename");
-    pub const _co_name: Name = Name::new(1716, "co_name");
-    pub const _code: Name = Name::new(1717, "code");
-    pub const _code_prefix_end: Name = Name::new(1718, "code_prefix_end");
-    pub const _code_prefix_start: Name = Name::new(1719, "code_prefix_start");
-    pub const _code_store: Name = Name::new(1720, "code_store");
-    pub const _collapse_composition: Name = Name::new(1721, "collapse_composition");
-    pub const _collapse_prices: Name = Name::new(1722, "collapse_prices");
-    pub const _color: Name = Name::new(1723, "color");
-    pub const _colorize: Name = Name::new(1724, "colorize");
-    pub const _column1: Name = Name::new(1725, "column1");
-    pub const _column2: Name = Name::new(1726, "column2");
-    pub const _column_order: Name = Name::new(1727, "column_order");
-    pub const _column_type: Name = Name::new(1728, "column_type");
-    pub const _combination_indices: Name = Name::new(1729, "combination_indices");
-    pub const _combo_ids: Name = Name::new(1730, "combo_ids");
-    pub const _comment: Name = Name::new(1731, "comment");
-    pub const _commercial_company_name: Name = Name::new(1732, "commercial_company_name");
-    pub const _commercial_partner_id: Name = Name::new(1733, "commercial_partner_id");
-    pub const _commit: Name = Name::new(1734, "commit");
-    pub const _communication: Name = Name::new(1735, "communication");
-    pub const _comodel_name: Name = Name::new(1736, "comodel_name");
-    pub const _companies: Name = Name::new(1737, "companies");
-    pub const _companies_count: Name = Name::new(1738, "companies_count");
-    pub const _company: Name = Name::new(1739, "company");
-    pub const _company_currency_id: Name = Name::new(1740, "company_currency_id");
-    pub const _company_dependent: Name = Name::new(1741, "company_dependent");
-    pub const _company_details: Name = Name::new(1742, "company_details");
-    pub const _company_fiscal_country_code: Name = Name::new(1743, "company_fiscal_country_code");
-    pub const _company_id: Name = Name::new(1744, "company_id");
-    pub const _company_ids: Name = Name::new(1745, "company_ids");
-    pub const _company_name: Name = Name::new(1746, "company_name");
-    pub const _company_price_include: Name = Name::new(1747, "company_price_include");
-    pub const _company_rate: Name = Name::new(1748, "company_rate");
-    pub const _company_registry: Name = Name::new(1749, "company_registry");
-    pub const _company_registry_label: Name = Name::new(1750, "company_registry_label");
-    pub const _company_registry_placeholder: Name = Name::new(1751, "company_registry_placeholder");
-    pub const _company_type: Name = Name::new(1752, "company_type");
-    pub const _company_xmlid: Name = Name::new(1753, "company_xmlid");
-    pub const _compare_amounts: Name = Name::new(1754, "compare_amounts");
-    pub const _complete_name: Name = Name::new(1755, "complete_name");
-    pub const _compute: Name = Name::new(1756, "compute");
-    pub const _compute_all: Name = Name::new(1757, "compute_all");
-    pub const _compute_difference: Name = Name::new(1758, "compute_difference");
-    pub const _compute_fiscalyear_dates: Name = Name::new(1759, "compute_fiscalyear_dates");
-    pub const _compute_sudo: Name = Name::new(1760, "compute_sudo");
-    pub const _concat: Name = Name::new(1761, "concat");
-    pub const _condition_to_sql: Name = Name::new(1762, "condition_to_sql");
-    pub const _contact_address: Name = Name::new(1763, "contact_address");
-    pub const _contact_address_inline: Name = Name::new(1764, "contact_address_inline");
-    pub const _contains: Name = Name::new(1765, "contains");
-    pub const _content: Name = Name::new(1766, "content");
-    pub const _context: Name = Name::new(1767, "context");
-    pub const _context_get: Name = Name::new(1768, "context_get");
-    pub const _context_timestamp: Name = Name::new(1769, "context_timestamp");
-    pub const _contract_reference: Name = Name::new(1770, "contract_reference");
-    pub const _convert: Name = Name::new(1771, "convert");
-    pub const _convert_to_cache: Name = Name::new(1772, "convert_to_cache");
-    pub const _convert_to_column: Name = Name::new(1773, "convert_to_column");
-    pub const _convert_to_column_insert: Name = Name::new(1774, "convert_to_column_insert");
-    pub const _convert_to_display_name: Name = Name::new(1775, "convert_to_display_name");
-    pub const _convert_to_pdfa: Name = Name::new(1776, "convert_to_pdfa");
-    pub const _convert_to_read: Name = Name::new(1777, "convert_to_read");
-    pub const _convert_to_read_multi: Name = Name::new(1778, "convert_to_read_multi");
-    pub const _convert_to_record: Name = Name::new(1779, "convert_to_record");
-    pub const _convert_to_write: Name = Name::new(1780, "convert_to_write");
-    pub const _copy: Name = Name::new(1781, "copy");
-    pub const _copy_data: Name = Name::new(1782, "copy_data");
-    pub const _cost_currency_id: Name = Name::new(1783, "cost_currency_id");
-    pub const _count: Name = Name::new(1784, "count");
-    pub const _count_reconciled_lines: Name = Name::new(1785, "count_reconciled_lines");
-    pub const _count_reconciled_lines_excluding_exchange_diff: Name = Name::new(1786, "count_reconciled_lines_excluding_exchange_diff");
-    pub const _country: Name = Name::new(1787, "country");
-    pub const _country_code: Name = Name::new(1788, "country_code");
-    pub const _country_group_codes: Name = Name::new(1789, "country_group_codes");
-    pub const _country_group_id: Name = Name::new(1790, "country_group_id");
-    pub const _country_group_ids: Name = Name::new(1791, "country_group_ids");
-    pub const _country_id: Name = Name::new(1792, "country_id");
-    pub const _country_ids: Name = Name::new(1793, "country_ids");
-    pub const _cover: Name = Name::new(1794, "cover");
-    pub const _cpv_code_id: Name = Name::new(1795, "cpv_code_id");
-    pub const _cr: Name = Name::new(1796, "cr");
-    pub const _create: Name = Name::new(1797, "create");
-    pub const _create_date: Name = Name::new(1798, "create_date");
-    pub const _create_uid: Name = Name::new(1799, "create_uid");
-    pub const _create_variant: Name = Name::new(1800, "create_variant");
-    pub const _credit: Name = Name::new(1801, "credit");
-    pub const _credit_amount_currency: Name = Name::new(1802, "credit_amount_currency");
-    pub const _credit_currency_id: Name = Name::new(1803, "credit_currency_id");
-    pub const _credit_limit: Name = Name::new(1804, "credit_limit");
-    pub const _credit_move_id: Name = Name::new(1805, "credit_move_id");
-    pub const _credit_to_invoice: Name = Name::new(1806, "credit_to_invoice");
-    pub const _cron_id: Name = Name::new(1807, "cron_id");
-    pub const _crop_resize: Name = Name::new(1808, "crop_resize");
-    pub const _crud_model_id: Name = Name::new(1809, "crud_model_id");
-    pub const _cumulated_balance: Name = Name::new(1810, "cumulated_balance");
-    pub const _currency_exchange_journal_id: Name = Name::new(1811, "currency_exchange_journal_id");
-    pub const _currency_field: Name = Name::new(1812, "currency_field");
-    pub const _currency_id: Name = Name::new(1813, "currency_id");
-    pub const _currency_rate: Name = Name::new(1814, "currency_rate");
-    pub const _current_balance: Name = Name::new(1815, "current_balance");
-    pub const _custom: Name = Name::new(1816, "custom");
-    pub const _custom_user_amount: Name = Name::new(1817, "custom_user_amount");
-    pub const _custom_user_currency_id: Name = Name::new(1818, "custom_user_currency_id");
-    pub const _data: Name = Name::new(1819, "data");
-    pub const _datas: Name = Name::new(1820, "datas");
-    pub const _date: Name = Name::new(1821, "date");
-    pub const _date_deadline: Name = Name::new(1822, "date_deadline");
-    pub const _date_end: Name = Name::new(1823, "date_end");
-    pub const _date_format: Name = Name::new(1824, "date_format");
-    pub const _date_formats: Name = Name::new(1825, "date_formats");
-    pub const _date_from: Name = Name::new(1826, "date_from");
-    pub const _date_maturity: Name = Name::new(1827, "date_maturity");
-    pub const _date_range_ids: Name = Name::new(1828, "date_range_ids");
-    pub const _date_start: Name = Name::new(1829, "date_start");
-    pub const _date_to: Name = Name::new(1830, "date_to");
-    pub const _day: Name = Name::new(1831, "day");
-    pub const _days: Name = Name::new(1832, "days");
-    pub const _days_next_month: Name = Name::new(1833, "days_next_month");
-    pub const _days_sales_outstanding: Name = Name::new(1834, "days_sales_outstanding");
-    pub const _db_datas: Name = Name::new(1835, "db_datas");
-    pub const _dbname: Name = Name::new(1836, "dbname");
-    pub const _debit: Name = Name::new(1837, "debit");
-    pub const _debit_amount_currency: Name = Name::new(1838, "debit_amount_currency");
-    pub const _debit_currency_id: Name = Name::new(1839, "debit_currency_id");
-    pub const _debit_move_id: Name = Name::new(1840, "debit_move_id");
-    pub const _debit_origin_id: Name = Name::new(1841, "debit_origin_id");
-    pub const _debug: Name = Name::new(1842, "debug");
-    pub const _decimal_places: Name = Name::new(1843, "decimal_places");
-    pub const _decimal_point: Name = Name::new(1844, "decimal_point");
-    pub const _decode: Name = Name::new(1845, "decode");
-    pub const _deductible_amount: Name = Name::new(1846, "deductible_amount");
-    pub const _default: Name = Name::new(1847, "default");
-    pub const _default_account_id: Name = Name::new(1848, "default_account_id");
-    pub const _default_account_type: Name = Name::new(1849, "default_account_type");
-    pub const _default_applicability: Name = Name::new(1850, "default_applicability");
-    pub const _default_code: Name = Name::new(1851, "default_code");
-    pub const _default_extra_price: Name = Name::new(1852, "default_extra_price");
-    pub const _default_from_email: Name = Name::new(1853, "default_from_email");
-    pub const _default_get: Name = Name::new(1854, "default_get");
-    pub const _default_lang: Name = Name::new(1855, "default_lang");
-    pub const _default_subtypes: Name = Name::new(1856, "default_subtypes");
-    pub const _default_view: Name = Name::new(1857, "default_view");
-    pub const _deferred_end_date: Name = Name::new(1858, "deferred_end_date");
-    pub const _deferred_start_date: Name = Name::new(1859, "deferred_start_date");
-    pub const _definition_record: Name = Name::new(1860, "definition_record");
-    pub const _definition_record_field: Name = Name::new(1861, "definition_record_field");
-    pub const _delay_type: Name = Name::new(1862, "delay_type");
-    pub const _delegate: Name = Name::new(1863, "delegate");
-    pub const _delete: Name = Name::new(1864, "delete");
-    pub const _delivery_date: Name = Name::new(1865, "delivery_date");
-    pub const _dependencies_id: Name = Name::new(1866, "dependencies_id");
-    pub const _description: Name = Name::new(1867, "description");
-    pub const _description_attrs: Name = Name::new(1868, "description_attrs");
-    pub const _description_purchase: Name = Name::new(1869, "description_purchase");
-    pub const _description_sale: Name = Name::new(1870, "description_sale");
-    pub const _destination_account_id: Name = Name::new(1871, "destination_account_id");
-    pub const _determine_domain: Name = Name::new(1872, "determine_domain");
-    pub const _dictfetchall: Name = Name::new(1873, "dictfetchall");
-    pub const _diff: Name = Name::new(1874, "diff");
-    pub const _difference: Name = Name::new(1875, "difference");
-    pub const _difference_update: Name = Name::new(1876, "difference_update");
-    pub const _direction: Name = Name::new(1877, "direction");
-    pub const _direction_sign: Name = Name::new(1878, "direction_sign");
-    pub const _directive: Name = Name::new(1879, "directive");
-    pub const _discard: Name = Name::new(1880, "discard");
-    pub const _discard_values: Name = Name::new(1881, "discard_values");
-    pub const _discount: Name = Name::new(1882, "discount");
-    pub const _discount_allocation_dirty: Name = Name::new(1883, "discount_allocation_dirty");
-    pub const _discount_allocation_key: Name = Name::new(1884, "discount_allocation_key");
-    pub const _discount_allocation_needed: Name = Name::new(1885, "discount_allocation_needed");
-    pub const _discount_amount_currency: Name = Name::new(1886, "discount_amount_currency");
-    pub const _discount_balance: Name = Name::new(1887, "discount_balance");
-    pub const _discount_date: Name = Name::new(1888, "discount_date");
-    pub const _discount_days: Name = Name::new(1889, "discount_days");
-    pub const _discount_percentage: Name = Name::new(1890, "discount_percentage");
-    pub const _disjoint_ids: Name = Name::new(1891, "disjoint_ids");
-    pub const _disjoints: Name = Name::new(1892, "disjoints");
-    pub const _display_account_storno: Name = Name::new(1893, "display_account_storno");
-    pub const _display_alias_fields: Name = Name::new(1894, "display_alias_fields");
-    pub const _display_alternative_taxes_field: Name = Name::new(1895, "display_alternative_taxes_field");
-    pub const _display_attachments_widget: Name = Name::new(1896, "display_attachments_widget");
-    pub const _display_days_next_month: Name = Name::new(1897, "display_days_next_month");
-    pub const _display_force_hash: Name = Name::new(1898, "display_force_hash");
-    pub const _display_force_post: Name = Name::new(1899, "display_force_post");
-    pub const _display_inactive_currency_warning: Name = Name::new(1900, "display_inactive_currency_warning");
-    pub const _display_invoice_amount_total_words: Name = Name::new(1901, "display_invoice_amount_total_words");
-    pub const _display_invoice_tax_company_currency: Name = Name::new(1902, "display_invoice_tax_company_currency");
-    pub const _display_link_qr_code: Name = Name::new(1903, "display_link_qr_code");
-    pub const _display_name: Name = Name::new(1904, "display_name");
-    pub const _display_on_invoice: Name = Name::new(1905, "display_on_invoice");
-    pub const _display_open_installments: Name = Name::new(1906, "display_open_installments");
-    pub const _display_pdf_report_id: Name = Name::new(1907, "display_pdf_report_id");
-    pub const _display_qr_code: Name = Name::new(1908, "display_qr_code");
-    pub const _display_send_button: Name = Name::new(1909, "display_send_button");
-    pub const _display_type: Name = Name::new(1910, "display_type");
-    pub const _distribution_analytic_account_ids: Name = Name::new(1911, "distribution_analytic_account_ids");
-    pub const _document_type: Name = Name::new(1912, "document_type");
-    pub const _domain: Name = Name::new(1913, "domain");
-    pub const _domain_force: Name = Name::new(1914, "domain_force");
-    pub const _domestic_fiscal_position_id: Name = Name::new(1915, "domestic_fiscal_position_id");
-    pub const _done: Name = Name::new(1916, "done");
-    pub const _draft_caba_move_vals: Name = Name::new(1917, "draft_caba_move_vals");
-    pub const _dumps: Name = Name::new(1918, "dumps");
-    pub const _duplex: Name = Name::new(1919, "duplex");
-    pub const _duplicate_bank_partner_ids: Name = Name::new(1920, "duplicate_bank_partner_ids");
-    pub const _duplicate_payment_ids: Name = Name::new(1921, "duplicate_payment_ids");
-    pub const _duplicated_ref_ids: Name = Name::new(1922, "duplicated_ref_ids");
-    pub const _early_discount: Name = Name::new(1923, "early_discount");
-    pub const _early_pay_discount_computation: Name = Name::new(1924, "early_pay_discount_computation");
-    pub const _early_payment_discount_mode: Name = Name::new(1925, "early_payment_discount_mode");
-    pub const _edi_mode: Name = Name::new(1926, "edi_mode");
-    pub const _email: Name = Name::new(1927, "email");
-    pub const _email_add_signature: Name = Name::new(1928, "email_add_signature");
-    pub const _email_cc: Name = Name::new(1929, "email_cc");
-    pub const _email_formatted: Name = Name::new(1930, "email_formatted");
-    pub const _email_from: Name = Name::new(1931, "email_from");
-    pub const _email_layout_xmlid: Name = Name::new(1932, "email_layout_xmlid");
-    pub const _email_normalized: Name = Name::new(1933, "email_normalized");
-    pub const _email_primary_color: Name = Name::new(1934, "email_primary_color");
-    pub const _email_secondary_color: Name = Name::new(1935, "email_secondary_color");
-    pub const _email_to: Name = Name::new(1936, "email_to");
-    pub const _embedded_action_ids: Name = Name::new(1937, "embedded_action_ids");
-    pub const _encode: Name = Name::new(1938, "encode");
-    pub const _encoding: Name = Name::new(1939, "encoding");
-    pub const _end: Name = Name::new(1940, "end");
-    pub const _end_datetime: Name = Name::new(1941, "end_datetime");
-    pub const _endswith: Name = Name::new(1942, "endswith");
-    pub const _ensure_one: Name = Name::new(1943, "ensure_one");
-    pub const _ensure_one_open_todo: Name = Name::new(1944, "ensure_one_open_todo");
-    pub const _enter_context: Name = Name::new(1945, "enter_context");
-    pub const _env: Name = Name::new(1946, "env");
-    pub const _environ: Name = Name::new(1947, "environ");
-    pub const _envs: Name = Name::new(1948, "envs");
-    pub const _epd_dirty: Name = Name::new(1949, "epd_dirty");
-    pub const _epd_info: Name = Name::new(1950, "epd_info");
-    pub const _epd_key: Name = Name::new(1951, "epd_key");
-    pub const _epd_needed: Name = Name::new(1952, "epd_needed");
-    pub const _error: Name = Name::new(1953, "error");
-    pub const _example_amount: Name = Name::new(1954, "example_amount");
-    pub const _example_date: Name = Name::new(1955, "example_date");
-    pub const _example_invalid: Name = Name::new(1956, "example_invalid");
-    pub const _example_preview: Name = Name::new(1957, "example_preview");
-    pub const _example_preview_discount: Name = Name::new(1958, "example_preview_discount");
-    pub const _exception: Name = Name::new(1959, "exception");
-    pub const _exchange_diff_partial_ids: Name = Name::new(1960, "exchange_diff_partial_ids");
-    pub const _exchange_move_id: Name = Name::new(1961, "exchange_move_id");
-    pub const _exchange_move_ids: Name = Name::new(1962, "exchange_move_ids");
-    pub const _exclude_for: Name = Name::new(1963, "exclude_for");
-    pub const _exclude_state_ids: Name = Name::new(1964, "exclude_state_ids");
-    pub const _excluded_journal_ids: Name = Name::new(1965, "excluded_journal_ids");
-    pub const _execute: Name = Name::new(1966, "execute");
-    pub const _execute_query: Name = Name::new(1967, "execute_query");
-    pub const _execute_query_dict: Name = Name::new(1968, "execute_query_dict");
-    pub const _execute_values: Name = Name::new(1969, "execute_values");
-    pub const _exists: Name = Name::new(1970, "exists");
-    pub const _expected_currency_rate: Name = Name::new(1971, "expected_currency_rate");
-    pub const _expense_account_id: Name = Name::new(1972, "expense_account_id");
-    pub const _expense_currency_exchange_account_id: Name = Name::new(1973, "expense_currency_exchange_account_id");
-    pub const _expiration_date: Name = Name::new(1974, "expiration_date");
-    pub const _expression_getter: Name = Name::new(1975, "expression_getter");
-    pub const _extend: Name = Name::new(1976, "extend");
-    pub const _external_report_layout_id: Name = Name::new(1977, "external_report_layout_id");
-    pub const _extra_edi_checkboxes: Name = Name::new(1978, "extra_edi_checkboxes");
-    pub const _extra_edis: Name = Name::new(1979, "extra_edis");
-    pub const _extra_tax_data: Name = Name::new(1980, "extra_tax_data");
-    pub const _f_code: Name = Name::new(1981, "f_code");
-    pub const _f_globals: Name = Name::new(1982, "f_globals");
-    pub const _f_lineno: Name = Name::new(1983, "f_lineno");
-    pub const _f_locals: Name = Name::new(1984, "f_locals");
-    pub const _factor: Name = Name::new(1985, "factor");
-    pub const _factor_percent: Name = Name::new(1986, "factor_percent");
-    pub const _failure_type: Name = Name::new(1987, "failure_type");
-    pub const _falsy_value: Name = Name::new(1988, "falsy_value");
-    pub const _fetch: Name = Name::new(1989, "fetch");
-    pub const _fetchall: Name = Name::new(1990, "fetchall");
-    pub const _fetchone: Name = Name::new(1991, "fetchone");
-    pub const _field: Name = Name::new(1992, "field");
-    pub const _field_computed: Name = Name::new(1993, "field_computed");
-    pub const _field_depends: Name = Name::new(1994, "field_depends");
-    pub const _field_description: Name = Name::new(1995, "field_description");
-    pub const _field_expr: Name = Name::new(1996, "field_expr");
-    pub const _field_id: Name = Name::new(1997, "field_id");
-    pub const _field_info: Name = Name::new(1998, "field_info");
-    pub const _field_inverses: Name = Name::new(1999, "field_inverses");
-    pub const _fields_get: Name = Name::new(2000, "fields_get");
-    pub const _fields_spec: Name = Name::new(2001, "fields_spec");
-    pub const _file_size: Name = Name::new(2002, "file_size");
-    pub const _files: Name = Name::new(2003, "files");
-    pub const _filter_function: Name = Name::new(2004, "filter_function");
-    pub const _filtered: Name = Name::new(2005, "filtered");
-    pub const _filtered_domain: Name = Name::new(2006, "filtered_domain");
-    pub const _find: Name = Name::new(2007, "find");
-    pub const _findall: Name = Name::new(2008, "findall");
-    pub const _finditer: Name = Name::new(2009, "finditer");
-    pub const _first_line_index: Name = Name::new(2010, "first_line_index");
-    pub const _first_reconciled_lines_excluding_exchange_diff_id: Name = Name::new(2011, "first_reconciled_lines_excluding_exchange_diff_id");
-    pub const _first_reconciled_lines_id: Name = Name::new(2012, "first_reconciled_lines_id");
-    pub const _fiscal_country_codes: Name = Name::new(2013, "fiscal_country_codes");
-    pub const _fiscal_country_group_codes: Name = Name::new(2014, "fiscal_country_group_codes");
-    pub const _fiscal_position_id: Name = Name::new(2015, "fiscal_position_id");
-    pub const _fiscal_position_ids: Name = Name::new(2016, "fiscal_position_ids");
-    pub const _fiscalyear_last_day: Name = Name::new(2017, "fiscalyear_last_day");
-    pub const _fiscalyear_last_month: Name = Name::new(2018, "fiscalyear_last_month");
-    pub const _flag_image: Name = Name::new(2019, "flag_image");
-    pub const _flag_image_url: Name = Name::new(2020, "flag_image_url");
-    pub const _flatten_taxes_hierarchy: Name = Name::new(2021, "flatten_taxes_hierarchy");
-    pub const _flush_all: Name = Name::new(2022, "flush_all");
-    pub const _flush_model: Name = Name::new(2023, "flush_model");
-    pub const _flush_recordset: Name = Name::new(2024, "flush_recordset");
-    pub const _force_hash: Name = Name::new(2025, "force_hash");
-    pub const _force_post: Name = Name::new(2026, "force_post");
-    pub const _force_restrictive_audit_trail: Name = Name::new(2027, "force_restrictive_audit_trail");
-    pub const _foreign_currency_id: Name = Name::new(2028, "foreign_currency_id");
-    pub const _foreign_vat: Name = Name::new(2029, "foreign_vat");
-    pub const _foreign_vat_header_mode: Name = Name::new(2030, "foreign_vat_header_mode");
-    pub const _format: Name = Name::new(2031, "format");
-    pub const _format_float: Name = Name::new(2032, "format_float");
-    pub const _from_clause: Name = Name::new(2033, "from_clause");
-    pub const _from_filter: Name = Name::new(2034, "from_filter");
-    pub const _from_string: Name = Name::new(2035, "from_string");
-    pub const _full_name: Name = Name::new(2036, "full_name");
-    pub const _full_reconcile_id: Name = Name::new(2037, "full_reconcile_id");
-    pub const _fullmatch: Name = Name::new(2038, "fullmatch");
-    pub const _general_account_id: Name = Name::new(2039, "general_account_id");
-    pub const _generate_access_token: Name = Name::new(2040, "generate_access_token");
-    pub const _geoip: Name = Name::new(2041, "geoip");
-    pub const _get: Name = Name::new(2042, "get");
-    pub const _getAttachments: Name = Name::new(2043, "getAttachments");
-    pub const _getPage: Name = Name::new(2044, "getPage");
-    pub const _get_all: Name = Name::new(2045, "get_all");
-    pub const _get_available_qr_methods_in_sequence: Name = Name::new(2046, "get_available_qr_methods_in_sequence");
-    pub const _get_base_url: Name = Name::new(2047, "get_base_url");
-    pub const _get_comodel_domain: Name = Name::new(2048, "get_comodel_domain");
-    pub const _get_company_dependent_fallback: Name = Name::new(2049, "get_company_dependent_fallback");
-    pub const _get_currency_field: Name = Name::new(2050, "get_currency_field");
-    pub const _get_description: Name = Name::new(2051, "get_description");
-    pub const _get_digits: Name = Name::new(2052, "get_digits");
-    pub const _get_empty_list_help: Name = Name::new(2053, "get_empty_list_help");
-    pub const _get_external_id: Name = Name::new(2054, "get_external_id");
-    pub const _get_field_selection: Name = Name::new(2055, "get_field_selection");
-    pub const _get_field_trigger_tree: Name = Name::new(2056, "get_field_trigger_tree");
-    pub const _get_id: Name = Name::new(2057, "get_id");
-    pub const _get_inbound_types: Name = Name::new(2058, "get_inbound_types");
-    pub const _get_installed: Name = Name::new(2059, "get_installed");
-    pub const _get_min_display_digits: Name = Name::new(2060, "get_min_display_digits");
-    pub const _get_next_batch_payment_communication: Name = Name::new(2061, "get_next_batch_payment_communication");
-    pub const _get_next_char: Name = Name::new(2062, "get_next_char");
-    pub const _get_outbound_types: Name = Name::new(2063, "get_outbound_types");
-    pub const _get_paperformat: Name = Name::new(2064, "get_paperformat");
-    pub const _get_param: Name = Name::new(2065, "get_param");
-    pub const _get_parent_section_line: Name = Name::new(2066, "get_parent_section_line");
-    pub const _get_portal_url: Name = Name::new(2067, "get_portal_url");
-    pub const _get_product_accounts: Name = Name::new(2068, "get_product_accounts");
-    pub const _get_property_definition: Name = Name::new(2069, "get_property_definition");
-    pub const _get_purchase_types: Name = Name::new(2070, "get_purchase_types");
-    pub const _get_records: Name = Name::new(2071, "get_records");
-    pub const _get_relevant_plans: Name = Name::new(2072, "get_relevant_plans");
-    pub const _get_result: Name = Name::new(2073, "get_result");
-    pub const _get_result_ids: Name = Name::new(2074, "get_result_ids");
-    pub const _get_sale_types: Name = Name::new(2075, "get_sale_types");
-    pub const _get_section_subtotal: Name = Name::new(2076, "get_section_subtotal");
-    pub const _get_section_total: Name = Name::new(2077, "get_section_total");
-    pub const _get_serving_groups: Name = Name::new(2078, "get_serving_groups");
-    pub const _get_subset_ids: Name = Name::new(2079, "get_subset_ids");
-    pub const _get_superset_ids: Name = Name::new(2080, "get_superset_ids");
-    pub const _get_tax_tags: Name = Name::new(2081, "get_tax_tags");
-    pub const _get_trans_terms: Name = Name::new(2082, "get_trans_terms");
-    pub const _get_translation_dictionary: Name = Name::new(2083, "get_translation_dictionary");
-    pub const _get_translation_fallback_langs: Name = Name::new(2084, "get_translation_fallback_langs");
-    pub const _get_unaffected_earnings_account: Name = Name::new(2085, "get_unaffected_earnings_account");
-    pub const _get_values: Name = Name::new(2086, "get_values");
-    pub const _get_wkhtmltopdf_state: Name = Name::new(2087, "get_wkhtmltopdf_state");
-    pub const _getparent: Name = Name::new(2088, "getparent");
-    pub const _getvalue: Name = Name::new(2089, "getvalue");
-    pub const _global_location_number: Name = Name::new(2090, "global_location_number");
-    pub const _group: Name = Name::new(2091, "group");
-    pub const _group_id: Name = Name::new(2092, "group_id");
-    pub const _group_ids: Name = Name::new(2093, "group_ids");
-    pub const _group_names_with_access: Name = Name::new(2094, "group_names_with_access");
-    pub const _group_payment: Name = Name::new(2095, "group_payment");
-    pub const _groupby: Name = Name::new(2096, "groupby");
-    pub const _groupdict: Name = Name::new(2097, "groupdict");
-    pub const _grouped: Name = Name::new(2098, "grouped");
-    pub const _grouping: Name = Name::new(2099, "grouping");
-    pub const _groups: Name = Name::new(2100, "groups");
-    pub const _groups_count: Name = Name::new(2101, "groups_count");
-    pub const _groups_ids: Name = Name::new(2102, "groups_ids");
-    pub const _hard_lock_date: Name = Name::new(2103, "hard_lock_date");
-    pub const _has_access: Name = Name::new(2104, "has_access");
-    pub const _has_changed: Name = Name::new(2105, "has_changed");
-    pub const _has_configurable_attributes: Name = Name::new(2106, "has_configurable_attributes");
-    pub const _has_dynamic_attributes: Name = Name::new(2107, "has_dynamic_attributes");
-    pub const _has_eligible_epd: Name = Name::new(2108, "has_eligible_epd");
-    pub const _has_external_mail_server: Name = Name::new(2109, "has_external_mail_server");
-    pub const _has_group: Name = Name::new(2110, "has_group");
-    pub const _has_groups: Name = Name::new(2111, "has_groups");
-    pub const _has_iban_warning: Name = Name::new(2112, "has_iban_warning");
-    pub const _has_invalid_analytics: Name = Name::new(2113, "has_invalid_analytics");
-    pub const _has_invalid_statements: Name = Name::new(2114, "has_invalid_statements");
-    pub const _has_money_transfer_warning: Name = Name::new(2115, "has_money_transfer_warning");
-    pub const _has_negative_factor: Name = Name::new(2116, "has_negative_factor");
-    pub const _has_position_column: Name = Name::new(2117, "has_position_column");
-    pub const _has_reconciled_entries: Name = Name::new(2118, "has_reconciled_entries");
-    pub const _has_thumbnail: Name = Name::new(2119, "has_thumbnail");
-    pub const _has_trigram: Name = Name::new(2120, "has_trigram");
-    pub const _having: Name = Name::new(2121, "having");
-    pub const _header_spacing: Name = Name::new(2122, "header_spacing");
-    pub const _headers: Name = Name::new(2123, "headers");
-    pub const _help: Name = Name::new(2124, "help");
-    pub const _hex: Name = Name::new(2125, "hex");
-    pub const _hexdigest: Name = Name::new(2126, "hexdigest");
-    pub const _hide_post_button: Name = Name::new(2127, "hide_post_button");
-    pub const _hide_writeoff_section: Name = Name::new(2128, "hide_writeoff_section");
-    pub const _highest_name: Name = Name::new(2129, "highest_name");
-    pub const _highlight_send_button: Name = Name::new(2130, "highlight_send_button");
-    pub const _hour: Name = Name::new(2131, "hour");
-    pub const _html: Name = Name::new(2132, "html");
-    pub const _httprequest: Name = Name::new(2133, "httprequest");
-    pub const _id: Name = Name::new(2134, "id");
-    pub const _id_client: Name = Name::new(2135, "id_client");
-    pub const _identifier: Name = Name::new(2136, "identifier");
-    pub const _ids: Name = Name::new(2137, "ids");
-    pub const _ignore_abnormal_amount: Name = Name::new(2138, "ignore_abnormal_amount");
-    pub const _ignore_abnormal_date: Name = Name::new(2139, "ignore_abnormal_date");
-    pub const _ignore_abnormal_invoice_amount: Name = Name::new(2140, "ignore_abnormal_invoice_amount");
-    pub const _ignore_abnormal_invoice_date: Name = Name::new(2141, "ignore_abnormal_invoice_date");
-    pub const _im_status: Name = Name::new(2142, "im_status");
-    pub const _image: Name = Name::new(2143, "image");
-    pub const _image_1920: Name = Name::new(2144, "image_1920");
-    pub const _image_quality: Name = Name::new(2145, "image_quality");
-    pub const _image_url: Name = Name::new(2146, "image_url");
-    pub const _image_variant_1920: Name = Name::new(2147, "image_variant_1920");
-    pub const _implementation: Name = Name::new(2148, "implementation");
-    pub const _implied_ids: Name = Name::new(2149, "implied_ids");
-    pub const _inalterable_hash: Name = Name::new(2150, "inalterable_hash");
-    pub const _inbound_payment_method_line_ids: Name = Name::new(2151, "inbound_payment_method_line_ids");
-    pub const _include_base_amount: Name = Name::new(2152, "include_base_amount");
-    pub const _include_initial_balance: Name = Name::new(2153, "include_initial_balance");
-    pub const _income_account_id: Name = Name::new(2154, "income_account_id");
-    pub const _income_currency_exchange_account_id: Name = Name::new(2155, "income_currency_exchange_account_id");
-    pub const _incoming_einvoice_notification_email: Name = Name::new(2156, "incoming_einvoice_notification_email");
-    pub const _incoming_email_cc: Name = Name::new(2157, "incoming_email_cc");
-    pub const _incoming_email_to: Name = Name::new(2158, "incoming_email_to");
-    pub const _incoterm_id: Name = Name::new(2159, "incoterm_id");
-    pub const _incoterm_location: Name = Name::new(2160, "incoterm_location");
-    pub const _increase: Name = Name::new(2161, "increase");
-    pub const _index: Name = Name::new(2162, "index");
-    pub const _info: Name = Name::new(2163, "info");
-    pub const _inherit_children_ids: Name = Name::new(2164, "inherit_children_ids");
-    pub const _inherit_id: Name = Name::new(2165, "inherit_id");
-    pub const _inherited: Name = Name::new(2166, "inherited");
-    pub const _inherited_field: Name = Name::new(2167, "inherited_field");
-    pub const _insert: Name = Name::new(2168, "insert");
-    pub const _installments_mode: Name = Name::new(2169, "installments_mode");
-    pub const _installments_switch_amount: Name = Name::new(2170, "installments_switch_amount");
-    pub const _installments_switch_html: Name = Name::new(2171, "installments_switch_html");
-    pub const _internal: Name = Name::new(2172, "internal");
-    pub const _internal_group: Name = Name::new(2173, "internal_group");
-    pub const _internal_index: Name = Name::new(2174, "internal_index");
-    pub const _intersection: Name = Name::new(2175, "intersection");
-    pub const _intrastat_code_id: Name = Name::new(2176, "intrastat_code_id");
-    pub const _invalid_locators: Name = Name::new(2177, "invalid_locators");
-    pub const _invalidate_all: Name = Name::new(2178, "invalidate_all");
-    pub const _invalidate_model: Name = Name::new(2179, "invalidate_model");
-    pub const _invalidate_recordset: Name = Name::new(2180, "invalidate_recordset");
-    pub const _inverse: Name = Name::new(2181, "inverse");
-    pub const _inverse_company_rate: Name = Name::new(2182, "inverse_company_rate");
-    pub const _inverse_name: Name = Name::new(2183, "inverse_name");
-    pub const _inverse_rate: Name = Name::new(2184, "inverse_rate");
-    pub const _invoice_amount_due: Name = Name::new(2185, "invoice_amount_due");
-    pub const _invoice_cash_rounding_id: Name = Name::new(2186, "invoice_cash_rounding_id");
-    pub const _invoice_currency_rate: Name = Name::new(2187, "invoice_currency_rate");
-    pub const _invoice_date: Name = Name::new(2188, "invoice_date");
-    pub const _invoice_date_due: Name = Name::new(2189, "invoice_date_due");
-    pub const _invoice_edi_format: Name = Name::new(2190, "invoice_edi_format");
-    pub const _invoice_edi_format_store: Name = Name::new(2191, "invoice_edi_format_store");
-    pub const _invoice_filter_type_domain: Name = Name::new(2192, "invoice_filter_type_domain");
-    pub const _invoice_has_outstanding: Name = Name::new(2193, "invoice_has_outstanding");
-    pub const _invoice_ids: Name = Name::new(2194, "invoice_ids");
-    pub const _invoice_incoterm_id: Name = Name::new(2195, "invoice_incoterm_id");
-    pub const _invoice_incoterm_placeholder: Name = Name::new(2196, "invoice_incoterm_placeholder");
-    pub const _invoice_label: Name = Name::new(2197, "invoice_label");
-    pub const _invoice_legal_notes: Name = Name::new(2198, "invoice_legal_notes");
-    pub const _invoice_line_ids: Name = Name::new(2199, "invoice_line_ids");
-    pub const _invoice_origin: Name = Name::new(2200, "invoice_origin");
-    pub const _invoice_outstanding_credits_debits_widget: Name = Name::new(2201, "invoice_outstanding_credits_debits_widget");
-    pub const _invoice_partner_display_name: Name = Name::new(2202, "invoice_partner_display_name");
-    pub const _invoice_payment_term_id: Name = Name::new(2203, "invoice_payment_term_id");
-    pub const _invoice_payments_widget: Name = Name::new(2204, "invoice_payments_widget");
-    pub const _invoice_pdf_report_id: Name = Name::new(2205, "invoice_pdf_report_id");
-    pub const _invoice_reference_model: Name = Name::new(2206, "invoice_reference_model");
-    pub const _invoice_reference_type: Name = Name::new(2207, "invoice_reference_type");
-    pub const _invoice_repartition_line_ids: Name = Name::new(2208, "invoice_repartition_line_ids");
-    pub const _invoice_sending_method: Name = Name::new(2209, "invoice_sending_method");
-    pub const _invoice_source_email: Name = Name::new(2210, "invoice_source_email");
-    pub const _invoice_template_pdf_report_id: Name = Name::new(2211, "invoice_template_pdf_report_id");
-    pub const _invoice_terms: Name = Name::new(2212, "invoice_terms");
-    pub const _invoice_user_id: Name = Name::new(2213, "invoice_user_id");
-    pub const _invoice_vendor_bill_id: Name = Name::new(2214, "invoice_vendor_bill_id");
-    pub const _irQweb: Name = Name::new(2215, "irQweb");
-    pub const _isEnabledFor: Name = Name::new(2216, "isEnabledFor");
-    pub const _is_admin: Name = Name::new(2217, "is_admin");
-    pub const _is_an_ordinary_table: Name = Name::new(2218, "is_an_ordinary_table");
-    pub const _is_base_affected: Name = Name::new(2219, "is_base_affected");
-    pub const _is_being_sent: Name = Name::new(2220, "is_being_sent");
-    pub const _is_company: Name = Name::new(2221, "is_company");
-    pub const _is_company_details_empty: Name = Name::new(2222, "is_company_details_empty");
-    pub const _is_complete: Name = Name::new(2223, "is_complete");
-    pub const _is_config_error: Name = Name::new(2224, "is_config_error");
-    pub const _is_current_company_currency: Name = Name::new(2225, "is_current_company_currency");
-    pub const _is_custom: Name = Name::new(2226, "is_custom");
-    pub const _is_deletable: Name = Name::new(2227, "is_deletable");
-    pub const _is_domestic: Name = Name::new(2228, "is_domestic");
-    pub const _is_draft_duplicated_ref_ids: Name = Name::new(2229, "is_draft_duplicated_ref_ids");
-    pub const _is_dynamically_created: Name = Name::new(2230, "is_dynamically_created");
-    pub const _is_empty: Name = Name::new(2231, "is_empty");
-    pub const _is_entries: Name = Name::new(2232, "is_entries");
-    pub const _is_entry: Name = Name::new(2233, "is_entry");
-    pub const _is_exact_move_duplicate: Name = Name::new(2234, "is_exact_move_duplicate");
-    pub const _is_false: Name = Name::new(2235, "is_false");
-    pub const _is_imported: Name = Name::new(2236, "is_imported");
-    pub const _is_inbound: Name = Name::new(2237, "is_inbound");
-    pub const _is_integer: Name = Name::new(2238, "is_integer");
-    pub const _is_internal: Name = Name::new(2239, "is_internal");
-    pub const _is_invoice: Name = Name::new(2240, "is_invoice");
-    pub const _is_invoice_report: Name = Name::new(2241, "is_invoice_report");
-    pub const _is_manually_modified: Name = Name::new(2242, "is_manually_modified");
-    pub const _is_matched: Name = Name::new(2243, "is_matched");
-    pub const _is_move_sent: Name = Name::new(2244, "is_move_sent");
-    pub const _is_notification: Name = Name::new(2245, "is_notification");
-    pub const _is_out_of_office: Name = Name::new(2246, "is_out_of_office");
-    pub const _is_outbound: Name = Name::new(2247, "is_outbound");
-    pub const _is_pdfa: Name = Name::new(2248, "is_pdfa");
-    pub const _is_peppol_edi_format: Name = Name::new(2249, "is_peppol_edi_format");
-    pub const _is_peppol_journal: Name = Name::new(2250, "is_peppol_journal");
-    pub const _is_post_processed: Name = Name::new(2251, "is_post_processed");
-    pub const _is_product_variant: Name = Name::new(2252, "is_product_variant");
-    pub const _is_protected: Name = Name::new(2253, "is_protected");
-    pub const _is_public: Name = Name::new(2254, "is_public");
-    pub const _is_purchase_document: Name = Name::new(2255, "is_purchase_document");
-    pub const _is_reconciled: Name = Name::new(2256, "is_reconciled");
-    pub const _is_refund: Name = Name::new(2257, "is_refund");
-    pub const _is_register_payment_on_draft: Name = Name::new(2258, "is_register_payment_on_draft");
-    pub const _is_sale_document: Name = Name::new(2259, "is_sale_document");
-    pub const _is_sale_installed: Name = Name::new(2260, "is_sale_installed");
-    pub const _is_same_currency: Name = Name::new(2261, "is_same_currency");
-    pub const _is_self_billing: Name = Name::new(2262, "is_self_billing");
-    pub const _is_sent: Name = Name::new(2263, "is_sent");
-    pub const _is_storno: Name = Name::new(2264, "is_storno");
-    pub const _is_superuser: Name = Name::new(2265, "is_superuser");
-    pub const _is_system: Name = Name::new(2266, "is_system");
-    pub const _is_text: Name = Name::new(2267, "is_text");
-    pub const _is_token_out_of_sync: Name = Name::new(2268, "is_token_out_of_sync");
-    pub const _is_transient: Name = Name::new(2269, "is_transient");
-    pub const _is_true: Name = Name::new(2270, "is_true");
-    pub const _is_ubl_format: Name = Name::new(2271, "is_ubl_format");
-    pub const _is_universal: Name = Name::new(2272, "is_universal");
-    pub const _is_used: Name = Name::new(2273, "is_used");
-    pub const _is_valid: Name = Name::new(2274, "is_valid");
-    pub const _is_visible: Name = Name::new(2275, "is_visible");
-    pub const _is_zero: Name = Name::new(2276, "is_zero");
-    pub const _isalnum: Name = Name::new(2277, "isalnum");
-    pub const _isalpha: Name = Name::new(2278, "isalpha");
-    pub const _isascii: Name = Name::new(2279, "isascii");
-    pub const _isdecimal: Name = Name::new(2280, "isdecimal");
-    pub const _isdigit: Name = Name::new(2281, "isdigit");
-    pub const _isdisjoint: Name = Name::new(2282, "isdisjoint");
-    pub const _isidentifier: Name = Name::new(2283, "isidentifier");
-    pub const _isnumeric: Name = Name::new(2284, "isnumeric");
-    pub const _isocalendar: Name = Name::new(2285, "isocalendar");
-    pub const _isoweekday: Name = Name::new(2286, "isoweekday");
-    pub const _item_ids: Name = Name::new(2287, "item_ids");
-    pub const _items: Name = Name::new(2288, "items");
-    pub const _iter: Name = Name::new(2289, "iter");
-    pub const _iter_conditions: Name = Name::new(2290, "iter_conditions");
-    pub const _iterator: Name = Name::new(2291, "iterator");
-    pub const _iterfind: Name = Name::new(2292, "iterfind");
-    pub const _join: Name = Name::new(2293, "join");
-    pub const _journal_id: Name = Name::new(2294, "journal_id");
-    pub const _json: Name = Name::new(2295, "json");
-    pub const _json_value: Name = Name::new(2296, "json_value");
-    pub const _key: Name = Name::new(2297, "key");
-    pub const _keys: Name = Name::new(2298, "keys");
-    pub const _l10n_hr_kpd_category_id: Name = Name::new(2299, "l10n_hr_kpd_category_id");
-    pub const _lang: Name = Name::new(2300, "lang");
-    pub const _last_used: Name = Name::new(2301, "last_used");
-    pub const _layout_background: Name = Name::new(2302, "layout_background");
-    pub const _layout_background_image: Name = Name::new(2303, "layout_background_image");
-    pub const _left_join: Name = Name::new(2304, "left_join");
-    pub const _limit: Name = Name::new(2305, "limit");
-    pub const _line_ids: Name = Name::new(2306, "line_ids");
-    pub const _link: Name = Name::new(2307, "link");
-    pub const _link_qr_code: Name = Name::new(2308, "link_qr_code");
-    pub const _list_price: Name = Name::new(2309, "list_price");
-    pub const _loaded_xmlids: Name = Name::new(2310, "loaded_xmlids");
-    pub const _localize: Name = Name::new(2311, "localize");
-    pub const _localname: Name = Name::new(2312, "localname");
-    pub const _locate_node: Name = Name::new(2313, "locate_node");
-    pub const _lock_date: Name = Name::new(2314, "lock_date");
-    pub const _lock_date_field: Name = Name::new(2315, "lock_date_field");
-    pub const _lock_for_update: Name = Name::new(2316, "lock_for_update");
-    pub const _lock_trust_fields: Name = Name::new(2317, "lock_trust_fields");
-    pub const _login: Name = Name::new(2318, "login");
-    pub const _logo: Name = Name::new(2319, "logo");
-    pub const _logo_web: Name = Name::new(2320, "logo_web");
-    pub const _loss_account_id: Name = Name::new(2321, "loss_account_id");
-    pub const _lower: Name = Name::new(2322, "lower");
-    pub const _lst_price: Name = Name::new(2323, "lst_price");
-    pub const _lstrip: Name = Name::new(2324, "lstrip");
-    pub const _made_sequence_gap: Name = Name::new(2325, "made_sequence_gap");
-    pub const _mail_allowed_qweb_expressions: Name = Name::new(2326, "mail_allowed_qweb_expressions");
-    pub const _mail_attachments_widget: Name = Name::new(2327, "mail_attachments_widget");
-    pub const _mail_mail_id: Name = Name::new(2328, "mail_mail_id");
-    pub const _mail_message_id: Name = Name::new(2329, "mail_message_id");
-    pub const _mail_message_id_int: Name = Name::new(2330, "mail_message_id_int");
-    pub const _mail_partner_ids: Name = Name::new(2331, "mail_partner_ids");
-    pub const _mail_server_id: Name = Name::new(2332, "mail_server_id");
-    pub const _main_user_id: Name = Name::new(2333, "main_user_id");
-    pub const _make_alias: Name = Name::new(2334, "make_alias");
-    pub const _manual: Name = Name::new(2335, "manual");
-    pub const _manual_im_status: Name = Name::new(2336, "manual_im_status");
-    pub const _map_account: Name = Name::new(2337, "map_account");
-    pub const _map_conditions: Name = Name::new(2338, "map_conditions");
-    pub const _map_tax: Name = Name::new(2339, "map_tax");
-    pub const _mapped: Name = Name::new(2340, "mapped");
-    pub const _mapping: Name = Name::new(2341, "mapping");
-    pub const _mass_mailing_id: Name = Name::new(2342, "mass_mailing_id");
-    pub const _match: Name = Name::new(2343, "match");
-    pub const _matched_credit_ids: Name = Name::new(2344, "matched_credit_ids");
-    pub const _matched_debit_ids: Name = Name::new(2345, "matched_debit_ids");
-    pub const _matched_payment_ids: Name = Name::new(2346, "matched_payment_ids");
-    pub const _matching_number: Name = Name::new(2347, "matching_number");
-    pub const _max_date: Name = Name::new(2348, "max_date");
-    pub const _max_dp: Name = Name::new(2349, "max_dp");
-    pub const _memo: Name = Name::new(2350, "memo");
-    pub const _message: Name = Name::new(2351, "message");
-    pub const _message_follower_ids: Name = Name::new(2352, "message_follower_ids");
-    pub const _message_id: Name = Name::new(2353, "message_id");
-    pub const _message_ids: Name = Name::new(2354, "message_ids");
-    pub const _message_mail_with_source: Name = Name::new(2355, "message_mail_with_source");
-    pub const _message_main_attachment_id: Name = Name::new(2356, "message_main_attachment_id");
-    pub const _message_notify: Name = Name::new(2357, "message_notify");
-    pub const _message_partner_ids: Name = Name::new(2358, "message_partner_ids");
-    pub const _message_post: Name = Name::new(2359, "message_post");
-    pub const _message_post_with_source: Name = Name::new(2360, "message_post_with_source");
-    pub const _message_subscribe: Name = Name::new(2361, "message_subscribe");
-    pub const _message_type: Name = Name::new(2362, "message_type");
-    pub const _metadata: Name = Name::new(2363, "metadata");
-    pub const _method: Name = Name::new(2364, "method");
-    pub const _microsecond: Name = Name::new(2365, "microsecond");
-    pub const _mimetype: Name = Name::new(2366, "mimetype");
-    pub const _min_dp: Name = Name::new(2367, "min_dp");
-    pub const _min_qty: Name = Name::new(2368, "min_qty");
-    pub const _minute: Name = Name::new(2369, "minute");
-    pub const _missing_account_partners: Name = Name::new(2370, "missing_account_partners");
-    pub const _mode: Name = Name::new(2371, "mode");
-    pub const _model: Name = Name::new(2372, "model");
-    pub const _model_access: Name = Name::new(2373, "model_access");
-    pub const _model_data_id: Name = Name::new(2374, "model_data_id");
-    pub const _model_field: Name = Name::new(2375, "model_field");
-    pub const _model_id: Name = Name::new(2376, "model_id");
-    pub const _model_name: Name = Name::new(2377, "model_name");
-    pub const _models: Name = Name::new(2378, "models");
-    pub const _modified: Name = Name::new(2379, "modified");
-    pub const _module: Name = Name::new(2380, "module");
-    pub const _module_installed: Name = Name::new(2381, "module_installed");
-    pub const _money_transfer_service: Name = Name::new(2382, "money_transfer_service");
-    pub const _month: Name = Name::new(2383, "month");
-    pub const _move_id: Name = Name::new(2384, "move_id");
-    pub const _move_ids: Name = Name::new(2385, "move_ids");
-    pub const _move_line_id: Name = Name::new(2386, "move_line_id");
-    pub const _move_name: Name = Name::new(2387, "move_name");
-    pub const _move_sent_values: Name = Name::new(2388, "move_sent_values");
-    pub const _move_type: Name = Name::new(2389, "move_type");
-    pub const _multi_vat_foreign_country_ids: Name = Name::new(2390, "multi_vat_foreign_country_ids");
-    pub const _name: Name = Name::new(2391, "name");
-    pub const _name_placeholder: Name = Name::new(2392, "name_placeholder");
-    pub const _name_position: Name = Name::new(2393, "name_position");
-    pub const _names: Name = Name::new(2394, "names");
-    pub const _narration: Name = Name::new(2395, "narration");
-    pub const _nb_days: Name = Name::new(2396, "nb_days");
-    pub const _need_cancel_request: Name = Name::new(2397, "need_cancel_request");
-    pub const _needed_terms: Name = Name::new(2398, "needed_terms");
-    pub const _needed_terms_dirty: Name = Name::new(2399, "needed_terms_dirty");
-    pub const _negative: Name = Name::new(2400, "negative");
-    pub const _new: Name = Name::new(2401, "new");
-    pub const _new_move_ids: Name = Name::new(2402, "new_move_ids");
-    pub const _new_password: Name = Name::new(2403, "new_password");
-    pub const _new_value_char: Name = Name::new(2404, "new_value_char");
-    pub const _new_value_integer: Name = Name::new(2405, "new_value_integer");
-    pub const _next_by_code: Name = Name::new(2406, "next_by_code");
-    pub const _next_by_id: Name = Name::new(2407, "next_by_id");
-    pub const _next_level: Name = Name::new(2408, "next_level");
-    pub const _next_payment_date: Name = Name::new(2409, "next_payment_date");
-    pub const _no_followup: Name = Name::new(2410, "no_followup");
-    pub const _non_deductible_account_id: Name = Name::new(2411, "non_deductible_account_id");
-    pub const _normalize: Name = Name::new(2412, "normalize");
-    pub const _not_null_fields: Name = Name::new(2413, "not_null_fields");
-    pub const _note: Name = Name::new(2414, "note");
-    pub const _notification_ids: Name = Name::new(2415, "notification_ids");
-    pub const _notification_type: Name = Name::new(2416, "notification_type");
-    pub const _now: Name = Name::new(2417, "now");
-    pub const _nsmap: Name = Name::new(2418, "nsmap");
-    pub const _numPages: Name = Name::new(2419, "numPages");
-    pub const _number: Name = Name::new(2420, "number");
-    pub const _number_increment: Name = Name::new(2421, "number_increment");
-    pub const _number_next: Name = Name::new(2422, "number_next");
-    pub const _number_next_actual: Name = Name::new(2423, "number_next_actual");
-    pub const _offset: Name = Name::new(2424, "offset");
-    pub const _ok: Name = Name::new(2425, "ok");
-    pub const _old_value_char: Name = Name::new(2426, "old_value_char");
-    pub const _old_value_integer: Name = Name::new(2427, "old_value_integer");
-    pub const _ondelete: Name = Name::new(2428, "ondelete");
-    pub const _open_installments: Name = Name::new(2429, "open_installments");
-    pub const _open_installments_preview: Name = Name::new(2430, "open_installments_preview");
-    pub const _open_reconcile_view: Name = Name::new(2431, "open_reconcile_view");
-    pub const _opening_balance: Name = Name::new(2432, "opening_balance");
-    pub const _opening_credit: Name = Name::new(2433, "opening_credit");
-    pub const _opening_debit: Name = Name::new(2434, "opening_debit");
-    pub const _operation: Name = Name::new(2435, "operation");
-    pub const _operator: Name = Name::new(2436, "operator");
-    pub const _optimize: Name = Name::new(2437, "optimize");
-    pub const _optimize_full: Name = Name::new(2438, "optimize_full");
-    pub const _order: Name = Name::new(2439, "order");
-    pub const _order_id: Name = Name::new(2440, "order_id");
-    pub const _orientation: Name = Name::new(2441, "orientation");
-    pub const _origin: Name = Name::new(2442, "origin");
-    pub const _origin_payment_id: Name = Name::new(2443, "origin_payment_id");
-    pub const _original_id: Name = Name::new(2444, "original_id");
-    pub const _original_tax_ids: Name = Name::new(2445, "original_tax_ids");
-    pub const _out_of_office_from: Name = Name::new(2446, "out_of_office_from");
-    pub const _out_of_office_message: Name = Name::new(2447, "out_of_office_message");
-    pub const _out_of_office_to: Name = Name::new(2448, "out_of_office_to");
-    pub const _outbound_payment_method_line_ids: Name = Name::new(2449, "outbound_payment_method_line_ids");
-    pub const _outgoing_email_to: Name = Name::new(2450, "outgoing_email_to");
-    pub const _outgoing_mail_server_id: Name = Name::new(2451, "outgoing_mail_server_id");
-    pub const _outgoing_mail_server_type: Name = Name::new(2452, "outgoing_mail_server_type");
-    pub const _outstanding_account_id: Name = Name::new(2453, "outstanding_account_id");
-    pub const _owner_limit_count: Name = Name::new(2454, "owner_limit_count");
-    pub const _owner_limit_time: Name = Name::new(2455, "owner_limit_time");
-    pub const _owner_user_id: Name = Name::new(2456, "owner_user_id");
-    pub const _padding: Name = Name::new(2457, "padding");
-    pub const _page_height: Name = Name::new(2458, "page_height");
-    pub const _page_width: Name = Name::new(2459, "page_width");
-    pub const _paperformat_id: Name = Name::new(2460, "paperformat_id");
-    pub const _params: Name = Name::new(2461, "params");
-    pub const _params__: Name = Name::new(2462, "params__");
-    pub const _parent_action_id: Name = Name::new(2463, "parent_action_id");
-    pub const _parent_id: Name = Name::new(2464, "parent_id");
-    pub const _parent_ids: Name = Name::new(2465, "parent_ids");
-    pub const _parent_name: Name = Name::new(2466, "parent_name");
-    pub const _parent_path: Name = Name::new(2467, "parent_path");
-    pub const _parent_res_id: Name = Name::new(2468, "parent_res_id");
-    pub const _parent_state: Name = Name::new(2469, "parent_state");
-    pub const _partial_reconcile_ids: Name = Name::new(2470, "partial_reconcile_ids");
-    pub const _partition: Name = Name::new(2471, "partition");
-    pub const _partner_bank_id: Name = Name::new(2472, "partner_bank_id");
-    pub const _partner_company_registry_placeholder: Name = Name::new(2473, "partner_company_registry_placeholder");
-    pub const _partner_credit_warning: Name = Name::new(2474, "partner_credit_warning");
-    pub const _partner_id: Name = Name::new(2475, "partner_id");
-    pub const _partner_ids: Name = Name::new(2476, "partner_ids");
-    pub const _partner_ref: Name = Name::new(2477, "partner_ref");
-    pub const _partner_share: Name = Name::new(2478, "partner_share");
-    pub const _partner_shipping_id: Name = Name::new(2479, "partner_shipping_id");
-    pub const _partner_to: Name = Name::new(2480, "partner_to");
-    pub const _partner_type: Name = Name::new(2481, "partner_type");
-    pub const _password: Name = Name::new(2482, "password");
-    pub const _path: Name = Name::new(2483, "path");
-    pub const _path_xml: Name = Name::new(2484, "path_xml");
-    pub const _pattern: Name = Name::new(2485, "pattern");
-    pub const _payment_account_id: Name = Name::new(2486, "payment_account_id");
-    pub const _payment_count: Name = Name::new(2487, "payment_count");
-    pub const _payment_date: Name = Name::new(2488, "payment_date");
-    pub const _payment_difference: Name = Name::new(2489, "payment_difference");
-    pub const _payment_difference_handling: Name = Name::new(2490, "payment_difference_handling");
-    pub const _payment_id: Name = Name::new(2491, "payment_id");
-    pub const _payment_ids: Name = Name::new(2492, "payment_ids");
-    pub const _payment_method_code: Name = Name::new(2493, "payment_method_code");
-    pub const _payment_method_id: Name = Name::new(2494, "payment_method_id");
-    pub const _payment_method_line_id: Name = Name::new(2495, "payment_method_line_id");
-    pub const _payment_provider_id: Name = Name::new(2496, "payment_provider_id");
-    pub const _payment_provider_state: Name = Name::new(2497, "payment_provider_state");
-    pub const _payment_receipt_title: Name = Name::new(2498, "payment_receipt_title");
-    pub const _payment_ref: Name = Name::new(2499, "payment_ref");
-    pub const _payment_reference: Name = Name::new(2500, "payment_reference");
-    pub const _payment_sequence: Name = Name::new(2501, "payment_sequence");
-    pub const _payment_state: Name = Name::new(2502, "payment_state");
-    pub const _payment_term_details: Name = Name::new(2503, "payment_term_details");
-    pub const _payment_token_count: Name = Name::new(2504, "payment_token_count");
-    pub const _payment_token_id: Name = Name::new(2505, "payment_token_id");
-    pub const _payment_transaction_id: Name = Name::new(2506, "payment_transaction_id");
-    pub const _payment_type: Name = Name::new(2507, "payment_type");
-    pub const _pdf_report_id: Name = Name::new(2508, "pdf_report_id");
-    pub const _peppol_can_send: Name = Name::new(2509, "peppol_can_send");
-    pub const _peppol_can_send_response: Name = Name::new(2510, "peppol_can_send_response");
-    pub const _peppol_eas: Name = Name::new(2511, "peppol_eas");
-    pub const _peppol_endpoint: Name = Name::new(2512, "peppol_endpoint");
-    pub const _peppol_is_sent: Name = Name::new(2513, "peppol_is_sent");
-    pub const _peppol_message_uuid: Name = Name::new(2514, "peppol_message_uuid");
-    pub const _peppol_move_state: Name = Name::new(2515, "peppol_move_state");
-    pub const _peppol_parent_company_id: Name = Name::new(2516, "peppol_parent_company_id");
-    pub const _peppol_purchase_journal_id: Name = Name::new(2517, "peppol_purchase_journal_id");
-    pub const _peppol_response_ids: Name = Name::new(2518, "peppol_response_ids");
-    pub const _peppol_response_support: Name = Name::new(2519, "peppol_response_support");
-    pub const _peppol_self_billing_reception_journal_id: Name = Name::new(2520, "peppol_self_billing_reception_journal_id");
-    pub const _peppol_state: Name = Name::new(2521, "peppol_state");
-    pub const _peppol_supported_documents: Name = Name::new(2522, "peppol_supported_documents");
-    pub const _peppol_verification_state: Name = Name::new(2523, "peppol_verification_state");
-    pub const _phone: Name = Name::new(2524, "phone");
-    pub const _placeholder: Name = Name::new(2525, "placeholder");
-    pub const _placeholder_code: Name = Name::new(2526, "placeholder_code");
-    pub const _plan_id: Name = Name::new(2527, "plan_id");
-    pub const _platform: Name = Name::new(2528, "platform");
-    pub const _pool: Name = Name::new(2529, "pool");
-    pub const _pop: Name = Name::new(2530, "pop");
-    pub const _popitem: Name = Name::new(2531, "popitem");
-    pub const _popleft: Name = Name::new(2532, "popleft");
-    pub const _popmap: Name = Name::new(2533, "popmap");
-    pub const _pos_receipt_label: Name = Name::new(2534, "pos_receipt_label");
-    pub const _position: Name = Name::new(2535, "position");
-    pub const _post_constraint: Name = Name::new(2536, "post_constraint");
-    pub const _post_init: Name = Name::new(2537, "post_init");
-    pub const _posted_before: Name = Name::new(2538, "posted_before");
-    pub const _postprocess_and_fields: Name = Name::new(2539, "postprocess_and_fields");
-    pub const _preceding_subtotal: Name = Name::new(2540, "preceding_subtotal");
-    pub const _precision_get: Name = Name::new(2541, "precision_get");
-    pub const _precommit: Name = Name::new(2542, "precommit");
-    pub const _precompute: Name = Name::new(2543, "precompute");
-    pub const _preferred_payment_method_line_id: Name = Name::new(2544, "preferred_payment_method_line_id");
-    pub const _prefix: Name = Name::new(2545, "prefix");
-    pub const _presence_ids: Name = Name::new(2546, "presence_ids");
-    pub const _preview: Name = Name::new(2547, "preview");
-    pub const _price: Name = Name::new(2548, "price");
-    pub const _price_discounted: Name = Name::new(2549, "price_discounted");
-    pub const _price_extra: Name = Name::new(2550, "price_extra");
-    pub const _price_include: Name = Name::new(2551, "price_include");
-    pub const _price_include_override: Name = Name::new(2552, "price_include_override");
-    pub const _price_subtotal: Name = Name::new(2553, "price_subtotal");
-    pub const _price_total: Name = Name::new(2554, "price_total");
-    pub const _price_unit: Name = Name::new(2555, "price_unit");
-    pub const _primary_payment_method_id: Name = Name::new(2556, "primary_payment_method_id");
-    pub const _print_page_height: Name = Name::new(2557, "print_page_height");
-    pub const _print_page_width: Name = Name::new(2558, "print_page_width");
-    pub const _print_report_name: Name = Name::new(2559, "print_report_name");
-    pub const _privilege_id: Name = Name::new(2560, "privilege_id");
-    pub const _privilege_ids: Name = Name::new(2561, "privilege_ids");
-    pub const _problem_description: Name = Name::new(2562, "problem_description");
-    pub const _product_attribute_value_id: Name = Name::new(2563, "product_attribute_value_id");
-    pub const _product_categ_id: Name = Name::new(2564, "product_categ_id");
-    pub const _product_code: Name = Name::new(2565, "product_code");
-    pub const _product_count: Name = Name::new(2566, "product_count");
-    pub const _product_id: Name = Name::new(2567, "product_id");
-    pub const _product_name: Name = Name::new(2568, "product_name");
-    pub const _product_tag_ids: Name = Name::new(2569, "product_tag_ids");
-    pub const _product_template_attribute_value_ids: Name = Name::new(2570, "product_template_attribute_value_ids");
-    pub const _product_template_value_ids: Name = Name::new(2571, "product_template_value_ids");
-    pub const _product_tmpl_id: Name = Name::new(2572, "product_tmpl_id");
-    pub const _product_uom_id: Name = Name::new(2573, "product_uom_id");
-    pub const _product_variant_count: Name = Name::new(2574, "product_variant_count");
-    pub const _product_variant_id: Name = Name::new(2575, "product_variant_id");
-    pub const _product_variant_ids: Name = Name::new(2576, "product_variant_ids");
-    pub const _profit_account_id: Name = Name::new(2577, "profit_account_id");
-    pub const _property_account_expense_id: Name = Name::new(2578, "property_account_expense_id");
-    pub const _property_account_income_id: Name = Name::new(2579, "property_account_income_id");
-    pub const _property_account_payable_id: Name = Name::new(2580, "property_account_payable_id");
-    pub const _property_account_position_id: Name = Name::new(2581, "property_account_position_id");
-    pub const _property_account_receivable_id: Name = Name::new(2582, "property_account_receivable_id");
-    pub const _property_inbound_payment_method_line_id: Name = Name::new(2583, "property_inbound_payment_method_line_id");
-    pub const _property_outbound_payment_method_line_id: Name = Name::new(2584, "property_outbound_payment_method_line_id");
-    pub const _property_payment_term_id: Name = Name::new(2585, "property_payment_term_id");
-    pub const _property_product_pricelist: Name = Name::new(2586, "property_product_pricelist");
-    pub const _property_supplier_payment_term_id: Name = Name::new(2587, "property_supplier_payment_term_id");
-    pub const _property_to_sql: Name = Name::new(2588, "property_to_sql");
-    pub const _protected: Name = Name::new(2589, "protected");
-    pub const _protecting: Name = Name::new(2590, "protecting");
-    pub const _provider_id: Name = Name::new(2591, "provider_id");
-    pub const _provider_reference: Name = Name::new(2592, "provider_reference");
-    pub const _proxy_type: Name = Name::new(2593, "proxy_type");
-    pub const _ptav_active: Name = Name::new(2594, "ptav_active");
-    pub const _ptav_product_variant_ids: Name = Name::new(2595, "ptav_product_variant_ids");
-    pub const _public: Name = Name::new(2596, "public");
-    pub const _purchase_order_reference: Name = Name::new(2597, "purchase_order_reference");
-    pub const _pushmap: Name = Name::new(2598, "pushmap");
-    pub const _python_method: Name = Name::new(2599, "python_method");
-    pub const _qr_code: Name = Name::new(2600, "qr_code");
-    pub const _qr_code_method: Name = Name::new(2601, "qr_code_method");
-    pub const _quantity: Name = Name::new(2602, "quantity");
-    pub const _quick_edit_mode: Name = Name::new(2603, "quick_edit_mode");
-    pub const _quick_edit_total_amount: Name = Name::new(2604, "quick_edit_total_amount");
-    pub const _quick_encoding_vals: Name = Name::new(2605, "quick_encoding_vals");
-    pub const _qweb: Name = Name::new(2606, "qweb");
-    pub const _rate: Name = Name::new(2607, "rate");
-    pub const _rate_ids: Name = Name::new(2608, "rate_ids");
-    pub const _rate_string: Name = Name::new(2609, "rate_string");
-    pub const _raw: Name = Name::new(2610, "raw");
-    pub const _read: Name = Name::new(2611, "read");
-    pub const _readonly: Name = Name::new(2612, "readonly");
-    pub const _ready: Name = Name::new(2613, "ready");
-    pub const _reason: Name = Name::new(2614, "reason");
-    pub const _recipient_ids: Name = Name::new(2615, "recipient_ids");
-    pub const _reconcile: Name = Name::new(2616, "reconcile");
-    pub const _reconciled: Name = Name::new(2617, "reconciled");
-    pub const _reconciled_bill_ids: Name = Name::new(2618, "reconciled_bill_ids");
-    pub const _reconciled_bills_count: Name = Name::new(2619, "reconciled_bills_count");
-    pub const _reconciled_invoice_ids: Name = Name::new(2620, "reconciled_invoice_ids");
-    pub const _reconciled_invoices_count: Name = Name::new(2621, "reconciled_invoices_count");
-    pub const _reconciled_invoices_type: Name = Name::new(2622, "reconciled_invoices_type");
-    pub const _reconciled_line_ids: Name = Name::new(2623, "reconciled_line_ids");
-    pub const _reconciled_lines_excluding_exchange_diff_ids: Name = Name::new(2624, "reconciled_lines_excluding_exchange_diff_ids");
-    pub const _reconciled_lines_ids: Name = Name::new(2625, "reconciled_lines_ids");
-    pub const _reconciled_payment_ids: Name = Name::new(2626, "reconciled_payment_ids");
-    pub const _reconciled_statement_line_ids: Name = Name::new(2627, "reconciled_statement_line_ids");
-    pub const _reconciled_statement_lines_count: Name = Name::new(2628, "reconciled_statement_lines_count");
-    pub const _record: Name = Name::new(2629, "record");
-    pub const _record_alias_domain_id: Name = Name::new(2630, "record_alias_domain_id");
-    pub const _record_name: Name = Name::new(2631, "record_name");
-    pub const _record_to_html: Name = Name::new(2632, "record_to_html");
-    pub const _recursive: Name = Name::new(2633, "recursive");
-    pub const _ref: Name = Name::new(2634, "ref");
-    pub const _ref_ir_act_window: Name = Name::new(2635, "ref_ir_act_window");
-    pub const _reference: Name = Name::new(2636, "reference");
-    pub const _references: Name = Name::new(2637, "references");
-    pub const _refund_repartition_line_ids: Name = Name::new(2638, "refund_repartition_line_ids");
-    pub const _refund_sequence: Name = Name::new(2639, "refund_sequence");
-    pub const _refunds_count: Name = Name::new(2640, "refunds_count");
-    pub const _registries: Name = Name::new(2641, "registries");
-    pub const _registry: Name = Name::new(2642, "registry");
-    pub const _related: Name = Name::new(2643, "related");
-    pub const _related_attrs: Name = Name::new(2644, "related_attrs");
-    pub const _related_field: Name = Name::new(2645, "related_field");
-    pub const _related_taxes_amount: Name = Name::new(2646, "related_taxes_amount");
-    pub const _relation: Name = Name::new(2647, "relation");
-    pub const _relation_field: Name = Name::new(2648, "relation_field");
-    pub const _relational: Name = Name::new(2649, "relational");
-    pub const _relative_factor: Name = Name::new(2650, "relative_factor");
-    pub const _relative_uom_id: Name = Name::new(2651, "relative_uom_id");
-    pub const _remaining: Name = Name::new(2652, "remaining");
-    pub const _remove: Name = Name::new(2653, "remove");
-    pub const _remove_move_reconcile: Name = Name::new(2654, "remove_move_reconcile");
-    pub const _remove_to_compute: Name = Name::new(2655, "remove_to_compute");
-    pub const _removeprefix: Name = Name::new(2656, "removeprefix");
-    pub const _removesuffix: Name = Name::new(2657, "removesuffix");
-    pub const _render_engine: Name = Name::new(2658, "render_engine");
-    pub const _render_model: Name = Name::new(2659, "render_model");
-    pub const _render_options: Name = Name::new(2660, "render_options");
-    pub const _repartition_line_ids: Name = Name::new(2661, "repartition_line_ids");
-    pub const _repartition_lines_str: Name = Name::new(2662, "repartition_lines_str");
-    pub const _repartition_type: Name = Name::new(2663, "repartition_type");
-    pub const _replace: Name = Name::new(2664, "replace");
-    pub const _reply_to: Name = Name::new(2665, "reply_to");
-    pub const _report_action: Name = Name::new(2666, "report_action");
-    pub const _report_file: Name = Name::new(2667, "report_file");
-    pub const _report_footer: Name = Name::new(2668, "report_footer");
-    pub const _report_header: Name = Name::new(2669, "report_header");
-    pub const _report_name: Name = Name::new(2670, "report_name");
-    pub const _report_template: Name = Name::new(2671, "report_template");
-    pub const _report_template_ids: Name = Name::new(2672, "report_template_ids");
-    pub const _report_type: Name = Name::new(2673, "report_type");
-    pub const _require_partner_bank_account: Name = Name::new(2674, "require_partner_bank_account");
-    pub const _required: Name = Name::new(2675, "required");
-    pub const _res_field: Name = Name::new(2676, "res_field");
-    pub const _res_id: Name = Name::new(2677, "res_id");
-    pub const _res_ids: Name = Name::new(2678, "res_ids");
-    pub const _res_model: Name = Name::new(2679, "res_model");
-    pub const _res_name: Name = Name::new(2680, "res_name");
-    pub const _res_partner_id: Name = Name::new(2681, "res_partner_id");
-    pub const _res_users_settings_id: Name = Name::new(2682, "res_users_settings_id");
-    pub const _res_users_settings_ids: Name = Name::new(2683, "res_users_settings_ids");
-    pub const _reset_arch: Name = Name::new(2684, "reset_arch");
-    pub const _residual: Name = Name::new(2685, "residual");
-    pub const _resize: Name = Name::new(2686, "resize");
-    pub const _resolve_depends: Name = Name::new(2687, "resolve_depends");
-    pub const _resource_ref: Name = Name::new(2688, "resource_ref");
-    pub const _response_code: Name = Name::new(2689, "response_code");
-    pub const _restrict_mode_hash_table: Name = Name::new(2690, "restrict_mode_hash_table");
-    pub const _restricted_attachment_count: Name = Name::new(2691, "restricted_attachment_count");
-    pub const _restrictive_audit_trail: Name = Name::new(2692, "restrictive_audit_trail");
-    pub const _retrieve_acc_type: Name = Name::new(2693, "retrieve_acc_type");
-    pub const _retrieve_attachment: Name = Name::new(2694, "retrieve_attachment");
-    pub const _reverse_moves: Name = Name::new(2695, "reverse_moves");
-    pub const _reversed_entry_id: Name = Name::new(2696, "reversed_entry_id");
-    pub const _rfind: Name = Name::new(2697, "rfind");
-    pub const _rjust: Name = Name::new(2698, "rjust");
-    pub const _role: Name = Name::new(2699, "role");
-    pub const _rollback: Name = Name::new(2700, "rollback");
-    pub const _root: Name = Name::new(2701, "root");
-    pub const _root_id: Name = Name::new(2702, "root_id");
-    pub const _root_plan_id: Name = Name::new(2703, "root_plan_id");
-    pub const _round: Name = Name::new(2704, "round");
-    pub const _rounding: Name = Name::new(2705, "rounding");
-    pub const _rounding_method: Name = Name::new(2706, "rounding_method");
-    pub const _rowcount: Name = Name::new(2707, "rowcount");
-    pub const _rpartition: Name = Name::new(2708, "rpartition");
-    pub const _rsplit: Name = Name::new(2709, "rsplit");
-    pub const _rstrip: Name = Name::new(2710, "rstrip");
-    pub const _rule_groups: Name = Name::new(2711, "rule_groups");
-    pub const _rules_count: Name = Name::new(2712, "rules_count");
-    pub const _running_balance: Name = Name::new(2713, "running_balance");
-    pub const _sale_line_ids: Name = Name::new(2714, "sale_line_ids");
-    pub const _same_company_registry_partner_id: Name = Name::new(2715, "same_company_registry_partner_id");
-    pub const _same_vat_partner_id: Name = Name::new(2716, "same_vat_partner_id");
-    pub const _sanitize: Name = Name::new(2717, "sanitize");
-    pub const _sanitize_attributes: Name = Name::new(2718, "sanitize_attributes");
-    pub const _sanitize_form: Name = Name::new(2719, "sanitize_form");
-    pub const _sanitize_overridable: Name = Name::new(2720, "sanitize_overridable");
-    pub const _sanitize_payment_reference: Name = Name::new(2721, "sanitize_payment_reference");
-    pub const _sanitized_acc_number: Name = Name::new(2722, "sanitized_acc_number");
-    pub const _save: Name = Name::new(2723, "save");
-    pub const _savepoint: Name = Name::new(2724, "savepoint");
-    pub const _scheduled_date: Name = Name::new(2725, "scheduled_date");
-    pub const _scope: Name = Name::new(2726, "scope");
-    pub const _sdd_mandate_id: Name = Name::new(2727, "sdd_mandate_id");
-    pub const _search: Name = Name::new(2728, "search");
-    pub const _search_count: Name = Name::new(2729, "search_count");
-    pub const _search_fetch: Name = Name::new(2730, "search_fetch");
-    pub const _search_read: Name = Name::new(2731, "search_read");
-    pub const _second: Name = Name::new(2732, "second");
-    pub const _secured: Name = Name::new(2733, "secured");
-    pub const _select: Name = Name::new(2734, "select");
-    pub const _selected_payment_method_codes: Name = Name::new(2735, "selected_payment_method_codes");
-    pub const _selection: Name = Name::new(2736, "selection");
-    pub const _selection_ids: Name = Name::new(2737, "selection_ids");
-    pub const _self: Name = Name::new(2738, "self");
-    pub const _seller_ids: Name = Name::new(2739, "seller_ids");
-    pub const _send: Name = Name::new(2740, "send");
-    pub const _send_after_commit: Name = Name::new(2741, "send_after_commit");
-    pub const _send_by_post_stamps: Name = Name::new(2742, "send_by_post_stamps");
-    pub const _send_email: Name = Name::new(2743, "send_email");
-    pub const _send_mail: Name = Name::new(2744, "send_mail");
-    pub const _send_mail_batch: Name = Name::new(2745, "send_mail_batch");
-    pub const _sending_data: Name = Name::new(2746, "sending_data");
-    pub const _sending_method_checkboxes: Name = Name::new(2747, "sending_method_checkboxes");
-    pub const _sending_methods: Name = Name::new(2748, "sending_methods");
-    pub const _sequence: Name = Name::new(2749, "sequence");
-    pub const _sequence_id: Name = Name::new(2750, "sequence_id");
-    pub const _sequence_number: Name = Name::new(2751, "sequence_number");
-    pub const _sequence_override_regex: Name = Name::new(2752, "sequence_override_regex");
-    pub const _sequence_prefix: Name = Name::new(2753, "sequence_prefix");
-    pub const _server_version: Name = Name::new(2754, "server_version");
-    pub const _service_tracking: Name = Name::new(2755, "service_tracking");
-    pub const _session: Name = Name::new(2756, "session");
-    pub const _set: Name = Name::new(2757, "set");
-    pub const _set_moves_checked: Name = Name::new(2758, "set_moves_checked");
-    pub const _set_result_ids: Name = Name::new(2759, "set_result_ids");
-    pub const _setdefault: Name = Name::new(2760, "setdefault");
-    pub const _share: Name = Name::new(2761, "share");
-    pub const _show_credit_limit: Name = Name::new(2762, "show_credit_limit");
-    pub const _show_delivery_date: Name = Name::new(2763, "show_delivery_date");
-    pub const _show_discount_details: Name = Name::new(2764, "show_discount_details");
-    pub const _show_fetch_in_einvoices_button: Name = Name::new(2765, "show_fetch_in_einvoices_button");
-    pub const _show_journal: Name = Name::new(2766, "show_journal");
-    pub const _show_name_warning: Name = Name::new(2767, "show_name_warning");
-    pub const _show_partner_bank_account: Name = Name::new(2768, "show_partner_bank_account");
-    pub const _show_payment_difference: Name = Name::new(2769, "show_payment_difference");
-    pub const _show_payment_term_details: Name = Name::new(2770, "show_payment_term_details");
-    pub const _show_refresh_out_einvoices_status_button: Name = Name::new(2771, "show_refresh_out_einvoices_status_button");
-    pub const _show_reset_to_draft_button: Name = Name::new(2772, "show_reset_to_draft_button");
-    pub const _show_taxable_supply_date: Name = Name::new(2773, "show_taxable_supply_date");
-    pub const _show_update_fpos: Name = Name::new(2774, "show_update_fpos");
-    pub const _signature: Name = Name::new(2775, "signature");
-    pub const _signup_cancel: Name = Name::new(2776, "signup_cancel");
-    pub const _signup_get_auth_param: Name = Name::new(2777, "signup_get_auth_param");
-    pub const _signup_prepare: Name = Name::new(2778, "signup_prepare");
-    pub const _signup_type: Name = Name::new(2779, "signup_type");
-    pub const _size: Name = Name::new(2780, "size");
-    pub const _smtp_authentication: Name = Name::new(2781, "smtp_authentication");
-    pub const _sort: Name = Name::new(2782, "sort");
-    pub const _sorted: Name = Name::new(2783, "sorted");
-    pub const _source: Name = Name::new(2784, "source");
-    pub const _source_currency_id: Name = Name::new(2785, "source_currency_id");
-    pub const _source_transaction_id: Name = Name::new(2786, "source_transaction_id");
-    pub const _sourceline: Name = Name::new(2787, "sourceline");
-    pub const _specific_property_product_pricelist: Name = Name::new(2788, "specific_property_product_pricelist");
-    pub const _split: Name = Name::new(2789, "split");
-    pub const _splitlines: Name = Name::new(2790, "splitlines");
-    pub const _standard_price: Name = Name::new(2791, "standard_price");
-    pub const _start: Name = Name::new(2792, "start");
-    pub const _startswith: Name = Name::new(2793, "startswith");
-    pub const _state: Name = Name::new(2794, "state");
-    pub const _state_id: Name = Name::new(2795, "state_id");
-    pub const _state_ids: Name = Name::new(2796, "state_ids");
-    pub const _state_message: Name = Name::new(2797, "state_message");
-    pub const _state_required: Name = Name::new(2798, "state_required");
-    pub const _statement_id: Name = Name::new(2799, "statement_id");
-    pub const _statement_line_id: Name = Name::new(2800, "statement_line_id");
-    pub const _statement_line_ids: Name = Name::new(2801, "statement_line_ids");
-    pub const _states_count: Name = Name::new(2802, "states_count");
-    pub const _status: Name = Name::new(2803, "status");
-    pub const _status_code: Name = Name::new(2804, "status_code");
-    pub const _status_in_payment: Name = Name::new(2805, "status_in_payment");
-    pub const _store: Name = Name::new(2806, "store");
-    pub const _store_fname: Name = Name::new(2807, "store_fname");
-    pub const _strategy: Name = Name::new(2808, "strategy");
-    pub const _street: Name = Name::new(2809, "street");
-    pub const _street2: Name = Name::new(2810, "street2");
-    pub const _strftime: Name = Name::new(2811, "strftime");
-    pub const _string: Name = Name::new(2812, "string");
-    pub const _strip: Name = Name::new(2813, "strip");
-    pub const _su: Name = Name::new(2814, "su");
-    pub const _sub: Name = Name::new(2815, "sub");
-    pub const _subject: Name = Name::new(2816, "subject");
-    pub const _subselect: Name = Name::new(2817, "subselect");
-    pub const _subsets: Name = Name::new(2818, "subsets");
-    pub const _subtype_id: Name = Name::new(2819, "subtype_id");
-    pub const _sudo: Name = Name::new(2820, "sudo");
-    pub const _suffix: Name = Name::new(2821, "suffix");
-    pub const _suitable_journal_ids: Name = Name::new(2822, "suitable_journal_ids");
-    pub const _suitable_payment_token_ids: Name = Name::new(2823, "suitable_payment_token_ids");
-    pub const _summary: Name = Name::new(2824, "summary");
-    pub const _summary_data: Name = Name::new(2825, "summary_data");
-    pub const _supersets: Name = Name::new(2826, "supersets");
-    pub const _supplier_invoice_count: Name = Name::new(2827, "supplier_invoice_count");
-    pub const _supplier_taxes_id: Name = Name::new(2828, "supplier_taxes_id");
-    pub const _support_refund: Name = Name::new(2829, "support_refund");
-    pub const _suspense_account_id: Name = Name::new(2830, "suspense_account_id");
-    pub const _symbol: Name = Name::new(2831, "symbol");
-    pub const _table: Name = Name::new(2832, "table");
-    pub const _tag: Name = Name::new(2833, "tag");
-    pub const _tag_ids: Name = Name::new(2834, "tag_ids");
-    pub const _tag_ids_domain: Name = Name::new(2835, "tag_ids_domain");
-    pub const _tail: Name = Name::new(2836, "tail");
-    pub const _tax_base_amount: Name = Name::new(2837, "tax_base_amount");
-    pub const _tax_calculation_rounding_method: Name = Name::new(2838, "tax_calculation_rounding_method");
-    pub const _tax_cash_basis_created_move_ids: Name = Name::new(2839, "tax_cash_basis_created_move_ids");
-    pub const _tax_cash_basis_journal_id: Name = Name::new(2840, "tax_cash_basis_journal_id");
-    pub const _tax_cash_basis_origin_move_id: Name = Name::new(2841, "tax_cash_basis_origin_move_id");
-    pub const _tax_cash_basis_rec_id: Name = Name::new(2842, "tax_cash_basis_rec_id");
-    pub const _tax_country_code: Name = Name::new(2843, "tax_country_code");
-    pub const _tax_country_id: Name = Name::new(2844, "tax_country_id");
-    pub const _tax_exigibility: Name = Name::new(2845, "tax_exigibility");
-    pub const _tax_group_id: Name = Name::new(2846, "tax_group_id");
-    pub const _tax_id: Name = Name::new(2847, "tax_id");
-    pub const _tax_ids: Name = Name::new(2848, "tax_ids");
-    pub const _tax_label: Name = Name::new(2849, "tax_label");
-    pub const _tax_line_id: Name = Name::new(2850, "tax_line_id");
-    pub const _tax_lock_date_message: Name = Name::new(2851, "tax_lock_date_message");
-    pub const _tax_map: Name = Name::new(2852, "tax_map");
-    pub const _tax_repartition_line_id: Name = Name::new(2853, "tax_repartition_line_id");
-    pub const _tax_scope: Name = Name::new(2854, "tax_scope");
-    pub const _tax_string: Name = Name::new(2855, "tax_string");
-    pub const _tax_tag_ids: Name = Name::new(2856, "tax_tag_ids");
-    pub const _tax_totals: Name = Name::new(2857, "tax_totals");
-    pub const _taxable_supply_date: Name = Name::new(2858, "taxable_supply_date");
-    pub const _taxable_supply_date_placeholder: Name = Name::new(2859, "taxable_supply_date_placeholder");
-    pub const _taxes_id: Name = Name::new(2860, "taxes_id");
-    pub const _taxes_legal_notes: Name = Name::new(2861, "taxes_legal_notes");
-    pub const _tb_frame: Name = Name::new(2862, "tb_frame");
-    pub const _tb_next: Name = Name::new(2863, "tb_next");
-    pub const _template: Name = Name::new(2864, "template");
-    pub const _template_id: Name = Name::new(2865, "template_id");
-    pub const _term_key: Name = Name::new(2866, "term_key");
-    pub const _terms_type: Name = Name::new(2867, "terms_type");
-    pub const _text: Name = Name::new(2868, "text");
-    pub const _thousands_sep: Name = Name::new(2869, "thousands_sep");
-    pub const _thumbnail: Name = Name::new(2870, "thumbnail");
-    pub const _time: Name = Name::new(2871, "time");
-    pub const _time_format: Name = Name::new(2872, "time_format");
-    pub const _time_formats: Name = Name::new(2873, "time_formats");
-    pub const _timesheet_count: Name = Name::new(2874, "timesheet_count");
-    pub const _timestamp: Name = Name::new(2875, "timestamp");
-    pub const _timetuple: Name = Name::new(2876, "timetuple");
-    pub const _tm_yday: Name = Name::new(2877, "tm_yday");
-    pub const _to_bytes: Name = Name::new(2878, "to_bytes");
-    pub const _to_date: Name = Name::new(2879, "to_date");
-    pub const _to_datetime: Name = Name::new(2880, "to_datetime");
-    pub const _to_flush: Name = Name::new(2881, "to_flush");
-    pub const _to_sql: Name = Name::new(2882, "to_sql");
-    pub const _to_string: Name = Name::new(2883, "to_string");
-    pub const _token_id: Name = Name::new(2884, "token_id");
-    pub const _total_invoiced: Name = Name::new(2885, "total_invoiced");
-    pub const _total_payments_amount: Name = Name::new(2886, "total_payments_amount");
-    pub const _tracking: Name = Name::new(2887, "tracking");
-    pub const _tracking_value_ids: Name = Name::new(2888, "tracking_value_ids");
-    pub const _trailer: Name = Name::new(2889, "trailer");
-    pub const _transaction: Name = Name::new(2890, "transaction");
-    pub const _transaction_count: Name = Name::new(2891, "transaction_count");
-    pub const _transaction_ids: Name = Name::new(2892, "transaction_ids");
-    pub const _transfer_account_id: Name = Name::new(2893, "transfer_account_id");
-    pub const _translate: Name = Name::new(2894, "translate");
-    pub const _translated_product_name: Name = Name::new(2895, "translated_product_name");
-    pub const _translation_lang: Name = Name::new(2896, "translation_lang");
-    pub const _try_lock_for_update: Name = Name::new(2897, "try_lock_for_update");
-    pub const _ttype: Name = Name::new(2898, "ttype");
-    pub const _type: Name = Name::new(2899, "type");
-    pub const _type_address_label: Name = Name::new(2900, "type_address_label");
-    pub const _type_name: Name = Name::new(2901, "type_name");
-    pub const _type_tax_use: Name = Name::new(2902, "type_tax_use");
-    pub const _tz: Name = Name::new(2903, "tz");
-    pub const _tzinfo: Name = Name::new(2904, "tzinfo");
-    pub const _ubl_cii_requires_exemption_reason: Name = Name::new(2905, "ubl_cii_requires_exemption_reason");
-    pub const _ubl_cii_tax_category_code: Name = Name::new(2906, "ubl_cii_tax_category_code");
-    pub const _ubl_cii_tax_exemption_reason_code: Name = Name::new(2907, "ubl_cii_tax_exemption_reason_code");
-    pub const _ubl_cii_xml_id: Name = Name::new(2908, "ubl_cii_xml_id");
-    pub const _uid: Name = Name::new(2909, "uid");
-    pub const _unaccent: Name = Name::new(2910, "unaccent");
-    pub const _unaccent_python: Name = Name::new(2911, "unaccent_python");
-    pub const _uninstalled_l10n_module_ids: Name = Name::new(2912, "uninstalled_l10n_module_ids");
-    pub const _union: Name = Name::new(2913, "union");
-    pub const _unlink: Name = Name::new(2914, "unlink");
-    pub const _unlink_action: Name = Name::new(2915, "unlink_action");
-    pub const _unrestricted_attachment_ids: Name = Name::new(2916, "unrestricted_attachment_ids");
-    pub const _unspsc_code_id: Name = Name::new(2917, "unspsc_code_id");
-    pub const _untrusted_payments_count: Name = Name::new(2918, "untrusted_payments_count");
-    pub const _uom_id: Name = Name::new(2919, "uom_id");
-    pub const _uom_ids: Name = Name::new(2920, "uom_ids");
-    pub const _update: Name = Name::new(2921, "update");
-    pub const _update_db: Name = Name::new(2922, "update_db");
-    pub const _update_db_column: Name = Name::new(2923, "update_db_column");
-    pub const _update_db_foreign_key: Name = Name::new(2924, "update_db_foreign_key");
-    pub const _update_db_foreign_keys: Name = Name::new(2925, "update_db_foreign_keys");
-    pub const _update_db_notnull: Name = Name::new(2926, "update_db_notnull");
-    pub const _update_db_related: Name = Name::new(2927, "update_db_related");
-    pub const _upper: Name = Name::new(2928, "upper");
-    pub const _url: Name = Name::new(2929, "url");
-    pub const _url_code: Name = Name::new(2930, "url_code");
-    pub const _use_date_range: Name = Name::new(2931, "use_date_range");
-    pub const _use_default_to: Name = Name::new(2932, "use_default_to");
-    pub const _use_electronic_payment_method: Name = Name::new(2933, "use_electronic_payment_method");
-    pub const _use_in_tax_closing: Name = Name::new(2934, "use_in_tax_closing");
-    pub const _use_partner_credit_limit: Name = Name::new(2935, "use_partner_credit_limit");
-    pub const _used: Name = Name::new(2936, "used");
-    pub const _user: Name = Name::new(2937, "user");
-    pub const _user_agent: Name = Name::new(2938, "user_agent");
-    pub const _user_fiscalyear_lock_date: Name = Name::new(2939, "user_fiscalyear_lock_date");
-    pub const _user_hard_lock_date: Name = Name::new(2940, "user_hard_lock_date");
-    pub const _user_has_group_validate_bank_account: Name = Name::new(2941, "user_has_group_validate_bank_account");
-    pub const _user_id: Name = Name::new(2942, "user_id");
-    pub const _user_ids: Name = Name::new(2943, "user_ids");
-    pub const _user_lang: Name = Name::new(2944, "user_lang");
-    pub const _user_purchase_lock_date: Name = Name::new(2945, "user_purchase_lock_date");
-    pub const _user_sale_lock_date: Name = Name::new(2946, "user_sale_lock_date");
-    pub const _user_tax_lock_date: Name = Name::new(2947, "user_tax_lock_date");
-    pub const _uses_default_logo: Name = Name::new(2948, "uses_default_logo");
-    pub const _uuid: Name = Name::new(2949, "uuid");
-    pub const _valid_product_template_attribute_line_ids: Name = Name::new(2950, "valid_product_template_attribute_line_ids");
-    pub const _validate: Name = Name::new(2951, "validate");
-    pub const _value: Name = Name::new(2952, "value");
-    pub const _value_amount: Name = Name::new(2953, "value_amount");
-    pub const _value_ids: Name = Name::new(2954, "value_ids");
-    pub const _value_to_html: Name = Name::new(2955, "value_to_html");
-    pub const _values: Name = Name::new(2956, "values");
-    pub const _vat: Name = Name::new(2957, "vat");
-    pub const _vat_label: Name = Name::new(2958, "vat_label");
-    pub const _vat_required: Name = Name::new(2959, "vat_required");
-    pub const _verify: Name = Name::new(2960, "verify");
-    pub const _view_access: Name = Name::new(2961, "view_access");
-    pub const _view_group_hierarchy: Name = Name::new(2962, "view_group_hierarchy");
-    pub const _view_id: Name = Name::new(2963, "view_id");
-    pub const _view_ids: Name = Name::new(2964, "view_ids");
-    pub const _view_mode: Name = Name::new(2965, "view_mode");
-    pub const _view_ref: Name = Name::new(2966, "view_ref");
-    pub const _views: Name = Name::new(2967, "views");
-    pub const _voice_ids: Name = Name::new(2968, "voice_ids");
-    pub const _volume_uom_name: Name = Name::new(2969, "volume_uom_name");
-    pub const _warning: Name = Name::new(2970, "warning");
-    pub const _warning_info: Name = Name::new(2971, "warning_info");
-    pub const _warning_message: Name = Name::new(2972, "warning_message");
-    pub const _web_read: Name = Name::new(2973, "web_read");
-    pub const _website: Name = Name::new(2974, "website");
-    pub const _week: Name = Name::new(2975, "week");
-    pub const _week_start: Name = Name::new(2976, "week_start");
-    pub const _weekday: Name = Name::new(2977, "weekday");
-    pub const _weight_uom_name: Name = Name::new(2978, "weight_uom_name");
-    pub const _where_clause: Name = Name::new(2979, "where_clause");
-    pub const _with_company: Name = Name::new(2980, "with_company");
-    pub const _with_context: Name = Name::new(2981, "with_context");
-    pub const _with_env: Name = Name::new(2982, "with_env");
-    pub const _with_prefetch: Name = Name::new(2983, "with_prefetch");
-    pub const _with_traceback: Name = Name::new(2984, "with_traceback");
-    pub const _with_user: Name = Name::new(2985, "with_user");
-    pub const _write: Name = Name::new(2986, "write");
-    pub const _write_date: Name = Name::new(2987, "write_date");
-    pub const _write_sequence: Name = Name::new(2988, "write_sequence");
-    pub const _writeoff_account_id: Name = Name::new(2989, "writeoff_account_id");
-    pub const _writeoff_is_exchange_account: Name = Name::new(2990, "writeoff_is_exchange_account");
-    pub const _writeoff_label: Name = Name::new(2991, "writeoff_label");
-    pub const _x_studio_peppol_accounting_cost: Name = Name::new(2992, "x_studio_peppol_accounting_cost");
-    pub const _x_studio_peppol_buyers_item_id: Name = Name::new(2993, "x_studio_peppol_buyers_item_id");
-    pub const _x_studio_peppol_contract_document_reference_id: Name = Name::new(2994, "x_studio_peppol_contract_document_reference_id");
-    pub const _x_studio_peppol_despatch_document_reference_id: Name = Name::new(2995, "x_studio_peppol_despatch_document_reference_id");
-    pub const _x_studio_peppol_invoice_period_end_date: Name = Name::new(2996, "x_studio_peppol_invoice_period_end_date");
-    pub const _x_studio_peppol_invoice_period_start_date: Name = Name::new(2997, "x_studio_peppol_invoice_period_start_date");
-    pub const _x_studio_peppol_order_line_reference_id: Name = Name::new(2998, "x_studio_peppol_order_line_reference_id");
-    pub const _x_studio_peppol_order_reference_id: Name = Name::new(2999, "x_studio_peppol_order_reference_id");
-    pub const _x_studio_peppol_project_reference_id: Name = Name::new(3000, "x_studio_peppol_project_reference_id");
-    pub const _x_studio_peppol_tax_point_date: Name = Name::new(3001, "x_studio_peppol_tax_point_date");
-    pub const _xml_id: Name = Name::new(3002, "xml_id");
-    pub const _xpath: Name = Name::new(3003, "xpath");
-    pub const _year: Name = Name::new(3004, "year");
-    pub const _zfill: Name = Name::new(3005, "zfill");
-    pub const _zip: Name = Name::new(3006, "zip");
-    pub const _zip_from: Name = Name::new(3007, "zip_from");
-    pub const _zip_to: Name = Name::new(3008, "zip_to");
+    pub const __base_domain_item_ids: Name = Name::new(152, "_base_domain_item_ids");
+    pub const __batch_for_taxes_computation: Name = Name::new(153, "_batch_for_taxes_computation");
+    pub const __build_credit_warning_message: Name = Name::new(154, "_build_credit_warning_message");
+    pub const __build_email__: Name = Name::new(155, "_build_email__");
+    pub const __build_error_peppol_endpoint: Name = Name::new(156, "_build_error_peppol_endpoint");
+    pub const __build_no_journal_error_msg: Name = Name::new(157, "_build_no_journal_error_msg");
+    pub const __build_qr_code_vals: Name = Name::new(158, "_build_qr_code_vals");
+    pub const __bus_send: Name = Name::new(159, "_bus_send");
+    pub const __by_type__: Name = Name::new(160, "_by_type__");
+    pub const __cache: Name = Name::new(161, "_cache");
+    pub const __calculate_hashes: Name = Name::new(162, "_calculate_hashes");
+    pub const __call_peppol_proxy: Name = Name::new(163, "_call_peppol_proxy");
+    pub const __call_web_service_after_invoice_pdf_render: Name = Name::new(164, "_call_web_service_after_invoice_pdf_render");
+    pub const __call_web_service_before_invoice_pdf_render: Name = Name::new(165, "_call_web_service_before_invoice_pdf_render");
+    pub const __can_be_discounted: Name = Name::new(166, "_can_be_discounted");
+    pub const __can_be_unlinked: Name = Name::new(167, "_can_be_unlinked");
+    pub const __can_commit: Name = Name::new(168, "_can_commit");
+    pub const __can_export_selfbilling: Name = Name::new(169, "_can_export_selfbilling");
+    pub const __charge_with_token: Name = Name::new(170, "_charge_with_token");
+    pub const __check: Name = Name::new(171, "_check");
+    pub const __check_abstract_models: Name = Name::new(172, "_check_abstract_models");
+    pub const __check_access: Name = Name::new(173, "_check_access");
+    pub const __check_access_right_dynamic_template: Name = Name::new(174, "_check_access_right_dynamic_template");
+    pub const __check_accessible_field_id: Name = Name::new(175, "_check_accessible_field_id");
+    pub const __check_allow_out_payment: Name = Name::new(176, "_check_allow_out_payment");
+    pub const __check_amls_exigibility_for_reconciliation: Name = Name::new(177, "_check_amls_exigibility_for_reconciliation");
+    pub const __check_at_least_one_administrator: Name = Name::new(178, "_check_at_least_one_administrator");
+    pub const __check_attachments: Name = Name::new(179, "_check_attachments");
+    pub const __check_balanced: Name = Name::new(180, "_check_balanced");
+    pub const __check_can_be_rendered: Name = Name::new(181, "_check_can_be_rendered");
+    pub const __check_company: Name = Name::new(182, "_check_company");
+    pub const __check_company_domain: Name = Name::new(183, "_check_company_domain");
+    pub const __check_constrains_account_id_journal_id: Name = Name::new(184, "_check_constrains_account_id_journal_id");
+    pub const __check_contents: Name = Name::new(185, "_check_contents");
+    pub const __check_default_from_not_used_by_users: Name = Name::new(186, "_check_default_from_not_used_by_users");
+    pub const __check_disjoint_groups: Name = Name::new(187, "_check_disjoint_groups");
+    pub const __check_draftable: Name = Name::new(188, "_check_draftable");
+    pub const __check_edi_line_tax_required: Name = Name::new(189, "_check_edi_line_tax_required");
+    pub const __check_expiration_date: Name = Name::new(190, "_check_expiration_date");
+    pub const __check_field_access: Name = Name::new(191, "_check_field_access");
+    pub const __check_fiscal_lock_dates: Name = Name::new(192, "_check_fiscal_lock_dates");
+    pub const __check_for_qr_code_errors: Name = Name::new(193, "_check_for_qr_code_errors");
+    pub const __check_groups: Name = Name::new(194, "_check_groups");
+    pub const __check_invoice_report: Name = Name::new(195, "_check_invoice_report");
+    pub const __check_move_constraints: Name = Name::new(196, "_check_move_constraints");
+    pub const __check_move_for_group_ungroup_lines_by_tax: Name = Name::new(197, "_check_move_for_group_ungroup_lines_by_tax");
+    pub const __check_non_0_rate_tax: Name = Name::new(198, "_check_non_0_rate_tax");
+    pub const __check_parent_path: Name = Name::new(199, "_check_parent_path");
+    pub const __check_payment_method_line_ids_multiplicity: Name = Name::new(200, "_check_payment_method_line_ids_multiplicity");
+    pub const __check_peppol_endpoint_number: Name = Name::new(201, "_check_peppol_endpoint_number");
+    pub const __check_phonenumbers_import: Name = Name::new(202, "_check_phonenumbers_import");
+    pub const __check_qorder: Name = Name::new(203, "_check_qorder");
+    pub const __check_removed_columns: Name = Name::new(204, "_check_removed_columns");
+    pub const __check_repartition_lines: Name = Name::new(205, "_check_repartition_lines");
+    pub const __check_required_fields: Name = Name::new(206, "_check_required_fields");
+    pub const __check_required_tax: Name = Name::new(207, "_check_required_tax");
+    pub const __check_sending_data: Name = Name::new(208, "_check_sending_data");
+    pub const __check_serving_attachments: Name = Name::new(209, "_check_serving_attachments");
+    pub const __check_tax_lock_date: Name = Name::new(210, "_check_tax_lock_date");
+    pub const __check_total_amount: Name = Name::new(211, "_check_total_amount");
+    pub const __check_unique: Name = Name::new(212, "_check_unique");
+    pub const __check_user_disjoint_groups: Name = Name::new(213, "_check_user_disjoint_groups");
+    pub const __check_xml: Name = Name::new(214, "_check_xml");
+    pub const __cii_add_exchanged_document_context_node: Name = Name::new(215, "_cii_add_exchanged_document_context_node");
+    pub const __cii_add_exchanged_document_node: Name = Name::new(216, "_cii_add_exchanged_document_node");
+    pub const __cii_add_invoice_config_vals: Name = Name::new(217, "_cii_add_invoice_config_vals");
+    pub const __cii_add_line_allowance_charge_nodes_for_excise_taxes: Name = Name::new(218, "_cii_add_line_allowance_charge_nodes_for_excise_taxes");
+    pub const __cii_add_line_allowance_charge_nodes_for_recycling_contribution_taxes: Name = Name::new(219, "_cii_add_line_allowance_charge_nodes_for_recycling_contribution_taxes");
+    pub const __cii_add_monetary_summation_due_payable_amount_node: Name = Name::new(220, "_cii_add_monetary_summation_due_payable_amount_node");
+    pub const __cii_add_monetary_summation_grand_total_amount_node: Name = Name::new(221, "_cii_add_monetary_summation_grand_total_amount_node");
+    pub const __cii_add_monetary_summation_line_total_amount_node: Name = Name::new(222, "_cii_add_monetary_summation_line_total_amount_node");
+    pub const __cii_add_monetary_summation_rounding_amount_node: Name = Name::new(223, "_cii_add_monetary_summation_rounding_amount_node");
+    pub const __cii_add_monetary_summation_tax_basis_total_amount_node: Name = Name::new(224, "_cii_add_monetary_summation_tax_basis_total_amount_node");
+    pub const __cii_add_monetary_summation_tax_total_amount_node: Name = Name::new(225, "_cii_add_monetary_summation_tax_total_amount_node");
+    pub const __cii_add_monetary_summation_total_prepaid_amount: Name = Name::new(226, "_cii_add_monetary_summation_total_prepaid_amount");
+    pub const __cii_add_supply_chain_trade_transaction_node: Name = Name::new(227, "_cii_add_supply_chain_trade_transaction_node");
+    pub const __cii_add_values_billing_dates: Name = Name::new(228, "_cii_add_values_billing_dates");
+    pub const __cii_add_values_delivery_date: Name = Name::new(229, "_cii_add_values_delivery_date");
+    pub const __cii_check_buyer: Name = Name::new(230, "_cii_check_buyer");
+    pub const __cii_check_buyer_postal_address: Name = Name::new(231, "_cii_check_buyer_postal_address");
+    pub const __cii_check_igi_tax_rate: Name = Name::new(232, "_cii_check_igi_tax_rate");
+    pub const __cii_check_intracom_delivery: Name = Name::new(233, "_cii_check_intracom_delivery");
+    pub const __cii_check_invoice_payment_instructions: Name = Name::new(234, "_cii_check_invoice_payment_instructions");
+    pub const __cii_check_seller: Name = Name::new(235, "_cii_check_seller");
+    pub const __cii_check_seller_contact: Name = Name::new(236, "_cii_check_seller_contact");
+    pub const __cii_check_seller_identifier: Name = Name::new(237, "_cii_check_seller_identifier");
+    pub const __cii_check_seller_postal_address: Name = Name::new(238, "_cii_check_seller_postal_address");
+    pub const __cii_constraints: Name = Name::new(239, "_cii_constraints");
+    pub const __cii_extract_cash_rounding_lines: Name = Name::new(240, "_cii_extract_cash_rounding_lines");
+    pub const __cii_extract_early_pay_discount_lines: Name = Name::new(241, "_cii_extract_early_pay_discount_lines");
+    pub const __cii_get_applicable_header_trade_agreement_node: Name = Name::new(242, "_cii_get_applicable_header_trade_agreement_node");
+    pub const __cii_get_applicable_header_trade_delivery_node: Name = Name::new(243, "_cii_get_applicable_header_trade_delivery_node");
+    pub const __cii_get_applicable_header_trade_settlement_node: Name = Name::new(244, "_cii_get_applicable_header_trade_settlement_node");
+    pub const __cii_get_applicable_trade_tax_node: Name = Name::new(245, "_cii_get_applicable_trade_tax_node");
+    pub const __cii_get_applicable_trade_tax_nodes: Name = Name::new(246, "_cii_get_applicable_trade_tax_nodes");
+    pub const __cii_get_applied_trade_allowance_charge_node: Name = Name::new(247, "_cii_get_applied_trade_allowance_charge_node");
+    pub const __cii_get_billing_specified_period_node: Name = Name::new(248, "_cii_get_billing_specified_period_node");
+    pub const __cii_get_buyer_trade_party_node: Name = Name::new(249, "_cii_get_buyer_trade_party_node");
+    pub const __cii_get_date_time_string_node: Name = Name::new(250, "_cii_get_date_time_string_node");
+    pub const __cii_get_default_applicable_trade_tax_grouping_key: Name = Name::new(251, "_cii_get_default_applicable_trade_tax_grouping_key");
+    pub const __cii_get_default_tax_grouping_key: Name = Name::new(252, "_cii_get_default_tax_grouping_key");
+    pub const __cii_get_defined_trade_contact_node: Name = Name::new(253, "_cii_get_defined_trade_contact_node");
+    pub const __cii_get_gross_price_product_trade_price_node: Name = Name::new(254, "_cii_get_gross_price_product_trade_price_node");
+    pub const __cii_get_included_note: Name = Name::new(255, "_cii_get_included_note");
+    pub const __cii_get_included_note_node: Name = Name::new(256, "_cii_get_included_note_node");
+    pub const __cii_get_included_supply_chain_trade_line_item_node: Name = Name::new(257, "_cii_get_included_supply_chain_trade_line_item_node");
+    pub const __cii_get_included_supply_chain_trade_line_item_nodes: Name = Name::new(258, "_cii_get_included_supply_chain_trade_line_item_nodes");
+    pub const __cii_get_line_allowance_charge_excise_node: Name = Name::new(259, "_cii_get_line_allowance_charge_excise_node");
+    pub const __cii_get_line_allowance_charge_recycling_contribution_node: Name = Name::new(260, "_cii_get_line_allowance_charge_recycling_contribution_node");
+    pub const __cii_get_line_applicable_trade_tax_node: Name = Name::new(261, "_cii_get_line_applicable_trade_tax_node");
+    pub const __cii_get_line_applicable_trade_tax_nodes: Name = Name::new(262, "_cii_get_line_applicable_trade_tax_nodes");
+    pub const __cii_get_line_specified_trade_product_node: Name = Name::new(263, "_cii_get_line_specified_trade_product_node");
+    pub const __cii_get_net_price_product_trade_price_node: Name = Name::new(264, "_cii_get_net_price_product_trade_price_node");
+    pub const __cii_get_partner_trade_party_node: Name = Name::new(265, "_cii_get_partner_trade_party_node");
+    pub const __cii_get_payee_party_creditor_financial_account_node: Name = Name::new(266, "_cii_get_payee_party_creditor_financial_account_node");
+    pub const __cii_get_postal_trade_address_node: Name = Name::new(267, "_cii_get_postal_trade_address_node");
+    pub const __cii_get_seller_trade_party_node: Name = Name::new(268, "_cii_get_seller_trade_party_node");
+    pub const __cii_get_ship_to_trade_party_node: Name = Name::new(269, "_cii_get_ship_to_trade_party_node");
+    pub const __cii_get_specified_line_trade_allowance_charge_nodes: Name = Name::new(270, "_cii_get_specified_line_trade_allowance_charge_nodes");
+    pub const __cii_get_specified_line_trade_settlement_node: Name = Name::new(271, "_cii_get_specified_line_trade_settlement_node");
+    pub const __cii_get_specified_trade_payment_terms_node: Name = Name::new(272, "_cii_get_specified_trade_payment_terms_node");
+    pub const __cii_get_specified_trade_settlement_header_monetary_summary_node: Name = Name::new(273, "_cii_get_specified_trade_settlement_header_monetary_summary_node");
+    pub const __cii_get_specified_trade_settlement_line_monetary_summation_node: Name = Name::new(274, "_cii_get_specified_trade_settlement_line_monetary_summation_node");
+    pub const __cii_is_excise_tax: Name = Name::new(275, "_cii_is_excise_tax");
+    pub const __cii_is_recycling_contribution_tax: Name = Name::new(276, "_cii_is_recycling_contribution_tax");
+    pub const __cii_is_vat_void: Name = Name::new(277, "_cii_is_vat_void");
+    pub const __classify_by_model: Name = Name::new(278, "_classify_by_model");
+    pub const __classify_per_lang: Name = Name::new(279, "_classify_per_lang");
+    pub const __clean_stale_analytic_distributions: Name = Name::new(280, "_clean_stale_analytic_distributions");
+    pub const __cleanup_write_orm_values: Name = Name::new(281, "_cleanup_write_orm_values");
+    pub const __cnx: Name = Name::new(282, "_cnx");
+    pub const __collect_tax_cash_basis_values: Name = Name::new(283, "_collect_tax_cash_basis_values");
+    pub const __column_name: Name = Name::new(284, "_column_name");
+    pub const __column_type: Name = Name::new(285, "_column_type");
+    pub const __commit_progress: Name = Name::new(286, "_commit_progress");
+    pub const __compile: Name = Name::new(287, "_compile");
+    pub const __compile_to_str: Name = Name::new(288, "_compile_to_str");
+    pub const __complete_name_displayed_types: Name = Name::new(289, "_complete_name_displayed_types");
+    pub const __compute_amount: Name = Name::new(290, "_compute_amount");
+    pub const __compute_application_statistics_hook: Name = Name::new(291, "_compute_application_statistics_hook");
+    pub const __compute_audit_log_related_record_id: Name = Name::new(292, "_compute_audit_log_related_record_id");
+    pub const __compute_base_price: Name = Name::new(293, "_compute_base_price");
+    pub const __compute_checksum: Name = Name::new(294, "_compute_checksum");
+    pub const __compute_code: Name = Name::new(295, "_compute_code");
+    pub const __compute_defaults: Name = Name::new(296, "_compute_defaults");
+    pub const __compute_domain: Name = Name::new(297, "_compute_domain");
+    pub const __compute_domain_context_values: Name = Name::new(298, "_compute_domain_context_values");
+    pub const __compute_domain_keys: Name = Name::new(299, "_compute_domain_keys");
+    pub const __compute_mimetype: Name = Name::new(300, "_compute_mimetype");
+    pub const __compute_name: Name = Name::new(301, "_compute_name");
+    pub const __compute_partner_bank_id: Name = Name::new(302, "_compute_partner_bank_id");
+    pub const __compute_peppol_endpoint: Name = Name::new(303, "_compute_peppol_endpoint");
+    pub const __compute_price: Name = Name::new(304, "_compute_price");
+    pub const __compute_price_rule: Name = Name::new(305, "_compute_price_rule");
+    pub const __compute_quantity: Name = Name::new(306, "_compute_quantity");
+    pub const __compute_reference: Name = Name::new(307, "_compute_reference");
+    pub const __compute_split_sequence: Name = Name::new(308, "_compute_split_sequence");
+    pub const __compute_tax_country_id: Name = Name::new(309, "_compute_tax_country_id");
+    pub const __compute_template_field_from_variant_field: Name = Name::new(310, "_compute_template_field_from_variant_field");
+    pub const __compute_terms: Name = Name::new(311, "_compute_terms");
+    pub const __condition_to_sql: Name = Name::new(312, "_condition_to_sql");
+    pub const __condition_to_sql_company: Name = Name::new(313, "_condition_to_sql_company");
+    pub const __condition_to_sql_relational: Name = Name::new(314, "_condition_to_sql_relational");
+    pub const __conditional_add_to_compute: Name = Name::new(315, "_conditional_add_to_compute");
+    pub const __connect__: Name = Name::new(316, "_connect__");
+    pub const __constraint_queue: Name = Name::new(317, "_constraint_queue");
+    pub const __construct_tax_string: Name = Name::new(318, "_construct_tax_string");
+    pub const __convert: Name = Name::new(319, "_convert");
+    pub const __convert_db_column: Name = Name::new(320, "_convert_db_column");
+    pub const __convert_to_cache_properties_definition: Name = Name::new(321, "_convert_to_cache_properties_definition");
+    pub const __convert_to_column_properties_definition: Name = Name::new(322, "_convert_to_column_properties_definition");
+    pub const __convert_to_wizard_currency: Name = Name::new(323, "_convert_to_wizard_currency");
+    pub const __convert_to_write: Name = Name::new(324, "_convert_to_write");
+    pub const __copy_data_extend_business_fields: Name = Name::new(325, "_copy_data_extend_business_fields");
+    pub const __copy_recurring_entries: Name = Name::new(326, "_copy_recurring_entries");
+    pub const __count_pages_pdf: Name = Name::new(327, "_count_pages_pdf");
+    pub const __create_analytic_lines: Name = Name::new(328, "_create_analytic_lines");
+    pub const __create_attachments_for_post: Name = Name::new(329, "_create_attachments_for_post");
+    pub const __create_date_range_seq: Name = Name::new(330, "_create_date_range_seq");
+    pub const __create_domain: Name = Name::new(331, "_create_domain");
+    pub const __create_exchange_difference_moves: Name = Name::new(332, "_create_exchange_difference_moves");
+    pub const __create_first_product_variant: Name = Name::new(333, "_create_first_product_variant");
+    pub const __create_payment: Name = Name::new(334, "_create_payment");
+    pub const __create_payment_transaction: Name = Name::new(335, "_create_payment_transaction");
+    pub const __create_payment_vals_from_batch: Name = Name::new(336, "_create_payment_vals_from_batch");
+    pub const __create_payment_vals_from_wizard: Name = Name::new(337, "_create_payment_vals_from_wizard");
+    pub const __create_payments: Name = Name::new(338, "_create_payments");
+    pub const __create_product_variant: Name = Name::new(339, "_create_product_variant");
+    pub const __create_tax_cash_basis_moves: Name = Name::new(340, "_create_tax_cash_basis_moves");
+    pub const __create_tracking_values: Name = Name::new(341, "_create_tracking_values");
+    pub const __create_tracking_values_property: Name = Name::new(342, "_create_tracking_values_property");
+    pub const __create_variant_ids: Name = Name::new(343, "_create_variant_ids");
+    pub const __creation_message: Name = Name::new(344, "_creation_message");
+    pub const __creation_subtype: Name = Name::new(345, "_creation_subtype");
+    pub const __data__: Name = Name::new(346, "_data__");
+    pub const __deduce_country_code: Name = Name::new(347, "_deduce_country_code");
+    pub const __deduce_sequence_number_reset: Name = Name::new(348, "_deduce_sequence_number_reset");
+    pub const __default_inbound_payment_methods: Name = Name::new(349, "_default_inbound_payment_methods");
+    pub const __default_lang: Name = Name::new(350, "_default_lang");
+    pub const __default_outbound_payment_methods: Name = Name::new(351, "_default_outbound_payment_methods");
+    pub const __default_subtypes: Name = Name::new(352, "_default_subtypes");
+    pub const __define_document_type: Name = Name::new(353, "_define_document_type");
+    pub const __depends: Name = Name::new(354, "_depends");
+    pub const __description: Name = Name::new(355, "_description");
+    pub const __description_domain: Name = Name::new(356, "_description_domain");
+    pub const __description_searchable: Name = Name::new(357, "_description_searchable");
+    pub const __description_selection: Name = Name::new(358, "_description_selection");
+    pub const __description_string: Name = Name::new(359, "_description_string");
+    pub const __detach_attachments: Name = Name::new(360, "_detach_attachments");
+    pub const __determine_fields_to_fetch: Name = Name::new(361, "_determine_fields_to_fetch");
+    pub const __digits: Name = Name::new(362, "_digits");
+    pub const __disable_discount_precision: Name = Name::new(363, "_disable_discount_precision");
+    pub const __disable_recursion: Name = Name::new(364, "_disable_recursion");
+    pub const __disable_send: Name = Name::new(365, "_disable_send");
+    pub const __dispatch_base_lines_recycling_contribution_taxes: Name = Name::new(366, "_dispatch_base_lines_recycling_contribution_taxes");
+    pub const __dispatch_taxes_into_new_base_lines: Name = Name::new(367, "_dispatch_taxes_into_new_base_lines");
+    pub const __display_address: Name = Name::new(368, "_display_address");
+    pub const __display_attachments_widget: Name = Name::new(369, "_display_attachments_widget");
+    pub const __distribute_delta_amount_smoothly: Name = Name::new(370, "_distribute_delta_amount_smoothly");
+    pub const __do_peppol_pre_send: Name = Name::new(371, "_do_peppol_pre_send");
+    pub const __early_payment_discount_move_types: Name = Name::new(372, "_early_payment_discount_move_types");
+    pub const __encode_link: Name = Name::new(373, "_encode_link");
+    pub const __ensure_provider_is_not_disabled: Name = Name::new(374, "_ensure_provider_is_not_disabled");
+    pub const __env: Name = Name::new(375, "_env");
+    pub const __estimate_email_size: Name = Name::new(376, "_estimate_email_size");
+    pub const __eval_context: Name = Name::new(377, "_eval_context");
+    pub const __eval_tax_amount_fixed_amount: Name = Name::new(378, "_eval_tax_amount_fixed_amount");
+    pub const __eval_tax_amount_price_excluded: Name = Name::new(379, "_eval_tax_amount_price_excluded");
+    pub const __eval_tax_amount_price_included: Name = Name::new(380, "_eval_tax_amount_price_included");
+    pub const __eval_taxes_computation_prepare_product_default_values: Name = Name::new(381, "_eval_taxes_computation_prepare_product_default_values");
+    pub const __eval_taxes_computation_prepare_product_fields: Name = Name::new(382, "_eval_taxes_computation_prepare_product_fields");
+    pub const __eval_taxes_computation_prepare_product_uom_default_values: Name = Name::new(383, "_eval_taxes_computation_prepare_product_uom_default_values");
+    pub const __eval_taxes_computation_prepare_product_uom_fields: Name = Name::new(384, "_eval_taxes_computation_prepare_product_uom_fields");
+    pub const __eval_taxes_computation_prepare_product_uom_values: Name = Name::new(385, "_eval_taxes_computation_prepare_product_uom_values");
+    pub const __eval_taxes_computation_prepare_product_values: Name = Name::new(386, "_eval_taxes_computation_prepare_product_values");
+    pub const __eval_taxes_computation_turn_to_product_uom_values: Name = Name::new(387, "_eval_taxes_computation_turn_to_product_uom_values");
+    pub const __eval_taxes_computation_turn_to_product_values: Name = Name::new(388, "_eval_taxes_computation_turn_to_product_values");
+    pub const __evaluate_condition_with_fallback: Name = Name::new(389, "_evaluate_condition_with_fallback");
+    pub const __except_audit_log: Name = Name::new(390, "_except_audit_log");
+    pub const __except_audit_trail: Name = Name::new(391, "_except_audit_trail");
+    pub const __existing: Name = Name::new(392, "_existing");
+    pub const __existing_accounting: Name = Name::new(393, "_existing_accounting");
+    pub const __export_base_line_extra_tax_data: Name = Name::new(394, "_export_base_line_extra_tax_data");
+    pub const __export_document: Name = Name::new(395, "_export_document");
+    pub const __export_document_node_constraints: Name = Name::new(396, "_export_document_node_constraints");
+    pub const __export_invoice: Name = Name::new(397, "_export_invoice");
+    pub const __export_invoice_constraints: Name = Name::new(398, "_export_invoice_constraints");
+    pub const __export_invoice_constraints_new: Name = Name::new(399, "_export_invoice_constraints_new");
+    pub const __export_invoice_filename: Name = Name::new(400, "_export_invoice_filename");
+    pub const __export_invoice_new: Name = Name::new(401, "_export_invoice_new");
+    pub const __export_invoice_vals: Name = Name::new(402, "_export_invoice_vals");
+    pub const __expression_is_default: Name = Name::new(403, "_expression_is_default");
+    pub const __expression_property_getter: Name = Name::new(404, "_expression_property_getter");
+    pub const __extend_with_attachments: Name = Name::new(405, "_extend_with_attachments");
+    pub const __extract_fields_from_address: Name = Name::new(406, "_extract_fields_from_address");
+    pub const __fallback_lang: Name = Name::new(407, "_fallback_lang");
+    pub const __fetch_attachment: Name = Name::new(408, "_fetch_attachment");
+    pub const __fetch_duplicate_reference: Name = Name::new(409, "_fetch_duplicate_reference");
+    pub const __fetch_query: Name = Name::new(410, "_fetch_query");
+    pub const __field: Name = Name::new(411, "_field");
+    pub const __field_instance: Name = Name::new(412, "_field_instance");
+    pub const __field_to_sql: Name = Name::new(413, "_field_to_sql");
+    pub const __field_trigger_trees: Name = Name::new(414, "_field_trigger_trees");
+    pub const __field_triggers: Name = Name::new(415, "_field_triggers");
+    pub const __field_will_change: Name = Name::new(416, "_field_will_change");
+    pub const __fields: Name = Name::new(417, "_fields");
+    pub const __file_delete: Name = Name::new(418, "_file_delete");
+    pub const __file_read: Name = Name::new(419, "_file_read");
+    pub const __file_write: Name = Name::new(420, "_file_write");
+    pub const __fill_document_values: Name = Name::new(421, "_fill_document_values");
+    pub const __fill_document_values_credit_note: Name = Name::new(422, "_fill_document_values_credit_note");
+    pub const __fill_document_values_debit_note: Name = Name::new(423, "_fill_document_values_debit_note");
+    pub const __fill_document_values_invoice: Name = Name::new(424, "_fill_document_values_invoice");
+    pub const __fill_nsmap_values: Name = Name::new(425, "_fill_nsmap_values");
+    pub const __fill_template_values: Name = Name::new(426, "_fill_template_values");
+    pub const __filter_combinations_impossible_by_config: Name = Name::new(427, "_filter_combinations_impossible_by_config");
+    pub const __filter_free_field_access: Name = Name::new(428, "_filter_free_field_access");
+    pub const __filter_has_field_access: Name = Name::new(429, "_filter_has_field_access");
+    pub const __filter_mail_mail_servers: Name = Name::new(430, "_filter_mail_mail_servers");
+    pub const __filter_reconciled_by_number: Name = Name::new(431, "_filter_reconciled_by_number");
+    pub const __filter_records_for_message_operation: Name = Name::new(432, "_filter_records_for_message_operation");
+    pub const __filter_single_value_lines: Name = Name::new(433, "_filter_single_value_lines");
+    pub const __filter_taxes_by_company: Name = Name::new(434, "_filter_taxes_by_company");
+    pub const __filter_to_unlink: Name = Name::new(435, "_filter_to_unlink");
+    pub const __filtered: Name = Name::new(436, "_filtered");
+    pub const __filtered_access: Name = Name::new(437, "_filtered_access");
+    pub const __find_aliases: Name = Name::new(438, "_find_aliases");
+    pub const __find_allowed_doc_ids: Name = Name::new(439, "_find_allowed_doc_ids");
+    pub const __find_and_set_purchase_orders: Name = Name::new(440, "_find_and_set_purchase_orders");
+    pub const __find_mail_server: Name = Name::new(441, "_find_mail_server");
+    pub const __find_or_create_from_emails: Name = Name::new(442, "_find_or_create_from_emails");
+    pub const __fix_attachment_ownership: Name = Name::new(443, "_fix_attachment_ownership");
+    pub const __fix_attachments_on_record_from_files_data: Name = Name::new(444, "_fix_attachments_on_record_from_files_data");
+    pub const __fix_base_lines_tax_details_on_manual_tax_amounts: Name = Name::new(445, "_fix_base_lines_tax_details_on_manual_tax_amounts");
+    pub const __flatten: Name = Name::new(446, "_flatten");
+    pub const __flatten_taxes_and_sort_them: Name = Name::new(447, "_flatten_taxes_and_sort_them");
+    pub const __for_xml_id: Name = Name::new(448, "_for_xml_id");
+    pub const __force_default_purchase_tax: Name = Name::new(449, "_force_default_purchase_tax");
+    pub const __force_default_sale_tax: Name = Name::new(450, "_force_default_sale_tax");
+    pub const __force_default_tax: Name = Name::new(451, "_force_default_tax");
+    pub const __foreign_keys: Name = Name::new(452, "_foreign_keys");
+    pub const __format_aml_name: Name = Name::new(453, "_format_aml_name");
+    pub const __format_display_value: Name = Name::new(454, "_format_display_value");
+    pub const __format_error_html: Name = Name::new(455, "_format_error_html");
+    pub const __format_error_text: Name = Name::new(456, "_format_error_text");
+    pub const __format_lock_dates: Name = Name::new(457, "_format_lock_dates");
+    pub const __formatting_address_fields: Name = Name::new(458, "_formatting_address_fields");
+    pub const __from: Name = Name::new(459, "_from");
+    pub const __from_account_code: Name = Name::new(460, "_from_account_code");
+    pub const __from_files_data: Name = Name::new(461, "_from_files_data");
+    pub const __from_iterable: Name = Name::new(462, "_from_iterable");
+    pub const __from_sibling_companies: Name = Name::new(463, "_from_sibling_companies");
+    pub const __funcs: Name = Name::new(464, "_funcs");
+    pub const __generate_access_token: Name = Name::new(465, "_generate_access_token");
+    pub const __generate_action_name: Name = Name::new(466, "_generate_action_name");
+    pub const __generate_and_send_invoices: Name = Name::new(467, "_generate_and_send_invoices");
+    pub const __generate_code: Name = Name::new(468, "_generate_code");
+    pub const __generate_dynamic_reports: Name = Name::new(469, "_generate_dynamic_reports");
+    pub const __generate_invoice_documents: Name = Name::new(470, "_generate_invoice_documents");
+    pub const __generate_invoice_fallback_documents: Name = Name::new(471, "_generate_invoice_fallback_documents");
+    pub const __generate_journal_entry: Name = Name::new(472, "_generate_journal_entry");
+    pub const __generate_move_vals: Name = Name::new(473, "_generate_move_vals");
+    pub const __generate_portal_payment_qr: Name = Name::new(474, "_generate_portal_payment_qr");
+    pub const __generate_qr_code: Name = Name::new(475, "_generate_qr_code");
+    pub const __generate_report_pdf: Name = Name::new(476, "_generate_report_pdf");
+    pub const __generate_signup_token: Name = Name::new(477, "_generate_signup_token");
+    pub const __generate_template: Name = Name::new(478, "_generate_template");
+    pub const __generate_template_attachments: Name = Name::new(479, "_generate_template_attachments");
+    pub const __generate_template_recipients: Name = Name::new(480, "_generate_template_recipients");
+    pub const __generate_template_scheduled_date: Name = Name::new(481, "_generate_template_scheduled_date");
+    pub const __generate_template_static_values: Name = Name::new(482, "_generate_template_static_values");
+    pub const __generate_tracking_message: Name = Name::new(483, "_generate_tracking_message");
+    pub const __get: Name = Name::new(484, "_get");
+    pub const __get_account_node_context: Name = Name::new(485, "_get_account_node_context");
+    pub const __get_account_statistics_count: Name = Name::new(486, "_get_account_statistics_count");
+    pub const __get_accounting_date: Name = Name::new(487, "_get_accounting_date");
+    pub const __get_accounting_date_source: Name = Name::new(488, "_get_accounting_date_source");
+    pub const __get_action_add_from_catalog_extra_context: Name = Name::new(489, "_get_action_add_from_catalog_extra_context");
+    pub const __get_action_dict: Name = Name::new(490, "_get_action_dict");
+    pub const __get_action_link_params: Name = Name::new(491, "_get_action_link_params");
+    pub const __get_action_with_base_document_layout_configurator: Name = Name::new(492, "_get_action_with_base_document_layout_configurator");
+    pub const __get_active_by: Name = Name::new(493, "_get_active_by");
+    pub const __get_address_format: Name = Name::new(494, "_get_address_format");
+    pub const __get_address_node: Name = Name::new(495, "_get_address_node");
+    pub const __get_alerts: Name = Name::new(496, "_get_alerts");
+    pub const __get_alias_bounced_body: Name = Name::new(497, "_get_alias_bounced_body");
+    pub const __get_alias_bounced_body_fallback: Name = Name::new(498, "_get_alias_bounced_body_fallback");
+    pub const __get_alias_contact_description: Name = Name::new(499, "_get_alias_contact_description");
+    pub const __get_alias_invalid_body: Name = Name::new(500, "_get_alias_invalid_body");
+    pub const __get_all_extra_edis: Name = Name::new(501, "_get_all_extra_edis");
+    pub const __get_all_plans: Name = Name::new(502, "_get_all_plans");
+    pub const __get_all_reconciled_invoice_partials: Name = Name::new(503, "_get_all_reconciled_invoice_partials");
+    pub const __get_allowed_models: Name = Name::new(504, "_get_allowed_models");
+    pub const __get_aml_default_display_name_list: Name = Name::new(505, "_get_aml_default_display_name_list");
+    pub const __get_aml_target_tax_account: Name = Name::new(506, "_get_aml_target_tax_account");
+    pub const __get_aml_vals: Name = Name::new(507, "_get_aml_vals");
+    pub const __get_amount_by_date: Name = Name::new(508, "_get_amount_by_date");
+    pub const __get_amount_due_after_discount: Name = Name::new(509, "_get_amount_due_after_discount");
+    pub const __get_analytic_accounts: Name = Name::new(510, "_get_analytic_accounts");
+    pub const __get_analytic_distribution_arguments: Name = Name::new(511, "_get_analytic_distribution_arguments");
+    pub const __get_applicability: Name = Name::new(512, "_get_applicability");
+    pub const __get_applicable_models: Name = Name::new(513, "_get_applicable_models");
+    pub const __get_applicable_rules: Name = Name::new(514, "_get_applicable_rules");
+    pub const __get_applicable_rules_domain: Name = Name::new(515, "_get_applicable_rules_domain");
+    pub const __get_applicable_sending_methods: Name = Name::new(516, "_get_applicable_sending_methods");
+    pub const __get_asset_links: Name = Name::new(517, "_get_asset_links");
+    pub const __get_asset_nodes: Name = Name::new(518, "_get_asset_nodes");
+    pub const __get_attributes_extra_price: Name = Name::new(519, "_get_attributes_extra_price");
+    pub const __get_auto_subscription_subtypes: Name = Name::new(520, "_get_auto_subscription_subtypes");
+    pub const __get_automatic_balancing_account: Name = Name::new(521, "_get_automatic_balancing_account");
+    pub const __get_available_action_reports: Name = Name::new(522, "_get_available_action_reports");
+    pub const __get_available_invoice_template_pdf_report_ids: Name = Name::new(523, "_get_available_invoice_template_pdf_report_ids");
+    pub const __get_available_payment_method_lines: Name = Name::new(524, "_get_available_payment_method_lines");
+    pub const __get_available_qr_methods: Name = Name::new(525, "_get_available_qr_methods");
+    pub const __get_base_lang: Name = Name::new(526, "_get_base_lang");
+    pub const __get_base_line_field_value_from_record: Name = Name::new(527, "_get_base_line_field_value_from_record");
+    pub const __get_batch_account: Name = Name::new(528, "_get_batch_account");
+    pub const __get_batch_available_journals: Name = Name::new(529, "_get_batch_available_journals");
+    pub const __get_batch_available_partner_banks: Name = Name::new(530, "_get_batch_available_partner_banks");
+    pub const __get_batch_journal: Name = Name::new(531, "_get_batch_journal");
+    pub const __get_belgian_cocontractant_note: Name = Name::new(532, "_get_belgian_cocontractant_note");
+    pub const __get_cache: Name = Name::new(533, "_get_cache");
+    pub const __get_can_send_domain: Name = Name::new(534, "_get_can_send_domain");
+    pub const __get_cash_basis_base_line_grouping_key_from_vals: Name = Name::new(535, "_get_cash_basis_base_line_grouping_key_from_vals");
+    pub const __get_cash_basis_tax_line_grouping_key_from_vals: Name = Name::new(536, "_get_cash_basis_tax_line_grouping_key_from_vals");
+    pub const __get_category_account: Name = Name::new(537, "_get_category_account");
+    pub const __get_chain_info: Name = Name::new(538, "_get_chain_info");
+    pub const __get_chains_to_hash: Name = Name::new(539, "_get_chains_to_hash");
+    pub const __get_chart_template_mapping: Name = Name::new(540, "_get_chart_template_mapping");
+    pub const __get_child_lines: Name = Name::new(541, "_get_child_lines");
+    pub const __get_closest_parent_account: Name = Name::new(542, "_get_closest_parent_account");
+    pub const __get_code: Name = Name::new(543, "_get_code");
+    pub const __get_collapsed_lines: Name = Name::new(544, "_get_collapsed_lines");
+    pub const __get_combination_name: Name = Name::new(545, "_get_combination_name");
+    pub const __get_combined_arch: Name = Name::new(546, "_get_combined_arch");
+    pub const __get_combined_archs: Name = Name::new(547, "_get_combined_archs");
+    pub const __get_communication: Name = Name::new(548, "_get_communication");
+    pub const __get_company_address_field_names: Name = Name::new(549, "_get_company_address_field_names");
+    pub const __get_company_address_update: Name = Name::new(550, "_get_company_address_update");
+    pub const __get_company_ids: Name = Name::new(551, "_get_company_ids");
+    pub const __get_company_registry_labels: Name = Name::new(552, "_get_company_registry_labels");
+    pub const __get_company_root_delegated_field_names: Name = Name::new(553, "_get_company_root_delegated_field_names");
+    pub const __get_complete_name: Name = Name::new(554, "_get_complete_name");
+    pub const __get_computed_taxes: Name = Name::new(555, "_get_computed_taxes");
+    pub const __get_conversion_rate: Name = Name::new(556, "_get_conversion_rate");
+    pub const __get_converted_image_data_uri: Name = Name::new(557, "_get_converted_image_data_uri");
+    pub const __get_copy_message_content: Name = Name::new(558, "_get_copy_message_content");
+    pub const __get_count_id: Name = Name::new(559, "_get_count_id");
+    pub const __get_country_name: Name = Name::new(560, "_get_country_name");
+    pub const __get_country_pricelist_multi: Name = Name::new(561, "_get_country_pricelist_multi");
+    pub const __get_cover_address_split: Name = Name::new(562, "_get_cover_address_split");
+    pub const __get_currency_decimal_places: Name = Name::new(563, "_get_currency_decimal_places");
+    pub const __get_customer_information: Name = Name::new(564, "_get_customer_information");
+    pub const __get_customization_id: Name = Name::new(565, "_get_customization_id");
+    pub const __get_data: Name = Name::new(566, "_get_data");
+    pub const __get_datas_related_values: Name = Name::new(567, "_get_datas_related_values");
+    pub const __get_default_address_format: Name = Name::new(568, "_get_default_address_format");
+    pub const __get_default_currency_rate_date: Name = Name::new(569, "_get_default_currency_rate_date");
+    pub const __get_default_extra_edis: Name = Name::new(570, "_get_default_extra_edis");
+    pub const __get_default_invoice_edi_format: Name = Name::new(571, "_get_default_invoice_edi_format");
+    pub const __get_default_mail_attachments_widget: Name = Name::new(572, "_get_default_mail_attachments_widget");
+    pub const __get_default_mail_body: Name = Name::new(573, "_get_default_mail_body");
+    pub const __get_default_mail_lang: Name = Name::new(574, "_get_default_mail_lang");
+    pub const __get_default_mail_partner_ids: Name = Name::new(575, "_get_default_mail_partner_ids");
+    pub const __get_default_mail_subject: Name = Name::new(576, "_get_default_mail_subject");
+    pub const __get_default_mail_template_id: Name = Name::new(577, "_get_default_mail_template_id");
+    pub const __get_default_notes: Name = Name::new(578, "_get_default_notes");
+    pub const __get_default_opening_move_values: Name = Name::new(579, "_get_default_opening_move_values");
+    pub const __get_default_payment_link_values: Name = Name::new(580, "_get_default_payment_link_values");
+    pub const __get_default_pdf_report_id: Name = Name::new(581, "_get_default_pdf_report_id");
+    pub const __get_default_read_fields: Name = Name::new(582, "_get_default_read_fields");
+    pub const __get_default_search_domain_vals: Name = Name::new(583, "_get_default_search_domain_vals");
+    pub const __get_default_sending_methods: Name = Name::new(584, "_get_default_sending_methods");
+    pub const __get_default_sending_settings: Name = Name::new(585, "_get_default_sending_settings");
+    pub const __get_default_view_domain: Name = Name::new(586, "_get_default_view_domain");
+    pub const __get_delta_amount_to_reach_target: Name = Name::new(587, "_get_delta_amount_to_reach_target");
+    pub const __get_detailed_lines: Name = Name::new(588, "_get_detailed_lines");
+    pub const __get_discount_allocation_account: Name = Name::new(589, "_get_discount_allocation_account");
+    pub const __get_discount_amount_without_tax: Name = Name::new(590, "_get_discount_amount_without_tax");
+    pub const __get_displayed_discount: Name = Name::new(591, "_get_displayed_discount");
+    pub const __get_distribution: Name = Name::new(592, "_get_distribution");
+    pub const __get_distribution_key: Name = Name::new(593, "_get_distribution_key");
+    pub const __get_document_allowance_charge_node: Name = Name::new(594, "_get_document_allowance_charge_node");
+    pub const __get_document_nsmap: Name = Name::new(595, "_get_document_nsmap");
+    pub const __get_document_template: Name = Name::new(596, "_get_document_template");
+    pub const __get_document_type: Name = Name::new(597, "_get_document_type");
+    pub const __get_document_type_code_node: Name = Name::new(598, "_get_document_type_code_node");
+    pub const __get_draft_caba_move_vals: Name = Name::new(599, "_get_draft_caba_move_vals");
+    pub const __get_due_date: Name = Name::new(600, "_get_due_date");
+    pub const __get_dynamic_field_names: Name = Name::new(601, "_get_dynamic_field_names");
+    pub const __get_edi_builder: Name = Name::new(602, "_get_edi_builder");
+    pub const __get_einvoicing_network_name: Name = Name::new(603, "_get_einvoicing_network_name");
+    pub const __get_error_info: Name = Name::new(604, "_get_error_info");
+    pub const __get_error_messages_for_qr: Name = Name::new(605, "_get_error_messages_for_qr");
+    pub const __get_exchange_account: Name = Name::new(606, "_get_exchange_account");
+    pub const __get_exchange_journal: Name = Name::new(607, "_get_exchange_journal");
+    pub const __get_exchanged_document_vals: Name = Name::new(608, "_get_exchanged_document_vals");
+    pub const __get_expected_currency_rate_at: Name = Name::new(609, "_get_expected_currency_rate_at");
+    pub const __get_external_ids: Name = Name::new(610, "_get_external_ids");
+    pub const __get_failing: Name = Name::new(611, "_get_failing");
+    pub const __get_failure_type: Name = Name::new(612, "_get_failure_type");
+    pub const __get_field: Name = Name::new(613, "_get_field");
+    pub const __get_fields_cached: Name = Name::new(614, "_get_fields_cached");
+    pub const __get_fields_to_copy_recurring_entries: Name = Name::new(615, "_get_fields_to_copy_recurring_entries");
+    pub const __get_fields_to_detach: Name = Name::new(616, "_get_fields_to_detach");
+    pub const __get_filter_xmlid_query: Name = Name::new(617, "_get_filter_xmlid_query");
+    pub const __get_filtered_sellers: Name = Name::new(618, "_get_filtered_sellers");
+    pub const __get_filtered_supplier: Name = Name::new(619, "_get_filtered_supplier");
+    pub const __get_financial_account_node: Name = Name::new(620, "_get_financial_account_node");
+    pub const __get_first_matching_fpos: Name = Name::new(621, "_get_first_matching_fpos");
+    pub const __get_first_possible_combination: Name = Name::new(622, "_get_first_possible_combination");
+    pub const __get_fiscal_position: Name = Name::new(623, "_get_fiscal_position");
+    pub const __get_forbidden_access: Name = Name::new(624, "_get_forbidden_access");
+    pub const __get_fpos_validation_functions: Name = Name::new(625, "_get_fpos_validation_functions");
+    pub const __get_frequent_account_and_taxes: Name = Name::new(626, "_get_frequent_account_and_taxes");
+    pub const __get_gross_total_without_tax: Name = Name::new(627, "_get_gross_total_without_tax");
+    pub const __get_group_definitions: Name = Name::new(628, "_get_group_definitions");
+    pub const __get_group_ids: Name = Name::new(629, "_get_group_ids");
+    pub const __get_guest_from_context: Name = Name::new(630, "_get_guest_from_context");
+    pub const __get_html_link: Name = Name::new(631, "_get_html_link");
+    pub const __get_id: Name = Name::new(632, "_get_id");
+    pub const __get_ids: Name = Name::new(633, "_get_ids");
+    pub const __get_installments_data: Name = Name::new(634, "_get_installments_data");
+    pub const __get_integer: Name = Name::new(635, "_get_integer");
+    pub const __get_integrity_hash_fields: Name = Name::new(636, "_get_integrity_hash_fields");
+    pub const __get_internal_group: Name = Name::new(637, "_get_internal_group");
+    pub const __get_invalid_statement_ids: Name = Name::new(638, "_get_invalid_statement_ids");
+    pub const __get_invalidation_fields: Name = Name::new(639, "_get_invalidation_fields");
+    pub const __get_invoice_computed_reference: Name = Name::new(640, "_get_invoice_computed_reference");
+    pub const __get_invoice_counterpart_amls_for_early_payment_discount: Name = Name::new(641, "_get_invoice_counterpart_amls_for_early_payment_discount");
+    pub const __get_invoice_counterpart_amls_for_early_payment_discount_per_payment_term_line: Name = Name::new(642, "_get_invoice_counterpart_amls_for_early_payment_discount_per_payment_term_line");
+    pub const __get_invoice_currency_rate_date: Name = Name::new(643, "_get_invoice_currency_rate_date");
+    pub const __get_invoice_extra_attachments: Name = Name::new(644, "_get_invoice_extra_attachments");
+    pub const __get_invoice_extra_attachments_data: Name = Name::new(645, "_get_invoice_extra_attachments_data");
+    pub const __get_invoice_filter_type_domain: Name = Name::new(646, "_get_invoice_filter_type_domain");
+    pub const __get_invoice_in_payment_state: Name = Name::new(647, "_get_invoice_in_payment_state");
+    pub const __get_invoice_legal_documents_all: Name = Name::new(648, "_get_invoice_legal_documents_all");
+    pub const __get_invoice_line_node: Name = Name::new(649, "_get_invoice_line_node");
+    pub const __get_invoice_mail_template_dynamic_report_filename: Name = Name::new(650, "_get_invoice_mail_template_dynamic_report_filename");
+    pub const __get_invoice_next_payment_values: Name = Name::new(651, "_get_invoice_next_payment_values");
+    pub const __get_invoice_node: Name = Name::new(652, "_get_invoice_node");
+    pub const __get_invoice_pdf_proforma: Name = Name::new(653, "_get_invoice_pdf_proforma");
+    pub const __get_invoice_proforma_pdf_report_filename: Name = Name::new(654, "_get_invoice_proforma_pdf_report_filename");
+    pub const __get_invoice_reference_odoo_invoice: Name = Name::new(655, "_get_invoice_reference_odoo_invoice");
+    pub const __get_invoice_reference_odoo_partner: Name = Name::new(656, "_get_invoice_reference_odoo_partner");
+    pub const __get_invoice_report_filename: Name = Name::new(657, "_get_invoice_report_filename");
+    pub const __get_invoices_to_notify: Name = Name::new(658, "_get_invoices_to_notify");
+    pub const __get_journal_notification_unsubscribe_scope: Name = Name::new(659, "_get_journal_notification_unsubscribe_scope");
+    pub const __get_journals_payment_method_information: Name = Name::new(660, "_get_journals_payment_method_information");
+    pub const __get_l10n_de_stnr: Name = Name::new(661, "_get_l10n_de_stnr");
+    pub const __get_last_discount_date: Name = Name::new(662, "_get_last_discount_date");
+    pub const __get_last_discount_date_formatted: Name = Name::new(663, "_get_last_discount_date_formatted");
+    pub const __get_last_rates_for_companies: Name = Name::new(664, "_get_last_rates_for_companies");
+    pub const __get_last_sequence: Name = Name::new(665, "_get_last_sequence");
+    pub const __get_last_sequence_domain: Name = Name::new(666, "_get_last_sequence_domain");
+    pub const __get_latest_rate: Name = Name::new(667, "_get_latest_rate");
+    pub const __get_line_batch_key: Name = Name::new(668, "_get_line_batch_key");
+    pub const __get_line_discount_allowance_charge_node: Name = Name::new(669, "_get_line_discount_allowance_charge_node");
+    pub const __get_line_fixed_tax_allowance_charge_nodes: Name = Name::new(670, "_get_line_fixed_tax_allowance_charge_nodes");
+    pub const __get_line_vals_group_by_tax: Name = Name::new(671, "_get_line_vals_group_by_tax");
+    pub const __get_lock_date_message: Name = Name::new(672, "_get_lock_date_message");
+    pub const __get_lock_date_protected_fields: Name = Name::new(673, "_get_lock_date_protected_fields");
+    pub const __get_lock_date_violations: Name = Name::new(674, "_get_lock_date_violations");
+    pub const __get_login_date: Name = Name::new(675, "_get_login_date");
+    pub const __get_logo: Name = Name::new(676, "_get_logo");
+    pub const __get_mail_default_field_value_from_template: Name = Name::new(677, "_get_mail_default_field_value_from_template");
+    pub const __get_mail_doc_to_followers: Name = Name::new(678, "_get_mail_doc_to_followers");
+    pub const __get_mail_layout: Name = Name::new(679, "_get_mail_layout");
+    pub const __get_mail_params: Name = Name::new(680, "_get_mail_params");
+    pub const __get_mail_template: Name = Name::new(681, "_get_mail_template");
+    pub const __get_mail_template_attachments_data: Name = Name::new(682, "_get_mail_template_attachments_data");
+    pub const __get_main_company: Name = Name::new(683, "_get_main_company");
+    pub const __get_max_email_size: Name = Name::new(684, "_get_max_email_size");
+    pub const __get_message_create_ignore_field_names: Name = Name::new(685, "_get_message_create_ignore_field_names");
+    pub const __get_message_create_valid_field_names: Name = Name::new(686, "_get_message_create_valid_field_names");
+    pub const __get_message_id: Name = Name::new(687, "_get_message_id");
+    pub const __get_method_codes_needing_bank_account: Name = Name::new(688, "_get_method_codes_needing_bank_account");
+    pub const __get_method_codes_using_bank_account: Name = Name::new(689, "_get_method_codes_using_bank_account");
+    pub const __get_model_defaults: Name = Name::new(690, "_get_model_defaults");
+    pub const __get_model_description: Name = Name::new(691, "_get_model_description");
+    pub const __get_money_transfer_services: Name = Name::new(692, "_get_money_transfer_services");
+    pub const __get_most_frequent_account_for_partner: Name = Name::new(693, "_get_most_frequent_account_for_partner");
+    pub const __get_most_frequent_accounts_for_partner: Name = Name::new(694, "_get_most_frequent_accounts_for_partner");
+    pub const __get_move_constraints: Name = Name::new(695, "_get_move_constraints");
+    pub const __get_move_display_name: Name = Name::new(696, "_get_move_display_name");
+    pub const __get_move_hash_domain: Name = Name::new(697, "_get_move_hash_domain");
+    pub const __get_move_lines_to_report: Name = Name::new(698, "_get_move_lines_to_report");
+    pub const __get_move_zip_export_docs: Name = Name::new(699, "_get_move_zip_export_docs");
+    pub const __get_moves_requiring_confirmation: Name = Name::new(700, "_get_moves_requiring_confirmation");
+    pub const __get_name_invoice_report: Name = Name::new(701, "_get_name_invoice_report");
+    pub const __get_name_search_account_types: Name = Name::new(702, "_get_name_search_account_types");
+    pub const __get_new_line_sequence: Name = Name::new(703, "_get_new_line_sequence");
+    pub const __get_next_journal_default_code: Name = Name::new(704, "_get_next_journal_default_code");
+    pub const __get_next_payment_date_in_context: Name = Name::new(705, "_get_next_payment_date_in_context");
+    pub const __get_next_sequence_format: Name = Name::new(706, "_get_next_sequence_format");
+    pub const __get_notify_valid_parameters: Name = Name::new(707, "_get_notify_valid_parameters");
+    pub const __get_outstanding_account: Name = Name::new(708, "_get_outstanding_account");
+    pub const __get_own_attribute_exclusions: Name = Name::new(709, "_get_own_attribute_exclusions");
+    pub const __get_param: Name = Name::new(710, "_get_param");
+    pub const __get_parent_attribute_exclusions: Name = Name::new(711, "_get_parent_attribute_exclusions");
+    pub const __get_partner_credit_warning_exclude_amount: Name = Name::new(712, "_get_partner_credit_warning_exclude_amount");
+    pub const __get_partner_pricelist_multi: Name = Name::new(713, "_get_partner_pricelist_multi");
+    pub const __get_partner_pricelist_multi_filter_hook: Name = Name::new(714, "_get_partner_pricelist_multi_filter_hook");
+    pub const __get_partner_pricelist_multi_search_domain_hook: Name = Name::new(715, "_get_partner_pricelist_multi_search_domain_hook");
+    pub const __get_partners_to_skip_peppol_computation: Name = Name::new(716, "_get_partners_to_skip_peppol_computation");
+    pub const __get_party_node: Name = Name::new(717, "_get_party_node");
+    pub const __get_path: Name = Name::new(718, "_get_path");
+    pub const __get_payment_method_codes_to_exclude: Name = Name::new(719, "_get_payment_method_codes_to_exclude");
+    pub const __get_payment_method_domain: Name = Name::new(720, "_get_payment_method_domain");
+    pub const __get_payment_method_information: Name = Name::new(721, "_get_payment_method_information");
+    pub const __get_pdp_module_info: Name = Name::new(722, "_get_pdp_module_info");
+    pub const __get_peppol_checkbox_addendum_disable_reason: Name = Name::new(723, "_get_peppol_checkbox_addendum_disable_reason");
+    pub const __get_peppol_checkbox_label: Name = Name::new(724, "_get_peppol_checkbox_label");
+    pub const __get_peppol_document_params: Name = Name::new(725, "_get_peppol_document_params");
+    pub const __get_peppol_edi_format: Name = Name::new(726, "_get_peppol_edi_format");
+    pub const __get_peppol_edi_mode: Name = Name::new(727, "_get_peppol_edi_mode");
+    pub const __get_peppol_endpoint_value: Name = Name::new(728, "_get_peppol_endpoint_value");
+    pub const __get_peppol_formats: Name = Name::new(729, "_get_peppol_formats");
+    pub const __get_peppol_partner_want_peppol_message: Name = Name::new(730, "_get_peppol_partner_want_peppol_message");
+    pub const __get_peppol_proxy_endpoint: Name = Name::new(731, "_get_peppol_proxy_endpoint");
+    pub const __get_peppol_proxy_type: Name = Name::new(732, "_get_peppol_proxy_type");
+    pub const __get_peppol_proxy_types: Name = Name::new(733, "_get_peppol_proxy_types");
+    pub const __get_peppol_verification_state: Name = Name::new(734, "_get_peppol_verification_state");
+    pub const __get_peppol_what_is_pdp_message: Name = Name::new(735, "_get_peppol_what_is_pdp_message");
+    pub const __get_peppol_what_is_peppol_alert: Name = Name::new(736, "_get_peppol_what_is_peppol_alert");
+    pub const __get_peppol_what_is_peppol_message: Name = Name::new(737, "_get_peppol_what_is_peppol_message");
+    pub const __get_personal_mail_servers_limit: Name = Name::new(738, "_get_personal_mail_servers_limit");
+    pub const __get_placeholder_mail_attachments_data: Name = Name::new(739, "_get_placeholder_mail_attachments_data");
+    pub const __get_placeholder_mail_template_dynamic_attachments_data: Name = Name::new(740, "_get_placeholder_mail_template_dynamic_attachments_data");
+    pub const __get_plan_domain: Name = Name::new(741, "_get_plan_domain");
+    pub const __get_plan_fnames: Name = Name::new(742, "_get_plan_fnames");
+    pub const __get_portal_access_update_body: Name = Name::new(743, "_get_portal_access_update_body");
+    pub const __get_portal_payment_link: Name = Name::new(744, "_get_portal_payment_link");
+    pub const __get_possible_combinations: Name = Name::new(745, "_get_possible_combinations");
+    pub const __get_prefix_suffix: Name = Name::new(746, "_get_prefix_suffix");
+    pub const __get_price_label_base_str: Name = Name::new(747, "_get_price_label_base_str");
+    pub const __get_price_unit_without_tax: Name = Name::new(748, "_get_price_unit_without_tax");
+    pub const __get_product_accounts: Name = Name::new(749, "_get_product_accounts");
+    pub const __get_product_base_line_currency_rate: Name = Name::new(750, "_get_product_base_line_currency_rate");
+    pub const __get_product_catalog_domain: Name = Name::new(751, "_get_product_catalog_domain");
+    pub const __get_product_catalog_lines_data: Name = Name::new(752, "_get_product_catalog_lines_data");
+    pub const __get_product_price: Name = Name::new(753, "_get_product_price");
+    pub const __get_product_price_and_data: Name = Name::new(754, "_get_product_price_and_data");
+    pub const __get_properties_definition: Name = Name::new(755, "_get_properties_definition");
+    pub const __get_protected_vals: Name = Name::new(756, "_get_protected_vals");
+    pub const __get_proxy_urls: Name = Name::new(757, "_get_proxy_urls");
+    pub const __get_qr_code_base64: Name = Name::new(758, "_get_qr_code_base64");
+    pub const __get_qr_code_generation_params: Name = Name::new(759, "_get_qr_code_generation_params");
+    pub const __get_query_for_condition_value: Name = Name::new(760, "_get_query_for_condition_value");
+    pub const __get_quick_edit_suggestions: Name = Name::new(761, "_get_quick_edit_suggestions");
+    pub const __get_rates: Name = Name::new(762, "_get_rates");
+    pub const __get_readable_fields: Name = Name::new(763, "_get_readable_fields");
+    pub const __get_received_message: Name = Name::new(764, "_get_received_message");
+    pub const __get_recipient_data: Name = Name::new(765, "_get_recipient_data");
+    pub const __get_reconciled_amls: Name = Name::new(766, "_get_reconciled_amls");
+    pub const __get_reconciliation_aml_field_value: Name = Name::new(767, "_get_reconciliation_aml_field_value");
+    pub const __get_records_action: Name = Name::new(768, "_get_records_action");
+    pub const __get_redirect_suggested_company: Name = Name::new(769, "_get_redirect_suggested_company");
+    pub const __get_related_fields_variant_template: Name = Name::new(770, "_get_related_fields_variant_template");
+    pub const __get_rendering_context: Name = Name::new(771, "_get_rendering_context");
+    pub const __get_rendering_context_model: Name = Name::new(772, "_get_rendering_context_model");
+    pub const __get_reply_to: Name = Name::new(773, "_get_reply_to");
+    pub const __get_report: Name = Name::new(774, "_get_report");
+    pub const __get_report_from_name: Name = Name::new(775, "_get_report_from_name");
+    pub const __get_report_values: Name = Name::new(776, "_get_report_values");
+    pub const __get_rounded_base_and_tax_lines: Name = Name::new(777, "_get_rounded_base_and_tax_lines");
+    pub const __get_rules: Name = Name::new(778, "_get_rules");
+    pub const __get_scheduled_delivery_time: Name = Name::new(779, "_get_scheduled_delivery_time");
+    pub const __get_score: Name = Name::new(780, "_get_score");
+    pub const __get_search_domain_share: Name = Name::new(781, "_get_search_domain_share");
+    pub const __get_section_lines: Name = Name::new(782, "_get_section_lines");
+    pub const __get_selected_checkboxes: Name = Name::new(783, "_get_selected_checkboxes");
+    pub const __get_sending_settings: Name = Name::new(784, "_get_sending_settings");
+    pub const __get_sent_message: Name = Name::new(785, "_get_sent_message");
+    pub const __get_sequence_cache: Name = Name::new(786, "_get_sequence_cache");
+    pub const __get_sequence_date_range: Name = Name::new(787, "_get_sequence_date_range");
+    pub const __get_sequence_format_param: Name = Name::new(788, "_get_sequence_format_param");
+    pub const __get_sequence_suffix: Name = Name::new(789, "_get_sequence_suffix");
+    pub const __get_server_url: Name = Name::new(790, "_get_server_url");
+    pub const __get_session_token_fields: Name = Name::new(791, "_get_session_token_fields");
+    pub const __get_signup_invitation_scope: Name = Name::new(792, "_get_signup_invitation_scope");
+    pub const __get_simple_currency_table: Name = Name::new(793, "_get_simple_currency_table");
+    pub const __get_source_from_ref: Name = Name::new(794, "_get_source_from_ref");
+    pub const __get_specific_create_values: Name = Name::new(795, "_get_specific_create_values");
+    pub const __get_splitted_report: Name = Name::new(796, "_get_splitted_report");
+    pub const __get_src_data_b64: Name = Name::new(797, "_get_src_data_b64");
+    pub const __get_src_urls: Name = Name::new(798, "_get_src_urls");
+    pub const __get_starting_sequence: Name = Name::new(799, "_get_starting_sequence");
+    pub const __get_statement_validity: Name = Name::new(800, "_get_statement_validity");
+    pub const __get_stored_translations: Name = Name::new(801, "_get_stored_translations");
+    pub const __get_subscription_data: Name = Name::new(802, "_get_subscription_data");
+    pub const __get_subsection_lines: Name = Name::new(803, "_get_subsection_lines");
+    pub const __get_suggested_invoice_edi_format: Name = Name::new(804, "_get_suggested_invoice_edi_format");
+    pub const __get_suggested_peppol_edi_format: Name = Name::new(805, "_get_suggested_peppol_edi_format");
+    pub const __get_suggested_ubl_cii_edi_format: Name = Name::new(806, "_get_suggested_ubl_cii_edi_format");
+    pub const __get_suitable_journal_ids: Name = Name::new(807, "_get_suitable_journal_ids");
+    pub const __get_sync_stack: Name = Name::new(808, "_get_sync_stack");
+    pub const __get_tags_for_document_type: Name = Name::new(809, "_get_tags_for_document_type");
+    pub const __get_tax_category_code: Name = Name::new(810, "_get_tax_category_code");
+    pub const __get_tax_category_node: Name = Name::new(811, "_get_tax_category_node");
+    pub const __get_tax_details: Name = Name::new(812, "_get_tax_details");
+    pub const __get_tax_exemption_reason: Name = Name::new(813, "_get_tax_exemption_reason");
+    pub const __get_tax_included_unit_price: Name = Name::new(814, "_get_tax_included_unit_price");
+    pub const __get_tax_included_unit_price_from_price: Name = Name::new(815, "_get_tax_included_unit_price_from_price");
+    pub const __get_tax_subtotal_node: Name = Name::new(816, "_get_tax_subtotal_node");
+    pub const __get_tax_total_node: Name = Name::new(817, "_get_tax_total_node");
+    pub const __get_tax_totals_summary: Name = Name::new(818, "_get_tax_totals_summary");
+    pub const __get_to_update_payments: Name = Name::new(819, "_get_to_update_payments");
+    pub const __get_total_amounts_to_pay: Name = Name::new(820, "_get_total_amounts_to_pay");
+    pub const __get_trigger_fields_to_synchronize: Name = Name::new(821, "_get_trigger_fields_to_synchronize");
+    pub const __get_ubl_available_attachments: Name = Name::new(822, "_get_ubl_available_attachments");
+    pub const __get_ubl_cii_edi_format: Name = Name::new(823, "_get_ubl_cii_edi_format");
+    pub const __get_ubl_cii_formats: Name = Name::new(824, "_get_ubl_cii_formats");
+    pub const __get_ubl_cii_formats_by_country: Name = Name::new(825, "_get_ubl_cii_formats_by_country");
+    pub const __get_ubl_cii_formats_info: Name = Name::new(826, "_get_ubl_cii_formats_info");
+    pub const __get_unbalanced_moves: Name = Name::new(827, "_get_unbalanced_moves");
+    pub const __get_unece_code: Name = Name::new(828, "_get_unece_code");
+    pub const __get_unlink_logger_message: Name = Name::new(829, "_get_unlink_logger_message");
+    pub const __get_uom_unece_code: Name = Name::new(830, "_get_uom_unece_code");
+    pub const __get_used_account_ids: Name = Name::new(831, "_get_used_account_ids");
+    pub const __get_user_fiscal_lock_date: Name = Name::new(832, "_get_user_fiscal_lock_date");
+    pub const __get_user_lock_date: Name = Name::new(833, "_get_user_lock_date");
+    pub const __get_user_type_groups: Name = Name::new(834, "_get_user_type_groups");
+    pub const __get_valid_journal_types: Name = Name::new(835, "_get_valid_journal_types");
+    pub const __get_valid_liquidity_accounts: Name = Name::new(836, "_get_valid_liquidity_accounts");
+    pub const __get_valid_payment_account_types: Name = Name::new(837, "_get_valid_payment_account_types");
+    pub const __get_variant_for_combination: Name = Name::new(838, "_get_variant_for_combination");
+    pub const __get_variant_id_for_combination: Name = Name::new(839, "_get_variant_id_for_combination");
+    pub const __get_vat_required_valid: Name = Name::new(840, "_get_vat_required_valid");
+    pub const __get_view: Name = Name::new(841, "_get_view");
+    pub const __get_view_group_hierarchy: Name = Name::new(842, "_get_view_group_hierarchy");
+    pub const __get_violated_lock_dates: Name = Name::new(843, "_get_violated_lock_dates");
+    pub const __get_violated_soft_lock_date: Name = Name::new(844, "_get_violated_soft_lock_date");
+    pub const __get_volume_uom_id_from_ir_config_parameter: Name = Name::new(845, "_get_volume_uom_id_from_ir_config_parameter");
+    pub const __get_volume_uom_name_from_ir_config_parameter: Name = Name::new(846, "_get_volume_uom_name_from_ir_config_parameter");
+    pub const __get_weight_uom_id_from_ir_config_parameter: Name = Name::new(847, "_get_weight_uom_id_from_ir_config_parameter");
+    pub const __get_weight_uom_name_from_ir_config_parameter: Name = Name::new(848, "_get_weight_uom_name_from_ir_config_parameter");
+    pub const __get_widget: Name = Name::new(849, "_get_widget");
+    pub const __get_wizard_values_from_batch: Name = Name::new(850, "_get_wizard_values_from_batch");
+    pub const __group_files_data_into_groups_of_mixed_types: Name = Name::new(851, "_group_files_data_into_groups_of_mixed_types");
+    pub const __group_lines_by_tax: Name = Name::new(852, "_group_lines_by_tax");
+    pub const __guess_chart_template: Name = Name::new(853, "_guess_chart_template");
+    pub const __handle_merge_pdfs_error: Name = Name::new(854, "_handle_merge_pdfs_error");
+    pub const __has_cycle: Name = Name::new(855, "_has_cycle");
+    pub const __has_field_access: Name = Name::new(856, "_has_field_access");
+    pub const __has_group: Name = Name::new(857, "_has_group");
+    pub const __has_lines_grouped: Name = Name::new(858, "_has_lines_grouped");
+    pub const __has_unsafe_expression: Name = Name::new(859, "_has_unsafe_expression");
+    pub const __has_unsafe_expression_template_inline_template: Name = Name::new(860, "_has_unsafe_expression_template_inline_template");
+    pub const __has_unsafe_expression_template_qweb: Name = Name::new(861, "_has_unsafe_expression_template_qweb");
+    pub const __hash_moves: Name = Name::new(862, "_hash_moves");
+    pub const __hook_compute_is_used: Name = Name::new(863, "_hook_compute_is_used");
+    pub const __hook_if_errors: Name = Name::new(864, "_hook_if_errors");
+    pub const __hook_if_success: Name = Name::new(865, "_hook_if_success");
+    pub const __hook_invoice_document_after_pdf_report_render: Name = Name::new(866, "_hook_invoice_document_after_pdf_report_render");
+    pub const __hook_invoice_document_before_pdf_report_render: Name = Name::new(867, "_hook_invoice_document_before_pdf_report_render");
+    pub const __ids: Name = Name::new(868, "_ids");
+    pub const __ids2str: Name = Name::new(869, "_ids2str");
+    pub const __import_base_line_extra_tax_data: Name = Name::new(870, "_import_base_line_extra_tax_data");
+    pub const __inaccessible_comodel_records: Name = Name::new(871, "_inaccessible_comodel_records");
+    pub const __increase_rank: Name = Name::new(872, "_increase_rank");
+    pub const __index: Name = Name::new(873, "_index");
+    pub const __inherit_children: Name = Name::new(874, "_inherit_children");
+    pub const __inherits: Name = Name::new(875, "_inherits");
+    pub const __init: Name = Name::new(876, "_init");
+    pub const __init_column: Name = Name::new(877, "_init_column");
+    pub const __init_invoice_export_values: Name = Name::new(878, "_init_invoice_export_values");
+    pub const __init_modules: Name = Name::new(879, "_init_modules");
+    pub const __init_payments: Name = Name::new(880, "_init_payments");
+    pub const __insert_cache: Name = Name::new(881, "_insert_cache");
+    pub const __insert_followers: Name = Name::new(882, "_insert_followers");
+    pub const __installed: Name = Name::new(883, "_installed");
+    pub const __internal_description_domain_raw: Name = Name::new(884, "_internal_description_domain_raw");
+    pub const __invalidate_affected_user_lock_dates: Name = Name::new(885, "_invalidate_affected_user_lock_dates");
+    pub const __invalidate_documents: Name = Name::new(886, "_invalidate_documents");
+    pub const __invalidation_flags: Name = Name::new(887, "_invalidation_flags");
+    pub const __inverse_amount_currency: Name = Name::new(888, "_inverse_amount_currency");
+    pub const __inverse_analytic_distribution: Name = Name::new(889, "_inverse_analytic_distribution");
+    pub const __inverse_name: Name = Name::new(890, "_inverse_name");
+    pub const __inverse_partner_id: Name = Name::new(891, "_inverse_partner_id");
+    pub const __inverse_payment_reference: Name = Name::new(892, "_inverse_payment_reference");
+    pub const __invoice_constraints_cen_en16931_ubl: Name = Name::new(893, "_invoice_constraints_cen_en16931_ubl");
+    pub const __invoice_constraints_common: Name = Name::new(894, "_invoice_constraints_common");
+    pub const __invoice_constraints_peppol_en16931_ubl: Name = Name::new(895, "_invoice_constraints_peppol_en16931_ubl");
+    pub const __invoice_paid_hook: Name = Name::new(896, "_invoice_paid_hook");
+    pub const __is_action_report_available: Name = Name::new(897, "_is_action_report_available");
+    pub const __is_an_ordinary_table: Name = Name::new(898, "_is_an_ordinary_table");
+    pub const __is_applicable_for: Name = Name::new(899, "_is_applicable_for");
+    pub const __is_applicable_to_company: Name = Name::new(900, "_is_applicable_to_company");
+    pub const __is_applicable_to_move: Name = Name::new(901, "_is_applicable_to_move");
+    pub const __is_cocontractant_fiscal_position: Name = Name::new(902, "_is_cocontractant_fiscal_position");
+    pub const __is_combination_possible: Name = Name::new(903, "_is_combination_possible");
+    pub const __is_combination_possible_by_config: Name = Name::new(904, "_is_combination_possible_by_config");
+    pub const __is_configurable: Name = Name::new(905, "_is_configurable");
+    pub const __is_customer_behind_chorus_pro: Name = Name::new(906, "_is_customer_behind_chorus_pro");
+    pub const __is_document: Name = Name::new(907, "_is_document");
+    pub const __is_document_allowance_charge: Name = Name::new(908, "_is_document_allowance_charge");
+    pub const __is_eligible_for_early_payment_discount: Name = Name::new(909, "_is_eligible_for_early_payment_discount");
+    pub const __is_end_of_seq_chain: Name = Name::new(910, "_is_end_of_seq_chain");
+    pub const __is_exportable_as_self_invoice: Name = Name::new(911, "_is_exportable_as_self_invoice");
+    pub const __is_expression_allowed: Name = Name::new(912, "_is_expression_allowed");
+    pub const __is_feature_enabled: Name = Name::new(913, "_is_feature_enabled");
+    pub const __is_from_single_value_line: Name = Name::new(914, "_is_from_single_value_line");
+    pub const __is_install: Name = Name::new(915, "_is_install");
+    pub const __is_internal: Name = Name::new(916, "_is_internal");
+    pub const __is_invoice_report: Name = Name::new(917, "_is_invoice_report");
+    pub const __is_last_from_seq_chain: Name = Name::new(918, "_is_last_from_seq_chain");
+    pub const __is_line_in_section: Name = Name::new(919, "_is_line_in_section");
+    pub const __is_move_restricted: Name = Name::new(920, "_is_move_restricted");
+    pub const __is_notification_scheduled: Name = Name::new(921, "_is_notification_scheduled");
+    pub const __is_payment_method_available: Name = Name::new(922, "_is_payment_method_available");
+    pub const __is_portal: Name = Name::new(923, "_is_portal");
+    pub const __is_protected_by_audit_trail: Name = Name::new(924, "_is_protected_by_audit_trail");
+    pub const __is_public: Name = Name::new(925, "_is_public");
+    pub const __is_readonly: Name = Name::new(926, "_is_readonly");
+    pub const __is_ready_to_be_sent: Name = Name::new(927, "_is_ready_to_be_sent");
+    pub const __is_remote_source: Name = Name::new(928, "_is_remote_source");
+    pub const __is_restricted: Name = Name::new(929, "_is_restricted");
+    pub const __is_superuser: Name = Name::new(930, "_is_superuser");
+    pub const __is_thread_message: Name = Name::new(931, "_is_thread_message");
+    pub const __is_thread_message_visible: Name = Name::new(932, "_is_thread_message_visible");
+    pub const __is_user_able_to_review: Name = Name::new(933, "_is_user_able_to_review");
+    pub const __is_valid_address: Name = Name::new(934, "_is_valid_address");
+    pub const __is_xml_embedded_in_pdf: Name = Name::new(935, "_is_xml_embedded_in_pdf");
+    pub const __joins: Name = Name::new(936, "_joins");
+    pub const __lang: Name = Name::new(937, "_lang");
+    pub const __lang_get: Name = Name::new(938, "_lang_get");
+    pub const __line_nodes_filter_base_lines: Name = Name::new(939, "_line_nodes_filter_base_lines");
+    pub const __link_invoice_documents: Name = Name::new(940, "_link_invoice_documents");
+    pub const __link_to_node: Name = Name::new(941, "_link_to_node");
+    pub const __links_to_nodes: Name = Name::new(942, "_links_to_nodes");
+    pub const __load_module_terms: Name = Name::new(943, "_load_module_terms");
+    pub const __load_precommit_update_opening_move: Name = Name::new(944, "_load_precommit_update_opening_move");
+    pub const __load_records: Name = Name::new(945, "_load_records");
+    pub const __lock: Name = Name::new(946, "_lock");
+    pub const __locked_increment: Name = Name::new(947, "_locked_increment");
+    pub const __log_message_on_linked_documents: Name = Name::new(948, "_log_message_on_linked_documents");
+    pub const __log_received_message: Name = Name::new(949, "_log_received_message");
+    pub const __log_sent_message: Name = Name::new(950, "_log_sent_message");
+    pub const __log_verification_state_update: Name = Name::new(951, "_log_verification_state_update");
+    pub const __mail_flat_thread: Name = Name::new(952, "_mail_flat_thread");
+    pub const __mail_get_alias_domains: Name = Name::new(953, "_mail_get_alias_domains");
+    pub const __mail_get_companies: Name = Name::new(954, "_mail_get_companies");
+    pub const __mail_get_company_field: Name = Name::new(955, "_mail_get_company_field");
+    pub const __mail_get_customer: Name = Name::new(956, "_mail_get_customer");
+    pub const __mail_get_operation_for_mail_message_operation: Name = Name::new(957, "_mail_get_operation_for_mail_message_operation");
+    pub const __mail_get_partner_fields: Name = Name::new(958, "_mail_get_partner_fields");
+    pub const __mail_get_partners: Name = Name::new(959, "_mail_get_partners");
+    pub const __mail_get_primary_email: Name = Name::new(960, "_mail_get_primary_email");
+    pub const __mail_get_primary_email_field: Name = Name::new(961, "_mail_get_primary_email_field");
+    pub const __mail_group_by_operation_for_mail_message_operation: Name = Name::new(962, "_mail_group_by_operation_for_mail_message_operation");
+    pub const __mail_post_token_field: Name = Name::new(963, "_mail_post_token_field");
+    pub const __mail_template_default_values: Name = Name::new(964, "_mail_template_default_values");
+    pub const __mail_thread_customer: Name = Name::new(965, "_mail_thread_customer");
+    pub const __mail_track: Name = Name::new(966, "_mail_track");
+    pub const __mail_track_get_field_sequence: Name = Name::new(967, "_mail_track_get_field_sequence");
+    pub const __mail_track_order_fields: Name = Name::new(968, "_mail_track_order_fields");
+    pub const __make_access_error: Name = Name::new(969, "_make_access_error");
+    pub const __make_regex_non_capturing: Name = Name::new(970, "_make_regex_non_capturing");
+    pub const __make_request: Name = Name::new(971, "_make_request");
+    pub const __map: Name = Name::new(972, "_map");
+    pub const __mapping: Name = Name::new(973, "_mapping");
+    pub const __maps: Name = Name::new(974, "_maps");
+    pub const __match_from_filter: Name = Name::new(975, "_match_from_filter");
+    pub const __merge_distribution: Name = Name::new(976, "_merge_distribution");
+    pub const __merge_pdfs: Name = Name::new(977, "_merge_pdfs");
+    pub const __merge_tax_details: Name = Name::new(978, "_merge_tax_details");
+    pub const __message_add_default_recipients: Name = Name::new(979, "_message_add_default_recipients");
+    pub const __message_add_suggested_recipients: Name = Name::new(980, "_message_add_suggested_recipients");
+    pub const __message_auto_subscribe: Name = Name::new(981, "_message_auto_subscribe");
+    pub const __message_auto_subscribe_followers: Name = Name::new(982, "_message_auto_subscribe_followers");
+    pub const __message_auto_subscribe_notify: Name = Name::new(983, "_message_auto_subscribe_notify");
+    pub const __message_compute_author: Name = Name::new(984, "_message_compute_author");
+    pub const __message_compute_parent_id: Name = Name::new(985, "_message_compute_parent_id");
+    pub const __message_compute_real_author: Name = Name::new(986, "_message_compute_real_author");
+    pub const __message_compute_subject: Name = Name::new(987, "_message_compute_subject");
+    pub const __message_create: Name = Name::new(988, "_message_create");
+    pub const __message_get_default_recipients: Name = Name::new(989, "_message_get_default_recipients");
+    pub const __message_get_suggested_recipients_batch: Name = Name::new(990, "_message_get_suggested_recipients_batch");
+    pub const __message_log: Name = Name::new(991, "_message_log");
+    pub const __message_log_batch: Name = Name::new(992, "_message_log_batch");
+    pub const __message_log_repartition_lines: Name = Name::new(993, "_message_log_repartition_lines");
+    pub const __message_notifications_to_store: Name = Name::new(994, "_message_notifications_to_store");
+    pub const __message_post_after_hook: Name = Name::new(995, "_message_post_after_hook");
+    pub const __message_set_main_attachment_id: Name = Name::new(996, "_message_set_main_attachment_id");
+    pub const __message_subscribe: Name = Name::new(997, "_message_subscribe");
+    pub const __message_track: Name = Name::new(998, "_message_track");
+    pub const __message_track_post_template: Name = Name::new(999, "_message_track_post_template");
+    pub const __migrate_remote_to_local: Name = Name::new(1000, "_migrate_remote_to_local");
+    pub const __min_display_digits: Name = Name::new(1001, "_min_display_digits");
+    pub const __modifiying_distribution_values: Name = Name::new(1002, "_modifiying_distribution_values");
+    pub const __modify_default_reverse_values: Name = Name::new(1003, "_modify_default_reverse_values");
+    pub const __module: Name = Name::new(1004, "_module");
+    pub const __must_check_constrains_date_sequence: Name = Name::new(1005, "_must_check_constrains_date_sequence");
+    pub const __name: Name = Name::new(1006, "_name");
+    pub const __need_cancel_request: Name = Name::new(1007, "_need_cancel_request");
+    pub const __need_party_tax_scheme_nodes: Name = Name::new(1008, "_need_party_tax_scheme_nodes");
+    pub const __need_ubl_cii_xml: Name = Name::new(1009, "_need_ubl_cii_xml");
+    pub const __needs_ubl_postprocessing: Name = Name::new(1010, "_needs_ubl_postprocessing");
+    pub const __negate: Name = Name::new(1011, "_negate");
+    pub const __next: Name = Name::new(1012, "_next");
+    pub const __next_do: Name = Name::new(1013, "_next_do");
+    pub const __normalize_target_factors: Name = Name::new(1014, "_normalize_target_factors");
+    pub const __notify_by_email_get_base_mail_values: Name = Name::new(1015, "_notify_by_email_get_base_mail_values");
+    pub const __notify_by_email_get_base_notification_values: Name = Name::new(1016, "_notify_by_email_get_base_notification_values");
+    pub const __notify_by_email_get_final_mail_values: Name = Name::new(1017, "_notify_by_email_get_final_mail_values");
+    pub const __notify_by_email_get_headers: Name = Name::new(1018, "_notify_by_email_get_headers");
+    pub const __notify_by_email_prepare_rendering_context: Name = Name::new(1019, "_notify_by_email_prepare_rendering_context");
+    pub const __notify_by_email_render_layout: Name = Name::new(1020, "_notify_by_email_render_layout");
+    pub const __notify_by_web_push_prepare_payload: Name = Name::new(1021, "_notify_by_web_push_prepare_payload");
+    pub const __notify_einvoices_received: Name = Name::new(1022, "_notify_einvoices_received");
+    pub const __notify_get_action_link: Name = Name::new(1023, "_notify_get_action_link");
+    pub const __notify_get_classified_recipients_iterator: Name = Name::new(1024, "_notify_get_classified_recipients_iterator");
+    pub const __notify_get_recipients: Name = Name::new(1025, "_notify_get_recipients");
+    pub const __notify_get_recipients_classify: Name = Name::new(1026, "_notify_get_recipients_classify");
+    pub const __notify_get_recipients_for_extra_notifications: Name = Name::new(1027, "_notify_get_recipients_for_extra_notifications");
+    pub const __notify_get_recipients_groups: Name = Name::new(1028, "_notify_get_recipients_groups");
+    pub const __notify_get_recipients_groups_fillup: Name = Name::new(1029, "_notify_get_recipients_groups_fillup");
+    pub const __notify_get_reply_to: Name = Name::new(1030, "_notify_get_reply_to");
+    pub const __notify_get_reply_to_batch: Name = Name::new(1031, "_notify_get_reply_to_batch");
+    pub const __notify_get_reply_to_formatted_email: Name = Name::new(1032, "_notify_get_reply_to_formatted_email");
+    pub const __notify_invoice_subscribers: Name = Name::new(1033, "_notify_invoice_subscribers");
+    pub const __notify_message_notification_update: Name = Name::new(1034, "_notify_message_notification_update");
+    pub const __notify_security_setting_update: Name = Name::new(1035, "_notify_security_setting_update");
+    pub const __notify_security_setting_update_prepare_values: Name = Name::new(1036, "_notify_security_setting_update_prepare_values");
+    pub const __notify_thread: Name = Name::new(1037, "_notify_thread");
+    pub const __notify_thread_by_email: Name = Name::new(1038, "_notify_thread_by_email");
+    pub const __notify_thread_by_inbox: Name = Name::new(1039, "_notify_thread_by_inbox");
+    pub const __notify_thread_by_sms: Name = Name::new(1040, "_notify_thread_by_sms");
+    pub const __notify_thread_by_web_push: Name = Name::new(1041, "_notify_thread_by_web_push");
+    pub const __notify_thread_with_out_of_office: Name = Name::new(1042, "_notify_thread_with_out_of_office");
+    pub const __notify_thread_with_out_of_office_get_additional_users: Name = Name::new(1043, "_notify_thread_with_out_of_office_get_additional_users");
+    pub const __onchange_code: Name = Name::new(1044, "_onchange_code");
+    pub const __onchange_methods: Name = Name::new(1045, "_onchange_methods");
+    pub const __only_active: Name = Name::new(1046, "_only_active");
+    pub const __opt_level: Name = Name::new(1047, "_opt_level");
+    pub const __optimize: Name = Name::new(1048, "_optimize");
+    pub const __optimize_field_search_method: Name = Name::new(1049, "_optimize_field_search_method");
+    pub const __optimize_reconciliation_plan: Name = Name::new(1050, "_optimize_reconciliation_plan");
+    pub const __optimize_step: Name = Name::new(1051, "_optimize_step");
+    pub const __order: Name = Name::new(1052, "_order");
+    pub const __order_accounts_by_frequency_for_partner: Name = Name::new(1053, "_order_accounts_by_frequency_for_partner");
+    pub const __order_field_to_sql: Name = Name::new(1054, "_order_field_to_sql");
+    pub const __order_groupby: Name = Name::new(1055, "_order_groupby");
+    pub const __order_to_sql: Name = Name::new(1056, "_order_to_sql");
+    pub const __ordinary_tables: Name = Name::new(1057, "_ordinary_tables");
+    pub const __origin: Name = Name::new(1058, "_origin");
+    pub const __overwrite_margins: Name = Name::new(1059, "_overwrite_margins");
+    pub const __parent_name: Name = Name::new(1060, "_parent_name");
+    pub const __parent_store: Name = Name::new(1061, "_parent_store");
+    pub const __parent_store_compute: Name = Name::new(1062, "_parent_store_compute");
+    pub const __parse_flush_fnames: Name = Name::new(1063, "_parse_flush_fnames");
+    pub const __parse_partner_to: Name = Name::new(1064, "_parse_partner_to");
+    pub const __parse_scheduled_datetime: Name = Name::new(1065, "_parse_scheduled_datetime");
+    pub const __partition_base_lines_taxes: Name = Name::new(1066, "_partition_base_lines_taxes");
+    pub const __partner_find_from_emails: Name = Name::new(1067, "_partner_find_from_emails");
+    pub const __partner_find_from_emails_single: Name = Name::new(1068, "_partner_find_from_emails_single");
+    pub const __patch_view: Name = Name::new(1069, "_patch_view");
+    pub const __peppol_fill_participant_supported_documents: Name = Name::new(1070, "_peppol_fill_participant_supported_documents");
+    pub const __peppol_is_french_company: Name = Name::new(1071, "_peppol_is_french_company");
+    pub const __peppol_lookup_participant_formats_accepted: Name = Name::new(1072, "_peppol_lookup_participant_formats_accepted");
+    pub const __peppol_send_response: Name = Name::new(1073, "_peppol_send_response");
+    pub const __personalize_outgoing_body: Name = Name::new(1074, "_personalize_outgoing_body");
+    pub const __phone_format: Name = Name::new(1075, "_phone_format");
+    pub const __portal_ensure_token: Name = Name::new(1076, "_portal_ensure_token");
+    pub const __post: Name = Name::new(1077, "_post");
+    pub const __post_init_queue: Name = Name::new(1078, "_post_init_queue");
+    pub const __post_payments: Name = Name::new(1079, "_post_payments");
+    pub const __post_process: Name = Name::new(1080, "_post_process");
+    pub const __post_processing_att: Name = Name::new(1081, "_post_processing_att");
+    pub const __postprocess_contents: Name = Name::new(1082, "_postprocess_contents");
+    pub const __postprocess_invoice_ubl_xml: Name = Name::new(1083, "_postprocess_invoice_ubl_xml");
+    pub const __postprocess_view: Name = Name::new(1084, "_postprocess_view");
+    pub const __pre_render_qweb_pdf: Name = Name::new(1085, "_pre_render_qweb_pdf");
+    pub const __prefetch_ids: Name = Name::new(1086, "_prefetch_ids");
+    pub const __prepare_access_token: Name = Name::new(1087, "_prepare_access_token");
+    pub const __prepare_analytic_distribution_line: Name = Name::new(1088, "_prepare_analytic_distribution_line");
+    pub const __prepare_analytic_lines: Name = Name::new(1089, "_prepare_analytic_lines");
+    pub const __prepare_anchor: Name = Name::new(1090, "_prepare_anchor");
+    pub const __prepare_base_line_for_taxes_computation: Name = Name::new(1091, "_prepare_base_line_for_taxes_computation");
+    pub const __prepare_base_line_grouping_key: Name = Name::new(1092, "_prepare_base_line_grouping_key");
+    pub const __prepare_base_line_tax_repartition_grouping_key: Name = Name::new(1093, "_prepare_base_line_tax_repartition_grouping_key");
+    pub const __prepare_cash_basis_base_line_vals: Name = Name::new(1094, "_prepare_cash_basis_base_line_vals");
+    pub const __prepare_cash_basis_counterpart_base_line_vals: Name = Name::new(1095, "_prepare_cash_basis_counterpart_base_line_vals");
+    pub const __prepare_cash_basis_counterpart_tax_line_vals: Name = Name::new(1096, "_prepare_cash_basis_counterpart_tax_line_vals");
+    pub const __prepare_cash_basis_tax_line_vals: Name = Name::new(1097, "_prepare_cash_basis_tax_line_vals");
+    pub const __prepare_cash_rounding_base_line_for_taxes_computation: Name = Name::new(1098, "_prepare_cash_rounding_base_line_for_taxes_computation");
+    pub const __prepare_default_reversal: Name = Name::new(1099, "_prepare_default_reversal");
+    pub const __prepare_display_address: Name = Name::new(1100, "_prepare_display_address");
+    pub const __prepare_edi_vals_to_export: Name = Name::new(1101, "_prepare_edi_vals_to_export");
+    pub const __prepare_environment: Name = Name::new(1102, "_prepare_environment");
+    pub const __prepare_epd_base_line_for_taxes_computation: Name = Name::new(1103, "_prepare_epd_base_line_for_taxes_computation");
+    pub const __prepare_epd_base_lines_for_taxes_computation_from_base_lines: Name = Name::new(1104, "_prepare_epd_base_lines_for_taxes_computation_from_base_lines");
+    pub const __prepare_exchange_difference_move_vals: Name = Name::new(1105, "_prepare_exchange_difference_move_vals");
+    pub const __prepare_html: Name = Name::new(1106, "_prepare_html");
+    pub const __prepare_invoice_aggregated_taxes: Name = Name::new(1107, "_prepare_invoice_aggregated_taxes");
+    pub const __prepare_invoice_pdf_report: Name = Name::new(1108, "_prepare_invoice_pdf_report");
+    pub const __prepare_invoice_proforma_pdf_report: Name = Name::new(1109, "_prepare_invoice_proforma_pdf_report");
+    pub const __prepare_local_attachments: Name = Name::new(1110, "_prepare_local_attachments");
+    pub const __prepare_move_counterpart_lines: Name = Name::new(1111, "_prepare_move_counterpart_lines");
+    pub const __prepare_move_line_default_vals: Name = Name::new(1112, "_prepare_move_line_default_vals");
+    pub const __prepare_move_line_residual_amounts: Name = Name::new(1113, "_prepare_move_line_residual_amounts");
+    pub const __prepare_move_lines_per_type: Name = Name::new(1114, "_prepare_move_lines_per_type");
+    pub const __prepare_move_liquidity_lines: Name = Name::new(1115, "_prepare_move_liquidity_lines");
+    pub const __prepare_move_withholding_lines: Name = Name::new(1116, "_prepare_move_withholding_lines");
+    pub const __prepare_non_deductible_base_line_for_taxes_computation: Name = Name::new(1117, "_prepare_non_deductible_base_line_for_taxes_computation");
+    pub const __prepare_non_deductible_base_lines_for_taxes_computation_from_base_lines: Name = Name::new(1118, "_prepare_non_deductible_base_lines_for_taxes_computation_from_base_lines");
+    pub const __prepare_outgoing_body: Name = Name::new(1119, "_prepare_outgoing_body");
+    pub const __prepare_outgoing_list: Name = Name::new(1120, "_prepare_outgoing_list");
+    pub const __prepare_payment_transaction_vals: Name = Name::new(1121, "_prepare_payment_transaction_vals");
+    pub const __prepare_pdf_report_attachment_vals_list: Name = Name::new(1122, "_prepare_pdf_report_attachment_vals_list");
+    pub const __prepare_product_base_line_for_taxes_computation: Name = Name::new(1123, "_prepare_product_base_line_for_taxes_computation");
+    pub const __prepare_query_params: Name = Name::new(1124, "_prepare_query_params");
+    pub const __prepare_reconciliation_amls: Name = Name::new(1125, "_prepare_reconciliation_amls");
+    pub const __prepare_reconciliation_plan: Name = Name::new(1126, "_prepare_reconciliation_plan");
+    pub const __prepare_reconciliation_single_partial: Name = Name::new(1127, "_prepare_reconciliation_single_partial");
+    pub const __prepare_sellers: Name = Name::new(1128, "_prepare_sellers");
+    pub const __prepare_snailmail_letter_values: Name = Name::new(1129, "_prepare_snailmail_letter_values");
+    pub const __prepare_tax_line_for_taxes_computation: Name = Name::new(1130, "_prepare_tax_line_for_taxes_computation");
+    pub const __prepare_tax_line_repartition_grouping_key: Name = Name::new(1131, "_prepare_tax_line_repartition_grouping_key");
+    pub const __prepare_tax_lines: Name = Name::new(1132, "_prepare_tax_lines");
+    pub const __prepare_tax_lines_for_taxes_computation: Name = Name::new(1133, "_prepare_tax_lines_for_taxes_computation");
+    pub const __prepare_tooltip: Name = Name::new(1134, "_prepare_tooltip");
+    pub const __prepare_url: Name = Name::new(1135, "_prepare_url");
+    pub const __preprocess_base_lines: Name = Name::new(1136, "_preprocess_base_lines");
+    pub const __price_compute: Name = Name::new(1137, "_price_compute");
+    pub const __process_attachments_for_post: Name = Name::new(1138, "_process_attachments_for_post");
+    pub const __process_attachments_for_template_post: Name = Name::new(1139, "_process_attachments_for_template_post");
+    pub const __process_scheduled_date: Name = Name::new(1140, "_process_scheduled_date");
+    pub const __propagate_extra_taxes_base: Name = Name::new(1141, "_propagate_extra_taxes_base");
+    pub const __raise: Name = Name::new(1142, "_raise");
+    pub const __raise_danger_alerts: Name = Name::new(1143, "_raise_danger_alerts");
+    pub const __raise_for_invalid_parameters: Name = Name::new(1144, "_raise_for_invalid_parameters");
+    pub const __raise_view_error: Name = Name::new(1145, "_raise_view_error");
+    pub const __read_format: Name = Name::new(1146, "_read_format");
+    pub const __read_group: Name = Name::new(1147, "_read_group");
+    pub const __read_group_empty_value: Name = Name::new(1148, "_read_group_empty_value");
+    pub const __read_group_groupby: Name = Name::new(1149, "_read_group_groupby");
+    pub const __read_group_groupby_properties: Name = Name::new(1150, "_read_group_groupby_properties");
+    pub const __read_group_having: Name = Name::new(1151, "_read_group_having");
+    pub const __read_group_orderby: Name = Name::new(1152, "_read_group_orderby");
+    pub const __read_group_postprocess_aggregate: Name = Name::new(1153, "_read_group_postprocess_aggregate");
+    pub const __read_group_postprocess_groupby: Name = Name::new(1154, "_read_group_postprocess_groupby");
+    pub const __read_group_select: Name = Name::new(1155, "_read_group_select");
+    pub const __rec_name: Name = Name::new(1156, "_rec_name");
+    pub const __rec_names_search: Name = Name::new(1157, "_rec_names_search");
+    pub const __recompute_cash_rounding_lines: Name = Name::new(1158, "_recompute_cash_rounding_lines");
+    pub const __reconcile_marked: Name = Name::new(1159, "_reconcile_marked");
+    pub const __reconcile_payments: Name = Name::new(1160, "_reconcile_payments");
+    pub const __reconcile_plan: Name = Name::new(1161, "_reconcile_plan");
+    pub const __reconcile_plan_with_sync: Name = Name::new(1162, "_reconcile_plan_with_sync");
+    pub const __reconcile_post_hook: Name = Name::new(1163, "_reconcile_post_hook");
+    pub const __reconcile_pre_hook: Name = Name::new(1164, "_reconcile_pre_hook");
+    pub const __reconcile_reversed_moves: Name = Name::new(1165, "_reconcile_reversed_moves");
+    pub const __reconciled_by_number: Name = Name::new(1166, "_reconciled_by_number");
+    pub const __reconciled_lines: Name = Name::new(1167, "_reconciled_lines");
+    pub const __record_by_message: Name = Name::new(1168, "_record_by_message");
+    pub const __records_by_model_name: Name = Name::new(1169, "_records_by_model_name");
+    pub const __reduce_base_lines_with_grouping_function: Name = Name::new(1170, "_reduce_base_lines_with_grouping_function");
+    pub const __reflect_relation: Name = Name::new(1171, "_reflect_relation");
+    pub const __refunds_origin_required: Name = Name::new(1172, "_refunds_origin_required");
+    pub const __related_analytic_distribution: Name = Name::new(1173, "_related_analytic_distribution");
+    pub const __remove_display_name: Name = Name::new(1174, "_remove_display_name");
+    pub const __render: Name = Name::new(1175, "_render");
+    pub const __render_encapsulate: Name = Name::new(1176, "_render_encapsulate");
+    pub const __render_eval_context: Name = Name::new(1177, "_render_eval_context");
+    pub const __render_field: Name = Name::new(1178, "_render_field");
+    pub const __render_iterall: Name = Name::new(1179, "_render_iterall");
+    pub const __render_lang: Name = Name::new(1180, "_render_lang");
+    pub const __render_qweb_html: Name = Name::new(1181, "_render_qweb_html");
+    pub const __render_qweb_pdf: Name = Name::new(1182, "_render_qweb_pdf");
+    pub const __render_qweb_pdf_prepare_streams: Name = Name::new(1183, "_render_qweb_pdf_prepare_streams");
+    pub const __render_template: Name = Name::new(1184, "_render_template");
+    pub const __render_template_get_valid_options: Name = Name::new(1185, "_render_template_get_valid_options");
+    pub const __render_template_inline_template: Name = Name::new(1186, "_render_template_inline_template");
+    pub const __render_template_inline_template_regex: Name = Name::new(1187, "_render_template_inline_template_regex");
+    pub const __render_template_postprocess: Name = Name::new(1188, "_render_template_postprocess");
+    pub const __render_template_qweb: Name = Name::new(1189, "_render_template_qweb");
+    pub const __render_template_qweb_regex: Name = Name::new(1190, "_render_template_qweb_regex");
+    pub const __render_template_qweb_view: Name = Name::new(1191, "_render_template_qweb_view");
+    pub const __replace_local_links: Name = Name::new(1192, "_replace_local_links");
+    pub const __reverse_moves: Name = Name::new(1193, "_reverse_moves");
+    pub const __reverse_quantity_base_line_extra_tax_data: Name = Name::new(1194, "_reverse_quantity_base_line_extra_tax_data");
+    pub const __round_analytic_distribution_line: Name = Name::new(1195, "_round_analytic_distribution_line");
+    pub const __round_base_lines_tax_details: Name = Name::new(1196, "_round_base_lines_tax_details");
+    pub const __round_raw_gross_total_excluded_and_discount: Name = Name::new(1197, "_round_raw_gross_total_excluded_and_discount");
+    pub const __round_raw_total_excluded: Name = Name::new(1198, "_round_raw_total_excluded");
+    pub const __round_tax_details_base_lines: Name = Name::new(1199, "_round_tax_details_base_lines");
+    pub const __round_tax_details_tax_amounts: Name = Name::new(1200, "_round_tax_details_tax_amounts");
+    pub const __round_tax_details_tax_amounts_from_tax_lines: Name = Name::new(1201, "_round_tax_details_tax_amounts_from_tax_lines");
+    pub const __routing_create_bounce_email: Name = Name::new(1202, "_routing_create_bounce_email");
+    pub const __routing_warn: Name = Name::new(1203, "_routing_warn");
+    pub const __run_vat_checks: Name = Name::new(1204, "_run_vat_checks");
+    pub const __run_wkhtmltopdf: Name = Name::new(1205, "_run_wkhtmltopdf");
+    pub const __sanitize_alias_name: Name = Name::new(1206, "_sanitize_alias_name");
+    pub const __sanitize_configuration: Name = Name::new(1207, "_sanitize_configuration");
+    pub const __sanitize_peppol_phone_number: Name = Name::new(1208, "_sanitize_peppol_phone_number");
+    pub const __sanitize_vals: Name = Name::new(1209, "_sanitize_vals");
+    pub const __sanitize_values: Name = Name::new(1210, "_sanitize_values");
+    pub const __search: Name = Name::new(1211, "_search");
+    pub const __search_account_audit_log_restricted: Name = Name::new(1212, "_search_account_audit_log_restricted");
+    pub const __search_default_journal: Name = Name::new(1213, "_search_default_journal");
+    pub const __search_journal_group_id: Name = Name::new(1214, "_search_journal_group_id");
+    pub const __search_lock_date: Name = Name::new(1215, "_search_lock_date");
+    pub const __seek_for_lines: Name = Name::new(1216, "_seek_for_lines");
+    pub const __select: Name = Name::new(1217, "_select");
+    pub const __select_chart_template: Name = Name::new(1218, "_select_chart_template");
+    pub const __select_seller: Name = Name::new(1219, "_select_seller");
+    pub const __selection: Name = Name::new(1220, "_selection");
+    pub const __self_accessible_fields: Name = Name::new(1221, "_self_accessible_fields");
+    pub const __send: Name = Name::new(1222, "_send");
+    pub const __send_check_access: Name = Name::new(1223, "_send_check_access");
+    pub const __send_mail: Name = Name::new(1224, "_send_mail");
+    pub const __send_mails: Name = Name::new(1225, "_send_mails");
+    pub const __send_notifications_to_partners: Name = Name::new(1226, "_send_notifications_to_partners");
+    pub const __send_payment_request: Name = Name::new(1227, "_send_payment_request");
+    pub const __send_peppol_documents: Name = Name::new(1228, "_send_peppol_documents");
+    pub const __sequence: Name = Name::new(1229, "_sequence");
+    pub const __sequence_date_field: Name = Name::new(1230, "_sequence_date_field");
+    pub const __sequence_field: Name = Name::new(1231, "_sequence_field");
+    pub const __sequence_fixed_regex: Name = Name::new(1232, "_sequence_fixed_regex");
+    pub const __sequence_index: Name = Name::new(1233, "_sequence_index");
+    pub const __sequence_matches_date: Name = Name::new(1234, "_sequence_matches_date");
+    pub const __sequence_monthly_regex: Name = Name::new(1235, "_sequence_monthly_regex");
+    pub const __sequence_year_range_monthly_regex: Name = Name::new(1236, "_sequence_year_range_monthly_regex");
+    pub const __sequence_year_range_regex: Name = Name::new(1237, "_sequence_year_range_regex");
+    pub const __sequence_yearly_regex: Name = Name::new(1238, "_sequence_yearly_regex");
+    pub const __set_attachment_data: Name = Name::new(1239, "_set_attachment_data");
+    pub const __set_draft_caba_move_vals: Name = Name::new(1240, "_set_draft_caba_move_vals");
+    pub const __set_error: Name = Name::new(1241, "_set_error");
+    pub const __set_next_sequence: Name = Name::new(1242, "_set_next_sequence");
+    pub const __set_opening_debit_credit: Name = Name::new(1243, "_set_opening_debit_credit");
+    pub const __setup_base_lines: Name = Name::new(1244, "_setup_base_lines");
+    pub const __should_attach_to_record: Name = Name::new(1245, "_should_attach_to_record");
+    pub const __should_detach_attachments: Name = Name::new(1246, "_should_detach_attachments");
+    pub const __show_autopost_bills_wizard: Name = Name::new(1247, "_show_autopost_bills_wizard");
+    pub const __sign_token: Name = Name::new(1248, "_sign_token");
+    pub const __slug: Name = Name::new(1249, "_slug");
+    pub const __slugify: Name = Name::new(1250, "_slugify");
+    pub const __slugify_one: Name = Name::new(1251, "_slugify_one");
+    pub const __snailmail_cover_address_split_de: Name = Name::new(1252, "_snailmail_cover_address_split_de");
+    pub const __snailmail_create: Name = Name::new(1253, "_snailmail_create");
+    pub const __snailmail_print: Name = Name::new(1254, "_snailmail_print");
+    pub const __snailmail_print_invalid_address: Name = Name::new(1255, "_snailmail_print_invalid_address");
+    pub const __snailmail_print_valid_address: Name = Name::new(1256, "_snailmail_print_valid_address");
+    pub const __sort_suggested_messages: Name = Name::new(1257, "_sort_suggested_messages");
+    pub const __source: Name = Name::new(1258, "_source");
+    pub const __split_amount_fname: Name = Name::new(1259, "_split_amount_fname");
+    pub const __split_by_delayed_batch: Name = Name::new(1260, "_split_by_delayed_batch");
+    pub const __split_by_mail_configuration: Name = Name::new(1261, "_split_by_mail_configuration");
+    pub const __split_tax_data: Name = Name::new(1262, "_split_tax_data");
+    pub const __sql: Name = Name::new(1263, "_sql");
+    pub const __stolen_move: Name = Name::new(1264, "_stolen_move");
+    pub const __storage: Name = Name::new(1265, "_storage");
+    pub const __strict_column_name: Name = Name::new(1266, "_strict_column_name");
+    pub const __sync_all_plan_column: Name = Name::new(1267, "_sync_all_plan_column");
+    pub const __sync_dynamic_line: Name = Name::new(1268, "_sync_dynamic_line");
+    pub const __sync_dynamic_line_needed_values: Name = Name::new(1269, "_sync_dynamic_line_needed_values");
+    pub const __sync_dynamic_lines: Name = Name::new(1270, "_sync_dynamic_lines");
+    pub const __sync_invoice: Name = Name::new(1271, "_sync_invoice");
+    pub const __sync_non_deductible_base_lines: Name = Name::new(1272, "_sync_non_deductible_base_lines");
+    pub const __sync_rounding_lines: Name = Name::new(1273, "_sync_rounding_lines");
+    pub const __sync_tax_lines: Name = Name::new(1274, "_sync_tax_lines");
+    pub const __sync_unbalanced_lines: Name = Name::new(1275, "_sync_unbalanced_lines");
+    pub const __synchronize_business_models: Name = Name::new(1276, "_synchronize_business_models");
+    pub const __synchronize_from_moves: Name = Name::new(1277, "_synchronize_from_moves");
+    pub const __synchronize_to_moves: Name = Name::new(1278, "_synchronize_to_moves");
+    pub const __table: Name = Name::new(1279, "_table");
+    pub const __table_has_rows: Name = Name::new(1280, "_table_has_rows");
+    pub const __table_objects: Name = Name::new(1281, "_table_objects");
+    pub const __table_query: Name = Name::new(1282, "_table_query");
+    pub const __table_sql: Name = Name::new(1283, "_table_sql");
+    pub const __tables: Name = Name::new(1284, "_tables");
+    pub const __to_files_data: Name = Name::new(1285, "_to_files_data");
+    pub const __to_sql: Name = Name::new(1286, "_to_sql");
+    pub const __track_discard: Name = Name::new(1287, "_track_discard");
+    pub const __track_filter_for_display: Name = Name::new(1288, "_track_filter_for_display");
+    pub const __track_finalize: Name = Name::new(1289, "_track_finalize");
+    pub const __track_get_default_log_message: Name = Name::new(1290, "_track_get_default_log_message");
+    pub const __track_get_fields: Name = Name::new(1291, "_track_get_fields");
+    pub const __track_post_template_finalize: Name = Name::new(1292, "_track_post_template_finalize");
+    pub const __track_prepare: Name = Name::new(1293, "_track_prepare");
+    pub const __track_subtype: Name = Name::new(1294, "_track_subtype");
+    pub const __track_template: Name = Name::new(1295, "_track_template");
+    pub const __tracking_value_format: Name = Name::new(1296, "_tracking_value_format");
+    pub const __tracking_value_format_model: Name = Name::new(1297, "_tracking_value_format_model");
+    pub const __transient: Name = Name::new(1298, "_transient");
+    pub const __translate: Name = Name::new(1299, "_translate");
+    pub const __translate_tax_tags: Name = Name::new(1300, "_translate_tax_tags");
+    pub const __traverse_related_sql: Name = Name::new(1301, "_traverse_related_sql");
+    pub const __trigger: Name = Name::new(1302, "_trigger");
+    pub const __trigger_list: Name = Name::new(1303, "_trigger_list");
+    pub const __truncate_payload_get_max_payload_length: Name = Name::new(1304, "_truncate_payload_get_max_payload_length");
+    pub const __truncate_year_to_length: Name = Name::new(1305, "_truncate_year_to_length");
+    pub const __turn_emptying_taxes_as_new_base_lines: Name = Name::new(1306, "_turn_emptying_taxes_as_new_base_lines");
+    pub const __turn_price_unit_positive: Name = Name::new(1307, "_turn_price_unit_positive");
+    pub const __turn_removed_taxes_into_new_base_lines: Name = Name::new(1308, "_turn_removed_taxes_into_new_base_lines");
+    pub const __ubl_add_accounting_customer_party_contact_node: Name = Name::new(1309, "_ubl_add_accounting_customer_party_contact_node");
+    pub const __ubl_add_accounting_customer_party_endpoint_id_node: Name = Name::new(1310, "_ubl_add_accounting_customer_party_endpoint_id_node");
+    pub const __ubl_add_accounting_customer_party_identification_nodes: Name = Name::new(1311, "_ubl_add_accounting_customer_party_identification_nodes");
+    pub const __ubl_add_accounting_customer_party_legal_entity_nodes: Name = Name::new(1312, "_ubl_add_accounting_customer_party_legal_entity_nodes");
+    pub const __ubl_add_accounting_customer_party_name_node: Name = Name::new(1313, "_ubl_add_accounting_customer_party_name_node");
+    pub const __ubl_add_accounting_customer_party_node: Name = Name::new(1314, "_ubl_add_accounting_customer_party_node");
+    pub const __ubl_add_accounting_customer_party_postal_address_node: Name = Name::new(1315, "_ubl_add_accounting_customer_party_postal_address_node");
+    pub const __ubl_add_accounting_customer_party_tax_scheme_nodes: Name = Name::new(1316, "_ubl_add_accounting_customer_party_tax_scheme_nodes");
+    pub const __ubl_add_accounting_supplier_party_contact_node: Name = Name::new(1317, "_ubl_add_accounting_supplier_party_contact_node");
+    pub const __ubl_add_accounting_supplier_party_endpoint_id_node: Name = Name::new(1318, "_ubl_add_accounting_supplier_party_endpoint_id_node");
+    pub const __ubl_add_accounting_supplier_party_identification_nodes: Name = Name::new(1319, "_ubl_add_accounting_supplier_party_identification_nodes");
+    pub const __ubl_add_accounting_supplier_party_legal_entity_nodes: Name = Name::new(1320, "_ubl_add_accounting_supplier_party_legal_entity_nodes");
+    pub const __ubl_add_accounting_supplier_party_name_node: Name = Name::new(1321, "_ubl_add_accounting_supplier_party_name_node");
+    pub const __ubl_add_accounting_supplier_party_node: Name = Name::new(1322, "_ubl_add_accounting_supplier_party_node");
+    pub const __ubl_add_accounting_supplier_party_postal_address_node: Name = Name::new(1323, "_ubl_add_accounting_supplier_party_postal_address_node");
+    pub const __ubl_add_accounting_supplier_party_tax_scheme_nodes: Name = Name::new(1324, "_ubl_add_accounting_supplier_party_tax_scheme_nodes");
+    pub const __ubl_add_allowance_charge_nodes: Name = Name::new(1325, "_ubl_add_allowance_charge_nodes");
+    pub const __ubl_add_allowance_charge_nodes_early_payment_discount: Name = Name::new(1326, "_ubl_add_allowance_charge_nodes_early_payment_discount");
+    pub const __ubl_add_allowance_charge_nodes_global_discount: Name = Name::new(1327, "_ubl_add_allowance_charge_nodes_global_discount");
+    pub const __ubl_add_billing_reference_nodes: Name = Name::new(1328, "_ubl_add_billing_reference_nodes");
+    pub const __ubl_add_buyer_reference_node: Name = Name::new(1329, "_ubl_add_buyer_reference_node");
+    pub const __ubl_add_copy_indicator_node: Name = Name::new(1330, "_ubl_add_copy_indicator_node");
+    pub const __ubl_add_credit_note_line_node: Name = Name::new(1331, "_ubl_add_credit_note_line_node");
+    pub const __ubl_add_credit_note_line_nodes: Name = Name::new(1332, "_ubl_add_credit_note_line_nodes");
+    pub const __ubl_add_credit_note_type_code_node: Name = Name::new(1333, "_ubl_add_credit_note_type_code_node");
+    pub const __ubl_add_customization_id_node: Name = Name::new(1334, "_ubl_add_customization_id_node");
+    pub const __ubl_add_debit_note_line_node: Name = Name::new(1335, "_ubl_add_debit_note_line_node");
+    pub const __ubl_add_debit_note_line_nodes: Name = Name::new(1336, "_ubl_add_debit_note_line_nodes");
+    pub const __ubl_add_delivery_nodes: Name = Name::new(1337, "_ubl_add_delivery_nodes");
+    pub const __ubl_add_delivery_party_contact_node: Name = Name::new(1338, "_ubl_add_delivery_party_contact_node");
+    pub const __ubl_add_delivery_party_endpoint_id_node: Name = Name::new(1339, "_ubl_add_delivery_party_endpoint_id_node");
+    pub const __ubl_add_delivery_party_identification_nodes: Name = Name::new(1340, "_ubl_add_delivery_party_identification_nodes");
+    pub const __ubl_add_delivery_party_legal_entity_nodes: Name = Name::new(1341, "_ubl_add_delivery_party_legal_entity_nodes");
+    pub const __ubl_add_delivery_party_name_node: Name = Name::new(1342, "_ubl_add_delivery_party_name_node");
+    pub const __ubl_add_delivery_party_postal_address_node: Name = Name::new(1343, "_ubl_add_delivery_party_postal_address_node");
+    pub const __ubl_add_delivery_party_tax_scheme_nodes: Name = Name::new(1344, "_ubl_add_delivery_party_tax_scheme_nodes");
+    pub const __ubl_add_document_currency_code_node: Name = Name::new(1345, "_ubl_add_document_currency_code_node");
+    pub const __ubl_add_due_date_node: Name = Name::new(1346, "_ubl_add_due_date_node");
+    pub const __ubl_add_id_node: Name = Name::new(1347, "_ubl_add_id_node");
+    pub const __ubl_add_invoice_line_node: Name = Name::new(1348, "_ubl_add_invoice_line_node");
+    pub const __ubl_add_invoice_line_nodes: Name = Name::new(1349, "_ubl_add_invoice_line_nodes");
+    pub const __ubl_add_invoice_period_nodes: Name = Name::new(1350, "_ubl_add_invoice_period_nodes");
+    pub const __ubl_add_invoice_type_code_node: Name = Name::new(1351, "_ubl_add_invoice_type_code_node");
+    pub const __ubl_add_issue_date_node: Name = Name::new(1352, "_ubl_add_issue_date_node");
+    pub const __ubl_add_legal_monetary_total_allowance_charge_total_amount_node: Name = Name::new(1353, "_ubl_add_legal_monetary_total_allowance_charge_total_amount_node");
+    pub const __ubl_add_legal_monetary_total_line_extension_amount_node: Name = Name::new(1354, "_ubl_add_legal_monetary_total_line_extension_amount_node");
+    pub const __ubl_add_legal_monetary_total_node: Name = Name::new(1355, "_ubl_add_legal_monetary_total_node");
+    pub const __ubl_add_legal_monetary_total_payable_rounding_amount_node: Name = Name::new(1356, "_ubl_add_legal_monetary_total_payable_rounding_amount_node");
+    pub const __ubl_add_legal_monetary_total_prepaid_payable_amount_node: Name = Name::new(1357, "_ubl_add_legal_monetary_total_prepaid_payable_amount_node");
+    pub const __ubl_add_legal_monetary_total_tax_exclusive_amount_node: Name = Name::new(1358, "_ubl_add_legal_monetary_total_tax_exclusive_amount_node");
+    pub const __ubl_add_legal_monetary_total_tax_inclusive_amount_node: Name = Name::new(1359, "_ubl_add_legal_monetary_total_tax_inclusive_amount_node");
+    pub const __ubl_add_line_allowance_charge_nodes: Name = Name::new(1360, "_ubl_add_line_allowance_charge_nodes");
+    pub const __ubl_add_line_allowance_charge_nodes_for_discount: Name = Name::new(1361, "_ubl_add_line_allowance_charge_nodes_for_discount");
+    pub const __ubl_add_line_allowance_charge_nodes_for_excise_taxes: Name = Name::new(1362, "_ubl_add_line_allowance_charge_nodes_for_excise_taxes");
+    pub const __ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes: Name = Name::new(1363, "_ubl_add_line_allowance_charge_nodes_for_recycling_contribution_taxes");
+    pub const __ubl_add_line_credited_quantity_node: Name = Name::new(1364, "_ubl_add_line_credited_quantity_node");
+    pub const __ubl_add_line_debited_quantity_node: Name = Name::new(1365, "_ubl_add_line_debited_quantity_node");
+    pub const __ubl_add_line_extension_amount_node: Name = Name::new(1366, "_ubl_add_line_extension_amount_node");
+    pub const __ubl_add_line_id_node: Name = Name::new(1367, "_ubl_add_line_id_node");
+    pub const __ubl_add_line_invoiced_quantity_node: Name = Name::new(1368, "_ubl_add_line_invoiced_quantity_node");
+    pub const __ubl_add_line_item_additional_item_property_nodes: Name = Name::new(1369, "_ubl_add_line_item_additional_item_property_nodes");
+    pub const __ubl_add_line_item_classified_tax_category_nodes: Name = Name::new(1370, "_ubl_add_line_item_classified_tax_category_nodes");
+    pub const __ubl_add_line_item_commodity_classification_nodes: Name = Name::new(1371, "_ubl_add_line_item_commodity_classification_nodes");
+    pub const __ubl_add_line_item_identification_nodes: Name = Name::new(1372, "_ubl_add_line_item_identification_nodes");
+    pub const __ubl_add_line_item_name_description_nodes: Name = Name::new(1373, "_ubl_add_line_item_name_description_nodes");
+    pub const __ubl_add_line_item_node: Name = Name::new(1374, "_ubl_add_line_item_node");
+    pub const __ubl_add_line_note_nodes: Name = Name::new(1375, "_ubl_add_line_note_nodes");
+    pub const __ubl_add_line_period_nodes: Name = Name::new(1376, "_ubl_add_line_period_nodes");
+    pub const __ubl_add_line_price_node: Name = Name::new(1377, "_ubl_add_line_price_node");
+    pub const __ubl_add_line_pricing_reference_node: Name = Name::new(1378, "_ubl_add_line_pricing_reference_node");
+    pub const __ubl_add_line_tax_totals_nodes: Name = Name::new(1379, "_ubl_add_line_tax_totals_nodes");
+    pub const __ubl_add_notes_nodes: Name = Name::new(1380, "_ubl_add_notes_nodes");
+    pub const __ubl_add_notes_nodes_all_invoices: Name = Name::new(1381, "_ubl_add_notes_nodes_all_invoices");
+    pub const __ubl_add_order_reference_node: Name = Name::new(1382, "_ubl_add_order_reference_node");
+    pub const __ubl_add_party_contact_node: Name = Name::new(1383, "_ubl_add_party_contact_node");
+    pub const __ubl_add_party_endpoint_id_node: Name = Name::new(1384, "_ubl_add_party_endpoint_id_node");
+    pub const __ubl_add_party_identification_nodes: Name = Name::new(1385, "_ubl_add_party_identification_nodes");
+    pub const __ubl_add_party_identification_nodes_iso_6523_icd: Name = Name::new(1386, "_ubl_add_party_identification_nodes_iso_6523_icd");
+    pub const __ubl_add_party_legal_entity_nodes: Name = Name::new(1387, "_ubl_add_party_legal_entity_nodes");
+    pub const __ubl_add_party_legal_entity_nodes_iso_6523_icd: Name = Name::new(1388, "_ubl_add_party_legal_entity_nodes_iso_6523_icd");
+    pub const __ubl_add_party_name_node: Name = Name::new(1389, "_ubl_add_party_name_node");
+    pub const __ubl_add_party_postal_address_node: Name = Name::new(1390, "_ubl_add_party_postal_address_node");
+    pub const __ubl_add_party_tax_scheme_nodes: Name = Name::new(1391, "_ubl_add_party_tax_scheme_nodes");
+    pub const __ubl_add_payment_means_nodes: Name = Name::new(1392, "_ubl_add_payment_means_nodes");
+    pub const __ubl_add_payment_means_nodes_all_invoices: Name = Name::new(1393, "_ubl_add_payment_means_nodes_all_invoices");
+    pub const __ubl_add_payment_terms_nodes: Name = Name::new(1394, "_ubl_add_payment_terms_nodes");
+    pub const __ubl_add_profile_id_node: Name = Name::new(1395, "_ubl_add_profile_id_node");
+    pub const __ubl_add_requested_monetary_total_node: Name = Name::new(1396, "_ubl_add_requested_monetary_total_node");
+    pub const __ubl_add_tax_currency_code_node: Name = Name::new(1397, "_ubl_add_tax_currency_code_node");
+    pub const __ubl_add_tax_currency_code_node_empty: Name = Name::new(1398, "_ubl_add_tax_currency_code_node_empty");
+    pub const __ubl_add_tax_totals_nodes: Name = Name::new(1399, "_ubl_add_tax_totals_nodes");
+    pub const __ubl_add_values_company: Name = Name::new(1400, "_ubl_add_values_company");
+    pub const __ubl_add_values_currency: Name = Name::new(1401, "_ubl_add_values_currency");
+    pub const __ubl_add_values_customer: Name = Name::new(1402, "_ubl_add_values_customer");
+    pub const __ubl_add_values_delivery: Name = Name::new(1403, "_ubl_add_values_delivery");
+    pub const __ubl_add_values_document_type: Name = Name::new(1404, "_ubl_add_values_document_type");
+    pub const __ubl_add_values_supplier: Name = Name::new(1405, "_ubl_add_values_supplier");
+    pub const __ubl_add_version_id_node: Name = Name::new(1406, "_ubl_add_version_id_node");
+    pub const __ubl_default_allowance_charge_early_payment_grouping_key: Name = Name::new(1407, "_ubl_default_allowance_charge_early_payment_grouping_key");
+    pub const __ubl_default_allowance_charge_global_discount_grouping_key: Name = Name::new(1408, "_ubl_default_allowance_charge_global_discount_grouping_key");
+    pub const __ubl_default_base_line_item_classified_tax_category_grouping_key: Name = Name::new(1409, "_ubl_default_base_line_item_classified_tax_category_grouping_key");
+    pub const __ubl_default_tax_category_grouping_key: Name = Name::new(1410, "_ubl_default_tax_category_grouping_key");
+    pub const __ubl_get_allowance_charge_early_payment_node: Name = Name::new(1411, "_ubl_get_allowance_charge_early_payment_node");
+    pub const __ubl_get_allowance_charge_early_payment_tax_category_node: Name = Name::new(1412, "_ubl_get_allowance_charge_early_payment_tax_category_node");
+    pub const __ubl_get_allowance_charge_global_discount_node: Name = Name::new(1413, "_ubl_get_allowance_charge_global_discount_node");
+    pub const __ubl_get_allowance_charge_global_discount_tax_category_node: Name = Name::new(1414, "_ubl_get_allowance_charge_global_discount_tax_category_node");
+    pub const __ubl_get_collapsed_base_line_grouping_key: Name = Name::new(1415, "_ubl_get_collapsed_base_line_grouping_key");
+    pub const __ubl_get_delivery_node_from_delivery_address: Name = Name::new(1416, "_ubl_get_delivery_node_from_delivery_address");
+    pub const __ubl_get_line_allowance_charge_discount_node: Name = Name::new(1417, "_ubl_get_line_allowance_charge_discount_node");
+    pub const __ubl_get_line_allowance_charge_excise_node: Name = Name::new(1418, "_ubl_get_line_allowance_charge_excise_node");
+    pub const __ubl_get_line_allowance_charge_recycling_contribution_node: Name = Name::new(1419, "_ubl_get_line_allowance_charge_recycling_contribution_node");
+    pub const __ubl_get_line_item_commodity_classification_node_from_cg_code: Name = Name::new(1420, "_ubl_get_line_item_commodity_classification_node_from_cg_code");
+    pub const __ubl_get_line_item_commodity_classification_node_from_cpv_code: Name = Name::new(1421, "_ubl_get_line_item_commodity_classification_node_from_cpv_code");
+    pub const __ubl_get_line_item_commodity_classification_node_from_intrastat_code: Name = Name::new(1422, "_ubl_get_line_item_commodity_classification_node_from_intrastat_code");
+    pub const __ubl_get_line_item_commodity_classification_node_from_unspsc_code: Name = Name::new(1423, "_ubl_get_line_item_commodity_classification_node_from_unspsc_code");
+    pub const __ubl_get_line_item_node_classified_tax_category_node: Name = Name::new(1424, "_ubl_get_line_item_node_classified_tax_category_node");
+    pub const __ubl_get_partner_address_node: Name = Name::new(1425, "_ubl_get_partner_address_node");
+    pub const __ubl_get_partner_bank_address_node: Name = Name::new(1426, "_ubl_get_partner_bank_address_node");
+    pub const __ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank: Name = Name::new(1427, "_ubl_get_payment_means_payee_financial_account_institution_branch_node_from_partner_bank");
+    pub const __ubl_get_payment_means_payee_financial_account_node_from_partner_bank: Name = Name::new(1428, "_ubl_get_payment_means_payee_financial_account_node_from_partner_bank");
+    pub const __ubl_get_payment_terms_node_from_payment_term: Name = Name::new(1429, "_ubl_get_payment_terms_node_from_payment_term");
+    pub const __ubl_get_tax_category_node: Name = Name::new(1430, "_ubl_get_tax_category_node");
+    pub const __ubl_get_tax_subtotal_node: Name = Name::new(1431, "_ubl_get_tax_subtotal_node");
+    pub const __ubl_get_tax_total_node: Name = Name::new(1432, "_ubl_get_tax_total_node");
+    pub const __ubl_is_cash_rounding_base_line: Name = Name::new(1433, "_ubl_is_cash_rounding_base_line");
+    pub const __ubl_is_early_payment_base_line: Name = Name::new(1434, "_ubl_is_early_payment_base_line");
+    pub const __ubl_is_excise_tax: Name = Name::new(1435, "_ubl_is_excise_tax");
+    pub const __ubl_is_global_discount_base_line: Name = Name::new(1436, "_ubl_is_global_discount_base_line");
+    pub const __ubl_is_recycling_contribution_tax: Name = Name::new(1437, "_ubl_is_recycling_contribution_tax");
+    pub const __ubl_is_reverse_charge_tax: Name = Name::new(1438, "_ubl_is_reverse_charge_tax");
+    pub const __ubl_should_export_cash_rounding_as_line: Name = Name::new(1439, "_ubl_should_export_cash_rounding_as_line");
+    pub const __ubl_should_export_early_payment_discount_as_line: Name = Name::new(1440, "_ubl_should_export_early_payment_discount_as_line");
+    pub const __ubl_should_export_global_discount_as_line: Name = Name::new(1441, "_ubl_should_export_global_discount_as_line");
+    pub const __ubl_tax_totals_node_grouping_key: Name = Name::new(1442, "_ubl_tax_totals_node_grouping_key");
+    pub const __ubl_truncate_allowance_charge_reason: Name = Name::new(1443, "_ubl_truncate_allowance_charge_reason");
+    pub const __ubl_turn_base_lines_price_unit_as_always_positive: Name = Name::new(1444, "_ubl_turn_base_lines_price_unit_as_always_positive");
+    pub const __ubl_turn_emptying_taxes_as_new_base_lines: Name = Name::new(1445, "_ubl_turn_emptying_taxes_as_new_base_lines");
+    pub const __unlink_next_draft_auto_post_moves: Name = Name::new(1446, "_unlink_next_draft_auto_post_moves");
+    pub const __unlink_or_archive: Name = Name::new(1447, "_unlink_or_archive");
+    pub const __unrestricted_rendering: Name = Name::new(1448, "_unrestricted_rendering");
+    pub const __unwrap_attachments: Name = Name::new(1449, "_unwrap_attachments");
+    pub const __update_accounts_in_analytic_lines: Name = Name::new(1450, "_update_accounts_in_analytic_lines");
+    pub const __update_analytic_distribution: Name = Name::new(1451, "_update_analytic_distribution");
+    pub const __update_cache: Name = Name::new(1452, "_update_cache");
+    pub const __update_inverse: Name = Name::new(1453, "_update_inverse");
+    pub const __update_matching_number: Name = Name::new(1454, "_update_matching_number");
+    pub const __update_opening_move: Name = Name::new(1455, "_update_opening_move");
+    pub const __update_preferred_settings: Name = Name::new(1456, "_update_preferred_settings");
+    pub const __update_product_template_attribute_values: Name = Name::new(1457, "_update_product_template_attribute_values");
+    pub const __update_sequence_made_gap: Name = Name::new(1458, "_update_sequence_made_gap");
+    pub const __update_state: Name = Name::new(1459, "_update_state");
+    pub const __update_translations: Name = Name::new(1460, "_update_translations");
+    pub const __update_uom: Name = Name::new(1461, "_update_uom");
+    pub const __user_can_trust: Name = Name::new(1462, "_user_can_trust");
+    pub const __valid_inheritance: Name = Name::new(1463, "_valid_inheritance");
+    pub const __validate_analytic_distribution: Name = Name::new(1464, "_validate_analytic_distribution");
+    pub const __validate_distribution: Name = Name::new(1465, "_validate_distribution");
+    pub const __validate_properties_definition: Name = Name::new(1466, "_validate_properties_definition");
+    pub const __validate_repartition_lines: Name = Name::new(1467, "_validate_repartition_lines");
+    pub const __validate_taxes: Name = Name::new(1468, "_validate_taxes");
+    pub const __validate_xml_encoding: Name = Name::new(1469, "_validate_xml_encoding");
+    pub const __view_get_address: Name = Name::new(1470, "_view_get_address");
+    pub const __web_push_get_partners_parameters: Name = Name::new(1471, "_web_push_get_partners_parameters");
+    pub const __web_push_send_notification: Name = Name::new(1472, "_web_push_send_notification");
+    pub const __web_push_truncate_payload: Name = Name::new(1473, "_web_push_truncate_payload");
+    pub const __where: Name = Name::new(1474, "_where");
+    pub const __where_clauses: Name = Name::new(1475, "_where_clauses");
+    pub const __with_locked_records: Name = Name::new(1476, "_with_locked_records");
+    pub const __without_no_variant_attributes: Name = Name::new(1477, "_without_no_variant_attributes");
+    pub const __xmlid_lookup: Name = Name::new(1478, "_xmlid_lookup");
+    pub const __xmlid_to_res_id: Name = Name::new(1479, "_xmlid_to_res_id");
+    pub const __xmlid_to_res_model_res_id: Name = Name::new(1480, "_xmlid_to_res_model_res_id");
+    pub const __year_match: Name = Name::new(1481, "_year_match");
+    pub const _abnormal_amount_partner_ids: Name = Name::new(1482, "abnormal_amount_partner_ids");
+    pub const _abnormal_amount_warning: Name = Name::new(1483, "abnormal_amount_warning");
+    pub const _abnormal_date_partner_ids: Name = Name::new(1484, "abnormal_date_partner_ids");
+    pub const _abnormal_date_warning: Name = Name::new(1485, "abnormal_date_warning");
+    pub const _acc_holder_name: Name = Name::new(1486, "acc_holder_name");
+    pub const _acc_number: Name = Name::new(1487, "acc_number");
+    pub const _acc_type: Name = Name::new(1488, "acc_type");
+    pub const _access_token: Name = Name::new(1489, "access_token");
+    pub const _access_url: Name = Name::new(1490, "access_url");
+    pub const _accesses_count: Name = Name::new(1491, "accesses_count");
+    pub const _account_audit_log_move_id: Name = Name::new(1492, "account_audit_log_move_id");
+    pub const _account_audit_log_preview: Name = Name::new(1493, "account_audit_log_preview");
+    pub const _account_audit_log_restricted: Name = Name::new(1494, "account_audit_log_restricted");
+    pub const _account_cash_basis_base_account_id: Name = Name::new(1495, "account_cash_basis_base_account_id");
+    pub const _account_count: Name = Name::new(1496, "account_count");
+    pub const _account_dest_id: Name = Name::new(1497, "account_dest_id");
+    pub const _account_discount_expense_allocation_id: Name = Name::new(1498, "account_discount_expense_allocation_id");
+    pub const _account_discount_income_allocation_id: Name = Name::new(1499, "account_discount_income_allocation_id");
+    pub const _account_edi_proxy_client_ids: Name = Name::new(1500, "account_edi_proxy_client_ids");
+    pub const _account_enabled_tax_country_ids: Name = Name::new(1501, "account_enabled_tax_country_ids");
+    pub const _account_fiscal_country_group_codes: Name = Name::new(1502, "account_fiscal_country_group_codes");
+    pub const _account_fiscal_country_id: Name = Name::new(1503, "account_fiscal_country_id");
+    pub const _account_id: Name = Name::new(1504, "account_id");
+    pub const _account_ids: Name = Name::new(1505, "account_ids");
+    pub const _account_journal_early_pay_discount_gain_account_id: Name = Name::new(1506, "account_journal_early_pay_discount_gain_account_id");
+    pub const _account_journal_early_pay_discount_loss_account_id: Name = Name::new(1507, "account_journal_early_pay_discount_loss_account_id");
+    pub const _account_journal_suspense_account_id: Name = Name::new(1508, "account_journal_suspense_account_id");
+    pub const _account_map: Name = Name::new(1509, "account_map");
+    pub const _account_move_count: Name = Name::new(1510, "account_move_count");
+    pub const _account_opening_date: Name = Name::new(1511, "account_opening_date");
+    pub const _account_opening_move_id: Name = Name::new(1512, "account_opening_move_id");
+    pub const _account_peppol_contact_email: Name = Name::new(1513, "account_peppol_contact_email");
+    pub const _account_peppol_edi_user: Name = Name::new(1514, "account_peppol_edi_user");
+    pub const _account_peppol_phone_number: Name = Name::new(1515, "account_peppol_phone_number");
+    pub const _account_peppol_proxy_state: Name = Name::new(1516, "account_peppol_proxy_state");
+    pub const _account_prefix: Name = Name::new(1517, "account_prefix");
+    pub const _account_purchase_receipt_fiscal_position_id: Name = Name::new(1518, "account_purchase_receipt_fiscal_position_id");
+    pub const _account_purchase_tax_id: Name = Name::new(1519, "account_purchase_tax_id");
+    pub const _account_sale_tax_id: Name = Name::new(1520, "account_sale_tax_id");
+    pub const _account_src_id: Name = Name::new(1521, "account_src_id");
+    pub const _account_storno: Name = Name::new(1522, "account_storno");
+    pub const _account_tag_ids: Name = Name::new(1523, "account_tag_ids");
+    pub const _account_token: Name = Name::new(1524, "account_token");
+    pub const _account_type: Name = Name::new(1525, "account_type");
+    pub const _account_use_credit_limit: Name = Name::new(1526, "account_use_credit_limit");
+    pub const _accounting_date: Name = Name::new(1527, "accounting_date");
+    pub const _action_archive: Name = Name::new(1528, "action_archive");
+    pub const _action_cancel: Name = Name::new(1529, "action_cancel");
+    pub const _action_force_register_payment: Name = Name::new(1530, "action_force_register_payment");
+    pub const _action_id: Name = Name::new(1531, "action_id");
+    pub const _action_invoice_download_ubl: Name = Name::new(1532, "action_invoice_download_ubl");
+    pub const _action_move_download_all: Name = Name::new(1533, "action_move_download_all");
+    pub const _action_notify: Name = Name::new(1534, "action_notify");
+    pub const _action_peppol_open_rejection_wizard: Name = Name::new(1535, "action_peppol_open_rejection_wizard");
+    pub const _action_peppol_send_approval_response: Name = Name::new(1536, "action_peppol_send_approval_response");
+    pub const _action_post: Name = Name::new(1537, "action_post");
+    pub const _action_register_payment: Name = Name::new(1538, "action_register_payment");
+    pub const _action_send_and_print: Name = Name::new(1539, "action_send_and_print");
+    pub const _action_unarchive: Name = Name::new(1540, "action_unarchive");
+    pub const _action_undo_reconciliation: Name = Name::new(1541, "action_undo_reconciliation");
+    pub const _action_what_is_peppol_activate: Name = Name::new(1542, "action_what_is_peppol_activate");
+    pub const _actionable_errors: Name = Name::new(1543, "actionable_errors");
+    pub const _active: Name = Name::new(1544, "active");
+    pub const _active_lang_count: Name = Name::new(1545, "active_lang_count");
+    pub const _activity_ids: Name = Name::new(1546, "activity_ids");
+    pub const _activity_type_id: Name = Name::new(1547, "activity_type_id");
+    pub const _add: Name = Name::new(1548, "add");
+    pub const _addAttachment: Name = Name::new(1549, "addAttachment");
+    pub const _addPage: Name = Name::new(1550, "addPage");
+    pub const _add_file_metadata: Name = Name::new(1551, "add_file_metadata");
+    pub const _add_foreign_key: Name = Name::new(1552, "add_foreign_key");
+    pub const _add_invoice_line_optional_nodes: Name = Name::new(1553, "add_invoice_line_optional_nodes");
+    pub const _add_invoice_optional_nodes: Name = Name::new(1554, "add_invoice_optional_nodes");
+    pub const _add_join: Name = Name::new(1555, "add_join");
+    pub const _add_padding: Name = Name::new(1556, "add_padding");
+    pub const _add_table: Name = Name::new(1557, "add_table");
+    pub const _add_to_compute: Name = Name::new(1558, "add_to_compute");
+    pub const _add_where: Name = Name::new(1559, "add_where");
+    pub const _additional_product_tag_ids: Name = Name::new(1560, "additional_product_tag_ids");
+    pub const _addnext: Name = Name::new(1561, "addnext");
+    pub const _address: Name = Name::new(1562, "address");
+    pub const _address_format: Name = Name::new(1563, "address_format");
+    pub const _address_get: Name = Name::new(1564, "address_get");
+    pub const _address_view_id: Name = Name::new(1565, "address_view_id");
+    pub const _adjusting_entries_count: Name = Name::new(1566, "adjusting_entries_count");
+    pub const _adjusting_entries_move_ids: Name = Name::new(1567, "adjusting_entries_move_ids");
+    pub const _adjusting_entry_origin_label: Name = Name::new(1568, "adjusting_entry_origin_label");
+    pub const _adjusting_entry_origin_move_ids: Name = Name::new(1569, "adjusting_entry_origin_move_ids");
+    pub const _adjusting_entry_origin_moves_count: Name = Name::new(1570, "adjusting_entry_origin_moves_count");
+    pub const _alerts: Name = Name::new(1571, "alerts");
+    pub const _alias_bounced_content: Name = Name::new(1572, "alias_bounced_content");
+    pub const _alias_contact: Name = Name::new(1573, "alias_contact");
+    pub const _alias_domain: Name = Name::new(1574, "alias_domain");
+    pub const _alias_domain_id: Name = Name::new(1575, "alias_domain_id");
+    pub const _alias_force_thread_id: Name = Name::new(1576, "alias_force_thread_id");
+    pub const _alias_full_name: Name = Name::new(1577, "alias_full_name");
+    pub const _alias_id: Name = Name::new(1578, "alias_id");
+    pub const _alias_incoming_local: Name = Name::new(1579, "alias_incoming_local");
+    pub const _alias_model_id: Name = Name::new(1580, "alias_model_id");
+    pub const _alias_name: Name = Name::new(1581, "alias_name");
+    pub const _alias_parent_model_id: Name = Name::new(1582, "alias_parent_model_id");
+    pub const _alias_parent_thread_id: Name = Name::new(1583, "alias_parent_thread_id");
+    pub const _alias_status: Name = Name::new(1584, "alias_status");
+    pub const _all_account_count: Name = Name::new(1585, "all_account_count");
+    pub const _all_group_ids: Name = Name::new(1586, "all_group_ids");
+    pub const _all_implied_by_ids: Name = Name::new(1587, "all_implied_by_ids");
+    pub const _all_implied_ids: Name = Name::new(1588, "all_implied_ids");
+    pub const _all_product_tag_ids: Name = Name::new(1589, "all_product_tag_ids");
+    pub const _all_user_ids: Name = Name::new(1590, "all_user_ids");
+    pub const _all_users_count: Name = Name::new(1591, "all_users_count");
+    pub const _allow_out_payment: Name = Name::new(1592, "allow_out_payment");
+    pub const _allowed_uom_ids: Name = Name::new(1593, "allowed_uom_ids");
+    pub const _always_tax_exigible: Name = Name::new(1594, "always_tax_exigible");
+    pub const _amount: Name = Name::new(1595, "amount");
+    pub const _amount_available_for_refund: Name = Name::new(1596, "amount_available_for_refund");
+    pub const _amount_company_currency_signed: Name = Name::new(1597, "amount_company_currency_signed");
+    pub const _amount_currency: Name = Name::new(1598, "amount_currency");
+    pub const _amount_max: Name = Name::new(1599, "amount_max");
+    pub const _amount_residual: Name = Name::new(1600, "amount_residual");
+    pub const _amount_residual_currency: Name = Name::new(1601, "amount_residual_currency");
+    pub const _amount_residual_signed: Name = Name::new(1602, "amount_residual_signed");
+    pub const _amount_signed: Name = Name::new(1603, "amount_signed");
+    pub const _amount_tax: Name = Name::new(1604, "amount_tax");
+    pub const _amount_tax_signed: Name = Name::new(1605, "amount_tax_signed");
+    pub const _amount_to_text: Name = Name::new(1606, "amount_to_text");
+    pub const _amount_total: Name = Name::new(1607, "amount_total");
+    pub const _amount_total_in_currency_signed: Name = Name::new(1608, "amount_total_in_currency_signed");
+    pub const _amount_total_signed: Name = Name::new(1609, "amount_total_signed");
+    pub const _amount_total_words: Name = Name::new(1610, "amount_total_words");
+    pub const _amount_type: Name = Name::new(1611, "amount_type");
+    pub const _amount_untaxed: Name = Name::new(1612, "amount_untaxed");
+    pub const _amount_untaxed_in_currency_signed: Name = Name::new(1613, "amount_untaxed_in_currency_signed");
+    pub const _amount_untaxed_signed: Name = Name::new(1614, "amount_untaxed_signed");
+    pub const _analytic: Name = Name::new(1615, "analytic");
+    pub const _analytic_distribution: Name = Name::new(1616, "analytic_distribution");
+    pub const _analytic_line_ids: Name = Name::new(1617, "analytic_line_ids");
+    pub const _analytic_profitability: Name = Name::new(1618, "analytic_profitability");
+    pub const _api_key_duration: Name = Name::new(1619, "api_key_duration");
+    pub const _append: Name = Name::new(1620, "append");
+    pub const _appendPagesFromReader: Name = Name::new(1621, "appendPagesFromReader");
+    pub const _applicability: Name = Name::new(1622, "applicability");
+    pub const _applicability_ids: Name = Name::new(1623, "applicability_ids");
+    pub const _application_statistics: Name = Name::new(1624, "application_statistics");
+    pub const _applied_on: Name = Name::new(1625, "applied_on");
+    pub const _apply: Name = Name::new(1626, "apply");
+    pub const _apply_to_database: Name = Name::new(1627, "apply_to_database");
+    pub const _arch: Name = Name::new(1628, "arch");
+    pub const _arch_base: Name = Name::new(1629, "arch_base");
+    pub const _arch_db: Name = Name::new(1630, "arch_db");
+    pub const _arch_fs: Name = Name::new(1631, "arch_fs");
+    pub const _arch_prev: Name = Name::new(1632, "arch_prev");
+    pub const _arch_updated: Name = Name::new(1633, "arch_updated");
+    pub const _args: Name = Name::new(1634, "args");
+    pub const _as_bytes: Name = Name::new(1635, "as_bytes");
+    pub const _astimezone: Name = Name::new(1636, "astimezone");
+    pub const _attachment: Name = Name::new(1637, "attachment");
+    pub const _attachment_id: Name = Name::new(1638, "attachment_id");
+    pub const _attachment_ids: Name = Name::new(1639, "attachment_ids");
+    pub const _attachment_use: Name = Name::new(1640, "attachment_use");
+    pub const _attachments_not_supported: Name = Name::new(1641, "attachments_not_supported");
+    pub const _attrib: Name = Name::new(1642, "attrib");
+    pub const _attribute_id: Name = Name::new(1643, "attribute_id");
+    pub const _attribute_line_id: Name = Name::new(1644, "attribute_line_id");
+    pub const _attribute_line_ids: Name = Name::new(1645, "attribute_line_ids");
+    pub const _attributes: Name = Name::new(1646, "attributes");
+    pub const _author_id: Name = Name::new(1647, "author_id");
+    pub const _authorized_transaction_ids: Name = Name::new(1648, "authorized_transaction_ids");
+    pub const _auto_delete: Name = Name::new(1649, "auto_delete");
+    pub const _auto_post: Name = Name::new(1650, "auto_post");
+    pub const _auto_post_origin_id: Name = Name::new(1651, "auto_post_origin_id");
+    pub const _auto_post_until: Name = Name::new(1652, "auto_post_until");
+    pub const _automated_name: Name = Name::new(1653, "automated_name");
+    pub const _autopost_bills: Name = Name::new(1654, "autopost_bills");
+    pub const _available_fields: Name = Name::new(1655, "available_fields");
+    pub const _available_invoice_template_pdf_report_ids: Name = Name::new(1656, "available_invoice_template_pdf_report_ids");
+    pub const _available_journal_ids: Name = Name::new(1657, "available_journal_ids");
+    pub const _available_partner_bank_ids: Name = Name::new(1658, "available_partner_bank_ids");
+    pub const _available_payment_method_ids: Name = Name::new(1659, "available_payment_method_ids");
+    pub const _available_payment_method_line_ids: Name = Name::new(1660, "available_payment_method_line_ids");
+    pub const _available_pdf_report_ids: Name = Name::new(1661, "available_pdf_report_ids");
+    pub const _available_peppol_eas: Name = Name::new(1662, "available_peppol_eas");
+    pub const _available_peppol_edi_formats: Name = Name::new(1663, "available_peppol_edi_formats");
+    pub const _available_peppol_sending_methods: Name = Name::new(1664, "available_peppol_sending_methods");
+    pub const _balance: Name = Name::new(1665, "balance");
+    pub const _balance_end: Name = Name::new(1666, "balance_end");
+    pub const _balance_end_real: Name = Name::new(1667, "balance_end_real");
+    pub const _balance_start: Name = Name::new(1668, "balance_start");
+    pub const _bank_account_count: Name = Name::new(1669, "bank_account_count");
+    pub const _bank_account_id: Name = Name::new(1670, "bank_account_id");
+    pub const _bank_id: Name = Name::new(1671, "bank_id");
+    pub const _bank_ids: Name = Name::new(1672, "bank_ids");
+    pub const _bank_partner_id: Name = Name::new(1673, "bank_partner_id");
+    pub const _barcode: Name = Name::new(1674, "barcode");
+    pub const _base: Name = Name::new(1675, "base");
+    pub const _base_field: Name = Name::new(1676, "base_field");
+    pub const _base_pricelist_id: Name = Name::new(1677, "base_pricelist_id");
+    pub const _base_url: Name = Name::new(1678, "base_url");
+    pub const _batch_payment_sequence_id: Name = Name::new(1679, "batch_payment_sequence_id");
+    pub const _batches: Name = Name::new(1680, "batches");
+    pub const _below: Name = Name::new(1681, "below");
+    pub const _best_lang: Name = Name::new(1682, "best_lang");
+    pub const _bic: Name = Name::new(1683, "bic");
+    pub const _binding_model_id: Name = Name::new(1684, "binding_model_id");
+    pub const _body: Name = Name::new(1685, "body");
+    pub const _body_content: Name = Name::new(1686, "body_content");
+    pub const _body_html: Name = Name::new(1687, "body_html");
+    pub const _bounce_email: Name = Name::new(1688, "bounce_email");
+    pub const _bounce_formatted: Name = Name::new(1689, "bounce_formatted");
+    pub const _browse: Name = Name::new(1690, "browse");
+    pub const _browser: Name = Name::new(1691, "browser");
+    pub const _build_qr_code_base64: Name = Name::new(1692, "build_qr_code_base64");
+    pub const _bus_send: Name = Name::new(1693, "bus_send");
+    pub const _business_domain: Name = Name::new(1694, "business_domain");
+    pub const _button_account_peppol_check_partner_endpoint: Name = Name::new(1695, "button_account_peppol_check_partner_endpoint");
+    pub const _button_cancel: Name = Name::new(1696, "button_cancel");
+    pub const _button_draft: Name = Name::new(1697, "button_draft");
+    pub const _buyer_reference: Name = Name::new(1698, "buyer_reference");
+    pub const _bypass_search_access: Name = Name::new(1699, "bypass_search_access");
+    pub const _cache: Name = Name::new(1700, "cache");
+    pub const _cache_invalidated: Name = Name::new(1701, "cache_invalidated");
+    pub const _call_cache_clearing_methods: Name = Name::new(1702, "call_cache_clearing_methods");
+    pub const _can_edit_body: Name = Name::new(1703, "can_edit_body");
+    pub const _can_edit_role: Name = Name::new(1704, "can_edit_role");
+    pub const _can_edit_wizard: Name = Name::new(1705, "can_edit_wizard");
+    pub const _can_group_payments: Name = Name::new(1706, "can_group_payments");
+    pub const _capitalize: Name = Name::new(1707, "capitalize");
+    pub const _cash_basis_transition_account_id: Name = Name::new(1708, "cash_basis_transition_account_id");
+    pub const _catchall_email: Name = Name::new(1709, "catchall_email");
+    pub const _catchall_formatted: Name = Name::new(1710, "catchall_formatted");
+    pub const _categ_id: Name = Name::new(1711, "categ_id");
+    pub const _category: Name = Name::new(1712, "category");
+    pub const _category_id: Name = Name::new(1713, "category_id");
+    pub const _check: Name = Name::new(1714, "check");
+    pub const _check_access: Name = Name::new(1715, "check_access");
+    pub const _check_company: Name = Name::new(1716, "check_company");
+    pub const _check_move_sequence_chain: Name = Name::new(1717, "check_move_sequence_chain");
+    pub const _checked: Name = Name::new(1718, "checked");
+    pub const _child: Name = Name::new(1719, "child");
+    pub const _child_ids: Name = Name::new(1720, "child_ids");
+    pub const _child_transaction_ids: Name = Name::new(1721, "child_transaction_ids");
+    pub const _children: Name = Name::new(1722, "children");
+    pub const _children_count: Name = Name::new(1723, "children_count");
+    pub const _children_ids: Name = Name::new(1724, "children_ids");
+    pub const _children_tax_ids: Name = Name::new(1725, "children_tax_ids");
+    pub const _city: Name = Name::new(1726, "city");
+    pub const _clear: Name = Name::new(1727, "clear");
+    pub const _clear_cache: Name = Name::new(1728, "clear_cache");
+    pub const _cloneReaderDocumentRoot: Name = Name::new(1729, "cloneReaderDocumentRoot");
+    pub const _close: Name = Name::new(1730, "close");
+    pub const _co_filename: Name = Name::new(1731, "co_filename");
+    pub const _co_name: Name = Name::new(1732, "co_name");
+    pub const _code: Name = Name::new(1733, "code");
+    pub const _code_prefix_end: Name = Name::new(1734, "code_prefix_end");
+    pub const _code_prefix_start: Name = Name::new(1735, "code_prefix_start");
+    pub const _code_store: Name = Name::new(1736, "code_store");
+    pub const _collapse_composition: Name = Name::new(1737, "collapse_composition");
+    pub const _collapse_prices: Name = Name::new(1738, "collapse_prices");
+    pub const _color: Name = Name::new(1739, "color");
+    pub const _colorize: Name = Name::new(1740, "colorize");
+    pub const _column1: Name = Name::new(1741, "column1");
+    pub const _column2: Name = Name::new(1742, "column2");
+    pub const _column_order: Name = Name::new(1743, "column_order");
+    pub const _column_type: Name = Name::new(1744, "column_type");
+    pub const _combination_indices: Name = Name::new(1745, "combination_indices");
+    pub const _combo_ids: Name = Name::new(1746, "combo_ids");
+    pub const _comment: Name = Name::new(1747, "comment");
+    pub const _commercial_company_name: Name = Name::new(1748, "commercial_company_name");
+    pub const _commercial_partner_id: Name = Name::new(1749, "commercial_partner_id");
+    pub const _commit: Name = Name::new(1750, "commit");
+    pub const _communication: Name = Name::new(1751, "communication");
+    pub const _comodel_name: Name = Name::new(1752, "comodel_name");
+    pub const _companies: Name = Name::new(1753, "companies");
+    pub const _companies_count: Name = Name::new(1754, "companies_count");
+    pub const _company: Name = Name::new(1755, "company");
+    pub const _company_currency_id: Name = Name::new(1756, "company_currency_id");
+    pub const _company_dependent: Name = Name::new(1757, "company_dependent");
+    pub const _company_details: Name = Name::new(1758, "company_details");
+    pub const _company_fiscal_country_code: Name = Name::new(1759, "company_fiscal_country_code");
+    pub const _company_id: Name = Name::new(1760, "company_id");
+    pub const _company_ids: Name = Name::new(1761, "company_ids");
+    pub const _company_name: Name = Name::new(1762, "company_name");
+    pub const _company_price_include: Name = Name::new(1763, "company_price_include");
+    pub const _company_rate: Name = Name::new(1764, "company_rate");
+    pub const _company_registry: Name = Name::new(1765, "company_registry");
+    pub const _company_registry_label: Name = Name::new(1766, "company_registry_label");
+    pub const _company_registry_placeholder: Name = Name::new(1767, "company_registry_placeholder");
+    pub const _company_type: Name = Name::new(1768, "company_type");
+    pub const _company_xmlid: Name = Name::new(1769, "company_xmlid");
+    pub const _compare_amounts: Name = Name::new(1770, "compare_amounts");
+    pub const _complete_name: Name = Name::new(1771, "complete_name");
+    pub const _compute: Name = Name::new(1772, "compute");
+    pub const _compute_all: Name = Name::new(1773, "compute_all");
+    pub const _compute_difference: Name = Name::new(1774, "compute_difference");
+    pub const _compute_fiscalyear_dates: Name = Name::new(1775, "compute_fiscalyear_dates");
+    pub const _compute_price: Name = Name::new(1776, "compute_price");
+    pub const _compute_sudo: Name = Name::new(1777, "compute_sudo");
+    pub const _concat: Name = Name::new(1778, "concat");
+    pub const _condition_to_sql: Name = Name::new(1779, "condition_to_sql");
+    pub const _contact_address: Name = Name::new(1780, "contact_address");
+    pub const _contact_address_inline: Name = Name::new(1781, "contact_address_inline");
+    pub const _contains: Name = Name::new(1782, "contains");
+    pub const _content: Name = Name::new(1783, "content");
+    pub const _context: Name = Name::new(1784, "context");
+    pub const _context_get: Name = Name::new(1785, "context_get");
+    pub const _context_timestamp: Name = Name::new(1786, "context_timestamp");
+    pub const _contract_reference: Name = Name::new(1787, "contract_reference");
+    pub const _convert: Name = Name::new(1788, "convert");
+    pub const _convert_to_cache: Name = Name::new(1789, "convert_to_cache");
+    pub const _convert_to_column: Name = Name::new(1790, "convert_to_column");
+    pub const _convert_to_column_insert: Name = Name::new(1791, "convert_to_column_insert");
+    pub const _convert_to_display_name: Name = Name::new(1792, "convert_to_display_name");
+    pub const _convert_to_pdfa: Name = Name::new(1793, "convert_to_pdfa");
+    pub const _convert_to_read: Name = Name::new(1794, "convert_to_read");
+    pub const _convert_to_read_multi: Name = Name::new(1795, "convert_to_read_multi");
+    pub const _convert_to_record: Name = Name::new(1796, "convert_to_record");
+    pub const _convert_to_write: Name = Name::new(1797, "convert_to_write");
+    pub const _copy: Name = Name::new(1798, "copy");
+    pub const _copy_data: Name = Name::new(1799, "copy_data");
+    pub const _cost_currency_id: Name = Name::new(1800, "cost_currency_id");
+    pub const _count: Name = Name::new(1801, "count");
+    pub const _count_reconciled_lines: Name = Name::new(1802, "count_reconciled_lines");
+    pub const _count_reconciled_lines_excluding_exchange_diff: Name = Name::new(1803, "count_reconciled_lines_excluding_exchange_diff");
+    pub const _country: Name = Name::new(1804, "country");
+    pub const _country_code: Name = Name::new(1805, "country_code");
+    pub const _country_group_codes: Name = Name::new(1806, "country_group_codes");
+    pub const _country_group_id: Name = Name::new(1807, "country_group_id");
+    pub const _country_group_ids: Name = Name::new(1808, "country_group_ids");
+    pub const _country_id: Name = Name::new(1809, "country_id");
+    pub const _country_ids: Name = Name::new(1810, "country_ids");
+    pub const _cover: Name = Name::new(1811, "cover");
+    pub const _cpv_code_id: Name = Name::new(1812, "cpv_code_id");
+    pub const _cr: Name = Name::new(1813, "cr");
+    pub const _create: Name = Name::new(1814, "create");
+    pub const _create_date: Name = Name::new(1815, "create_date");
+    pub const _create_uid: Name = Name::new(1816, "create_uid");
+    pub const _create_variant: Name = Name::new(1817, "create_variant");
+    pub const _credit: Name = Name::new(1818, "credit");
+    pub const _credit_amount_currency: Name = Name::new(1819, "credit_amount_currency");
+    pub const _credit_currency_id: Name = Name::new(1820, "credit_currency_id");
+    pub const _credit_limit: Name = Name::new(1821, "credit_limit");
+    pub const _credit_move_id: Name = Name::new(1822, "credit_move_id");
+    pub const _credit_to_invoice: Name = Name::new(1823, "credit_to_invoice");
+    pub const _cron_id: Name = Name::new(1824, "cron_id");
+    pub const _crop_resize: Name = Name::new(1825, "crop_resize");
+    pub const _crud_model_id: Name = Name::new(1826, "crud_model_id");
+    pub const _cumulated_balance: Name = Name::new(1827, "cumulated_balance");
+    pub const _currency_exchange_journal_id: Name = Name::new(1828, "currency_exchange_journal_id");
+    pub const _currency_field: Name = Name::new(1829, "currency_field");
+    pub const _currency_id: Name = Name::new(1830, "currency_id");
+    pub const _currency_rate: Name = Name::new(1831, "currency_rate");
+    pub const _current_balance: Name = Name::new(1832, "current_balance");
+    pub const _custom: Name = Name::new(1833, "custom");
+    pub const _custom_user_amount: Name = Name::new(1834, "custom_user_amount");
+    pub const _custom_user_currency_id: Name = Name::new(1835, "custom_user_currency_id");
+    pub const _data: Name = Name::new(1836, "data");
+    pub const _datas: Name = Name::new(1837, "datas");
+    pub const _date: Name = Name::new(1838, "date");
+    pub const _date_deadline: Name = Name::new(1839, "date_deadline");
+    pub const _date_end: Name = Name::new(1840, "date_end");
+    pub const _date_format: Name = Name::new(1841, "date_format");
+    pub const _date_formats: Name = Name::new(1842, "date_formats");
+    pub const _date_from: Name = Name::new(1843, "date_from");
+    pub const _date_maturity: Name = Name::new(1844, "date_maturity");
+    pub const _date_range_ids: Name = Name::new(1845, "date_range_ids");
+    pub const _date_start: Name = Name::new(1846, "date_start");
+    pub const _date_to: Name = Name::new(1847, "date_to");
+    pub const _day: Name = Name::new(1848, "day");
+    pub const _days: Name = Name::new(1849, "days");
+    pub const _days_next_month: Name = Name::new(1850, "days_next_month");
+    pub const _days_sales_outstanding: Name = Name::new(1851, "days_sales_outstanding");
+    pub const _db_datas: Name = Name::new(1852, "db_datas");
+    pub const _dbname: Name = Name::new(1853, "dbname");
+    pub const _debit: Name = Name::new(1854, "debit");
+    pub const _debit_amount_currency: Name = Name::new(1855, "debit_amount_currency");
+    pub const _debit_currency_id: Name = Name::new(1856, "debit_currency_id");
+    pub const _debit_move_id: Name = Name::new(1857, "debit_move_id");
+    pub const _debit_origin_id: Name = Name::new(1858, "debit_origin_id");
+    pub const _debug: Name = Name::new(1859, "debug");
+    pub const _decimal_places: Name = Name::new(1860, "decimal_places");
+    pub const _decimal_point: Name = Name::new(1861, "decimal_point");
+    pub const _decode: Name = Name::new(1862, "decode");
+    pub const _deductible_amount: Name = Name::new(1863, "deductible_amount");
+    pub const _default: Name = Name::new(1864, "default");
+    pub const _default_account_id: Name = Name::new(1865, "default_account_id");
+    pub const _default_account_type: Name = Name::new(1866, "default_account_type");
+    pub const _default_applicability: Name = Name::new(1867, "default_applicability");
+    pub const _default_code: Name = Name::new(1868, "default_code");
+    pub const _default_extra_price: Name = Name::new(1869, "default_extra_price");
+    pub const _default_from_email: Name = Name::new(1870, "default_from_email");
+    pub const _default_get: Name = Name::new(1871, "default_get");
+    pub const _default_lang: Name = Name::new(1872, "default_lang");
+    pub const _default_subtypes: Name = Name::new(1873, "default_subtypes");
+    pub const _default_view: Name = Name::new(1874, "default_view");
+    pub const _deferred_end_date: Name = Name::new(1875, "deferred_end_date");
+    pub const _deferred_start_date: Name = Name::new(1876, "deferred_start_date");
+    pub const _definition_record: Name = Name::new(1877, "definition_record");
+    pub const _definition_record_field: Name = Name::new(1878, "definition_record_field");
+    pub const _delay_type: Name = Name::new(1879, "delay_type");
+    pub const _delegate: Name = Name::new(1880, "delegate");
+    pub const _delete: Name = Name::new(1881, "delete");
+    pub const _delivery_date: Name = Name::new(1882, "delivery_date");
+    pub const _dependencies_id: Name = Name::new(1883, "dependencies_id");
+    pub const _description: Name = Name::new(1884, "description");
+    pub const _description_attrs: Name = Name::new(1885, "description_attrs");
+    pub const _description_purchase: Name = Name::new(1886, "description_purchase");
+    pub const _description_sale: Name = Name::new(1887, "description_sale");
+    pub const _destination_account_id: Name = Name::new(1888, "destination_account_id");
+    pub const _determine_domain: Name = Name::new(1889, "determine_domain");
+    pub const _dictfetchall: Name = Name::new(1890, "dictfetchall");
+    pub const _diff: Name = Name::new(1891, "diff");
+    pub const _difference: Name = Name::new(1892, "difference");
+    pub const _difference_update: Name = Name::new(1893, "difference_update");
+    pub const _direction: Name = Name::new(1894, "direction");
+    pub const _direction_sign: Name = Name::new(1895, "direction_sign");
+    pub const _directive: Name = Name::new(1896, "directive");
+    pub const _discard: Name = Name::new(1897, "discard");
+    pub const _discard_values: Name = Name::new(1898, "discard_values");
+    pub const _discount: Name = Name::new(1899, "discount");
+    pub const _discount_allocation_dirty: Name = Name::new(1900, "discount_allocation_dirty");
+    pub const _discount_allocation_key: Name = Name::new(1901, "discount_allocation_key");
+    pub const _discount_allocation_needed: Name = Name::new(1902, "discount_allocation_needed");
+    pub const _discount_amount_currency: Name = Name::new(1903, "discount_amount_currency");
+    pub const _discount_balance: Name = Name::new(1904, "discount_balance");
+    pub const _discount_date: Name = Name::new(1905, "discount_date");
+    pub const _discount_days: Name = Name::new(1906, "discount_days");
+    pub const _discount_percentage: Name = Name::new(1907, "discount_percentage");
+    pub const _disjoint_ids: Name = Name::new(1908, "disjoint_ids");
+    pub const _disjoints: Name = Name::new(1909, "disjoints");
+    pub const _display_account_storno: Name = Name::new(1910, "display_account_storno");
+    pub const _display_alias_fields: Name = Name::new(1911, "display_alias_fields");
+    pub const _display_alternative_taxes_field: Name = Name::new(1912, "display_alternative_taxes_field");
+    pub const _display_applied_on: Name = Name::new(1913, "display_applied_on");
+    pub const _display_attachments_widget: Name = Name::new(1914, "display_attachments_widget");
+    pub const _display_days_next_month: Name = Name::new(1915, "display_days_next_month");
+    pub const _display_force_hash: Name = Name::new(1916, "display_force_hash");
+    pub const _display_force_post: Name = Name::new(1917, "display_force_post");
+    pub const _display_inactive_currency_warning: Name = Name::new(1918, "display_inactive_currency_warning");
+    pub const _display_invoice_amount_total_words: Name = Name::new(1919, "display_invoice_amount_total_words");
+    pub const _display_invoice_tax_company_currency: Name = Name::new(1920, "display_invoice_tax_company_currency");
+    pub const _display_link_qr_code: Name = Name::new(1921, "display_link_qr_code");
+    pub const _display_name: Name = Name::new(1922, "display_name");
+    pub const _display_on_invoice: Name = Name::new(1923, "display_on_invoice");
+    pub const _display_open_installments: Name = Name::new(1924, "display_open_installments");
+    pub const _display_pdf_report_id: Name = Name::new(1925, "display_pdf_report_id");
+    pub const _display_qr_code: Name = Name::new(1926, "display_qr_code");
+    pub const _display_send_button: Name = Name::new(1927, "display_send_button");
+    pub const _display_type: Name = Name::new(1928, "display_type");
+    pub const _distribution_analytic_account_ids: Name = Name::new(1929, "distribution_analytic_account_ids");
+    pub const _document_type: Name = Name::new(1930, "document_type");
+    pub const _domain: Name = Name::new(1931, "domain");
+    pub const _domain_force: Name = Name::new(1932, "domain_force");
+    pub const _domestic_fiscal_position_id: Name = Name::new(1933, "domestic_fiscal_position_id");
+    pub const _done: Name = Name::new(1934, "done");
+    pub const _draft_caba_move_vals: Name = Name::new(1935, "draft_caba_move_vals");
+    pub const _dumps: Name = Name::new(1936, "dumps");
+    pub const _duplex: Name = Name::new(1937, "duplex");
+    pub const _duplicate_bank_partner_ids: Name = Name::new(1938, "duplicate_bank_partner_ids");
+    pub const _duplicate_payment_ids: Name = Name::new(1939, "duplicate_payment_ids");
+    pub const _duplicated_ref_ids: Name = Name::new(1940, "duplicated_ref_ids");
+    pub const _early_discount: Name = Name::new(1941, "early_discount");
+    pub const _early_pay_discount_computation: Name = Name::new(1942, "early_pay_discount_computation");
+    pub const _early_payment_discount_mode: Name = Name::new(1943, "early_payment_discount_mode");
+    pub const _edi_mode: Name = Name::new(1944, "edi_mode");
+    pub const _email: Name = Name::new(1945, "email");
+    pub const _email_add_signature: Name = Name::new(1946, "email_add_signature");
+    pub const _email_cc: Name = Name::new(1947, "email_cc");
+    pub const _email_formatted: Name = Name::new(1948, "email_formatted");
+    pub const _email_from: Name = Name::new(1949, "email_from");
+    pub const _email_layout_xmlid: Name = Name::new(1950, "email_layout_xmlid");
+    pub const _email_normalized: Name = Name::new(1951, "email_normalized");
+    pub const _email_primary_color: Name = Name::new(1952, "email_primary_color");
+    pub const _email_secondary_color: Name = Name::new(1953, "email_secondary_color");
+    pub const _email_to: Name = Name::new(1954, "email_to");
+    pub const _embedded_action_ids: Name = Name::new(1955, "embedded_action_ids");
+    pub const _encode: Name = Name::new(1956, "encode");
+    pub const _encoding: Name = Name::new(1957, "encoding");
+    pub const _end: Name = Name::new(1958, "end");
+    pub const _end_datetime: Name = Name::new(1959, "end_datetime");
+    pub const _endswith: Name = Name::new(1960, "endswith");
+    pub const _ensure_one: Name = Name::new(1961, "ensure_one");
+    pub const _ensure_one_open_todo: Name = Name::new(1962, "ensure_one_open_todo");
+    pub const _enter_context: Name = Name::new(1963, "enter_context");
+    pub const _env: Name = Name::new(1964, "env");
+    pub const _environ: Name = Name::new(1965, "environ");
+    pub const _envs: Name = Name::new(1966, "envs");
+    pub const _epd_dirty: Name = Name::new(1967, "epd_dirty");
+    pub const _epd_info: Name = Name::new(1968, "epd_info");
+    pub const _epd_key: Name = Name::new(1969, "epd_key");
+    pub const _epd_needed: Name = Name::new(1970, "epd_needed");
+    pub const _error: Name = Name::new(1971, "error");
+    pub const _example_amount: Name = Name::new(1972, "example_amount");
+    pub const _example_date: Name = Name::new(1973, "example_date");
+    pub const _example_invalid: Name = Name::new(1974, "example_invalid");
+    pub const _example_preview: Name = Name::new(1975, "example_preview");
+    pub const _example_preview_discount: Name = Name::new(1976, "example_preview_discount");
+    pub const _exception: Name = Name::new(1977, "exception");
+    pub const _exchange_diff_partial_ids: Name = Name::new(1978, "exchange_diff_partial_ids");
+    pub const _exchange_move_id: Name = Name::new(1979, "exchange_move_id");
+    pub const _exchange_move_ids: Name = Name::new(1980, "exchange_move_ids");
+    pub const _exclude_for: Name = Name::new(1981, "exclude_for");
+    pub const _exclude_state_ids: Name = Name::new(1982, "exclude_state_ids");
+    pub const _excluded_journal_ids: Name = Name::new(1983, "excluded_journal_ids");
+    pub const _execute: Name = Name::new(1984, "execute");
+    pub const _execute_query: Name = Name::new(1985, "execute_query");
+    pub const _execute_query_dict: Name = Name::new(1986, "execute_query_dict");
+    pub const _execute_values: Name = Name::new(1987, "execute_values");
+    pub const _exists: Name = Name::new(1988, "exists");
+    pub const _expected_currency_rate: Name = Name::new(1989, "expected_currency_rate");
+    pub const _expense_account_id: Name = Name::new(1990, "expense_account_id");
+    pub const _expense_currency_exchange_account_id: Name = Name::new(1991, "expense_currency_exchange_account_id");
+    pub const _expiration_date: Name = Name::new(1992, "expiration_date");
+    pub const _expression_getter: Name = Name::new(1993, "expression_getter");
+    pub const _extend: Name = Name::new(1994, "extend");
+    pub const _external_report_layout_id: Name = Name::new(1995, "external_report_layout_id");
+    pub const _extra_edi_checkboxes: Name = Name::new(1996, "extra_edi_checkboxes");
+    pub const _extra_edis: Name = Name::new(1997, "extra_edis");
+    pub const _extra_tax_data: Name = Name::new(1998, "extra_tax_data");
+    pub const _f_code: Name = Name::new(1999, "f_code");
+    pub const _f_globals: Name = Name::new(2000, "f_globals");
+    pub const _f_lineno: Name = Name::new(2001, "f_lineno");
+    pub const _f_locals: Name = Name::new(2002, "f_locals");
+    pub const _factor: Name = Name::new(2003, "factor");
+    pub const _factor_percent: Name = Name::new(2004, "factor_percent");
+    pub const _failure_type: Name = Name::new(2005, "failure_type");
+    pub const _falsy_value: Name = Name::new(2006, "falsy_value");
+    pub const _fetch: Name = Name::new(2007, "fetch");
+    pub const _fetchall: Name = Name::new(2008, "fetchall");
+    pub const _fetchone: Name = Name::new(2009, "fetchone");
+    pub const _field: Name = Name::new(2010, "field");
+    pub const _field_computed: Name = Name::new(2011, "field_computed");
+    pub const _field_depends: Name = Name::new(2012, "field_depends");
+    pub const _field_description: Name = Name::new(2013, "field_description");
+    pub const _field_expr: Name = Name::new(2014, "field_expr");
+    pub const _field_id: Name = Name::new(2015, "field_id");
+    pub const _field_info: Name = Name::new(2016, "field_info");
+    pub const _field_inverses: Name = Name::new(2017, "field_inverses");
+    pub const _fields_get: Name = Name::new(2018, "fields_get");
+    pub const _fields_spec: Name = Name::new(2019, "fields_spec");
+    pub const _file_size: Name = Name::new(2020, "file_size");
+    pub const _files: Name = Name::new(2021, "files");
+    pub const _filter_function: Name = Name::new(2022, "filter_function");
+    pub const _filtered: Name = Name::new(2023, "filtered");
+    pub const _filtered_domain: Name = Name::new(2024, "filtered_domain");
+    pub const _find: Name = Name::new(2025, "find");
+    pub const _findall: Name = Name::new(2026, "findall");
+    pub const _finditer: Name = Name::new(2027, "finditer");
+    pub const _first_line_index: Name = Name::new(2028, "first_line_index");
+    pub const _first_reconciled_lines_excluding_exchange_diff_id: Name = Name::new(2029, "first_reconciled_lines_excluding_exchange_diff_id");
+    pub const _first_reconciled_lines_id: Name = Name::new(2030, "first_reconciled_lines_id");
+    pub const _fiscal_country_codes: Name = Name::new(2031, "fiscal_country_codes");
+    pub const _fiscal_country_group_codes: Name = Name::new(2032, "fiscal_country_group_codes");
+    pub const _fiscal_position_id: Name = Name::new(2033, "fiscal_position_id");
+    pub const _fiscal_position_ids: Name = Name::new(2034, "fiscal_position_ids");
+    pub const _fiscalyear_last_day: Name = Name::new(2035, "fiscalyear_last_day");
+    pub const _fiscalyear_last_month: Name = Name::new(2036, "fiscalyear_last_month");
+    pub const _fixed_price: Name = Name::new(2037, "fixed_price");
+    pub const _flag_image: Name = Name::new(2038, "flag_image");
+    pub const _flag_image_url: Name = Name::new(2039, "flag_image_url");
+    pub const _flatten_taxes_hierarchy: Name = Name::new(2040, "flatten_taxes_hierarchy");
+    pub const _flush_all: Name = Name::new(2041, "flush_all");
+    pub const _flush_model: Name = Name::new(2042, "flush_model");
+    pub const _flush_recordset: Name = Name::new(2043, "flush_recordset");
+    pub const _force_hash: Name = Name::new(2044, "force_hash");
+    pub const _force_post: Name = Name::new(2045, "force_post");
+    pub const _force_restrictive_audit_trail: Name = Name::new(2046, "force_restrictive_audit_trail");
+    pub const _foreign_currency_id: Name = Name::new(2047, "foreign_currency_id");
+    pub const _foreign_vat: Name = Name::new(2048, "foreign_vat");
+    pub const _foreign_vat_header_mode: Name = Name::new(2049, "foreign_vat_header_mode");
+    pub const _format: Name = Name::new(2050, "format");
+    pub const _format_float: Name = Name::new(2051, "format_float");
+    pub const _from_clause: Name = Name::new(2052, "from_clause");
+    pub const _from_filter: Name = Name::new(2053, "from_filter");
+    pub const _from_string: Name = Name::new(2054, "from_string");
+    pub const _full_name: Name = Name::new(2055, "full_name");
+    pub const _full_reconcile_id: Name = Name::new(2056, "full_reconcile_id");
+    pub const _fullmatch: Name = Name::new(2057, "fullmatch");
+    pub const _general_account_id: Name = Name::new(2058, "general_account_id");
+    pub const _generate_access_token: Name = Name::new(2059, "generate_access_token");
+    pub const _geoip: Name = Name::new(2060, "geoip");
+    pub const _get: Name = Name::new(2061, "get");
+    pub const _getAttachments: Name = Name::new(2062, "getAttachments");
+    pub const _getPage: Name = Name::new(2063, "getPage");
+    pub const _get_all: Name = Name::new(2064, "get_all");
+    pub const _get_available_qr_methods_in_sequence: Name = Name::new(2065, "get_available_qr_methods_in_sequence");
+    pub const _get_base_url: Name = Name::new(2066, "get_base_url");
+    pub const _get_comodel_domain: Name = Name::new(2067, "get_comodel_domain");
+    pub const _get_company_dependent_fallback: Name = Name::new(2068, "get_company_dependent_fallback");
+    pub const _get_currency_field: Name = Name::new(2069, "get_currency_field");
+    pub const _get_description: Name = Name::new(2070, "get_description");
+    pub const _get_digits: Name = Name::new(2071, "get_digits");
+    pub const _get_empty_list_help: Name = Name::new(2072, "get_empty_list_help");
+    pub const _get_external_id: Name = Name::new(2073, "get_external_id");
+    pub const _get_field_selection: Name = Name::new(2074, "get_field_selection");
+    pub const _get_field_trigger_tree: Name = Name::new(2075, "get_field_trigger_tree");
+    pub const _get_id: Name = Name::new(2076, "get_id");
+    pub const _get_inbound_types: Name = Name::new(2077, "get_inbound_types");
+    pub const _get_installed: Name = Name::new(2078, "get_installed");
+    pub const _get_min_display_digits: Name = Name::new(2079, "get_min_display_digits");
+    pub const _get_next_batch_payment_communication: Name = Name::new(2080, "get_next_batch_payment_communication");
+    pub const _get_next_char: Name = Name::new(2081, "get_next_char");
+    pub const _get_outbound_types: Name = Name::new(2082, "get_outbound_types");
+    pub const _get_paperformat: Name = Name::new(2083, "get_paperformat");
+    pub const _get_param: Name = Name::new(2084, "get_param");
+    pub const _get_parent_section_line: Name = Name::new(2085, "get_parent_section_line");
+    pub const _get_portal_url: Name = Name::new(2086, "get_portal_url");
+    pub const _get_product_accounts: Name = Name::new(2087, "get_product_accounts");
+    pub const _get_property_definition: Name = Name::new(2088, "get_property_definition");
+    pub const _get_purchase_types: Name = Name::new(2089, "get_purchase_types");
+    pub const _get_records: Name = Name::new(2090, "get_records");
+    pub const _get_relevant_plans: Name = Name::new(2091, "get_relevant_plans");
+    pub const _get_result: Name = Name::new(2092, "get_result");
+    pub const _get_result_ids: Name = Name::new(2093, "get_result_ids");
+    pub const _get_sale_types: Name = Name::new(2094, "get_sale_types");
+    pub const _get_section_subtotal: Name = Name::new(2095, "get_section_subtotal");
+    pub const _get_section_total: Name = Name::new(2096, "get_section_total");
+    pub const _get_serving_groups: Name = Name::new(2097, "get_serving_groups");
+    pub const _get_subset_ids: Name = Name::new(2098, "get_subset_ids");
+    pub const _get_superset_ids: Name = Name::new(2099, "get_superset_ids");
+    pub const _get_tax_tags: Name = Name::new(2100, "get_tax_tags");
+    pub const _get_trans_terms: Name = Name::new(2101, "get_trans_terms");
+    pub const _get_translation_dictionary: Name = Name::new(2102, "get_translation_dictionary");
+    pub const _get_translation_fallback_langs: Name = Name::new(2103, "get_translation_fallback_langs");
+    pub const _get_unaffected_earnings_account: Name = Name::new(2104, "get_unaffected_earnings_account");
+    pub const _get_values: Name = Name::new(2105, "get_values");
+    pub const _get_wkhtmltopdf_state: Name = Name::new(2106, "get_wkhtmltopdf_state");
+    pub const _getparent: Name = Name::new(2107, "getparent");
+    pub const _getvalue: Name = Name::new(2108, "getvalue");
+    pub const _global_location_number: Name = Name::new(2109, "global_location_number");
+    pub const _group: Name = Name::new(2110, "group");
+    pub const _group_id: Name = Name::new(2111, "group_id");
+    pub const _group_ids: Name = Name::new(2112, "group_ids");
+    pub const _group_names_with_access: Name = Name::new(2113, "group_names_with_access");
+    pub const _group_payment: Name = Name::new(2114, "group_payment");
+    pub const _groupby: Name = Name::new(2115, "groupby");
+    pub const _groupdict: Name = Name::new(2116, "groupdict");
+    pub const _grouped: Name = Name::new(2117, "grouped");
+    pub const _grouping: Name = Name::new(2118, "grouping");
+    pub const _groups: Name = Name::new(2119, "groups");
+    pub const _groups_count: Name = Name::new(2120, "groups_count");
+    pub const _groups_ids: Name = Name::new(2121, "groups_ids");
+    pub const _hard_lock_date: Name = Name::new(2122, "hard_lock_date");
+    pub const _has_access: Name = Name::new(2123, "has_access");
+    pub const _has_changed: Name = Name::new(2124, "has_changed");
+    pub const _has_configurable_attributes: Name = Name::new(2125, "has_configurable_attributes");
+    pub const _has_dynamic_attributes: Name = Name::new(2126, "has_dynamic_attributes");
+    pub const _has_eligible_epd: Name = Name::new(2127, "has_eligible_epd");
+    pub const _has_external_mail_server: Name = Name::new(2128, "has_external_mail_server");
+    pub const _has_group: Name = Name::new(2129, "has_group");
+    pub const _has_groups: Name = Name::new(2130, "has_groups");
+    pub const _has_iban_warning: Name = Name::new(2131, "has_iban_warning");
+    pub const _has_invalid_analytics: Name = Name::new(2132, "has_invalid_analytics");
+    pub const _has_invalid_statements: Name = Name::new(2133, "has_invalid_statements");
+    pub const _has_money_transfer_warning: Name = Name::new(2134, "has_money_transfer_warning");
+    pub const _has_negative_factor: Name = Name::new(2135, "has_negative_factor");
+    pub const _has_position_column: Name = Name::new(2136, "has_position_column");
+    pub const _has_reconciled_entries: Name = Name::new(2137, "has_reconciled_entries");
+    pub const _has_thumbnail: Name = Name::new(2138, "has_thumbnail");
+    pub const _has_trigram: Name = Name::new(2139, "has_trigram");
+    pub const _having: Name = Name::new(2140, "having");
+    pub const _header_spacing: Name = Name::new(2141, "header_spacing");
+    pub const _headers: Name = Name::new(2142, "headers");
+    pub const _help: Name = Name::new(2143, "help");
+    pub const _hex: Name = Name::new(2144, "hex");
+    pub const _hexdigest: Name = Name::new(2145, "hexdigest");
+    pub const _hide_post_button: Name = Name::new(2146, "hide_post_button");
+    pub const _hide_writeoff_section: Name = Name::new(2147, "hide_writeoff_section");
+    pub const _highest_name: Name = Name::new(2148, "highest_name");
+    pub const _highlight_send_button: Name = Name::new(2149, "highlight_send_button");
+    pub const _hour: Name = Name::new(2150, "hour");
+    pub const _html: Name = Name::new(2151, "html");
+    pub const _httprequest: Name = Name::new(2152, "httprequest");
+    pub const _id: Name = Name::new(2153, "id");
+    pub const _id_client: Name = Name::new(2154, "id_client");
+    pub const _identifier: Name = Name::new(2155, "identifier");
+    pub const _ids: Name = Name::new(2156, "ids");
+    pub const _ignore_abnormal_amount: Name = Name::new(2157, "ignore_abnormal_amount");
+    pub const _ignore_abnormal_date: Name = Name::new(2158, "ignore_abnormal_date");
+    pub const _ignore_abnormal_invoice_amount: Name = Name::new(2159, "ignore_abnormal_invoice_amount");
+    pub const _ignore_abnormal_invoice_date: Name = Name::new(2160, "ignore_abnormal_invoice_date");
+    pub const _im_status: Name = Name::new(2161, "im_status");
+    pub const _image: Name = Name::new(2162, "image");
+    pub const _image_1920: Name = Name::new(2163, "image_1920");
+    pub const _image_quality: Name = Name::new(2164, "image_quality");
+    pub const _image_url: Name = Name::new(2165, "image_url");
+    pub const _image_variant_1920: Name = Name::new(2166, "image_variant_1920");
+    pub const _implementation: Name = Name::new(2167, "implementation");
+    pub const _implied_ids: Name = Name::new(2168, "implied_ids");
+    pub const _inalterable_hash: Name = Name::new(2169, "inalterable_hash");
+    pub const _inbound_payment_method_line_ids: Name = Name::new(2170, "inbound_payment_method_line_ids");
+    pub const _include_base_amount: Name = Name::new(2171, "include_base_amount");
+    pub const _include_initial_balance: Name = Name::new(2172, "include_initial_balance");
+    pub const _income_account_id: Name = Name::new(2173, "income_account_id");
+    pub const _income_currency_exchange_account_id: Name = Name::new(2174, "income_currency_exchange_account_id");
+    pub const _incoming_einvoice_notification_email: Name = Name::new(2175, "incoming_einvoice_notification_email");
+    pub const _incoming_email_cc: Name = Name::new(2176, "incoming_email_cc");
+    pub const _incoming_email_to: Name = Name::new(2177, "incoming_email_to");
+    pub const _incoterm_id: Name = Name::new(2178, "incoterm_id");
+    pub const _incoterm_location: Name = Name::new(2179, "incoterm_location");
+    pub const _increase: Name = Name::new(2180, "increase");
+    pub const _index: Name = Name::new(2181, "index");
+    pub const _info: Name = Name::new(2182, "info");
+    pub const _inherit_children_ids: Name = Name::new(2183, "inherit_children_ids");
+    pub const _inherit_id: Name = Name::new(2184, "inherit_id");
+    pub const _inherited: Name = Name::new(2185, "inherited");
+    pub const _inherited_field: Name = Name::new(2186, "inherited_field");
+    pub const _insert: Name = Name::new(2187, "insert");
+    pub const _installments_mode: Name = Name::new(2188, "installments_mode");
+    pub const _installments_switch_amount: Name = Name::new(2189, "installments_switch_amount");
+    pub const _installments_switch_html: Name = Name::new(2190, "installments_switch_html");
+    pub const _internal: Name = Name::new(2191, "internal");
+    pub const _internal_group: Name = Name::new(2192, "internal_group");
+    pub const _internal_index: Name = Name::new(2193, "internal_index");
+    pub const _intersection: Name = Name::new(2194, "intersection");
+    pub const _intrastat_code_id: Name = Name::new(2195, "intrastat_code_id");
+    pub const _invalid_locators: Name = Name::new(2196, "invalid_locators");
+    pub const _invalidate_all: Name = Name::new(2197, "invalidate_all");
+    pub const _invalidate_model: Name = Name::new(2198, "invalidate_model");
+    pub const _invalidate_recordset: Name = Name::new(2199, "invalidate_recordset");
+    pub const _inverse: Name = Name::new(2200, "inverse");
+    pub const _inverse_company_rate: Name = Name::new(2201, "inverse_company_rate");
+    pub const _inverse_name: Name = Name::new(2202, "inverse_name");
+    pub const _inverse_rate: Name = Name::new(2203, "inverse_rate");
+    pub const _invoice_amount_due: Name = Name::new(2204, "invoice_amount_due");
+    pub const _invoice_cash_rounding_id: Name = Name::new(2205, "invoice_cash_rounding_id");
+    pub const _invoice_currency_rate: Name = Name::new(2206, "invoice_currency_rate");
+    pub const _invoice_date: Name = Name::new(2207, "invoice_date");
+    pub const _invoice_date_due: Name = Name::new(2208, "invoice_date_due");
+    pub const _invoice_edi_format: Name = Name::new(2209, "invoice_edi_format");
+    pub const _invoice_edi_format_store: Name = Name::new(2210, "invoice_edi_format_store");
+    pub const _invoice_filter_type_domain: Name = Name::new(2211, "invoice_filter_type_domain");
+    pub const _invoice_has_outstanding: Name = Name::new(2212, "invoice_has_outstanding");
+    pub const _invoice_ids: Name = Name::new(2213, "invoice_ids");
+    pub const _invoice_incoterm_id: Name = Name::new(2214, "invoice_incoterm_id");
+    pub const _invoice_incoterm_placeholder: Name = Name::new(2215, "invoice_incoterm_placeholder");
+    pub const _invoice_label: Name = Name::new(2216, "invoice_label");
+    pub const _invoice_legal_notes: Name = Name::new(2217, "invoice_legal_notes");
+    pub const _invoice_line_ids: Name = Name::new(2218, "invoice_line_ids");
+    pub const _invoice_origin: Name = Name::new(2219, "invoice_origin");
+    pub const _invoice_outstanding_credits_debits_widget: Name = Name::new(2220, "invoice_outstanding_credits_debits_widget");
+    pub const _invoice_partner_display_name: Name = Name::new(2221, "invoice_partner_display_name");
+    pub const _invoice_payment_term_id: Name = Name::new(2222, "invoice_payment_term_id");
+    pub const _invoice_payments_widget: Name = Name::new(2223, "invoice_payments_widget");
+    pub const _invoice_pdf_report_id: Name = Name::new(2224, "invoice_pdf_report_id");
+    pub const _invoice_reference_model: Name = Name::new(2225, "invoice_reference_model");
+    pub const _invoice_reference_type: Name = Name::new(2226, "invoice_reference_type");
+    pub const _invoice_repartition_line_ids: Name = Name::new(2227, "invoice_repartition_line_ids");
+    pub const _invoice_sending_method: Name = Name::new(2228, "invoice_sending_method");
+    pub const _invoice_source_email: Name = Name::new(2229, "invoice_source_email");
+    pub const _invoice_template_pdf_report_id: Name = Name::new(2230, "invoice_template_pdf_report_id");
+    pub const _invoice_terms: Name = Name::new(2231, "invoice_terms");
+    pub const _invoice_user_id: Name = Name::new(2232, "invoice_user_id");
+    pub const _invoice_vendor_bill_id: Name = Name::new(2233, "invoice_vendor_bill_id");
+    pub const _irQweb: Name = Name::new(2234, "irQweb");
+    pub const _isEnabledFor: Name = Name::new(2235, "isEnabledFor");
+    pub const _is_admin: Name = Name::new(2236, "is_admin");
+    pub const _is_an_ordinary_table: Name = Name::new(2237, "is_an_ordinary_table");
+    pub const _is_base_affected: Name = Name::new(2238, "is_base_affected");
+    pub const _is_being_sent: Name = Name::new(2239, "is_being_sent");
+    pub const _is_company: Name = Name::new(2240, "is_company");
+    pub const _is_company_details_empty: Name = Name::new(2241, "is_company_details_empty");
+    pub const _is_complete: Name = Name::new(2242, "is_complete");
+    pub const _is_config_error: Name = Name::new(2243, "is_config_error");
+    pub const _is_current_company_currency: Name = Name::new(2244, "is_current_company_currency");
+    pub const _is_custom: Name = Name::new(2245, "is_custom");
+    pub const _is_deletable: Name = Name::new(2246, "is_deletable");
+    pub const _is_domestic: Name = Name::new(2247, "is_domestic");
+    pub const _is_draft_duplicated_ref_ids: Name = Name::new(2248, "is_draft_duplicated_ref_ids");
+    pub const _is_dynamically_created: Name = Name::new(2249, "is_dynamically_created");
+    pub const _is_empty: Name = Name::new(2250, "is_empty");
+    pub const _is_entries: Name = Name::new(2251, "is_entries");
+    pub const _is_entry: Name = Name::new(2252, "is_entry");
+    pub const _is_exact_move_duplicate: Name = Name::new(2253, "is_exact_move_duplicate");
+    pub const _is_false: Name = Name::new(2254, "is_false");
+    pub const _is_imported: Name = Name::new(2255, "is_imported");
+    pub const _is_inbound: Name = Name::new(2256, "is_inbound");
+    pub const _is_integer: Name = Name::new(2257, "is_integer");
+    pub const _is_internal: Name = Name::new(2258, "is_internal");
+    pub const _is_invoice: Name = Name::new(2259, "is_invoice");
+    pub const _is_invoice_report: Name = Name::new(2260, "is_invoice_report");
+    pub const _is_manually_modified: Name = Name::new(2261, "is_manually_modified");
+    pub const _is_matched: Name = Name::new(2262, "is_matched");
+    pub const _is_move_sent: Name = Name::new(2263, "is_move_sent");
+    pub const _is_notification: Name = Name::new(2264, "is_notification");
+    pub const _is_out_of_office: Name = Name::new(2265, "is_out_of_office");
+    pub const _is_outbound: Name = Name::new(2266, "is_outbound");
+    pub const _is_pdfa: Name = Name::new(2267, "is_pdfa");
+    pub const _is_peppol_edi_format: Name = Name::new(2268, "is_peppol_edi_format");
+    pub const _is_peppol_journal: Name = Name::new(2269, "is_peppol_journal");
+    pub const _is_post_processed: Name = Name::new(2270, "is_post_processed");
+    pub const _is_product_variant: Name = Name::new(2271, "is_product_variant");
+    pub const _is_protected: Name = Name::new(2272, "is_protected");
+    pub const _is_public: Name = Name::new(2273, "is_public");
+    pub const _is_purchase_document: Name = Name::new(2274, "is_purchase_document");
+    pub const _is_reconciled: Name = Name::new(2275, "is_reconciled");
+    pub const _is_refund: Name = Name::new(2276, "is_refund");
+    pub const _is_register_payment_on_draft: Name = Name::new(2277, "is_register_payment_on_draft");
+    pub const _is_sale_document: Name = Name::new(2278, "is_sale_document");
+    pub const _is_sale_installed: Name = Name::new(2279, "is_sale_installed");
+    pub const _is_same_currency: Name = Name::new(2280, "is_same_currency");
+    pub const _is_self_billing: Name = Name::new(2281, "is_self_billing");
+    pub const _is_sent: Name = Name::new(2282, "is_sent");
+    pub const _is_storno: Name = Name::new(2283, "is_storno");
+    pub const _is_superuser: Name = Name::new(2284, "is_superuser");
+    pub const _is_system: Name = Name::new(2285, "is_system");
+    pub const _is_text: Name = Name::new(2286, "is_text");
+    pub const _is_token_out_of_sync: Name = Name::new(2287, "is_token_out_of_sync");
+    pub const _is_transient: Name = Name::new(2288, "is_transient");
+    pub const _is_true: Name = Name::new(2289, "is_true");
+    pub const _is_ubl_format: Name = Name::new(2290, "is_ubl_format");
+    pub const _is_universal: Name = Name::new(2291, "is_universal");
+    pub const _is_used: Name = Name::new(2292, "is_used");
+    pub const _is_used_on_products: Name = Name::new(2293, "is_used_on_products");
+    pub const _is_valid: Name = Name::new(2294, "is_valid");
+    pub const _is_visible: Name = Name::new(2295, "is_visible");
+    pub const _is_zero: Name = Name::new(2296, "is_zero");
+    pub const _isalnum: Name = Name::new(2297, "isalnum");
+    pub const _isalpha: Name = Name::new(2298, "isalpha");
+    pub const _isascii: Name = Name::new(2299, "isascii");
+    pub const _isdecimal: Name = Name::new(2300, "isdecimal");
+    pub const _isdigit: Name = Name::new(2301, "isdigit");
+    pub const _isdisjoint: Name = Name::new(2302, "isdisjoint");
+    pub const _isidentifier: Name = Name::new(2303, "isidentifier");
+    pub const _isnumeric: Name = Name::new(2304, "isnumeric");
+    pub const _isocalendar: Name = Name::new(2305, "isocalendar");
+    pub const _isoweekday: Name = Name::new(2306, "isoweekday");
+    pub const _item_ids: Name = Name::new(2307, "item_ids");
+    pub const _items: Name = Name::new(2308, "items");
+    pub const _iter: Name = Name::new(2309, "iter");
+    pub const _iter_conditions: Name = Name::new(2310, "iter_conditions");
+    pub const _iterator: Name = Name::new(2311, "iterator");
+    pub const _iterfind: Name = Name::new(2312, "iterfind");
+    pub const _join: Name = Name::new(2313, "join");
+    pub const _journal_id: Name = Name::new(2314, "journal_id");
+    pub const _json: Name = Name::new(2315, "json");
+    pub const _json_value: Name = Name::new(2316, "json_value");
+    pub const _key: Name = Name::new(2317, "key");
+    pub const _keys: Name = Name::new(2318, "keys");
+    pub const _l10n_hr_kpd_category_id: Name = Name::new(2319, "l10n_hr_kpd_category_id");
+    pub const _lang: Name = Name::new(2320, "lang");
+    pub const _last_used: Name = Name::new(2321, "last_used");
+    pub const _layout_background: Name = Name::new(2322, "layout_background");
+    pub const _layout_background_image: Name = Name::new(2323, "layout_background_image");
+    pub const _left_join: Name = Name::new(2324, "left_join");
+    pub const _limit: Name = Name::new(2325, "limit");
+    pub const _line_ids: Name = Name::new(2326, "line_ids");
+    pub const _link: Name = Name::new(2327, "link");
+    pub const _link_qr_code: Name = Name::new(2328, "link_qr_code");
+    pub const _list_price: Name = Name::new(2329, "list_price");
+    pub const _loaded_xmlids: Name = Name::new(2330, "loaded_xmlids");
+    pub const _localize: Name = Name::new(2331, "localize");
+    pub const _localname: Name = Name::new(2332, "localname");
+    pub const _locate_node: Name = Name::new(2333, "locate_node");
+    pub const _lock_date: Name = Name::new(2334, "lock_date");
+    pub const _lock_date_field: Name = Name::new(2335, "lock_date_field");
+    pub const _lock_for_update: Name = Name::new(2336, "lock_for_update");
+    pub const _lock_trust_fields: Name = Name::new(2337, "lock_trust_fields");
+    pub const _login: Name = Name::new(2338, "login");
+    pub const _logo: Name = Name::new(2339, "logo");
+    pub const _logo_web: Name = Name::new(2340, "logo_web");
+    pub const _loss_account_id: Name = Name::new(2341, "loss_account_id");
+    pub const _lower: Name = Name::new(2342, "lower");
+    pub const _lst_price: Name = Name::new(2343, "lst_price");
+    pub const _lstrip: Name = Name::new(2344, "lstrip");
+    pub const _made_sequence_gap: Name = Name::new(2345, "made_sequence_gap");
+    pub const _mail_allowed_qweb_expressions: Name = Name::new(2346, "mail_allowed_qweb_expressions");
+    pub const _mail_attachments_widget: Name = Name::new(2347, "mail_attachments_widget");
+    pub const _mail_mail_id: Name = Name::new(2348, "mail_mail_id");
+    pub const _mail_message_id: Name = Name::new(2349, "mail_message_id");
+    pub const _mail_message_id_int: Name = Name::new(2350, "mail_message_id_int");
+    pub const _mail_partner_ids: Name = Name::new(2351, "mail_partner_ids");
+    pub const _mail_server_id: Name = Name::new(2352, "mail_server_id");
+    pub const _main_user_id: Name = Name::new(2353, "main_user_id");
+    pub const _make_alias: Name = Name::new(2354, "make_alias");
+    pub const _manual: Name = Name::new(2355, "manual");
+    pub const _manual_im_status: Name = Name::new(2356, "manual_im_status");
+    pub const _map_account: Name = Name::new(2357, "map_account");
+    pub const _map_conditions: Name = Name::new(2358, "map_conditions");
+    pub const _map_tax: Name = Name::new(2359, "map_tax");
+    pub const _mapped: Name = Name::new(2360, "mapped");
+    pub const _mapping: Name = Name::new(2361, "mapping");
+    pub const _mass_mailing_id: Name = Name::new(2362, "mass_mailing_id");
+    pub const _match: Name = Name::new(2363, "match");
+    pub const _matched_credit_ids: Name = Name::new(2364, "matched_credit_ids");
+    pub const _matched_debit_ids: Name = Name::new(2365, "matched_debit_ids");
+    pub const _matched_payment_ids: Name = Name::new(2366, "matched_payment_ids");
+    pub const _matching_number: Name = Name::new(2367, "matching_number");
+    pub const _max_date: Name = Name::new(2368, "max_date");
+    pub const _max_dp: Name = Name::new(2369, "max_dp");
+    pub const _memo: Name = Name::new(2370, "memo");
+    pub const _message: Name = Name::new(2371, "message");
+    pub const _message_follower_ids: Name = Name::new(2372, "message_follower_ids");
+    pub const _message_id: Name = Name::new(2373, "message_id");
+    pub const _message_ids: Name = Name::new(2374, "message_ids");
+    pub const _message_mail_with_source: Name = Name::new(2375, "message_mail_with_source");
+    pub const _message_main_attachment_id: Name = Name::new(2376, "message_main_attachment_id");
+    pub const _message_notify: Name = Name::new(2377, "message_notify");
+    pub const _message_partner_ids: Name = Name::new(2378, "message_partner_ids");
+    pub const _message_post: Name = Name::new(2379, "message_post");
+    pub const _message_post_with_source: Name = Name::new(2380, "message_post_with_source");
+    pub const _message_subscribe: Name = Name::new(2381, "message_subscribe");
+    pub const _message_type: Name = Name::new(2382, "message_type");
+    pub const _metadata: Name = Name::new(2383, "metadata");
+    pub const _method: Name = Name::new(2384, "method");
+    pub const _microsecond: Name = Name::new(2385, "microsecond");
+    pub const _mimetype: Name = Name::new(2386, "mimetype");
+    pub const _min_dp: Name = Name::new(2387, "min_dp");
+    pub const _min_qty: Name = Name::new(2388, "min_qty");
+    pub const _min_quantity: Name = Name::new(2389, "min_quantity");
+    pub const _minute: Name = Name::new(2390, "minute");
+    pub const _missing_account_partners: Name = Name::new(2391, "missing_account_partners");
+    pub const _mode: Name = Name::new(2392, "mode");
+    pub const _model: Name = Name::new(2393, "model");
+    pub const _model_access: Name = Name::new(2394, "model_access");
+    pub const _model_data_id: Name = Name::new(2395, "model_data_id");
+    pub const _model_field: Name = Name::new(2396, "model_field");
+    pub const _model_id: Name = Name::new(2397, "model_id");
+    pub const _model_name: Name = Name::new(2398, "model_name");
+    pub const _models: Name = Name::new(2399, "models");
+    pub const _modified: Name = Name::new(2400, "modified");
+    pub const _module: Name = Name::new(2401, "module");
+    pub const _module_installed: Name = Name::new(2402, "module_installed");
+    pub const _money_transfer_service: Name = Name::new(2403, "money_transfer_service");
+    pub const _month: Name = Name::new(2404, "month");
+    pub const _move_id: Name = Name::new(2405, "move_id");
+    pub const _move_ids: Name = Name::new(2406, "move_ids");
+    pub const _move_line_id: Name = Name::new(2407, "move_line_id");
+    pub const _move_name: Name = Name::new(2408, "move_name");
+    pub const _move_sent_values: Name = Name::new(2409, "move_sent_values");
+    pub const _move_type: Name = Name::new(2410, "move_type");
+    pub const _multi_vat_foreign_country_ids: Name = Name::new(2411, "multi_vat_foreign_country_ids");
+    pub const _name: Name = Name::new(2412, "name");
+    pub const _name_placeholder: Name = Name::new(2413, "name_placeholder");
+    pub const _name_position: Name = Name::new(2414, "name_position");
+    pub const _names: Name = Name::new(2415, "names");
+    pub const _narration: Name = Name::new(2416, "narration");
+    pub const _nb_days: Name = Name::new(2417, "nb_days");
+    pub const _need_cancel_request: Name = Name::new(2418, "need_cancel_request");
+    pub const _needed_terms: Name = Name::new(2419, "needed_terms");
+    pub const _needed_terms_dirty: Name = Name::new(2420, "needed_terms_dirty");
+    pub const _negative: Name = Name::new(2421, "negative");
+    pub const _new: Name = Name::new(2422, "new");
+    pub const _new_move_ids: Name = Name::new(2423, "new_move_ids");
+    pub const _new_password: Name = Name::new(2424, "new_password");
+    pub const _new_value_char: Name = Name::new(2425, "new_value_char");
+    pub const _new_value_integer: Name = Name::new(2426, "new_value_integer");
+    pub const _next_by_code: Name = Name::new(2427, "next_by_code");
+    pub const _next_by_id: Name = Name::new(2428, "next_by_id");
+    pub const _next_level: Name = Name::new(2429, "next_level");
+    pub const _next_payment_date: Name = Name::new(2430, "next_payment_date");
+    pub const _no_followup: Name = Name::new(2431, "no_followup");
+    pub const _non_deductible_account_id: Name = Name::new(2432, "non_deductible_account_id");
+    pub const _normalize: Name = Name::new(2433, "normalize");
+    pub const _not_null_fields: Name = Name::new(2434, "not_null_fields");
+    pub const _note: Name = Name::new(2435, "note");
+    pub const _notification_ids: Name = Name::new(2436, "notification_ids");
+    pub const _notification_type: Name = Name::new(2437, "notification_type");
+    pub const _now: Name = Name::new(2438, "now");
+    pub const _nsmap: Name = Name::new(2439, "nsmap");
+    pub const _numPages: Name = Name::new(2440, "numPages");
+    pub const _number: Name = Name::new(2441, "number");
+    pub const _number_increment: Name = Name::new(2442, "number_increment");
+    pub const _number_next: Name = Name::new(2443, "number_next");
+    pub const _number_next_actual: Name = Name::new(2444, "number_next_actual");
+    pub const _offset: Name = Name::new(2445, "offset");
+    pub const _ok: Name = Name::new(2446, "ok");
+    pub const _old_value_char: Name = Name::new(2447, "old_value_char");
+    pub const _old_value_integer: Name = Name::new(2448, "old_value_integer");
+    pub const _ondelete: Name = Name::new(2449, "ondelete");
+    pub const _open_installments: Name = Name::new(2450, "open_installments");
+    pub const _open_installments_preview: Name = Name::new(2451, "open_installments_preview");
+    pub const _open_reconcile_view: Name = Name::new(2452, "open_reconcile_view");
+    pub const _opening_balance: Name = Name::new(2453, "opening_balance");
+    pub const _opening_credit: Name = Name::new(2454, "opening_credit");
+    pub const _opening_debit: Name = Name::new(2455, "opening_debit");
+    pub const _operation: Name = Name::new(2456, "operation");
+    pub const _operator: Name = Name::new(2457, "operator");
+    pub const _optimize: Name = Name::new(2458, "optimize");
+    pub const _optimize_full: Name = Name::new(2459, "optimize_full");
+    pub const _order: Name = Name::new(2460, "order");
+    pub const _order_id: Name = Name::new(2461, "order_id");
+    pub const _orientation: Name = Name::new(2462, "orientation");
+    pub const _origin: Name = Name::new(2463, "origin");
+    pub const _origin_payment_id: Name = Name::new(2464, "origin_payment_id");
+    pub const _original_id: Name = Name::new(2465, "original_id");
+    pub const _original_tax_ids: Name = Name::new(2466, "original_tax_ids");
+    pub const _out_of_office_from: Name = Name::new(2467, "out_of_office_from");
+    pub const _out_of_office_message: Name = Name::new(2468, "out_of_office_message");
+    pub const _out_of_office_to: Name = Name::new(2469, "out_of_office_to");
+    pub const _outbound_payment_method_line_ids: Name = Name::new(2470, "outbound_payment_method_line_ids");
+    pub const _outgoing_email_to: Name = Name::new(2471, "outgoing_email_to");
+    pub const _outgoing_mail_server_id: Name = Name::new(2472, "outgoing_mail_server_id");
+    pub const _outgoing_mail_server_type: Name = Name::new(2473, "outgoing_mail_server_type");
+    pub const _outstanding_account_id: Name = Name::new(2474, "outstanding_account_id");
+    pub const _owner_limit_count: Name = Name::new(2475, "owner_limit_count");
+    pub const _owner_limit_time: Name = Name::new(2476, "owner_limit_time");
+    pub const _owner_user_id: Name = Name::new(2477, "owner_user_id");
+    pub const _padding: Name = Name::new(2478, "padding");
+    pub const _page_height: Name = Name::new(2479, "page_height");
+    pub const _page_width: Name = Name::new(2480, "page_width");
+    pub const _paperformat_id: Name = Name::new(2481, "paperformat_id");
+    pub const _params: Name = Name::new(2482, "params");
+    pub const _params__: Name = Name::new(2483, "params__");
+    pub const _parent_action_id: Name = Name::new(2484, "parent_action_id");
+    pub const _parent_id: Name = Name::new(2485, "parent_id");
+    pub const _parent_ids: Name = Name::new(2486, "parent_ids");
+    pub const _parent_name: Name = Name::new(2487, "parent_name");
+    pub const _parent_path: Name = Name::new(2488, "parent_path");
+    pub const _parent_res_id: Name = Name::new(2489, "parent_res_id");
+    pub const _parent_state: Name = Name::new(2490, "parent_state");
+    pub const _partial_reconcile_ids: Name = Name::new(2491, "partial_reconcile_ids");
+    pub const _partition: Name = Name::new(2492, "partition");
+    pub const _partner_bank_id: Name = Name::new(2493, "partner_bank_id");
+    pub const _partner_company_registry_placeholder: Name = Name::new(2494, "partner_company_registry_placeholder");
+    pub const _partner_credit_warning: Name = Name::new(2495, "partner_credit_warning");
+    pub const _partner_id: Name = Name::new(2496, "partner_id");
+    pub const _partner_ids: Name = Name::new(2497, "partner_ids");
+    pub const _partner_ref: Name = Name::new(2498, "partner_ref");
+    pub const _partner_share: Name = Name::new(2499, "partner_share");
+    pub const _partner_shipping_id: Name = Name::new(2500, "partner_shipping_id");
+    pub const _partner_to: Name = Name::new(2501, "partner_to");
+    pub const _partner_type: Name = Name::new(2502, "partner_type");
+    pub const _password: Name = Name::new(2503, "password");
+    pub const _path: Name = Name::new(2504, "path");
+    pub const _path_xml: Name = Name::new(2505, "path_xml");
+    pub const _pattern: Name = Name::new(2506, "pattern");
+    pub const _pav_attribute_line_ids: Name = Name::new(2507, "pav_attribute_line_ids");
+    pub const _payment_account_id: Name = Name::new(2508, "payment_account_id");
+    pub const _payment_count: Name = Name::new(2509, "payment_count");
+    pub const _payment_date: Name = Name::new(2510, "payment_date");
+    pub const _payment_difference: Name = Name::new(2511, "payment_difference");
+    pub const _payment_difference_handling: Name = Name::new(2512, "payment_difference_handling");
+    pub const _payment_id: Name = Name::new(2513, "payment_id");
+    pub const _payment_ids: Name = Name::new(2514, "payment_ids");
+    pub const _payment_method_code: Name = Name::new(2515, "payment_method_code");
+    pub const _payment_method_id: Name = Name::new(2516, "payment_method_id");
+    pub const _payment_method_line_id: Name = Name::new(2517, "payment_method_line_id");
+    pub const _payment_provider_id: Name = Name::new(2518, "payment_provider_id");
+    pub const _payment_provider_state: Name = Name::new(2519, "payment_provider_state");
+    pub const _payment_receipt_title: Name = Name::new(2520, "payment_receipt_title");
+    pub const _payment_ref: Name = Name::new(2521, "payment_ref");
+    pub const _payment_reference: Name = Name::new(2522, "payment_reference");
+    pub const _payment_sequence: Name = Name::new(2523, "payment_sequence");
+    pub const _payment_state: Name = Name::new(2524, "payment_state");
+    pub const _payment_term_details: Name = Name::new(2525, "payment_term_details");
+    pub const _payment_token_count: Name = Name::new(2526, "payment_token_count");
+    pub const _payment_token_id: Name = Name::new(2527, "payment_token_id");
+    pub const _payment_transaction_id: Name = Name::new(2528, "payment_transaction_id");
+    pub const _payment_type: Name = Name::new(2529, "payment_type");
+    pub const _pdf_report_id: Name = Name::new(2530, "pdf_report_id");
+    pub const _peppol_can_send: Name = Name::new(2531, "peppol_can_send");
+    pub const _peppol_can_send_response: Name = Name::new(2532, "peppol_can_send_response");
+    pub const _peppol_eas: Name = Name::new(2533, "peppol_eas");
+    pub const _peppol_endpoint: Name = Name::new(2534, "peppol_endpoint");
+    pub const _peppol_is_sent: Name = Name::new(2535, "peppol_is_sent");
+    pub const _peppol_message_uuid: Name = Name::new(2536, "peppol_message_uuid");
+    pub const _peppol_move_state: Name = Name::new(2537, "peppol_move_state");
+    pub const _peppol_parent_company_id: Name = Name::new(2538, "peppol_parent_company_id");
+    pub const _peppol_purchase_journal_id: Name = Name::new(2539, "peppol_purchase_journal_id");
+    pub const _peppol_response_ids: Name = Name::new(2540, "peppol_response_ids");
+    pub const _peppol_response_support: Name = Name::new(2541, "peppol_response_support");
+    pub const _peppol_self_billing_reception_journal_id: Name = Name::new(2542, "peppol_self_billing_reception_journal_id");
+    pub const _peppol_state: Name = Name::new(2543, "peppol_state");
+    pub const _peppol_supported_documents: Name = Name::new(2544, "peppol_supported_documents");
+    pub const _peppol_verification_state: Name = Name::new(2545, "peppol_verification_state");
+    pub const _percent_price: Name = Name::new(2546, "percent_price");
+    pub const _phone: Name = Name::new(2547, "phone");
+    pub const _placeholder: Name = Name::new(2548, "placeholder");
+    pub const _placeholder_code: Name = Name::new(2549, "placeholder_code");
+    pub const _plan_id: Name = Name::new(2550, "plan_id");
+    pub const _platform: Name = Name::new(2551, "platform");
+    pub const _pool: Name = Name::new(2552, "pool");
+    pub const _pop: Name = Name::new(2553, "pop");
+    pub const _popitem: Name = Name::new(2554, "popitem");
+    pub const _popleft: Name = Name::new(2555, "popleft");
+    pub const _popmap: Name = Name::new(2556, "popmap");
+    pub const _pos_receipt_label: Name = Name::new(2557, "pos_receipt_label");
+    pub const _position: Name = Name::new(2558, "position");
+    pub const _post_constraint: Name = Name::new(2559, "post_constraint");
+    pub const _post_init: Name = Name::new(2560, "post_init");
+    pub const _posted_before: Name = Name::new(2561, "posted_before");
+    pub const _postprocess_and_fields: Name = Name::new(2562, "postprocess_and_fields");
+    pub const _preceding_subtotal: Name = Name::new(2563, "preceding_subtotal");
+    pub const _precision_get: Name = Name::new(2564, "precision_get");
+    pub const _precommit: Name = Name::new(2565, "precommit");
+    pub const _precompute: Name = Name::new(2566, "precompute");
+    pub const _preferred_payment_method_line_id: Name = Name::new(2567, "preferred_payment_method_line_id");
+    pub const _prefix: Name = Name::new(2568, "prefix");
+    pub const _presence_ids: Name = Name::new(2569, "presence_ids");
+    pub const _preview: Name = Name::new(2570, "preview");
+    pub const _price: Name = Name::new(2571, "price");
+    pub const _price_discount: Name = Name::new(2572, "price_discount");
+    pub const _price_discounted: Name = Name::new(2573, "price_discounted");
+    pub const _price_extra: Name = Name::new(2574, "price_extra");
+    pub const _price_include: Name = Name::new(2575, "price_include");
+    pub const _price_include_override: Name = Name::new(2576, "price_include_override");
+    pub const _price_markup: Name = Name::new(2577, "price_markup");
+    pub const _price_max_margin: Name = Name::new(2578, "price_max_margin");
+    pub const _price_min_margin: Name = Name::new(2579, "price_min_margin");
+    pub const _price_round: Name = Name::new(2580, "price_round");
+    pub const _price_subtotal: Name = Name::new(2581, "price_subtotal");
+    pub const _price_surcharge: Name = Name::new(2582, "price_surcharge");
+    pub const _price_total: Name = Name::new(2583, "price_total");
+    pub const _price_unit: Name = Name::new(2584, "price_unit");
+    pub const _pricelist_id: Name = Name::new(2585, "pricelist_id");
+    pub const _primary_payment_method_id: Name = Name::new(2586, "primary_payment_method_id");
+    pub const _print_page_height: Name = Name::new(2587, "print_page_height");
+    pub const _print_page_width: Name = Name::new(2588, "print_page_width");
+    pub const _print_report_name: Name = Name::new(2589, "print_report_name");
+    pub const _privilege_id: Name = Name::new(2590, "privilege_id");
+    pub const _privilege_ids: Name = Name::new(2591, "privilege_ids");
+    pub const _problem_description: Name = Name::new(2592, "problem_description");
+    pub const _product_attribute_value_id: Name = Name::new(2593, "product_attribute_value_id");
+    pub const _product_categ_id: Name = Name::new(2594, "product_categ_id");
+    pub const _product_code: Name = Name::new(2595, "product_code");
+    pub const _product_count: Name = Name::new(2596, "product_count");
+    pub const _product_id: Name = Name::new(2597, "product_id");
+    pub const _product_name: Name = Name::new(2598, "product_name");
+    pub const _product_tag_ids: Name = Name::new(2599, "product_tag_ids");
+    pub const _product_template_attribute_value_ids: Name = Name::new(2600, "product_template_attribute_value_ids");
+    pub const _product_template_value_ids: Name = Name::new(2601, "product_template_value_ids");
+    pub const _product_tmpl_id: Name = Name::new(2602, "product_tmpl_id");
+    pub const _product_tooltip: Name = Name::new(2603, "product_tooltip");
+    pub const _product_uom_id: Name = Name::new(2604, "product_uom_id");
+    pub const _product_variant_count: Name = Name::new(2605, "product_variant_count");
+    pub const _product_variant_id: Name = Name::new(2606, "product_variant_id");
+    pub const _product_variant_ids: Name = Name::new(2607, "product_variant_ids");
+    pub const _profit_account_id: Name = Name::new(2608, "profit_account_id");
+    pub const _property_account_expense_id: Name = Name::new(2609, "property_account_expense_id");
+    pub const _property_account_income_id: Name = Name::new(2610, "property_account_income_id");
+    pub const _property_account_payable_id: Name = Name::new(2611, "property_account_payable_id");
+    pub const _property_account_position_id: Name = Name::new(2612, "property_account_position_id");
+    pub const _property_account_receivable_id: Name = Name::new(2613, "property_account_receivable_id");
+    pub const _property_inbound_payment_method_line_id: Name = Name::new(2614, "property_inbound_payment_method_line_id");
+    pub const _property_outbound_payment_method_line_id: Name = Name::new(2615, "property_outbound_payment_method_line_id");
+    pub const _property_payment_term_id: Name = Name::new(2616, "property_payment_term_id");
+    pub const _property_product_pricelist: Name = Name::new(2617, "property_product_pricelist");
+    pub const _property_supplier_payment_term_id: Name = Name::new(2618, "property_supplier_payment_term_id");
+    pub const _property_to_sql: Name = Name::new(2619, "property_to_sql");
+    pub const _protected: Name = Name::new(2620, "protected");
+    pub const _protecting: Name = Name::new(2621, "protecting");
+    pub const _provider_id: Name = Name::new(2622, "provider_id");
+    pub const _provider_reference: Name = Name::new(2623, "provider_reference");
+    pub const _proxy_type: Name = Name::new(2624, "proxy_type");
+    pub const _ptav_active: Name = Name::new(2625, "ptav_active");
+    pub const _ptav_product_variant_ids: Name = Name::new(2626, "ptav_product_variant_ids");
+    pub const _public: Name = Name::new(2627, "public");
+    pub const _purchase_order_reference: Name = Name::new(2628, "purchase_order_reference");
+    pub const _pushmap: Name = Name::new(2629, "pushmap");
+    pub const _python_method: Name = Name::new(2630, "python_method");
+    pub const _qr_code: Name = Name::new(2631, "qr_code");
+    pub const _qr_code_method: Name = Name::new(2632, "qr_code_method");
+    pub const _quantity: Name = Name::new(2633, "quantity");
+    pub const _quick_edit_mode: Name = Name::new(2634, "quick_edit_mode");
+    pub const _quick_edit_total_amount: Name = Name::new(2635, "quick_edit_total_amount");
+    pub const _quick_encoding_vals: Name = Name::new(2636, "quick_encoding_vals");
+    pub const _qweb: Name = Name::new(2637, "qweb");
+    pub const _rate: Name = Name::new(2638, "rate");
+    pub const _rate_ids: Name = Name::new(2639, "rate_ids");
+    pub const _rate_string: Name = Name::new(2640, "rate_string");
+    pub const _raw: Name = Name::new(2641, "raw");
+    pub const _read: Name = Name::new(2642, "read");
+    pub const _readonly: Name = Name::new(2643, "readonly");
+    pub const _ready: Name = Name::new(2644, "ready");
+    pub const _reason: Name = Name::new(2645, "reason");
+    pub const _recipient_ids: Name = Name::new(2646, "recipient_ids");
+    pub const _reconcile: Name = Name::new(2647, "reconcile");
+    pub const _reconciled: Name = Name::new(2648, "reconciled");
+    pub const _reconciled_bill_ids: Name = Name::new(2649, "reconciled_bill_ids");
+    pub const _reconciled_bills_count: Name = Name::new(2650, "reconciled_bills_count");
+    pub const _reconciled_invoice_ids: Name = Name::new(2651, "reconciled_invoice_ids");
+    pub const _reconciled_invoices_count: Name = Name::new(2652, "reconciled_invoices_count");
+    pub const _reconciled_invoices_type: Name = Name::new(2653, "reconciled_invoices_type");
+    pub const _reconciled_line_ids: Name = Name::new(2654, "reconciled_line_ids");
+    pub const _reconciled_lines_excluding_exchange_diff_ids: Name = Name::new(2655, "reconciled_lines_excluding_exchange_diff_ids");
+    pub const _reconciled_lines_ids: Name = Name::new(2656, "reconciled_lines_ids");
+    pub const _reconciled_payment_ids: Name = Name::new(2657, "reconciled_payment_ids");
+    pub const _reconciled_statement_line_ids: Name = Name::new(2658, "reconciled_statement_line_ids");
+    pub const _reconciled_statement_lines_count: Name = Name::new(2659, "reconciled_statement_lines_count");
+    pub const _record: Name = Name::new(2660, "record");
+    pub const _record_alias_domain_id: Name = Name::new(2661, "record_alias_domain_id");
+    pub const _record_name: Name = Name::new(2662, "record_name");
+    pub const _record_to_html: Name = Name::new(2663, "record_to_html");
+    pub const _recursive: Name = Name::new(2664, "recursive");
+    pub const _ref: Name = Name::new(2665, "ref");
+    pub const _ref_ir_act_window: Name = Name::new(2666, "ref_ir_act_window");
+    pub const _reference: Name = Name::new(2667, "reference");
+    pub const _references: Name = Name::new(2668, "references");
+    pub const _refund_repartition_line_ids: Name = Name::new(2669, "refund_repartition_line_ids");
+    pub const _refund_sequence: Name = Name::new(2670, "refund_sequence");
+    pub const _refunds_count: Name = Name::new(2671, "refunds_count");
+    pub const _registries: Name = Name::new(2672, "registries");
+    pub const _registry: Name = Name::new(2673, "registry");
+    pub const _related: Name = Name::new(2674, "related");
+    pub const _related_attrs: Name = Name::new(2675, "related_attrs");
+    pub const _related_field: Name = Name::new(2676, "related_field");
+    pub const _related_taxes_amount: Name = Name::new(2677, "related_taxes_amount");
+    pub const _relation: Name = Name::new(2678, "relation");
+    pub const _relation_field: Name = Name::new(2679, "relation_field");
+    pub const _relational: Name = Name::new(2680, "relational");
+    pub const _relative_factor: Name = Name::new(2681, "relative_factor");
+    pub const _relative_uom_id: Name = Name::new(2682, "relative_uom_id");
+    pub const _remaining: Name = Name::new(2683, "remaining");
+    pub const _remove: Name = Name::new(2684, "remove");
+    pub const _remove_move_reconcile: Name = Name::new(2685, "remove_move_reconcile");
+    pub const _remove_to_compute: Name = Name::new(2686, "remove_to_compute");
+    pub const _removeprefix: Name = Name::new(2687, "removeprefix");
+    pub const _removesuffix: Name = Name::new(2688, "removesuffix");
+    pub const _render_engine: Name = Name::new(2689, "render_engine");
+    pub const _render_model: Name = Name::new(2690, "render_model");
+    pub const _render_options: Name = Name::new(2691, "render_options");
+    pub const _repartition_line_ids: Name = Name::new(2692, "repartition_line_ids");
+    pub const _repartition_lines_str: Name = Name::new(2693, "repartition_lines_str");
+    pub const _repartition_type: Name = Name::new(2694, "repartition_type");
+    pub const _replace: Name = Name::new(2695, "replace");
+    pub const _reply_to: Name = Name::new(2696, "reply_to");
+    pub const _report_action: Name = Name::new(2697, "report_action");
+    pub const _report_file: Name = Name::new(2698, "report_file");
+    pub const _report_footer: Name = Name::new(2699, "report_footer");
+    pub const _report_header: Name = Name::new(2700, "report_header");
+    pub const _report_name: Name = Name::new(2701, "report_name");
+    pub const _report_template: Name = Name::new(2702, "report_template");
+    pub const _report_template_ids: Name = Name::new(2703, "report_template_ids");
+    pub const _report_type: Name = Name::new(2704, "report_type");
+    pub const _require_partner_bank_account: Name = Name::new(2705, "require_partner_bank_account");
+    pub const _required: Name = Name::new(2706, "required");
+    pub const _res_field: Name = Name::new(2707, "res_field");
+    pub const _res_id: Name = Name::new(2708, "res_id");
+    pub const _res_ids: Name = Name::new(2709, "res_ids");
+    pub const _res_model: Name = Name::new(2710, "res_model");
+    pub const _res_name: Name = Name::new(2711, "res_name");
+    pub const _res_partner_id: Name = Name::new(2712, "res_partner_id");
+    pub const _res_users_settings_id: Name = Name::new(2713, "res_users_settings_id");
+    pub const _res_users_settings_ids: Name = Name::new(2714, "res_users_settings_ids");
+    pub const _reset_arch: Name = Name::new(2715, "reset_arch");
+    pub const _residual: Name = Name::new(2716, "residual");
+    pub const _resize: Name = Name::new(2717, "resize");
+    pub const _resolve_depends: Name = Name::new(2718, "resolve_depends");
+    pub const _resource_ref: Name = Name::new(2719, "resource_ref");
+    pub const _response_code: Name = Name::new(2720, "response_code");
+    pub const _restrict_mode_hash_table: Name = Name::new(2721, "restrict_mode_hash_table");
+    pub const _restricted_attachment_count: Name = Name::new(2722, "restricted_attachment_count");
+    pub const _restrictive_audit_trail: Name = Name::new(2723, "restrictive_audit_trail");
+    pub const _retrieve_acc_type: Name = Name::new(2724, "retrieve_acc_type");
+    pub const _retrieve_attachment: Name = Name::new(2725, "retrieve_attachment");
+    pub const _reverse_moves: Name = Name::new(2726, "reverse_moves");
+    pub const _reversed_entry_id: Name = Name::new(2727, "reversed_entry_id");
+    pub const _rfind: Name = Name::new(2728, "rfind");
+    pub const _rjust: Name = Name::new(2729, "rjust");
+    pub const _role: Name = Name::new(2730, "role");
+    pub const _rollback: Name = Name::new(2731, "rollback");
+    pub const _root: Name = Name::new(2732, "root");
+    pub const _root_id: Name = Name::new(2733, "root_id");
+    pub const _root_plan_id: Name = Name::new(2734, "root_plan_id");
+    pub const _round: Name = Name::new(2735, "round");
+    pub const _rounding: Name = Name::new(2736, "rounding");
+    pub const _rounding_method: Name = Name::new(2737, "rounding_method");
+    pub const _rowcount: Name = Name::new(2738, "rowcount");
+    pub const _rpartition: Name = Name::new(2739, "rpartition");
+    pub const _rsplit: Name = Name::new(2740, "rsplit");
+    pub const _rstrip: Name = Name::new(2741, "rstrip");
+    pub const _rule_groups: Name = Name::new(2742, "rule_groups");
+    pub const _rules_count: Name = Name::new(2743, "rules_count");
+    pub const _running_balance: Name = Name::new(2744, "running_balance");
+    pub const _sale_line_ids: Name = Name::new(2745, "sale_line_ids");
+    pub const _same_company_registry_partner_id: Name = Name::new(2746, "same_company_registry_partner_id");
+    pub const _same_vat_partner_id: Name = Name::new(2747, "same_vat_partner_id");
+    pub const _sanitize: Name = Name::new(2748, "sanitize");
+    pub const _sanitize_attributes: Name = Name::new(2749, "sanitize_attributes");
+    pub const _sanitize_form: Name = Name::new(2750, "sanitize_form");
+    pub const _sanitize_overridable: Name = Name::new(2751, "sanitize_overridable");
+    pub const _sanitize_payment_reference: Name = Name::new(2752, "sanitize_payment_reference");
+    pub const _sanitized_acc_number: Name = Name::new(2753, "sanitized_acc_number");
+    pub const _save: Name = Name::new(2754, "save");
+    pub const _savepoint: Name = Name::new(2755, "savepoint");
+    pub const _scheduled_date: Name = Name::new(2756, "scheduled_date");
+    pub const _scope: Name = Name::new(2757, "scope");
+    pub const _sdd_mandate_id: Name = Name::new(2758, "sdd_mandate_id");
+    pub const _search: Name = Name::new(2759, "search");
+    pub const _search_count: Name = Name::new(2760, "search_count");
+    pub const _search_fetch: Name = Name::new(2761, "search_fetch");
+    pub const _search_read: Name = Name::new(2762, "search_read");
+    pub const _second: Name = Name::new(2763, "second");
+    pub const _secured: Name = Name::new(2764, "secured");
+    pub const _select: Name = Name::new(2765, "select");
+    pub const _selected_payment_method_codes: Name = Name::new(2766, "selected_payment_method_codes");
+    pub const _selection: Name = Name::new(2767, "selection");
+    pub const _selection_ids: Name = Name::new(2768, "selection_ids");
+    pub const _self: Name = Name::new(2769, "self");
+    pub const _seller_ids: Name = Name::new(2770, "seller_ids");
+    pub const _send: Name = Name::new(2771, "send");
+    pub const _send_after_commit: Name = Name::new(2772, "send_after_commit");
+    pub const _send_by_post_stamps: Name = Name::new(2773, "send_by_post_stamps");
+    pub const _send_email: Name = Name::new(2774, "send_email");
+    pub const _send_mail: Name = Name::new(2775, "send_mail");
+    pub const _send_mail_batch: Name = Name::new(2776, "send_mail_batch");
+    pub const _sending_data: Name = Name::new(2777, "sending_data");
+    pub const _sending_method_checkboxes: Name = Name::new(2778, "sending_method_checkboxes");
+    pub const _sending_methods: Name = Name::new(2779, "sending_methods");
+    pub const _sequence: Name = Name::new(2780, "sequence");
+    pub const _sequence_id: Name = Name::new(2781, "sequence_id");
+    pub const _sequence_number: Name = Name::new(2782, "sequence_number");
+    pub const _sequence_override_regex: Name = Name::new(2783, "sequence_override_regex");
+    pub const _sequence_prefix: Name = Name::new(2784, "sequence_prefix");
+    pub const _server_version: Name = Name::new(2785, "server_version");
+    pub const _service_tracking: Name = Name::new(2786, "service_tracking");
+    pub const _session: Name = Name::new(2787, "session");
+    pub const _set: Name = Name::new(2788, "set");
+    pub const _set_moves_checked: Name = Name::new(2789, "set_moves_checked");
+    pub const _set_result_ids: Name = Name::new(2790, "set_result_ids");
+    pub const _setdefault: Name = Name::new(2791, "setdefault");
+    pub const _share: Name = Name::new(2792, "share");
+    pub const _show_credit_limit: Name = Name::new(2793, "show_credit_limit");
+    pub const _show_delivery_date: Name = Name::new(2794, "show_delivery_date");
+    pub const _show_discount_details: Name = Name::new(2795, "show_discount_details");
+    pub const _show_fetch_in_einvoices_button: Name = Name::new(2796, "show_fetch_in_einvoices_button");
+    pub const _show_journal: Name = Name::new(2797, "show_journal");
+    pub const _show_name_warning: Name = Name::new(2798, "show_name_warning");
+    pub const _show_partner_bank_account: Name = Name::new(2799, "show_partner_bank_account");
+    pub const _show_payment_difference: Name = Name::new(2800, "show_payment_difference");
+    pub const _show_payment_term_details: Name = Name::new(2801, "show_payment_term_details");
+    pub const _show_refresh_out_einvoices_status_button: Name = Name::new(2802, "show_refresh_out_einvoices_status_button");
+    pub const _show_reset_to_draft_button: Name = Name::new(2803, "show_reset_to_draft_button");
+    pub const _show_taxable_supply_date: Name = Name::new(2804, "show_taxable_supply_date");
+    pub const _show_update_fpos: Name = Name::new(2805, "show_update_fpos");
+    pub const _signature: Name = Name::new(2806, "signature");
+    pub const _signup_cancel: Name = Name::new(2807, "signup_cancel");
+    pub const _signup_get_auth_param: Name = Name::new(2808, "signup_get_auth_param");
+    pub const _signup_prepare: Name = Name::new(2809, "signup_prepare");
+    pub const _signup_type: Name = Name::new(2810, "signup_type");
+    pub const _size: Name = Name::new(2811, "size");
+    pub const _smtp_authentication: Name = Name::new(2812, "smtp_authentication");
+    pub const _sort: Name = Name::new(2813, "sort");
+    pub const _sorted: Name = Name::new(2814, "sorted");
+    pub const _source: Name = Name::new(2815, "source");
+    pub const _source_currency_id: Name = Name::new(2816, "source_currency_id");
+    pub const _source_transaction_id: Name = Name::new(2817, "source_transaction_id");
+    pub const _sourceline: Name = Name::new(2818, "sourceline");
+    pub const _specific_property_product_pricelist: Name = Name::new(2819, "specific_property_product_pricelist");
+    pub const _split: Name = Name::new(2820, "split");
+    pub const _splitlines: Name = Name::new(2821, "splitlines");
+    pub const _standard_price: Name = Name::new(2822, "standard_price");
+    pub const _start: Name = Name::new(2823, "start");
+    pub const _startswith: Name = Name::new(2824, "startswith");
+    pub const _state: Name = Name::new(2825, "state");
+    pub const _state_id: Name = Name::new(2826, "state_id");
+    pub const _state_ids: Name = Name::new(2827, "state_ids");
+    pub const _state_message: Name = Name::new(2828, "state_message");
+    pub const _state_required: Name = Name::new(2829, "state_required");
+    pub const _statement_id: Name = Name::new(2830, "statement_id");
+    pub const _statement_line_id: Name = Name::new(2831, "statement_line_id");
+    pub const _statement_line_ids: Name = Name::new(2832, "statement_line_ids");
+    pub const _states_count: Name = Name::new(2833, "states_count");
+    pub const _status: Name = Name::new(2834, "status");
+    pub const _status_code: Name = Name::new(2835, "status_code");
+    pub const _status_in_payment: Name = Name::new(2836, "status_in_payment");
+    pub const _store: Name = Name::new(2837, "store");
+    pub const _store_fname: Name = Name::new(2838, "store_fname");
+    pub const _strategy: Name = Name::new(2839, "strategy");
+    pub const _street: Name = Name::new(2840, "street");
+    pub const _street2: Name = Name::new(2841, "street2");
+    pub const _strftime: Name = Name::new(2842, "strftime");
+    pub const _string: Name = Name::new(2843, "string");
+    pub const _strip: Name = Name::new(2844, "strip");
+    pub const _su: Name = Name::new(2845, "su");
+    pub const _sub: Name = Name::new(2846, "sub");
+    pub const _subject: Name = Name::new(2847, "subject");
+    pub const _subselect: Name = Name::new(2848, "subselect");
+    pub const _subsets: Name = Name::new(2849, "subsets");
+    pub const _subtype_id: Name = Name::new(2850, "subtype_id");
+    pub const _sudo: Name = Name::new(2851, "sudo");
+    pub const _suffix: Name = Name::new(2852, "suffix");
+    pub const _suitable_journal_ids: Name = Name::new(2853, "suitable_journal_ids");
+    pub const _suitable_payment_token_ids: Name = Name::new(2854, "suitable_payment_token_ids");
+    pub const _summary: Name = Name::new(2855, "summary");
+    pub const _summary_data: Name = Name::new(2856, "summary_data");
+    pub const _supersets: Name = Name::new(2857, "supersets");
+    pub const _supplier_invoice_count: Name = Name::new(2858, "supplier_invoice_count");
+    pub const _supplier_taxes_id: Name = Name::new(2859, "supplier_taxes_id");
+    pub const _support_refund: Name = Name::new(2860, "support_refund");
+    pub const _suspense_account_id: Name = Name::new(2861, "suspense_account_id");
+    pub const _symbol: Name = Name::new(2862, "symbol");
+    pub const _table: Name = Name::new(2863, "table");
+    pub const _tag: Name = Name::new(2864, "tag");
+    pub const _tag_ids: Name = Name::new(2865, "tag_ids");
+    pub const _tag_ids_domain: Name = Name::new(2866, "tag_ids_domain");
+    pub const _tail: Name = Name::new(2867, "tail");
+    pub const _tax_base_amount: Name = Name::new(2868, "tax_base_amount");
+    pub const _tax_calculation_rounding_method: Name = Name::new(2869, "tax_calculation_rounding_method");
+    pub const _tax_cash_basis_created_move_ids: Name = Name::new(2870, "tax_cash_basis_created_move_ids");
+    pub const _tax_cash_basis_journal_id: Name = Name::new(2871, "tax_cash_basis_journal_id");
+    pub const _tax_cash_basis_origin_move_id: Name = Name::new(2872, "tax_cash_basis_origin_move_id");
+    pub const _tax_cash_basis_rec_id: Name = Name::new(2873, "tax_cash_basis_rec_id");
+    pub const _tax_country_code: Name = Name::new(2874, "tax_country_code");
+    pub const _tax_country_id: Name = Name::new(2875, "tax_country_id");
+    pub const _tax_exigibility: Name = Name::new(2876, "tax_exigibility");
+    pub const _tax_group_id: Name = Name::new(2877, "tax_group_id");
+    pub const _tax_id: Name = Name::new(2878, "tax_id");
+    pub const _tax_ids: Name = Name::new(2879, "tax_ids");
+    pub const _tax_label: Name = Name::new(2880, "tax_label");
+    pub const _tax_line_id: Name = Name::new(2881, "tax_line_id");
+    pub const _tax_lock_date_message: Name = Name::new(2882, "tax_lock_date_message");
+    pub const _tax_map: Name = Name::new(2883, "tax_map");
+    pub const _tax_repartition_line_id: Name = Name::new(2884, "tax_repartition_line_id");
+    pub const _tax_scope: Name = Name::new(2885, "tax_scope");
+    pub const _tax_string: Name = Name::new(2886, "tax_string");
+    pub const _tax_tag_ids: Name = Name::new(2887, "tax_tag_ids");
+    pub const _tax_totals: Name = Name::new(2888, "tax_totals");
+    pub const _taxable_supply_date: Name = Name::new(2889, "taxable_supply_date");
+    pub const _taxable_supply_date_placeholder: Name = Name::new(2890, "taxable_supply_date_placeholder");
+    pub const _taxes_id: Name = Name::new(2891, "taxes_id");
+    pub const _taxes_legal_notes: Name = Name::new(2892, "taxes_legal_notes");
+    pub const _tb_frame: Name = Name::new(2893, "tb_frame");
+    pub const _tb_next: Name = Name::new(2894, "tb_next");
+    pub const _template: Name = Name::new(2895, "template");
+    pub const _template_id: Name = Name::new(2896, "template_id");
+    pub const _term_key: Name = Name::new(2897, "term_key");
+    pub const _terms_type: Name = Name::new(2898, "terms_type");
+    pub const _text: Name = Name::new(2899, "text");
+    pub const _thousands_sep: Name = Name::new(2900, "thousands_sep");
+    pub const _thumbnail: Name = Name::new(2901, "thumbnail");
+    pub const _time: Name = Name::new(2902, "time");
+    pub const _time_format: Name = Name::new(2903, "time_format");
+    pub const _time_formats: Name = Name::new(2904, "time_formats");
+    pub const _timesheet_count: Name = Name::new(2905, "timesheet_count");
+    pub const _timestamp: Name = Name::new(2906, "timestamp");
+    pub const _timetuple: Name = Name::new(2907, "timetuple");
+    pub const _tm_yday: Name = Name::new(2908, "tm_yday");
+    pub const _to_bytes: Name = Name::new(2909, "to_bytes");
+    pub const _to_date: Name = Name::new(2910, "to_date");
+    pub const _to_datetime: Name = Name::new(2911, "to_datetime");
+    pub const _to_flush: Name = Name::new(2912, "to_flush");
+    pub const _to_sql: Name = Name::new(2913, "to_sql");
+    pub const _to_string: Name = Name::new(2914, "to_string");
+    pub const _token_id: Name = Name::new(2915, "token_id");
+    pub const _total_invoiced: Name = Name::new(2916, "total_invoiced");
+    pub const _total_payments_amount: Name = Name::new(2917, "total_payments_amount");
+    pub const _tracking: Name = Name::new(2918, "tracking");
+    pub const _tracking_value_ids: Name = Name::new(2919, "tracking_value_ids");
+    pub const _trailer: Name = Name::new(2920, "trailer");
+    pub const _transaction: Name = Name::new(2921, "transaction");
+    pub const _transaction_count: Name = Name::new(2922, "transaction_count");
+    pub const _transaction_ids: Name = Name::new(2923, "transaction_ids");
+    pub const _transfer_account_id: Name = Name::new(2924, "transfer_account_id");
+    pub const _translate: Name = Name::new(2925, "translate");
+    pub const _translated_product_name: Name = Name::new(2926, "translated_product_name");
+    pub const _translation_lang: Name = Name::new(2927, "translation_lang");
+    pub const _try_lock_for_update: Name = Name::new(2928, "try_lock_for_update");
+    pub const _ttype: Name = Name::new(2929, "ttype");
+    pub const _type: Name = Name::new(2930, "type");
+    pub const _type_address_label: Name = Name::new(2931, "type_address_label");
+    pub const _type_name: Name = Name::new(2932, "type_name");
+    pub const _type_tax_use: Name = Name::new(2933, "type_tax_use");
+    pub const _tz: Name = Name::new(2934, "tz");
+    pub const _tzinfo: Name = Name::new(2935, "tzinfo");
+    pub const _ubl_cii_requires_exemption_reason: Name = Name::new(2936, "ubl_cii_requires_exemption_reason");
+    pub const _ubl_cii_tax_category_code: Name = Name::new(2937, "ubl_cii_tax_category_code");
+    pub const _ubl_cii_tax_exemption_reason_code: Name = Name::new(2938, "ubl_cii_tax_exemption_reason_code");
+    pub const _ubl_cii_xml_id: Name = Name::new(2939, "ubl_cii_xml_id");
+    pub const _uid: Name = Name::new(2940, "uid");
+    pub const _unaccent: Name = Name::new(2941, "unaccent");
+    pub const _unaccent_python: Name = Name::new(2942, "unaccent_python");
+    pub const _uninstalled_l10n_module_ids: Name = Name::new(2943, "uninstalled_l10n_module_ids");
+    pub const _union: Name = Name::new(2944, "union");
+    pub const _unlink: Name = Name::new(2945, "unlink");
+    pub const _unlink_action: Name = Name::new(2946, "unlink_action");
+    pub const _unrestricted_attachment_ids: Name = Name::new(2947, "unrestricted_attachment_ids");
+    pub const _unspsc_code_id: Name = Name::new(2948, "unspsc_code_id");
+    pub const _untrusted_payments_count: Name = Name::new(2949, "untrusted_payments_count");
+    pub const _uom_id: Name = Name::new(2950, "uom_id");
+    pub const _uom_ids: Name = Name::new(2951, "uom_ids");
+    pub const _update: Name = Name::new(2952, "update");
+    pub const _update_db: Name = Name::new(2953, "update_db");
+    pub const _update_db_column: Name = Name::new(2954, "update_db_column");
+    pub const _update_db_foreign_key: Name = Name::new(2955, "update_db_foreign_key");
+    pub const _update_db_foreign_keys: Name = Name::new(2956, "update_db_foreign_keys");
+    pub const _update_db_notnull: Name = Name::new(2957, "update_db_notnull");
+    pub const _update_db_related: Name = Name::new(2958, "update_db_related");
+    pub const _upper: Name = Name::new(2959, "upper");
+    pub const _url: Name = Name::new(2960, "url");
+    pub const _url_code: Name = Name::new(2961, "url_code");
+    pub const _use_date_range: Name = Name::new(2962, "use_date_range");
+    pub const _use_default_to: Name = Name::new(2963, "use_default_to");
+    pub const _use_electronic_payment_method: Name = Name::new(2964, "use_electronic_payment_method");
+    pub const _use_in_tax_closing: Name = Name::new(2965, "use_in_tax_closing");
+    pub const _use_partner_credit_limit: Name = Name::new(2966, "use_partner_credit_limit");
+    pub const _used: Name = Name::new(2967, "used");
+    pub const _user: Name = Name::new(2968, "user");
+    pub const _user_agent: Name = Name::new(2969, "user_agent");
+    pub const _user_fiscalyear_lock_date: Name = Name::new(2970, "user_fiscalyear_lock_date");
+    pub const _user_hard_lock_date: Name = Name::new(2971, "user_hard_lock_date");
+    pub const _user_has_group_validate_bank_account: Name = Name::new(2972, "user_has_group_validate_bank_account");
+    pub const _user_id: Name = Name::new(2973, "user_id");
+    pub const _user_ids: Name = Name::new(2974, "user_ids");
+    pub const _user_lang: Name = Name::new(2975, "user_lang");
+    pub const _user_purchase_lock_date: Name = Name::new(2976, "user_purchase_lock_date");
+    pub const _user_sale_lock_date: Name = Name::new(2977, "user_sale_lock_date");
+    pub const _user_tax_lock_date: Name = Name::new(2978, "user_tax_lock_date");
+    pub const _uses_default_logo: Name = Name::new(2979, "uses_default_logo");
+    pub const _uuid: Name = Name::new(2980, "uuid");
+    pub const _valid_product_template_attribute_line_ids: Name = Name::new(2981, "valid_product_template_attribute_line_ids");
+    pub const _validate: Name = Name::new(2982, "validate");
+    pub const _value: Name = Name::new(2983, "value");
+    pub const _value_amount: Name = Name::new(2984, "value_amount");
+    pub const _value_count: Name = Name::new(2985, "value_count");
+    pub const _value_ids: Name = Name::new(2986, "value_ids");
+    pub const _value_to_html: Name = Name::new(2987, "value_to_html");
+    pub const _values: Name = Name::new(2988, "values");
+    pub const _vat: Name = Name::new(2989, "vat");
+    pub const _vat_label: Name = Name::new(2990, "vat_label");
+    pub const _vat_required: Name = Name::new(2991, "vat_required");
+    pub const _verify: Name = Name::new(2992, "verify");
+    pub const _view_access: Name = Name::new(2993, "view_access");
+    pub const _view_group_hierarchy: Name = Name::new(2994, "view_group_hierarchy");
+    pub const _view_id: Name = Name::new(2995, "view_id");
+    pub const _view_ids: Name = Name::new(2996, "view_ids");
+    pub const _view_mode: Name = Name::new(2997, "view_mode");
+    pub const _view_ref: Name = Name::new(2998, "view_ref");
+    pub const _views: Name = Name::new(2999, "views");
+    pub const _voice_ids: Name = Name::new(3000, "voice_ids");
+    pub const _volume_uom_name: Name = Name::new(3001, "volume_uom_name");
+    pub const _warning: Name = Name::new(3002, "warning");
+    pub const _warning_info: Name = Name::new(3003, "warning_info");
+    pub const _warning_message: Name = Name::new(3004, "warning_message");
+    pub const _web_read: Name = Name::new(3005, "web_read");
+    pub const _website: Name = Name::new(3006, "website");
+    pub const _week: Name = Name::new(3007, "week");
+    pub const _week_start: Name = Name::new(3008, "week_start");
+    pub const _weekday: Name = Name::new(3009, "weekday");
+    pub const _weight_uom_name: Name = Name::new(3010, "weight_uom_name");
+    pub const _where_clause: Name = Name::new(3011, "where_clause");
+    pub const _with_company: Name = Name::new(3012, "with_company");
+    pub const _with_context: Name = Name::new(3013, "with_context");
+    pub const _with_env: Name = Name::new(3014, "with_env");
+    pub const _with_prefetch: Name = Name::new(3015, "with_prefetch");
+    pub const _with_traceback: Name = Name::new(3016, "with_traceback");
+    pub const _with_user: Name = Name::new(3017, "with_user");
+    pub const _write: Name = Name::new(3018, "write");
+    pub const _write_date: Name = Name::new(3019, "write_date");
+    pub const _write_sequence: Name = Name::new(3020, "write_sequence");
+    pub const _writeoff_account_id: Name = Name::new(3021, "writeoff_account_id");
+    pub const _writeoff_is_exchange_account: Name = Name::new(3022, "writeoff_is_exchange_account");
+    pub const _writeoff_label: Name = Name::new(3023, "writeoff_label");
+    pub const _x_studio_peppol_accounting_cost: Name = Name::new(3024, "x_studio_peppol_accounting_cost");
+    pub const _x_studio_peppol_buyers_item_id: Name = Name::new(3025, "x_studio_peppol_buyers_item_id");
+    pub const _x_studio_peppol_contract_document_reference_id: Name = Name::new(3026, "x_studio_peppol_contract_document_reference_id");
+    pub const _x_studio_peppol_despatch_document_reference_id: Name = Name::new(3027, "x_studio_peppol_despatch_document_reference_id");
+    pub const _x_studio_peppol_invoice_period_end_date: Name = Name::new(3028, "x_studio_peppol_invoice_period_end_date");
+    pub const _x_studio_peppol_invoice_period_start_date: Name = Name::new(3029, "x_studio_peppol_invoice_period_start_date");
+    pub const _x_studio_peppol_order_line_reference_id: Name = Name::new(3030, "x_studio_peppol_order_line_reference_id");
+    pub const _x_studio_peppol_order_reference_id: Name = Name::new(3031, "x_studio_peppol_order_reference_id");
+    pub const _x_studio_peppol_project_reference_id: Name = Name::new(3032, "x_studio_peppol_project_reference_id");
+    pub const _x_studio_peppol_tax_point_date: Name = Name::new(3033, "x_studio_peppol_tax_point_date");
+    pub const _xml_id: Name = Name::new(3034, "xml_id");
+    pub const _xpath: Name = Name::new(3035, "xpath");
+    pub const _year: Name = Name::new(3036, "year");
+    pub const _zfill: Name = Name::new(3037, "zfill");
+    pub const _zip: Name = Name::new(3038, "zip");
+    pub const _zip_from: Name = Name::new(3039, "zip_from");
+    pub const _zip_to: Name = Name::new(3040, "zip_to");
 }
 
 /// Every module function compiled, by qualified name.
