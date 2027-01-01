@@ -3147,3 +3147,15 @@ res_partner::action_def::message_notify	0xF84C
 res_partner::action_def::message_post	0xF84D
 res_partner::action_def::message_post_with_source	0xF84E
 res_partner::action_def::message_subscribe	0xF84F
+account_account::action_def::name_search	0xF804
+account_move::action_def::_compute_transaction_count	0xF96D
+account_move_line::action_def::_prepare_create_values	0xF800
+account_tax::action_def::name_search	0xF804
+base::action_def::name_search	0xFDCF
+ir_ui_view::action_def::_form_context	0xF81F
+ir_ui_view::action_def::_form_domain	0xF820
+ir_ui_view::action_def::_form_of_item	0xF821
+ir_ui_view::action_def::_form_of_line	0xF822
+ir_ui_view::action_def::_form_of_move	0xF823
+product_product::action_def::name_search	0xF808
+res_users::action_def::name_search	0xF836

@@ -44,6 +44,8 @@
 {%- for (key, said, now) in all %}<option value="{{ key }}"{% if now %} selected{% endif %}>{{ said }}</option>{% endfor -%}
 </select>
 {%- when Input::Some(_) %}
+{%- when Input::Note(_) %}
+{%- when Input::Find(_, _) %}
 {%- when Input::Press(_) %}
 {%- endmatch %}
 {%- endmatch %}

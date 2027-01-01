@@ -13,12 +13,13 @@ use axum::routing::{get, post};
 use axum::Router;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::buttons::Button;
+use od_invoice::form::{self, Fills};
 use od_invoice::read::{Kind, Wanted};
 use ogar_auth::user::AuthenticatedUser;
 use serde::Deserialize;
 use web_login::{routes_with, urlencode, Admit, Login, OidcHttp};
 
-use crate::odoo::{Failed, Odoo, Pressed, Sent, AT_ONCE};
+use crate::odoo::{Failed, Filed, Odoo, Of, Pressed, Sent, AT_ONCE};
 use crate::pages::{self, Conf, Place, Shelf, Way, WAYS};
 use crate::rights::{Rights, READ};
 use crate::settings::Settings;
@@ -100,6 +101,7 @@ pub fn app(settings: Settings, http: Box<dyn OidcHttp>) -> Result<Router, String
         .route("/", get(home))
         .route("/moves/:company/:shelf", get(moves))
         .route("/moves/:company/:shelf/:id/:deed", post(press))
+        .route("/forms/:company/:shelf/:id", get(form).post(form_sent))
         .route("/documents/:company/:id/:way", get(document))
         .with_state(site)
         .merge(routes_with(login, admit))
@@ -369,7 +371,9 @@ async fn moves(
         open: place.open,
         form: names(&form),
         // Whoever may read may see the document, so each reader has some of them.
-        buttons: !site.conf.sees.is_empty() || deeds.any(|deed| site.may_press(&reader.who, deed)),
+        buttons: !site.conf.sees.is_empty()
+            || may_fill(&site, &reader)
+            || deeds.any(|deed| site.may_press(&reader.who, deed)),
     };
     let found = site.odoo.moves(reader.user, wanted).await;
     let (companies, mut found) = found.map_err(|e| failed(&e))?.ok_or_else(nothing)?;
@@ -401,8 +405,152 @@ async fn moves(
         buttons: &found.buttons,
         sees: &sees,
         ways: &ways,
+        makes: found.makes && may("create"),
+        changes: found.changes && may("write"),
     };
     Ok(page(StatusCode::OK, pages::moves(site.theme, &shown)))
+}
+
+/// Whether somebody may make moves or change them here. Odoo has its say besides.
+fn may_fill(site: &Site, reader: &Reader) -> bool {
+    ["create", "write"]
+        .iter()
+        .any(|method| site.may_press(&reader.who, method))
+}
+
+/// Whose form an address is, and where it leads back to. Whoever may not fill it in learns
+/// no more than that there is nothing.
+fn form_at(
+    site: &Site,
+    reader: &Reader,
+    (company, shelf, id): (i32, String, String),
+    asked: &Asked,
+) -> Result<(Place, Of), Response> {
+    let of = match &*id {
+        "new" => {
+            let menu = &site.shelf(&shelf)?.menu;
+            let kind = od_invoice::menus::makes(menu).ok().flatten();
+            Of::New(kind.ok_or_else(nothing)?)
+        }
+        id => Of::Move(id.parse().map_err(|_| nothing())?),
+    };
+    site.shelf(&shelf)?;
+    let (open, method) = match of {
+        Of::Move(id) => (Some(id), "write"),
+        Of::New(_) => (None, "create"),
+    };
+    if !site.may_press(&reader.who, method) {
+        return Err(nothing());
+    }
+    let way = asked.show.as_deref().and_then(pages::way);
+    let place = Place {
+        company,
+        shelf,
+        page: asked.page.unwrap_or(1).clamp(1, PAGES),
+        open,
+        way: way.unwrap_or(WAYS[0]),
+        filters: asked.filters(),
+        search: asked.search(),
+    };
+    Ok((place, of))
+}
+
+async fn form(
+    State(site): Shared,
+    Path(at): Path<(i32, String, String)>,
+    Query(asked): Query<Asked>,
+    headers: HeaderMap,
+    uri: Uri,
+) -> Result<Response, Response> {
+    let reader = reader(&site, &headers, &uri).await?;
+    let (place, of) = form_at(&site, &reader, at, &asked)?;
+    let back = place.href();
+    let opened = site.odoo.form(reader.user, place.company, of, Fills::Opens);
+    let opened = opened.await.map_err(|e| failed_at(&e, Some(&back)))?;
+    match opened.ok_or_else(nothing)? {
+        Filed::Shown(form, problems) => {
+            let html = pages::fill(site.theme, &place, &form, &problems, None);
+            Ok(page(StatusCode::OK, html))
+        }
+        Filed::Kept(_) => Ok(see(&back)),
+    }
+}
+
+/// What a page of a form sent.
+fn form_of(body: &str) -> Option<form::Sent> {
+    let mut fields: BTreeMap<String, String> = serde_urlencoded::from_str(body).ok()?;
+    fields.remove("again");
+    Some(form::Sent {
+        state: fields.remove("state")?,
+        button: fields.remove("press"),
+        save: fields.remove("save").is_some(),
+        wide: fields.remove("wide").is_some(),
+        fields,
+    })
+}
+
+async fn form_sent(
+    State(site): Shared,
+    Path(at): Path<(i32, String, String)>,
+    Query(asked): Query<Asked>,
+    headers: HeaderMap,
+    uri: Uri,
+    body: String,
+) -> Result<Response, Response> {
+    if !from_here(&headers) {
+        return Err(not_from_here());
+    }
+    let reader = match reader(&site, &headers, &uri).await {
+        Ok(reader) => reader,
+        // A form may not lead to the provider, and what was written is still in the browser.
+        Err(response) if response.status().is_redirection() => {
+            let text = "Es wurde nichts gespeichert. Melden Sie sich in einem anderen Fenster an, \
+                        gehen Sie hier zurück und senden Sie das Formular noch einmal.";
+            return Err(notice(StatusCode::UNAUTHORIZED, "Nicht angemeldet", text));
+        }
+        Err(response) => return Err(response),
+    };
+    let (place, of) = form_at(&site, &reader, at, &asked)?;
+    let sent = form_of(&body).ok_or_else(nothing)?;
+    let again = Fills::Sent(form::Sent {
+        fields: BTreeMap::new(),
+        button: None,
+        save: false,
+        ..sent.clone()
+    });
+    let filed = site
+        .odoo
+        .form(reader.user, place.company, of.clone(), Fills::Sent(sent));
+    let show = |form: &form::Page, problems: &[form::Problem], told: Option<&str>| {
+        let html = pages::fill(site.theme, &place, form, problems, told);
+        Ok(page(StatusCode::OK, html))
+    };
+    match filed.await {
+        Ok(Some(Filed::Kept(id))) => Ok(see(&Place {
+            open: Some(id),
+            ..place.clone()
+        }
+        .href())),
+        Ok(Some(Filed::Shown(form, problems))) => show(&form, &problems, None),
+        Ok(None) => Err(nothing()),
+        // What Odoo refuses can be put right, so the form stays as it was.
+        Err(Failed::Refused(why)) => {
+            let shown = site.odoo.form(reader.user, place.company, of, again).await;
+            match shown {
+                Ok(Some(Filed::Shown(form, problems))) => show(&form, &problems, Some(&why)),
+                _ => Err(failed_at(&Failed::Refused(why), Some(&place.href()))),
+            }
+        }
+        Err(e) => Err(failed_at(&e, Some(&place.href()))),
+    }
+}
+
+fn not_from_here() -> Response {
+    notice(
+        StatusCode::FORBIDDEN,
+        "Nicht von hier",
+        "Das kam nicht von einer Seite dieses Servers.",
+    )
 }
 
 /// Whether a form was sent from a page of this server. The cookie of the session is
@@ -416,8 +564,7 @@ fn from_here(headers: &HeaderMap) -> bool {
 /// What a form says of the window that a button opened, and nothing if the form is that
 /// of a button.
 fn sent(form: &str) -> Option<Sent> {
-    let form = format!("/?{form}").parse().ok()?;
-    let Query(mut fields) = Query::<BTreeMap<String, String>>::try_from_uri(&form).ok()?;
+    let mut fields: BTreeMap<String, String> = serde_urlencoded::from_str(form).ok()?;
     let answer = fields.remove("answer");
     if fields.contains_key("steps") {
         fields.remove("again");
@@ -440,11 +587,7 @@ async fn press(
     form: String,
 ) -> Result<Response, Response> {
     if !from_here(&headers) {
-        return Err(notice(
-            StatusCode::FORBIDDEN,
-            "Nicht von hier",
-            "Das kam nicht von einer Seite dieses Servers.",
-        ));
+        return Err(not_from_here());
     }
     let way = asked.show.as_deref().and_then(pages::way);
     let place = Place {
@@ -640,6 +783,19 @@ async fn asset(Path(path): Path<String>) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An invoice with many lines is longer than an address may be.
+    #[test]
+    fn a_long_form_is_read_whole() {
+        let state = "a b".repeat(40_000);
+        let body = format!("state={}&save=1&ref=%C3%A9+1&again=", "a+b".repeat(40_000));
+        let sent = form_of(&body).expect("it is a form");
+        assert_eq!(sent.state, state);
+        assert!(sent.save && sent.button.is_none());
+        let fields: Vec<_> = sent.fields.into_iter().collect();
+        assert_eq!(fields, [("ref".to_owned(), "é 1".to_owned())]);
+        assert!(form_of("save=1").is_none());
+    }
 
     /// A button sends nothing, and an answer says that it is one.
     #[test]

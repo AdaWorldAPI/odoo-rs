@@ -15,6 +15,7 @@ pub mod behaviour;
 pub mod body;
 pub mod buttons;
 mod files;
+pub mod form;
 mod guard;
 mod host;
 mod i18n;
@@ -174,6 +175,14 @@ pub enum Action {
     Send {
         id: i32,
         values: Given,
+    },
+    /// The form of a move of this type is filled in, and written at the end: that of a new
+    /// one of the company, or of the one with this id ([`form`]).
+    Form {
+        ids: Vec<i32>,
+        company: i32,
+        kind: String,
+        fills: form::Fills,
     },
     /// `account.payment.create`: a payment of a company, of no invoice.
     CreatePayment {
@@ -359,6 +368,8 @@ fn did(
 /// What an action came to.
 struct Did {
     ids: Vec<i32>,
+    /// What is to be looked at of a form before it is written.
+    page: Option<(form::Page, Vec<form::Problem>)>,
     /// What Odoo's client opens after a button.
     window: Option<buttons::Window>,
 }
@@ -497,6 +508,7 @@ pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Do
 
 fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<Did> {
     let company = match action {
+        Action::Form { company, ids, .. } if ids.is_empty() => *company,
         Action::Create { company, .. }
         | Action::CreatePayment { company, .. }
         | Action::CreateBank { company, .. } => *company,
@@ -522,6 +534,7 @@ fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<
         let mut after: Vec<i32> = made.filter_map(|id| i32::try_from(id).ok()).collect();
         match action {
             Action::Write { id, .. } if model == MOVE => after.push(*id),
+            Action::Form { ids, .. } if model == MOVE => after.extend(ids),
             Action::WritePayment { id, .. } if model == PAYMENT => after.push(*id),
             _ => {}
         }
@@ -541,6 +554,8 @@ impl Action {
         Some(match self {
             Self::Create { .. } => at::MOVE_CREATE,
             Self::Write { .. } => at::MOVE_WRITE,
+            Self::Form { ids, .. } if ids.is_empty() => at::MOVE_CREATE,
+            Self::Form { .. } => at::MOVE_WRITE,
             Self::Post(_) => at::MOVE_POST,
             Self::Reset(_) => at::MOVE_DRAFT,
             Self::Cancel(_) => at::MOVE_CANCEL,
@@ -572,6 +587,8 @@ impl Action {
     fn renders(&self) -> bool {
         match self {
             Self::Send { .. } => true,
+            // Somebody else than who makes a move is told that it is theirs.
+            Self::Form { .. } => true,
             Self::Button { name, .. } => name == buttons::SEND,
             _ => false,
         }
@@ -589,7 +606,8 @@ impl Action {
             | Self::Cancel(ids)
             | Self::Unlink(ids)
             | Self::Reverse { ids, .. }
-            | Self::Pay { ids, .. } => (MOVE, ids),
+            | Self::Pay { ids, .. }
+            | Self::Form { ids, .. } => (MOVE, ids),
             Self::CreatePayment { .. } => (PAYMENT, &[]),
             Self::WritePayment { id, .. } => (PAYMENT, std::slice::from_ref(id)),
             Self::Payment(_, ids) => (PAYMENT, ids),
@@ -689,14 +707,16 @@ fn command(what: i64, line: i64, values: Option<Value>) -> Value {
 
 /// What Odoo's cleaning leaves of a text with markup: a note that was rendered
 /// here stays as it is, and of a message of the chatter it is what
-/// [`said::cleaned`] or [`body::of_message`] knows.
+/// [`said::cleaned`], [`body::of_message`] or [`body::of_assignment`] knows.
 fn kept(model: &str, field: &str, text: &str) -> Option<String> {
     if note::is_rendered(text) {
         return Some(text.to_owned());
     }
     match (model, field) {
         (REGISTER, "installments_switch_html") => said::cleaned(text),
-        ("mail.message", "body") => said::cleaned(text).or_else(|| body::of_message(text)),
+        ("mail.message", "body") => said::cleaned(text)
+            .or_else(|| body::of_message(text))
+            .or_else(|| body::of_assignment(text)),
         (SENDING, "body") => body::cleaned(text),
         _ => None,
     }
@@ -795,9 +815,30 @@ impl Session {
     }
 
     fn act(&self, action: &Action) -> R<Did> {
+        if let Action::Form {
+            ids, kind, fills, ..
+        } = action
+        {
+            return match form::fill(self, ids.first().copied(), kind, fills)? {
+                form::Came::Written(id) => Ok(Did {
+                    ids: vec![id],
+                    page: None,
+                    window: None,
+                }),
+                form::Came::Shown(page, problems) => Ok(Did {
+                    ids: Vec::new(),
+                    page: Some((*page, problems)),
+                    window: None,
+                }),
+            };
+        }
         let mut window = None;
         let ids = self.act_and(action, &mut window)?;
-        Ok(Did { ids, window })
+        Ok(Did {
+            ids,
+            page: None,
+            window,
+        })
     }
 
     fn act_and(&self, action: &Action, window: &mut Option<buttons::Window>) -> R<Vec<i32>> {
@@ -862,6 +903,7 @@ impl Session {
                 act(all)?;
                 Ok(ids.to_vec())
             }
+            Action::Form { .. } => Err(Exc::not_lowered("a form that is filled in elsewhere")),
             Action::Button { name, answer, .. } => {
                 *window = buttons::press(self, &records, name, answer.as_ref())?;
                 Ok(ids.to_vec())

@@ -67,3 +67,21 @@ fn the_message_of_a_mail_keeps_its_text_as_odoo_does() {
         "{taken} {signed} {refused}"
     );
 }
+
+/// What tells somebody that a move is theirs, in every language and with names of any
+/// kind. What looks like a quote is not taken.
+#[test]
+fn an_assignment_is_kept_as_odoo_keeps_it() {
+    let (mut taken, mut refused) = (0, 0);
+    for line in include_str!("fixtures/assigned.ndjson").lines() {
+        let (given, kept): (String, String) = serde_json::from_str(line).unwrap();
+        match body::of_assignment(&given) {
+            None if kept.contains("quote") => refused += 1,
+            here => {
+                assert_eq!(here.as_deref(), Some(&*kept), "{given:?}");
+                taken += 1;
+            }
+        }
+    }
+    assert!(taken > 300 && refused > 40, "{taken} {refused}");
+}

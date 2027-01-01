@@ -142,7 +142,8 @@ def of(user, company):
             view = next((line.view_id.id for line in action.view_ids if line.view_mode == "list"), action.view_id.id)
             views = moves.get_views([(view, "list"), (action.search_view_id.id, "search")])
             names = views["models"][MOVE]["fields"]
-            columns = [node for node in etree.fromstring(views["views"]["list"]["arch"]).iterfind("field")
+            listed = etree.fromstring(views["views"]["list"]["arch"])
+            columns = [node for node in listed.iterfind("field")
                        if node.get("optional") != "hide" and not eval(node.get("column_invisible") or "False", {"context": context})]
             arch, filters, groups = etree.fromstring(views["views"]["search"]["arch"]), {}, [[]]
             for node in arch:
@@ -168,11 +169,12 @@ def of(user, company):
             narrowed += [(begins, text) for text in sorted(texts)] + [([], sorted(texts)[-1])]
             lists.append({
                 "name": menu.get_external_id()[menu.id], "caption": menu.name, "section": menu.parent_id.name,
+                "makes": listed.get("create", "true").lower() not in ("0", "false"),
                 "columns": [node.get("string") or names[node.get("name")]["string"] for node in columns],
                 "search": arch.find("field[@filter_domain]").get("string"),
                 "filters": [[name, filters[name][0], name in begins] for name in filters],
                 "narrowed": [[chosen, text, moves.search(domain(chosen, text), limit=LINES).ids] for chosen, text in narrowed],
-                "opened": [[move.id, tabs(move)] for move in found[:OPENED] | found.filtered("invoice_payments_widget")[:OPENED]],
+                "opened": [[move.id, tabs(move), move.has_access("write")] for move in found[:OPENED] | found.filtered("invoice_payments_widget")[:OPENED]],
                 "lines": [[move.id, *(shown(move, node.get("name")) for node in columns)] for move in found],
             })
         for child in env["ir.ui.menu"].search([("parent_id", "=", menu.id)]):

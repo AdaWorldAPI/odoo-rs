@@ -16,9 +16,13 @@ for edit, line in zip(map(json.loads, edits), lines):
     # The ids of what was made come after a tab; a message may have tabs.
     answer = "done" if line.startswith("done\t") else line
     step = edit[0] if isinstance(edit[0], str) else "create" if isinstance(edit[0], dict) else "write"
-    if len(edit) == {"reverse": 4, "create": 3, "write": 3, "pay": 3, "send": 3, "payment": 3, "bank": 4, "press": 3}.get(step, 2) or step == "press" and isinstance(edit[-1], (dict, list)):
+    if len(edit) == {"reverse": 4, "create": 3, "write": 3, "pay": 3, "send": 3, "payment": 3, "bank": 4, "press": 3, "form": 3}.get(step, 2) or step == "press" and isinstance(edit[-1], (dict, list)):
         fits = answer == "done"
         counts[step if fits else "wrongly refused"] += 1
+    elif edit[-1] is None:
+        # Odoo itself fails there.
+        fits = answer != "done"
+        counts["neither does it" if fits else "wrongly made where Odoo fails"] += 1
     else:
         # `_post` collects its messages in a set of strings, whose order is
         # another in every run of Python.

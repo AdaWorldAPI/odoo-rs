@@ -18,7 +18,8 @@ language of the user has it.
 
 `scripts/oracle/menus_parity.sh <database>` compares the pages with Odoo for five users
 with different rights: the menu, the headings, the columns, which moves there are and in
-which order, every cell and every link, and which moves each filter and text finds.
+which order, every cell and every link, which moves each filter and text finds, and who
+may make a move or change one.
 
 Above the list are the search field and the filters of Odoo's search view. A page of a
 list without `filter` in its address has the filters that are set when somebody opens
@@ -91,6 +92,39 @@ A form is taken only when the browser says that it is from a page of this server
 
 The log has who pressed what on which move and how that ended, by numbers only.
 
+## New moves and editing
+
+"Neu" above a list and "Bearbeiten" beside the buttons open the form of a move
+(`GET /forms/<company>/<list>/new` or `/<id>`), with the document as it is kept on the
+right. They are there for a role with `+act` whom Odoo lets make or change moves, and
+without that their addresses answer as if there were nothing. A new move is of the type
+that Odoo's menu makes there.
+
+The form is Odoo's (`harvest/views/account_move_form.*`, by `scripts/oracle/export_form.py`):
+which fields and columns there are, whom they are for, what each can be, and when one is
+hidden, fixed or needed. Its conditions, domains and contexts are compiled like Odoo's code.
+So of a posted move only that can be changed which Odoo's form leaves open.
+`crates/od-invoice/src/form.rs` does what Odoo's client does: it holds the values, asks
+`onchange` after each change, sends what was changed, and has the move created or written.
+
+A page has no script. "Neu berechnen", a button that adds a line and the one that takes it
+away send the page, and the server answers with what follows. What the client would hold is
+in the page meanwhile (`state`), and nothing is kept in the server or the database. Nobody
+needs to trust it: whoever changes it asks for no more than with a request of their own to
+Odoo, and Odoo's rights and checks are asked when it is written. "Speichern" first makes the
+changes and then writes. When something is not clear, such as a name that nothing has, or
+Odoo refuses it, nothing is kept and the page comes back with what was written and the reason.
+
+Of a relation with up to 80 records the page has a list, and of one with more a field for
+the name, with up to 300 to choose from. Not there are the fields whose widget is a program
+of its own: the analytic distribution, tags, and the order of the lines by hand. The
+columns that Odoo's client shows only to who asks for them come with "Alle Spalten". A note with
+more than paragraphs is shown and cannot be changed.
+
+Whoever is made responsible for a move of somebody else is told so by Odoo, with a mail in
+its queue, and so here. One who reads messages in Odoo's inbox is told by `discuss.Store`,
+which is not compiled, so that is refused as below.
+
 ## Preview and print
 
 "Vorschau" and "Drucken" are buttons of Odoo's form too, there when it has them. They
@@ -140,7 +174,7 @@ before. That window is not here, and the one for sending opens at once, as for e
    start), so that the first who comes does not wait for what each thread works out once.
 2. **What of a class** says `ogar-rbac`: a role that `ODOO_WEB_ROLES` names may
    read moves, with the fields of `crates/od-web/data/pages.conf`. With `+act` it
-   may also press buttons (`Act` on the class of a move), and without it there are
+   may also press buttons and fill in forms (`Act` on the class of a move), and without it there are
    none and their addresses answer as if there were nothing. The mask of
    fields is over their places in the codebook, for each of the two graphs of a
    move. It decides what the template shows, which ways the rail has, and whether
@@ -161,7 +195,7 @@ taken up. Whatever is missing stops the start and is named; no value is said.
 | Variable | |
 |---|---|
 | `ODOO_WEB_DATABASE` | connection string of the database; there is no TLS, so in a private network |
-| `ODOO_WEB_ROLES` | `<role>=<user id>`, with commas, or `<role>=<user id>+act` for one that may press buttons; a role is a key of the provider's project, or `<organization id>/<key>` |
+| `ODOO_WEB_ROLES` | `<role>=<user id>`, with commas, or `<role>=<user id>+act` for one that may press buttons, make moves and change them; a role is a key of the provider's project, or `<organization id>/<key>` |
 | `ODOO_WEB_OIDC_ISSUER` | the provider, `https://…` |
 | `ODOO_WEB_OIDC_CLIENT_ID` | the client there |
 | `ODOO_WEB_OIDC_REDIRECT_URL` | `https://<host>/auth/callback`, as the client has it |

@@ -194,7 +194,7 @@ fn one(session: &Session, of: &Value, tab: &Value) -> R<Tab> {
 
 /// What stands below the lines of an invoice, as `tax_totals.xml` and `account_payment.xml`
 /// of Odoo's client have it.
-fn totals(session: &Session, of: &Value) -> R<Vec<Total>> {
+pub(crate) fn totals(session: &Session, of: &Value) -> R<Vec<Total>> {
     let language = session.language();
     let said = |text: &str| {
         let own = i18n::text(CLIENT, &language, text).unwrap_or(text);

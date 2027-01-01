@@ -37,6 +37,8 @@ struct Body<'a> {
     end: String,
     /// Whether it is written as a message keeps it.
     message: bool,
+    /// Whether it is words and lines alone, which the cleaning puts into a `<span>`.
+    spans: bool,
 }
 
 const BLANKS: [char; 3] = [' ', '\t', '\n'];
@@ -229,6 +231,7 @@ fn made(text: &str) -> Option<Body<'_>> {
             after: Default::default(),
             end,
             message: false,
+            spans: false,
         },
         // It stands in a paragraph, which cannot have a block in it and ends
         // before it. Its own end then has nothing to end.
@@ -246,6 +249,7 @@ fn made(text: &str) -> Option<Body<'_>> {
                 after: [blank(blanks)?, blank(behind)?],
                 end,
                 message: false,
+                spans: false,
             }
         }
     };
@@ -296,6 +300,7 @@ fn signed<'a>(text: &'a str, unmarked: &'a str) -> Option<Body<'a>> {
         after: [blank(blanks)?, String::new()],
         end: blank(end)?,
         message: true,
+        spans: false,
     })
 }
 
@@ -312,7 +317,7 @@ fn parts(inner: &str) -> Option<(&str, &str, &str, &str, &str)> {
 /// A style as a message keeps it. Of one that no template has it is not known whether
 /// it stays.
 fn restyled(style: &str) -> Option<String> {
-    const STAY: [&str; 12] = [
+    const STAY: [&str; 13] = [
         "background-color",
         "color",
         "font-family",
@@ -321,6 +326,7 @@ fn restyled(style: &str) -> Option<String> {
         "font-weight",
         "line-height",
         "margin",
+        "margin-top",
         "padding",
         "text-align",
         "text-decoration",
@@ -349,6 +355,34 @@ fn restyle(pieces: &mut [Piece<'_>]) -> Option<()> {
         }
     }
     Some(())
+}
+
+/// What a message keeps that tells somebody that a record is theirs
+/// (`mail.message_user_assigned`): words and ends of lines, and nothing else.
+pub fn of_assignment(text: &str) -> Option<String> {
+    let text = text.trim_start_matches(BLANKS);
+    if !text.starts_with("<span>") {
+        return None;
+    }
+    let mut before = pieces(text, false)?;
+    let plain = |piece: &Piece<'_>| match piece {
+        Piece::Open { tag, .. } | Piece::Close(tag) => matches!(*tag, "span" | "br"),
+        Piece::Text(_) => true,
+    };
+    if !before.iter().all(plain) {
+        return None;
+    }
+    restyle(&mut before)?;
+    let body = Body {
+        style: String::new(),
+        before,
+        signature: None,
+        after: Default::default(),
+        end: String::new(),
+        message: true,
+        spans: true,
+    };
+    body.render().ok()
 }
 
 /// What the message keeps that a mail is sent as, of the text as it was made or as

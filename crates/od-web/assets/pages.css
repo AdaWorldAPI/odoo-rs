@@ -99,3 +99,49 @@ td a { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
   .a2-body > :first-child { order: 1; }
   .rail a { flex: 1; font-size: 13px; }
 }
+
+/* The form of a move that somebody fills in. */
+.make { margin-left: 8px; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--accent-fg, #fff); font-size: 14px; font-weight: 400; text-decoration: none; vertical-align: 2px; }
+.form h2 { margin: 20px 0 8px; font-size: 15px; color: var(--h1); }
+.form .first { position: absolute; left: -9999px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 20px; align-items: start; }
+.field > label { display: block; margin-bottom: 3px; font-size: 12px; opacity: .8; }
+.field .said { white-space: pre-line; overflow-wrap: anywhere; }
+.form input:not([type=checkbox]), .form select, .form textarea { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg); color: inherit; font: inherit; }
+.form textarea { resize: vertical; field-sizing: content; }
+.field.wrong input, .field.wrong select { border-color: #c0392b; }
+.told { margin: 0 0 12px; padding: 10px 14px; border: 1px solid #e0b84c; border-radius: 6px; background: #fff3cd; color: #212529; white-space: pre-line; }
+.form .list td { padding: 4px; vertical-align: top; white-space: normal; }
+.form .list tbody tr:hover { background: none; }
+.form .c-many2one, .form .c-char, .form .c-text { min-width: 170px; }
+.form .c-float, .form .c-monetary { min-width: 88px; text-align: right; font-variant-numeric: tabular-nums; }
+.form .c-many2many { min-width: 130px; } .form .c-date { min-width: 130px; }
+.form .list .said { display: block; padding: 7px 4px; }
+.form .section textarea { font-weight: 700; } .form .note textarea { font-style: italic; }
+.some summary { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--card-bg); cursor: pointer; }
+.some label { display: block; padding: 4px 8px; }
+.drop { padding: 4px 9px; border: 0; border-radius: 6px; background: none; color: inherit; font-size: 18px; line-height: 1.2; cursor: pointer; }
+.adds { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.adds button, .save button, .save a { padding: 7px 14px; border: 1px solid var(--accent); border-radius: 6px; background: var(--card-bg); color: var(--accent); font: inherit; text-decoration: none; cursor: pointer; }
+.wide { margin: 8px 0; font-size: 13px; } .wide button { padding: 2px 8px; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.save { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 12px 0; background: var(--bg); }
+.save button:first-child { background: var(--accent); color: var(--accent-fg, #fff); }
+.form .list { container-type: inline-size; }
+@container (max-width: 1050px) {
+  /* A line is a card: nothing of it is out of sight. */
+  .form thead, .form td.empty { display: none; }
+  .form table, .form tbody { display: block; }
+  .form tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 8px; padding: 10px; border-bottom: 1px solid var(--border); }
+  .form .list td { min-width: 0; padding: 0; border: 0; text-align: left; }
+  .form .list td::before { content: attr(data-caption); display: block; margin-bottom: 2px; font-size: 12px; opacity: .8; }
+  .form .c-many2one, .form .c-char, .form .c-text, .form .c-many2many { grid-column: span 3; }
+  .form .c-monetary { grid-column: span 2; }
+  .form .section td:not(.ends), .form .subsection td:not(.ends), .form .note td:not(.ends) { grid-column: span 5; }
+  .form .list .ends { grid-column: -2; text-align: right; align-self: end; } .form .list .ends::before { content: none; }
+}
+@container (max-width: 500px) {
+  .form tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form .c-many2one, .form .c-char, .form .c-text, .form .c-many2many, .form .section td:not(.ends), .form .subsection td:not(.ends), .form .note td:not(.ends) { grid-column: 1 / -1; }
+  .form .c-monetary { grid-column: span 1; }
+  .form .list .ends { grid-column: -2 / -1; }
+}

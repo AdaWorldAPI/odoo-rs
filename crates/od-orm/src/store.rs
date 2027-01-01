@@ -401,6 +401,8 @@ struct Inner {
     /// while what they are stored with is computed: a method computes it on
     /// all of them at once.
     together: RefCell<Option<(String, Vec<i64>)>>,
+    /// What [`Store::prepare`] was given with the defaults, for [`Store::prepared`].
+    given: RefCell<Vec<Value>>,
     /// Whether the model that a relation leads to has a one2many that reads
     /// it back, by the model and the field of the relation.
     read_back: RefCell<HashMap<(String, String), bool>>,
@@ -608,6 +610,7 @@ impl Store {
             marked,
             joint,
             together,
+            given,
             deferred,
         } = &*self.0;
         let Some(live) = live else {
@@ -636,6 +639,7 @@ impl Store {
         marked.take();
         joint.take();
         together.take();
+        given.take();
         deferred.take();
         forgotten.take();
         true
@@ -1028,6 +1032,15 @@ impl Store {
                 return Ok(slot.shown(field, env));
             }
             None if running || field.stored && self.is_not_given(model, id, name) => {
+                return Ok(Self::empty(field, env));
+            }
+            // What is held is not computed. Without a column nobody knows it any more once
+            // everything was forgotten, as after a deletion, and Odoo keeps that.
+            None if !field.stored
+                && !(field.compute.is_empty() && field.related.is_empty())
+                && self.0.protected.borrow().contains(&place(name)) =>
+            {
+                self.put_slot(model, id, name, Slot::null());
                 return Ok(Self::empty(field, env));
             }
             _ => {}
@@ -3437,6 +3450,8 @@ const SAVEPOINT: &str = "odoo.sql_db.Savepoint";
 /// Its id: whether what the store knows goes with it.
 const PLAIN: i64 = 1;
 const FLUSHING: i64 = 2;
+/// What a model makes of the values of new records.
+const PREPARE: &str = "_prepare_create_values";
 /// `env.registry`, likewise.
 const POOL: &str = "odoo.orm.Registry";
 
@@ -3451,7 +3466,7 @@ fn with_arguments(method: &str) -> (&str, impl Iterator<Item = &str>) {
 
 impl Host for Store {
     fn field_type(&self, model: &str, name: &str) -> Option<FieldType> {
-        const OWN: [(&str, &str); 10] = [
+        const OWN: [(&str, &str); 11] = [
             (POOL, "_field_trigger_trees"),
             (CURSOR, "cache"),
             (CURSOR, "dbname"),
@@ -3462,6 +3477,7 @@ impl Host for Store {
             (POOL, "_field_triggers"),
             (POOL, "field_inverses"),
             (POOL, "not_null_fields"),
+            (POOL, "ready"),
         ];
         // `registry[model]`: the class of a model.
         if OWN.contains(&(model, name)) || (model == POOL && self.0.registry.names_a_class(name)) {
@@ -3473,6 +3489,10 @@ impl Host for Store {
     fn model_attr(&self, model: &str, name: &str) -> Option<Value> {
         if name == "_onchange_methods" {
             return self.onchange_methods(model).ok();
+        }
+        // `registry[model]._fields`, as `One2many` asks for its inverse.
+        if name == "_fields" {
+            return Some(Value::Fields(model.into(), self.field_names(model)));
         }
         // The class says it, and a field that leads to such a record knows it.
         if name == "_inherits" && self.0.registry.attribute(model, "_derives").is_some() {
@@ -3517,6 +3537,8 @@ impl Host for Store {
                 }
                 "not_null_fields" => self.not_null_fields(ctx),
                 "_field_triggers" => self.field_triggers(),
+                // No addon is being installed.
+                "ready" => Ok(Value::Bool(true)),
                 // The modules that are loaded: those that are installed.
                 "_init_modules" => {
                     let sql =
@@ -4497,6 +4519,14 @@ impl Store {
             Ok(made)
         };
         match (name, given) {
+            // Below the method of a model, which [`Self::prepared`] asks.
+            (PREPARE, Some(Value::List(all))) => {
+                let all = all.borrow().clone();
+                let of_each = self.prepare(ctx, &records.model, &all, &records.env)?;
+                let (given, stored): (Vec<_>, Vec<_>) = of_each.into_iter().unzip();
+                self.0.given.replace(given);
+                Ok(Value::list(stored))
+            }
             ("create", Some(Value::List(all))) if all.borrow().is_empty() => {
                 Ok(Value::Records(Rc::new(none())))
             }
@@ -4951,6 +4981,53 @@ impl Store {
         Ok(of_each)
     }
 
+    /// `model._prepare_create_values(all)`: the values of each with its defaults, and
+    /// with what it is stored with besides. That is computed before any of them is
+    /// there, as in `_add_precomputed_values`: none sees another among the lines of
+    /// the record they belong to.
+    fn prepare(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        all: &[Value],
+        env: &Rc<Env>,
+    ) -> R<Vec<(Value, Value)>> {
+        let with_defaults = |values: &Value| self.with_defaults(ctx, model, values, env);
+        let given = all.iter().map(with_defaults).collect::<R<Vec<_>>>()?;
+        let early = self.precomputed(ctx, model, &given, env)?;
+        Ok(given.into_iter().zip(early).collect())
+    }
+
+    /// The same where the model has a method of its own on top, which can take some of
+    /// the values away: what is not stored was not given either.
+    fn prepared(&self, ctx: &Ctx, records: &Records, all: &[Value]) -> R<Vec<(Value, Value)>> {
+        let (model, env) = (&*records.model, &records.env);
+        if !self.can_compute(ctx, model, PREPARE) {
+            return self.prepare(ctx, model, all, env);
+        }
+        let none = Value::records(model, Vec::new(), Rc::clone(env));
+        let asked = Args::new().pos(Value::list(all.to_vec()));
+        let stored = iter(&ops::call_method(ctx, &none, PREPARE, asked)?)?.collect()?;
+        let given = self.0.given.take();
+        if given.len() != stored.len() {
+            return Err(Exc::not_lowered(format!("{model}.{PREPARE}()")));
+        }
+        let mut of_each = Vec::new();
+        for (given, stored) in given.into_iter().zip(stored) {
+            let mut kept = Dict::default();
+            given.with_dict(|given| {
+                let names = given.map.iter();
+                let mut names =
+                    names.filter(|(name, _)| stored.with_dict(|all| all.get(&name.0).is_some()));
+                names.try_for_each(|(name, value)| {
+                    kept.insert(name.0.clone(), value.clone()).map(drop)
+                })
+            })?;
+            of_each.push((Value::dict(kept), stored));
+        }
+        Ok(of_each)
+    }
+
     /// `model.create([values, ...])`.
     fn create_all(&self, ctx: &Ctx, records: &Records, all: &[Value]) -> R {
         let (model, env) = (&*records.model, &records.env);
@@ -4958,13 +5035,7 @@ impl Store {
         let mut made = Vec::new();
         let mut commands: Vec<(Rc<str>, Lists)> = Vec::new();
         let making = self.live().map(Live::making);
-        let with_defaults = |values: &Value| self.with_defaults(ctx, model, values, env);
-        // What each is stored with is computed before any of them is there, as
-        // in `_add_precomputed_values`: none sees another among the lines of
-        // the record they belong to.
-        let given = all.iter().map(with_defaults).collect::<R<Vec<_>>>()?;
-        let early = self.precomputed(ctx, model, &given, env)?;
-        let of_each: Vec<(Value, Value)> = given.into_iter().zip(early).collect();
+        let of_each = self.prepared(ctx, records, all)?;
         // All of what they add to is made at once.
         let prepared = match self.0.registry.delegates(model) {
             by if by.is_empty() => of_each,

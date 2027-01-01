@@ -1,0 +1,1964 @@
+{
+ "fields": [
+  {
+   "name": "id",
+   "type": "integer",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "authorized_transaction_ids",
+   "type": "many2many",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "state",
+   "type": "selection",
+   "changes": true,
+   "fixed": true,
+   "needed": true
+  },
+  {
+   "name": "alerts",
+   "type": "json",
+   "fixed": true,
+   "hidden": 0
+  },
+  {
+   "name": "duplicated_ref_ids",
+   "type": "many2many",
+   "changes": true,
+   "fixed": true,
+   "hidden": 1,
+   "context": true
+  },
+  {
+   "name": "payment_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 2,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "adjusting_entries_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 3
+  },
+  {
+   "name": "adjusting_entry_origin_label",
+   "type": "char",
+   "fixed": true,
+   "hidden": 4
+  },
+  {
+   "name": "adjusting_entry_origin_moves_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 5
+  },
+  {
+   "name": "transaction_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 6,
+   "groups": [
+    [
+     "account.group_account_invoice"
+    ]
+   ]
+  },
+  {
+   "name": "company_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": 7
+  },
+  {
+   "name": "journal_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": 8,
+   "needed": true
+  },
+  {
+   "name": "show_name_warning",
+   "type": "boolean",
+   "hidden": true
+  },
+  {
+   "name": "posted_before",
+   "type": "boolean",
+   "changes": true,
+   "hidden": true
+  },
+  {
+   "name": "move_type",
+   "type": "selection",
+   "changes": true,
+   "fixed": 9,
+   "sent": true,
+   "hidden": 10,
+   "needed": true
+  },
+  {
+   "name": "payment_state",
+   "type": "selection",
+   "changes": true,
+   "fixed": true,
+   "sent": true,
+   "hidden": true
+  },
+  {
+   "name": "invoice_filter_type_domain",
+   "type": "char",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "suitable_journal_ids",
+   "type": "many2many",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "currency_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 11,
+   "hidden": 12,
+   "needed": true
+  },
+  {
+   "name": "company_currency_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": true,
+   "hidden": 13
+  },
+  {
+   "name": "commercial_partner_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "bank_partner_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "display_qr_code",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "show_reset_to_draft_button",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "expected_currency_rate",
+   "type": "float",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "invoice_has_outstanding",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "is_move_sent",
+   "type": "boolean",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "invoice_pdf_report_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "need_cancel_request",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "has_reconciled_entries",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "restrict_mode_hash_table",
+   "type": "boolean",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "inalterable_hash",
+   "type": "char",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "country_code",
+   "type": "char",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "display_inactive_currency_warning",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "statement_line_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": true
+  },
+  {
+   "name": "statement_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "origin_payment_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": true
+  },
+  {
+   "name": "tax_country_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "tax_calculation_rounding_method",
+   "type": "selection",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "tax_cash_basis_created_move_ids",
+   "type": "one2many",
+   "hidden": true,
+   "back": "tax_cash_basis_origin_move_id"
+  },
+  {
+   "name": "quick_edit_mode",
+   "type": "boolean",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "hide_post_button",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "quick_encoding_vals",
+   "type": "json",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "show_delivery_date",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "is_being_sent",
+   "type": "boolean",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "show_update_fpos",
+   "type": "boolean",
+   "hidden": true
+  },
+  {
+   "name": "is_sale_installed",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "highest_name",
+   "type": "char",
+   "changes": true,
+   "fixed": true,
+   "hidden": 14
+  },
+  {
+   "name": "name",
+   "type": "char",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 15
+  },
+  {
+   "name": "partner_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 16,
+   "context": true
+  },
+  {
+   "name": "partner_shipping_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 17,
+   "groups": [
+    [
+     "account.group_delivery_invoice_address"
+    ]
+   ]
+  },
+  {
+   "name": "quick_edit_total_amount",
+   "type": "monetary",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 18
+  },
+  {
+   "name": "ref",
+   "type": "char",
+   "changes": true,
+   "hidden": 19
+  },
+  {
+   "name": "tax_cash_basis_origin_move_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": 20
+  },
+  {
+   "name": "invoice_vendor_bill_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": 21,
+   "context": true
+  },
+  {
+   "name": "invoice_date",
+   "type": "date",
+   "changes": true,
+   "fixed": 22,
+   "hidden": 23
+  },
+  {
+   "name": "date",
+   "type": "date",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 24,
+   "needed": true
+  },
+  {
+   "name": "payment_reference",
+   "type": "char",
+   "changes": true,
+   "fixed": 25,
+   "hidden": 26
+  },
+  {
+   "name": "partner_bank_id",
+   "type": "many2one",
+   "fixed": 27,
+   "hidden": 28,
+   "context": true
+  },
+  {
+   "name": "invoice_date_due",
+   "type": "date",
+   "changes": true,
+   "sent": true,
+   "hidden": 29
+  },
+  {
+   "name": "invoice_payment_term_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 30,
+   "hidden": 31,
+   "context": true
+  },
+  {
+   "name": "taxable_supply_date_placeholder",
+   "type": "char",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "taxable_supply_date",
+   "type": "date",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 32
+  },
+  {
+   "name": "delivery_date",
+   "type": "date",
+   "changes": true,
+   "fixed": 22,
+   "hidden": 33
+  },
+  {
+   "name": "invoice_currency_rate",
+   "type": "float",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 13,
+   "groups": [
+    [
+     "base.group_multi_currency"
+    ]
+   ]
+  },
+  {
+   "name": "invoice_line_ids",
+   "type": "one2many",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 10,
+   "context": true,
+   "back": "move_id"
+  },
+  {
+   "name": "narration",
+   "type": "html",
+   "hidden": 7
+  },
+  {
+   "name": "tax_totals",
+   "type": "binary",
+   "changes": true,
+   "fixed": 34,
+   "hidden": 35
+  },
+  {
+   "name": "invoice_payments_widget",
+   "type": "binary",
+   "fixed": true,
+   "hidden": 36
+  },
+  {
+   "name": "amount_residual",
+   "type": "monetary",
+   "changes": true,
+   "fixed": true,
+   "hidden": 35
+  },
+  {
+   "name": "invoice_outstanding_credits_debits_widget",
+   "type": "binary",
+   "changes": true,
+   "fixed": true,
+   "hidden": 37,
+   "groups": [
+    [
+     "account.group_account_invoice,account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "line_ids",
+   "type": "one2many",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 38,
+   "groups": [
+    [
+     "account.group_account_readonly"
+    ]
+   ],
+   "context": true,
+   "back": "move_id"
+  },
+  {
+   "name": "user_id",
+   "type": "many2one",
+   "fixed": true,
+   "sent": true,
+   "hidden": true
+  },
+  {
+   "name": "invoice_user_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": 39
+  },
+  {
+   "name": "invoice_origin",
+   "type": "char",
+   "fixed": true,
+   "sent": true,
+   "hidden": true
+  },
+  {
+   "name": "qr_code_method",
+   "type": "selection",
+   "hidden": 40
+  },
+  {
+   "name": "invoice_incoterm_placeholder",
+   "type": "char",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "invoice_incoterm_id",
+   "type": "many2one",
+   "hidden": 41
+  },
+  {
+   "name": "incoterm_location",
+   "type": "char",
+   "hidden": 41
+  },
+  {
+   "name": "fiscal_position_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 42,
+   "hidden": 7
+  },
+  {
+   "name": "secured",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true,
+   "groups": [
+    [
+     "account.group_account_secured"
+    ]
+   ]
+  },
+  {
+   "name": "preferred_payment_method_line_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": 43
+  },
+  {
+   "name": "invoice_cash_rounding_id",
+   "type": "many2one",
+   "changes": true,
+   "fixed": 9,
+   "hidden": 10,
+   "groups": [
+    [
+     "account.group_cash_rounding"
+    ]
+   ]
+  },
+  {
+   "name": "invoice_source_email",
+   "type": "char",
+   "hidden": 44
+  },
+  {
+   "name": "auto_post",
+   "type": "selection",
+   "changes": true,
+   "fixed": 22,
+   "hidden": 45,
+   "needed": true
+  },
+  {
+   "name": "auto_post_until",
+   "type": "date",
+   "changes": true,
+   "fixed": 22,
+   "hidden": 46
+  },
+  {
+   "name": "checked",
+   "type": "boolean",
+   "hidden": 10
+  },
+  {
+   "name": "peppol_move_state",
+   "type": "selection",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "reversed_entry_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": 47
+  },
+  {
+   "name": "display_send_button",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "highlight_send_button",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "is_exact_move_duplicate",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "is_draft_duplicated_ref_ids",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "adjusting_entries_move_ids",
+   "type": "many2many",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "adjusting_entry_origin_move_ids",
+   "type": "many2many",
+   "changes": true,
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "status_in_payment",
+   "type": "selection",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "name_placeholder",
+   "type": "char",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "show_taxable_supply_date",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "show_journal",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "company_price_include",
+   "type": "selection",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "peppol_message_uuid",
+   "type": "char",
+   "fixed": true,
+   "hidden": true
+  }
+ ],
+ "head": [
+  [
+   "highest_name",
+   14,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "name",
+   15,
+   9,
+   null,
+   [],
+   [],
+   null,
+   "name_placeholder"
+  ],
+  [
+   "partner_id",
+   16,
+   9,
+   null,
+   [],
+   [
+    [
+     17,
+     "Customer"
+    ],
+    [
+     49,
+     "Vendor"
+    ]
+   ],
+   0,
+   null
+  ],
+  [
+   "partner_shipping_id",
+   17,
+   9,
+   null,
+   [
+    "account.group_delivery_invoice_address"
+   ],
+   [],
+   0,
+   null
+  ],
+  [
+   "quick_edit_total_amount",
+   18,
+   9,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "ref",
+   51,
+   null,
+   null,
+   [],
+   [
+    [
+     51,
+     "Bill Reference"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "ref",
+   52,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "tax_cash_basis_origin_move_id",
+   20,
+   null,
+   null,
+   [],
+   [],
+   1,
+   null
+  ],
+  [
+   "invoice_vendor_bill_id",
+   21,
+   null,
+   null,
+   [],
+   [
+    [
+     21,
+     "Auto-Complete"
+    ]
+   ],
+   2,
+   null
+  ],
+  [
+   "invoice_date",
+   17,
+   9,
+   null,
+   [],
+   [
+    [
+     17,
+     "Invoice Date"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "invoice_date",
+   49,
+   9,
+   53,
+   [],
+   [
+    [
+     49,
+     "Bill Date"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "date",
+   24,
+   9,
+   null,
+   [],
+   [
+    [
+     null,
+     "Accounting Date"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "payment_reference",
+   49,
+   54,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "partner_bank_id",
+   49,
+   55,
+   null,
+   [],
+   [],
+   3,
+   null
+  ],
+  [
+   "invoice_date_due",
+   29,
+   null,
+   null,
+   [],
+   [
+    [
+     29,
+     "Due Date"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "invoice_payment_term_id",
+   31,
+   30,
+   null,
+   [],
+   [
+    [
+     56,
+     "Payment terms"
+    ]
+   ],
+   0,
+   null
+  ],
+  [
+   "taxable_supply_date",
+   32,
+   9,
+   null,
+   [],
+   [],
+   null,
+   "taxable_supply_date_placeholder"
+  ],
+  [
+   "delivery_date",
+   58,
+   9,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "journal_id",
+   8,
+   60,
+   null,
+   [],
+   [],
+   4,
+   null
+  ],
+  [
+   "currency_id",
+   10,
+   9,
+   null,
+   [
+    "base.group_multi_currency"
+   ],
+   [],
+   1,
+   null
+  ],
+  [
+   "invoice_currency_rate",
+   63,
+   9,
+   null,
+   [
+    "base.group_multi_currency"
+   ],
+   [],
+   null,
+   null
+  ],
+  [
+   "narration",
+   10,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ]
+ ],
+ "more": [
+  [
+   10,
+   "Other Info",
+   [
+    [
+     "ref",
+     65,
+     null,
+     null,
+     [],
+     [
+      [
+       65,
+       "Customer Reference"
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     "invoice_user_id",
+     65,
+     null,
+     null,
+     [],
+     [],
+     5,
+     null
+    ],
+    [
+     "partner_bank_id",
+     66,
+     55,
+     null,
+     [],
+     [],
+     6,
+     null
+    ],
+    [
+     "partner_bank_id",
+     67,
+     55,
+     null,
+     [],
+     [],
+     3,
+     null
+    ],
+    [
+     "payment_reference",
+     65,
+     68,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "qr_code_method",
+     69,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "delivery_date",
+     65,
+     9,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "company_id",
+     10,
+     null,
+     null,
+     [
+      "base.group_multi_company"
+     ],
+     [],
+     1,
+     null
+    ],
+    [
+     "invoice_incoterm_id",
+     41,
+     null,
+     null,
+     [],
+     [],
+     1,
+     "invoice_incoterm_placeholder"
+    ],
+    [
+     "incoterm_location",
+     41,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "fiscal_position_id",
+     10,
+     30,
+     null,
+     [],
+     [],
+     0,
+     null
+    ],
+    [
+     "preferred_payment_method_line_id",
+     70,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Payment Method"
+      ]
+     ],
+     7,
+     null
+    ],
+    [
+     "preferred_payment_method_line_id",
+     71,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Payment Method"
+      ]
+     ],
+     8,
+     null
+    ],
+    [
+     "invoice_cash_rounding_id",
+     10,
+     9,
+     null,
+     [
+      "account.group_cash_rounding"
+     ],
+     [],
+     1,
+     null
+    ],
+    [
+     "invoice_source_email",
+     44,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "auto_post",
+     41,
+     9,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "auto_post_until",
+     72,
+     9,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "checked",
+     10,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ]
+   ]
+  ],
+  [
+   52,
+   "Other Info",
+   [
+    [
+     "auto_post",
+     52,
+     9,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "reversed_entry_id",
+     47,
+     null,
+     null,
+     [],
+     [],
+     9,
+     null
+    ],
+    [
+     "auto_post_until",
+     74,
+     9,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "fiscal_position_id",
+     52,
+     30,
+     null,
+     [],
+     [],
+     0,
+     null
+    ],
+    [
+     "company_id",
+     52,
+     null,
+     true,
+     [
+      "base.group_multi_company"
+     ],
+     [],
+     1,
+     null
+    ],
+    [
+     "narration",
+     52,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ]
+   ]
+  ]
+ ],
+ "lists": {
+  "invoice_line_ids": {
+   "fields": [
+    {
+     "name": "id",
+     "type": "id",
+     "fixed": true
+    },
+    {
+     "name": "sequence",
+     "type": "integer"
+    },
+    {
+     "name": "product_id",
+     "type": "many2one",
+     "changes": true
+    },
+    {
+     "name": "name",
+     "type": "char"
+    },
+    {
+     "name": "account_id",
+     "type": "many2one",
+     "changes": true,
+     "needed": 0,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ],
+     "context": true
+    },
+    {
+     "name": "analytic_distribution",
+     "type": "json",
+     "groups": [
+      [
+       "analytic.group_analytic_accounting"
+      ]
+     ]
+    },
+    {
+     "name": "quantity",
+     "type": "float",
+     "changes": true
+    },
+    {
+     "name": "product_uom_id",
+     "type": "many2one",
+     "changes": true
+    },
+    {
+     "name": "price_unit",
+     "type": "float",
+     "changes": true
+    },
+    {
+     "name": "discount",
+     "type": "float",
+     "changes": true
+    },
+    {
+     "name": "tax_ids",
+     "type": "many2many",
+     "changes": true,
+     "context": true
+    },
+    {
+     "name": "deductible_amount",
+     "type": "float",
+     "hidden": 1
+    },
+    {
+     "name": "price_subtotal",
+     "type": "monetary",
+     "changes": true,
+     "fixed": true,
+     "hidden": 2
+    },
+    {
+     "name": "price_total",
+     "type": "monetary",
+     "changes": true,
+     "fixed": true,
+     "hidden": 3
+    },
+    {
+     "name": "partner_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": true
+    },
+    {
+     "name": "currency_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": true,
+     "needed": true
+    },
+    {
+     "name": "company_id",
+     "type": "many2one",
+     "changes": true,
+     "fixed": true,
+     "hidden": true
+    },
+    {
+     "name": "company_currency_id",
+     "type": "many2one",
+     "fixed": true,
+     "hidden": true
+    },
+    {
+     "name": "display_type",
+     "type": "selection",
+     "changes": true,
+     "sent": true,
+     "hidden": true,
+     "needed": true
+    },
+    {
+     "name": "collapse_prices",
+     "type": "boolean",
+     "hidden": true
+    },
+    {
+     "name": "collapse_composition",
+     "type": "boolean",
+     "hidden": true
+    },
+    {
+     "name": "allowed_uom_ids",
+     "type": "many2many",
+     "fixed": true,
+     "hidden": true
+    }
+   ],
+   "columns": [
+    [
+     "product_id",
+     null,
+     null,
+     null,
+     [],
+     [],
+     10,
+     []
+    ],
+    [
+     "name",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     []
+    ],
+    [
+     "account_id",
+     null,
+     null,
+     0,
+     [
+      "account.group_account_readonly"
+     ],
+     [],
+     11,
+     []
+    ],
+    [
+     "quantity",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     []
+    ],
+    [
+     "product_uom_id",
+     null,
+     null,
+     null,
+     [
+      "uom.group_uom"
+     ],
+     [],
+     12,
+     []
+    ],
+    [
+     "price_unit",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Price"
+      ]
+     ],
+     null,
+     []
+    ],
+    [
+     "discount",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Disc.%"
+      ]
+     ],
+     null,
+     []
+    ],
+    [
+     "tax_ids",
+     null,
+     null,
+     null,
+     [],
+     [],
+     13,
+     []
+    ],
+    [
+     "deductible_amount",
+     1,
+     null,
+     null,
+     [
+      "!account.group_partial_purchase_deductibility"
+     ],
+     [
+      [
+       null,
+       "Professional %"
+      ]
+     ],
+     null,
+     []
+    ],
+    [
+     "deductible_amount",
+     1,
+     null,
+     null,
+     [
+      "account.group_partial_purchase_deductibility"
+     ],
+     [
+      [
+       null,
+       "Professional %"
+      ]
+     ],
+     null,
+     []
+    ],
+    [
+     "price_subtotal",
+     2,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Amount"
+      ]
+     ],
+     null,
+     []
+    ],
+    [
+     "price_total",
+     3,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Amount"
+      ]
+     ],
+     null,
+     []
+    ]
+   ],
+   "aside": [
+    6,
+    8
+   ],
+   "creates": [
+    [
+     "Add a line",
+     null
+    ],
+    [
+     "Add a section",
+     "line_section"
+    ],
+    [
+     "Add a note",
+     "line_note"
+    ]
+   ]
+  },
+  "line_ids": {
+   "fields": [
+    {
+     "name": "id",
+     "type": "integer",
+     "fixed": true,
+     "hidden": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "account_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": 0,
+     "needed": 1,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "partner_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": 2,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "name",
+     "type": "char",
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "analytic_distribution",
+     "type": "json",
+     "groups": [
+      [
+       "analytic.group_analytic_accounting",
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "date_maturity",
+     "type": "date",
+     "hidden": 3,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "amount_currency",
+     "type": "monetary",
+     "changes": true,
+     "groups": [
+      [
+       "base.group_multi_currency",
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "currency_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": 2,
+     "needed": true,
+     "groups": [
+      [
+       "base.group_multi_currency",
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "tax_ids",
+     "type": "many2many",
+     "changes": true,
+     "fixed": 4,
+     "sent": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ],
+     "context": true
+    },
+    {
+     "name": "debit",
+     "type": "monetary",
+     "changes": true,
+     "fixed": 5,
+     "hidden": 6,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "credit",
+     "type": "monetary",
+     "changes": true,
+     "fixed": 5,
+     "hidden": 6,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "balance",
+     "type": "monetary",
+     "changes": true,
+     "hidden": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "discount_date",
+     "type": "date",
+     "fixed": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "discount_amount_currency",
+     "type": "monetary",
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "tax_tag_ids",
+     "type": "many2many",
+     "changes": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "tax_line_id",
+     "type": "many2one",
+     "changes": true,
+     "fixed": true,
+     "hidden": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "company_currency_id",
+     "type": "many2one",
+     "fixed": true,
+     "hidden": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "display_type",
+     "type": "selection",
+     "changes": true,
+     "sent": true,
+     "hidden": true,
+     "needed": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "company_id",
+     "type": "many2one",
+     "changes": true,
+     "fixed": true,
+     "hidden": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "sequence",
+     "type": "integer",
+     "hidden": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "account_internal_group",
+     "type": "selection",
+     "fixed": true,
+     "hidden": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    },
+    {
+     "name": "account_type",
+     "type": "selection",
+     "fixed": true,
+     "hidden": true,
+     "groups": [
+      [
+       "account.group_account_readonly"
+      ]
+     ]
+    }
+   ],
+   "columns": [
+    [
+     "account_id",
+     null,
+     null,
+     1,
+     [],
+     [],
+     14,
+     [
+      "line_section",
+      "line_note"
+     ]
+    ],
+    [
+     "partner_id",
+     2,
+     null,
+     null,
+     [],
+     [],
+     15,
+     []
+    ],
+    [
+     "name",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     []
+    ],
+    [
+     "date_maturity",
+     7,
+     null,
+     null,
+     [],
+     [],
+     null,
+     [
+      "line_section",
+      "line_note"
+     ]
+    ],
+    [
+     "amount_currency",
+     null,
+     null,
+     null,
+     [
+      "base.group_multi_currency"
+     ],
+     [],
+     null,
+     []
+    ],
+    [
+     "currency_id",
+     2,
+     null,
+     null,
+     [
+      "base.group_multi_currency"
+     ],
+     [],
+     16,
+     []
+    ],
+    [
+     "tax_ids",
+     null,
+     4,
+     null,
+     [],
+     [],
+     17,
+     []
+    ],
+    [
+     "debit",
+     null,
+     5,
+     null,
+     [],
+     [],
+     null,
+     [
+      "line_section",
+      "line_subsection",
+      "line_note"
+     ]
+    ],
+    [
+     "credit",
+     null,
+     5,
+     null,
+     [],
+     [],
+     null,
+     [
+      "line_section",
+      "line_subsection",
+      "line_note"
+     ]
+    ],
+    [
+     "discount_date",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Discount Date"
+      ]
+     ],
+     null,
+     []
+    ],
+    [
+     "discount_amount_currency",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Discount Amount"
+      ]
+     ],
+     null,
+     []
+    ]
+   ],
+   "aside": [
+    3,
+    4,
+    5,
+    6,
+    9,
+    10
+   ],
+   "creates": []
+  }
+ }
+}

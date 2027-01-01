@@ -184,6 +184,7 @@ CALLEE_NOT_NAMED	odoo::account.move.line::_get_default_read_fields
 CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_amount_currency
 CALLEE_NOT_NAMED	odoo::account.move.line::_inverse_analytic_distribution
 CALLEE_NOT_NAMED	odoo::account.move.line::_prepare_analytic_distribution_line
+CALLEE_NOT_NAMED	odoo::account.move.line::_prepare_create_values
 CALLEE_NOT_NAMED	odoo::account.move.line::_prepare_exchange_difference_move_vals
 CALLEE_NOT_NAMED	odoo::account.move.line::_reconcile_marked
 CALLEE_NOT_NAMED	odoo::account.move.line::_reconcile_plan_with_sync
@@ -585,6 +586,7 @@ CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_thread::mail.thread::_notify
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.res_users::res.users::write
 CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::__init__
 CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::diff
+CALLEE_NOT_NAMED	odoo::odoo.orm.domains.DomainCustom::_to_sql
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_operator_child_of_domain
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_operator_parent_of_domain
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_optimize_type_binary_attachment
@@ -696,8 +698,11 @@ CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.account_report_invoice_with_payments::templa
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.base_contact::template_base_contact_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.l10n_din5008_external_layout_din5008::template_l10n_din5008_external_layout_din5008_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.l10n_din5008_external_layout_din5008::template_l10n_din5008_external_layout_din5008_t_set_1
+CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.mail_mail_notification_layout::template_mail_mail_notification_layout_content
+CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.mail_mail_notification_layout_l10n_din5008::template_mail_mail_notification_layout_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.mail_mail_notification_layout_with_responsible_signature::template_mail_mail_notification_layout_with_responsible_signature_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.mail_mail_notification_layout_with_responsible_signature_l10n_din5008::template_mail_mail_notification_layout_with_responsible_signature_content
+CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.mail_message_user_assigned::template_mail_message_user_assigned_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.mail_notification_preview::template_mail_notification_preview_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.web_address_layout::template_web_address_layout_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.web_address_layout::template_web_address_layout_t_set_0

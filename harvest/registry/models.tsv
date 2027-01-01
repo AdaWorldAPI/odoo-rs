@@ -16,6 +16,7 @@ account.fiscal.position	sequence, id	name	active			account_fiscal_position			bas
 account.fiscal.position.account	id	position_id				account_fiscal_position_account			base	
 account.full.reconcile	id					account_full_reconcile			base	
 account.group	code_prefix_start	name				account_group			base	
+account.incoterms	id	name	active			account_incoterms			base	
 account.journal	sequence, type, code	name	active			account_journal			base mail.activity.mixin mail.alias.mixin.optional mail.thread portal.mixin	{"incoming_einvoice_notification_email":["_onchange_incoming_einvoice_notification_email"],"type":["_onchange_type"]}
 account.lock_exception	id		active			account_lock_exception			base	
 account.move	date desc, name desc, invoice_date desc, id desc	name				account_move			account.document.import.mixin base mail.activity.mixin mail.thread mail.thread.main.attachment portal.mixin product.catalog.mixin sequence.mixin	{"company_id":["_inverse_company_id","_quick_edit_mode_suggest_invoice_date"],"currency_id":["_inverse_currency_id"],"invoice_payment_term_id":["_inverse_invoice_payment_term_id"],"journal_id":["_inverse_journal_id","_onchange_journal_id","_quick_edit_mode_suggest_invoice_date"],"partner_id":["_inverse_partner_id","_onchange_partner_id","_onchange_quick_edit_total_amount",""],"payment_reference":["_inverse_payment_reference"],"date":["_onchange_date"],"fiscal_position_id":["_onchange_fpos_id_show_update_fpos"],"invoice_cash_rounding_id":["_onchange_invoice_cash_rounding_id"],"invoice_vendor_bill_id":["_onchange_invoice_vendor_bill"],"name":["_onchange_name_warning"],"highest_name":["_onchange_name_warning"],"invoice_line_ids":["_onchange_quick_edit_line_ids"],"quick_edit_total_amount":["_onchange_quick_edit_total_amount"],"quick_edit_mode":["_quick_edit_mode_suggest_invoice_date"],"move_type":[""]}
@@ -72,6 +73,7 @@ mail.tracking.value	id DESC	field_id				mail_tracking_value			base
 payment.link.wizard	id			1		payment_link_wizard			base	
 payment.provider	module_state, state desc, sequence, name	name				payment_provider			base	{"company_id":["_onchange_company_block_if_existing_transactions"],"state":["_onchange_state_switch_is_published","_onchange_state_warn_before_disabling_tokens"]}
 payment.token	partner_id, id desc		active			payment_token			base	
+payment.transaction	id desc	reference				payment_transaction			base	
 product.attribute	sequence, id	name	active			product_attribute			base	{"display_type":["_onchange_display_type"]}
 product.attribute.value	attribute_id, sequence, id	name	active			product_attribute_value			base	
 product.category	complete_name	complete_name				product_category			base mail.thread	
