@@ -14,6 +14,7 @@
 pub mod behaviour;
 pub mod body;
 pub mod buttons;
+mod files;
 mod guard;
 mod host;
 mod i18n;
@@ -22,14 +23,14 @@ mod locale;
 mod mail;
 pub mod menus;
 pub mod note;
-pub mod question;
 pub mod print;
+pub mod question;
 mod qweb;
 pub mod read;
 pub mod said;
 mod server;
-mod tables;
 pub mod spog;
+mod tables;
 pub mod transcript;
 pub mod warm;
 pub mod when;
@@ -57,6 +58,8 @@ const REVERSAL: &str = "account.move.reversal";
 const PAYMENT: &str = "account.payment";
 /// The wizard that pays invoices. Its records are not kept.
 const REGISTER: &str = "account.payment.register";
+/// The wizard that sends an invoice. Its records are not kept.
+const SENDING: &str = "account.move.send.wizard";
 /// A transaction of a bank account, which adds to a move.
 const TRANSACTION: &str = "account.bank.statement.line";
 const STATEMENT: &str = "account.bank.statement";
@@ -166,6 +169,12 @@ pub enum Action {
         ids: Vec<i32>,
         values: Given,
     },
+    /// The wizard that makes the PDF of an invoice, and the mail that it goes with. The
+    /// mail stays in Odoo's queue.
+    Send {
+        id: i32,
+        values: Given,
+    },
     /// `account.payment.create`: a payment of a company, of no invoice.
     CreatePayment {
         company: i32,
@@ -209,6 +218,9 @@ pub struct Context {
     /// The hot tier that is asked before the database, for what is only read. It is
     /// the caller's to begin it with the transaction.
     pub near: Option<&'static Near>,
+    /// Whether somebody sends what Odoo puts into its queues, by mail or by post. Where
+    /// nobody does, the window that sends an invoice offers neither.
+    pub sends: bool,
     /// What is kept of the modules, models, fields and rights between sessions.
     pub kept: Option<&'static Kept>,
 }
@@ -495,6 +507,13 @@ fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<
     guard::addons(&installed)?;
     guard::check(&**database, &installed, company, model, ids)?;
     let session = Session::new(context, company, &installed, database)?;
+    if action.renders() {
+        // Only this makes a document, so only this has to have the templates that are known.
+        let why = guard::documents(&**database, &installed, company)?;
+        session
+            .store
+            .note(qweb::ASKED, 0, why.map_or(Value::None, Value::str));
+    }
     let done = session.act(action)?;
     session.end()?;
     // What was changed or made may now be what is not here.
@@ -541,6 +560,7 @@ impl Action {
             },
             Self::Reverse { .. }
             | Self::Pay { .. }
+            | Self::Send { .. }
             | Self::CreateBank { .. }
             | Self::WriteBank { .. }
             | Self::UnlinkBank(..)
@@ -548,11 +568,22 @@ impl Action {
         })
     }
 
+    /// Whether it makes the document of a move.
+    fn renders(&self) -> bool {
+        match self {
+            Self::Send { .. } => true,
+            Self::Button { name, .. } => name == buttons::SEND,
+            _ => false,
+        }
+    }
+
     /// The model and the ids of the records it is done to.
     fn records(&self) -> (&'static str, &[i32]) {
         match self {
             Self::Create { .. } => (MOVE, &[]),
-            Self::Write { id, .. } | Self::Button { id, .. } => (MOVE, std::slice::from_ref(id)),
+            Self::Write { id, .. } | Self::Button { id, .. } | Self::Send { id, .. } => {
+                (MOVE, std::slice::from_ref(id))
+            }
             Self::Post(ids)
             | Self::Reset(ids)
             | Self::Cancel(ids)
@@ -658,14 +689,15 @@ fn command(what: i64, line: i64, values: Option<Value>) -> Value {
 
 /// What Odoo's cleaning leaves of a text with markup: a note that was rendered
 /// here stays as it is, and of a message of the chatter it is what
-/// [`said::cleaned`] knows.
+/// [`said::cleaned`] or [`body::of_message`] knows.
 fn kept(model: &str, field: &str, text: &str) -> Option<String> {
     if note::is_rendered(text) {
         return Some(text.to_owned());
     }
     match (model, field) {
-        ("mail.message", "body") | (REGISTER, "installments_switch_html") => said::cleaned(text),
-        ("account.move.send.wizard", "body") => body::cleaned(text),
+        (REGISTER, "installments_switch_html") => said::cleaned(text),
+        ("mail.message", "body") => said::cleaned(text).or_else(|| body::of_message(text)),
+        (SENDING, "body") => body::cleaned(text),
         _ => None,
     }
 }
@@ -674,6 +706,8 @@ fn kept(model: &str, field: &str, text: &str) -> Option<String> {
 struct Session {
     store: Store,
     ctx: Ctx,
+    /// As [`Context::sends`].
+    sends: bool,
 }
 
 impl Session {
@@ -716,7 +750,11 @@ impl Session {
             Value::Dict(of_user) => store.know_user(&of_user.borrow())?,
             other => return Err(Exc::type_error(format!("context_get() gave {other:?}")).into()),
         }
-        Ok(Self { store, ctx })
+        Ok(Self {
+            store,
+            ctx,
+            sends: context.sends,
+        })
     }
 
     /// The values of an action as Odoo's methods take them. A document is the
@@ -808,6 +846,11 @@ impl Session {
             Action::Pay { values, .. } => {
                 let wizard = self.wizard(REGISTER, ids, values)?;
                 self.call(&wizard, "action_create_payments", Args::new())?;
+                Ok(ids.to_vec())
+            }
+            Action::Send { values, .. } => {
+                let wizard = self.wizard(SENDING, ids, values)?;
+                self.call(&wizard, "action_send_and_print", Args::new())?;
                 Ok(ids.to_vec())
             }
             Action::CreatePayment { values, .. } => {

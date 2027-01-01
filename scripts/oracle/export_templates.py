@@ -23,6 +23,10 @@ from lxml import html
 
 SUMS = open(os.environ["TEMPLATES_SQL"]).read()
 LANGUAGE = "en_US"
+LAYOUTS = [
+    "mail.mail_notification_layout_with_responsible_signature", "account_peppol.mail_notification_layout_with_responsible_signature_and_peppol", "mail.notification_preview",
+    "account_edi_ubl_cii.account_invoice_pdfa_3_facturx_metadata",
+]
 ADDON = os.environ.get("TEMPLATES_ADDON")
 HEAD = '''# {key}, as Odoo 19.0 at {revision} compiles it. By scripts/oracle/export_templates.py.
 from collections.abc import Mapping, Sized
@@ -111,6 +115,10 @@ for move, in env.cr.fetchall():
             report._render_qweb_html("account.account_invoices", move.ids, data={"proforma": proforma})
         except Exception as e:
             print("NOT RENDERED", move, e)
+# What a mail is put into, and what a PDF with an electronic invoice says of itself.
+for key in LAYOUTS:
+    if env.ref(key, raise_if_not_found=False):
+        env["ir.qweb"].with_context(lang=LANGUAGE)._generate_code(key)
 out = os.environ["TEMPLATES_OUT"]
 Qweb._generate_code = real
 

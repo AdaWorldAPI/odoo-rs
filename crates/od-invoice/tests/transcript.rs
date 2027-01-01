@@ -35,8 +35,10 @@ fn again(step: &Json) -> (String, usize) {
         near: None,
         kept: None,
         offline: false,
+        sends: true,
     };
-    let replay = Rc::new(Replay::new(step["asked"].as_array().unwrap()).unwrap());
+    let replay =
+        Rc::new(Replay::new(step["asked"].as_array().unwrap(), step["filestore"] == true).unwrap());
     let database: Rc<dyn Database> = Rc::<Replay>::clone(&replay);
     let shown = match run(&database, context, &action) {
         Ok(ids) => format!("done\t{}", json!(ids)),

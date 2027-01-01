@@ -4,7 +4,8 @@
 //! over. The templates are compiled here, so what they make is known: a `<div>`
 //! with paragraphs, and at its end what the user signs with. That is read here
 //! piece by piece and rendered by `body.html` as Odoo's cleaning leaves it. A
-//! text with anything else in it is not taken. `tests/fixtures/bodies.ndjson` has
+//! text with anything else in it is not taken. The message that it is sent as cleans it
+//! once more, and writes it as HTML ([`of_message`]). `tests/fixtures/bodies.ndjson` has
 //! Odoo's own answers.
 
 use askama::Template;
@@ -32,8 +33,10 @@ struct Body<'a> {
     /// with the dashes: the Czech template has a blank before them.
     signature: Option<(&'a str, Vec<Piece<'a>>)>,
     /// The blanks behind it, and those behind the text.
-    after: [&'a str; 2],
-    end: &'a str,
+    after: [String; 2],
+    end: String,
+    /// Whether it is written as a message keeps it.
+    message: bool,
 }
 
 const BLANKS: [char; 3] = [' ', '\t', '\n'];
@@ -204,14 +207,17 @@ fn pieces(mut text: &str, paragraph: bool) -> Option<Vec<Piece<'_>>> {
     open.is_empty().then_some(out)
 }
 
-/// What Odoo keeps of the text that one of its templates made, and `None` for a
-/// text with something else in it.
-pub fn cleaned(text: &str) -> Option<String> {
+/// What this says, if there is nothing in it to see.
+fn blank(written: &str) -> Option<String> {
+    let text = unescaped(written)?;
+    let is_blank = |c: char| BLANKS.contains(&c) || c == '\u{a0}';
+    text.chars().all(is_blank).then_some(text)
+}
+
+/// The text that one of Odoo's templates made.
+fn made(text: &str) -> Option<Body<'_>> {
     let (inner, end) = text.strip_prefix("<div style=\"")?.rsplit_once("</div>")?;
-    let blank = |text: &str| text.chars().all(|c| BLANKS.contains(&c) || c == '\u{a0}');
-    if !blank(end) {
-        return None;
-    }
+    let end = blank(end)?;
     let (style, inner) = inner.split_once("\">")?;
     let style = attribute("div", "style", style)?;
     let [begin, line] = SIGNATURE;
@@ -220,8 +226,9 @@ pub fn cleaned(text: &str) -> Option<String> {
             style,
             before: pieces(inner, false)?,
             signature: None,
-            after: [""; 2],
+            after: Default::default(),
             end,
+            message: false,
         },
         // It stands in a paragraph, which cannot have a block in it and ends
         // before it. Its own end then has nothing to end.
@@ -232,20 +239,132 @@ pub fn cleaned(text: &str) -> Option<String> {
             }
             let (rest, behind) = rest.rsplit_once("</p>")?;
             let (signature, blanks) = rest.rsplit_once("</div>")?;
-            if !blank(blanks) || !blank(behind) {
-                return None;
-            }
             Body {
                 style,
                 before: pieces(before, true)?,
                 signature: Some((dashes, pieces(signature, false)?)),
-                after: [blanks, behind],
+                after: [blank(blanks)?, blank(behind)?],
                 end,
+                message: false,
             }
         }
     };
-    if body.before.is_empty() || matches!(&body.signature, Some((_, pieces)) if pieces.is_empty()) {
+    let nothing = matches!(&body.signature, Some((_, pieces)) if pieces.is_empty());
+    (!body.before.is_empty() && !nothing).then_some(body)
+}
+
+/// What Odoo keeps of the text that one of its templates made, and `None` for a
+/// text with something else in it. What it kept stays as it is.
+pub fn cleaned(text: &str) -> Option<String> {
+    match made(text) {
+        Some(body) => body.render().ok(),
+        None => {
+            let unmarked = unmarked(text)?;
+            let mut body = signed(text, &unmarked)?;
+            body.message = false;
+            // A mark somewhere else would be another text.
+            body.render().ok().filter(|kept| kept == text)
+        }
+    }
+}
+
+/// What somebody signs with in a text that Odoo has marked, without the marks.
+fn unmarked(text: &str) -> Option<String> {
+    const MARK: &str = " data-o-mail-quote=\"1\"";
+    let (_, inner) = text.split_once('>')?;
+    let (inner, _) = inner.rsplit_once("</div>")?;
+    let (.., signature, _) = parts(inner)?;
+    let opened = signature.matches('<').count() - signature.matches("</").count();
+    (signature.matches(MARK).count() == opened).then(|| signature.replace(MARK, ""))
+}
+
+/// A text with a signature as [`cleaned`] leaves it. `unmarked` is its signature without
+/// what marks it as a quote.
+fn signed<'a>(text: &'a str, unmarked: &'a str) -> Option<Body<'a>> {
+    let (inner, end) = text.strip_prefix("<div style=\"")?.rsplit_once("</div>")?;
+    let (style, inner) = inner.split_once('"')?;
+    let whole = inner.strip_prefix(" data-o-mail-quote-container=\"1\"");
+    let inner = whole.unwrap_or(inner).strip_prefix('>')?;
+    let (before, _, dashes, _, blanks) = parts(inner)?;
+    if whole.is_some() != (dashes == "--") {
         return None;
+    }
+    Some(Body {
+        style: attribute("div", "style", style)?,
+        before: pieces(before, false)?,
+        signature: Some((dashes, pieces(unmarked, false)?)),
+        after: [blank(blanks)?, String::new()],
+        end: blank(end)?,
+        message: true,
+    })
+}
+
+/// What stands before a signature, its begin with the two dashes, these alone, what
+/// somebody signs with, and what stands behind it.
+fn parts(inner: &str) -> Option<(&str, &str, &str, &str, &str)> {
+    let [begin, line] = SIGNATURE;
+    let (before, rest) = inner.split_once(begin)?;
+    let (dashes, rest) = rest.split_once(line)?;
+    let (signature, blanks) = rest.rsplit_once("</div>")?;
+    matches!(dashes, "--" | " --").then_some((before, begin, dashes, signature, blanks))
+}
+
+/// A style as a message keeps it. Of one that no template has it is not known whether
+/// it stays.
+fn restyled(style: &str) -> Option<String> {
+    const STAY: [&str; 12] = [
+        "background-color",
+        "color",
+        "font-family",
+        "font-size",
+        "font-style",
+        "font-weight",
+        "line-height",
+        "margin",
+        "padding",
+        "text-align",
+        "text-decoration",
+        "width",
+    ];
+    let mut all: Vec<(&str, &str)> = Vec::new();
+    for one in style.split(';').filter(|one| !one.trim().is_empty()) {
+        let (name, value) = one.split_once(':')?;
+        let (name, value) = (name.trim(), value.trim_start());
+        if !STAY.contains(&name) || value.is_empty() || all.iter().any(|(of, _)| *of == name) {
+            return None;
+        }
+        all.push((name, value));
+    }
+    let all = all.iter().map(|(name, value)| format!("{name}:{value}"));
+    let all: Vec<String> = all.collect();
+    (!all.is_empty()).then(|| all.join("; "))
+}
+
+fn restyle(pieces: &mut [Piece<'_>]) -> Option<()> {
+    for piece in pieces {
+        if let Piece::Open { attributes, .. } = piece {
+            for (_, style) in attributes.iter_mut().filter(|(name, _)| *name == "style") {
+                *style = restyled(style)?;
+            }
+        }
+    }
+    Some(())
+}
+
+/// What the message keeps that a mail is sent as, of the text as it was made or as
+/// [`cleaned`] left it.
+pub fn of_message(text: &str) -> Option<String> {
+    let kept = cleaned(text)?;
+    let unmarked = unmarked(&kept);
+    let mut body = match &unmarked {
+        Some(unmarked) => signed(&kept, unmarked)?,
+        None => made(&kept)?,
+    };
+    body.message = true;
+    body.style = restyled(&body.style)?;
+    restyle(&mut body.before)?;
+    if let Some((_, signature)) = &mut body.signature {
+        restyle(signature)?;
     }
     body.render().ok()
 }

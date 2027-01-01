@@ -66,4 +66,15 @@ with open(os.environ["SAID_OUT"], "w", encoding="utf-8") as out:
             if given not in seen:
                 seen.add(given)
                 out.write(json.dumps([given, kept], ensure_ascii=False) + "\n")
+    # What a field of a partner was and is, as account_peppol writes it.
+    partner = type(env["res.partner"])
+    labels = [label for _, label in partner._fields["peppol_verification_state"].selection]
+    for old, new in [(old, new) for old in [False, *labels] for new in labels if old != new]:
+        for company in ["Firma", "A & <b> 'c' \"d\"", "-- x", "a) (b", "caf\u00e9\u00a0", "> e", "", "North\nBranch", " x \n  y "]:
+            given = []
+            one = type("", (), {"_fields": partner._fields, "_message_log": lambda self, body: given.append(str(body))})()
+            states = {label: state for state, label in partner._fields["peppol_verification_state"].selection}
+            partner._log_verification_state_update(one, type("", (), {"display_name": company})(), old and states[old], states[new])
+            kept = str(field.convert_to_column(Markup(given[0]), none) or "")
+            out.write(json.dumps([given[0], kept], ensure_ascii=False) + "\n")
 print("SAID", len(seen))

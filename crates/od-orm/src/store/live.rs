@@ -7,6 +7,7 @@
 
 use std::cell::{Cell as Flag, OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
+use std::fmt::Write;
 use std::rc::Rc;
 
 use ruff_python_polyfill::{ops, Args, Ctx, Date, DateTime, Env, Exc, Records, Value, R};
@@ -60,11 +61,18 @@ pub(super) struct Live {
     /// Records that came along with another one, and that nobody read yet: whether
     /// the user may is still to be asked.
     unasked: RefCell<HashSet<(String, i64)>>,
+    /// What was read again at once because somebody told the store to forget it, by model:
+    /// the records and the fields. Odoo reads that when it is asked for, which may be
+    /// after a statement of its own has changed the rows.
+    anew: RefCell<Vec<Anew>>,
     /// Records that may differ from their row.
     touched: RefCell<BTreeSet<(String, i64)>>,
     /// Records that `write` was called on, and the user who called it: Odoo
     /// writes who wrote them and when, also when nothing else changes.
     written: RefCell<BTreeMap<(String, i64), i64>>,
+    /// Records of which a column got another value: Odoo writes them, also when it
+    /// has the first one again by then.
+    changed: RefCell<HashSet<(String, i64)>>,
     /// The defaults that somebody set, by company and user.
     defaults: RefCell<BTreeMap<(i64, i64), Rc<Defaults>>>,
     /// What the last statement of `env.cr` returned.
@@ -79,6 +87,8 @@ pub(super) struct Live {
     /// An error where nobody could be told.
     failed: RefCell<Option<Exc>>,
 }
+
+type Anew = (String, Vec<i64>, Vec<Rc<str>>);
 
 /// Counts records that are being made, until it is dropped.
 pub(super) struct Making<'a>(&'a std::cell::Cell<usize>);
@@ -102,8 +112,10 @@ impl Live {
             seen: RefCell::default(),
             beside: RefCell::default(),
             unasked: RefCell::default(),
+            anew: RefCell::default(),
             touched: RefCell::default(),
             written: RefCell::default(),
+            changed: RefCell::default(),
             defaults: RefCell::default(),
             fetched: RefCell::default(),
             later: RefCell::default(),
@@ -131,8 +143,10 @@ impl Live {
             seen,
             beside,
             unasked,
+            anew,
             touched,
             written,
+            changed,
             defaults,
             fetched,
             later,
@@ -148,8 +162,10 @@ impl Live {
         seen.take();
         beside.take();
         unasked.take();
+        anew.take();
         touched.take();
         written.take();
+        changed.take();
         defaults.take();
         fetched.take();
         later.take();
@@ -302,6 +318,18 @@ impl Live {
         Ok(self.database().file(name)?)
     }
 
+    pub(super) fn has_files(&self) -> R<bool> {
+        Ok(self.database().has_files())
+    }
+
+    /// Put a file into Odoo's filestore, as [`Database::keep`] does it.
+    pub(super) fn keep(&self, name: &str, contents: Option<&[u8]>) -> R<()> {
+        if let Some(failed) = self.failed.borrow().clone() {
+            return Err(failed);
+        }
+        Ok(self.database().keep(name, contents)?)
+    }
+
     /// What ends or takes back a part of the transaction, which an error does
     /// not stand against.
     pub(super) fn control(&self, sql: &str) -> R<()> {
@@ -339,9 +367,11 @@ impl Live {
         self.whole.borrow_mut().clear();
         self.beside.borrow_mut().clear();
         self.unasked.borrow_mut().clear();
+        self.anew.borrow_mut().clear();
         self.seen.borrow_mut().clear();
         self.touched.borrow_mut().clear();
         self.written.borrow_mut().clear();
+        self.changed.borrow_mut().clear();
         self.later.borrow_mut().clear();
         self.asked.borrow_mut().clear();
     }
@@ -359,6 +389,13 @@ impl Live {
             self.written
                 .borrow_mut()
                 .insert((model.to_owned(), id), user);
+        }
+    }
+
+    /// A column of a record got another value.
+    pub(super) fn changed(&self, model: &str, id: i64) {
+        if id > 0 {
+            self.changed.borrow_mut().insert((model.to_owned(), id));
         }
     }
 
@@ -507,6 +544,24 @@ fn decode_near(
             return decode(field, &json);
         }
     }))
+}
+
+/// The content of a file as its column takes it, or nothing.
+fn of_bytes(field: &Field, value: Option<&Value>) -> Option<Json> {
+    if field.kind != "binary" {
+        return None;
+    }
+    match value {
+        None | Some(Value::None | Value::Bool(false)) => Some(Json::Null),
+        Some(Value::Bytes(bytes)) => {
+            let mut text = String::from("\\x");
+            for byte in bytes.iter() {
+                let _ = write!(text, "{byte:02x}");
+            }
+            Some(text.into())
+        }
+        Some(_) => None,
+    }
 }
 
 fn encode_json(value: &Value) -> R<Json> {
@@ -837,8 +892,11 @@ impl Store {
         let column = live
             .columns(model)?
             .is_some_and(|columns| columns.contains_key(&field.name));
-        if field.kind != "binary" || column {
+        if field.kind != "binary" {
             return Ok(());
+        }
+        if column {
+            return self.load_bytes(live, (model, id), field);
         }
         let found = live.run(&format!(
             "SELECT translate(encode(db_datas, 'base64'), E'\\n', ''), store_fname FROM ir_attachment WHERE res_model = {} AND res_field = {} AND res_id = {id} LIMIT 1",
@@ -864,11 +922,38 @@ impl Store {
             Some(contents) if !contents.is_empty() => Value::Bytes(contents.as_bytes().into()),
             _ => Value::Bool(false),
         };
+        self.took(live, (model, id), field, value);
+        Ok(())
+    }
+
+    /// Load a binary field that has a column, which is read only when somebody asks for
+    /// it.
+    fn load_bytes(&self, live: &Live, (model, id): (&str, i64), field: &Field) -> R<()> {
+        let table = self.0.registry.table(model);
+        let found = live.run(&format!(
+            "SELECT encode(\"{}\", 'hex') FROM {table} WHERE id = {id}",
+            field.name
+        ))?;
+        let value = match found.rows.first().map(|row| &**row) {
+            Some([Cell::Text(hex)]) => {
+                let digits = |at: usize| hex.get(at..at + 2);
+                let one = |at| u8::from_str_radix(digits(at).unwrap_or_default(), 16);
+                let bytes: Result<Vec<u8>, _> = (0..hex.len()).step_by(2).map(one).collect();
+                let bytes = bytes.map_err(|e| Exc::type_error(e.to_string()))?;
+                Value::Bytes(bytes.into())
+            }
+            _ => Value::Bool(false),
+        };
+        self.took(live, (model, id), field, value);
+        Ok(())
+    }
+
+    /// The database has this value.
+    fn took(&self, live: &Live, (model, id): (&str, i64), field: &Field, value: Value) {
         let mut kept = live.kept.borrow_mut();
         let mut kept = kept.table(model).or_insert_with(id, || ());
         kept.insert(&field.name, Some(value.clone()));
         self.take(model, id, &field.name, Some(value));
-        Ok(())
     }
 
     /// Put a value of the database where the store has none of its own.
@@ -1497,6 +1582,9 @@ impl Store {
                 || !has_place
                 || elsewhere
                 || company.is_some() && slot.loaded
+                // What the database said once. Its table can be the one of a model,
+                // which has other rows since.
+                || field.relation.is_some() && slot.loaded
                 || LOG.contains(&name)
             {
                 continue;
@@ -1562,7 +1650,11 @@ impl Store {
             }
             let field = self.known(model, name)?;
             if NOT_READ.contains(&field.kind.as_str()) {
-                return Err(Exc::not_lowered(format!("writing {model}.{name}")));
+                let written = of_bytes(field, value.as_ref());
+                let written =
+                    written.ok_or_else(|| Exc::not_lowered(format!("writing {model}.{name}")))?;
+                row.insert(name.clone(), written);
+                continue;
             }
             if let Some(relation) = &field.relation {
                 relations.push((relation, name, value));
@@ -1599,8 +1691,10 @@ impl Store {
         // It stays noted until the row is written, for a write that fails and
         // is made again.
         let wrote = (model.to_owned(), id);
-        let by = live.written.borrow().get(&wrote).copied();
         let user = self.0.user;
+        let changed = live.changed.borrow().contains(&wrote);
+        let by = live.written.borrow().get(&wrote).copied();
+        let by = by.or(changed.then_some(user));
         if new {
             row.insert("id".into(), id.into());
             row.insert("create_uid".into(), user.into());
@@ -1683,6 +1777,7 @@ impl Store {
             kept.insert(&name, value);
         }
         live.written.borrow_mut().remove(&wrote);
+        live.changed.borrow_mut().remove(&wrote);
         Ok(())
     }
 
@@ -1757,13 +1852,41 @@ impl Store {
     }
 
     /// Delete rows, and forget everything but what is still to be computed.
-    pub(super) fn delete(&self, live: &Live, model: &str, ids: &[i64]) -> R<()> {
+    pub(super) fn delete(
+        &self,
+        ctx: &Ctx,
+        live: &Live,
+        model: &str,
+        ids: &[i64],
+        env: &Rc<Env>,
+    ) -> R<()> {
         let table = self.0.registry.table(model);
         live.run(&format!(
             "DELETE FROM {table} WHERE id = ANY({})",
             list(ids)
         ))?;
-        self.invalidate(live)
+        self.invalidate(live)?;
+        // What names a record without a foreign key goes with it.
+        for (other, by) in [("ir.model.data", "model"), ("ir.attachment", "res_model")] {
+            if live.columns(other)?.is_none() {
+                continue;
+            }
+            let of = self.0.registry.table(other);
+            let named = ids_of(live.run(&format!(
+                "SELECT id FROM {of} WHERE {by} = {} AND res_id = ANY({})",
+                quoted(model)?,
+                list(ids)
+            ))?)?;
+            if !named.is_empty() {
+                let env = Rc::new(Env {
+                    su: true,
+                    ..Env::clone(env)
+                });
+                let named = Value::records(other, named, env);
+                ops::call_method(ctx, &named, "unlink", Args::new())?;
+            }
+        }
+        Ok(())
     }
 
     /// Read fields of records from the database again, of all records known
@@ -1822,7 +1945,49 @@ impl Store {
                     && names.is_none_or(|names| names.iter().any(|n| **n == *list))
             })
         });
+        if let (Some(ids), Some(names)) = (ids, names) {
+            let anew = (model.to_owned(), ids.to_vec(), names.to_vec());
+            live.anew.borrow_mut().push(anew);
+        }
         self.fetch(live, model, &again)
+    }
+
+    /// A statement changed a table: read once more what was read again from there only
+    /// because it was to be forgotten, and that nobody has given another value since.
+    fn read_anew(&self, live: &Live, table: &str) -> R<()> {
+        let is = |(model, ..): &mut Anew| live.models.get(model).is_some_and(|t| t == table);
+        let mut anew = live.anew.borrow_mut();
+        let of_table: Vec<Anew> = anew.extract_if(.., is).collect();
+        drop(anew);
+        // All of it is forgotten first: what one reads is known to the next one, and a value
+        // from before would look like one that somebody gave.
+        for (model, ids, names) in &of_table {
+            let kept = live.kept.borrow();
+            let mut rows = self.0.rows.borrow_mut();
+            let (Some(kept), Some(rows)) = (kept.get(model), rows.get_mut(model)) else {
+                continue;
+            };
+            rows.each(1.., |id, mut row| {
+                let Some(kept) = kept.get(id).filter(|_| ids.contains(&id)) else {
+                    return;
+                };
+                row.each(|name, slot| {
+                    let named = names.iter().any(|n| **n == *name);
+                    let value = slot.present.then_some(&slot.value);
+                    let known = kept.get(name);
+                    if named
+                        && slot.state == State::Current
+                        && known.is_some_and(|known| same(known.as_ref(), value))
+                    {
+                        slot.clear();
+                    }
+                });
+            });
+        }
+        for (model, ids, _) in &of_table {
+            self.fetch(live, model, ids)?;
+        }
+        Ok(())
     }
 
     /// Forget what the database knows, less what is still to be computed.
@@ -1886,6 +2051,14 @@ impl Store {
 
     /// `env.cr.execute(sql, parameters)`.
     pub(super) fn execute(&self, live: &Live, sql: &str, parameters: &Value) -> R<Rows> {
-        live.run(&bound(sql, parameters)?)
+        let rows = live.run(&bound(sql, parameters)?)?;
+        let mut words = sql.split_whitespace();
+        let changes = words
+            .next()
+            .is_some_and(|w| w.eq_ignore_ascii_case("UPDATE"));
+        if let Some(table) = words.next().filter(|_| changes) {
+            self.read_anew(live, table.trim_matches('"'))?;
+        }
+        Ok(rows)
     }
 }

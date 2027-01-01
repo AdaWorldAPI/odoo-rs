@@ -1,5 +1,5 @@
 //! The windows that somebody fills in after a button: in which Odoo asks how a move is
-//! paid, and how it is reversed.
+//! paid, how it is reversed, and how an invoice is sent.
 //!
 //! What each says, when it shows what and which fields can be changed comes from
 //! Odoo's view (`scripts/oracle/export_windows.py`). It is filled in as Odoo's web
@@ -18,7 +18,7 @@ use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Value, R};
 use serde_json::Value as Json;
 
 use crate::read::{self, Named};
-use crate::{decode_json, Given, Session, REGISTER, REVERSAL};
+use crate::{decode_json, Given, Session, MOVE, REGISTER, REVERSAL, SENDING};
 
 const SWITCH: &str = "installments_switch_amount";
 
@@ -47,9 +47,18 @@ const CREDIT: Known = Known {
     does: &["refund_moves", "modify_moves"],
 };
 
+const SEND: Known = Known {
+    model: SENDING,
+    said: include_str!("../../../harvest/views/account_move_send_wizard.tsv"),
+    shows: "_sending_window",
+    does: &["action_send_and_print"],
+};
+/// The boxes of how an invoice is sent.
+const WAYS: &str = "sending_method_checkboxes";
+
 /// The window of a model.
 pub(crate) fn of(model: &str) -> Option<Known> {
-    [PAYMENT, CREDIT]
+    [PAYMENT, CREDIT, SEND]
         .into_iter()
         .find(|known| known.model == model)
 }
@@ -67,6 +76,9 @@ pub struct Window {
     pub does: Vec<(String, String)>,
     /// The caption of the button that does nothing.
     pub cancel: String,
+    /// Whether it sends an invoice where nobody takes anything away
+    /// ([`Context::sends`](crate::Context::sends)): it makes the files, and that is all.
+    pub only_makes: bool,
     /// The changes that led here.
     pub steps: String,
 }
@@ -97,6 +109,8 @@ pub enum Input {
     Tick(bool),
     /// One of these: what it sends, what it says and whether it is the one.
     One(Vec<(String, String, bool)>),
+    /// Any of these, likewise, each with a box of its own.
+    Some(Vec<(String, String, bool)>),
     /// A button that sends this.
     Press(String),
 }
@@ -117,6 +131,11 @@ fn key(value: &Json) -> Option<String> {
     }
 }
 
+/// What of several boxes is ticked, in their order.
+fn ticked(value: &Json) -> Option<Vec<String>> {
+    value.as_array()?.iter().map(key).collect()
+}
+
 impl Input {
     /// Whether a browser could have sent this value from here.
     fn offers(&self, value: &Json) -> bool {
@@ -129,6 +148,10 @@ impl Input {
             Self::One(all) => {
                 key(value).is_some_and(|sent| all.iter().any(|(known, ..)| *known == sent))
             }
+            Self::Some(all) => ticked(value).is_some_and(|sent| {
+                let known = |sent: &String| all.iter().any(|(known, ..)| known == sent);
+                sent.iter().all(known)
+            }),
             Self::Press(amount) => {
                 let amount = amount.parse::<f64>().ok();
                 amount.is_some() && value.as_f64() == amount
@@ -148,6 +171,10 @@ impl Input {
             Self::One(all) => {
                 let now = all.iter().find(|(.., now)| *now).map(|(known, ..)| known);
                 now.is_some() && key(value).as_ref() == now
+            }
+            Self::Some(all) => {
+                let now = all.iter().filter(|(.., now)| *now);
+                ticked(value).is_some_and(|sent| now.map(|(known, ..)| known).eq(&sent))
             }
             Self::Press(_) => false,
         }
@@ -194,7 +221,32 @@ impl Field {
                     Err(_) => key.as_str().into(),
                 })
             }
+            // Each of its boxes is sent by a name of its own.
+            (Input::Some(_), Some(_)) => return Err(wrong()),
         })
+    }
+
+    /// The name that the box of one of several is sent by.
+    #[must_use]
+    pub fn box_of(&self, key: &str) -> String {
+        format!("{}.{key}", self.name)
+    }
+
+    /// What is ticked of several boxes, if that is not what was.
+    fn chosen(&self, sent: &BTreeMap<String, String>) -> Option<Json> {
+        let Some(Input::Some(all)) = &self.input else {
+            return None;
+        };
+        let is = |key: &str| sent.contains_key(&self.box_of(key));
+        if all.iter().all(|(key, _, now)| is(key) == *now) {
+            return None;
+        }
+        let of = |key: &String| match key.parse::<i64>() {
+            Ok(id) => id.into(),
+            Err(_) => key.as_str().into(),
+        };
+        let all = all.iter().filter(|(key, ..)| is(key));
+        Some(Json::Array(all.map(|(key, ..)| of(key)).collect()))
     }
 }
 
@@ -245,7 +297,10 @@ impl Window {
         let mut steps: Steps = serde_json::from_str(&self.steps).map_err(|e| e.to_string())?;
         for entry in &self.entries {
             let Entry::Field(field) = entry else { continue };
-            let value = field.changed(sent.get(&field.name).map(String::as_str))?;
+            let value = match field.input {
+                Some(Input::Some(_)) => field.chosen(sent),
+                _ => field.changed(sent.get(&field.name).map(String::as_str))?,
+            };
             // What is pressed changes the amount.
             let name = match field.input {
                 Some(Input::Press(_)) => "amount",
@@ -340,14 +395,92 @@ impl<'a> Form<'a> {
     /// Somebody changed these fields.
     fn change(&mut self, step: &Given) -> R<()> {
         for (name, value) in step {
-            if !self.fields.contains_key(name.as_str()) {
-                return Err(wrong(&format!("it has no {name}")));
-            }
-            self.held
-                .insert(Value::str(name.as_str()), decode_json(value))?;
+            let field = self.fields.get(name.as_str());
+            let field = field.ok_or_else(|| wrong(&format!("it has no {name}")))?;
+            let value = match &*field.label.kind {
+                "json" => self.boxes(name, value)?,
+                _ => decode_json(value),
+            };
+            self.held.insert(Value::str(name.as_str()), value)?;
         }
         let changed = step.iter().map(|(name, _)| Value::str(name.as_str()));
         self.follow(self.sent(|_| true)?, changed.collect())
+    }
+
+    /// The boxes of a field with these ticked, and what else Odoo has of each.
+    fn boxes(&self, name: &str, ticked: &Json) -> R {
+        let ticked = self::ticked(ticked).ok_or_else(|| wrong("what is ticked"))?;
+        let mut all = Dict::default();
+        if let Value::Dict(now) = self.of(name) {
+            for (key, of) in &now.borrow().map {
+                let mut one = Dict::default();
+                ops::update(&mut one, of)?;
+                let is = matches!(&key.0, Value::Str(key) if ticked.iter().any(|t| **t == **key));
+                one.insert(Value::str("checked"), Value::Bool(is))?;
+                all.insert(key.0.clone(), Value::dict(one))?;
+            }
+        }
+        Ok(Value::dict(all))
+    }
+
+    /// Nobody takes anything away from here: untick each way, as somebody would.
+    fn sends_nothing(&mut self) -> R<()> {
+        if !self.input_of_boxes(WAYS)?.iter().any(|(.., now)| *now) {
+            return Ok(());
+        }
+        self.change(&vec![(WAYS.to_owned(), Json::Array(Vec::new()))])
+    }
+
+    fn input_of_boxes(&self, name: &str) -> R<Vec<(String, String, bool)>> {
+        let Value::Dict(all) = self.of(name) else {
+            return Ok(Vec::new());
+        };
+        let one = |(key, of): (&ruff_python_polyfill::Key, &Value)| {
+            let part = |name: &str| of.with_dict(|of| of.get(&Value::str(name)).cloned());
+            let label = part("label").map_or(Ok(String::new()), |label| read::text(&label))?;
+            let now = part("checked").is_some_and(|now| now.truthy());
+            Ok((read::text(&key.0)?, label, now))
+        };
+        let all = all.borrow();
+        all.map.iter().map(one).collect()
+    }
+
+    /// Whom a mail can go to: whom it goes to now, and whom the customer has.
+    fn recipients(&self, field: &Named) -> R<Vec<(String, String, bool)>> {
+        let session = self.session;
+        let all = session.records(&field.comodel, &[]);
+        let mut shown = Dict::default();
+        shown.insert(Value::str("show_email"), Value::Bool(true))?;
+        let all = session.with_context(&all, &Value::dict(shown))?;
+        let now = match self.of(&field.label.name) {
+            Value::None | Value::Bool(false) => Vec::new(),
+            now => iter(&now)?.collect()?,
+        };
+        let move_ = Args::new().pos(self.of("move_id"));
+        let move_ = ops::call_method(&session.ctx, &session.records(MOVE, &[]), "browse", move_)?;
+        let customer = ops::attr(&session.ctx, &move_, "commercial_partner_id")?;
+        let is = |field: &str, how: &str, of: Value| {
+            Value::tuple(vec![Value::str(field), Value::str(how), of])
+        };
+        let of_customer = vec![
+            is("id", "child_of", ops::attr(&session.ctx, &customer, "id")?),
+            is("email", "!=", Value::Bool(false)),
+        ];
+        let found = Args::new().pos(Value::list(of_customer));
+        let found = session.call(&all, "search", found)?;
+        let mut ids = now.clone();
+        if let Value::Records(found) = &found {
+            let more = found.ids.iter().map(|id| Value::Int(*id));
+            ids.extend(more.filter(|id| !now.iter().any(|now| now.py_eq(id))));
+        }
+        let one = |id: Value| {
+            let one = Args::new().pos(id.clone());
+            let one = ops::call_method(&session.ctx, &all, "browse", one)?;
+            let said = read::text(&ops::attr(&session.ctx, &one, "display_name")?)?;
+            let is = now.iter().any(|now| now.py_eq(&id));
+            Ok((ruff_python_polyfill::format::str(&id), said, is))
+        };
+        ids.into_iter().map(one).collect()
     }
 
     /// What the client sends of the fields that `which` says.
@@ -451,6 +584,7 @@ impl<'a> Form<'a> {
         let domain = match name {
             "journal_id" => within(&self.of("available_journal_ids")),
             "payment_method_line_id" => within(&self.of("available_payment_method_line_ids")),
+            "pdf_report_id" => within(&self.of("available_pdf_report_ids")),
             "partner_bank_id" => within(&self.of("available_partner_bank_ids")),
             "currency_id" => Value::list(Vec::new()),
             "writeoff_account_id" => {
@@ -500,6 +634,10 @@ impl<'a> Form<'a> {
                     (key.clone(), said.clone(), is)
                 };
                 Input::One(field.choices.iter().map(one).collect())
+            }
+            "json" => Input::Some(self.input_of_boxes(&field.label.name)?),
+            "many2many" if &*field.label.name == "mail_partner_ids" => {
+                Input::Some(self.recipients(field)?)
             }
             kind => return Err(Exc::not_lowered(format!("a field of the kind {kind}"))),
         })
@@ -566,10 +704,12 @@ impl<'a> Form<'a> {
                     .call(&user, "has_group", Args::new().pos(Value::str(group)))?
                     .truthy();
             }
-            if !may {
+            if !may || (*name == WAYS && !session.sends) {
                 continue;
             }
             let caption = match &entry[3] {
+                // What stands there says itself what it is, and Odoo has no caption for it.
+                Json::Null if name == "body" || name.ends_with("_checkboxes") => String::new(),
                 Json::Null => of.label.text.clone(),
                 caption => say(caption)?,
             };
@@ -580,12 +720,15 @@ impl<'a> Form<'a> {
                     (plain(&html), Some(Input::Press(amount(&self.of(SWITCH)))))
                 }
                 // Warnings, each with what it leads to, which is not here.
-                ("actionable_errors", _) => {
+                ("actionable_errors" | "alerts", _) => {
                     entries.extend(messages(&self.of(name))?.into_iter().map(Entry::Said));
                     continue;
                 }
                 // A picture.
                 ("qr_code", _) => continue,
+                // The text of the mail, which is read here, and what goes with it.
+                ("body", _) => (html2plain(session, &self.of(name))?, None),
+                ("mail_attachments_widget", _) => (files(&self.of(name))?, None),
                 (_, true) => (read::show(session, &record, of)?, None),
                 (_, false) => (String::new(), Some(self.input(of, required)?)),
             };
@@ -614,10 +757,36 @@ impl<'a> Form<'a> {
             warning: self.warning.clone(),
             does,
             cancel: say(&window[2])?,
+            only_makes: self.known.model == SENDING && !session.sends,
             steps: String::new(),
         };
         Ok((window, back))
     }
+}
+
+/// What a text with markup says.
+fn html2plain(session: &Session, html: &Value) -> R<String> {
+    if !html.truthy() {
+        return Ok(String::new());
+    }
+    let said = Args::new().pos(html.clone());
+    read::text(&od_generated::odoo_tools_mail__html2plaintext(
+        &session.ctx,
+        said,
+    )?)
+}
+
+/// The names of the files of a mail, of which some are only made when it is sent.
+fn files(of: &Value) -> R<String> {
+    let Value::List(all) = of else {
+        return Ok(String::new());
+    };
+    let name = |file: &Value| {
+        let name = file.with_dict(|file| file.get(&Value::str("name")).cloned());
+        read::text(&name.ok_or_else(|| wrong("a file without a name"))?)
+    };
+    let names = all.borrow().iter().map(name).collect::<R<Vec<_>>>()?;
+    Ok(names.join(", "))
 }
 
 /// What warnings say, as Odoo has them: by a name of their own.
@@ -680,6 +849,9 @@ pub(crate) fn fill(
     let (names, kept) = (names(&fields[0])?, names(&fields[1])?);
     let window = row(known, &session.language()).or_else(|_| row(known, "en_US"))?;
     let mut form = Form::open(known, session, contexts, &names)?;
+    if known.model == SENDING && !session.sends {
+        form.sends_nothing()?;
+    }
     for step in steps {
         // Only what can be changed then, and only to what was offered.
         let (now, _) = form.shown(&window)?;
@@ -739,6 +911,7 @@ mod tests {
             warning: None,
             does: vec![("pay".to_owned(), "Pay".to_owned())],
             cancel: String::new(),
+            only_makes: false,
             steps: r#"[[["journal_id",7]]]"#.to_owned(),
         }
     }
@@ -833,6 +1006,41 @@ mod tests {
         }
     }
 
+    /// Of several boxes a page sends those that are ticked, each by its own name.
+    #[test]
+    fn several_boxes_are_one_change() {
+        let one = |key: &str, now| (key.to_owned(), key.to_owned(), now);
+        let ways = Input::Some(vec![one("manual", true), one("peppol", false)]);
+        let whom = Input::Some(vec![one("7", true), one("8", true)]);
+        let window = Window {
+            entries: vec![field("ways", ways), field("mail_partner_ids", whom)],
+            steps: "[]".to_owned(),
+            ..window()
+        };
+        let changes = |boxes: &[&str]| {
+            let sent = boxes.iter().map(|name| ((*name).to_owned(), String::new()));
+            serde_json::to_string(&window.changes(&sent.collect()).unwrap()).unwrap()
+        };
+        let whom = ["mail_partner_ids.7", "mail_partner_ids.8"];
+        assert_eq!(changes(&["ways.manual", whom[0], whom[1]]), "[]");
+        let other = changes(&["ways.peppol", whom[1]]);
+        let expected = r#"[[["ways",["peppol"]]],[["mail_partner_ids",[8]]]]"#;
+        assert_eq!(other, expected);
+        // A box that it does not have is none.
+        let none = changes(&["ways.email", whom[0], whom[1]]);
+        assert_eq!(none, r#"[[["ways",[]]]]"#);
+        for (value, offered, is) in [
+            (json!(["manual"]), true, true),
+            (json!([]), true, false),
+            (json!(["peppol", "manual"]), true, false),
+            (json!(["email"]), false, false),
+            (json!("manual"), false, false),
+        ] {
+            assert_eq!(window.offers("ways", &value), offered, "{value}");
+            assert_eq!(window.has("ways", &value), is, "{value}");
+        }
+    }
+
     #[test]
     fn every_language_has_the_same_entries() {
         let entries = |window: &Json| {
@@ -849,7 +1057,11 @@ mod tests {
             all.map(|of| (of[0].clone(), of[1].clone()))
                 .collect::<Vec<_>>()
         };
-        for (of, said) in [(PAYMENT, "Zahlungen erstellen"), (CREDIT, "Stornieren")] {
+        for (of, said) in [
+            (PAYMENT, "Zahlungen erstellen"),
+            (CREDIT, "Stornieren"),
+            (SEND, "Senden"),
+        ] {
             let (english, german) = (row(of, "en_US").unwrap(), row(of, "de_DE").unwrap());
             assert_eq!(entries(&german), entries(&english));
             assert_eq!(does(&german), does(&english));

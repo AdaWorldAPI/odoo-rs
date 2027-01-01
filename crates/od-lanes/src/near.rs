@@ -903,6 +903,14 @@ impl Database for Tiers {
     fn file(&self, name: &str) -> Result<Option<String>, Failure> {
         self.cold.file(name)
     }
+
+    fn has_files(&self) -> bool {
+        self.cold.has_files()
+    }
+
+    fn keep(&self, name: &str, contents: Option<&[u8]>) -> Result<(), Failure> {
+        self.cold.keep(name, contents)
+    }
 }
 
 #[cfg(test)]

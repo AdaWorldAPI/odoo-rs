@@ -18,6 +18,9 @@ use crate::{
 /// Where the captions are from.
 const VIEW: &str = "account.view_move_form";
 
+/// The method of the buttons that open the window in which an invoice is sent.
+pub(crate) const SEND: &str = "action_invoice_sent";
+
 /// A button that a user has now.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Button {
@@ -130,7 +133,7 @@ pub(crate) fn press(
     let address = button.address;
     let address = address.ok_or_else(|| Exc::not_lowered(format!("the button {name}")))?;
     let record = session.with_context(record, &context)?;
-    let opens = session.act_at(&record, address, Args::new())?;
+    let opens = after_layout(session.act_at(&record, address, Args::new())?);
     if let Some(known) = part(&opens, "res_model").and_then(|model| wizard::of(&told(&model))) {
         let (steps, does) = match answer {
             Some(Answer::Change(steps)) => (steps.clone(), None),
@@ -156,6 +159,17 @@ pub(crate) fn press(
         }
         _ => opened(session, &opens),
     }
+}
+
+/// An administrator whose company has no layout for its documents is first asked by Odoo
+/// for one, and goes on from there. That window is not here: this goes on at once, as it
+/// does for everybody else.
+fn after_layout(opens: Value) -> Value {
+    let model = part(&opens, "res_model");
+    let asks = model.is_some_and(|model| told(&model) == "base.document.layout");
+    let next = part(&opens, "context").filter(|_| asks);
+    next.and_then(|context| part(&context, "report_action"))
+        .unwrap_or(opens)
 }
 
 /// What an action has by this name.

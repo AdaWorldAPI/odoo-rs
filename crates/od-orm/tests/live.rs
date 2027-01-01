@@ -55,6 +55,8 @@ struct Asked {
     archived: Flag<bool>,
     /// Whether Odoo's filestore is at hand.
     files: Flag<bool>,
+    /// A statement changes each code and kind.
+    renamed: Flag<bool>,
 }
 
 impl Asked {
@@ -106,7 +108,14 @@ impl Database for Asked {
                 json!([1, 2])
             }
         };
-        let row = |id: i64| json!({ "id": id, "code": "old", "name": "Old", "tag_ids": tags(id), "doc_ids": [1, 2], "line_ids": [1, 2] });
+        if sql.starts_with("UPDATE doc SET code = 'new'") {
+            self.renamed.set(true);
+        }
+        let (code, kind) = match self.renamed.get() {
+            true => ("new", json!("new")),
+            false => ("old", json!(null)),
+        };
+        let row = |id: i64| json!({ "id": id, "code": code, "kind": kind, "name": "Old", "tag_ids": tags(id), "doc_ids": [1, 2], "line_ids": [1, 2] });
         let rows = if sql.starts_with("SELECT c.relname::text") {
             vec![
                 column("doc", "account", "jsonb"),
@@ -511,6 +520,33 @@ fn what_each_company_has_its_own_of_is_read_again() {
     let names = Args::new().pos(Value::list(vec![Value::str("account")]));
     ops::call_method(&ctx, &docs(&[1]), "invalidate_recordset", names).unwrap();
     assert!(account().py_eq(&Value::str("second")));
+}
+
+/// Two fields that were to be forgotten one after the other are both read again after a
+/// statement, and nothing of it is taken for what somebody gave.
+#[test]
+fn what_a_statement_changed_is_read_again_field_by_field() {
+    let (asked, store, ctx) = open();
+    let of = |name: &str| ops::getitem(&ctx, &docs(&[1]), &Value::str(name)).unwrap();
+    assert!(of("code").py_eq(&Value::str("old")));
+    for name in ["code", "kind"] {
+        let names = Args::new().pos(Value::list(vec![Value::str(name)]));
+        ops::call_method(&ctx, &docs(&[1]), "invalidate_recordset", names).unwrap();
+    }
+    let sql = "UPDATE doc SET code = 'new', kind = 'new' WHERE id = 1";
+    store.ask(sql, &Value::None).unwrap();
+    for name in ["code", "kind"] {
+        assert!(of(name).py_eq(&Value::str("new")), "{name}");
+    }
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert_eq!(
+        asked
+            .since("UPDATE doc")
+            .iter()
+            .filter(|sql| sql.starts_with("UPDATE"))
+            .count(),
+        1
+    );
 }
 
 /// Who asks for a relation does not see what is archived, unless the context says so.
@@ -1778,6 +1814,36 @@ fn who_wrote_a_record_is_written_with_it() {
     let asks = asked.statements.borrow().len();
     ops::getitem(&ctx, &doc, &Value::str("write_uid")).unwrap();
     assert!(asked.statements.borrow().len() > asks);
+}
+
+/// What got another value and then the first one again is written by the session,
+/// as a method does that computes a field in two steps.
+#[test]
+fn a_value_that_comes_back_is_a_change() {
+    let (asked, store, ctx) = open();
+    ops::getitem(&ctx, &docs(&[1]), &Value::str("code")).unwrap();
+    let give = |code: &str| {
+        let given = dict("code", Value::str(code));
+        store.set(&ctx, "doc", 1, &given, &store.env()).unwrap();
+        store.flush_all(&ctx, &store.env()).unwrap();
+    };
+    // The one that it has is none.
+    give("old");
+    let changes = || {
+        let all = asked.statements.borrow();
+        let changes = all.iter().filter(|sql| sql.starts_with("UPDATE doc"));
+        changes.count()
+    };
+    assert_eq!(changes(), 0);
+    for code in ["new", "old"] {
+        let given = dict("code", Value::str(code));
+        store.set(&ctx, "doc", 1, &given, &store.env()).unwrap();
+    }
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert_eq!(changes(), 1);
+    // It is noted once.
+    give("old");
+    assert_eq!(changes(), 1);
 }
 
 /// An addon is installed when the database says so, which it is asked once.

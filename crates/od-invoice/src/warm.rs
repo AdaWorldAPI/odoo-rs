@@ -111,6 +111,7 @@ mod tests {
                 today: Date::parse("2026-12-31").unwrap(),
                 python_minor: 12,
                 offline: true,
+                sends: false,
                 filestore: None,
                 near: None,
                 kept,

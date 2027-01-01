@@ -1,5 +1,5 @@
-# Fills in the windows in which Odoo asks how a move is paid and how it is reversed, as
-# its web client does: it opens each from every move that has the button, and somebody
+# Fills in the windows in which Odoo asks how a move is paid, how it is reversed and how
+# an invoice is sent, as its web client does: it opens each from every move that has the button, and somebody
 # changes one field after the other. Prints each `onchange` with what it gave, as
 # method_odoo.py does, for method_outcomes.py.
 #
@@ -44,4 +44,9 @@ several = [rng.sample(moves.ids, 2) for _ in range(20)] if len(moves) > 1 else [
 for ids in [*([id] for id in moves.ids), *several]:
     of = env["account.move"].browse(ids)
     fill(REVERSAL, of[0].company_id, {"active_model": "account.move", "active_ids": ids} | ({"active_id": ids[0]} if len(ids) == 1 else {}))
-print("WINDOWS", len(paid), len(moves) + len(several))
+sent = posted.filtered(lambda move: move.is_invoice(include_receipts=True))
+# od-edit prints without it.
+type(env["ir.actions.report"]).get_wkhtmltopdf_state = lambda self: "ok"
+for move in sent:
+    fill(SENDING, move.company_id, {"active_model": "account.move", "active_id": move.id, "active_ids": move.ids, "allow_partners_without_mail": True})
+print("WINDOWS", len(paid), len(moves) + len(several), len(sent))

@@ -13,7 +13,7 @@ class IrUiView(models.Model):
             bool(wizard.untrusted_payments_count == 0),
             bool(not wizard.missing_account_partners),
             bool(not wizard.duplicate_payment_ids),
-            bool(not wizard.actionable_errors),
+            bool(not (wizard.actionable_errors or [])),
             bool(not wizard.use_electronic_payment_method or not wizard.can_edit_wizard or (wizard.can_group_payments and (not wizard.group_payment))),
             bool(not wizard.show_partner_bank_account or not wizard.can_edit_wizard or (wizard.can_group_payments and (not wizard.group_payment))),
             bool(wizard.payment_type == 'inbound'),

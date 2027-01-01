@@ -5,7 +5,7 @@
 //! the compiled methods make is of few shapes: a text, links to records as
 //! `_get_html_link` writes them, a line break, and the one frame around a
 //! message that a record is created with. What the window of a payment says of
-//! instalments is made the same way. Those are read here into a composed document of
+//! instalments is made the same way, and so is what became of a field of a partner. Those are read here into a composed document of
 //! `ogar-doc-ir` and rendered by `said.html` as Odoo's cleaning leaves them.
 //! `tests/fixtures/said.ndjson` holds Odoo's own answers.
 
@@ -45,6 +45,17 @@ enum Part {
 struct Said {
     frame: Frame,
     parts: Vec<Part>,
+}
+
+/// What a field of a partner was and is for one company, which Odoo writes where that is
+/// not tracked.
+#[derive(Template)]
+#[template(path = "change.html")]
+struct Change {
+    old: String,
+    new: String,
+    field: String,
+    company: String,
 }
 
 mod filters {
@@ -154,9 +165,63 @@ fn parts(mut text: &str) -> Option<Vec<Part>> {
     Some(parts)
 }
 
+/// The change that a text tells of, when it is written as Odoo writes one.
+fn change(text: &str) -> Option<Change> {
+    // What ends each of the things that it tells, and the tags after that.
+    const AROUND: [(&str, &[&str]); 4] = [
+        (
+            "</span>",
+            &[
+                "<i class='o-mail-Message-trackingSeparator fa fa-long-arrow-right mx-1 text-600'/>",
+                "<span class='o-mail-Message-trackingNew me-1 fw-bold text-info'>",
+            ],
+        ),
+        (
+            "</span>",
+            &["<span class='o-mail-Message-trackingField ms-1 fst-italic text-muted'>("],
+        ),
+        (
+            ")</span>",
+            &["<span class='o-mail-Message-trackingCompany ms-1 fst-italic text-muted'>("],
+        ),
+        (")</span>", &["</li>", "</ul>"]),
+    ];
+    const BEFORE: &[&str] = &[
+        "<ul>",
+        "<li>",
+        "<span class='o-mail-Message-trackingOld me-1 px-1 text-muted fw-bold'>",
+    ];
+    // Each tag can stand on a line of its own. What it tells stays as it is.
+    fn after<'a>(text: &'a str, tags: &[&str]) -> Option<&'a str> {
+        tags.iter().try_fold(text, |text, tag| {
+            text.trim_start_matches([' ', '\n']).strip_prefix(tag)
+        })
+    }
+    let mut rest = after(text, BEFORE)?;
+    let mut next = |(end, tags): (&str, &[&str])| {
+        let (written, more) = rest.split_once(end)?;
+        rest = after(more, tags)?;
+        unescaped(written)
+    };
+    let change = Change {
+        old: next(AROUND[0])?,
+        new: next(AROUND[1])?,
+        field: next(AROUND[2])?,
+        company: next(AROUND[3])?,
+    };
+    let rest = rest.trim_matches([' ', '\n']);
+    // Odoo takes a line that begins so for a quote.
+    let quotes = |said: &String| said.starts_with('>') || said.starts_with("--");
+    let quotes = quotes(&change.old) || quotes(&change.new);
+    (rest.is_empty() && !quotes).then_some(change)
+}
+
 /// What Odoo keeps of a message that is of the shapes above, and `None` for
 /// any other text.
 pub fn cleaned(text: &str) -> Option<String> {
+    if let Some(change) = change(text) {
+        return change.render().ok();
+    }
     let framed = text
         .strip_prefix(OPEN)
         .and_then(|rest| rest.strip_suffix(CLOSE));

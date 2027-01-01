@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Parity of the windows in which Odoo asks how a move is paid and how it is reversed:
-# each is opened from every move, and somebody changes fields, one after the other.
+# Parity of the windows in which Odoo asks how a move is paid, how it is reversed and how
+# an invoice is sent: each is opened from every move, and somebody changes fields, one after the other.
 # Compared is what each `onchange` gives, or raises. Exits 1 on a difference.
 #
 # usage: scripts/oracle/window_parity.sh <database with moves> [seed]     (see lib.sh)

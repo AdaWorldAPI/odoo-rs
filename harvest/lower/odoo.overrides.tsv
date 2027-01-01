@@ -376,6 +376,7 @@ account.move	_constrains_l10n_lk_sequence_length	constrains	l10n_lk_invoice	addo
 account.move	_creation_message	method	hr_expense	addons/hr_expense/models/account_move.py:62
 account.move	_deduce_sequence_number_reset	method	l10n_latam_invoice_document	addons/l10n_latam_invoice_document/models/account_move.py:148
 account.move	_deduce_sequence_number_reset	method	l10n_lk_invoice	addons/l10n_lk_invoice/models/account_move.py:189
+account.move	_detach_attachments	method	l10n_it_edi	addons/l10n_it_edi/models/account_move.py:373
 account.move	_get_accounting_date_source	method	l10n_bg	addons/l10n_bg/models/account_move.py:20
 account.move	_get_accounting_date_source	method	l10n_cz	addons/l10n_cz/models/account_move.py:20
 account.move	_get_accounting_date_source	method	l10n_pl	addons/l10n_pl/models/account_move.py:32
@@ -387,6 +388,13 @@ account.move	_get_default_currency_rate_date	method	l10n_cz	addons/l10n_cz/model
 account.move	_get_default_currency_rate_date	method	l10n_hu_edi	addons/l10n_hu_edi/models/account_move.py:137
 account.move	_get_default_currency_rate_date	method	l10n_pl	addons/l10n_pl/models/account_move.py:38
 account.move	_get_default_currency_rate_date	method	l10n_si	addons/l10n_si/models/account_move.py:29
+account.move	_get_fields_to_detach	method	l10n_eg_edi_eta	addons/l10n_eg_edi_eta/models/account_move.py:69
+account.move	_get_fields_to_detach	method	l10n_es_edi_facturae	addons/l10n_es_edi_facturae/models/account_move.py:174
+account.move	_get_fields_to_detach	method	l10n_it_edi	addons/l10n_it_edi/models/account_move.py:363
+account.move	_get_fields_to_detach	method	l10n_jo_edi	addons/l10n_jo_edi/models/account_move.py:187
+account.move	_get_fields_to_detach	method	l10n_my_edi	addons/l10n_my_edi/models/account_move.py:124
+account.move	_get_fields_to_detach	method	l10n_pl_edi	addons/l10n_pl_edi/models/account_move.py:491
+account.move	_get_fields_to_detach	method	l10n_vn_edi_viettel	addons/l10n_vn_edi_viettel/models/account_move.py:212
 account.move	_get_invoice_currency_rate_date	method	l10n_bg	addons/l10n_bg/models/account_move.py:23
 account.move	_get_invoice_currency_rate_date	method	l10n_cz	addons/l10n_cz/models/account_move.py:23
 account.move	_get_invoice_currency_rate_date	method	l10n_hu_edi	addons/l10n_hu_edi/models/account_move.py:131
@@ -472,6 +480,7 @@ account.move	_reverse_moves	method	l10n_tr_gib_invoice_scenarios	addons/l10n_tr_
 account.move	_reverse_moves	method	sale	addons/sale/models/account_move.py:71
 account.move	_reverse_moves	method	sale_expense	addons/sale_expense/models/account_move.py:9
 account.move	_sequence_matches_date	method	l10n_lk_invoice	addons/l10n_lk_invoice/models/account_move.py:163
+account.move	_should_detach_attachments	method	l10n_it_edi	addons/l10n_it_edi/models/account_move.py:369
 account.move	action_post	method	pos_sale	addons/pos_sale/models/account_move.py:23
 account.move	action_post	method	sale	addons/sale/models/account_move.py:83
 account.move	action_post	method	sale_timesheet	addons/sale_timesheet/models/account_move.py:99
@@ -785,6 +794,11 @@ account.tax	write	method	point_of_sale	addons/point_of_sale/models/account_tax.p
 account.tax.group	check_uninstall_required	ondelete	l10n_ar	addons/l10n_ar/models/account_tax_group.py:34
 account_edi_proxy_client.user	_call_peppol_proxy	method	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_edi_proxy_user.py:129
 account_edi_proxy_client.user	_get_peppol_proxy_types	method	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_edi_proxy_user.py:115
+account_edi_proxy_client.user	_get_proxy_urls	method	l10n_dk_nemhandel	addons/l10n_dk_nemhandel/models/account_edi_proxy_user.py:23
+account_edi_proxy_client.user	_get_proxy_urls	method	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_edi_proxy_user.py:120
+account_edi_proxy_client.user	_get_proxy_urls	method	l10n_gr_edi_e_invoo	addons/l10n_gr_edi_e_invoo/models/account_edi_proxy_user.py:27
+account_edi_proxy_client.user	_get_proxy_urls	method	l10n_it_edi	addons/l10n_it_edi/models/account_edi_proxy_user.py:21
+account_edi_proxy_client.user	_get_proxy_urls	method	l10n_my_edi	addons/l10n_my_edi/models/account_edi_proxy_user.py:29
 account_edi_proxy_client.user	proxy_type	field	l10n_dk_nemhandel	addons/l10n_dk_nemhandel/models/account_edi_proxy_user.py:17
 account_edi_proxy_client.user	proxy_type	field	l10n_fr_pdp	addons/l10n_fr_pdp/models/account_edi_proxy_user.py:98
 account_edi_proxy_client.user	proxy_type	field	l10n_gr_edi_e_invoo	addons/l10n_gr_edi_e_invoo/models/account_edi_proxy_user.py:17
@@ -836,6 +850,20 @@ ir.actions.server	update_path	field	mail	addons/mail/models/ir_actions_server.py
 ir.actions.server	usage	field	base_automation	addons/base_automation/models/ir_actions_server.py:14
 ir.actions.server	value	field	mail	addons/mail/models/ir_actions_server.py:20
 ir.actions.server	webhook_url	field	mail	addons/mail/models/ir_actions_server.py:22
+ir.attachment	_except_submitted_invoices_pdfs	ondelete	l10n_jo_edi	addons/l10n_jo_edi/models/ir_attachment.py:8
+ir.attachment	_index	method	attachment_indexation	addons/attachment_indexation/models/ir_attachment.py:257
+ir.attachment	_l10n_fr_pdp_no_delete_fro_sent_flow	ondelete	l10n_fr_pdp	addons/l10n_fr_pdp/models/ir_attachment.py:9
+ir.attachment	_prevent_delete_from_submitted_expense	ondelete	hr_expense	addons/hr_expense/models/ir_attachment.py:10
+ir.attachment	_unlink_except_ewaybill_government_document	ondelete	l10n_in_ewaybill	addons/l10n_in_ewaybill/models/ir_attachment.py:8
+ir.attachment	_unlink_except_government_document	ondelete	account_edi	addons/account_edi/models/ir_attachment.py:10
+ir.attachment	_unlink_except_l10n_in_government_document	ondelete	l10n_in_edi	addons/l10n_in_edi/models/ir_attachment.py:8
+ir.attachment	_unlink_except_posted_pdf_invoices	ondelete	l10n_sa	addons/l10n_sa/models/ir_attachment.py:8
+ir.attachment	_unlink_except_rejected_zatca_document	ondelete	l10n_sa_edi	addons/l10n_sa_edi/models/ir_attachment.py:8
+ir.attachment	_unlink_except_validated_pdf_invoices	ondelete	l10n_sa_edi	addons/l10n_sa_edi/models/ir_attachment.py:19
+ir.attachment	create	method	hr_expense	addons/hr_expense/models/ir_attachment.py:20
+ir.attachment	create	method	website	addons/website/models/ir_attachment.py:15
+ir.attachment	get_serving_groups	method	website	addons/website/models/ir_attachment.py:23
+ir.attachment	type	field	cloud_storage	addons/cloud_storage/models/ir_attachment.py:19
 ir.config_parameter	create	method	crm	addons/crm/models/ir_config_parameter.py:18
 ir.config_parameter	create	method	mail	addons/mail/models/ir_config_parameter.py:112
 ir.config_parameter	create	method	sale	addons/sale/models/ir_config_parameter.py:12
@@ -880,6 +908,9 @@ ir.ui.view	write	method	website	addons/website/models/theme_models.py:362
 mail.activity	write	method	calendar	addons/calendar/models/mail_activity.py:15
 mail.activity.mixin	_compute_activity_calendar_event_id	depends	calendar	addons/calendar/models/mail_activity_mixin.py:13
 mail.alias	alias_contact	field	hr	addons/hr/models/mail_alias.py:10
+mail.mail	_filter_mail_mail_servers	method	mass_mailing	addons/mass_mailing/models/mail_mail.py:33
+mail.mail	_prepare_outgoing_body	method	mass_mailing	addons/mass_mailing/models/mail_mail.py:39
+mail.mail	_prepare_outgoing_list	method	mass_mailing	addons/mass_mailing/models/mail_mail.py:67
 mail.message	_compute_rating_id	depends	rating	addons/rating/models/mail_message.py:17
 mail.message	_compute_rating_value	depends	rating	addons/rating/models/mail_message.py:24
 mail.message	_compute_snailmail_error	depends	snailmail	addons/snailmail/models/mail_message.py:16
@@ -1154,6 +1185,7 @@ res.company	_compute_nemhandel_purchase_journal_id	depends	l10n_dk_nemhandel	add
 res.company	_compute_org_number	depends	l10n_se	addons/l10n_se/models/res_company.py:13
 res.company	_compute_pdp_identifier	depends	l10n_fr_pdp	addons/l10n_fr_pdp/models/res_company.py:108
 res.company	_get_company_address_field_names	method	l10n_sa_edi	addons/l10n_sa_edi/models/res_company.py:44
+res.company	_get_einvoicing_network_name	method	l10n_fr_pdp	addons/l10n_fr_pdp/models/res_company.py:96
 res.company	_onchange_l10n_it_has_tax_represeentative	onchange	l10n_it_edi	addons/l10n_it_edi/models/res_company.py:189
 res.company	create	method	hr_timesheet	addons/hr_timesheet/models/res_company.py:37
 res.company	create	method	l10n_fr	addons/l10n_fr/models/res_company.py:33
@@ -1286,6 +1318,7 @@ res.partner	_compute_static_map_url_is_valid	depends	event	addons/event/models/r
 res.partner	_compute_street_data	depends	base_address_extended	addons/base_address_extended/models/res_partner.py:32
 res.partner	_compute_user_livechat_username	depends	im_livechat	addons/im_livechat/models/res_partner.py:58
 res.partner	_compute_vies_valid	depends	base_vat	addons/base_vat/models/res_partner.py:228
+res.partner	_creation_message	method	calendar	addons/calendar/models/res_partner.py:90
 res.partner	_deduce_country_code	method	l10n_it_edi	addons/l10n_it_edi/models/res_partner.py:214
 res.partner	_deduce_country_code	method	l10n_no	addons/l10n_no/models/res_partner.py:10
 res.partner	_deduce_country_code	method	l10n_sg	addons/l10n_sg/models/res_partner.py:11
@@ -1347,6 +1380,7 @@ res.partner	_onchange_vat	onchange	base_vat	addons/base_vat/models/res_partner.p
 res.partner	_onchange_vat	onchange	l10n_latam_base	addons/l10n_latam_base/models/res_partner.py:43
 res.partner	_pe_unlink_except_master_data	ondelete	l10n_pe_pos	addons/l10n_pe_pos/models/res_partner.py:9
 res.partner	_run_vat_checks	method	base_vat	addons/base_vat/models/res_partner.py:110
+res.partner	_track_subtype	method	website_partner	addons/website_partner/models/res_partner.py:21
 res.partner	_unlink_contact_rel_employee	ondelete	hr	addons/hr/models/res_partner.py:70
 res.partner	_unlink_if_partner_in_purchase_order	ondelete	purchase	addons/purchase/models/res_partner.py:57
 res.partner	_unlink_if_pos_no_orders	ondelete	point_of_sale	addons/point_of_sale/models/res_partner.py:123
@@ -1354,6 +1388,10 @@ res.partner	_validate_l10n_es_edi_facturae_ac_logical_operational_point	constrai
 res.partner	_validate_l10n_es_edi_facturae_ac_physical_gln	constrains	l10n_es_edi_facturae	addons/l10n_es_edi_facturae/models/res_partner.py:50
 res.partner	_vn_unlink_except_master_data	ondelete	l10n_vn_edi_viettel_pos	addons/l10n_vn_edi_viettel_pos/models/res_partner.py:11
 res.partner	branch_code	computed	l10n_ph	addons/l10n_ph/models/res_partner.py:9
+res.partner	create	method	base_vat	addons/base_vat/models/res_partner.py:1001
+res.partner	create	method	l10n_dk_nemhandel	addons/l10n_dk_nemhandel/models/res_partner.py:253
+res.partner	create	method	l10n_in	addons/l10n_in/models/res_partner.py:94
+res.partner	create	method	mail_plugin	addons/mail_plugin/models/res_partner.py:30
 res.partner	default_get	method	website_crm_partner_assign	addons/website_crm_partner_assign/models/res_partner.py:9
 res.partner	employee	field	hr	addons/hr/models/res_partner.py:15
 res.partner	grade_sequence	computed	website_crm_partner_assign	addons/website_crm_partner_assign/models/res_partner.py:25
@@ -1418,7 +1456,6 @@ res.partner.bank	_check_for_qr_code_errors	method	l10n_sg	addons/l10n_sg/models/
 res.partner.bank	_check_for_qr_code_errors	method	l10n_th	addons/l10n_th/models/res_bank.py:63
 res.partner.bank	_check_for_qr_code_errors	method	l10n_vn	addons/l10n_vn/models/res_bank.py:83
 res.partner.bank	_check_hk_proxy	constrains	l10n_hk	addons/l10n_hk/models/res_bank.py:16
-res.partner.bank	_check_iban	constrains	base_iban	addons/base_iban/models/res_partner_bank.py:130
 res.partner.bank	_check_kh_proxy	constrains	l10n_kh	addons/l10n_kh/models/res_bank.py:21
 res.partner.bank	_check_sg_proxy	constrains	l10n_sg	addons/l10n_sg/models/res_bank.py:13
 res.partner.bank	_check_th_proxy	constrains	l10n_th	addons/l10n_th/models/res_bank.py:16
@@ -1463,12 +1500,9 @@ res.partner.bank	_get_qr_code_generation_params	method	account_qr_code_sepa	addo
 res.partner.bank	_get_qr_code_generation_params	method	l10n_ch	addons/l10n_ch/models/res_bank.py:175
 res.partner.bank	_get_qr_code_generation_params	method	l10n_id	addons/l10n_id/models/res_bank.py:120
 res.partner.bank	_validate_aba_bsb	constrains	l10n_au	addons/l10n_au/models/res_partner_bank.py:21
-res.partner.bank	create	method	base_iban	addons/base_iban/models/res_partner_bank.py:110
 res.partner.bank	create	method	l10n_ch	addons/l10n_ch/models/res_bank.py:81
 res.partner.bank	l10n_ch_qr_iban	computed	l10n_ch	addons/l10n_ch/models/res_bank.py:47
-res.partner.bank	retrieve_acc_type	method	base_iban	addons/base_iban/models/res_partner_bank.py:97
 res.partner.bank	retrieve_acc_type	method	l10n_ar	addons/l10n_ar/models/res_partner_bank.py:21
-res.partner.bank	write	method	base_iban	addons/base_iban/models/res_partner_bank.py:121
 res.partner.bank	write	method	l10n_ch	addons/l10n_ch/models/res_bank.py:89
 res.partner.category	_unlink_l10n_tr_official_category	ondelete	l10n_tr_nilvera_einvoice	addons/l10n_tr_nilvera_einvoice/models/res_partner_category.py:49
 res.users	_check_disjoint_groups	method	website	addons/website/models/res_users.py:97
@@ -1497,6 +1531,7 @@ res.users	_compute_tour_enabled	depends	web_tour	addons/web_tour/models/res_user
 res.users	_get_session_token_fields	method	auth_oauth	addons/auth_oauth/models/res_users.py:169
 res.users	_get_session_token_fields	method	auth_passkey	addons/auth_passkey/models/res_users.py:75
 res.users	_get_session_token_fields	method	auth_totp	addons/auth_totp/models/res_users.py:71
+res.users	_get_signup_invitation_scope	method	website	addons/website/models/res_users.py:65
 res.users	_get_user_badge_level	depends	gamification	addons/gamification/models/res_users.py:47
 res.users	_notify_security_setting_update_prepare_values	method	auth_totp_mail	addons/auth_totp_mail/models/res_users.py:69
 res.users	_onchange_private_state_id	onchange	hr	addons/hr/models/res_users.py:128

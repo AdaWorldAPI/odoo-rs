@@ -20,6 +20,8 @@ pub(crate) const STACK: usize = 512 << 20;
 enum Ask {
     Sql(String),
     File(String),
+    /// A file to keep there, or one that nothing has any more.
+    Keep(String, Option<Vec<u8>>),
     /// The program is done, or gone.
     Done,
 }
@@ -39,6 +41,7 @@ impl Drop for Done {
 struct Remote {
     ask: Sender<Ask>,
     answer: Receiver<Result<Rows, Failure>>,
+    has_files: bool,
 }
 
 impl Remote {
@@ -60,11 +63,25 @@ impl Database for Remote {
     fn file(&self, name: &str) -> Result<Option<String>, Failure> {
         Ok(contents(&self.asked(Ask::File(name.to_owned()))?))
     }
+
+    fn has_files(&self) -> bool {
+        self.has_files
+    }
+
+    fn keep(&self, name: &str, contents: Option<&[u8]>) -> Result<(), Failure> {
+        let contents = contents.map(<[u8]>::to_vec);
+        self.asked(Ask::Keep(name.to_owned(), contents)).map(|_| ())
+    }
 }
 
 /// The statement that stands for a file in what is watched and recorded.
 pub(crate) fn file_statement(name: &str) -> String {
     format!("FILE {name}")
+}
+
+/// The same for a file that is kept, or that is not any more.
+pub(crate) fn kept_statement(name: &str, kept: bool) -> String {
+    format!("{} {name}", if kept { "KEEP" } else { "LEAVE" })
 }
 
 /// The contents of a file in the answer that stands for it.
@@ -76,7 +93,7 @@ pub(crate) fn contents(rows: &Rows) -> Option<String> {
 }
 
 /// Base64, as Python's `base64.b64encode`.
-fn base64(bytes: &[u8]) -> String {
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const DIGITS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
@@ -97,22 +114,69 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
+fn refused(message: String) -> Failure {
+    Failure {
+        state: String::new(),
+        message,
+    }
+}
+
+fn is_plain(name: &str) -> Result<(), Failure> {
+    let plain = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphanumeric());
+    if name.split('/').all(plain) {
+        return Ok(());
+    }
+    Err(refused(format!("{name} is no file of a filestore")))
+}
+
+/// Keep a file in the filestore as Odoo does it: its cleaning is told of the name first,
+/// in case the transaction does not end well, and a file that is there stays as it is.
+fn keep(filestore: Option<&Path>, name: &str, contents: Option<&[u8]>) -> Result<Rows, Failure> {
+    let Some(filestore) = filestore else {
+        return Err(refused(format!("no filestore is given for {name}")));
+    };
+    is_plain(name)?;
+    let write = |path: &Path, contents: &[u8]| {
+        if path.exists() {
+            return Ok(());
+        }
+        let directory = path.parent().unwrap_or(filestore);
+        std::fs::create_dir_all(directory)?;
+        // Nobody reads half a file, also when two write the same.
+        let part = path.with_extension(format!(
+            "{}-{:?}",
+            std::process::id(),
+            thread::current().id()
+        ));
+        let done = std::fs::write(&part, contents).and_then(|()| std::fs::rename(&part, path));
+        if done.is_err() {
+            // Nothing else knows of it. What went wrong is said by `done`.
+            let _ = std::fs::remove_file(&part);
+        }
+        done
+    };
+    let path = filestore.join(name);
+    let of = |path: &Path, contents: &[u8]| {
+        write(path, contents).map_err(|e| refused(format!("{}: {e}", path.display())))
+    };
+    if contents.is_none() || !path.exists() {
+        of(&filestore.join("checklist").join(name), &[])?;
+    }
+    if let Some(contents) = contents {
+        of(&path, contents)?;
+    }
+    Ok(Rows::default())
+}
+
 /// A file of the filestore as an answer: one row with its contents, or none
 /// where there is no filestore. Odoo names a file by two directories below it.
 fn file(filestore: Option<&Path>, name: &str) -> Result<Rows, Failure> {
     let Some(filestore) = filestore else {
         return Ok(Rows::default());
     };
-    let refused = |what: String| Failure {
-        state: String::new(),
-        message: what,
-    };
-    let plain = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_alphanumeric());
-    if !name.split('/').all(plain) {
-        return Err(refused(format!("{name} is no file of a filestore")));
-    }
-    let bytes = std::fs::read(filestore.join(name))
-        .map_err(|e| refused(format!("{}: {e}", filestore.join(name).display())))?;
+    is_plain(name)?;
+    let path = filestore.join(name);
+    let bytes = std::fs::read(&path).map_err(|e| refused(format!("{}: {e}", path.display())))?;
     Ok(Rows {
         names: Vec::new(),
         rows: vec![vec![Cell::Text(base64(&bytes))]],
@@ -136,13 +200,18 @@ pub(crate) fn serve<T: Send>(
     program: impl FnOnce(Rc<dyn Database>) -> T + Send,
     mut watch: impl FnMut(&str, &Result<Rows, Failure>),
 ) -> std::io::Result<T> {
+    let has_files = filestore.is_some();
     thread::scope(|scope| {
         let (ask, asked) = channel::<Ask>();
         let (reply, answer) = channel();
         let own = thread::Builder::new().name("odoo".into()).stack_size(STACK);
         let running = own.spawn_scoped(scope, move || {
             let _done = Done(ask.clone());
-            program(Rc::new(Remote { ask, answer }))
+            program(Rc::new(Remote {
+                ask,
+                answer,
+                has_files,
+            }))
         })?;
         for ask in asked {
             let (sql, rows) = match ask {
@@ -152,6 +221,10 @@ pub(crate) fn serve<T: Send>(
                 }
                 Ask::Done => break,
                 Ask::File(name) => (file_statement(&name), file(filestore, &name)),
+                Ask::Keep(name, contents) => (
+                    kept_statement(&name, contents.is_some()),
+                    keep(filestore, &name, contents.as_deref()),
+                ),
             };
             watch(&sql, &rows);
             // Nobody waits for the answer when the program is gone.
@@ -171,6 +244,7 @@ pub(crate) fn serve_here<T>(
     filestore: Option<&Path>,
     program: impl FnOnce(Rc<dyn Database>) -> T,
 ) -> std::io::Result<T> {
+    let has_files = filestore.is_some();
     thread::scope(|scope| {
         let (ask, asked) = channel::<Ask>();
         let (reply, answer) = channel();
@@ -180,13 +254,18 @@ pub(crate) fn serve_here<T>(
                 let rows = match ask {
                     Ask::Sql(sql) => statement(tx, &sql),
                     Ask::File(name) => file(filestore, &name),
+                    Ask::Keep(name, contents) => keep(filestore, &name, contents.as_deref()),
                     Ask::Done => break,
                 };
                 let _ = reply.send(rows);
             }
         })?;
         let _done = Done(ask.clone());
-        Ok(program(Rc::new(Remote { ask, answer })))
+        Ok(program(Rc::new(Remote {
+            ask,
+            answer,
+            has_files,
+        })))
     })
 }
 
@@ -290,7 +369,33 @@ impl<'a> FromSql<'a> for Read {
 
 #[cfg(test)]
 mod tests {
-    use super::{base64, contents, file, numeric};
+    use super::{base64, contents, file, keep, numeric};
+
+    #[test]
+    fn a_file_is_kept_as_odoo_does_it() {
+        let store = std::env::temp_dir().join(format!("od-keep-{}", std::process::id()));
+        std::fs::create_dir_all(&store).unwrap();
+        let (list, at) = (store.join("checklist/ab/abc"), store.join("ab/abc"));
+        keep(Some(&store), "ab/abc", Some(b"new")).unwrap();
+        assert_eq!(std::fs::read(&at).unwrap(), b"new");
+        assert!(
+            list.exists(),
+            "Odoo's cleaning looks at what is not committed"
+        );
+        // What has the name has the contents: it is not written again.
+        std::fs::remove_file(&list).unwrap();
+        keep(Some(&store), "ab/abc", Some(b"other")).unwrap();
+        assert_eq!(std::fs::read(&at).unwrap(), b"new");
+        assert!(!list.exists());
+        // One that is not needed is only told.
+        keep(Some(&store), "ab/abc", None).unwrap();
+        assert!(at.exists() && list.exists());
+        for outside in ["../abc", "/etc/abc", "ab/../../abc"] {
+            assert!(keep(Some(&store), outside, Some(b"")).is_err(), "{outside}");
+        }
+        assert!(keep(None, "ab/abc", Some(b"")).is_err());
+        std::fs::remove_dir_all(&store).unwrap();
+    }
 
     /// As `numeric_send` writes them.
     #[test]

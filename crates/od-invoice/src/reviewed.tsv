@@ -10,14 +10,13 @@ auth_passkey	res.users.identitycheck	auth_method	a way to log in
 auth_totp	res.users	_get_session_token_fields	says which caches are forgotten, and nothing is kept here
 auth_totp_mail	res.users	_notify_security_setting_update_prepare_values	what a user is told of a new password
 auth_totp_mail	res.users	write	asks for totp_secret, and only the groups of a user are written here
-base_iban	res.partner.bank	create	no bank account is written here
-base_iban	res.partner.bank	retrieve_acc_type	what follows a change of a bank account
-base_iban	res.partner.bank	write	no bank account is written here
 base_import_module	ir.module.module	_load_module_terms	no language is installed here
 base_vat	res.partner	_get_vat_required_valid	asks for a number that the European register knows, only of a company that wants it
 base_vat	res.partner	_run_vat_checks	what follows a change of a partner
+base_vat	res.partner	create	only while a file is imported
 base_vat	res.partner	vat	what follows a change of a partner
 base_vat	res.partner	write	only while a file is imported
+calendar	res.partner	_creation_message	no partner is made here
 digest	res.users	create	no user is created here
 event	mail.template	_search	only for a form that is filtered for events
 event	mail.template	unlink	no template is deleted here
@@ -34,6 +33,7 @@ mail	ir.config_parameter	create	no parameter is written here
 mail	ir.config_parameter	write	no parameter is written here
 mail	ir.model	unlink	no model is removed here
 mail	ir.model.fields	unlink	no field is removed here
+mail_plugin	res.partner	create	no partner is made here
 microsoft_outlook	res.users	outgoing_mail_server_type	how mail is sent
 partner_autocomplete	res.company	create	no company is made here
 payment	res.company	create	no company is made here
@@ -52,3 +52,4 @@ snailmail	res.partner	_get_address_format	only on a letter
 snailmail	res.partner	_get_country_name	only on a letter
 snailmail	res.partner	write	only where an address changes
 snailmail_account	res.partner	invoice_sending_method	more choices of a selection
+website_partner	res.partner	_track_subtype	nothing is published here

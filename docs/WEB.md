@@ -58,7 +58,7 @@ Which there are is what Odoo's form has at that moment: `harvest/views` has the
 condition of each button, its groups, its context and its captions, taken from
 Odoo's view by `scripts/oracle/export_buttons.py` and compiled. `do=` in
 `pages.conf` names those that the pages offer: posting, paying, a credit note, back to
-draft, cancelling, locking and marking as reviewed. The others open a window of Odoo's
+draft, cancelling, sending, locking and marking as reviewed. The others open a window of Odoo's
 client.
 
 A button is a form that is sent (`POST /moves/<company>/<list>/<id>/<method>`), and
@@ -76,9 +76,9 @@ and its boxes. Until somebody confirms nothing is kept, and the move stays a dra
 A ticked box is Odoo's to keep, as that this partner's amounts are never asked about
 again.
 
-The windows of a payment and of a credit note are Odoo's too
-(`harvest/views/account_payment_register.*` and `account_move_reversal.*`, by
-`scripts/oracle/export_windows.py`): which fields there are, when, which can be
+The windows of a payment, of a credit note and of an invoice that is sent are Odoo's too
+(`harvest/views/account_payment_register.*`, `account_move_reversal.*` and
+`account_move_send_wizard.*`, by `scripts/oracle/export_windows.py`): which fields there are, when, which can be
 changed, what each can be, and which buttons there are at the end. A page keeps nothing but the changes that somebody
 made, one after the other. The server opens the window anew, makes them again as
 Odoo's client does, with an `onchange` for each, and refuses what the window does not
@@ -108,8 +108,27 @@ The content is Odoo's to the letter, the look is not.
 HTML with Odoo's, prints each document, and looks whether every letter of it is in the
 PDF.
 
-Not here yet: the PDF that Odoo keeps when an invoice is sent, with the electronic invoice
-in it.
+## Sending
+
+"Senden" makes what Odoo makes: the PDF of the invoice, the electronic invoice in the format
+of the customer, and with Factur-X the one in the other. They are kept as the invoice's own
+files, in the filestore where there is one, or else in the database.
+
+Nothing leaves here, by mail or by post. Odoo puts a mail or a letter into a queue, and a
+server sends it. As long as nobody does that here, the window does not offer either
+(`Context::sends`), so that nothing is left lying, and nothing is said to be sent that is not.
+What the mail would be is Odoo's too and is compared with it ([INVOICES.md](INVOICES.md)).
+
+Of a customer with a Peppol number Odoo asks its own server whether it is in that network,
+once, when the window opens. That sends the number there, so nothing here does it: for such
+a customer the window does not open, and the page names the server. Nor does it open for a
+French company, whom Odoo tells there which addon the network of its country needs.
+Sending is refused, and nothing is changed, where an internal user who reads messages in
+Odoo's inbox follows the invoice: what Odoo tells that user's browser then
+(`odoo.addons.mail.tools.discuss.Store`) is not compiled.
+
+An administrator whose company has no layout for its documents is asked for one by Odoo
+before. That window is not here, and the one for sending opens at once, as for everybody else.
 
 ## Who sees what
 
@@ -148,7 +167,7 @@ taken up. Whatever is missing stops the start and is named; no value is said.
 | `ODOO_WEB_OIDC_REDIRECT_URL` | `https://<host>/auth/callback`, as the client has it |
 | `ODOO_WEB_OIDC_CLIENT_SECRET` | only for a confidential client |
 | `ODOO_WEB_SESSION_KEY` | 32 bytes, as base64 or hex; without it sessions end at a restart |
-| `ODOO_WEB_FILESTORE` | directory with Odoo's files of the database |
+| `ODOO_WEB_FILESTORE` | directory with Odoo's files of the database; what is made when an invoice is sent is written there |
 | `ODOO_WEB_THEME` | a theme of `a2ui-theme`; `brand` without it |
 | `ODOO_WEB_STORAGE` | where pages are read from: `postgresql`, also without it, or `lance-graph` for the lanes in front of it ([STORAGE.md](STORAGE.md)); `lance-graph=compare` asks both and shows no page where they differ |
 | `PORT` | 8080 without it |

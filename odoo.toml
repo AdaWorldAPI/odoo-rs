@@ -703,12 +703,14 @@ apart = ["ir.qweb._render", "ir.actions.report._render_qweb_html", "mail.render.
 # codes, ...), so that each method registered in DT64 has a compiled body.
 # Nothing that od-invoice runs calls them, so who redefines them is not in
 # harvest/lower/odoo.overrides.tsv. Those that stop are in
-# harvest/lower/odoo.residuals.tsv with their reason. `_detach_attachments` is
-# not here: the host answers it ([boundary.instead]).
+# harvest/lower/odoo.residuals.tsv with their reason.
 named = [
     "ir.actions.report._render_qweb_html",
     # Which buttons and lines the form of a move has.
-    "ir.ui.view._move_buttons", "ir.ui.view._move_lines", "ir.ui.view._question", "ir.ui.view._payment_window", "ir.ui.view._reversal_window", "account.move._compute_authorized_transaction_ids",
+    "ir.ui.view._move_buttons", "ir.ui.view._move_lines", "ir.ui.view._question", "ir.ui.view._payment_window", "ir.ui.view._reversal_window", "ir.ui.view._sending_window", "account.move._compute_authorized_transaction_ids",
+    # What becomes of a file and of a mail that are made.
+    "ir.attachment._check_circular_attachment", "ir.attachment._compute_raw", "ir.attachment._compute_datas", "ir.attachment._inverse_raw", "ir.attachment._inverse_datas", "ir.attachment._compute_res_name", "ir.attachment._compute_has_thumbnail",
+    "mail.mail._check_mail_server_id", "mail.mail._compute_body_content", "mail.mail._compute_mail_message_id_int", "mail.mail._compute_restricted_attachments", "mail.mail._inverse_unrestricted_attachment_ids",
     # How large the paper of a document is.
     "report.paperformat._compute_print_page_size",
     # What follows when somebody changes a field in the window of a payment.
@@ -719,13 +721,13 @@ named = [
     # The electronic invoice, in the formats that Peppol takes.
     "account.edi.xml.ubl_20._export_invoice", "account.edi.xml.cii._export_invoice", "account.tax._compute_ubl_cii_requires_exemption_reason",
     # What they read that nothing else computes.
-    "mail.message._compute_record_name", "mail.thread._compute_message_partner_ids",
+    "mail.message._compute_record_name", "mail.message._compute_preview", "mail.thread._compute_message_partner_ids",
     "account.move._action_invoice_ready_to_be_sent", "account.move._attachment_fields_to_clear", "account.move._auto_init", "account.move._autopost_bill",
     "account.move._autopost_draft_entries", "account.move._can_be_unlinked", "account.move._can_commit", "account.move._can_force_cancel",
     "account.move._check_total_amount", "account.move._compute_linked_attachment_id", "account.move._compute_made_sequence_gap", "account.move._cron_account_move_send",
     "account.move._default_order_line_values", "account.move._disable_discount_precision", "account.move._find_and_set_purchase_orders",
     "account.move._generate_and_send", "account.move._generate_portal_payment_qr", "account.move._generate_qr_code", "account.move._get_action_add_from_catalog_extra_context",
-    "account.move._get_action_with_base_document_layout_configurator", "account.move._get_edi_creation", "account.move._get_fields_to_detach", "account.move._get_integrity_hash_fields_and_subfields",
+    "account.move._get_action_with_base_document_layout_configurator", "account.move._get_edi_creation", "account.move._get_integrity_hash_fields_and_subfields",
     "account.move._get_invoice_legal_documents", "account.move._get_invoice_legal_documents_all", "account.move._get_invoice_mail_template_dynamic_report_filename", "account.move._get_invoice_pdf_proforma",
     "account.move._get_invoice_portal_extra_values", "account.move._get_invoice_proforma_pdf_report_filename", "account.move._get_invoice_report_filename", "account.move._get_lines_onchange_currency",
     "account.move._get_mail_template", "account.move._get_mail_thread_data_attachments", "account.move._get_move_lines_to_report", "account.move._get_move_zip_export_docs",
@@ -734,13 +736,13 @@ named = [
     "account.move._get_reconciled_amls", "account.move._get_reconciled_invoices", "account.move._get_reconciled_invoices_partials", "account.move._get_reconciled_payments",
     "account.move._get_reconciled_statement_lines", "account.move._get_report_base_filename", "account.move._is_action_report_available", "account.move._is_downpayment",
     "account.move._is_line_valid_for_section_line_count", "account.move._is_protected_by_audit_trail", "account.move._is_readonly", "account.move._is_ready_to_be_sent",
-    "account.move._link_bill_origin_to_purchase_orders", "account.move._mailing_get_default_domain", "account.move._move_dict_to_preview_vals", "account.move._notify_by_email_prepare_rendering_context",
-    "account.move._notify_get_recipients_groups", "account.move._onchange_date", "account.move._onchange_fpos_id_show_update_fpos", "account.move._onchange_invoice_cash_rounding_id",
+    "account.move._link_bill_origin_to_purchase_orders", "account.move._mailing_get_default_domain", "account.move._move_dict_to_preview_vals",
+    "account.move._onchange_date", "account.move._onchange_fpos_id_show_update_fpos", "account.move._onchange_invoice_cash_rounding_id",
     "account.move._onchange_invoice_vendor_bill", "account.move._onchange_journal_id", "account.move._onchange_name_warning", "account.move._onchange_partner_id",
     "account.move._onchange_quick_edit_line_ids", "account.move._onchange_quick_edit_total_amount", "account.move._post_process_link_to_purchase_order", "account.move._prepare_edi_vals_to_export",
     "account.move._prepare_invoice_aggregated_taxes", "account.move._prepare_tax_lines_for_taxes_computation", "account.move._quick_edit_mode_suggest_invoice_date", "account.move._reason_cannot_decode_has_invoice_lines",
     "account.move._refunds_origin_required", "account.move._routing_check_route", "account.move._send_only_when_ready", "account.move._set_next_made_sequence_gap",
-    "account.move._set_reversed_entry", "account.move._should_detach_attachments", "account.move._unlink_or_reverse", "account.move._update_order_line_info",
+    "account.move._set_reversed_entry", "account.move._unlink_or_reverse", "account.move._update_order_line_info",
     "account.move.action_activate_currency", "account.move.action_add_from_catalog", "account.move.action_delete_duplicates", "account.move.action_duplicate",
     "account.move.action_force_register_payment", "account.move.action_invoice_download_pdf", "account.move.action_invoice_sent", "account.move.action_move_download_all",
     "account.move.action_open_business_doc", "account.move.action_open_journal_items", "account.move.action_print_pdf", "account.move.action_register_payment",
@@ -796,7 +798,7 @@ named = [
 classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.misc.Callbacks", "odoo.orm.registry.Registry", "odoo.orm.registry.TriggerTree", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
-    "odoo_rs.lxml.Element", "odoo_rs.lxml.QName", "odoo_rs.lxml.HTMLParser", "odoo_rs.lxml.XMLParser", "odoo.addons.account_edi_ubl_cii.models.account_edi_common.FloatFmt",
+    "odoo_rs.lxml.Element", "odoo_rs.lxml.QName", "odoo_rs.lxml.HTMLParser", "odoo_rs.lxml.XMLParser", "odoo_rs.lxml.Pictures", "odoo_rs.files.BytesIO", "odoo_rs.files.OdooPdfFileReader", "odoo_rs.files.OdooPdfFileWriter", "odoo.addons.account_edi_ubl_cii.models.account_edi_common.FloatFmt",
     "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchMany2one", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
@@ -809,6 +811,9 @@ modules = [
     # Python's own, for the mixins of what derives from its abstract classes.
     { name = "collections.abc", path = "vendor/python/_collections_abc.py", beside = true },
     { name = "odoo_rs.lxml", path = "vendor/python/lxml_small.py", beside = true },
+    { name = "odoo_rs.files", path = "vendor/python/files_small.py", beside = true },
+    { name = "odoo_rs.iban", path = "vendor/python/iban_small.py", beside = true },
+    { name = "odoo_rs.text", path = "vendor/python/text_small.py", beside = true },
     { name = "odoo.orm.identifiers", path = "odoo/orm/identifiers.py" },
     { name = "odoo.orm.commands", path = "odoo/orm/commands.py" },
     { name = "odoo.orm.domains", path = "odoo/orm/domains.py" },
@@ -848,6 +853,7 @@ modules = [
     { name = "odoo_rs.views.account_move_buttons", path = "harvest/views/account_move_buttons.py", beside = true },
     { name = "odoo_rs.views.account_move_lines", path = "harvest/views/account_move_lines.py", beside = true },
     { name = "odoo_rs.views.account_move_reversal", path = "harvest/views/account_move_reversal.py", beside = true },
+    { name = "odoo_rs.views.account_move_send_wizard", path = "harvest/views/account_move_send_wizard.py", beside = true },
     { name = "odoo_rs.views.account_payment_register", path = "harvest/views/account_payment_register.py", beside = true },
     { name = "odoo_rs.views.validate_account_move", path = "harvest/views/validate_account_move.py", beside = true },
     { name = "odoo.addons.base.models.ir_actions", path = "odoo/addons/base/models/ir_actions.py" },
@@ -888,6 +894,11 @@ modules = [
     { name = "odoo_rs.qweb.account_email_template_edi_self_billing_invoice_ko_KP", path = "harvest/qweb/account_email_template_edi_self_billing_invoice_ko_KP.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_self_billing_invoice_tr_TR", path = "harvest/qweb/account_email_template_edi_self_billing_invoice_tr_TR.py", beside = true },
     { name = "odoo_rs.qweb.account_email_template_edi_self_billing_invoice_uz_UZ", path = "harvest/qweb/account_email_template_edi_self_billing_invoice_uz_UZ.py", beside = true },
+    { name = "odoo_rs.qweb.account_edi_ubl_cii_account_invoice_pdfa_3_facturx_metadata", path = "harvest/qweb/account_edi_ubl_cii_account_invoice_pdfa_3_facturx_metadata.py", beside = true },
+    { name = "odoo_rs.qweb.account_peppol_mail_notification_layout_with_responsible_signature_and_peppol", path = "harvest/qweb/account_peppol_mail_notification_layout_with_responsible_signature_and_peppol.py", beside = true },
+    { name = "odoo_rs.qweb.mail_mail_notification_layout_with_responsible_signature", path = "harvest/qweb/mail_mail_notification_layout_with_responsible_signature.py", beside = true },
+    { name = "odoo_rs.qweb.mail_mail_notification_layout_with_responsible_signature_l10n_din5008", path = "harvest/qweb/mail_mail_notification_layout_with_responsible_signature_l10n_din5008.py", beside = true },
+    { name = "odoo_rs.qweb.mail_notification_preview", path = "harvest/qweb/mail_notification_preview.py", beside = true },
     { name = "odoo_rs.qweb.base_contact", path = "harvest/qweb/base_contact.py", beside = true },
     { name = "odoo_rs.qweb.base_contact_name", path = "harvest/qweb/base_contact_name.py", beside = true },
     { name = "odoo_rs.qweb.web_address_layout", path = "harvest/qweb/web_address_layout.py", beside = true },
@@ -900,6 +911,14 @@ modules = [
     { name = "odoo_rs.qweb.index", path = "harvest/qweb/index.py", beside = true },
     { name = "odoo.addons.snailmail.models.snailmail_letter", path = "addons/snailmail/models/snailmail_letter.py" },
     { name = "odoo.addons.base.models.ir_cron", path = "odoo/addons/base/models/ir_cron.py" },
+    # The files of a move, and the mails that take them along.
+    { name = "odoo.addons.base.models.ir_attachment", path = "odoo/addons/base/models/ir_attachment.py" },
+    { name = "odoo.addons.bus.models.ir_attachment", path = "addons/bus/models/ir_attachment.py" },
+    { name = "odoo.addons.mail.models.ir_attachment", path = "addons/mail/models/ir_attachment.py" },
+    { name = "odoo.addons.html_editor.models.ir_attachment", path = "addons/html_editor/models/ir_attachment.py" },
+    { name = "odoo.addons.product.models.ir_attachment", path = "addons/product/models/ir_attachment.py" },
+    { name = "odoo.addons.account.models.ir_attachment", path = "addons/account/models/ir_attachment.py" },
+    { name = "odoo.addons.mail.models.mail_mail", path = "addons/mail/models/mail_mail.py" },
     { name = "odoo.addons.base.models.ir_default", path = "odoo/addons/base/models/ir_default.py" },
     { name = "odoo.addons.base.models.ir_config_parameter", path = "odoo/addons/base/models/ir_config_parameter.py" },
     { name = "odoo.addons.base.models.res_company", path = "odoo/addons/base/models/res_company.py" },
@@ -918,6 +937,7 @@ modules = [
     { name = "odoo.addons.mail.models.mail_tracking_value", path = "addons/mail/models/mail_tracking_value.py" },
     { name = "odoo.addons.mail.models.mail_followers", path = "addons/mail/models/mail_followers.py" },
     { name = "odoo.addons.mail.models.mail_message_subtype", path = "addons/mail/models/mail_message_subtype.py" },
+    { name = "odoo.addons.mail.models.mail_thread_blacklist", path = "addons/mail/models/mail_thread_blacklist.py" },
     { name = "odoo.addons.mail.models.res_partner", path = "addons/mail/models/res_partner.py" },
     { name = "odoo.addons.auth_signup.models.res_partner", path = "addons/auth_signup/models/res_partner.py" },
     { name = "odoo.addons.mail.models.res_company", path = "addons/mail/models/res_company.py" },
@@ -962,6 +982,7 @@ modules = [
     { name = "odoo.addons.account.models.partner", path = "addons/account/models/partner.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.res_partner", path = "addons/account_edi_ubl_cii/models/res_partner.py" },
     { name = "odoo.addons.account.models.res_partner_bank", path = "addons/account/models/res_partner_bank.py" },
+    { name = "odoo.addons.base_iban.models.res_partner_bank", path = "addons/base_iban/models/res_partner_bank.py" },
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
     { name = "odoo.addons.product.models.product_catalog_mixin", path = "addons/product/models/product_catalog_mixin.py" },
     { name = "odoo.addons.account.models.account_document_import_mixin", path = "addons/account/models/account_document_import_mixin.py" },
@@ -1154,8 +1175,20 @@ model = "base"
 "lxml.etree.tostring" = "odoo_rs.lxml.tostring"
 "lxml.etree.fromstring" = "odoo_rs.lxml.fromstring"
 "lxml.etree.XMLParser" = "odoo_rs.lxml.XMLParser"
+# Of the text of a message only its pictures are looked at.
+"lxml.html.fromstring" = "odoo_rs.lxml.Pictures"
 "odoo.tools.cleanup_xml_node" = "odoo.tools.xml_utils.cleanup_xml_node"
 "lxml.etree.HTMLParser" = "odoo_rs.lxml.HTMLParser"
+# Asked again a function that is kept answers the same.
+"functools.cache" = "odoo_rs.files.same"
+# Its number has more digits than one has here.
+"odoo.addons.base_iban.models.res_partner_bank.validate_iban" = "odoo_rs.iban.validate_iban"
+"os.path.splitext" = "odoo_rs.text.splitext"
+"textwrap.shorten" = "odoo_rs.text.shorten"
+"io.BytesIO" = "odoo_rs.files.BytesIO"
+"odoo.tools.pdf.OdooPdfFileReader" = "odoo_rs.files.OdooPdfFileReader"
+"odoo.tools.pdf.OdooPdfFileWriter" = "odoo_rs.files.OdooPdfFileWriter"
+"odoo.tools.split_every" = "odoo.tools.misc.split_every"
 "odoo.addons.account_edi_ubl_cii.tools.CrossIndustryInvoice" = "odoo.addons.account_edi_ubl_cii.tools.cii_facturx_invoice.CrossIndustryInvoice"
 "odoo.addons.account.tools.dict_to_xml" = "odoo.addons.account.tools.dict_to_xml.dict_to_xml"
 "odoo.addons.account_edi_ubl_cii.tools.Invoice" = "odoo.addons.account_edi_ubl_cii.tools.ubl_21_invoice.Invoice"
@@ -1180,6 +1213,9 @@ model = "base"
 "odoo.tools.conditional" = "conditional"
 # It warns whoever calls the method, which changes nothing that the method does.
 "odoo.api.deprecated" = "transparent"
+# It answers in place of the method in a company that only tries Peppol out, which
+# crates/od-invoice/src/refused.tsv refuses.
+"odoo.addons.account_peppol.tools.demo_utils.handle_demo" = "transparent"
 # It adds comparisons to a class that refuses all of them.
 "functools.total_ordering" = "transparent"
 
@@ -1243,6 +1279,10 @@ model = "base"
 "odoo.orm.fields_relational.PrefetchX2many.__iter__.<genexpr>" = "unique() gives each id once, and nothing changes between two"
 "odoo.orm.fields_relational.PrefetchX2many.__reversed__.<genexpr>" = "unique() gives each id once, and nothing changes between two"
 "base.try_lock_for_update.<genexpr>" = "a set takes all of it at once"
+"account.move.send._is_xml_embedded_in_pdf.<genexpr>" = "reads names, and `in` tells no more than that one is there"
+"mail.thread._notify_get_recipients_for_extra_notifications.<genexpr>" = "reads recipients, which the loop over it only collects"
+"ir.attachment._check_access.<genexpr>" = "reads which files belong to what is refused, which nothing changes, and update() of an OrderedSet takes all of it"
+"ir.attachment.unlink.<genexpr>" = "reads only, and OrderedSet() takes all of it"
 "odoo.tools.misc.unique" = "reads its argument, and browse() and list() take all of it"
 "analytic.mixin._compute_distribution_analytic_account_ids.<genexpr>" = "reads only, and list() takes all of it"
 "account.move._stolen_move" = "reads its argument and which move a line is of, and set() takes all of it"
@@ -1258,7 +1298,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "odoo_rs.refused", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fromstring", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "io.BytesIO", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "stdnum.be.vat.compact", "stdnum.be.vat.is_valid", "stdnum.no.mva.is_valid", "stdnum.fr.siret.is_valid", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "odoo_rs.refused", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "odoo_rs.pdf_with", "odoo_rs.pdf_files", "mimetypes.guess_type", "odoo.tools.image.ImageProcess", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "stdnum.be.vat.compact", "stdnum.be.vat.is_valid", "stdnum.no.mva.is_valid", "stdnum.fr.siret.is_valid", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "_read_group", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
@@ -1272,8 +1312,9 @@ calls = [
     # the files of a message, which are read for a bill and which the EDI addons
     # add kinds of
     "_to_files_data", "_unwrap_attachments", "_from_files_data", "_should_attach_to_record", "_group_files_data_into_groups_of_mixed_types", "_fix_attachments_on_record_from_files_data", "_extend_with_attachments",
-    "mail.thread._notify_get_classified_recipients_iterator", "ir.qweb._get_asset_links", "ir.qweb._get_error_info", "ir.qweb._generate_code", "ir.actions.report.get_wkhtmltopdf_state",
-    "_detach_attachments", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
+    "ir.qweb._get_asset_links", "ir.qweb._get_error_info", "ir.qweb._generate_code", "ir.actions.report.get_wkhtmltopdf_state", "ir.actions.report._prepare_html", "ir.actions.report._run_wkhtmltopdf",
+    "ir.attachment._compute_checksum", "ir.attachment._storage", "ir.attachment._get_path", "ir.attachment._file_read", "ir.attachment._file_write", "ir.attachment._file_delete", "mail.mail.send_after_commit",
+    "_bus_send", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
     "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
     # master data
     "account.account.create", "account.account.write", "account.account.copy_data", "account.journal.copy_data", "account.tax.copy_data", "account.payment.term.copy_data", "res.partner.copy_data", "account.group.create", "account.group.write", "account.group.unlink",
@@ -1302,7 +1343,16 @@ calls = [
 # written by hand here is left to compile.
 [boundary.instead]
 "ir.qweb._get_asset_links" = "the database has the bundles that Odoo made of its files"
-"ir.actions.report.get_wkhtmltopdf_state" = "no program that makes a PDF is started here"
+"ir.actions.report.get_wkhtmltopdf_state" = "no program that makes a PDF is started here, for ferroreport does"
+"ir.actions.report._prepare_html" = "ferroreport takes the document as it is, and not in parts"
+"ir.actions.report._run_wkhtmltopdf" = "ferroreport makes the PDF"
+"ir.attachment._compute_checksum" = "SHA-1, which the host has"
+"ir.attachment._storage" = "the host knows whether there is a filestore"
+"ir.attachment._get_path" = "the host knows where the files are"
+"ir.attachment._file_read" = "the host knows where the files are"
+"ir.attachment._file_write" = "the host knows where the files are"
+"ir.attachment._file_delete" = "the host knows where the files are"
+"mail.mail.send_after_commit" = "a mail stays in the queue, from which whoever sends takes it"
 _to_files_data = "a message has no files here"
 _unwrap_attachments = "a message has no files here"
 _from_files_data = "a message has no files here"
@@ -1316,7 +1366,6 @@ _extend_with_attachments = "a message has no files here"
 "ir.ui.view._get_filter_xmlid_query" = "no view is written or checked here"
 "ir.qweb._generate_code" = "a template is compiled already, and only whether anybody may write it is asked"
 "ir.qweb._get_error_info" = "where a template failed is told in Python's own terms"
-"mail.thread._notify_get_classified_recipients_iterator" = "no mail is sent here, and other addons add to whom one goes"
 "ir.model.create" = "the schema does not change here"
 "ir.model.write" = "the schema does not change here"
 "ir.model.unlink" = "the schema does not change here"
@@ -1350,7 +1399,6 @@ _extend_with_attachments = "a message has no files here"
 "account.group.create" = "invoices change no master data"
 "account.group.write" = "invoices change no master data"
 "account.group.unlink" = "invoices change no master data"
-_detach_attachments = "the files of a move are not here"
 _increase_rank = "in a transaction of its own, after this one"
 "account.move.line.invalidate_model" = "od-orm forgets the moves too"
 "account.move.line.invalidate_recordset" = "od-orm forgets the moves too"

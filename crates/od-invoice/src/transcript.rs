@@ -46,6 +46,7 @@ impl Action {
     ///   `null` where Odoo refused a change.
     /// - `["reverse", [ids], {values}, anew]` and `["pay", [ids], {values}]`,
     ///   with the values of the wizard.
+    /// - `["send", id, {values}]`, with the values of the wizard.
     /// - `["payment", {"company": id}, {values}]`: a new payment;
     ///   `["payment", [id], {values}]`: a change of one;
     ///   `["payment", [ids], "post"]`, and so `draft`, `validate`, `reject`,
@@ -83,6 +84,10 @@ impl Action {
                     _ => None,
                 },
             });
+        }
+        if first.as_str() == Some("send") {
+            let (id, values) = (id(of.get(1)?)?, given(of.get(2)?)?);
+            return Some(Self::Send { id, values });
         }
         if first.as_str() == Some("payment") {
             let (of, what) = (of.get(1)?, of.get(2)?);
@@ -243,14 +248,17 @@ fn answer(json: &Json) -> Option<Result<Rows, Failure>> {
 /// the same order and in the same words.
 pub struct Replay {
     left: RefCell<VecDeque<(String, Result<Rows, Failure>)>>,
+    has_files: bool,
 }
 
 impl Replay {
     /// From what [`asked`] made of each statement.
-    pub fn new(statements: &[Json]) -> Option<Self> {
+    /// `has_files` says whether the filestore was known in that run.
+    pub fn new(statements: &[Json], has_files: bool) -> Option<Self> {
         let one = |of: &Json| Some((of.get(0)?.as_str()?.to_owned(), answer(of.get(1)?)?));
         Some(Self {
             left: RefCell::new(statements.iter().map(one).collect::<Option<_>>()?),
+            has_files,
         })
     }
 
@@ -264,6 +272,15 @@ impl Database for Replay {
     fn file(&self, name: &str) -> Result<Option<String>, Failure> {
         let rows = self.query(&crate::server::file_statement(name))?;
         Ok(crate::server::contents(&rows))
+    }
+
+    fn has_files(&self) -> bool {
+        self.has_files
+    }
+
+    fn keep(&self, name: &str, contents: Option<&[u8]>) -> Result<(), Failure> {
+        self.query(&crate::server::kept_statement(name, contents.is_some()))
+            .map(|_| ())
     }
 
     fn query(&self, sql: &str) -> Result<Rows, Failure> {

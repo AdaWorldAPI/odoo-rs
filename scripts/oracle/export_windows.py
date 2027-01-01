@@ -1,4 +1,5 @@
-# Writes the windows that somebody fills in, of a payment and of a credit note: when
+# Writes the windows that somebody fills in, of a payment, of a credit note and of an
+# invoice that is sent: when
 # each shows what, as Python for ruff to compile, and what it says in every language
 # as a table.
 #
@@ -17,6 +18,7 @@ import os
 WINDOWS = {
     "account.payment.register": ("account.view_account_payment_register_form", "_payment_window"),
     "account.move.reversal": ("account.view_account_move_reversal", "_reversal_window"),
+    "account.move.send.wizard": ("account.account_move_send_wizard_form", "_sending_window"),
 }
 languages = env["res.lang"].with_context(active_test=False).search([])
 languages.active = True
@@ -28,9 +30,11 @@ env.invalidate_all()
 
 
 class OfRecord(ast.NodeTransformer):
-    """ The names of a condition are fields of the record. """
+    """ The names of a condition are fields of the record. The client finds nothing in
+    one with JSON that has nothing, which Python does not take for a list. """
     def visit_Name(self, node):
-        return ast.parse(f"wizard.{env[MODEL]._fields[node.id].name}", mode="eval").body
+        field = env[MODEL]._fields[node.id]
+        return ast.parse(f"(wizard.{field.name} or [])" if field.type == "json" else f"wizard.{field.name}", mode="eval").body
 
 
 def number(tests):
@@ -104,6 +108,11 @@ def said(form):
     tests = [node.get(of) for node in form.iter() for of in ("invisible", "readonly", "required") if node.get(of)]
     for test in tests:
         fields += [n.id for n in ast.walk(ast.parse(" ".join(test.split()), mode="eval")) if isinstance(n, ast.Name)]
+    # And those that only says what a relation offers.
+    for name in dict.fromkeys(fields):
+        domain = env[MODEL]._fields[name].get_description(env, ["domain"]).get("domain")
+        if isinstance(domain, str):
+            fields += [n.id for n in ast.walk(ast.parse(domain.strip(), mode="eval")) if isinstance(n, ast.Name) and n.id in env[MODEL]._fields]
     fields = list(dict.fromkeys(fields))
     # What the client sends of what nobody can change.
     kept = sorted({node.get("name") for node in form.iter("field") if node.get("force_save") == "1"})

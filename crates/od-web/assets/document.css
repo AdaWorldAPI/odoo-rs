@@ -75,6 +75,8 @@ table { border-collapse: collapse; }
 .wizard .field { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: center; margin-bottom: 12px; }
 .wizard .field > input:not([type=checkbox]), .wizard select { width: 100%; padding: 6px 8px; border: 1px solid #adb5bd; border-radius: 6px; background: #fff; font: inherit; }
 .wizard .field > input[type=checkbox] { justify-self: start; }
+.wizard .boxes { display: grid; gap: 6px; justify-items: start; }
+.wizard .field > span { white-space: pre-line; overflow-wrap: anywhere; }
 .wizard .link { padding: 0; border: 0; background: none; color: #0b5ed7; font: inherit; text-decoration: underline; cursor: pointer; }
 .wizard .first { position: absolute; left: -9999px; }
 .told { max-width: 560px; margin: 12px auto; padding: 10px 14px; border: 1px solid #ffe69c; border-radius: 6px; background: #fff3cd; text-align: left; }

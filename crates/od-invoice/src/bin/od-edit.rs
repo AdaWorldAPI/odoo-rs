@@ -186,6 +186,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         near: None,
         kept,
         offline,
+        sends: true,
     };
     if asks {
         // It is there for as long as this runs.
@@ -224,7 +225,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         };
         let mut written = Ok(());
         if let Some(file) = &mut record {
-            let step = json!({ "action": given, "user": user, "today": today, "python": python_minor, "asked": statements, "answer": shown });
+            let step = json!({ "action": given, "user": user, "today": today, "python": python_minor, "filestore": filestore.is_some(), "asked": statements, "answer": shown });
             written = writeln!(file, "{step}").map_err(|e| format!("the record: {e}"));
         }
         if let Err(e) = written {
