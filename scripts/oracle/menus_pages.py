@@ -89,11 +89,33 @@ for name, word in shelves.items():
     differ(f"which moves {name} has", [line[0] for line in odoo], [line[0] for line in lines])
     differ(f"what {name} is searched by", here["search"], first.find(".//form[@class='search']/input[@type='search']").get("placeholder"))
     ways = []
-    for link in first.iterfind(".//div[@class='filters']//a"):
+    for link in first.xpath(".//div[@class='filters']//a[not(ancestor::details)]"):
         way = urllib.parse.parse_qs(urllib.parse.urlsplit(link.get("href")).query, keep_blank_values=True)
         ways.append([text(link), link.get("aria-current") is not None, sorted(filter(None, way["filter"][0].split(",")))])
     begins = {of[0] for of in here["filters"] if of[2]}
     differ(f"the filters of {name}", [[caption, is_set, sorted(begins ^ {of})] for of, caption, is_set in here["filters"]], ways)
+    plain_ones = {name: at for at, (name, _, _) in enumerate(here["filters"])}
+    for way in here["ways"]:
+        half, went = first, []
+        for at, step in enumerate(way["steps"]):
+            what = f"{name} after {went}"
+            periods = half.findall(".//div[@class='filters']//details")
+            differ(f"the periods of {what}", step["periods"], [[text(of.find("summary")), of.get("class") == "set", [[[text(a), a.get("aria-current") is not None] for a in group.iterfind("a")] for group in of.iterfind("div/p")]] for of in periods])
+            differ(f"what {what} finds", step["found"], [int(row.get("id")[1:]) for row in half.iterfind(".//tbody/tr")][:30])
+            asked += 1
+            if at == len(way["way"]):
+                break
+            click = way["way"][at]
+            went.append(click)
+            if len(click) == 1:
+                link = half.xpath(".//div[@class='filters']//a[not(ancestor::details)]")[plain_ones[click[0]]]
+            else:
+                # The client offers them in the order of its options, and by their names.
+                link = [a for a in periods[way["periods"].index(click[0])].iterfind(".//a")][way["options"].index(click[1])]
+            status, half = page(link.get("href"))
+            differ(f"whether {went} is there", 200, status)
+            if half is None:
+                break
     for chosen, looked, ids in here["narrowed"]:
         _, narrow = page(f"{start}{word}?" + urllib.parse.urlencode({"filter": ",".join(chosen), "search": looked}))
         found = None if narrow is None else [int(row.get("id")[1:]) for row in narrow.iterfind(".//tbody/tr")]

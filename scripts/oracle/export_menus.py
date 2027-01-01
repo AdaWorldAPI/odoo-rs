@@ -57,8 +57,9 @@ def view_of(model, kind):
 def search(action, context, language):
     """ What the list is searched by, with its caption, and the filters: each with its
     caption, what it finds, the number of its group, whether it is set when somebody opens
-    the list, who sees it, and the fields it needs of other addons. The client joins those of a group by "or" and the groups by
-    "and". Filters by a period, and how lines are grouped, are not taken. """
+    the list, who sees it, the fields it needs of other addons, and the date of one by a
+    period. The client joins those of a group by "or" and the groups by "and". How lines are
+    grouped is not taken. """
     # Not `get_view`, which leaves out what this user may not see.
     model = env[action.res_model]
     view = action.search_view_id or view_of(model, "search")
@@ -69,13 +70,16 @@ def search(action, context, language):
     for node in nodes(arch):
         if node.tag == "separator":
             number += 1
-        elif node.tag == "filter" and not node.get("date") and "group_by" not in (node.get("context") or "") and not eval(node.get("invisible") or "False", {"context": context}):
+        elif node.tag == "filter" and "group_by" not in (node.get("context") or "") and not eval(node.get("invisible") or "False", {"context": context}):
             is_set = bool(context.get(f"search_default_{node.get('name')}"))
-            domain = literal(node.get("domain"))
+            domain, date = literal(node.get("domain") or "[]"), node.get("date")
+            # Of such a one the periods are those of export_periods.py: it says no others,
+            # nothing else is found by it, and none begins with it.
+            assert not date or (model._fields[date].type == "date" and not (domain or is_set or len(node)) and not {"start_year", "end_year", "start_month", "end_month", "default_period"} & set(node.attrib)), node.attrib
             # Two can have one name.
             names[node.get("name")] += 1
             name = node.get("name") + f"-{names[node.get('name')]}" * (names[node.get("name")] > 1)
-            filters.append([name, node.get("string") or node.get("help"), domain, number, is_set, node.get("groups") or None, of_addons(model._name, domain)])
+            filters.append([name, node.get("string") or node.get("help"), domain, number, is_set, node.get("groups") or None, of_addons(model._name, [(date, "=", False)] if date else domain), date])
     asked = {name.removeprefix("search_default_") for name in context if name.startswith("search_default_")}
     # One that only another addon has is set where that is there.
     assert asked - {node.get("name") for node in arch.iter("filter")} == asked - {name for name, _, _, _, is_set, *_ in filters if is_set}, asked

@@ -5,7 +5,7 @@
 # usage: scripts/oracle/menus_parity.sh <database with moves>     (see lib.sh)
 source "$(dirname "$0")/lib.sh"
 clone "$1" "${run}_menus"
-odoo_shell "${run}_menus" "$here/menus_odoo.py" >"$work/odoo.log" 2>&1 || { tail -20 "$work/odoo.log" >&2; exit 1; }
+ORACLE="$here" odoo_shell "${run}_menus" "$here/menus_odoo.py" >"$work/odoo.log" 2>&1 || { tail -20 "$work/odoo.log" >&2; exit 1; }
 sed -n 's/^.*MENUS {/{/p' "$work/odoo.log" >"$work/menus.ndjson"
 [ -s "$work/menus.ndjson" ] || { tail -20 "$work/odoo.log" >&2; exit 1; }
 (cd "$root" && cargo build -q -p od-web --example local)
