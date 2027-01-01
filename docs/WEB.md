@@ -123,6 +123,9 @@ Of a customer with a Peppol number Odoo asks its own server whether it is in tha
 once, when the window opens. That sends the number there, so nothing here does it: for such
 a customer the window does not open, and the page names the server. Nor does it open for a
 French company, whom Odoo tells there which addon the network of its country needs.
+Sending is refused, and nothing is changed, where an internal user who reads messages in
+Odoo's inbox follows the invoice: what Odoo tells that user's browser then
+(`odoo.addons.mail.tools.discuss.Store`) is not compiled.
 
 An administrator whose company has no layout for its documents is asked for one by Odoo
 before. That window is not here, and the one for sending opens at once, as for everybody else.

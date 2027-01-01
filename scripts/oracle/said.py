@@ -70,7 +70,7 @@ with open(os.environ["SAID_OUT"], "w", encoding="utf-8") as out:
     partner = type(env["res.partner"])
     labels = [label for _, label in partner._fields["peppol_verification_state"].selection]
     for old, new in [(old, new) for old in [False, *labels] for new in labels if old != new]:
-        for company in ["Firma", "A & <b> 'c' \"d\"", "-- x", "a) (b", "caf\u00e9\u00a0", "> e", ""]:
+        for company in ["Firma", "A & <b> 'c' \"d\"", "-- x", "a) (b", "caf\u00e9\u00a0", "> e", "", "North\nBranch", " x \n  y "]:
             given = []
             one = type("", (), {"_fields": partner._fields, "_message_log": lambda self, body: given.append(str(body))})()
             states = {label: state for state, label in partner._fields["peppol_verification_state"].selection}

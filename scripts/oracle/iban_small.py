@@ -37,15 +37,15 @@ def fits(of, number):
     return True
 
 
-def one(template):
-    """A number with the right check digits."""
+def one(country, template):
+    """A number with the right check digits. The template of Iceland begins with FS."""
     filled = re.sub("[A-Zk]", lambda _: draw.choice("0123456789" * 3 + "ABCXYZ"), template[4:].replace(" ", ""))
-    digits = "".join(str(int(char, 36)) for char in filled + template[:2] + "00")
-    return f"{template[:2]}{98 - int(digits) % 97:02}{filled}"
+    digits = "".join(str(int(char, 36)) for char in filled + country + "00")
+    return f"{country}{98 - int(digits) % 97:02}{filled}"
 
 
 counts = collections.Counter()
-for number in [None, "", "x", *(one(template) for template in odoos._map_iban_template.values() for _ in range(int(count)))]:
+for number in [None, "", "x", *(one(country.upper(), template) for country, template in odoos._map_iban_template.items() for _ in range(int(count)))]:
     if number and draw.random() < 0.5:
         at = draw.randrange(len(number))
         number = number[:at] + draw.choice(["", " ", "-", "7", "é", number[at].lower(), "٣"]) + number[at + 1:]

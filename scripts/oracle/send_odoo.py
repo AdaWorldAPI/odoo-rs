@@ -69,7 +69,8 @@ def attempt(act, printed):
 
 
 def send(move):
-    """ Press the button, fill in the window that it opens and press what that has. """
+    """ Press the button, fill in the window that it opens and press what that has. Says
+    whether there is such a button. """
     own = move.with_context(allowed_company_ids=move.company_id.ids)
     found = [context for name, _, context, _ in buttons_of(own) if name == SEND]
     if not found:
@@ -83,7 +84,8 @@ def send(move):
             window = window["context"]["report_action"]
         WINDOWS[window["res_model"]].fill_in({**own.env.context, **found[0], **context_of(own, window)}, filled)
 
-    return attempt(act, ["press", move.id, SEND, filled])
+    attempt(act, ["press", move.id, SEND, filled])
+    return True
 
 
 for move in env["account.move"].sudo().search([("move_type", "!=", "entry"), ("state", "=", "posted"), ("company_id.account_fiscal_country_id.code", "!=", "FR"), *([] if env.su else [("company_id", "in", env.user.company_ids.ids)])], order="id"):

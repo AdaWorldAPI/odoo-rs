@@ -248,14 +248,17 @@ fn answer(json: &Json) -> Option<Result<Rows, Failure>> {
 /// the same order and in the same words.
 pub struct Replay {
     left: RefCell<VecDeque<(String, Result<Rows, Failure>)>>,
+    has_files: bool,
 }
 
 impl Replay {
     /// From what [`asked`] made of each statement.
-    pub fn new(statements: &[Json]) -> Option<Self> {
+    /// `has_files` says whether the filestore was known in that run.
+    pub fn new(statements: &[Json], has_files: bool) -> Option<Self> {
         let one = |of: &Json| Some((of.get(0)?.as_str()?.to_owned(), answer(of.get(1)?)?));
         Some(Self {
             left: RefCell::new(statements.iter().map(one).collect::<Option<_>>()?),
+            has_files,
         })
     }
 
@@ -272,9 +275,7 @@ impl Database for Replay {
     }
 
     fn has_files(&self) -> bool {
-        // Then the next answer is of a file.
-        let left = self.left.borrow();
-        left.iter().any(|(asked, _)| asked.starts_with("KEEP "))
+        self.has_files
     }
 
     fn keep(&self, name: &str, contents: Option<&[u8]>) -> Result<(), Failure> {

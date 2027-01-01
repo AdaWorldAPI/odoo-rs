@@ -67,13 +67,16 @@ class Window:
         # As the client asks for the fields of the view, to which Odoo adds those that
         # only its conditions have.
         conditions = [node.get(of) for node in self.view.iter() for of in ("invisible", "readonly", "required") if node.get(of)]
-        self.spec = {
-            name: {"fields": {"display_name": {}}} if self.kind(name) == "many2one" else {}
-            for name in dict.fromkeys(
-                [node.get("name") for node in self.view.iter("field")]
-                + [n.id for test in conditions for n in ast.walk(ast.parse(" ".join(test.split()), mode="eval")) if isinstance(n, ast.Name)]
-            )
-        }
+        names = [node.get("name") for node in self.view.iter("field")]
+        names += [name for test in conditions for name in self.named(test)]
+        # And what says which records a relation offers.
+        domains = [self.model._fields[name].get_description(env, ["domain"]).get("domain") for name in dict.fromkeys(names)]
+        names += [name for domain in domains if isinstance(domain, str) for name in self.named(domain) if name in self.model._fields]
+        self.spec = {name: {"fields": {"display_name": {}}} if self.kind(name) == "many2one" else {} for name in dict.fromkeys(names)}
+
+    @staticmethod
+    def named(python):
+        return [n.id for n in ast.walk(ast.parse(" ".join(python.split()), mode="eval")) if isinstance(n, ast.Name)]
 
     def kind(self, name):
         return self.model._fields[name].type

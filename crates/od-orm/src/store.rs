@@ -4302,11 +4302,16 @@ impl Store {
         };
         for model in self.0.registry.models() {
             for (name, field) in self.0.registry.fields(model) {
-                if field.kind != "one2many" {
+                // Some only have what is computed, and nothing leads back to them.
+                if field.kind != "one2many" || field.inverse_name.is_empty() {
                     continue;
                 }
                 let one = of(&field.comodel, &field.inverse_name);
-                all.insert(of(model, name), Value::list(vec![one.clone()]))?;
+                let back = self.0.registry.field(&field.comodel, &field.inverse_name);
+                // A number beside the name of a model is not set by its other side.
+                if back.is_none_or(|back| back.kind != "integer") {
+                    all.insert(of(model, name), Value::list(vec![one.clone()]))?;
+                }
                 match all.get(&one) {
                     Some(Value::List(known)) => known.borrow_mut().push(of(model, name)),
                     _ => all.insert(one, Value::list(vec![of(model, name)]))?,

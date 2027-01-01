@@ -108,6 +108,11 @@ def said(form):
     tests = [node.get(of) for node in form.iter() for of in ("invisible", "readonly", "required") if node.get(of)]
     for test in tests:
         fields += [n.id for n in ast.walk(ast.parse(" ".join(test.split()), mode="eval")) if isinstance(n, ast.Name)]
+    # And those that only says what a relation offers.
+    for name in dict.fromkeys(fields):
+        domain = env[MODEL]._fields[name].get_description(env, ["domain"]).get("domain")
+        if isinstance(domain, str):
+            fields += [n.id for n in ast.walk(ast.parse(domain.strip(), mode="eval")) if isinstance(n, ast.Name) and n.id in env[MODEL]._fields]
     fields = list(dict.fromkeys(fields))
     # What the client sends of what nobody can change.
     kept = sorted({node.get("name") for node in form.iter("field") if node.get("force_save") == "1"})

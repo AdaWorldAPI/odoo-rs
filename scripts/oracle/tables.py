@@ -45,13 +45,19 @@ OF_CONTENTS = {"store_fname", "db_datas", "checksum", "file_size"}
 EMBEDDED = re.compile(rb'(<cbc:EmbeddedDocumentBinaryObject mimeCode="application/pdf"[^>]*>)[^<]*')
 
 
-def within(db, row):
-    """What is compared of a file, by what it is."""
+def stored(db, row):
+    """The file of a row, which must be there and be what the row says."""
     if row["store_fname"]:
         content = pathlib.Path(FILES, db, row["store_fname"]).read_bytes()
     else:
         content = bytes.fromhex((row["db_datas"] or r"\x")[2:])
     assert len(content) == row["file_size"] and hashlib.sha1(content).hexdigest() == row["checksum"], row["id"]
+    return content
+
+
+def within(db, row):
+    """What is compared of a file, by what it is."""
+    content = stored(db, row)
     if row["mimetype"] != "application/pdf":
         return {"content": EMBEDDED.sub(rb"\1", content)}
     with tempfile.NamedTemporaryFile(suffix=".pdf") as it:
@@ -155,6 +161,18 @@ def differences(odoo_db, rust_db):
                 continue
             same_file = False
             kept_alike = table == "ir_attachment" and bool(A[key]["store_fname"]) == bool(B[key]["store_fname"])
+            if FILES and kept_alike and A[key]["checksum"] and A[key]["checksum"] == B[key]["checksum"]:
+                # Odoo's can be missing from the copy of a filestore: then nobody wrote it here.
+                try:
+                    there = stored(odoo_db, A[key])
+                except FileNotFoundError:
+                    there = None
+                try:
+                    here = stored(rust_db, B[key])
+                except FileNotFoundError:
+                    here = None
+                if there != here:
+                    bad.append(f"{table} {key}: " + first(there, here))
             if FILES and kept_alike and A[key]["checksum"] != B[key]["checksum"] and A[key]["checksum"] and B[key]["checksum"]:
                 there, here = within(odoo_db, A[key]), within(rust_db, B[key])
                 # What is said is compared part by part.

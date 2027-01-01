@@ -30,7 +30,7 @@ fn a_message_is_kept_as_odoo_keeps_it() {
         wrong[..wrong.len().min(8)].join("\n")
     );
     // The answers are of every kind.
-    assert_eq!(KEPT.lines().count(), 1216);
+    assert_eq!(KEPT.lines().count(), 1248);
     let breaks = KEPT.lines().filter(|l| l.contains("<br>")).count();
     let changes = KEPT.lines().filter(|l| l.contains("trackingOld")).count();
     let kinds = [bare, spans, paragraphs, frames, empty, breaks, changes];

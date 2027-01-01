@@ -129,13 +129,25 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     Ok(Value::list(rows))
 }
 
-/// `res.partner._bus_send(type, message)`: Odoo writes down what it tells the browsers of
-/// a partner, and they are told when they next ask. To wake them it has its own server.
+/// `_bus_send(type, message)` of partners, or of users, for whom Odoo takes their partners:
+/// it writes down what it tells their browsers, and they are told when they next ask. To wake them it has its own server.
 fn tell_browsers(store: &Store, ctx: &Ctx, of: &Records, args: Args) -> R {
     let [kind, message] = &*args.pos else {
         return Err(Exc::not_lowered("what a browser is told"));
     };
-    if &*of.model != "res.partner" || !args.kw.is_empty() {
+    let partners = match &*of.model {
+        "res.partner" => of.ids.to_vec(),
+        "res.users" => {
+            let users = Value::records("res.users", of.ids.to_vec(), Rc::clone(&of.env));
+            match ops::attr(ctx, &users, "partner_id")? {
+                Value::Records(partners) => partners.ids.to_vec(),
+                _ => Vec::new(),
+            }
+        }
+        _ => Vec::new(),
+    };
+    // Odoo tells each record by itself, and two users can share a partner.
+    if partners.len() != of.ids.len() || !args.kw.is_empty() {
         return Err(Exc::not_lowered(format!("{}._bus_send()", of.model)));
     }
     let mut said = Dict::default();
@@ -148,7 +160,7 @@ fn tell_browsers(store: &Store, ctx: &Ctx, of: &Records, args: Args) -> R {
                SELECT format('[%%s,\"res.partner\",%%s]', to_json(current_database()::text), id), %s, %s, %s,
                       now() AT TIME ZONE 'UTC', now() AT TIME ZONE 'UTC' FROM unnest(%s) id RETURNING id";
     let user = ops::attr(ctx, &Value::Env(Rc::clone(&of.env)), "uid")?;
-    let ids = Value::list(of.ids.iter().map(|id| Value::Int(*id)).collect());
+    let ids = Value::list(partners.iter().map(|id| Value::Int(*id)).collect());
     store.ask(sql, &Value::list(vec![said, user.clone(), user, ids]))?;
     Ok(Value::None)
 }

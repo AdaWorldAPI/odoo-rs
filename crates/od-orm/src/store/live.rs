@@ -1959,31 +1959,33 @@ impl Store {
         let mut anew = live.anew.borrow_mut();
         let of_table: Vec<Anew> = anew.extract_if(.., is).collect();
         drop(anew);
-        for (model, ids, names) in of_table {
-            {
-                let kept = live.kept.borrow();
-                let mut rows = self.0.rows.borrow_mut();
-                let (Some(kept), Some(rows)) = (kept.get(&model), rows.get_mut(&model)) else {
-                    continue;
+        // All of it is forgotten first: what one reads is known to the next one, and a value
+        // from before would look like one that somebody gave.
+        for (model, ids, names) in &of_table {
+            let kept = live.kept.borrow();
+            let mut rows = self.0.rows.borrow_mut();
+            let (Some(kept), Some(rows)) = (kept.get(model), rows.get_mut(model)) else {
+                continue;
+            };
+            rows.each(1.., |id, mut row| {
+                let Some(kept) = kept.get(id).filter(|_| ids.contains(&id)) else {
+                    return;
                 };
-                rows.each(1.., |id, mut row| {
-                    let Some(kept) = kept.get(id).filter(|_| ids.contains(&id)) else {
-                        return;
-                    };
-                    row.each(|name, slot| {
-                        let named = names.iter().any(|n| **n == *name);
-                        let value = slot.present.then_some(&slot.value);
-                        let known = kept.get(name);
-                        if named
-                            && slot.state == State::Current
-                            && known.is_some_and(|known| same(known.as_ref(), value))
-                        {
-                            slot.clear();
-                        }
-                    });
+                row.each(|name, slot| {
+                    let named = names.iter().any(|n| **n == *name);
+                    let value = slot.present.then_some(&slot.value);
+                    let known = kept.get(name);
+                    if named
+                        && slot.state == State::Current
+                        && known.is_some_and(|known| same(known.as_ref(), value))
+                    {
+                        slot.clear();
+                    }
                 });
-            }
-            self.fetch(live, &model, &ids)?;
+            });
+        }
+        for (model, ids, _) in &of_table {
+            self.fetch(live, model, ids)?;
         }
         Ok(())
     }

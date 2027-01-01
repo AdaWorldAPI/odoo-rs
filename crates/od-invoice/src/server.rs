@@ -148,8 +148,12 @@ fn keep(filestore: Option<&Path>, name: &str, contents: Option<&[u8]>) -> Result
             std::process::id(),
             thread::current().id()
         ));
-        std::fs::write(&part, contents)?;
-        std::fs::rename(&part, path)
+        let done = std::fs::write(&part, contents).and_then(|()| std::fs::rename(&part, path));
+        if done.is_err() {
+            // Nothing else knows of it. What went wrong is said by `done`.
+            let _ = std::fs::remove_file(&part);
+        }
+        done
     };
     let path = filestore.join(name);
     let of = |path: &Path, contents: &[u8]| {

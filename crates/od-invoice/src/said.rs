@@ -167,28 +167,49 @@ fn parts(mut text: &str) -> Option<Vec<Part>> {
 
 /// The change that a text tells of, when it is written as Odoo writes one.
 fn change(text: &str) -> Option<Change> {
-    const AROUND: [&str; 5] = [
-        "<ul><li><span class='o-mail-Message-trackingOld me-1 px-1 text-muted fw-bold'>",
-        "</span><i class='o-mail-Message-trackingSeparator fa fa-long-arrow-right mx-1 text-600'/><span class='o-mail-Message-trackingNew me-1 fw-bold text-info'>",
-        "</span><span class='o-mail-Message-trackingField ms-1 fst-italic text-muted'>(",
-        ")</span><span class='o-mail-Message-trackingCompany ms-1 fst-italic text-muted'>(",
-        ")</span></li></ul>",
+    // What ends each of the things that it tells, and the tags after that.
+    const AROUND: [(&str, &[&str]); 4] = [
+        (
+            "</span>",
+            &[
+                "<i class='o-mail-Message-trackingSeparator fa fa-long-arrow-right mx-1 text-600'/>",
+                "<span class='o-mail-Message-trackingNew me-1 fw-bold text-info'>",
+            ],
+        ),
+        (
+            "</span>",
+            &["<span class='o-mail-Message-trackingField ms-1 fst-italic text-muted'>("],
+        ),
+        (
+            ")</span>",
+            &["<span class='o-mail-Message-trackingCompany ms-1 fst-italic text-muted'>("],
+        ),
+        (")</span>", &["</li>", "</ul>"]),
     ];
-    // Each of its lines is indented, and nothing that it tells has a line of its own.
-    let lines = text.split('\n').map(|line| line.trim_start_matches(' '));
-    let text: String = lines.collect();
-    let mut rest = text.strip_prefix(AROUND[0])?;
-    let mut next = |end: &str| {
-        let (written, after) = rest.split_once(end)?;
-        rest = after;
+    const BEFORE: &[&str] = &[
+        "<ul>",
+        "<li>",
+        "<span class='o-mail-Message-trackingOld me-1 px-1 text-muted fw-bold'>",
+    ];
+    // Each tag can stand on a line of its own. What it tells stays as it is.
+    fn after<'a>(text: &'a str, tags: &[&str]) -> Option<&'a str> {
+        tags.iter().try_fold(text, |text, tag| {
+            text.trim_start_matches([' ', '\n']).strip_prefix(tag)
+        })
+    }
+    let mut rest = after(text, BEFORE)?;
+    let mut next = |(end, tags): (&str, &[&str])| {
+        let (written, more) = rest.split_once(end)?;
+        rest = after(more, tags)?;
         unescaped(written)
     };
     let change = Change {
-        old: next(AROUND[1])?,
-        new: next(AROUND[2])?,
-        field: next(AROUND[3])?,
-        company: next(AROUND[4])?,
+        old: next(AROUND[0])?,
+        new: next(AROUND[1])?,
+        field: next(AROUND[2])?,
+        company: next(AROUND[3])?,
     };
+    let rest = rest.trim_matches([' ', '\n']);
     // Odoo takes a line that begins so for a quote.
     let quotes = |said: &String| said.starts_with('>') || said.starts_with("--");
     let quotes = quotes(&change.old) || quotes(&change.new);
