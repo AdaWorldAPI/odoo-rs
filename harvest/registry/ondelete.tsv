@@ -29,6 +29,7 @@ ir.embedded.actions	_unlink_if_action_deletable
 ir.model	_unlink_if_manual
 ir.model.fields.selection	_unlink_if_manual
 ir.module.module	_unlink_except_installed
+mail.activity.type	_unlink_except_todo
 mail.message	_except_audit_log
 mail.template	_unlink_except_master_mail_template
 mail.tracking.value	_except_audit_log

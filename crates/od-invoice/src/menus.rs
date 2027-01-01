@@ -58,6 +58,9 @@ pub(crate) struct Column {
     pub caption: String,
     /// The groups that see it, if not everybody does.
     groups: Option<String>,
+    /// For a number that is shown as an amount the field of its currency, and whether it
+    /// keeps its own digits.
+    pub money: Option<(String, bool)>,
 }
 
 fn wrong(what: &str) -> Exc {
@@ -96,6 +99,10 @@ fn said(language: &str) -> R<Vec<Menu>> {
                 field: text(&of[0])?,
                 caption: text(&of[1])?,
                 groups: of[2].as_str().map(str::to_owned),
+                money: match &of[3] {
+                    Json::Null => None,
+                    money => Some((text(&money[0])?, money[1] == true)),
+                },
             })
         };
         let filter = |of: &Json| {
@@ -336,7 +343,7 @@ mod tests {
     #[test]
     fn a_list_is_the_same_in_every_language() {
         let english = said("en_US").unwrap();
-        assert_eq!(english.len(), 9);
+        assert_eq!(english.len(), 11);
         let german = said("de_DE").unwrap();
         for (one, other) in english.iter().zip(&german) {
             assert_eq!((&one.name, &one.domain), (&other.name, &other.domain));

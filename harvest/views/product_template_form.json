@@ -1,0 +1,942 @@
+{
+ "model": "product.template",
+ "view": "product.product_template_only_form_view",
+ "own": "product",
+ "tests": "_form_of_product",
+ "domain": "_form_domain_of_product",
+ "context": "_form_context_of_product",
+ "fields": [
+  {
+   "name": "id",
+   "type": "integer",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "product_variant_count",
+   "type": "integer",
+   "fixed": true,
+   "hidden": 0
+  },
+  {
+   "name": "is_product_variant",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "attribute_line_ids",
+   "type": "one2many",
+   "changes": true,
+   "hidden": 1,
+   "context": true,
+   "back": "product_tmpl_id"
+  },
+  {
+   "name": "company_id",
+   "type": "many2one",
+   "changes": true
+  },
+  {
+   "name": "is_favorite",
+   "type": "boolean"
+  },
+  {
+   "name": "name",
+   "type": "char",
+   "needed": true
+  },
+  {
+   "name": "sale_ok",
+   "type": "boolean"
+  },
+  {
+   "name": "purchase_ok",
+   "type": "boolean",
+   "hidden": 1
+  },
+  {
+   "name": "active",
+   "type": "boolean",
+   "hidden": true
+  },
+  {
+   "name": "type",
+   "type": "selection",
+   "changes": true,
+   "needed": true
+  },
+  {
+   "name": "combo_ids",
+   "type": "many2many",
+   "hidden": 2
+  },
+  {
+   "name": "service_tracking",
+   "type": "selection",
+   "hidden": true,
+   "needed": true
+  },
+  {
+   "name": "product_tooltip",
+   "type": "char",
+   "fixed": true,
+   "hidden": 3
+  },
+  {
+   "name": "list_price",
+   "type": "float",
+   "changes": true
+  },
+  {
+   "name": "uom_id",
+   "type": "many2one",
+   "changes": true,
+   "hidden": 4,
+   "needed": true,
+   "groups": [
+    [
+     "uom.group_uom"
+    ],
+    [
+     "uom.group_uom"
+    ]
+   ]
+  },
+  {
+   "name": "taxes_id",
+   "type": "many2many",
+   "changes": true,
+   "hidden": 1,
+   "context": true
+  },
+  {
+   "name": "tax_string",
+   "type": "char",
+   "fixed": true,
+   "hidden": 1
+  },
+  {
+   "name": "standard_price",
+   "type": "float",
+   "changes": true,
+   "hidden": 5
+  },
+  {
+   "name": "supplier_taxes_id",
+   "type": "many2many",
+   "hidden": 6,
+   "context": true
+  },
+  {
+   "name": "categ_id",
+   "type": "many2one",
+   "changes": true
+  },
+  {
+   "name": "default_code",
+   "type": "char",
+   "changes": true,
+   "hidden": 7
+  },
+  {
+   "name": "valid_product_template_attribute_line_ids",
+   "type": "many2many",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "barcode",
+   "type": "char",
+   "hidden": 8
+  },
+  {
+   "name": "currency_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "cost_currency_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "product_variant_id",
+   "type": "many2one",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "description",
+   "type": "html"
+  },
+  {
+   "name": "uom_ids",
+   "type": "many2many",
+   "sent": true,
+   "hidden": true,
+   "groups": [
+    [
+     "uom.group_uom"
+    ]
+   ],
+   "context": true
+  },
+  {
+   "name": "product_tag_ids",
+   "type": "many2many",
+   "hidden": true,
+   "context": true
+  },
+  {
+   "name": "description_sale",
+   "type": "text",
+   "hidden": true
+  },
+  {
+   "name": "pricelist_rule_ids",
+   "type": "one2many",
+   "hidden": 9,
+   "groups": [
+    [
+     "product.group_product_pricelist"
+    ]
+   ],
+   "context": true,
+   "back": "product_tmpl_id"
+  },
+  {
+   "name": "weight",
+   "type": "float",
+   "hidden": 10,
+   "groups": [
+    [
+     "uom.group_uom"
+    ]
+   ]
+  },
+  {
+   "name": "weight_uom_name",
+   "type": "char",
+   "fixed": true,
+   "hidden": 10,
+   "groups": [
+    [
+     "uom.group_uom"
+    ]
+   ]
+  },
+  {
+   "name": "volume",
+   "type": "float",
+   "hidden": 10,
+   "groups": [
+    [
+     "uom.group_uom"
+    ]
+   ]
+  },
+  {
+   "name": "volume_uom_name",
+   "type": "char",
+   "fixed": true,
+   "hidden": 10,
+   "groups": [
+    [
+     "uom.group_uom"
+    ]
+   ]
+  },
+  {
+   "name": "property_account_income_id",
+   "type": "many2one",
+   "groups": [
+    [
+     "account.group_account_readonly",
+     "account.group_account_readonly",
+     "account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "property_account_expense_id",
+   "type": "many2one",
+   "groups": [
+    [
+     "account.group_account_readonly",
+     "account.group_account_readonly",
+     "account.group_account_readonly"
+    ]
+   ]
+  },
+  {
+   "name": "is_dynamically_created",
+   "type": "boolean",
+   "fixed": true,
+   "hidden": true
+  },
+  {
+   "name": "product_variant_ids",
+   "type": "one2many",
+   "changes": true,
+   "fixed": true,
+   "hidden": true,
+   "needed": true,
+   "back": "product_tmpl_id"
+  }
+ ],
+ "head": [
+  [
+   "name",
+   null,
+   null,
+   null,
+   [],
+   [
+    [
+     null,
+     "Product"
+    ]
+   ],
+   null,
+   null
+  ],
+  [
+   "sale_ok",
+   null,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ],
+  [
+   "purchase_ok",
+   1,
+   null,
+   null,
+   [],
+   [],
+   null,
+   null
+  ]
+ ],
+ "more": [
+  [
+   null,
+   "General Information",
+   [
+    [
+     "type",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "combo_ids",
+     2,
+     null,
+     null,
+     [],
+     [],
+     0,
+     null
+    ],
+    [
+     "product_tooltip",
+     3,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "list_price",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "uom_id",
+     1,
+     null,
+     null,
+     [
+      "uom.group_uom"
+     ],
+     [],
+     1,
+     null
+    ],
+    [
+     "taxes_id",
+     1,
+     null,
+     null,
+     [],
+     [],
+     2,
+     null
+    ],
+    [
+     "tax_string",
+     1,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "standard_price",
+     5,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "uom_id",
+     5,
+     null,
+     null,
+     [
+      "uom.group_uom"
+     ],
+     [],
+     1,
+     null
+    ],
+    [
+     "supplier_taxes_id",
+     6,
+     null,
+     null,
+     [],
+     [],
+     3,
+     null
+    ],
+    [
+     "categ_id",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Category"
+      ]
+     ],
+     1,
+     null
+    ],
+    [
+     "default_code",
+     7,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Reference"
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     "barcode",
+     8,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "company_id",
+     null,
+     null,
+     null,
+     [
+      "base.group_multi_company"
+     ],
+     [],
+     1,
+     null
+    ],
+    [
+     "description",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ]
+   ]
+  ],
+  [
+   1,
+   "Attributes & Variants",
+   []
+  ],
+  [
+   true,
+   "Sales",
+   []
+  ],
+  [
+   9,
+   "Prices",
+   []
+  ],
+  [
+   true,
+   "Purchase",
+   []
+  ],
+  [
+   11,
+   "Inventory",
+   [
+    [
+     "weight",
+     13,
+     null,
+     null,
+     [
+      "uom.group_uom"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "weight_uom_name",
+     13,
+     null,
+     null,
+     [
+      "uom.group_uom"
+     ],
+     [],
+     null,
+     null
+    ],
+    [
+     "volume",
+     13,
+     null,
+     null,
+     [
+      "uom.group_uom"
+     ],
+     [
+      [
+       null,
+       "Volume"
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     "volume_uom_name",
+     13,
+     null,
+     null,
+     [
+      "uom.group_uom"
+     ],
+     [],
+     null,
+     null
+    ]
+   ]
+  ],
+  [
+   null,
+   "Accounting",
+   [
+    [
+     "property_account_income_id",
+     null,
+     null,
+     null,
+     [
+      "account.group_account_readonly",
+      "account.group_account_readonly",
+      "account.group_account_readonly"
+     ],
+     [],
+     4,
+     null
+    ],
+    [
+     "property_account_expense_id",
+     null,
+     null,
+     null,
+     [
+      "account.group_account_readonly",
+      "account.group_account_readonly",
+      "account.group_account_readonly"
+     ],
+     [],
+     4,
+     null
+    ]
+   ]
+  ]
+ ],
+ "money": {
+  "list_price": [
+   "currency_id",
+   true
+  ],
+  "standard_price": [
+   "cost_currency_id",
+   true
+  ]
+ },
+ "lists": {
+  "attribute_line_ids": {
+   "model": "product.template.attribute.line",
+   "tests": "_form_of_variant",
+   "fields": [
+    {
+     "name": "id",
+     "type": "id",
+     "fixed": true
+    },
+    {
+     "name": "sequence",
+     "type": "integer"
+    },
+    {
+     "name": "attribute_id",
+     "type": "many2one",
+     "changes": true,
+     "fixed": 0,
+     "needed": true
+    },
+    {
+     "name": "value_ids",
+     "type": "many2many",
+     "changes": true,
+     "context": true
+    }
+   ],
+   "columns": [
+    [
+     "attribute_id",
+     null,
+     0,
+     null,
+     [],
+     [],
+     5,
+     []
+    ],
+    [
+     "value_ids",
+     null,
+     null,
+     null,
+     [],
+     [],
+     6,
+     []
+    ]
+   ],
+   "aside": [],
+   "creates": [],
+   "caption": "Attributes & Variants",
+   "groups": [
+    "product.group_product_variant"
+   ],
+   "hidden": 1
+  },
+  "pricelist_rule_ids": {
+   "model": "product.pricelist.item",
+   "tests": "_form_of_price",
+   "fields": [
+    {
+     "name": "id",
+     "type": "id",
+     "fixed": true
+    },
+    {
+     "name": "name",
+     "type": "char",
+     "fixed": true,
+     "hidden": true
+    },
+    {
+     "name": "company_id",
+     "type": "many2one",
+     "changes": true,
+     "fixed": true,
+     "hidden": true,
+     "groups": [
+      [
+       "base.group_multi_company"
+      ]
+     ]
+    },
+    {
+     "name": "price",
+     "type": "char",
+     "fixed": true,
+     "hidden": true
+    },
+    {
+     "name": "applied_on",
+     "type": "selection",
+     "changes": true,
+     "hidden": true,
+     "needed": true
+    },
+    {
+     "name": "display_applied_on",
+     "type": "selection",
+     "changes": true,
+     "hidden": true,
+     "needed": true
+    },
+    {
+     "name": "categ_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": 0
+    },
+    {
+     "name": "product_variant_count",
+     "type": "integer",
+     "fixed": true,
+     "hidden": true
+    },
+    {
+     "name": "product_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": 2
+    },
+    {
+     "name": "compute_price",
+     "type": "selection",
+     "changes": true,
+     "hidden": 3,
+     "needed": true
+    },
+    {
+     "name": "fixed_price",
+     "type": "float",
+     "changes": true,
+     "hidden": 4
+    },
+    {
+     "name": "product_uom_name",
+     "type": "char",
+     "fixed": true,
+     "hidden": 5
+    },
+    {
+     "name": "percent_price",
+     "type": "float",
+     "changes": true,
+     "hidden": 6
+    },
+    {
+     "name": "base_pricelist_id",
+     "type": "many2one",
+     "changes": true,
+     "hidden": 7
+    },
+    {
+     "name": "min_quantity",
+     "type": "float"
+    },
+    {
+     "name": "date_start",
+     "type": "datetime",
+     "changes": true
+    },
+    {
+     "name": "pricelist_id",
+     "type": "many2one",
+     "changes": true
+    },
+    {
+     "name": "date_end",
+     "type": "datetime",
+     "changes": true
+    },
+    {
+     "name": "base",
+     "type": "selection",
+     "changes": true,
+     "hidden": 8,
+     "needed": true
+    },
+    {
+     "name": "price_discount",
+     "type": "float",
+     "changes": true,
+     "hidden": 9
+    },
+    {
+     "name": "price_markup",
+     "type": "float",
+     "changes": true,
+     "hidden": 10
+    },
+    {
+     "name": "price_round",
+     "type": "float",
+     "changes": true,
+     "hidden": 8
+    },
+    {
+     "name": "price_surcharge",
+     "type": "float",
+     "changes": true,
+     "hidden": 8
+    },
+    {
+     "name": "price_min_margin",
+     "type": "float",
+     "hidden": true
+    },
+    {
+     "name": "price_max_margin",
+     "type": "float",
+     "hidden": true
+    },
+    {
+     "name": "currency_id",
+     "type": "many2one",
+     "fixed": true,
+     "hidden": true
+    }
+   ],
+   "columns": [
+    [
+     "pricelist_id",
+     null,
+     null,
+     11,
+     [],
+     [],
+     5,
+     []
+    ],
+    [
+     "name",
+     12,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Applied On"
+      ]
+     ],
+     null,
+     []
+    ],
+    [
+     "price",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     []
+    ],
+    [
+     "min_quantity",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     []
+    ],
+    [
+     "date_start",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     []
+    ],
+    [
+     "date_end",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     []
+    ],
+    [
+     "company_id",
+     null,
+     null,
+     null,
+     [
+      "base.group_multi_company"
+     ],
+     [],
+     5,
+     []
+    ]
+   ],
+   "aside": [
+    4,
+    5,
+    6
+   ],
+   "creates": [
+    [
+     "Add a price",
+     null
+    ]
+   ],
+   "caption": "Prices",
+   "groups": [
+    "product.group_product_pricelist"
+   ],
+   "hidden": 9
+  }
+ }
+}

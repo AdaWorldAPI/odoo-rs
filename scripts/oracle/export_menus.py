@@ -1,4 +1,4 @@
-# Writes the lists that Odoo's menu of the accounting has of moves, payments and contacts:
+# Writes the lists that Odoo's menu of the accounting has of moves, payments, contacts and products:
 # in the order of the menu what each is called and stands under, who sees it, what it finds,
 # which columns it shows, and what it is searched by.
 #
@@ -12,10 +12,10 @@ import os
 
 from lxml import etree
 
-MODELS = ("account.move", "account.payment", "res.partner")
+MODELS = ("account.move", "account.payment", "res.partner", "product.template")
 # Columns that the client makes of more than the value of their field: pictures, activities,
 # and how many documents somebody has.
-WIDGETS = ("image", "list_activity", "contact_statistics")
+WIDGETS = ("image", "list_activity", "contact_statistics", "boolean_favorite", "activity_exception")
 languages = env["res.lang"].with_context(active_test=False).search([])
 languages.active = True
 languages = sorted(languages.mapped("code"))
@@ -40,10 +40,14 @@ def nodes(arch):
     return [node for node in arch if node.get("__debug__") != "True"]
 
 
+# The addons that are there wherever `account` is.
+OWN = {"base", "account", *env.ref("base.module_account").upstream_dependencies(exclude_states=("unknown",)).mapped("name")}
+
+
 def of_addons(model, domain):
     """ The fields in it that another addon adds: without that there is no such filter. """
     fields = [env[model]._fields[term[0].partition(".")[0]] for term in domain or [] if isinstance(term, tuple)]
-    return sorted({field.name for field in fields if field._module not in ("base", "account") and field.name not in env["base"]._fields})
+    return sorted({field.name for field in fields if field._module not in OWN and field.name not in env["base"]._fields})
 
 
 def view_of(model, kind):
@@ -73,7 +77,8 @@ def search(action, context, language):
             name = node.get("name") + f"-{names[node.get('name')]}" * (names[node.get("name")] > 1)
             filters.append([name, node.get("string") or node.get("help"), domain, number, is_set, node.get("groups") or None, of_addons(model._name, domain)])
     asked = {name.removeprefix("search_default_") for name in context if name.startswith("search_default_")}
-    assert asked == {name for name, _, _, _, is_set, *_ in filters if is_set}, asked
+    # One that only another addon has is set where that is there.
+    assert asked - {node.get("name") for node in arch.iter("filter")} == asked - {name for name, _, _, _, is_set, *_ in filters if is_set}, asked
     caption = field.get("string") or model.with_context(lang=language).fields_get([field.get("name")], ["string"])[field.get("name")]["string"]
     return [[caption, literal(field.get("filter_domain"))], filters]
 
@@ -91,7 +96,12 @@ def columns(action, context, language):
         hidden = node.get("column_invisible") or "False"
         if node.get("optional") == "hide" or eval(hidden, {"context": context}):
             continue
-        shown.append([node.get("name"), node.get("string") or names[node.get("name")]["string"], node.get("groups") or None])
+        # A number that a widget shows as an amount, and whether it keeps its own digits.
+        money = []
+        if node.get("widget") == "monetary" and model._fields[node.get("name")].type != "monetary":
+            options = literal(node.get("options")) or {}
+            money = [[options.get("currency_field", "currency_id"), bool(options.get("field_digits"))]]
+        shown.append([node.get("name"), node.get("string") or names[node.get("name")]["string"], node.get("groups") or None, *money])
     return shown
 
 

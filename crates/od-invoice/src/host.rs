@@ -126,6 +126,14 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
                 ops::call_method(ctx, &banks, name, Args::new())
             },
         ),
+        // `self._domain_pricelist_rule_ids()`
+        (
+            "domain product.template.pricelist_rule_ids",
+            |_, ctx, records, _| {
+                let records = Value::Records(Rc::new(records.clone()));
+                ops::call_method(ctx, &records, "_domain_pricelist_rule_ids", Args::new())
+            },
+        ),
         // `len(self._fields['invoice_edi_format']._description_selection(self.env))`
         (
             "default res.partner.display_invoice_edi_format",

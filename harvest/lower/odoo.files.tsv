@@ -148,9 +148,11 @@ addons/payment/wizards/payment_link_wizard.py	c091f2a00657c074
 addons/portal/models/mail_thread.py	fcba62b90912c493
 addons/portal/models/portal_mixin.py	82c02fa93c583dea
 addons/product/models/ir_attachment.py	1cafdb19359eda60
+addons/product/models/product_attribute_value.py	658a536ae2b622b3
 addons/product/models/product_catalog_mixin.py	bf662cd63f1689ef
 addons/product/models/product_category.py	8e45da18ccbc6dc9
 addons/product/models/product_pricelist.py	07ee2a95a652832d
+addons/product/models/product_pricelist_item.py	0245338d575881dd
 addons/product/models/product_product.py	b63dd8e4fc31f724
 addons/product/models/product_supplierinfo.py	3603a4391970e3ad
 addons/product/models/product_template.py	80c98545eb02ccad
@@ -212,6 +214,7 @@ harvest/views/account_move_send_wizard.py	50be0457003cddbc
 harvest/views/account_payment_buttons.py	8053e4a67c7a182d
 harvest/views/account_payment_form.py	c3ef2b97012a11f5
 harvest/views/account_payment_register.py	59685252497c7a43
+harvest/views/product_template_form.py	70715e5ef376b571
 harvest/views/res_partner_form.py	cda6566563ea685b
 harvest/views/validate_account_move.py	58a75ba9d714645a
 odoo/_monkeypatches/werkzeug.py	f105ed23be6f15d9

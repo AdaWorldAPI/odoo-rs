@@ -61,6 +61,7 @@ fn a_change_makes_due_what_it_does_in_odoo() {
     let without = [
         "account.code.mapping",
         "account.incoterms",
+        "mail.activity.type",
         "mail.mail",
         "mail.message.schedule",
         "payment.method",
@@ -69,10 +70,13 @@ fn a_change_makes_due_what_it_does_in_odoo() {
         "payment.transaction",
         "product.attribute",
         "product.attribute.value",
+        "product.combo",
+        "product.combo.item",
+        "product.tag",
         "report.paperformat",
     ];
     assert_eq!(graph.without_class, without);
-    assert_eq!((trees.fields().count(), asked, found), (296, 281, 2053));
+    assert_eq!((trees.fields().count(), asked, found), (299, 281, 2053));
 }
 
 /// The way from a change to what is done is by address, on the class it is done on.

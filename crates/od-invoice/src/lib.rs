@@ -58,6 +58,7 @@ const FULL: &str = "account.full.reconcile";
 const REVERSAL: &str = "account.move.reversal";
 const PAYMENT: &str = "account.payment";
 const PARTNER: &str = "res.partner";
+const PRODUCT: &str = "product.template";
 /// The wizard that pays invoices. Its records are not kept.
 const REGISTER: &str = "account.payment.register";
 /// The wizard that sends an invoice. Its records are not kept.

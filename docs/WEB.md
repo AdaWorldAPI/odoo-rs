@@ -1,9 +1,9 @@
 # Pages of an Odoo database
 
-`od-web` serves the moves, payments and contacts of an Odoo database to whoever may see
-them. In the middle are two halves, as in a mail program: on the left the list and the
-form of the move that is open, on the right its document. A payment or a contact has no
-document, and its form is on the right. The rail has the ways from
+`od-web` serves the moves, payments, contacts and products of an Odoo database to whoever
+may see them. In the middle are two halves, as in a mail program: on the left the list and the
+form of the move that is open, on the right its document. A payment, a contact or a product
+has no document, and its form is on the right. The rail has the ways from
 there: the invoice, the proforma, the electronic invoice as a file. The zones and
 their widths are those of `a2ui-layout` (210 px, two halves, 70 px), the colours
 those of `a2ui-theme`. The address says what a page shows, so there is no script.
@@ -11,7 +11,7 @@ those of `a2ui-theme`. The address says what a page shows, so there is no script
 ## Lists
 
 Which lists there are is Odoo's to say. `harvest/views/menus.tsv` has those of
-moves, payments and contacts from its menu, by `scripts/oracle/export_menus.py`: what each is called and stands under
+moves, payments, contacts and products from its menu, by `scripts/oracle/export_menus.py`: what each is called and stands under
 in every language, the groups that see it, what it finds, the columns that nobody has to
 ask for, with their groups, what it is searched by, its filters, its model and its context,
 which makes Odoo put customers first in the list of customers.
@@ -31,8 +31,8 @@ compiled ORM searches by it. A filter is there for the groups that see it, and o
 the addon that its field is from is installed.
 
 Not here yet: filters by a period, to group lines, to search by one field, to choose
-other columns or another order, the buttons in a line, the pictures, activities and counts
-that Odoo has in lines of contacts, the cards that it shows of them first, and that Odoo's client says of a
+other columns or another order, the buttons in a line, the pictures, activities, stars and counts
+that Odoo has in lines, the cards that it shows of contacts first, and that Odoo's client says of a
 due date how many days are left.
 
 ## The open move
@@ -56,20 +56,22 @@ view who sees them.
 Not here yet: the analytic distribution, the payments that Odoo offers to set against an
 invoice, and to change a line.
 
-## The open payment or contact
+## The open payment, contact or product
 
 On the right is Odoo's form as it is for this user, without what is empty in it: its head,
-then tab by tab, and the addresses of a contact as a list. `harvest/views/account_payment_form.*`
-and `res_partner_form.*` have it, by the same program as that of a move (see below), and so
+then tab by tab, and as lists the addresses of a contact, the variants of a product and its
+prices, for whoever has those in Odoo. `harvest/views/account_payment_form.*`,
+`res_partner_form.*` and `product_template_form.*` have it, by the same program as that of a move (see below), and so
 it is decided which field there is, for whom and when, and what it is called. An address is
 in the order of the country of the company, which Odoo's compiled `_view_get_address` says.
 Which of the fields a role sees at all says `ogar-rbac`, as with moves. Above it are the
 buttons of a payment.
 
 `menus_parity.sh` compares all of that for the first records of each list, for payments of
-every state, and for firms with addresses, bank accounts and tags.
+every state, for firms with addresses, bank accounts and tags, and for products of each type
+with variants and prices.
 
-Not here yet: to make or change a payment or a contact, the receipt of a payment, pictures,
+Not here yet: to make or change a payment, a contact or a product, the receipt of a payment, pictures,
 and the counts that lead to other lists.
 
 ## Buttons
@@ -193,8 +195,8 @@ before. That window is not here, and the one for sending opens at once, as for e
    server is ready once it has shown some pages to nobody (at most 20 seconds after the
    start), so that the first who comes does not wait for what each thread works out once.
 2. **What of a class** says `ogar-rbac`: a role that `ODOO_WEB_ROLES` names may
-   read moves, with the fields of `crates/od-web/data/pages.conf`, and payments and
-   contacts, with those of Odoo's forms and lists. With `+act` it
+   read moves, with the fields of `crates/od-web/data/pages.conf`, and payments,
+   contacts and products, with those of Odoo's forms and lists. With `+act` it
    may also press buttons and fill in forms (`Act` on the class of a move), and without it there are
    none and their addresses answer as if there were nothing. The mask of
    fields is over their places in the codebook, for each of the two graphs of a
@@ -266,6 +268,9 @@ translated names.
 - With `account_peppol` Odoo can ask its server about a partner. That is not here,
   and the page names it.
 - Which buttons there are is Odoo's view with the addons that this repository knows.
+- A database with the Sales app is not opened: 25 of its rules change what is done to moves,
+  and none of them is here. So lines of invoices have no product column yet, which Odoo only
+  shows with that app; the condition for it is compiled.
 - What the database has and is not here yet is said on the page, and where in the log.
 - Odoo makes the styles of its documents of the sources of all addons. Here
   `assets/document.css` has the classes that they use: the HTML is Odoo's to the

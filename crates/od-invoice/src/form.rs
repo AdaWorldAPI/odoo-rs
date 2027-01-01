@@ -25,10 +25,11 @@ use crate::read::{self, Named};
 use crate::wizard::{Field, Input};
 use crate::{behaviour, decode_json, i18n, note, Session, MOVE};
 
-const LAYOUTS: [&str; 3] = [
+const LAYOUTS: [&str; 4] = [
     include_str!("../../../harvest/views/account_move_form.json"),
     include_str!("../../../harvest/views/account_payment_form.json"),
     include_str!("../../../harvest/views/res_partner_form.json"),
+    include_str!("../../../harvest/views/product_template_form.json"),
 ];
 /// The lines that somebody gives an invoice, and all those of an entry.
 const ENTRY: &str = "line_ids";
@@ -88,6 +89,11 @@ struct List {
     tests: String,
     /// The tab that it stands in, if that has nothing else.
     caption: Option<String>,
+    /// Who sees it there, and when nobody does.
+    #[serde(default)]
+    groups: Vec<String>,
+    #[serde(default)]
+    hidden: Json,
     fields: Vec<Has>,
     columns: Vec<Stands>,
     /// Which of the columns are not shown unless somebody asks Odoo's client for them.
@@ -1664,7 +1670,8 @@ impl Form<'_> {
         }
         let mut lists = Vec::new();
         for (name, level) in &self.lists {
-            if self.is_shown(name) {
+            let of = &layout.lists[*name];
+            if self.is_shown(name) && !tests.hold(&of.hidden)? && self.is_in(&of.groups)? {
                 lists.push(self.list(name, level, &tests, &mut offers)?);
             }
         }
@@ -1713,7 +1720,9 @@ impl Form<'_> {
                 held: level
                     .fields
                     .iter()
-                    .map(|of| (of.name.clone(), Held::One(Value::Bool(false))))
+                    .map(|of| &*of.name)
+                    .chain(["id"])
+                    .map(|name| (name.to_owned(), Held::One(Value::Bool(false))))
                     .collect(),
                 changed: BTreeSet::new(),
             }),
@@ -2210,10 +2219,11 @@ mod tests {
     /// condition is one of those that are compiled.
     #[test]
     fn the_layout_has_what_it_names() {
-        const CODE: [&str; 3] = [
+        const CODE: [&str; 4] = [
             include_str!("../../../harvest/views/account_move_form.py"),
             include_str!("../../../harvest/views/account_payment_form.py"),
             include_str!("../../../harvest/views/res_partner_form.py"),
+            include_str!("../../../harvest/views/product_template_form.py"),
         ];
         for (layout, code) in layouts().unwrap().iter().zip(CODE) {
             has_what_it_names(layout, code);

@@ -1227,12 +1227,6 @@
      "hidden": 3
     },
     {
-     "name": "fiscal_country_codes",
-     "type": "char",
-     "fixed": true,
-     "hidden": true
-    },
-    {
      "name": "comment",
      "type": "html"
     },

@@ -64,6 +64,7 @@ def write_buttons(form, own):
 
 
 payment_form, partner_form = env.ref("account.view_account_payment_form"), env.ref("base.view_partner_form")
+product_form = env.ref("product.product_template_only_form_view")
 write_buttons(form, "move")
 write_buttons(payment_form, "payment")
 
@@ -140,7 +141,11 @@ captions_of[form] |= of_tabs
 rows = collections.defaultdict(list)
 for of_view, captions in captions_of.items():
     of_view_name = of_view.get_external_id()[of_view.id]
-    views = set((of_view | of_view._get_inheriting_views()).get_external_id().values()) - {""}
+    # A view can be made of another one, and then has the texts of that.
+    from_views = of_view
+    while from_views[-1].inherit_id:
+        from_views += from_views[-1].inherit_id
+    views = set(from_views.union(*(view._get_inheriting_views() for view in from_views)).get_external_id().values()) - {""}
     for language in sorted(env["res.lang"].with_context(active_test=False).search([]).mapped("code")):
         said = {}
         for addon in sorted({view.partition(".")[0] for view in views}):

@@ -91,7 +91,6 @@ BODY_NOT_STRUCTURED	odoo::odoo.tools.sql::create_model_table
 BODY_NOT_STRUCTURED	odoo::payment.transaction::_compute_reference
 BODY_NOT_STRUCTURED	odoo::product.product::_unlink_or_archive
 BODY_NOT_STRUCTURED	odoo::product.template.attribute.line::unlink
-BODY_NOT_STRUCTURED	odoo::product.template.attribute.value::_is_from_single_value_line
 BODY_NOT_STRUCTURED	odoo::product.template.attribute.value::unlink
 BODY_NOT_STRUCTURED	odoo::product.template::_create_variant_ids
 BODY_NOT_STRUCTURED	odoo::product.template::_get_possible_combinations
@@ -721,6 +720,9 @@ CALLEE_NOT_NAMED	odoo::payment.transaction::_post_process
 CALLEE_NOT_NAMED	odoo::payment.transaction::_update_state
 CALLEE_NOT_NAMED	odoo::payment.transaction::create
 CALLEE_NOT_NAMED	odoo::portal.mixin::_portal_ensure_token
+CALLEE_NOT_NAMED	odoo::product.attribute.value::write
+CALLEE_NOT_NAMED	odoo::product.pricelist.item::create
+CALLEE_NOT_NAMED	odoo::product.pricelist.item::write
 CALLEE_NOT_NAMED	odoo::product.product::_compute_write_date
 CALLEE_NOT_NAMED	odoo::product.product::_unlink_or_archive
 CALLEE_NOT_NAMED	odoo::product.product::copy
@@ -786,6 +788,7 @@ CALLEE_NOT_NAMED	odoo::res.users::_action_reset_password
 CALLEE_NOT_NAMED	odoo::res.users::_compute_notification_type
 CALLEE_NOT_NAMED	odoo::res.users::_notify_security_setting_update
 CALLEE_NOT_NAMED	odoo::res.users::_notify_security_setting_update_prepare_values
+CALLEE_NOT_NAMED	odoo::res.users::action_archive
 CALLEE_NOT_NAMED	odoo::res.users::copy
 CALLEE_NOT_NAMED	odoo::res.users::copy_data
 CALLEE_NOT_NAMED	odoo::res.users::fields_get

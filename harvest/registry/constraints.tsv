@@ -74,6 +74,7 @@ ir.rule	_check_domain	active,domain_force,model_id
 ir.rule	_check_model_name	model_id
 ir.ui.view	_check_000_inheritance	inherit_id
 ir.ui.view	_check_groups	group_ids,inherit_id,mode
+mail.activity.type	_check_activity_type_res_model	res_model
 mail.alias	_check_alias_defaults	alias_defaults
 mail.alias	_check_alias_domain_clash	alias_domain_id,alias_name
 mail.alias	_check_alias_domain_id_mc	alias_domain_id,alias_force_thread_id,alias_model_id,alias_parent_model_id,alias_parent_thread_id
@@ -89,6 +90,10 @@ payment.token	_check_partner_is_never_public	partner_id
 payment.transaction	_check_state_authorized_supported	state
 payment.transaction	_check_token_is_active	token_id
 product.category	_check_category_recursion	parent_id
+product.combo	_check_combo_item_ids_no_duplicates	combo_item_ids
+product.combo	_check_combo_item_ids_not_empty	combo_item_ids
+product.combo	_check_company_id	company_id
+product.combo.item	_check_product_id_no_combo	product_id
 product.pricelist.item	_check_base_pricelist_id	base,base_pricelist_id
 product.pricelist.item	_check_date_range	date_end,date_start
 product.pricelist.item	_check_margin	price_max_margin,price_min_margin
