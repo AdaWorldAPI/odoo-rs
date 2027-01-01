@@ -487,6 +487,8 @@ impl Odoo {
             near: None,
             kept: Some(beside.kept),
             offline: false,
+            // Nobody does yet.
+            sends: false,
         })
     }
 
@@ -593,6 +595,7 @@ mod tests {
             warning: None,
             does: vec![("pay".to_owned(), String::new())],
             cancel: String::new(),
+            only_makes: false,
             steps: serde_json::to_string(steps).unwrap(),
         }
     }

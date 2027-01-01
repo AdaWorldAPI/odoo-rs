@@ -186,6 +186,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         near: None,
         kept,
         offline,
+        sends: true,
     };
     if asks {
         // It is there for as long as this runs.

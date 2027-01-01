@@ -1,4 +1,5 @@
-# Writes the windows that somebody fills in, of a payment and of a credit note: when
+# Writes the windows that somebody fills in, of a payment, of a credit note and of an
+# invoice that is sent: when
 # each shows what, as Python for ruff to compile, and what it says in every language
 # as a table.
 #
@@ -17,6 +18,7 @@ import os
 WINDOWS = {
     "account.payment.register": ("account.view_account_payment_register_form", "_payment_window"),
     "account.move.reversal": ("account.view_account_move_reversal", "_reversal_window"),
+    "account.move.send.wizard": ("account.account_move_send_wizard_form", "_sending_window"),
 }
 languages = env["res.lang"].with_context(active_test=False).search([])
 languages.active = True
@@ -28,9 +30,11 @@ env.invalidate_all()
 
 
 class OfRecord(ast.NodeTransformer):
-    """ The names of a condition are fields of the record. """
+    """ The names of a condition are fields of the record. The client finds nothing in
+    one with JSON that has nothing, which Python does not take for a list. """
     def visit_Name(self, node):
-        return ast.parse(f"wizard.{env[MODEL]._fields[node.id].name}", mode="eval").body
+        field = env[MODEL]._fields[node.id]
+        return ast.parse(f"(wizard.{field.name} or [])" if field.type == "json" else f"wizard.{field.name}", mode="eval").body
 
 
 def number(tests):

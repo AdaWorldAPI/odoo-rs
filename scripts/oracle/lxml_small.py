@@ -1,4 +1,4 @@
-"""Compares vendor/python/lxml_small.py with lxml, on HTML put together by chance,
+"""Compares vendor/python/lxml_small.py with lxml, on HTML and XML put together by chance,
 and writes what Odoo makes of some of it, as plain text and as a field of a
 document: tests/fixtures/plain.ndjson.
 
@@ -112,5 +112,52 @@ for at, text in enumerate(given):
     counted["the same"] += 1
     if at < 2500 and len(text) < 600:
         print(json.dumps([text, html2plaintext(text), IrQwebFieldHtml.value_to_html(Converter, text, {})], ensure_ascii=False))
+NAMES = {None: "urn:a", "c": "urn:c", "b": "urn:b"}
+
+
+def invoice(of, plan, depth=0):
+    """An XML document after a plan: the tag, the attributes, the text, the tail and what
+    is in it."""
+    tag, attributes, text, tail, within = plan
+    element = of.Element(of.QName(*tag).text, nsmap=NAMES)
+    for name, value in attributes:
+        element.set(name, value)
+    element.text, element.tail = text, tail if depth else None
+    for one in within:
+        element.append(invoice(of, one, depth + 1))
+    return element
+
+
+def planned(depth=0):
+    said = [None, "", "a", "é & <b>", ' "x" \n ', "\xa0]]>", "1 > 2"]
+    tag = (draw.choice(["urn:c", "urn:b"] if depth else ["urn:a"]), draw.choice(["Signature", "ProjectReference", "ID", "Note"]))
+    attributes = [(name, draw.choice(said[1:] + ["a\n\tb"])) for name in ("schemeID", "unit") if draw.random() < 0.3]
+    within = [planned(depth + 1) for _ in range(draw.randint(0, 3) if depth < 4 else 0)]
+    return tag, attributes, draw.choice(said), draw.choice([None, None, "\n  "]), within
+
+
+def changed(of, text):
+    """As Odoo puts a PDF into an electronic invoice: before one of some elements."""
+    root = of.fromstring(text)
+    before = [element for element in root.xpath("//*[local-name()='ProjectReference' or local-name()='Signature']") if element in list(root)]
+    new = of.Element(of.QName("urn:c", "New").text, nsmap=NAMES)
+    new.text = of.QName(root).localname
+    root.insert(root.index(before[0]) if before else 0, new)
+    return of.tostring(root, xml_declaration=True, encoding="UTF-8")
+
+
+for _ in range(int(count) // 10):
+    plan = planned()
+    here, there = (of.tostring(invoice(of, plan), xml_declaration=True, encoding="UTF-8") for of in (small, etree))
+    same = here == there
+    if same:
+        try:
+            same = changed(small, here) == changed(etree, there)
+        except Refused:
+            counted["XML refused"] += 1
+            continue
+    counted["XML the same" if same else "different"] += 1
+    if not same:
+        print(repr(there), repr(here), file=sys.stderr)
 print(dict(counted), file=sys.stderr)
 sys.exit(bool(counted["different"]))

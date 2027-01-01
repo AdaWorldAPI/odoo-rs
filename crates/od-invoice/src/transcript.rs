@@ -46,6 +46,7 @@ impl Action {
     ///   `null` where Odoo refused a change.
     /// - `["reverse", [ids], {values}, anew]` and `["pay", [ids], {values}]`,
     ///   with the values of the wizard.
+    /// - `["send", id, {values}]`, with the values of the wizard.
     /// - `["payment", {"company": id}, {values}]`: a new payment;
     ///   `["payment", [id], {values}]`: a change of one;
     ///   `["payment", [ids], "post"]`, and so `draft`, `validate`, `reject`,
@@ -83,6 +84,10 @@ impl Action {
                     _ => None,
                 },
             });
+        }
+        if first.as_str() == Some("send") {
+            let (id, values) = (id(of.get(1)?)?, given(of.get(2)?)?);
+            return Some(Self::Send { id, values });
         }
         if first.as_str() == Some("payment") {
             let (of, what) = (of.get(1)?, of.get(2)?);
@@ -264,6 +269,17 @@ impl Database for Replay {
     fn file(&self, name: &str) -> Result<Option<String>, Failure> {
         let rows = self.query(&crate::server::file_statement(name))?;
         Ok(crate::server::contents(&rows))
+    }
+
+    fn has_files(&self) -> bool {
+        // Then the next answer is of a file.
+        let left = self.left.borrow();
+        left.iter().any(|(asked, _)| asked.starts_with("KEEP "))
+    }
+
+    fn keep(&self, name: &str, contents: Option<&[u8]>) -> Result<(), Failure> {
+        self.query(&crate::server::kept_statement(name, contents.is_some()))
+            .map(|_| ())
     }
 
     fn query(&self, sql: &str) -> Result<Rows, Failure> {

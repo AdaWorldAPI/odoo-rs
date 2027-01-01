@@ -5,3 +5,4 @@ Cargo.lock
 
 # Agent isolation worktrees (git worktrees, not branch content)
 .claude/worktrees/
+__pycache__/

@@ -1,5 +1,6 @@
 """What Odoo uses of `lxml.etree`, as far as it is known here: tidy HTML is read,
-and elements that are made and filled are written, as XML or as HTML.
+and elements that are made and filled are written, as XML or as HTML. XML is read as
+it is written here.
 
 It is compiled like Odoo's own code, in place of lxml, whose C library is not
 here. HTML is tidy when every element in it ends where it should and none ends
@@ -19,12 +20,40 @@ BLANKS = ' \t\n'
 NAMED = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#34;': '"', '&#39;': "'", '&nbsp;': '\xa0', '&#160;': '\xa0'}
 PIECE = re.compile(r"""<(/?)([a-z][a-z0-9]*)((?:[ \n]+[a-z][a-z-]*=(?:"[^"<>]*"|'[^'<>]*'|[^ \n"'<>=/&]+))*) ?(/?)>|([^<>]+)|(.)""", re.S)
 WHOLE = re.compile('<body>(.*)</body>', re.S)
+XML_NAME = '[A-Za-z_][A-Za-z0-9_.-]*(?::[A-Za-z_][A-Za-z0-9_.-]*)?'
+XML_PIECE = re.compile(r"""<(/?)(%s)((?:[ \n]+%s="[^"<>]*")*)(/?)>|([^<>]+)|(.)""" % (XML_NAME, XML_NAME), re.S)
+XML_ATTRIBUTE = re.compile('(%s)="([^"]*)"' % XML_NAME)
+XML_NAMED = {'&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#13;': '\r', '&#10;': '\n', '&#9;': '\t'}
+OF_NAMES = re.compile(r"//\*\[(local-name\(\)='[A-Za-z]+'(?: or local-name\(\)='[A-Za-z]+')*)\]")
 ATTRIBUTE = re.compile(r"""([a-z-]+)=(?:"([^"]*)"|'([^']*)'|([^ \n"']+))""")
 
 
 class QName:
-    def __init__(self, namespace, tag):
-        self.text = '{%s}%s' % (namespace, tag)
+    def __init__(self, namespace, tag=None):
+        if tag is None:
+            # Of an element.
+            self.text = namespace.tag
+        else:
+            self.text = '{%s}%s' % (namespace, tag)
+
+    @property
+    def localname(self):
+        return self.text.split('}')[-1]
+
+
+class Pictures:
+    """The text of a message as Odoo looks through it for the pictures that are files of
+    the message. One that has such a picture is refused, so there is none."""
+
+    def __init__(self, text):
+        if 'cid:' in text or 'data-filename' in text:
+            refused('a message with a picture that is a file of it')
+
+    def iter(self, tag):
+        return []
+
+    def xpath(self, path):
+        refused('%s in a message' % path)
 
 
 class Element:
@@ -44,6 +73,22 @@ class Element:
 
     def append(self, element):
         self.children.append(element)
+
+    def insert(self, at, element):
+        self.children.insert(at, element)
+
+    def index(self, element):
+        for at, child in enumerate(self.children):
+            if child is element:
+                return at
+        raise ValueError('Element is not a child of this node.')
+
+    def remove(self, element):
+        self.children.pop(self.index(element))
+
+    def __iter__(self):
+        # What is taken out meanwhile ends nothing.
+        return iter(list(self.children))
 
     def __len__(self):
         return len(self.children)
@@ -66,6 +111,9 @@ class Element:
         return [element for element in self.below() if element.tag == path[3:]]
 
     def xpath(self, path):
+        if by_name := OF_NAMES.fullmatch(path):
+            names = re.findall("'([A-Za-z]+)'", by_name[1])
+            return [element for element in self.iter() if element.tag.split('}')[-1] in names]
         # Only what is asked of a whole document.
         if path != '//body' or self.tag != 'html':
             refused('the path %s' % path)
@@ -112,7 +160,67 @@ def _fits(tag, parent, opened):
     return parent == 'body' or parent in BLOCKS
 
 
+def _xml_said(written):
+    def named(found):
+        if found[0] not in XML_NAMED:
+            refused('the entity %s' % found[0])
+        return XML_NAMED[found[0]]
+
+    return re.sub('&[#a-zA-Z0-9]*;?', named, written)
+
+
+def _xml_name(name, nsmap, attribute=False):
+    prefix, _colon, local = name.rpartition(':')
+    if not prefix:
+        return name if attribute or None not in nsmap else '{%s}%s' % (nsmap[None], name)
+    if prefix not in nsmap:
+        refused('a prefix without a namespace: %s' % prefix)
+    return '{%s}%s' % (nsmap[prefix], local)
+
+
+def _from_xml(text):
+    """A document as `tostring` writes it: with all namespaces at its root."""
+    text = text.removeprefix("<?xml version='1.0' encoding='UTF-8'?>").strip(BLANKS)
+    root, opened, nsmap = None, [], {}
+    for found in XML_PIECE.finditer(text):
+        ends, tag, attributes, alone, words, other = found.groups()
+        if other or root is not None and not opened:
+            refused('XML of another kind')
+        if words:
+            if root is None:
+                refused('XML of another kind')
+            _put(opened[-1], _xml_said(words))
+            continue
+        if ends:
+            if not opened or attributes or alone or opened[-1].tag != _xml_name(tag, nsmap):
+                refused('XML of another kind')
+            opened.pop()
+            continue
+        given = XML_ATTRIBUTE.findall(attributes)
+        if root is None:
+            for name, value in given:
+                if name == 'xmlns' or name.startswith('xmlns:'):
+                    nsmap[name[6:] or None] = _xml_said(value)
+            given = [(name, value) for name, value in given if name != 'xmlns' and not name.startswith('xmlns:')]
+        elif any(name == 'xmlns' or name.startswith('xmlns:') for name, value in given):
+            refused('an element with namespaces of its own')
+        element = Element(_xml_name(tag, nsmap), nsmap)
+        for name, value in given:
+            element.set(_xml_name(name, nsmap, attribute=True), _xml_said(value))
+        if root is None:
+            root = element
+        else:
+            opened[-1].append(element)
+        if not alone:
+            opened.append(element)
+    if root is None or opened:
+        refused('XML of another kind')
+    return root
+
+
 def fromstring(text, parser=None):
+    if parser is None:
+        return _from_xml(text.decode() if isinstance(text, bytes) else text)
     if not isinstance(parser, HTMLParser):
         refused('XML is not read')
     root, body = Element('html'), Element('body')

@@ -1780,6 +1780,36 @@ fn who_wrote_a_record_is_written_with_it() {
     assert!(asked.statements.borrow().len() > asks);
 }
 
+/// What got another value and then the first one again is written by the session,
+/// as a method does that computes a field in two steps.
+#[test]
+fn a_value_that_comes_back_is_a_change() {
+    let (asked, store, ctx) = open();
+    ops::getitem(&ctx, &docs(&[1]), &Value::str("code")).unwrap();
+    let give = |code: &str| {
+        let given = dict("code", Value::str(code));
+        store.set(&ctx, "doc", 1, &given, &store.env()).unwrap();
+        store.flush_all(&ctx, &store.env()).unwrap();
+    };
+    // The one that it has is none.
+    give("old");
+    let changes = || {
+        let all = asked.statements.borrow();
+        let changes = all.iter().filter(|sql| sql.starts_with("UPDATE doc"));
+        changes.count()
+    };
+    assert_eq!(changes(), 0);
+    for code in ["new", "old"] {
+        let given = dict("code", Value::str(code));
+        store.set(&ctx, "doc", 1, &given, &store.env()).unwrap();
+    }
+    store.flush_all(&ctx, &store.env()).unwrap();
+    assert_eq!(changes(), 1);
+    // It is noted once.
+    give("old");
+    assert_eq!(changes(), 1);
+}
+
 /// An addon is installed when the database says so, which it is asked once.
 #[test]
 fn the_database_says_which_addons_it_has() {

@@ -150,14 +150,14 @@ database with 17 such moves, for 123 methods:
 
 | Calls | The same | Not here (`unsupported`) | Another meaning in that database | Differences |
 |---|---|---|---|---|
-| 2,500 | 2,466 | 34 | 0 | 0 |
+| 2,500 | 2,449 | 51 | 0 | 0 |
 
-121 methods are the same on every move, those among them that open a view, a
-wizard or a report, and the link for paying in the portal with its signature. The
-34 calls are of two methods, and Odoo raises in both: the QR code of that link,
+119 methods are the same on every move, those among them that open a view, a
+wizard or a report, and the link for paying in the portal with its signature. Of the
+51 calls 34 are of two methods, and Odoo raises in both: the QR code of that link,
 for want of a library that `reportlab` draws with (17), and `_auto_init`, which
-makes the schema when a module is loaded (17). A
-PDF is refused in Odoo's words for a server without `wkhtmltopdf`.
+makes the schema when a module is loaded (17). The others print (17): the logo is in the
+filestore, which this comparison does not have. `send_parity.sh` below has it.
 
 Which buttons the head of a move's form has is Odoo's view:
 `scripts/oracle/export_buttons.py` writes its conditions, groups, contexts and
@@ -176,8 +176,10 @@ conditions, and was compared by eye only.
 fills in the window of a payment as Odoo's web client does, one change after the
 other, and presses the button of this method there. That of a credit note opens with
 `action_reverse` and has `refund_moves` and `modify_moves`. `edit_parity.sh` fills in
-both with `EDIT_BUTTONS=1`. `window_parity.sh` compares what each `onchange` of these
-windows gives, for every move of a database: 2,913 calls on three of them, all the same.
+both with `EDIT_BUTTONS=1`. That of an invoice that is sent opens with
+`action_invoice_sent` and has `action_send_and_print`. `window_parity.sh` compares what each `onchange` of these
+windows gives, for every move of a database: of 4,145 calls on three of them 4,105 are the same, and 40 are of French companies,
+which are not here ([WEB.md](WEB.md)).
 
 `onchange` is what a form asks when somebody changes a field: 205 calls, on
 moves of every type and on forms for a new one. A line changes, is added or goes,
@@ -205,8 +207,8 @@ it came in.
 an invoice is about to be sent. `od-edit` asks nobody: it stops with the name of
 the server, or with `--offline` goes on as Odoo does where there is no network,
 which then takes the partner for one that is not on it. The comparisons run that
-way on both sides. What is not compared is an answer of that server, and a
-company that is registered there is refused (`refused.tsv`).
+way on both sides. What is not compared is an answer of that server. A company that is
+registered there is refused, and so is one that only tries it out (`refused.tsv`).
 
 The document of a move is Odoo's as well. Odoo makes Python of a QWeb template;
 `scripts/oracle/export_templates.py` writes that down (`harvest/qweb`), and it is
@@ -257,7 +259,7 @@ are read as they stand, so that these can be changed.
 With `DOCUMENT_MAILS=1` `document_parity.sh` compares them, for each move with
 what `account.move.send` asks, and then each template in each language: of 1,956
 answers for 202 moves in 93 languages 1,954 are the same, and two are those that
-neither can render. No mail is sent here.
+neither can render.
 
 The form that sends a mail keeps its text as Odoo's cleaning leaves it. What the
 templates make is known, so nothing here reads HTML at large: `body.rs` takes a
@@ -265,7 +267,25 @@ templates make is known, so nothing here reads HTML at large: `body.rs` takes a
 that as Odoo keeps it. Any other text is an error.
 `tests/fixtures/bodies.ndjson` has Odoo's answers for the texts of the templates
 and for 3,000 that were put together by chance. Of those it takes some and
-refuses the others, and takes none for something else.
+refuses the others, and takes none for something else. The message that the text is sent
+as cleans it once more, and writes it as HTML: that is there and compared likewise.
+
+An invoice is sent as Odoo does it, but for the last step. Its PDF is made and kept as
+`invoice_pdf_report_file`, and the electronic invoice as `ubl_cii_xml_file`. With Factur-X
+that is in the PDF too, which is PDF/A-3 then and says so in the words of Odoo's template.
+`crates/od-invoice/src/files.rs` has what Odoo asks Python, `wkhtmltopdf` and PyPDF2 for:
+to print, to put a file into a PDF, to read which are in it, sums, and the filestore.
+Then the message is in the chatter, and the mail in Odoo's queue (`mail.mail`, `outgoing`)
+with its layout, its files and who gets it. A letter is in the queue of `snailmail`. Whoever
+sends takes it from there: `od-edit` sends nothing.
+
+`scripts/oracle/send_parity.sh <database> <its filestore>` sends every posted invoice in
+Odoo and with `od-edit`, some twice, after changes in the window; some are then reset to a
+draft, which takes the PDF off them, and deleted. Compared are all tables, the text of each
+electronic invoice, and of each PDF which files are in it and what it says of itself. How it
+looks is another thing: Odoo's side does not print there. No mail leaves on either side.
+In seven runs on three databases, with companies of 14 countries, 312,201 rows were compared
+and none differs.
 
 The electronic invoice of a move is made in the nine formats of
 `account_edi_ubl_cii`: UBL 2.0 and 2.1, Peppol BIS 3, NLCIUS, XRechnung, A-NZ, SG,
@@ -283,8 +303,7 @@ customers in 25 countries (`xml_seed.py`), with and without numbers, addresses a
 accounts, with taxes of every category, discounts, rounding and early payment. 1,899
 electronic invoices of 211 moves are the same to the byte, and so is what is found
 missing in them, and for each move the file that a user downloads, with its name. No company of these is a German one, which Odoo's addon for Germany
-has more to say of. The PDF that Factur-X is put into is not made here, and nothing
-is sent.
+has more to say of.
 
 One seed writes notes (`EDIT_NOTES` in `edit_odoo.py`): Odoo is sent the HTML of
 each document as an editor would send it, `od-edit` the document. 89 notes are

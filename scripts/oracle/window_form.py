@@ -1,10 +1,11 @@
-# How the web client fills in the windows in which Odoo asks how a move is paid and how
-# it is reversed. Run by window_odoo.py and press.py, whose names it uses.
+# How the web client fills in the windows in which Odoo asks how a move is paid, how it
+# is reversed and how an invoice is sent. Run by window_odoo.py, press.py and
+# send_odoo.py, whose names it uses.
 import ast
 
 from odoo.tools.safe_eval import safe_eval
 
-REGISTER, REVERSAL = "account.payment.register", "account.move.reversal"
+REGISTER, REVERSAL, SENDING = "account.payment.register", "account.move.reversal", "account.move.send.wizard"
 
 
 def of_payment(form, held):
@@ -34,6 +35,26 @@ def of_reversal(form, held):
     yield {"date": rng.choice(["2024-02-01", "2024-05-20", "2026-12-01", "2027-06-01"])}
     if held.get("available_journal_ids"):
         yield {"journal_id": rng.choice(held["available_journal_ids"])}
+
+
+def of_sending(form, held):
+    """ What somebody may change in the window of an invoice that is sent. """
+    ways = held["sending_method_checkboxes"]
+    if ways:
+        way = rng.choice(list(ways))
+        yield {"sending_method_checkboxes": {**ways, way: {**ways[way], "checked": not ways[way]["checked"]}}}
+    yield {"subject": rng.choice(["Your invoice", "Ihre Rechnung & <mehr>", "é €"])}
+    customer = form.env["account.move"].browse(state(held)["move_id"]).commercial_partner_id
+    known = sorted({*held.get("mail_partner_ids", []), *form.env["res.partner"].search([("id", "child_of", customer.id), ("email", "!=", False)]).ids})
+    if known:
+        yield {"mail_partner_ids": sorted(rng.sample(known, rng.randint(1, len(known))))}
+    if held.get("available_pdf_report_ids"):
+        yield {"pdf_report_id": rng.choice(held["available_pdf_report_ids"])}
+
+
+def as_step(change):
+    """ A change as od-edit takes it: of boxes those that are ticked. """
+    return {k: [key for key, of in v.items() if of["checked"]] if k.endswith("_checkboxes") else v for k, v in change.items()}
 
 
 class Window:
@@ -80,7 +101,9 @@ class Window:
 
     def values(self, held):
         """ What the conditions of the view are about. """
-        return dict.fromkeys(self.spec, False) | {k: v or False for k, v in state(held).items()}
+        values = dict.fromkeys(self.spec, False) | {k: v or False for k, v in state(held).items()}
+        # The client finds nothing in what is no list.
+        return {k: v or [] if self.kind(k) == "json" else v for k, v in values.items()}
 
     def fixed(self, held):
         """ The fields that nobody can change now. """
@@ -122,7 +145,7 @@ class Window:
                 break
             seldom = [change for change in some if set(change) <= set(self.late)]
             change = rng.choice(seldom if seldom and rng.random() < 0.7 else some)
-            filled["steps"].append(change)
+            filled["steps"].append(as_step(change))
             held.update(change)
             held = self.applied(held, form.onchange(self.sent(held), list(change), self.spec).get("value", {}))
         filled["does"] = rng.choice(self.buttons(held))
@@ -145,4 +168,5 @@ WINDOWS = {
     # What becomes of a difference is asked only when there is one.
     REGISTER: Window(REGISTER, "account.view_account_payment_register_form", of_payment, ("payment_difference_handling", "writeoff_account_id", "writeoff_label")),
     REVERSAL: Window(REVERSAL, "account.view_account_move_reversal", of_reversal),
+    SENDING: Window(SENDING, "account.account_move_send_wizard_form", of_sending),
 }

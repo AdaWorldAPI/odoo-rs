@@ -4,7 +4,8 @@ usage: bodies.py <odoo checkout> <what mail_odoo.py asked> <what it got>     (st
 
 First the texts that Odoo's templates make for the moves of a database, one of
 each shape and language, then texts put together of the same pieces by chance.
-Each line has a text and what Odoo's cleaning leaves of it.
+Each line has a text, what Odoo's cleaning leaves of it in the form, and what the message
+keeps that it is sent as.
 """
 import json
 import random
@@ -19,10 +20,14 @@ from odoo.tools.mail import html_sanitize  # noqa: E402
 
 # What `sanitize="email_outgoing"` stands for, which the field has.
 OUTGOING = {"sanitize_tags": False, "sanitize_attributes": False, "sanitize_conditional_comments": False, "output_method": "xml"}
+# A field for HTML cleans all of it, as that of a message does. What html_sanitize() does
+# without being told is less.
+MESSAGE = {"sanitize_attributes": True, "sanitize_style": True}
 
 
 def write(text):
-    print(json.dumps([text, str(html_sanitize(text, silent=False, **OUTGOING))], ensure_ascii=False))
+    kept = str(html_sanitize(text, silent=False, **OUTGOING))
+    print(json.dumps([text, kept, str(html_sanitize(kept, silent=False, **MESSAGE))], ensure_ascii=False))
 
 
 seen = set()

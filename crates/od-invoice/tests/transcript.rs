@@ -35,6 +35,7 @@ fn again(step: &Json) -> (String, usize) {
         near: None,
         kept: None,
         offline: false,
+        sends: true,
     };
     let replay = Rc::new(Replay::new(step["asked"].as_array().unwrap()).unwrap());
     let database: Rc<dyn Database> = Rc::<Replay>::clone(&replay);

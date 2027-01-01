@@ -14,7 +14,7 @@ use crate::behaviour::at;
 use crate::buttons::{self, Button};
 use crate::lines::{self, Tab};
 use crate::menus::{self, Menu};
-use crate::print::{self, Paper};
+use crate::print;
 use crate::{within, Context, Done, Session, MOVE};
 
 /// Odoo's report of an invoice.
@@ -331,19 +331,7 @@ pub fn printed(
         };
         let html = text(parts.first().unwrap_or(&Value::None))?;
         let format = session.call(&report, "get_paperformat", Args::new())?;
-        let mm = |field: &'static str| match ops::attr(&session.ctx, &format, field)? {
-            Value::Int(n) => Ok(n as f64),
-            Value::Float(n) => Ok(n),
-            other => Err(unexpected(field, &other)),
-        };
-        let paper = Paper {
-            width: mm("print_page_width")?,
-            height: mm("print_page_height")?,
-            top: mm("margin_top")?,
-            right: mm("margin_right")?,
-            bottom: mm("margin_bottom")?,
-            left: mm("margin_left")?,
-        };
+        let paper = crate::files::paper(&session.ctx, &format)?;
         let (method, asked) = if proforma {
             ("_get_invoice_proforma_pdf_report_filename", Args::new())
         } else {

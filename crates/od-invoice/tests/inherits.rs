@@ -28,7 +28,7 @@ fn the_registry_says_what_the_classes_do() {
         same += 1;
         adding += usize::from(known.truthy());
     }
-    assert!(same > 80 && adding == 4, "{adding} of {same}");
+    assert!(same > 80 && adding == 5, "{adding} of {same}");
     let other = store.model_attr("ir.attachment", "_inherits");
     assert!(!other.expect("it is known").truthy());
     assert!(store.model_attr("no.model", "_inherits").is_none());

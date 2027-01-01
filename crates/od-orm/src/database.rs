@@ -162,6 +162,22 @@ pub trait Database {
     fn file(&self, _name: &str) -> Result<Option<String>, Failure> {
         Ok(None)
     }
+
+    /// Whether Odoo's filestore is known.
+    fn has_files(&self) -> bool {
+        false
+    }
+
+    /// Put a file with these contents into Odoo's filestore. `None` says that nothing
+    /// has it any more, and Odoo's cleaning takes it away unless something has it again.
+    /// A file does not go when the transaction is taken back: Odoo's cleaning is told of
+    /// a new one too.
+    fn keep(&self, name: &str, _contents: Option<&[u8]>) -> Result<(), Failure> {
+        Err(Failure {
+            state: String::new(),
+            message: format!("no filestore is given for {name}"),
+        })
+    }
 }
 
 impl From<Failure> for Exc {

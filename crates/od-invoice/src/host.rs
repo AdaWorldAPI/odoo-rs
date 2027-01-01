@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use od_orm::{Answer, Function, Store};
-use ruff_python_polyfill::{format, iter, ops, Args, Ctx, Exc, Records, Value, R};
+use ruff_python_polyfill::{builtins, format, iter, ops, Args, Ctx, Dict, Exc, Records, Value, R};
+
+use crate::files;
 
 /// The note, by partner, of how often its rank rises.
 pub(crate) const RANKS: [&str; 2] = ["customer_rank", "supplier_rank"];
@@ -18,28 +20,9 @@ fn of_nothing(_: &Store, _: &Ctx, records: &Records, _: Args) -> R {
     Err(Exc::not_lowered(format!("a change of {}", records.model)))
 }
 
-fn given<'a>(args: &'a Args, at: usize, name: &str) -> Option<&'a Value> {
+pub(crate) fn given<'a>(args: &'a Args, at: usize, name: &str) -> Option<&'a Value> {
     let named = args.kw.iter().find(|(n, _)| &**n == name);
     args.pos.get(at).or(named.map(|(_, v)| v))
-}
-
-fn first(store: &Store, sql: &str, parameters: Vec<Value>) -> R<Option<Value>> {
-    let rows = store.ask(sql, &Value::list(parameters))?;
-    Ok(rows
-        .into_iter()
-        .next()
-        .and_then(|row| row.into_iter().next()))
-}
-
-/// The files that go with a reset invoice.
-fn no_files(store: &Store, _: &Ctx, moves: &Records, _: Args) -> R {
-    let ids = Value::list(moves.ids.iter().map(|id| Value::Int(*id)).collect());
-    let sql = "SELECT 1 FROM ir_attachment WHERE res_model = 'account.move' AND res_id = ANY(%s)
-                  AND res_field = 'invoice_pdf_report_file' LIMIT 1";
-    match first(store, sql, vec![ids])? {
-        None => Ok(Value::None),
-        Some(_) => Err(Exc::not_lowered("an invoice with its PDF")),
-    }
 }
 
 /// `res.partner._increase_rank(field, n)`, which Odoo does after its
@@ -146,19 +129,68 @@ fn grouped(_: &Store, ctx: &Ctx, records: &Records, args: Args) -> R {
     Ok(Value::list(rows))
 }
 
+/// `res.partner._bus_send(type, message)`: Odoo writes down what it tells the browsers of
+/// a partner, and they are told when they next ask. To wake them it has its own server.
+fn tell_browsers(store: &Store, ctx: &Ctx, of: &Records, args: Args) -> R {
+    let [kind, message] = &*args.pos else {
+        return Err(Exc::not_lowered("what a browser is told"));
+    };
+    if &*of.model != "res.partner" || !args.kw.is_empty() {
+        return Err(Exc::not_lowered(format!("{}._bus_send()", of.model)));
+    }
+    let mut said = Dict::default();
+    said.insert(Value::str("type"), kind.clone())?;
+    said.insert(Value::str("payload"), message.clone())?;
+    let parts = Value::tuple(vec![Value::str(","), Value::str(":")]);
+    let said = Args::new().pos(Value::dict(said)).kw("separators", parts);
+    let said = builtins::call(ctx, "json.dumps", said)?;
+    let sql = "INSERT INTO bus_bus (channel, message, create_uid, write_uid, create_date, write_date)
+               SELECT format('[%%s,\"res.partner\",%%s]', to_json(current_database()::text), id), %s, %s, %s,
+                      now() AT TIME ZONE 'UTC', now() AT TIME ZONE 'UTC' FROM unnest(%s) id RETURNING id";
+    let user = ops::attr(ctx, &Value::Env(Rc::clone(&of.env)), "uid")?;
+    let ids = Value::list(of.ids.iter().map(|id| Value::Int(*id)).collect());
+    store.ask(sql, &Value::list(vec![said, user.clone(), user, ids]))?;
+    Ok(Value::None)
+}
+
+/// What the company of a session has set for new records.
+fn of_company(ctx: &Ctx, records: &Records, field: &'static str) -> R {
+    let company = ops::attr(ctx, &Value::Env(Rc::clone(&records.env)), "company")?;
+    ops::attr(ctx, &company, field)
+}
+
 /// The answers, by method.
 pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     [
         ("_read_group", grouped as Answer),
         ("_increase_rank", raise_rank),
-        ("_detach_attachments", no_files),
         ("_get_asset_links", crate::qweb::asset_links),
         ("_get_error_info", crate::qweb::failed),
         ("_generate_code", crate::qweb::forbidden),
-        // Not installed, as far as this goes: what Odoo says then is its own.
-        ("get_wkhtmltopdf_state", |_, _, _, _| {
-            Ok(Value::str("install"))
+        ("get_wkhtmltopdf_state", |_, _, _, _| Ok(Value::str("ok"))),
+        ("default ir.attachment.company_id", |_, ctx, records, _| {
+            ops::attr(ctx, &Value::Env(Rc::clone(&records.env)), "company")
         }),
+        ("default snailmail.letter.color", |_, ctx, records, _| {
+            of_company(ctx, records, "snailmail_color")
+        }),
+        ("default snailmail.letter.cover", |_, ctx, records, _| {
+            of_company(ctx, records, "snailmail_cover")
+        }),
+        ("default snailmail.letter.duplex", |_, ctx, records, _| {
+            of_company(ctx, records, "snailmail_duplex")
+        }),
+        ("_prepare_html", files::whole),
+        ("_run_wkhtmltopdf", files::printed),
+        ("_compute_checksum", files::checksum),
+        ("_storage", files::storage),
+        ("_get_path", files::path),
+        ("_file_read", files::read),
+        ("_file_write", files::write),
+        ("_file_delete", files::delete),
+        // It stays in Odoo's queue, from which whoever sends takes it.
+        ("send_after_commit", |_, _, _, _| Ok(Value::None)),
+        ("_bus_send", tell_browsers),
         ("_synchronize_from_moves", of_nothing),
         ("action_undo_reconciliation", of_nothing),
         ("clear_cache", |store, ctx, _, args| {
@@ -433,6 +465,12 @@ pub(crate) fn functions(offline: bool) -> BTreeMap<&'static str, Function> {
             crate::mail::message_id,
         ),
         ("uuid.uuid4", uuid),
+        ("odoo_rs.pdf_with", files::with),
+        ("odoo_rs.pdf_files", files::within),
+        ("mimetypes.guess_type", files::kind_by_name),
+        ("odoo.tools.mimetypes.guess_mimetype", files::kind),
+        ("base64.b64encode", files::encoded),
+        ("base64.b64decode", files::decoded),
     ]
     .into()
 }

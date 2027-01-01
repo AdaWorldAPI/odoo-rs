@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 
 use ferroreport::fonts::{FaceData, FontSet};
 use ferroreport::model::FontSpec;
+use ferroreport::pdf::{Attachment, PdfA};
 use ogar_doc_ir::area::{self, AreaMap};
 use ogar_doc_ir::layout::{
     Align, CellLayout, DocTheme, Line, Margins, Mm10, Orientation, PageFormat, PageFurniture, Pt10,
@@ -856,7 +857,7 @@ fn collect_rows<'a>(
 }
 
 /// Base64 to bytes.
-fn decoded(text: &str) -> Option<Vec<u8>> {
+pub(crate) fn decoded(text: &str) -> Option<Vec<u8>> {
     let mut out = Vec::with_capacity(text.len() / 4 * 3);
     let (mut bits, mut have) = (0u32, 0);
     for b in text.bytes().filter(|b| !b.is_ascii_whitespace()) {
@@ -1091,6 +1092,20 @@ fn tenths(mm: f64) -> Mm10 {
 /// What of the document cannot be printed: another layout, a picture that is not
 /// in it, or a letter that the font does not have.
 pub fn pdf(html: &str, paper: &Paper) -> Result<Vec<u8>, String> {
+    pdf_with(html, paper, Vec::new(), None)
+}
+
+/// The same with files in it, and written as PDF/A.
+///
+/// # Errors
+///
+/// As [`pdf`].
+pub(crate) fn pdf_with(
+    html: &str,
+    paper: &Paper,
+    files: Vec<Attachment>,
+    pdfa: Option<PdfA>,
+) -> Result<Vec<u8>, String> {
     let seen = observed(html, paper)?;
     let assets = |key: &str| {
         let (bytes, (width, height)) = seen.pictures.get(key)?;
@@ -1101,7 +1116,9 @@ pub fn pdf(html: &str, paper: &Paper) -> Result<Vec<u8>, String> {
         })
     };
     page_to_pdf(
-        &mut ferroreport::Renderer::new(),
+        &mut files
+            .into_iter()
+            .fold(ferroreport::Renderer::new().pdfa(pdfa), |r, f| r.attach(f)),
         &seen.page,
         &seen.map,
         &seen.theme,
@@ -1310,10 +1327,10 @@ fn observed(html: &str, paper: &Paper) -> Result<Observed, String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
 
-    const A4: Paper = Paper {
+    pub(crate) const A4: Paper = Paper {
         width: 210.0,
         height: 297.0,
         top: 45.0,
@@ -1325,7 +1342,7 @@ mod tests {
     const DOT: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==";
 
     /// A letter as Odoo's template makes one, with these rows of its table.
-    fn letter(rows: &str) -> String {
+    pub(crate) fn letter(rows: &str) -> String {
         format!(
             r#"<html><head><title>Not said</title></head><body><main>
 <div class="header din_page"><table class="company_header"><tr><td></td>

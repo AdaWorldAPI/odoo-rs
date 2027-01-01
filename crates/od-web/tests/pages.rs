@@ -335,6 +335,58 @@ fn a_file_is_named_by_the_report_of_the_journal() {
     thread.spawn(asked).unwrap().join().unwrap();
 }
 
+/// An invoice is sent as far as it goes without somebody who sends mails: the window does
+/// not offer one, the files are made and kept, and no mail is written.
+#[test]
+fn an_invoice_is_made_without_a_mail() {
+    use od_invoice::buttons::{press_on, Answer, Asks};
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    let asked = move || {
+        let mut client = postgres::Client::connect(&database, postgres::NoTls).unwrap();
+        let mut tx = client.transaction().unwrap();
+        let posted = "SELECT m.id FROM account_move m
+                       WHERE m.company_id = 1 AND m.state = 'posted' AND m.move_type = 'out_invoice'
+                         AND NOT EXISTS (SELECT FROM ir_attachment a
+                                          WHERE a.res_model = 'account.move' AND a.res_id = m.id)
+                       ORDER BY m.id LIMIT 1";
+        let id: i32 = tx.query_one(posted, &[]).unwrap().get(0);
+        let mails = "SELECT (SELECT count(*) FROM mail_mail) + (SELECT count(*) FROM mail_message
+                              WHERE message_type = 'comment')";
+        let before: i64 = tx.query_one(mails, &[]).unwrap().get(0);
+        let mut press = |answer| {
+            let done = press_on(&mut tx, reader(), id, "action_invoice_sent", answer);
+            done.unwrap_or_else(|e| panic!("{id}: {e:?}"))
+        };
+        let window = press(None).expect("it asks how").asks;
+        let Some(Asks::Wizard(window)) = window else {
+            panic!("{window:?}");
+        };
+        let ways = serde_json::json!(["email"]);
+        let offers = format!("{:?}", window.entries).contains("sending_method_checkboxes");
+        assert!(!offers, "nobody sends anything from here");
+        assert!(window.only_makes, "and the page says so");
+        let mail = vec![vec![("sending_method_checkboxes".to_owned(), ways)]];
+        assert!(window.can("action_send_and_print"));
+        press(Some(Answer::Do(Vec::new(), "action_send_and_print".into())));
+        let files = "SELECT count(*) FILTER (WHERE res_field = 'invoice_pdf_report_file'
+                                               AND db_datas LIKE '\\x255044462d'::bytea || '%')
+                       FROM ir_attachment WHERE res_model = 'account.move' AND res_id = $1";
+        let files: i64 = tx.query_one(files, &[&id]).unwrap().get(0);
+        assert_eq!(files, 1, "{id} has its PDF");
+        let after: i64 = tx.query_one(mails, &[]).unwrap().get(0);
+        assert_eq!(after, before);
+        // Nobody gets one by asking for what was not offered.
+        let answer = Answer::Do(mail, "action_send_and_print".into());
+        assert!(press_on(&mut tx, reader(), id, "action_invoice_sent", Some(answer)).is_err());
+        tx.rollback().unwrap();
+    };
+    let thread = std::thread::Builder::new().stack_size(od_invoice::warm::STACK);
+    thread.spawn(asked).unwrap().join().unwrap();
+}
+
 /// The administrator, who reads.
 fn reader() -> od_invoice::Context {
     od_invoice::Context {
@@ -342,6 +394,7 @@ fn reader() -> od_invoice::Context {
         today: ruff_python_polyfill::Date::parse("2026-12-30").unwrap(),
         python_minor: 12,
         offline: true,
+        sends: false,
         filestore: None,
         near: None,
         kept: None,

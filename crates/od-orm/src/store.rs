@@ -503,8 +503,6 @@ const NOT_KNOWN: &[&str] = &[
     "_toplevel",
     "default",
     "help",
-    "inherited_field",
-    "related_field",
     "string",
 ];
 
@@ -513,6 +511,23 @@ fn single(model: &str, id: i64, env: &Rc<Env>) -> Value {
 }
 
 impl Store {
+    /// The field that another one is related to, or only one that it inherits, or nothing.
+    fn field_behind(&self, model: &str, name: &str, inherited: bool) -> R {
+        let field = self.known(model, name)?;
+        let Some((last, path)) = field.related.split_last() else {
+            return Ok(Value::None);
+        };
+        if inherited && !field.is_inherited() {
+            return Ok(Value::None);
+        }
+        let mut of = model;
+        for step in path {
+            of = &self.known(of, step)?.comodel;
+        }
+        self.known(of, last)?;
+        Ok(Value::Field(Rc::new((of.into(), last.as_str().into()))))
+    }
+
     pub fn new(setup: Setup) -> Self {
         let models = setup.registry.models();
         let models = models.map(|model| (model.to_owned(), setup.registry.table(model)));
@@ -749,6 +764,21 @@ impl Store {
         let rows = self.with_live(|live| self.execute(live, sql, parameters))?;
         let value = |row: &Vec<crate::database::Cell>| row.iter().map(|c| c.value()).collect();
         rows.rows.iter().map(value).collect()
+    }
+
+    /// A file of Odoo's filestore in base64, as [`Database::file`] gives it.
+    pub fn file(&self, name: &str) -> R<Option<String>> {
+        self.with_live(|live| live.file(name))
+    }
+
+    /// Whether Odoo's filestore is known, as [`Database::has_files`] says.
+    pub fn has_files(&self) -> R<bool> {
+        self.with_live(|live| live.has_files())
+    }
+
+    /// Put a file into Odoo's filestore, as [`Database::keep`] does it.
+    pub fn keep_file(&self, name: &str, contents: Option<&[u8]>) -> R<()> {
+        self.with_live(|live| live.keep(name, contents))
     }
 
     /// What `sql` says of the fields of a model in the language of `env`: of each
@@ -2591,6 +2621,10 @@ impl Store {
         let (had, has) = (linked(before.as_ref()), linked(Some(&slot)));
         self.put_slot(model, id, name, slot);
         if !same {
+            let in_row = field.stored && !field.kind.ends_with("2many");
+            if let Some(live) = self.live().filter(|_| in_row && before.is_some()) {
+                live.changed(model, id);
+            }
             self.moves_between(ctx, (model, id), name, (&sides.0, &sides.1), env)?;
         }
         // The other side of a many2many that is in memory says the same, as
@@ -3637,6 +3671,19 @@ impl Host for Store {
         match attr {
             "name" => return Ok(Some(Value::str(name))),
             "model_name" => return Ok(Some(Value::str(model))),
+            "related_field" | "inherited_field" if name != "id" => {
+                return self
+                    .field_behind(model, name, attr == "inherited_field")
+                    .map(Some);
+            }
+            // The database has every field as it is declared, and its caption in English.
+            "string" if self.live().is_some() => {
+                let sql = "SELECT field_description ->> 'en_US' FROM ir_model_fields WHERE model = %s AND name = %s";
+                let given = Value::list(vec![Value::str(model), Value::str(name)]);
+                let said = self.ask(sql, &given)?;
+                let said = said.first().and_then(|row| row.first()).cloned();
+                return said.ok_or_else(unknown).map(Some);
+            }
             _ if NOT_KNOWN.contains(&attr) => return Err(unknown()),
             _ if name == "id" => return Ok(None),
             _ => {}
@@ -4489,7 +4536,7 @@ impl Store {
                     })?;
                     let gone = records.ids.iter();
                     gone.for_each(|id| self.unlink(&records.model, *id));
-                    self.delete(live, &records.model, &records.ids)?;
+                    self.delete(ctx, live, &records.model, &records.ids, &records.env)?;
                     return Ok(Value::Bool(true));
                 }
                 // A refusal comes before anything is gone.
