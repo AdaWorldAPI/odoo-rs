@@ -242,6 +242,22 @@ struct Link {
     address: String,
 }
 
+/// A filter.
+enum Narrow {
+    /// It leads to where it is the other way round.
+    One(Link),
+    Period(Periods),
+}
+
+/// A filter by a period.
+struct Periods {
+    /// What it is called, with what is chosen.
+    caption: String,
+    is_set: bool,
+    /// What can be taken, by groups. Each leads to where it is the other way round.
+    groups: Vec<Vec<Link>>,
+}
+
 struct Line {
     id: i32,
     href: String,
@@ -302,8 +318,8 @@ struct Halves<'a> {
     search: (&'a str, &'a str),
     /// What the form of the search sends besides.
     kept: Vec<(&'a str, String)>,
-    /// The filters by their groups. Each leads to where it is the other way round.
-    filters: Vec<Vec<Link>>,
+    /// The filters by their groups.
+    filters: Vec<Vec<Narrow>>,
     columns: Vec<Shown>,
     lines: Vec<Line>,
     before: Option<String>,
@@ -594,23 +610,40 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
     });
     let chosen = place.filters.as_deref();
     let all = open_menu.map_or(&[][..], |menu| &menu.filters);
-    let mut filters: Vec<(u64, Vec<Link>)> = Vec::new();
+    let mut filters: Vec<(u64, Vec<Narrow>)> = Vec::new();
     for filter in all {
-        let is_set = Menu::is_set(filter, chosen);
-        let others = all.iter().filter(|other| match other.name == filter.name {
-            true => !is_set,
-            false => Menu::is_set(other, chosen),
-        });
-        let to = Place {
+        let to = |period: &str| Place {
             page: 1,
             open: None,
-            filters: Some(others.map(|other| other.name.clone()).collect()),
+            filters: open_menu.map(|menu| menu.toggled(chosen, &filter.name, period)),
             ..place.clone()
         };
-        let link = link(to, &filter.caption, is_set);
+        let is_set = Menu::is_set(filter, chosen);
+        let narrow = match &filter.period {
+            None => Narrow::One(link(to(""), &filter.caption, is_set)),
+            Some(period) => {
+                let taken = Menu::chosen(filter, chosen);
+                let mut groups: Vec<(u64, Vec<Link>)> = Vec::new();
+                for of in &period.options {
+                    let link = link(to(&of.id), &of.caption, taken.contains(&&*of.id));
+                    match groups.last_mut() {
+                        Some((group, links)) if *group == of.group => links.push(link),
+                        _ => groups.push((of.group, vec![link])),
+                    }
+                }
+                Narrow::Period(Periods {
+                    caption: match is_set {
+                        true => format!("{}: {}", filter.caption, period.called(&taken)),
+                        false => filter.caption.clone(),
+                    },
+                    is_set,
+                    groups: groups.into_iter().map(|(_, links)| links).collect(),
+                })
+            }
+        };
         match filters.last_mut() {
-            Some((group, links)) if *group == filter.group => links.push(link),
-            _ => filters.push((filter.group, vec![link])),
+            Some((group, all)) if *group == filter.group => all.push(narrow),
+            _ => filters.push((filter.group, vec![narrow])),
         }
     }
     let mut kept = vec![("show", place.way.word.to_owned())];

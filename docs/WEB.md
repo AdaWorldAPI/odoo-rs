@@ -30,7 +30,16 @@ besides. Which moves a text finds is the domain that the view names for it, and 
 compiled ORM searches by it. A filter is there for the groups that see it, and only when
 the addon that its field is from is installed.
 
-Not here yet: filters by a period, to group lines, to search by one field, to choose
+A filter by a period offers the last three months, the quarters and the last three years.
+Several hold beside each other, a month or a quarter in each year that is chosen, and
+without a year none does. Which there are on a day, what they stand for, which year comes
+with a month, and how they are called in every language is what Odoo's web client says:
+`scripts/oracle/export_periods.py` runs it in a browser (`client.cjs`, with Playwright) and
+writes `harvest/views/periods.tsv`. The day is the one where the user is, by the time zone in
+their preferences. `menus_parity.sh` has the search of Odoo's client take the same clicks, and compares
+what is offered, chosen and found after each.
+
+Not here yet: to group lines, to search by one field, to choose
 other columns or another order, the buttons in a line, the pictures, activities, stars and counts
 that Odoo has in lines, the cards that it shows of contacts first, and that Odoo's client says of a
 due date how many days are left.

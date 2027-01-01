@@ -24,6 +24,7 @@ mod locale;
 mod mail;
 pub mod menus;
 pub mod note;
+pub mod periods;
 pub mod print;
 pub mod question;
 mod qweb;

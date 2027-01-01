@@ -12,7 +12,18 @@
 {%- for group in filters %}
 <span>
 {%- for filter in group %}
+{%- match filter %}
+{%- when Narrow::One with (filter) %}
 <a href="{{ filter.href }}"{% if filter.here %} aria-current="true"{% endif %}>{{ filter.caption }}</a>
+{%- when Narrow::Period with (filter) %}
+<details name="period"{% if filter.is_set %} class="set"{% endif %}><summary>{{ filter.caption }}</summary><div>
+{%- for group in filter.groups %}<p>
+{%- for period in group %}
+<a href="{{ period.href }}"{% if period.here %} aria-current="true"{% endif %}>{{ period.caption }}</a>
+{%- endfor %}
+</p>{%- endfor %}
+</div></details>
+{%- endmatch %}
 {%- endfor %}
 </span>
 {%- endfor %}

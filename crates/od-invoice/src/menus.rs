@@ -7,6 +7,7 @@
 use ruff_python_polyfill::{ops, Args, Dict, Exc, Host as _, Value, R};
 use serde_json::{json, Value as Json};
 
+use crate::periods::Period;
 use crate::{Session, MOVE};
 
 const SAID: &str = include_str!("../../../harvest/views/menus.tsv");
@@ -49,6 +50,10 @@ pub struct Filter {
     groups: Option<String>,
     /// The fields in it that another addon adds.
     needs: Vec<String>,
+    /// The field of a date, where it is one by a period.
+    date: Option<String>,
+    /// The periods that the user can take, of such a one.
+    pub period: Option<Period>,
 }
 
 /// A field that a list shows.
@@ -114,6 +119,8 @@ fn said(language: &str) -> R<Vec<Menu>> {
                 is_set: of[4].as_bool().ok_or_else(|| wrong("whether it is set"))?,
                 groups: of[5].as_str().map(str::to_owned),
                 needs: list(&of[6])?.iter().map(text).collect::<R<_>>()?,
+                date: of[7].as_str().map(str::to_owned),
+                period: None,
             })
         };
         Ok(Menu {
@@ -188,7 +195,39 @@ impl Menu {
     /// Whether a filter is set where somebody chose these, or else as the list begins.
     #[must_use]
     pub fn is_set(filter: &Filter, chosen: Option<&[String]>) -> bool {
-        chosen.map_or(filter.is_set, |chosen| chosen.contains(&filter.name))
+        match &filter.period {
+            Some(period) => !period.called(&Self::chosen(filter, chosen)).is_empty(),
+            None => chosen.map_or(filter.is_set, |chosen| chosen.contains(&filter.name)),
+        }
+    }
+
+    /// The periods that somebody chose of a filter. Each stands behind its name.
+    #[must_use]
+    pub fn chosen<'a>(filter: &Filter, chosen: Option<&'a [String]>) -> Vec<&'a str> {
+        let all = chosen.unwrap_or_default().iter();
+        let of = all.filter_map(|one| one.split_once(':'));
+        of.filter(|(name, _)| *name == filter.name)
+            .map(|(_, period)| period)
+            .collect()
+    }
+
+    /// What is chosen after a click on a filter, or on one of its periods.
+    #[must_use]
+    pub fn toggled(&self, chosen: Option<&[String]>, name: &str, period: &str) -> Vec<String> {
+        let mut all = Vec::new();
+        for filter in &self.filters {
+            let clicked = filter.name == name;
+            if let Some(of) = &filter.period {
+                let mut periods = Self::chosen(filter, chosen);
+                if clicked {
+                    periods = of.toggled(&periods, period);
+                }
+                all.extend(periods.iter().map(|one| format!("{}:{one}", filter.name)));
+            } else if Self::is_set(filter, chosen) != clicked {
+                all.push(filter.name.clone());
+            }
+        }
+        all
     }
 
     /// Which moves it finds with these filters and this text, as Odoo's client asks.
@@ -202,7 +241,13 @@ impl Menu {
         for (at, filter) in set.iter().enumerate() {
             if set[..at].iter().all(|other| other.group != filter.group) {
                 let group = set.iter().filter(|other| other.group == filter.group);
-                all.push(joined("|", group.map(|filter| filter.domain.clone())));
+                all.push(joined(
+                    "|",
+                    group.map(|filter| match &filter.period {
+                        Some(period) => period.domain(&Self::chosen(filter, chosen)),
+                        None => filter.domain.clone(),
+                    }),
+                ));
             }
         }
         if !text.is_empty() {
@@ -306,6 +351,7 @@ pub(crate) fn of_session(session: &Session) -> R<Vec<Menu>> {
         let any = Args::new().pos(Value::str(&**groups));
         ops::truth(&session.call(&user, "has_groups", any)?)
     };
+    let periods = Period::of_session(session)?;
     let mut all = Vec::new();
     for mut menu in said(&session.language())? {
         let mut here = true;
@@ -323,9 +369,10 @@ pub(crate) fn of_session(session: &Session) -> R<Vec<Menu>> {
         }
         menu.columns = columns;
         let mut filters = Vec::new();
-        for filter in menu.filters {
+        for mut filter in menu.filters {
             let known = |field: &String| session.store.field_type(&menu.model, field).is_some();
             if filter.needs.iter().all(known) && filter.groups.as_ref().map_or(Ok(true), sees)? {
+                filter.period = filter.date.as_deref().map(|field| periods.of(field));
                 filters.push(filter);
             }
         }
@@ -337,6 +384,8 @@ pub(crate) fn of_session(session: &Session) -> R<Vec<Menu>> {
 
 #[cfg(test)]
 mod tests {
+    use ruff_python_polyfill::Date;
+
     use super::*;
 
     /// Every language has the same lists, with captions of its own.
@@ -356,6 +405,38 @@ mod tests {
         assert_eq!(german[0].caption, "Ausgangsrechnungen");
         // One that Odoo has no texts in is in English.
         assert_eq!(said("xx_XX").unwrap(), english);
+    }
+
+    /// A click on a period leaves the other filters as they are, and holds besides them.
+    #[test]
+    fn a_period_is_chosen_beside_the_filters() {
+        let mut menu = said("en_US").unwrap().remove(0);
+        let day = Date::parse("2027-01-01").unwrap();
+        let periods = Period::on(day, "en_US").unwrap();
+        for filter in &mut menu.filters {
+            filter.period = filter.date.as_deref().map(|field| periods.of(field));
+        }
+        let begins = menu.finds(None, "", 7);
+        let chosen = menu.toggled(None, "invoice_date", "month-1");
+        assert_eq!(
+            chosen[chosen.len() - 2..],
+            ["invoice_date:month-1", "invoice_date:year-1"]
+        );
+        let of = |chosen: &[String]| {
+            let all = menu.filters.iter();
+            let all = all.filter(|filter| Menu::is_set(filter, Some(chosen)));
+            all.map(|filter| filter.name.clone()).collect::<Vec<_>>()
+        };
+        let set = menu.filters.iter().filter(|filter| filter.is_set);
+        let mut set: Vec<String> = set.map(|filter| filter.name.clone()).collect();
+        set.push("invoice_date".to_owned());
+        assert_eq!(of(&chosen), set);
+        let found = menu.finds(Some(&chosen), "", 7);
+        let last = json!({ "tuple": ["invoice_date", "<=", "2026-12-31"] });
+        assert_eq!(found.as_array().unwrap().last(), Some(&last));
+        // And without its year it is as it was.
+        let back = menu.toggled(Some(&chosen), "invoice_date", "year-1");
+        assert_eq!(menu.finds(Some(&back), "", 7), begins);
     }
 
     /// As Odoo's client joins them: one filter of each group, and the text besides.

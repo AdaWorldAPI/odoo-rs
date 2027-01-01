@@ -6,18 +6,22 @@
 # view for the context of the action, and the domain with the filters that it sets. Then
 # somebody chooses other filters, one and two at a time, and looks for texts, and opens
 # some of the moves, whose form has lines in its tabs, and some of the others, of which it
-# says what the whole form shows.
+# says what the whole form shows. What somebody chooses in a filter by a period is asked of
+# the client itself, in a browser (menus_client.mjs). ORACLE is the directory of this script.
 import ast
 import collections
 import json
 import math
+import os
+import subprocess
 from types import SimpleNamespace
 
 from lxml import etree
-from odoo import Command
+from dateutil.relativedelta import relativedelta
+from odoo import Command, fields
 from odoo.fields import Domain
 from odoo.tests.form import Form
-from odoo.tools import float_round, format_date, formatLang, html2plaintext
+from odoo.tools import date_utils, float_round, format_date, formatLang, html2plaintext
 from odoo.tools.translate import code_translations
 
 LINES = 30
@@ -239,6 +243,25 @@ def card(record, view):
     return {"parts": [part for part in parts if part[1]], "lists": [of for of in lists if of["lines"]], "buttons": buttons}
 
 
+def clicked(env, lists):
+    """ What the search of the client makes of clicks, and what is found after each. """
+    language = env["res.lang"]._lang_get(env.lang)
+    parameters = language.read(["name", "code", "direction", "date_format", "time_format", "grouping", "decimal_point", "thousands_sep", "week_start"])[0]
+    messages = [dict(message) for message in code_translations.get_web_translations("web", env.lang)["messages"]]
+    translations = {"hash": "x", "lang_parameters": {**parameters, "week_start": int(parameters["week_start"])}, "modules": {"web": {"messages": messages}}, "multi_lang": True}
+    session = {"user": {"lang": env.lang, "tz": env.context["tz"], "uid": env.uid}, "translations": translations, "given": [of["search_view"] for of in lists]}
+    # Odoo limits its own memory, which a browser would not get by with.
+    client = subprocess.run(["sh", "-c", 'ulimit -Sv unlimited && exec node "$@"', "node", f"{os.environ['ORACLE']}/client.cjs", os.getcwd(), f"{os.environ['ORACLE']}/menus_client.mjs"], input=json.dumps([session], default=str), capture_output=True, text=True, check=False)
+    assert client.returncode == 0, client.stderr
+    for of, ways in zip(lists, json.loads(client.stdout)[0]):
+        searched = of.pop("search_view")
+        moves = env[searched["model"]].with_context(**searched["context"])
+        for way in ways:
+            for step in way["steps"]:
+                step["found"] = moves.search(Domain(step.pop("domain")), limit=LINES).ids
+        of["ways"] = ways
+
+
 def of(user, company):
     env = user.env(user=user, context={"lang": user.lang, "tz": user.tz, "allowed_company_ids": [company]})
     visible, lists = env["ir.ui.menu"]._visible_menu_ids(), []
@@ -260,7 +283,9 @@ def of(user, company):
             for node in arch:
                 if node.tag == "separator":
                     groups.append([])
-                elif node.tag == "filter" and not node.get("date") and "group_by" not in (node.get("context") or "") and not eval(node.get("invisible") or "False", {"context": context}):
+                elif node.tag == "filter" and node.get("date"):
+                    named[node.get("name")] += 1
+                elif node.tag == "filter" and "group_by" not in (node.get("context") or "") and not eval(node.get("invisible") or "False", {"context": context}):
                     # Two can have one name.
                     named[node.get("name")] += 1
                     name = node.get("name") + f"-{named[node.get('name')]}" * (named[node.get("name")] > 1)
@@ -298,6 +323,7 @@ def of(user, company):
                 "filters": [[name, filters[name][0], name in begins] for name in filters],
                 "narrowed": [[chosen, text, moves.search(domain(chosen, text), limit=LINES).ids] for chosen, text in narrowed],
                 "opened": opened,
+                "search_view": {"model": model, "arch": views["views"]["search"]["arch"], "fields": names, "context": {**context}, "domain": ast.literal_eval(action.domain or "[]")},
                 "lines": [[move.id, *(shown(move, node.get("name"), node) for node in columns)] for move in found],
             })
         for child in env["ir.ui.menu"].search([("parent_id", "=", menu.id)]):
@@ -305,6 +331,7 @@ def of(user, company):
                 walk(child)
 
     walk(env.ref("account.menu_finance"))
+    clicked(env, lists)
     return lists
 
 
@@ -339,6 +366,17 @@ for kind in ("out_invoice", "in_invoice"):
             line(False, product_id=product.id, price_unit=99999.999999, quantity=3),
         ],
     })
+
+# Moves and payments on the first and the last days of months, as far back as a filter by
+# a period goes and one day more. Payments of one day are in the order of their names.
+now = fields.Date.today()
+edges = {date_utils.start_of(now, "month") - relativedelta(months=back) for back in (0, 1, 2, 3)}
+edges |= {now.replace(year=now.year - back, month=month, day=1) for back in (0, 1, 2) for month in (1, 4, 10)}
+for day in sorted(edges | {day - relativedelta(days=1) for day in edges}):
+    for kind in ("out_invoice", "in_invoice"):
+        env[MOVE].create({"move_type": kind, "partner_id": some.partner_id.id, "invoice_date": day, "date": day, "invoice_date_due": day, "company_id": company.id, "invoice_line_ids": [Command.create({"name": "am Rand", "price_unit": 1, "tax_ids": [Command.clear()]})]})
+    for way in ("inbound", "outbound"):
+        env["account.payment"].create({"name": f"{way} {day}", "payment_type": way, "partner_type": "customer" if way == "inbound" else "supplier", "partner_id": some.partner_id.id, "amount": 1, "date": day, "company_id": company.id})
 
 # Contacts of which much is known, whose names come first. What they may owe is asked.
 company.account_use_credit_limit = True
