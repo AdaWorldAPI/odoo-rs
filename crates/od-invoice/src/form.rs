@@ -67,7 +67,8 @@ struct Has {
 
 /// Where a field stands: its name, what hides it, what fixes it, what needs it, who sees
 /// it, its captions, each with what hides it, the number of its domain, and the field that
-/// says what it would be, or the kinds of a line that have nothing there.
+/// says what it would be, or the kinds of a line that have nothing there, or the condition
+/// for that.
 #[derive(Debug, Deserialize)]
 struct Stands(
     String,
@@ -1741,9 +1742,10 @@ impl Form<'_> {
             let tests = self.tests(level, Some(line))?;
             let mut cells = Vec::new();
             for (of, label) in &columns {
-                let none =
-                    of.7.as_array()
-                        .is_some_and(|all| all.iter().any(|kind| *kind == of_line));
+                let none = match &of.7 {
+                    Json::Array(kinds) => kinds.iter().any(|kind| *kind == of_line),
+                    condition => tests.hold(condition)?,
+                };
                 if none || (kind != Kind::Amounts && of.0 != "name") {
                     cells.push(None);
                     continue;

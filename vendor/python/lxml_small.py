@@ -144,6 +144,9 @@ class Line:
         self.name = name
 
     def addnext(self, line):
+        # After itself it stays where it is.
+        if line.name == self.name:
+            return
         names = self.address.names
         names.remove(line.name)
         names.insert(names.index(self.name) + 1, line.name)

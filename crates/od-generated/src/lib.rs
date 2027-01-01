@@ -73190,7 +73190,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.ui.view._form_context")
 }
 
-/// `ir.ui.view._form_context_of_partner`, harvest/views/res_partner_form.py:79-96
+/// `ir.ui.view._form_context_of_partner`, harvest/views/res_partner_form.py:85-102
 pub fn ir_ui_view___form_context_of_partner(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_form_context_of_partner", args);
@@ -73330,7 +73330,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.ui.view._form_domain")
 }
 
-/// `ir.ui.view._form_domain_of_partner`, harvest/views/res_partner_form.py:52-77
+/// `ir.ui.view._form_domain_of_partner`, harvest/views/res_partner_form.py:58-83
 pub fn ir_ui_view___form_domain_of_partner(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_form_domain_of_partner", args);
@@ -73418,7 +73418,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "ir.ui.view._form_domain_of_payment")
 }
 
-/// `ir.ui.view._form_of_address`, harvest/views/res_partner_form.py:44-50
+/// `ir.ui.view._form_of_address`, harvest/views/res_partner_form.py:44-56
 pub fn ir_ui_view___form_of_address(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_form_of_address", args);
@@ -73427,7 +73427,7 @@ let mut l_line = p.required("line")?;
 let mut l_partner = p.required("partner")?;
 let mut l_context = p.required("context")?;
 p.finish()?;
-return Ok(rt::Value::list(vec![rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c1 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c2 = rt::Value::str("contact"); rt::ops::eq(&c1, &c2)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("user_ids")))?))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b3 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("is_company")))?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::Bool({ let c4 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c5 = rt::Value::str("contact"); !rt::ops::eq(&c4, &c5)? }) } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c6 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c7 = rt::Value::str("delivery"); !rt::ops::eq(&c6, &c7)? })))?]));
+return Ok(rt::Value::list(vec![rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c1 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c2 = rt::Value::str("contact"); rt::ops::eq(&c1, &c2)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("user_ids")))?))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b3 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("is_company")))?; if rt::ops::truth(&b3)? { b3 } else { rt::Value::Bool({ let c4 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c5 = rt::Value::str("contact"); !rt::ops::eq(&c4, &c5)? }) } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool({ let c6 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c7 = rt::Value::str("delivery"); !rt::ops::eq(&c6, &c7)? })))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool(!(rt::ops::truth(&rt::ops::getitem(ctx, &rt::call::load(&l_line, "line")?, &rt::Value::str("name"))?)?))))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::ops::getitem(ctx, &rt::call::load(&l_line, "line")?, &rt::Value::str("name"))?))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("email")))?)?))))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("phone")))?)?))))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos({ let b8 = rt::Value::Bool(!(rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("function")))?)?)); if rt::ops::truth(&b8)? { b8 } else { rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("is_company")))? } }))?, rt::builtins::call(ctx, "bool", rt::Args::new().pos(rt::Value::Bool(!((({ let c9 = rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("type")))?; let c10 = rt::Value::str("contact"); !rt::ops::eq(&c9, &c10)? }) && (((rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("city")))?)?) || (rt::ops::truth(&rt::ops::call_method(ctx, &rt::call::load(&l_line, "line")?, n::_get, rt::Args::new().pos(rt::Value::str("country_id")))?)?))))))))?]));
 Ok(rt::Value::None)
     };
     rt::call::pending()?;
@@ -103383,7 +103383,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "collections.abc._check_methods")
 }
 
-/// `odoo_rs.lxml._address`, vendor/python/lxml_small.py:351-360
+/// `odoo_rs.lxml._address`, vendor/python/lxml_small.py:354-363
 pub fn odoo_rs_lxml___address(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_address", args);
@@ -103417,7 +103417,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._address")
 }
 
-/// `odoo_rs.lxml._escape`, vendor/python/lxml_small.py:304-305
+/// `odoo_rs.lxml._escape`, vendor/python/lxml_small.py:307-308
 pub fn odoo_rs_lxml___escape(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_escape", args);
@@ -103430,7 +103430,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._escape")
 }
 
-/// `odoo_rs.lxml._fits`, vendor/python/lxml_small.py:184-189
+/// `odoo_rs.lxml._fits`, vendor/python/lxml_small.py:187-192
 pub fn odoo_rs_lxml___fits(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_fits", args);
@@ -103451,7 +103451,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._fits")
 }
 
-/// `odoo_rs.lxml._from_xml`, vendor/python/lxml_small.py:210-247
+/// `odoo_rs.lxml._from_xml`, vendor/python/lxml_small.py:213-250
 pub fn odoo_rs_lxml___from_xml(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_from_xml", args);
@@ -103587,7 +103587,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._from_xml")
 }
 
-/// `odoo_rs.lxml._named`, vendor/python/lxml_small.py:312-320
+/// `odoo_rs.lxml._named`, vendor/python/lxml_small.py:315-323
 pub fn odoo_rs_lxml___named(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_named", args);
@@ -103630,7 +103630,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._named")
 }
 
-/// `odoo_rs.lxml._put`, vendor/python/lxml_small.py:175-181
+/// `odoo_rs.lxml._put`, vendor/python/lxml_small.py:178-184
 pub fn odoo_rs_lxml___put(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_put", args);
@@ -103656,7 +103656,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._put")
 }
 
-/// `odoo_rs.lxml._quoted`, vendor/python/lxml_small.py:308-309
+/// `odoo_rs.lxml._quoted`, vendor/python/lxml_small.py:311-312
 pub fn odoo_rs_lxml___quoted(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_quoted", args);
@@ -103669,7 +103669,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._quoted")
 }
 
-/// `odoo_rs.lxml._said`, vendor/python/lxml_small.py:163-172
+/// `odoo_rs.lxml._said`, vendor/python/lxml_small.py:166-175
 pub fn odoo_rs_lxml___said(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_said", args);
@@ -103698,7 +103698,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._said")
 }
 
-/// `odoo_rs.lxml._write`, vendor/python/lxml_small.py:323-343
+/// `odoo_rs.lxml._write`, vendor/python/lxml_small.py:326-346
 pub fn odoo_rs_lxml___write(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_write", args);
@@ -103766,7 +103766,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._write")
 }
 
-/// `odoo_rs.lxml._write_html`, vendor/python/lxml_small.py:363-382
+/// `odoo_rs.lxml._write_html`, vendor/python/lxml_small.py:366-385
 pub fn odoo_rs_lxml___write_html(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_write_html", args);
@@ -103817,7 +103817,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._write_html")
 }
 
-/// `odoo_rs.lxml._xml_name`, vendor/python/lxml_small.py:201-207
+/// `odoo_rs.lxml._xml_name`, vendor/python/lxml_small.py:204-210
 pub fn odoo_rs_lxml___xml_name(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_xml_name", args);
@@ -103851,7 +103851,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._xml_name")
 }
 
-/// `odoo_rs.lxml._xml_said`, vendor/python/lxml_small.py:192-198
+/// `odoo_rs.lxml._xml_said`, vendor/python/lxml_small.py:195-201
 pub fn odoo_rs_lxml___xml_said(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("_xml_said", args);
@@ -103877,7 +103877,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml._xml_said")
 }
 
-/// `odoo_rs.lxml.fromstring`, vendor/python/lxml_small.py:250-301
+/// `odoo_rs.lxml.fromstring`, vendor/python/lxml_small.py:253-304
 pub fn odoo_rs_lxml__fromstring(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("fromstring", args);
@@ -104021,7 +104021,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.fromstring")
 }
 
-/// `odoo_rs.lxml.tostring`, vendor/python/lxml_small.py:385-397
+/// `odoo_rs.lxml.tostring`, vendor/python/lxml_small.py:388-400
 pub fn odoo_rs_lxml__tostring(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("tostring", args);
@@ -154146,7 +154146,7 @@ pub fn odoo_rs_lxml__const_EMPTY(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.lxml.EMPTY", |ctx| Ok(rt::Value::set(rt::Set::collect(vec![rt::Value::str("br"), rt::Value::str("img")])?)))
 }
 
-/// `odoo_rs.lxml.HEX`, vendor/python/lxml_small.py:348-348
+/// `odoo_rs.lxml.HEX`, vendor/python/lxml_small.py:351-351
 pub fn odoo_rs_lxml__const_HEX(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.lxml.HEX", |ctx| Ok(rt::Value::str("0123456789ABCDEF")))
 }
@@ -154171,7 +154171,7 @@ pub fn odoo_rs_lxml__const_NAMED(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.lxml.NAMED", |ctx| Ok({ let mut d1 = rt::Dict::default(); d1.insert(rt::Value::str("&amp;"), rt::Value::str("&"))?; d1.insert(rt::Value::str("&lt;"), rt::Value::str("<"))?; d1.insert(rt::Value::str("&gt;"), rt::Value::str(">"))?; d1.insert(rt::Value::str("&quot;"), rt::Value::str("\""))?; d1.insert(rt::Value::str("&#34;"), rt::Value::str("\""))?; d1.insert(rt::Value::str("&#39;"), rt::Value::str("'"))?; d1.insert(rt::Value::str("&nbsp;"), rt::Value::str("\u{a0}"))?; d1.insert(rt::Value::str("&#160;"), rt::Value::str("\u{a0}"))?; rt::Value::dict(d1) }))
 }
 
-/// `odoo_rs.lxml.OF_ADDRESSES`, vendor/python/lxml_small.py:347-347
+/// `odoo_rs.lxml.OF_ADDRESSES`, vendor/python/lxml_small.py:350-350
 pub fn odoo_rs_lxml__const_OF_ADDRESSES(ctx: &rt::Ctx) -> rt::R {
     ctx.global("odoo_rs.lxml.OF_ADDRESSES", |ctx| Ok(rt::Value::str("-_.!~*'()\"#$%&+,/:;<=>?@[\\]^`{|}")))
 }
@@ -169620,7 +169620,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Element.xpath")
 }
 
-/// `odoo_rs.lxml.HTMLParser.__init__`, vendor/python/lxml_small.py:153-155
+/// `odoo_rs.lxml.HTMLParser.__init__`, vendor/python/lxml_small.py:156-158
 pub fn odoo_rs_lxml_HTMLParser____init__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("__init__", args);
@@ -169659,7 +169659,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.Line.__init__")
 }
 
-/// `odoo_rs.lxml.Line.addnext`, vendor/python/lxml_small.py:146-149
+/// `odoo_rs.lxml.Line.addnext`, vendor/python/lxml_small.py:146-152
 pub fn odoo_rs_lxml_Line__addnext(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("addnext", args);
@@ -169667,6 +169667,9 @@ let mut l_self = p.required("self")?;
 let mut l_line = p.required("line")?;
 p.finish()?;
 let mut l_names = rt::Value::Unbound;
+if { let c1 = rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, n::_name)?; let c2 = rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_name)?; rt::ops::eq(&c1, &c2)? } {
+return Ok(rt::Value::None);
+}
 l_names = rt::ops::attr(ctx, &rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_address)?, n::_names)?;
 rt::ops::call_method(ctx, &rt::call::load(&l_names, "names")?, n::_remove, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, n::_name)?))?;
 rt::ops::call_method(ctx, &rt::call::load(&l_names, "names")?, n::_insert, rt::Args::new().pos(rt::ops::binary(rt::ops::Op::Add, &rt::ops::call_method(ctx, &rt::call::load(&l_names, "names")?, n::_index, rt::Args::new().pos(rt::ops::attr(ctx, &rt::call::load(&l_self, "self")?, n::_name)?))?, &rt::Value::Int(1))?).pos(rt::ops::attr(ctx, &rt::call::load(&l_line, "line")?, n::_name)?))?;
@@ -169758,7 +169761,7 @@ Ok(rt::Value::None)
     rt::call::left(run(ctx, args), "odoo_rs.lxml.QName.localname")
 }
 
-/// `odoo_rs.lxml.XMLParser.__init__`, vendor/python/lxml_small.py:159-160
+/// `odoo_rs.lxml.XMLParser.__init__`, vendor/python/lxml_small.py:162-163
 pub fn odoo_rs_lxml_XMLParser____init__(ctx: &rt::Ctx, args: rt::Args) -> rt::R {
     let run = |ctx: &rt::Ctx, args: rt::Args| -> rt::R {
 let mut p = rt::Params::new("__init__", args);

@@ -1246,7 +1246,14 @@ impl Store {
             .into_iter()
             .filter(|other| *other == id || !live.see(model, *other, name))
             .collect();
-        let order = self.order(ctx, &field.comodel, env)?;
+        // What failed was not read: a later read orders them again.
+        let not_read = || {
+            for owner in &others {
+                live.unsee(model, *owner, name);
+            }
+        };
+        let order = self.order(ctx, &field.comodel, env);
+        let order = order.inspect_err(|_| not_read())?;
         let computed = |by: &str| {
             let by = self.0.registry.field(&field.comodel, by);
             by.is_some_and(|f| f.stored && !(f.compute.is_empty() && f.related.is_empty()))
@@ -1283,13 +1290,7 @@ impl Store {
             }
             Ok(())
         })();
-        // What failed was not read: a later read orders them again.
-        if ordered.is_err() {
-            for owner in &others {
-                live.unsee(model, *owner, name);
-            }
-        }
-        ordered
+        ordered.inspect_err(|_| not_read())
     }
 
     /// What a record that is not stored adds to: another such, with the values

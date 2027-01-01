@@ -157,6 +157,23 @@ def of_form(form, name, node):
     return ", ".join(one["display_name"] or "" for one in (read[name] if field.type != "many2one" else [read[name]] if read[name] else []))
 
 
+def of_cards(cards, lines):
+    """ What a card of each line says, as a table without the columns that are empty. """
+    cells = [cell for cell in cards.iterfind(".//templates//field") if cell.get("widget") not in WIDGETS]
+    texts = lines.fields_get(attributes=["string"])
+
+    def said(line, cell):
+        raw = {name: line[name].id if line._fields[name].type == "many2one" else line[name] for name in ("name", "type", "is_company", "function", "email", "phone", "city", "country_id")}
+        record = SimpleNamespace(**{name: SimpleNamespace(raw_value=value) for name, value in raw.items()})
+        around = [cell, *(up for up in cell.iterancestors() if cards in up.iterancestors())]
+        hidden = any(eval(node.get("invisible") or "False", {}, raw) for node in around)
+        return "" if hidden or not all(eval(node.get("t-if") or "True", {"record": record}) for node in around) else shown(line, cell.get("name"))
+
+    rows = [[said(line, cell) for cell in cells] for line in lines]
+    there = [at for at in range(len(cells)) if any(row[at] for row in rows)]
+    return {"columns": [texts[cells[at].get("name")]["string"] for at in there], "lines": [[row[at] for at in there] for row in rows]}
+
+
 def card(record, view):
     """ All that the form of a payment or a contact says and that is not empty: its head
     and its tabs, the lists in them, and its buttons. """
@@ -179,9 +196,7 @@ def card(record, view):
             elif child.get("widget") in WIDGETS or record._fields[name].type.startswith("properties"):
                 continue
             elif (cards := child.find("kanban")) is not None:
-                cells = [cell for cell in dict.fromkeys(cell.get("name") for cell in cards.iterfind(".//templates//field") if cell.get("widget") not in WIDGETS)]
-                texts = record[name].fields_get(attributes=["string"])
-                lists.append({"columns": [texts[cell]["string"] for cell in cells], "lines": [[shown(line, cell) for cell in cells] for line in record[name]]})
+                lists.append(of_cards(cards, record[name]))
             elif text := of_form(form, name, child):
                 found.append([child.get("string") or labels.get(name) or names[name]["string"], str(text)])
         return found

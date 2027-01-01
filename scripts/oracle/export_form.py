@@ -133,7 +133,11 @@ def of_company(model, name):
     """ The domain that a field has by itself. Odoo writes the company into some, which is
     the first of those that the client has. """
     said = []
-    for company in env["res.company"].search([], limit=2):
+    companies = env["res.company"].search([], limit=2)
+    if len(companies) < 2:
+        # Of one it is not clear what is its number. This is taken back with the rest.
+        companies += env["res.company"].create({"name": "Another one"})
+    for company in companies:
         domain = env[model].with_company(company).fields_get([name], ["domain"])[name]["domain"]
         domain = domain if isinstance(domain, str) else repr(domain)
         said.append((domain, re.sub(rf"(?<!\d){company.id}(?!\d)", "allowed_company_ids[0]", domain)))
@@ -204,11 +208,18 @@ def of_columns(listed, conditions, domains):
 
 
 def of_cards(kanban, conditions, domains):
-    """ The fields of a card as the columns of a list, each once. """
+    """ The fields of a card as the columns of a list, each once. Last is what leaves it out
+    of the card of a line: what hides it or what is around it, and what has to be so. """
     columns = {}
     for field in kanban.iterfind(".//templates//field"):
-        if field.get("widget") not in PICTURES and field.get("name") not in columns:
-            columns[field.get("name")] = [field.get("name"), None, True, None, [], [], domain_of(field, domains, conditions.of), []]
+        name = field.get("name")
+        if field.get("widget") in PICTURES:
+            continue
+        assert name not in columns, name
+        around = [node for node in (field, *field.iterancestors()) if kanban in node.iterancestors()]
+        needs = [re.sub(r"\brecord\.(\w+)\.raw_value\b", r"\1", node.get("t-if")) for node in around if node.get("t-if")]
+        hides = conditions.number([*(node.get("invisible") for node in around), *(f"not ({test})" for test in needs)])
+        columns[name] = [name, None, True, None, [], [], domain_of(field, domains, conditions.of), hides]
     return list(columns.values()), []
 
 

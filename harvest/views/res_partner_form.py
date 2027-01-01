@@ -47,6 +47,12 @@ class IrUiView(models.Model):
             bool(line.get('user_ids')),
             bool(line.get('is_company') or line.get('type') != 'contact'),
             bool(line.get('type') != 'delivery'),
+            bool(not line['name']),
+            bool(line['name']),
+            bool(not line.get('email')),
+            bool(not line.get('phone')),
+            bool(not line.get('function') or line.get('is_company')),
+            bool(not (line.get('type') != 'contact' and (line.get('city') or line.get('country_id')))),
         ]
 
     def _form_domain_of_partner(self, number, line, partner, context):

@@ -448,25 +448,29 @@ fn of_card(list: &od_invoice::form::Lines) -> Option<Tabbed<'_>> {
     if list.rows.is_empty() {
         return None;
     }
-    let numbers: Vec<bool> = list.columns.iter().map(is_number).collect();
+    let text = |row: &od_invoice::form::Row, at: usize| {
+        let cell = row.cells[at].as_ref();
+        cell.map_or(String::new(), |cell| cell.text.clone())
+    };
+    // A column of which no line has anything is not there.
+    let all = 0..list.columns.len();
+    let has = |at: &usize| list.rows.iter().any(|row| !text(row, *at).is_empty());
+    let there: Vec<usize> = all.filter(has).collect();
     let line = |row: &od_invoice::form::Row| {
-        let cells = row.cells.iter().zip(&numbers);
-        let cells = cells.map(|(cell, number)| Wide {
-            text: cell
-                .as_ref()
-                .map_or(String::new(), |cell| cell.text.clone()),
-            number: *number,
+        let cells = there.iter().map(|at| Wide {
+            text: text(row, *at),
+            number: is_number(&list.columns[*at]),
             span: 1,
         });
         ("", cells.collect())
     };
-    let column = |(label, number): (&Label, &bool)| Shown {
-        text: label.text.clone(),
-        number: *number,
+    let column = |at: &usize| Shown {
+        text: list.columns[*at].text.clone(),
+        number: is_number(&list.columns[*at]),
     };
     Some(Tabbed {
         caption: &list.caption,
-        columns: list.columns.iter().zip(&numbers).map(column).collect(),
+        columns: there.iter().map(column).collect(),
         lines: list.rows.iter().map(line).collect(),
         sums: Vec::new(),
         totals: &[],

@@ -212,7 +212,7 @@ harvest/views/account_move_send_wizard.py	50be0457003cddbc
 harvest/views/account_payment_buttons.py	8053e4a67c7a182d
 harvest/views/account_payment_form.py	c3ef2b97012a11f5
 harvest/views/account_payment_register.py	59685252497c7a43
-harvest/views/res_partner_form.py	7a04dfd78b4f2fe1
+harvest/views/res_partner_form.py	cda6566563ea685b
 harvest/views/validate_account_move.py	58a75ba9d714645a
 odoo/_monkeypatches/werkzeug.py	f105ed23be6f15d9
 odoo/addons/base/models/decimal_precision.py	4c67e9085f4ba529
@@ -275,5 +275,5 @@ odoo/tools/xml_utils.py	3520511b1c2e7d4c
 vendor/python/_collections_abc.py	778b3756a67cc631
 vendor/python/files_small.py	87c7a941f0fa26b6
 vendor/python/iban_small.py	c14661cfa62e72fe
-vendor/python/lxml_small.py	dda14e80b41c1931
+vendor/python/lxml_small.py	b5d48ed5c5206b0b
 vendor/python/text_small.py	9e121a950c2ce0cb
