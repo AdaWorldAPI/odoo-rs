@@ -63,9 +63,10 @@ for name, word in shelves.items():
     differ("the menu", [[of["section"], of["caption"], start + shelves[of["name"]]] for of in wanted["lists"]], menu)
     title = first.find(".//h1")
     makes = title.find("a[@class='make']")
-    # Only moves are made and changed on the pages.
     of_moves = here["model"] == "account.move"
-    here["makes"] &= of_moves
+    # What is made and changed on the pages.
+    fills = of_moves or here["model"] == "account.payment"
+    here["makes"] &= fills
     differ(f"who makes one from {name}", here["makes"], makes is not None)
     status_of_new, _ = page(f"/forms/{wanted['company']}/{word}/new")
     differ(f"who has a new form from {name}", 200 if here["makes"] else 404, status_of_new)
@@ -124,14 +125,15 @@ for name, word in shelves.items():
     for id, tabs, changes in here["opened"]:
         status, half = page(f"{start}{word}?open={id}")
         differ(f"whether {id} of {name} opens", 200, status)
-        if not of_moves:
-            if half is not None:
-                compare_card(f"{name} {id}", here["model"], tabs, half.find(".//section[@class='preview card']"))
-            continue
+        if not of_moves and half is not None:
+            compare_card(f"{name} {id}", here["model"], tabs, half.find(".//section[@class='preview card']"))
+        changes &= fills
         edit = [] if half is None else [a for a in half.iterfind(".//div[@class='deeds']/a") if a.get("href").startswith("/forms/")]
         differ(f"who changes {id}", changes, len(edit) == 1)
         status, _ = page(f"/forms/{wanted['company']}/{word}/{id}")
         differ(f"who has the form of {id}", 200 if changes else 404, status)
+        if not of_moves:
+            continue
         found = []
         for tab in [] if half is None else half.iterfind(".//details[@class='lines']"):
             ends = [[text(cell) for cell in row] for row in tab.iterfind(".//table[@class='totals']//tr")]

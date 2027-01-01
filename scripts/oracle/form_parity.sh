@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Parity of the form of a move: new ones and some that are there are filled in and written
+# Parity of the form of a move, or with FORM_MODEL=account.payment of a payment: new ones and some that are there are filled in and written
 # by Odoo's own stand-in for its client and by od-edit, in two clones of a database, then
 # what was refused and every table are compared. Exits 1 on a difference.
 #

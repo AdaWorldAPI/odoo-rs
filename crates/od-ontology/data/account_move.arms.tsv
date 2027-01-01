@@ -3356,3 +3356,4 @@ product_template_attribute_line::action_def::_compute_value_count	0xF806
 res_partner::action_def::_search_activity_exception_decoration	0xF85A
 res_partner_bank::action_def::_search_activity_exception_decoration	0xF86E
 res_users::action_def::action_archive	0xF837
+account_payment::action_def::_onchange_set_payment_token_id	0xF806

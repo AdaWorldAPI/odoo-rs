@@ -5,7 +5,7 @@ use askama::Template;
 use lance_graph_contract::rbac::Operation;
 use od_invoice::behaviour::at;
 use od_invoice::buttons::Button;
-use od_invoice::form::{Page as Form, Problem, Why};
+use od_invoice::form::{self, Page as Form, Problem, Why};
 use od_invoice::lines::{self, Tab, Total};
 use od_invoice::menus::{self, Menu};
 use od_invoice::question::{Part, Question};
@@ -662,12 +662,13 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
         deeds: deeds.collect(),
         sees: sees.collect(),
         make: open_menu
-            .filter(|menu| of.makes && menu.makes.is_some())
-            .map(|_| to_form(place, None)),
+            .filter(|menu| of.makes && menu.fills())
+            .map(|menu| to_form(place, &menu.model, None)),
         edit: place
             .open
             .filter(|_| of.changes)
-            .map(|id| to_form(place, Some(id))),
+            .zip(open_menu)
+            .map(|(id, menu)| to_form(place, &menu.model, Some(id))),
         unnamed: if is_move { "Entwurf" } else { "–" },
         form: &form,
         has_card: of.card.is_some(),
@@ -706,26 +707,17 @@ pub fn moves(theme: &str, of: &Moves<'_>) -> Rendered {
     .render()
 }
 
-/// The link to the form of a move, or to that of a new one.
-fn to_form(place: &Place, id: Option<i32>) -> Link {
+/// The link to the form of a record, or to that of a new one.
+fn to_form(place: &Place, model: &str, id: Option<i32>) -> Link {
     Link {
         href: place.form(id),
         caption: String::new(),
         here: false,
-        address: shown_address(Some(form_address(id))),
+        address: shown_address(form::address(model, id.is_none())),
     }
 }
 
-/// What the form of a move does at the end, `ON :: DO`.
-#[must_use]
-pub fn form_address(id: Option<i32>) -> u32 {
-    match id {
-        Some(_) => at::MOVE_WRITE,
-        None => at::MOVE_CREATE,
-    }
-}
-
-/// The form of a move on its page.
+/// The form of a record on its page.
 #[derive(Template)]
 #[template(path = "form.html")]
 struct Filled<'a> {
@@ -737,6 +729,8 @@ struct Filled<'a> {
     back: &'a str,
     address: String,
     document: Option<String>,
+    /// Why there is none.
+    nothing: &'a str,
 }
 
 impl Filled<'_> {
@@ -811,12 +805,15 @@ fn said(problem: &Problem) -> String {
 pub fn fill(
     theme: &str,
     place: &Place,
+    model: &str,
     form: &Form,
     problems: &[Problem],
     told: Option<&str>,
 ) -> Rendered {
+    let is_move = model == MOVE;
     let title = match (&*form.name, place.open) {
-        ("" | "/", None) => "Neuer Beleg",
+        ("" | "/", None) if is_move => "Neuer Beleg",
+        ("" | "/", None) => "Neue Zahlung",
         ("" | "/", Some(_)) => "Entwurf bearbeiten",
         (name, _) => name,
     };
@@ -830,8 +827,13 @@ pub fn fill(
         told: all,
         href: &place.form(place.open),
         back: &place.href(),
-        address: shown_address(Some(form_address(place.open))),
-        document: place.document(),
+        address: shown_address(form::address(model, place.open.is_none())),
+        document: place.document().filter(|_| is_move),
+        nothing: if is_move {
+            "Die Voransicht kommt, wenn der Beleg gespeichert ist."
+        } else {
+            "Dazu gibt es keinen Beleg."
+        },
     };
     let body = Top { company: "" }.render()? + &filled.render()?;
     Page {

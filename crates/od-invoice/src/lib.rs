@@ -181,12 +181,14 @@ pub enum Action {
         id: i32,
         values: Given,
     },
-    /// The form of a move of this type is filled in, and written at the end: that of a new
-    /// one of the company, or of the one with this id ([`form`]).
+    /// The form of a move, a payment, a contact or a product is filled in, and written at
+    /// the end: that of a new one of the company, or of the one with this id ([`form`]).
     Form {
+        model: &'static str,
         ids: Vec<i32>,
         company: i32,
-        kind: String,
+        /// What the client has in the context, as `default_move_type` of a move.
+        context: Json,
         fills: form::Fills,
     },
     /// `account.payment.create`: a payment of a company, of no invoice.
@@ -513,7 +515,13 @@ pub fn run(database: &Rc<dyn Database>, context: Context, action: &Action) -> Do
 
 fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<Did> {
     let company = match action {
-        Action::Form { company, ids, .. } if ids.is_empty() => *company,
+        // A contact or a product can be of no company.
+        Action::Form {
+            model,
+            company,
+            ids,
+            ..
+        } if ids.is_empty() || ![MOVE, PAYMENT].contains(model) => *company,
         Action::Create { company, .. }
         | Action::CreatePayment { company, .. }
         | Action::CreateBank { company, .. } => *company,
@@ -539,7 +547,7 @@ fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<
         let mut after: Vec<i32> = made.filter_map(|id| i32::try_from(id).ok()).collect();
         match action {
             Action::Write { id, .. } if model == MOVE => after.push(*id),
-            Action::Form { ids, .. } if model == MOVE => after.extend(ids),
+            Action::Form { model: of, ids, .. } if model == *of => after.extend(ids),
             Action::WritePayment { id, .. } if model == PAYMENT => after.push(*id),
             _ => {}
         }
@@ -559,8 +567,7 @@ impl Action {
         Some(match self {
             Self::Create { .. } => at::MOVE_CREATE,
             Self::Write { .. } => at::MOVE_WRITE,
-            Self::Form { ids, .. } if ids.is_empty() => at::MOVE_CREATE,
-            Self::Form { .. } => at::MOVE_WRITE,
+            Self::Form { model, ids, .. } => return form::address(model, ids.is_empty()),
             Self::Post(_) => at::MOVE_POST,
             Self::Reset(_) => at::MOVE_DRAFT,
             Self::Cancel(_) => at::MOVE_CANCEL,
@@ -610,8 +617,8 @@ impl Action {
             | Self::Cancel(ids)
             | Self::Unlink(ids)
             | Self::Reverse { ids, .. }
-            | Self::Pay { ids, .. }
-            | Self::Form { ids, .. } => (MOVE, ids),
+            | Self::Pay { ids, .. } => (MOVE, ids),
+            Self::Form { model, ids, .. } => (model, ids),
             Self::CreatePayment { .. } => (PAYMENT, &[]),
             Self::WritePayment { id, .. } => (PAYMENT, std::slice::from_ref(id)),
             Self::Payment(_, ids) => (PAYMENT, ids),
@@ -820,10 +827,14 @@ impl Session {
 
     fn act(&self, action: &Action) -> R<Did> {
         if let Action::Form {
-            ids, kind, fills, ..
+            model,
+            ids,
+            context,
+            fills,
+            ..
         } = action
         {
-            return match form::fill(self, ids.first().copied(), kind, fills)? {
+            return match form::fill(self, model, ids.first().copied(), context, fills)? {
                 form::Came::Written(id) => Ok(Did {
                     ids: vec![id],
                     page: None,

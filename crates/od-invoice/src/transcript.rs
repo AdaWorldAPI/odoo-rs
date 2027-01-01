@@ -52,6 +52,7 @@ impl Action {
     /// - `["form", {"company": id, "type": "out_invoice"}, [step, ...]]`: the form of a new
     ///   move is filled in and written; `["form", {"id": id, "type": "out_invoice"}, ...]`:
     ///   that of one that is there. The steps are [`form::Step`](crate::form::Step)'s.
+    ///   With `"model": "account.payment"` and a `"context"` it is the form of that.
     /// - `["payment", {"company": id}, {values}]`: a new payment;
     ///   `["payment", [id], {values}]`: a change of one;
     ///   `["payment", [ids], "post"]`, and so `draft`, `validate`, `reject`,
@@ -95,13 +96,21 @@ impl Action {
         }
         if first.as_str() == Some("form") {
             let (of, steps) = (of.get(1)?, of.get(2)?);
+            let (model, context) = match of.get("model") {
+                Some(model) => (
+                    crate::form::model(model.as_str()?)?,
+                    of.get("context")?.clone(),
+                ),
+                None => (MOVE, crate::form::of_type(of.get("type")?.as_str()?)),
+            };
             return Some(Self::Form {
+                model,
+                context,
                 ids: of
                     .get("id")
                     .map(id)
                     .map_or(Some(Vec::new()), |id| Some(vec![id?]))?,
                 company: of.get("company").map_or(Some(0), id)?,
-                kind: of.get("type")?.as_str()?.to_owned(),
                 fills: Fills::Steps(serde_json::from_value(steps.clone()).ok()?),
             });
         }

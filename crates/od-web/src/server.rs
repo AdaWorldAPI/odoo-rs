@@ -389,7 +389,8 @@ async fn moves(
         open: place.open,
         form: names(&form),
         // Whoever may read may see the document, so each reader has some of them.
-        buttons: model == MOVE && (!site.conf.sees.is_empty() || may_fill(&site, &reader))
+        buttons: model == MOVE && !site.conf.sees.is_empty()
+            || may_fill(&site, &reader, model)
             || deeds.any(|(of, deed)| of == model && site.may_press(&reader.who, model, deed)),
     };
     let found = site.odoo.moves(reader.user, wanted).await;
@@ -433,11 +434,12 @@ async fn moves(
     Ok(page(StatusCode::OK, pages::moves(site.theme, &shown)))
 }
 
-/// Whether somebody may make moves or change them here. Odoo has its say besides.
-fn may_fill(site: &Site, reader: &Reader) -> bool {
+/// Whether somebody may make records of this model or change them here. Odoo has its say
+/// besides.
+fn may_fill(site: &Site, reader: &Reader, model: &str) -> bool {
     ["create", "write"]
         .iter()
-        .any(|method| site.may_press(&reader.who, MOVE, method))
+        .any(|method| site.may_press(&reader.who, model, method))
 }
 
 /// Whose form an address is, and where it leads back to. Whoever may not fill it in learns
@@ -448,23 +450,29 @@ fn form_at(
     (company, shelf, id): (i32, String, String),
     asked: &Asked,
 ) -> Result<(Place, Of), Response> {
-    let of = match &*id {
-        "new" => {
-            let menu = &site.shelf(&shelf)?.menu;
-            let kind = od_invoice::menus::makes(menu).ok().flatten();
-            Of::New(kind.ok_or_else(nothing)?)
+    let Shelf { menu, model, .. } = site.shelf(&shelf)?;
+    // Not every list has a form here yet.
+    let context = od_invoice::menus::makes(menu).ok().flatten();
+    let context = context.ok_or_else(nothing)?;
+    let (open, context, method) = match &*id {
+        "new" => (None, context, "create"),
+        id => {
+            let id: i32 = id.parse().map_err(|_| nothing())?;
+            // A move has the context of its own type, whatever the list.
+            let context = if *model == MOVE {
+                serde_json::Value::Null
+            } else {
+                context
+            };
+            (Some(id), context, "write")
         }
-        id => Of::Move(id.parse().map_err(|_| nothing())?),
     };
-    // What is no move has no form here yet.
-    if site.shelf(&shelf)?.model != MOVE {
-        return Err(nothing());
-    }
-    let (open, method) = match of {
-        Of::Move(id) => (Some(id), "write"),
-        Of::New(_) => (None, "create"),
+    let of = Of {
+        model,
+        id: open,
+        context,
     };
-    if !site.may_press(&reader.who, MOVE, method) {
+    if !site.may_press(&reader.who, model, method) {
         return Err(nothing());
     }
     let way = asked.show.as_deref().and_then(pages::way);
@@ -489,12 +497,13 @@ async fn form(
 ) -> Result<Response, Response> {
     let reader = reader(&site, &headers, &uri).await?;
     let (place, of) = form_at(&site, &reader, at, &asked)?;
+    let model = of.model;
     let back = place.href();
     let opened = site.odoo.form(reader.user, place.company, of, Fills::Opens);
     let opened = opened.await.map_err(|e| failed_at(&e, Some(&back)))?;
     match opened.ok_or_else(nothing)? {
         Filed::Shown(form, problems) => {
-            let html = pages::fill(site.theme, &place, &form, &problems, None);
+            let html = pages::fill(site.theme, &place, model, &form, &problems, None);
             Ok(page(StatusCode::OK, html))
         }
         Filed::Kept(_) => Ok(see(&back)),
@@ -536,6 +545,7 @@ async fn form_sent(
         Err(response) => return Err(response),
     };
     let (place, of) = form_at(&site, &reader, at, &asked)?;
+    let model = of.model;
     let sent = form_of(&body).ok_or_else(nothing)?;
     let unsaved = form::Sent {
         button: None,
@@ -546,7 +556,7 @@ async fn form_sent(
         .odoo
         .form(reader.user, place.company, of.clone(), Fills::Sent(sent));
     let show = |form: &form::Page, problems: &[form::Problem], told: Option<&str>| {
-        let html = pages::fill(site.theme, &place, form, problems, told);
+        let html = pages::fill(site.theme, &place, model, form, problems, told);
         Ok(page(StatusCode::OK, html))
     };
     match filed.await {

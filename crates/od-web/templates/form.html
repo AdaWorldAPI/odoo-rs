@@ -107,7 +107,7 @@
 {%- when Some with (href) %}
 <iframe src="{{ href }}" title="Der Beleg, wie er gespeichert ist"></iframe>
 {%- when None %}
-<p class="none">Die Voransicht kommt, wenn der Beleg gespeichert ist.</p>
+<p class="none">{{ nothing }}</p>
 {%- endmatch %}
 </section>
 </div>
