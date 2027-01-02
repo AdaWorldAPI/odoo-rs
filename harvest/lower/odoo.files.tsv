@@ -296,7 +296,7 @@ vendor/python/addresses.py	1295743135e82335
 vendor/python/close.py	a0e361e3a0e832ec
 vendor/python/files_small.py	87c7a941f0fa26b6
 vendor/python/iban_small.py	c14661cfa62e72fe
-vendor/python/lxml_small.py	2e9efcf11cfea875
+vendor/python/lxml_small.py	864bd2c062592606
 vendor/python/phone_small.py	b601677d3befc860
 vendor/python/phone_validation.py	0d06efd12ba477e7
 vendor/python/stdnum/ad/nrt.py	7bac0719f4a41c49

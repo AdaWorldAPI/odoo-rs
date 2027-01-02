@@ -91,8 +91,6 @@ dictfetchall	SQL	4	odoo/sql_db.py:258,odoo/sql_db.py:392	undeclared
 dumps	NOT_FOUND	1	-	undeclared
 encode	NOT_FOUND	26	-	-
 env	NOT_FOUND	1	-	undeclared
-error	NOT_FOUND	8	-	undeclared
-exception	NOT_FOUND	5	-	undeclared
 execute	SQL	55	odoo/sql_db.py:202,odoo/sql_db.py:420	-
 execute_query	ORM	34	odoo/orm/environments.py:527	-
 execute_query_dict	ORM	4	odoo/orm/environments.py:537	-

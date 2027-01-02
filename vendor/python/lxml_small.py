@@ -77,7 +77,7 @@ class Element:
     def _moved(self, element):
         if element.parent is not None:
             element.parent.remove(element)
-            element.parent = self
+        element.parent = self
 
     def get(self, name, default=None):
         return self.attrib.get(name, default)
@@ -101,6 +101,7 @@ class Element:
 
     def remove(self, element):
         self.children.pop(self.index(element))
+        element.parent = None
 
     def __iter__(self):
         # What is taken out meanwhile ends nothing.

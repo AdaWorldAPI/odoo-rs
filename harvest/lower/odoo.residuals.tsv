@@ -305,7 +305,6 @@ CALLEE_NOT_NAMED	odoo::analytic.plan.fields.mixin::fields_get
 CALLEE_NOT_NAMED	odoo::base::_add_missing_default_values
 CALLEE_NOT_NAMED	odoo::base::_add_sql_constraints
 CALLEE_NOT_NAMED	odoo::base::_auto_init
-CALLEE_NOT_NAMED	odoo::base::_check_parent_path
 CALLEE_NOT_NAMED	odoo::base::_check_removed_columns
 CALLEE_NOT_NAMED	odoo::base::_compute_display_name
 CALLEE_NOT_NAMED	odoo::base::_fetch_query
@@ -345,7 +344,6 @@ CALLEE_NOT_NAMED	odoo::ir.actions.actions::unlink
 CALLEE_NOT_NAMED	odoo::ir.actions.actions::write
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_get_splitted_report
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_merge_pdfs
-CALLEE_NOT_NAMED	odoo::ir.actions.report::_prepare_local_attachments
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_render_qweb_pdf
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_render_qweb_pdf_prepare_streams
 CALLEE_NOT_NAMED	odoo::ir.actions.report::_render_template
@@ -390,7 +388,6 @@ CALLEE_NOT_NAMED	odoo::ir.default::write
 CALLEE_NOT_NAMED	odoo::ir.embedded.actions::create
 CALLEE_NOT_NAMED	odoo::ir.model.access::_get_allowed_models
 CALLEE_NOT_NAMED	odoo::ir.model.access::call_cache_clearing_methods
-CALLEE_NOT_NAMED	odoo::ir.model.access::check
 CALLEE_NOT_NAMED	odoo::ir.model.access::create
 CALLEE_NOT_NAMED	odoo::ir.model.access::group_names_with_access
 CALLEE_NOT_NAMED	odoo::ir.model.access::write
@@ -495,7 +492,6 @@ CALLEE_NOT_NAMED	odoo::mail.scheduled.message::_check
 CALLEE_NOT_NAMED	odoo::mail.scheduled.message::_search
 CALLEE_NOT_NAMED	odoo::mail.scheduled.message::create
 CALLEE_NOT_NAMED	odoo::mail.scheduled.message::write
-CALLEE_NOT_NAMED	odoo::mail.template::_check_can_be_rendered
 CALLEE_NOT_NAMED	odoo::mail.template::_expression_is_default
 CALLEE_NOT_NAMED	odoo::mail.template::_fix_attachment_ownership
 CALLEE_NOT_NAMED	odoo::mail.template::_generate_template_attachments
@@ -540,7 +536,6 @@ CALLEE_NOT_NAMED	odoo::odoo._monkeypatches.werkzeug::_url_encode_impl
 CALLEE_NOT_NAMED	odoo::odoo._monkeypatches.werkzeug::url_quote
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.account_move::account.move::_post
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.account_move::account.move::button_cancel
-CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.account_move_send::account.move.send::_hook_if_success
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.account_move_send::account.move.send::_link_invoice_documents
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.res_partner_bank::res.partner.bank::write
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.tools.dict_to_xml::dict_to_xml
@@ -575,7 +570,6 @@ CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::diff
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains.DomainCustom::_to_sql
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_operator_child_of_domain
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_operator_parent_of_domain
-CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_optimize_type_binary_attachment
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_value_to_date
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains::_value_to_datetime
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields.Field::_condition_to_sql
@@ -639,7 +633,6 @@ CALLEE_NOT_NAMED	odoo::odoo.tools.sql::existing_tables
 CALLEE_NOT_NAMED	odoo::odoo.tools.sql::make_identifier
 CALLEE_NOT_NAMED	odoo::odoo.tools.sql::set_not_null
 CALLEE_NOT_NAMED	odoo::odoo.tools.sql::table_columns
-CALLEE_NOT_NAMED	odoo::odoo.tools.translate::html_translate
 CALLEE_NOT_NAMED	odoo::odoo.tools.xml_utils::cleanup_xml_node
 CALLEE_NOT_NAMED	odoo::odoo.tools.xml_utils::remove_control_characters
 CALLEE_NOT_NAMED	odoo::odoo_rs.files.OdooPdfFileReader::getAttachments
@@ -797,7 +790,6 @@ CALLEE_NOT_NAMED	odoo::res.partner::signup_prepare
 CALLEE_NOT_NAMED	odoo::res.partner::write
 CALLEE_NOT_NAMED	odoo::res.users.apikeys.description::create
 CALLEE_NOT_NAMED	odoo::res.users.apikeys::_check_expiration_date
-CALLEE_NOT_NAMED	odoo::res.users::_action_reset_password
 CALLEE_NOT_NAMED	odoo::res.users::_compute_notification_type
 CALLEE_NOT_NAMED	odoo::res.users::_notify_security_setting_update
 CALLEE_NOT_NAMED	odoo::res.users::_notify_security_setting_update_prepare_values
