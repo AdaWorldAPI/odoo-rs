@@ -509,6 +509,7 @@ fn within<T: Send>(
             _ => None,
         };
         let of = of.map(|said| warm::Of::new(context, company, &installed, said));
+        host::ask_by(context.servers);
         let session = match of.as_ref().and_then(|of| warm::take(of, &database)) {
             Some(session) => session,
             None => Session::new(context, company, &installed, &database)?,

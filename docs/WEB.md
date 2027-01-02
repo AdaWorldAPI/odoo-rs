@@ -171,7 +171,7 @@ invoice is sent that was never looked up for. That tells the server the number. 
 only with `ODOO_WEB_PEPPOL_LOOKUP=on`, and no other server is asked with it either. Without
 it such a contact stays "not verified", which is what Odoo says before it has asked, and
 nothing is offered that needs the network. What Odoo found out earlier stays
-until the number changes.
+until the number or the format changes.
 
 A product has the form of Odoo as well (`harvest/views/product_template_form.*`), with its
 attributes and its prices as lines; `FORM_MODEL=product.template` compares it with Odoo. The

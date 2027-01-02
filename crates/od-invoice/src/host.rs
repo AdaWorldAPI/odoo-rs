@@ -411,6 +411,14 @@ fn multi_items(_: &Store, _: &Ctx, args: Args) -> R {
     Ok(Value::list(out))
 }
 
+/// A session that was kept asks as the one who takes it over says.
+pub(crate) fn ask_by(servers: Servers) {
+    ASKS.set(match servers {
+        Servers::Peppol(ask) => Some(ask),
+        _ => None,
+    });
+}
+
 /// The functions of Odoo that are not compiled, by name.
 pub(crate) fn functions(servers: Servers) -> BTreeMap<&'static str, Function> {
     let fetched: Function = match servers {
@@ -418,10 +426,7 @@ pub(crate) fn functions(servers: Servers) -> BTreeMap<&'static str, Function> {
         Servers::Unreachable => unreachable,
         Servers::Peppol(_) => looked_up,
     };
-    ASKS.set(match servers {
-        Servers::Peppol(ask) => Some(ask),
-        _ => None,
-    });
+    ask_by(servers);
     let may_look_up: Function = match servers {
         Servers::Unasked => |_, _, _| Ok(Value::Bool(false)),
         _ => |_, _, _| Ok(Value::Bool(true)),
@@ -522,6 +527,10 @@ mod tests {
                     let answer = [Value::Int(502), Value::str("<html>"), Value::Bool(false)];
                     let answer = Value::tuple(answer.to_vec());
                     assert!(get(&lookup).unwrap().py_eq(&answer));
+                    // Somebody else goes on with the session.
+                    ask_by(Servers::Peppol(|_| Err("not now".to_owned())));
+                    let why = get(&lookup).unwrap_err();
+                    assert_eq!(&*why.kind, "requests.exceptions.RequestException");
                 }
                 _ => assert!(get(&lookup).is_err()),
             }
