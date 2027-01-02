@@ -773,6 +773,12 @@ fn chosen(all: &[(String, String, bool)]) -> String {
     }
 }
 
+/// Whether there is nothing to see in a cell, and nothing to write into.
+fn is_empty(cell: &Option<Field>) -> bool {
+    cell.as_ref()
+        .is_none_or(|of| of.input.is_none() && of.text.is_empty())
+}
+
 fn kind_of(row: &od_invoice::form::Row) -> &'static str {
     match row.kind {
         lines::Kind::Amounts => "",
@@ -814,6 +820,7 @@ pub fn fill(
     let title = match (&*form.name, place.open) {
         ("" | "/", None) if is_move => "Neuer Beleg",
         ("" | "/", None) if model == PARTNER => "Neuer Kontakt",
+        ("" | "/", None) if model == PRODUCT => "Neues Produkt",
         ("" | "/", None) => "Neue Zahlung",
         ("" | "/", Some(_)) => "Entwurf bearbeiten",
         (name, _) => name,
@@ -850,7 +857,7 @@ fn concept(class: u16) -> &'static str {
     all.find(|(_, c)| *c == class).map_or("", |(name, _)| name)
 }
 
-/// The form of a payment or a contact as it is: what stands in it and is not empty, first
+/// The form of a payment, a contact or a product as it is: what stands in it and is not empty, first
 /// that of its head, and then tab by tab.
 fn card(id: i32, one: &Form, placed: &[Placed]) -> Rendered {
     let Some(class) = placed.first().map(|place| place.class) else {
@@ -858,8 +865,9 @@ fn card(id: i32, one: &Form, placed: &[Placed]) -> Rendered {
     };
     let mut html = String::new();
     let tabs = one
-        .more
+        .first
         .iter()
+        .chain(&one.more)
         .map(|(caption, fields)| (&**caption, fields));
     for (title, fields) in std::iter::once((&*one.name, &one.head)).chain(tabs) {
         let of = |field: &Field| {

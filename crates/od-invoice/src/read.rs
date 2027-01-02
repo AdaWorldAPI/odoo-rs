@@ -628,6 +628,15 @@ pub(crate) fn show_value(
                 asked,
             )?)?
         }
+        Value::DateTime(_) => {
+            // The same, on the clock of the user.
+            let env = Value::Env(session.store.env());
+            let asked = Args::new().pos(env).pos(value.clone());
+            text(&od_generated::odoo_tools_misc__format_datetime(
+                &session.ctx,
+                asked,
+            )?)?
+        }
         Value::Str(key) if !of.choices.is_empty() => {
             let chosen = of.choices.iter().find(|(known, _)| **known == **key);
             chosen.map_or_else(|| key.to_string(), |(_, label)| label.clone())

@@ -181,6 +181,10 @@ impl Database for Asked {
             vec![vec![Cell::Json(json!(self.account.borrow().clone()))]]
         } else if sql.starts_with(r#"SELECT COALESCE("name" ->> 'fr_FR', "name" ->> 'en_US')"#) {
             vec![vec![text("Vieux")]]
+        } else if sql.starts_with(r#"SELECT "name" FROM doc WHERE"#) {
+            vec![vec![Cell::Json(
+                json!({ "en_US": "Old", "fr_FR": "Vieux" }),
+            )]]
         } else if sql.starts_with("SELECT name FROM ir_module_module") {
             vec![vec![text("base")], vec![text("docs")]]
         } else if sql.starts_with("SELECT nextval") {
@@ -1321,14 +1325,17 @@ fn a_text_is_that_of_the_language() {
     assert!(asked.since("UPDATE").is_empty());
 }
 
-/// A change in one language would lose the others.
+/// A change in one language leaves the others as they are.
 #[test]
-fn a_text_with_other_languages_is_not_changed() {
+fn a_text_keeps_its_other_languages() {
     let (asked, store, ctx) = open();
     write(&ctx, &[1], "name", Value::str("New")).unwrap();
-    let refused = store.flush_all(&ctx, &store.env()).unwrap_err();
-    assert_eq!(&*refused.kind, "NotLoweredError");
-    assert!(asked.since("UPDATE").is_empty());
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let written = asked.since("UPDATE").join("\n");
+    for text in ["New", "Vieux"] {
+        assert!(written.contains(text), "{text}: {written}");
+    }
+    assert!(!written.contains("Old"), "{written}");
 }
 
 /// A text that is due is computed, whoever reads it, and not taken from the
@@ -1350,9 +1357,9 @@ fn a_text_that_is_due_is_computed_in_any_language() {
     let Value::Records(read) = read else {
         panic!("no record")
     };
-    // Its column would lose the other languages.
-    let refused = store.flush_all(&ctx, &read.env).unwrap_err();
-    assert!(refused.to_string().contains("doc.title"), "{refused}");
+    store.flush_all(&ctx, &read.env).unwrap();
+    let title = ops::getitem(&ctx, &Value::Records(read.clone()), &Value::str("title")).unwrap();
+    assert!(title.py_eq(&Value::str("Computed")));
     // The same of a new record, which has none yet.
     let (asked, _, ctx) = open_with(METHODS);
     let all = Value::records("doc", Vec::new(), Rc::clone(&read.env));

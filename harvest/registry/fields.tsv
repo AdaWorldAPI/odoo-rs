@@ -2600,6 +2600,14 @@ product.template	property_account_income_id	many2one	account.account					1				1	
 product.template	property_account_expense_id	many2one	account.account					1				1			company					restrict			fields_relational.Many2one	{"domain":"[('account_type', 'not in', ('asset_receivable','liability_payable','asset_cash','liability_credit_card','off_balance'))]","index":"btree_not_null","prefetch":"company_dependent"}
 product.template	account_tag_ids	many2many	account.account.tag					1									account_account_tag_product_template_rel:product_template_id:account_account_tag_id		1				fields_relational.Many2many	{"domain":"[('applicability', '=', 'products')]","prefetch":false}
 product.template	fiscal_country_codes	char					_compute_fiscal_country_codes								allowed_company_ids	company_id					1		fields_textual.Char	{"prefetch":false}
+product.template.attribute.exclusion	display_name	char					_compute_display_name														1	_search_display_name	fields_textual.Char	{"prefetch":false}
+product.template.attribute.exclusion	product_template_attribute_value_id	many2one	product.template.attribute.value					1											1	cascade			fields_relational.Many2one	{"index":true}
+product.template.attribute.exclusion	product_tmpl_id	many2one	product.template					1											1	cascade			fields_relational.Many2one	{"index":true,"required":true}
+product.template.attribute.exclusion	value_ids	many2many	product.template.attribute.value					1									product_attr_exclusion_value_ids_rel:product_template_attribute_exclusion_id:product_template_attribute_value_id		1				fields_relational.Many2many	{"domain":"[('product_tmpl_id', '=', product_tmpl_id), ('ptav_active', '=', True)]","prefetch":false}
+product.template.attribute.exclusion	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.template.attribute.exclusion	create_date	datetime						1											1		1		fields_temporal.Datetime	
+product.template.attribute.exclusion	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.template.attribute.exclusion	write_date	datetime						1											1		1		fields_temporal.Datetime	
 product.template.attribute.line	display_name	char					_compute_display_name									attribute_id					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 product.template.attribute.line	active	boolean						1					true						1				fields_misc.Boolean	
 product.template.attribute.line	product_tmpl_id	many2one	product.template					1											1	cascade			fields_relational.Many2one	{"index":true,"required":true}
@@ -2632,6 +2640,15 @@ product.template.attribute.value	create_uid	many2one	res.users					1											1
 product.template.attribute.value	create_date	datetime						1											1		1		fields_temporal.Datetime	
 product.template.attribute.value	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 product.template.attribute.value	write_date	datetime						1											1		1		fields_temporal.Datetime	
+product.uom	display_name	char					_compute_display_name									barcode					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+product.uom	uom_id	many2one	uom.uom					1											1	cascade			fields_relational.Many2one	{"index":true,"required":true}
+product.uom	product_id	many2one	product.product					1											1	cascade			fields_relational.Many2one	{"index":true,"required":true}
+product.uom	barcode	char						1															fields_textual.Char	{"index":"btree_not_null","required":true}
+product.uom	company_id	many2one	res.company					1					?						1	set null			fields_relational.Many2one	
+product.uom	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.uom	create_date	datetime						1											1		1		fields_temporal.Datetime	
+product.uom	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+product.uom	write_date	datetime						1											1		1		fields_temporal.Datetime	
 properties.base.definition	display_name	char					_compute_display_name									properties_field_id					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 properties.base.definition	properties_field_id	many2one	ir.model.fields					1											1	cascade			fields_relational.Many2one	{"required":true}
 properties.base.definition	properties_definition	properties_definition						1											1				fields_properties.PropertiesDefinition	{"?":["properties_fields"]}

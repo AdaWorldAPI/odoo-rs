@@ -1,110 +1,112 @@
 # Odoo 19.0 at 9cd6f090a8a21d9531c70ceec7f5c51271e24168, module `account` and what it needs. By scripts/oracle/export_registry.py.
-model	order	rec_name	active_name	transient	abstract	table	table_query	depends	derives	onchange	allow_sudo_commands
-account.account	code, placeholder_code, id	name	active			account_account			base mail.activity.mixin mail.thread	{"account_type":["_onchange_account_type"],"code":["_onchange_code"],"name":["_onchange_name"]}	1
-account.account.tag	id	name	active			account_account_tag			base		1
-account.analytic.account	plan_id, name asc	name	active			account_analytic_account			base mail.thread		1
-account.analytic.applicability	id					account_analytic_applicability			base		1
-account.analytic.distribution.model	sequence, id desc	create_date				account_analytic_distribution_model			analytic.mixin base		1
-account.analytic.line	date desc, id desc	name				account_analytic_line			analytic.plan.fields.mixin base	{"product_id":["on_change_unit_amount"],"product_uom_id":["on_change_unit_amount"],"unit_amount":["on_change_unit_amount"],"currency_id":["on_change_unit_amount"]}	1
-account.analytic.plan	sequence asc, id	complete_name				account_analytic_plan			base	{"parent_id":["_onchange_parent_id"]}	1
-account.bank.statement	first_line_index desc	name				account_bank_statement			base		1
-account.bank.statement.line	internal_index desc	name				account_bank_statement_line			base		1
-account.cash.rounding	id	name				account_cash_rounding			base		1
-account.chart.template	id				1	account_chart_template			base		1
-account.code.mapping	id					account_code_mapping	?		base		1
-account.fiscal.position	sequence, id	name	active			account_fiscal_position			base	{"country_group_id":["_onchange_country_group_id"],"country_id":["_onchange_country_id","_onchange_foreign_vat"],"foreign_vat":["_onchange_foreign_vat"]}	1
-account.fiscal.position.account	id	position_id				account_fiscal_position_account			base		1
-account.full.reconcile	id					account_full_reconcile			base		1
-account.group	code_prefix_start	name				account_group			base		1
-account.incoterms	id	name	active			account_incoterms			base		1
-account.journal	sequence, type, code	name	active			account_journal			base mail.activity.mixin mail.alias.mixin.optional mail.thread portal.mixin	{"incoming_einvoice_notification_email":["_onchange_incoming_einvoice_notification_email"],"type":["_onchange_type"]}	1
-account.lock_exception	id		active			account_lock_exception			base		1
-account.move	date desc, name desc, invoice_date desc, id desc	name				account_move			account.document.import.mixin base mail.activity.mixin mail.thread mail.thread.main.attachment portal.mixin product.catalog.mixin sequence.mixin	{"company_id":["_inverse_company_id","_quick_edit_mode_suggest_invoice_date"],"currency_id":["_inverse_currency_id"],"invoice_payment_term_id":["_inverse_invoice_payment_term_id"],"journal_id":["_inverse_journal_id","_onchange_journal_id","_quick_edit_mode_suggest_invoice_date"],"partner_id":["_inverse_partner_id","_onchange_partner_id","_onchange_quick_edit_total_amount",""],"payment_reference":["_inverse_payment_reference"],"date":["_onchange_date"],"fiscal_position_id":["_onchange_fpos_id_show_update_fpos"],"invoice_cash_rounding_id":["_onchange_invoice_cash_rounding_id"],"invoice_vendor_bill_id":["_onchange_invoice_vendor_bill"],"name":["_onchange_name_warning"],"highest_name":["_onchange_name_warning"],"invoice_line_ids":["_onchange_quick_edit_line_ids"],"quick_edit_total_amount":["_onchange_quick_edit_total_amount"],"quick_edit_mode":["_quick_edit_mode_suggest_invoice_date"],"move_type":[""]}	1
-account.move.line	date desc, move_name desc, id	name				account_move_line			analytic.mixin base	{"account_id":["_inverse_account_id"],"amount_currency":["_inverse_amount_currency"],"currency_id":["_inverse_amount_currency"],"credit":["_inverse_credit"],"debit":["_inverse_debit"],"partner_id":["_inverse_partner_id"],"product_id":["_inverse_product_id"]}	1
-account.move.reversal	id			1		account_move_reversal			base		1
-account.move.send	id				1	account_move_send			base		1
-account.move.send.batch.wizard	id			1		account_move_send_batch_wizard			account.move.send base		1
-account.move.send.wizard	id			1		account_move_send_wizard			account.move.send base mail.composer.mixin mail.render.mixin		1
-account.partial.reconcile	id					account_partial_reconcile			base		1
-account.payment	date desc, name desc	name				account_payment			base mail.activity.mixin mail.thread mail.thread.main.attachment	{"partner_id":["_onchange_set_payment_token_id"],"payment_method_line_id":["_onchange_set_payment_token_id"],"journal_id":["_onchange_set_payment_token_id"]}	1
-account.payment.method	id	name				account_payment_method			base		1
-account.payment.method.line	sequence, id	name				account_payment_method_line			base		1
-account.payment.register	id			1		account_payment_register			base	{"amount":["_onchange_amount"],"currency_id":["_onchange_currency_id"],"payment_date":["_onchange_payment_date"]}	1
-account.payment.term	sequence, id	name	active			account_payment_term			base		1
-account.payment.term.line	id					account_payment_term_line			base		1
-account.tax	sequence,id	name	active			account_tax			base mail.thread	{"ubl_cii_requires_exemption_reason":["_onchange_ubl_cii_tax_category_code"],"amount":["onchange_amount"],"amount_type":["onchange_amount_type"],"price_include":["onchange_price_include"]}	1
-account.tax.group	sequence asc, id	name				account_tax_group			base		1
-account.tax.repartition.line	document_type, repartition_type, sequence, id					account_tax_repartition_line			base	{"repartition_type":["_onchange_repartition_type"]}	1
-decimal.precision	id	name				decimal_precision			base	{"digits":["_onchange_digits_warning"]}	1
-ir.actions.act_url	name, id	name				ir_act_url			base ir.actions.actions		
-ir.actions.act_window	name, id	name				ir_act_window			base ir.actions.actions		
-ir.actions.act_window.view	sequence,id	view_id				ir_act_window_view			base		
-ir.actions.act_window_close	name, id	name				ir_actions			base ir.actions.actions		
-ir.actions.actions	name, id	name				ir_actions			base		
-ir.actions.report	name, id	name				ir_act_report_xml			base ir.actions.actions		
-ir.attachment	id desc	name				ir_attachment			base bus.listener.mixin	{"company_id":[""],"type":[""]}	1
-ir.config_parameter	key	key				ir_config_parameter			base		
-ir.cron	cron_name, id	name	active			ir_cron			base mail.activity.mixin mail.thread		
-ir.cron.progress	id	cron_id				ir_cron_progress			base		1
-ir.embedded.actions	sequence, id	name				ir_embedded_actions			base		1
-ir.model	is_mail_thread DESC, name ASC	name				ir_model			base		
-ir.model.access	model_id,group_id,name,id	name	active			ir_model_access			base		
-ir.model.data	module, model, name	name				ir_model_data			base		
-ir.model.fields	name, id	field_description				ir_model_fields			base	{"compute":["_onchange_compute"],"related":["_onchange_related"],"relation":["_onchange_relation","_onchange_ttype"],"relation_table":["_onchange_relation_table"],"ttype":["_onchange_ttype"],"model_id":["_onchange_ttype"]}	
-ir.model.fields.selection	sequence, id	name				ir_model_fields_selection			base		
-ir.module.module	application desc,sequence,name	shortdesc				ir_module_module			base		
-ir.rule	model_id DESC,id	name	active			ir_rule			base		
-ir.sequence	name, id	name	active			ir_sequence			base		
-ir.sequence.date_range	id	sequence_id				ir_sequence_date_range			base		
-ir.ui.view	priority,name,id	name	active			ir_ui_view			base		
-mail.activity	date_deadline ASC, id ASC	summary	active			mail_activity			base	{"previous_activity_type_id":["_compute_has_recommended_activities","_onchange_previous_activity_type_id"],"activity_type_id":["_onchange_activity_type_id"],"recommended_activity_type_id":["_onchange_recommended_activity_type_id"]}	1
-mail.activity.type	sequence, id	name	active			mail_activity_type			base	{"res_model":["_onchange_res_model"]}	1
-mail.alias	alias_model_id, alias_name	alias_name				mail_alias			base		1
-mail.alias.domain	sequence ASC, id ASC	name				mail_alias_domain			base		1
-mail.followers	id	name				mail_followers			base		1
-mail.guest	id	name				mail_guest			avatar.mixin base bus.listener.mixin image.mixin		1
-mail.mail	id desc	subject				mail_mail			base		1
-mail.message	id desc	subject				mail_message			base bus.listener.mixin		1
-mail.message.schedule	scheduled_datetime DESC, id DESC	mail_message_id				mail_message_schedule			base		1
-mail.message.subtype	sequence, id	name				mail_message_subtype			base		1
-mail.notification	id	res_partner_id				mail_notification			base		1
-mail.scheduled.message	id					mail_scheduled_message			base		1
-mail.template	user_id, name, id	name	active			mail_template			base mail.render.mixin template.reset.mixin	{"model":["_onchange_model"]}	1
-mail.tracking.value	id DESC	field_id				mail_tracking_value			base		1
-payment.link.wizard	id			1		payment_link_wizard			base		1
-payment.method	active desc, sequence, name	name	active			payment_method			base	{"provider_ids":["_onchange_provider_ids_warn_before_attaching_payment_method","_onchange_warn_before_disabling_tokens"],"active":["_onchange_warn_before_disabling_tokens"],"support_tokenization":["_onchange_warn_before_disabling_tokens"]}	1
-payment.provider	module_state, state desc, sequence, name	name				payment_provider			base	{"company_id":["_onchange_company_block_if_existing_transactions"],"state":["_onchange_state_switch_is_published","_onchange_state_warn_before_disabling_tokens"]}	1
-payment.token	partner_id, id desc		active			payment_token			base		1
-payment.transaction	id desc	reference				payment_transaction			base		1
-product.attribute	sequence, id	name	active			product_attribute			base	{"display_type":["_onchange_display_type"]}	1
-product.attribute.value	attribute_id, sequence, id	name	active			product_attribute_value			base		1
-product.category	complete_name	complete_name				product_category			base mail.thread		1
-product.combo	sequence, id	name				product_combo			base		1
-product.combo.item	id					product_combo_item			base		1
-product.pricelist	sequence, id, name	name	active			product_pricelist			base mail.activity.mixin mail.thread		1
-product.pricelist.item	applied_on, min_quantity desc, categ_id desc, id desc	name				product_pricelist_item			base	{"base":["_onchange_base"],"base_pricelist_id":["_onchange_base_pricelist_id"],"compute_price":["_onchange_compute_price"],"display_applied_on":["_onchange_display_applied_on"],"price_round":["_onchange_price_round"],"product_id":["_onchange_product_id","_onchange_rule_content"],"product_tmpl_id":["_onchange_product_tmpl_id","_onchange_rule_content"],"categ_id":["_onchange_rule_content"],"date_start":["_onchange_validity_period"],"date_end":["_onchange_validity_period"]}	1
-product.product	default_code, name, id	name	active			product_product			base mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"uom_id":["_onchange_uom_id"],"lst_price":["_set_product_lst_price"]}	1
-product.supplierinfo	sequence, min_qty DESC, price, id	partner_id				product_supplierinfo			base	{"product_tmpl_id":["_onchange_product_tmpl_id"]}	1
-product.tag	sequence, id	name				product_tag			base		1
-product.template	is_favorite desc, name	name	active			product_template			base image.mixin mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"type":["_onchange_type"],"uom_id":["_onchange_uom_id"]}	1
-product.template.attribute.line	sequence, attribute_id, id	attribute_id	active			product_template_attribute_line			base	{"attribute_id":["_onchange_attribute_id"]}	1
-product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name				product_template_attribute_value			base		1
-properties.base.definition	id					properties_base_definition			base		1
-report.paperformat	id	name				report_paperformat			base		1
-res.bank	name, id	name	active			res_bank			base	{"country":["_onchange_country_id"],"state":["_onchange_state"]}	1
-res.company	sequence, name	name	active			res_company			base format.address.mixin format.vat.label.mixin mail.thread	{"country_id":["_onchange_country_id"],"parent_id":["_onchange_parent_id"],"state_id":["_onchange_state"]}	1
-res.country	name, id	name				res_country			base		1
-res.country.group	id	name				res_country_group			base		1
-res.country.state	code, id	name				res_country_state			base		1
-res.currency	active desc, name	name	active			res_currency			base		1
-res.currency.rate	name desc, id	name				res_currency_rate			base	{"company_rate":["_inverse_company_rate","_onchange_rate_warning"],"inverse_company_rate":["_inverse_inverse_company_rate"]}	1
-res.groups	privilege_id, sequence, name, id	full_name				res_groups			base bus.listener.mixin		
-res.lang	active desc,name	name	active			res_lang			base	{"time_format":["_onchange_format"],"date_format":["_onchange_format"]}	
-res.partner	?complete_name ASC, id DESC	name	active			res_partner			avatar.mixin base bus.listener.mixin format.address.mixin format.vat.label.mixin image.mixin mail.activity.mixin mail.thread mail.thread.blacklist mail.thread.phone properties.base.definition.mixin	{"parent_id":["_onchange_company_id","onchange_parent_id"],"company_id":["_onchange_company_id","_onchange_phone_validation"],"country_id":["_onchange_country_id","_onchange_phone_validation"],"phone":["_onchange_phone_validation"],"state_id":["_onchange_state"],"company_type":["onchange_company_type"],"zip":[""]}	
-res.partner.bank	sequence, id	acc_number	active			res_partner_bank			base mail.activity.mixin mail.thread		1
-res.partner.category	name, id	name	active			res_partner_category			base		1
-res.partner.industry	name, id	name	active			res_partner_industry			base		1
-res.users	name, login	name	active			res_users			base bus.listener.mixin	{"role":["_onchange_role"],"login":["on_change_login"],"parent_id":["onchange_parent_id"]}	
-snailmail.letter	id					snailmail_letter			base	{"attachment_id":["_onchange_attachment_id"]}	1
-uom.uom	sequence, relative_uom_id, id	name	active			uom_uom			base	{"relative_factor":["_onchange_critical_fields"]}	1
-validate.account.move	id			1		validate_account_move			base		1
+model	order	rec_name	active_name	transient	abstract	table	table_query	depends	derives	onchange	allow_sudo_commands	check_company_auto
+account.account	code, placeholder_code, id	name	active			account_account			base mail.activity.mixin mail.thread	{"account_type":["_onchange_account_type"],"code":["_onchange_code"],"name":["_onchange_name"]}	1	1
+account.account.tag	id	name	active			account_account_tag			base		1	
+account.analytic.account	plan_id, name asc	name	active			account_analytic_account			base mail.thread		1	1
+account.analytic.applicability	id					account_analytic_applicability			base		1	1
+account.analytic.distribution.model	sequence, id desc	create_date				account_analytic_distribution_model			analytic.mixin base		1	1
+account.analytic.line	date desc, id desc	name				account_analytic_line			analytic.plan.fields.mixin base	{"product_id":["on_change_unit_amount"],"product_uom_id":["on_change_unit_amount"],"unit_amount":["on_change_unit_amount"],"currency_id":["on_change_unit_amount"]}	1	1
+account.analytic.plan	sequence asc, id	complete_name				account_analytic_plan			base	{"parent_id":["_onchange_parent_id"]}	1	
+account.bank.statement	first_line_index desc	name				account_bank_statement			base		1	1
+account.bank.statement.line	internal_index desc	name				account_bank_statement_line			base		1	1
+account.cash.rounding	id	name				account_cash_rounding			base		1	1
+account.chart.template	id				1	account_chart_template			base		1	
+account.code.mapping	id					account_code_mapping	?		base		1	
+account.fiscal.position	sequence, id	name	active			account_fiscal_position			base	{"country_group_id":["_onchange_country_group_id"],"country_id":["_onchange_country_id","_onchange_foreign_vat"],"foreign_vat":["_onchange_foreign_vat"]}	1	1
+account.fiscal.position.account	id	position_id				account_fiscal_position_account			base		1	1
+account.full.reconcile	id					account_full_reconcile			base		1	
+account.group	code_prefix_start	name				account_group			base		1	1
+account.incoterms	id	name	active			account_incoterms			base		1	
+account.journal	sequence, type, code	name	active			account_journal			base mail.activity.mixin mail.alias.mixin.optional mail.thread portal.mixin	{"incoming_einvoice_notification_email":["_onchange_incoming_einvoice_notification_email"],"type":["_onchange_type"]}	1	1
+account.lock_exception	id		active			account_lock_exception			base		1	
+account.move	date desc, name desc, invoice_date desc, id desc	name				account_move			account.document.import.mixin base mail.activity.mixin mail.thread mail.thread.main.attachment portal.mixin product.catalog.mixin sequence.mixin	{"company_id":["_inverse_company_id","_quick_edit_mode_suggest_invoice_date"],"currency_id":["_inverse_currency_id"],"invoice_payment_term_id":["_inverse_invoice_payment_term_id"],"journal_id":["_inverse_journal_id","_onchange_journal_id","_quick_edit_mode_suggest_invoice_date"],"partner_id":["_inverse_partner_id","_onchange_partner_id","_onchange_quick_edit_total_amount",""],"payment_reference":["_inverse_payment_reference"],"date":["_onchange_date"],"fiscal_position_id":["_onchange_fpos_id_show_update_fpos"],"invoice_cash_rounding_id":["_onchange_invoice_cash_rounding_id"],"invoice_vendor_bill_id":["_onchange_invoice_vendor_bill"],"name":["_onchange_name_warning"],"highest_name":["_onchange_name_warning"],"invoice_line_ids":["_onchange_quick_edit_line_ids"],"quick_edit_total_amount":["_onchange_quick_edit_total_amount"],"quick_edit_mode":["_quick_edit_mode_suggest_invoice_date"],"move_type":[""]}	1	1
+account.move.line	date desc, move_name desc, id	name				account_move_line			analytic.mixin base	{"account_id":["_inverse_account_id"],"amount_currency":["_inverse_amount_currency"],"currency_id":["_inverse_amount_currency"],"credit":["_inverse_credit"],"debit":["_inverse_debit"],"partner_id":["_inverse_partner_id"],"product_id":["_inverse_product_id"]}	1	1
+account.move.reversal	id			1		account_move_reversal			base		1	1
+account.move.send	id				1	account_move_send			base		1	
+account.move.send.batch.wizard	id			1		account_move_send_batch_wizard			account.move.send base		1	
+account.move.send.wizard	id			1		account_move_send_wizard			account.move.send base mail.composer.mixin mail.render.mixin		1	
+account.partial.reconcile	id					account_partial_reconcile			base		1	
+account.payment	date desc, name desc	name				account_payment			base mail.activity.mixin mail.thread mail.thread.main.attachment	{"partner_id":["_onchange_set_payment_token_id"],"payment_method_line_id":["_onchange_set_payment_token_id"],"journal_id":["_onchange_set_payment_token_id"]}	1	1
+account.payment.method	id	name				account_payment_method			base		1	
+account.payment.method.line	sequence, id	name				account_payment_method_line			base		1	
+account.payment.register	id			1		account_payment_register			base	{"amount":["_onchange_amount"],"currency_id":["_onchange_currency_id"],"payment_date":["_onchange_payment_date"]}	1	1
+account.payment.term	sequence, id	name	active			account_payment_term			base		1	
+account.payment.term.line	id					account_payment_term_line			base		1	
+account.tax	sequence,id	name	active			account_tax			base mail.thread	{"ubl_cii_requires_exemption_reason":["_onchange_ubl_cii_tax_category_code"],"amount":["onchange_amount"],"amount_type":["onchange_amount_type"],"price_include":["onchange_price_include"]}	1	1
+account.tax.group	sequence asc, id	name				account_tax_group			base		1	1
+account.tax.repartition.line	document_type, repartition_type, sequence, id					account_tax_repartition_line			base	{"repartition_type":["_onchange_repartition_type"]}	1	1
+decimal.precision	id	name				decimal_precision			base	{"digits":["_onchange_digits_warning"]}	1	
+ir.actions.act_url	name, id	name				ir_act_url			base ir.actions.actions			
+ir.actions.act_window	name, id	name				ir_act_window			base ir.actions.actions			
+ir.actions.act_window.view	sequence,id	view_id				ir_act_window_view			base			
+ir.actions.act_window_close	name, id	name				ir_actions			base ir.actions.actions			
+ir.actions.actions	name, id	name				ir_actions			base			
+ir.actions.report	name, id	name				ir_act_report_xml			base ir.actions.actions			
+ir.attachment	id desc	name				ir_attachment			base bus.listener.mixin	{"company_id":[""],"type":[""]}	1	
+ir.config_parameter	key	key				ir_config_parameter			base			
+ir.cron	cron_name, id	name	active			ir_cron			base mail.activity.mixin mail.thread			
+ir.cron.progress	id	cron_id				ir_cron_progress			base		1	
+ir.embedded.actions	sequence, id	name				ir_embedded_actions			base		1	
+ir.model	is_mail_thread DESC, name ASC	name				ir_model			base			
+ir.model.access	model_id,group_id,name,id	name	active			ir_model_access			base			
+ir.model.data	module, model, name	name				ir_model_data			base			
+ir.model.fields	name, id	field_description				ir_model_fields			base	{"compute":["_onchange_compute"],"related":["_onchange_related"],"relation":["_onchange_relation","_onchange_ttype"],"relation_table":["_onchange_relation_table"],"ttype":["_onchange_ttype"],"model_id":["_onchange_ttype"]}		
+ir.model.fields.selection	sequence, id	name				ir_model_fields_selection			base			
+ir.module.module	application desc,sequence,name	shortdesc				ir_module_module			base			
+ir.rule	model_id DESC,id	name	active			ir_rule			base			
+ir.sequence	name, id	name	active			ir_sequence			base			
+ir.sequence.date_range	id	sequence_id				ir_sequence_date_range			base			
+ir.ui.view	priority,name,id	name	active			ir_ui_view			base			
+mail.activity	date_deadline ASC, id ASC	summary	active			mail_activity			base	{"previous_activity_type_id":["_compute_has_recommended_activities","_onchange_previous_activity_type_id"],"activity_type_id":["_onchange_activity_type_id"],"recommended_activity_type_id":["_onchange_recommended_activity_type_id"]}	1	
+mail.activity.type	sequence, id	name	active			mail_activity_type			base	{"res_model":["_onchange_res_model"]}	1	
+mail.alias	alias_model_id, alias_name	alias_name				mail_alias			base		1	
+mail.alias.domain	sequence ASC, id ASC	name				mail_alias_domain			base		1	
+mail.followers	id	name				mail_followers			base		1	
+mail.guest	id	name				mail_guest			avatar.mixin base bus.listener.mixin image.mixin		1	
+mail.mail	id desc	subject				mail_mail			base		1	
+mail.message	id desc	subject				mail_message			base bus.listener.mixin		1	
+mail.message.schedule	scheduled_datetime DESC, id DESC	mail_message_id				mail_message_schedule			base		1	
+mail.message.subtype	sequence, id	name				mail_message_subtype			base		1	
+mail.notification	id	res_partner_id				mail_notification			base		1	
+mail.scheduled.message	id					mail_scheduled_message			base		1	
+mail.template	user_id, name, id	name	active			mail_template			base mail.render.mixin template.reset.mixin	{"model":["_onchange_model"]}	1	
+mail.tracking.value	id DESC	field_id				mail_tracking_value			base		1	
+payment.link.wizard	id			1		payment_link_wizard			base		1	
+payment.method	active desc, sequence, name	name	active			payment_method			base	{"provider_ids":["_onchange_provider_ids_warn_before_attaching_payment_method","_onchange_warn_before_disabling_tokens"],"active":["_onchange_warn_before_disabling_tokens"],"support_tokenization":["_onchange_warn_before_disabling_tokens"]}	1	
+payment.provider	module_state, state desc, sequence, name	name				payment_provider			base	{"company_id":["_onchange_company_block_if_existing_transactions"],"state":["_onchange_state_switch_is_published","_onchange_state_warn_before_disabling_tokens"]}	1	1
+payment.token	partner_id, id desc		active			payment_token			base		1	1
+payment.transaction	id desc	reference				payment_transaction			base		1	
+product.attribute	sequence, id	name	active			product_attribute			base	{"display_type":["_onchange_display_type"]}	1	
+product.attribute.value	attribute_id, sequence, id	name	active			product_attribute_value			base		1	
+product.category	complete_name	complete_name				product_category			base mail.thread		1	
+product.combo	sequence, id	name				product_combo			base		1	
+product.combo.item	id					product_combo_item			base		1	1
+product.pricelist	sequence, id, name	name	active			product_pricelist			base mail.activity.mixin mail.thread		1	
+product.pricelist.item	applied_on, min_quantity desc, categ_id desc, id desc	name				product_pricelist_item			base	{"base":["_onchange_base"],"base_pricelist_id":["_onchange_base_pricelist_id"],"compute_price":["_onchange_compute_price"],"display_applied_on":["_onchange_display_applied_on"],"price_round":["_onchange_price_round"],"product_id":["_onchange_product_id","_onchange_rule_content"],"product_tmpl_id":["_onchange_product_tmpl_id","_onchange_rule_content"],"categ_id":["_onchange_rule_content"],"date_start":["_onchange_validity_period"],"date_end":["_onchange_validity_period"]}	1	1
+product.product	default_code, name, id	name	active			product_product			base mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"uom_id":["_onchange_uom_id"],"lst_price":["_set_product_lst_price"]}	1	
+product.supplierinfo	sequence, min_qty DESC, price, id	partner_id				product_supplierinfo			base	{"product_tmpl_id":["_onchange_product_tmpl_id"]}	1	
+product.tag	sequence, id	name				product_tag			base		1	
+product.template	is_favorite desc, name	name	active			product_template			base image.mixin mail.activity.mixin mail.thread	{"default_code":["_onchange_default_code"],"standard_price":["_onchange_standard_price"],"type":["_onchange_type"],"uom_id":["_onchange_uom_id"]}	1	1
+product.template.attribute.exclusion	product_tmpl_id, id					product_template_attribute_exclusion			base		1	
+product.template.attribute.line	sequence, attribute_id, id	attribute_id	active			product_template_attribute_line			base	{"attribute_id":["_onchange_attribute_id"]}	1	
+product.template.attribute.value	attribute_line_id, product_attribute_value_id, id	name				product_template_attribute_value			base		1	
+product.uom	id	barcode				product_uom			base		1	
+properties.base.definition	id					properties_base_definition			base		1	
+report.paperformat	id	name				report_paperformat			base		1	
+res.bank	name, id	name	active			res_bank			base	{"country":["_onchange_country_id"],"state":["_onchange_state"]}	1	
+res.company	sequence, name	name	active			res_company			base format.address.mixin format.vat.label.mixin mail.thread	{"country_id":["_onchange_country_id"],"parent_id":["_onchange_parent_id"],"state_id":["_onchange_state"]}	1	
+res.country	name, id	name				res_country			base		1	
+res.country.group	id	name				res_country_group			base		1	
+res.country.state	code, id	name				res_country_state			base		1	
+res.currency	active desc, name	name	active			res_currency			base		1	
+res.currency.rate	name desc, id	name				res_currency_rate			base	{"company_rate":["_inverse_company_rate","_onchange_rate_warning"],"inverse_company_rate":["_inverse_inverse_company_rate"]}	1	
+res.groups	privilege_id, sequence, name, id	full_name				res_groups			base bus.listener.mixin			
+res.lang	active desc,name	name	active			res_lang			base	{"time_format":["_onchange_format"],"date_format":["_onchange_format"]}		
+res.partner	?complete_name ASC, id DESC	name	active			res_partner			avatar.mixin base bus.listener.mixin format.address.mixin format.vat.label.mixin image.mixin mail.activity.mixin mail.thread mail.thread.blacklist mail.thread.phone properties.base.definition.mixin	{"parent_id":["_onchange_company_id","onchange_parent_id"],"company_id":["_onchange_company_id","_onchange_phone_validation"],"country_id":["_onchange_country_id","_onchange_phone_validation"],"phone":["_onchange_phone_validation"],"state_id":["_onchange_state"],"company_type":["onchange_company_type"],"zip":[""]}		1
+res.partner.bank	sequence, id	acc_number	active			res_partner_bank			base mail.activity.mixin mail.thread		1	
+res.partner.category	name, id	name	active			res_partner_category			base		1	
+res.partner.industry	name, id	name	active			res_partner_industry			base		1	
+res.users	name, login	name	active			res_users			base bus.listener.mixin	{"role":["_onchange_role"],"login":["on_change_login"],"parent_id":["onchange_parent_id"]}		
+snailmail.letter	id					snailmail_letter			base	{"attachment_id":["_onchange_attachment_id"]}	1	
+uom.uom	sequence, relative_uom_id, id	name	active			uom_uom			base	{"relative_factor":["_onchange_critical_fields"]}	1	
+validate.account.move	id			1		validate_account_move			base		1	

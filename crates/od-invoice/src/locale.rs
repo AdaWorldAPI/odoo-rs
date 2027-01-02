@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-use ruff_python_polyfill::{Date, Exc, R};
+use ruff_python_polyfill::{Date, DateTime, Exc, R};
 
 const LOCALES: &str = include_str!("../../../harvest/locales.tsv");
 
@@ -103,6 +103,26 @@ fn weekday(year: i64, month: i64, day: i64) -> i64 {
 /// `babel.dates.format_date(date, format=pattern, locale=language)` for the
 /// fields of a date that a pattern of LDML has: years, months and days.
 pub(crate) fn date(date: Date, pattern: &str, language: &str) -> R<String> {
+    written(date, None, pattern, language)
+}
+
+/// `babel.dates.format_datetime(time, pattern, locale=language)`, as
+/// [`date`] with the fields of a time.
+pub(crate) fn time(time: &DateTime, pattern: &str, language: &str) -> R<String> {
+    let shown = time.to_string();
+    let part = |at: usize| shown.get(at..at + 2).and_then(|part| part.parse().ok());
+    match (part(11), part(14), part(17)) {
+        (Some(hour), Some(minute), Some(second)) => {
+            written(time.date, Some((hour, minute, second)), pattern, language)
+        }
+        _ => Err(Exc::not_lowered(format!("format_datetime() of {shown}"))),
+    }
+}
+
+/// The hour, the minute and the second.
+type Clock = (i64, i64, i64);
+
+fn written(date: Date, clock: Option<Clock>, pattern: &str, language: &str) -> R<String> {
     let iso = date.to_string();
     let number = |part: &str| part.parse::<i64>().map_err(|_| Exc::type_error("a date"));
     let parts: Vec<&str> = iso.splitn(3, '-').collect();
@@ -110,7 +130,8 @@ pub(crate) fn date(date: Date, pattern: &str, language: &str) -> R<String> {
         return Err(Exc::not_lowered(format!("format_date() of {iso}")));
     };
     let (year, month, day) = (number(year)?, number(month)?, number(day)?);
-    let refused = |field: &str| Exc::not_lowered(format!("{field} in the format of a date"));
+    let refused =
+        |field: &str| Exc::not_lowered(format!("{field} in the format of a date or time"));
     let mut out = String::new();
     let mut rest = pattern;
     while let Some(first) = rest.chars().next() {
@@ -161,6 +182,22 @@ pub(crate) fn date(date: Date, pattern: &str, language: &str) -> R<String> {
                 let of = weekday(year, month, day);
                 out.push_str(text(language, &format!("day.wide.{of}"))?);
             }
+            (_, 1 | 2) if let Some((hour, minute, second)) = clock => {
+                let twelve = (hour + 11) % 12 + 1;
+                let number = match first {
+                    'H' => hour,
+                    'h' => twelve,
+                    'm' => minute,
+                    's' => second,
+                    'a' => {
+                        let half = if hour < 12 { "am" } else { "pm" };
+                        out.push_str(text(language, &format!("period.abbreviated.{half}"))?);
+                        continue;
+                    }
+                    _ => return Err(refused(field)),
+                };
+                out.push_str(&format!("{number:0count$}"));
+            }
             _ => return Err(refused(field)),
         }
     }
@@ -195,6 +232,30 @@ mod tests {
         );
         assert!(date(Date::parse("2024-01-01").unwrap(), "HH:mm", "en_US").is_err());
         assert!(date(Date::parse("2024-01-01").unwrap(), "MMMM", "xx_XX").is_err());
+    }
+
+    #[test]
+    fn a_time_is_written_as_babel_writes_it() {
+        let of = |at: &str, pattern: &str, language: &str| {
+            time(&DateTime::parse(at).unwrap(), pattern, language).unwrap()
+        };
+        assert_eq!(
+            of("2026-12-24 12:30:00", "dd.MM.yyyy HH:mm:ss", "de_DE"),
+            "24.12.2026 12:30:00"
+        );
+        let clock = "MM/dd/yyyy hh:mm:ss a";
+        assert_eq!(
+            of("2026-03-04 00:05:09", clock, "en_US"),
+            "03/04/2026 12:05:09 AM"
+        );
+        assert_eq!(
+            of("2026-07-01 23:00:01", clock, "am_ET"),
+            "07/01/2026 11:00:01 ከሰዓት"
+        );
+        assert_eq!(
+            of("2026-07-01 23:00:01", "h:m:s 'um' H, EEE", "de_DE"),
+            "11:0:1 um 23, Mi."
+        );
     }
 
     #[test]

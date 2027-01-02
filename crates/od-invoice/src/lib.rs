@@ -542,8 +542,12 @@ fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<
     let installed = guard::installed(&**database)?;
     guard::addons(&installed)?;
     guard::check(&**database, &installed, company, model, ids)?;
-    if matches!(action, Action::Form { .. }) && model == PARTNER {
-        guard::contacts(&installed)?;
+    if matches!(action, Action::Form { .. }) {
+        match model {
+            PARTNER => guard::contacts(&installed)?,
+            PRODUCT => guard::products(&installed)?,
+            _ => {}
+        }
     }
     let session = Session::new(context, company, &installed, database)?;
     if action.renders() {
@@ -681,6 +685,45 @@ fn company_of(database: &dyn Database, user: i32, action: &Action) -> Done<i32> 
     })
 }
 
+/// What a field that somebody added may say that is not asked for here.
+const NOT_READ: [&str; 18] = [
+    "domain",
+    "group_expand",
+    "help",
+    "index",
+    "manual",
+    "required",
+    "sanitize",
+    "sanitize_attributes",
+    "sanitize_form",
+    "sanitize_overridable",
+    "sanitize_style",
+    "sanitize_tags",
+    "selection",
+    "size",
+    "strip_classes",
+    "strip_style",
+    "translate",
+    "depends",
+];
+
+/// Odoo's class for the fields of a type, which Odoo's own fields have too.
+fn class_of(kind: &str) -> String {
+    let mut lines = FIELDS.lines().filter(|l| !l.starts_with('#'));
+    let columns: Vec<&str> = lines.next().unwrap_or_default().split('\t').collect();
+    let at = |name| columns.iter().position(|c| *c == name);
+    let (Some(of_kind), Some(of_class)) = (at("type"), at("class")) else {
+        return String::new();
+    };
+    let class = lines.find_map(|line| {
+        let cells: Vec<&str> = line.split('\t').collect();
+        // A picture is of the type of other files.
+        let is_it = cells.get(of_kind) == Some(&kind) && !cells[of_class].ends_with(".Image");
+        is_it.then(|| format!("odoo.orm.{}", cells[of_class]))
+    });
+    class.unwrap_or_default()
+}
+
 /// The fields that somebody added to this database, such as one for each plan
 /// of analytic accounts.
 fn own_fields(database: &dyn Database) -> Done<Vec<(String, Field)>> {
@@ -718,6 +761,11 @@ fn own_fields(database: &dyn Database) -> Done<Vec<(String, Field)>> {
             stored: *stored,
             copied: *copied,
             readonly: *readonly,
+            class: class_of(kind),
+            // What else was said of it is not read.
+            own: [("?".to_owned(), serde_json::json!(NOT_READ))]
+                .into_iter()
+                .collect(),
             ..Field::default()
         };
         own.push((model.clone(), field));

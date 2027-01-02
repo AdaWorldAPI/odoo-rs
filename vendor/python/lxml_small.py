@@ -28,6 +28,10 @@ OF_NAMES = re.compile(r"//\*\[(local-name\(\)='[A-Za-z]+'(?: or local-name\(\)='
 ATTRIBUTE = re.compile(r"""([a-z-]+)=(?:"([^"]*)"|'([^']*)'|([^ \n"']+))""")
 
 
+# `odoo.tools.misc.SKIPPED_ELEMENT_TYPES`: comments and the like are not read here.
+SKIPPED_ELEMENT_TYPES = ()
+
+
 class QName:
     def __init__(self, namespace, tag=None):
         if tag is None:
@@ -64,17 +68,29 @@ class Element:
         self.text = None
         self.tail = None
         self.children = []
+        # Only terms_small.py says it, for what it parsed.
+        self.parent = None
 
-    def get(self, name):
-        return self.attrib.get(name)
+    def getparent(self):
+        return self.parent
+
+    def _moved(self, element):
+        if element.parent is not None:
+            element.parent.remove(element)
+            element.parent = self
+
+    def get(self, name, default=None):
+        return self.attrib.get(name, default)
 
     def set(self, name, value):
         self.attrib[name] = value
 
     def append(self, element):
+        self._moved(element)
         self.children.append(element)
 
     def insert(self, at, element):
+        self._moved(element)
         self.children.insert(at, element)
 
     def index(self, element):

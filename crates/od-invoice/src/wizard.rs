@@ -110,6 +110,8 @@ pub enum Input {
     Find(String, usize),
     Number(String),
     Day(String),
+    /// A time of the clock of the user, as a browser sends it.
+    Moment(String),
     Tick(bool),
     /// One of these: what it sends, what it says and whether it is the one.
     One(Vec<(String, String, bool)>),
@@ -123,6 +125,20 @@ fn is_day(said: &str) -> bool {
     let parts: Vec<&str> = said.split('-').collect();
     let digits = |part: &&str| part.bytes().all(|b| b.is_ascii_digit());
     parts.iter().map(|part| part.len()).eq([4, 2, 2]) && parts.iter().all(digits)
+}
+
+/// A day and a time without seconds, or with them where the browser has some.
+fn is_moment(said: &str) -> bool {
+    let Some((day, time)) = said.split_once('T') else {
+        return false;
+    };
+    let parts: Vec<&str> = time.split(':').collect();
+    let below =
+        |part: &&str, end: u8| part.len() == 2 && part.parse::<u8>().is_ok_and(|part| part < end);
+    is_day(day)
+        && matches!(parts.len(), 2 | 3)
+        && below(&parts[0], 24)
+        && parts[1..].iter().all(|part| below(part, 60))
 }
 
 /// What a browser sends for the value of a choice.
@@ -149,6 +165,7 @@ impl Input {
             Self::Find(..) => value.is_i64() || none,
             Self::Number(_) => value.is_number(),
             Self::Day(_) => none || value.as_str().is_some_and(is_day),
+            Self::Moment(_) => none || value.as_str().is_some_and(is_moment),
             Self::Tick(_) => value.is_boolean(),
             Self::One(all) => {
                 key(value).is_some_and(|sent| all.iter().any(|(known, ..)| *known == sent))
@@ -167,7 +184,9 @@ impl Input {
     /// Whether this is the value now.
     fn has(&self, value: &Json) -> bool {
         match self {
-            Self::Text(now) | Self::Note(now) | Self::Day(now) => key(value).as_ref() == Some(now),
+            Self::Text(now) | Self::Note(now) | Self::Day(now) | Self::Moment(now) => {
+                key(value).as_ref() == Some(now)
+            }
             Self::Number(now) => {
                 let now = now.parse::<f64>().ok();
                 now.is_some() && value.as_f64() == now
@@ -219,6 +238,12 @@ impl Field {
                 sent if sent == now => None,
                 "" => Some(Json::Bool(false)),
                 sent if is_day(sent) => Some(sent.into()),
+                _ => return Err(wrong()),
+            },
+            (Input::Moment(now), Some(sent)) => match sent {
+                sent if sent == now => None,
+                "" => Some(Json::Bool(false)),
+                sent if is_moment(sent) => Some(sent.into()),
                 _ => return Err(wrong()),
             },
             (Input::One(all), Some(sent)) => {

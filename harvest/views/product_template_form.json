@@ -397,7 +397,12 @@
      null,
      null,
      [],
-     [],
+     [
+      [
+       null,
+       ""
+      ]
+     ],
      null,
      null
     ],
@@ -541,7 +546,12 @@
      [
       "uom.group_uom"
      ],
-     [],
+     [
+      [
+       null,
+       ""
+      ]
+     ],
      null,
      null
     ],
@@ -570,7 +580,12 @@
      [
       "uom.group_uom"
      ],
-     [],
+     [
+      [
+       null,
+       ""
+      ]
+     ],
      null,
      null
     ]
@@ -611,6 +626,7 @@
    ]
   ]
  ],
+ "opens": true,
  "money": {
   "list_price": [
    "currency_id",
@@ -618,6 +634,14 @@
   ],
   "standard_price": [
    "cost_currency_id",
+   true
+  ],
+  "fixed_price": [
+   "currency_id",
+   true
+  ],
+  "price_surcharge": [
+   "currency_id",
    true
   ]
  },
@@ -733,6 +757,14 @@
      "hidden": 0
     },
     {
+     "name": "product_tmpl_id",
+     "type": "many2one",
+     "changes": true,
+     "fixed": true,
+     "sent": true,
+     "hidden": 1
+    },
+    {
      "name": "product_variant_count",
      "type": "integer",
      "fixed": true,
@@ -836,6 +868,12 @@
      "hidden": true
     },
     {
+     "name": "rule_tip",
+     "type": "char",
+     "fixed": true,
+     "hidden": 8
+    },
+    {
      "name": "currency_id",
      "type": "many2one",
      "fixed": true,
@@ -930,6 +968,259 @@
     [
      "Add a price",
      null
+    ]
+   ],
+   "edits": [
+    [
+     "categ_id",
+     null,
+     null,
+     null,
+     [],
+     [],
+     5,
+     0
+    ],
+    [
+     "product_tmpl_id",
+     null,
+     true,
+     null,
+     [],
+     [],
+     7,
+     1
+    ],
+    [
+     "product_id",
+     null,
+     null,
+     null,
+     [],
+     [],
+     8,
+     2
+    ],
+    [
+     "compute_price",
+     null,
+     null,
+     null,
+     [
+      "product.group_product_pricelist"
+     ],
+     [
+      [
+       null,
+       "Price Type"
+      ]
+     ],
+     null,
+     3
+    ],
+    [
+     "fixed_price",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     4
+    ],
+    [
+     "product_uom_name",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       ""
+      ]
+     ],
+     null,
+     13
+    ],
+    [
+     "percent_price",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       6,
+       "Discount"
+      ]
+     ],
+     null,
+     6
+    ],
+    [
+     "base_pricelist_id",
+     null,
+     null,
+     null,
+     [
+      "product.group_product_pricelist"
+     ],
+     [],
+     9,
+     6
+    ],
+    [
+     "min_quantity",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Min Qty"
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     "date_start",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Validity Period"
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     "date_end",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "pricelist_id",
+     null,
+     null,
+     null,
+     [
+      "product.group_product_pricelist"
+     ],
+     [],
+     5,
+     null
+    ],
+    [
+     "base",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Based price"
+      ]
+     ],
+     null,
+     8
+    ],
+    [
+     "base_pricelist_id",
+     null,
+     15,
+     16,
+     [],
+     [
+      [
+       null,
+       "Other Pricelist"
+      ]
+     ],
+     10,
+     14
+    ],
+    [
+     "price_discount",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       17,
+       "Discount"
+      ]
+     ],
+     null,
+     17
+    ],
+    [
+     "price_markup",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       18,
+       "Markup"
+      ]
+     ],
+     null,
+     18
+    ],
+    [
+     "price_round",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       "Round off to"
+      ]
+     ],
+     null,
+     8
+    ],
+    [
+     "price_surcharge",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     8
+    ],
+    [
+     "rule_tip",
+     null,
+     null,
+     null,
+     [],
+     [
+      [
+       null,
+       ""
+      ]
+     ],
+     null,
+     8
     ]
    ],
    "caption": "Prices",

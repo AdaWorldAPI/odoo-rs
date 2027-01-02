@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Parity of the form of a move, or with FORM_MODEL=account.payment of a payment: new ones and some that are there are filled in and written
+# Parity of the form of a move, or with FORM_MODEL that of a payment, a contact or a product: new ones and some that are there are filled in and written
 # by Odoo's own stand-in for its client and by od-edit, in two clones of a database, then
 # what was refused and every table are compared. Exits 1 on a difference.
 #
@@ -24,12 +24,14 @@ build_editor
 status=0
 edit "${run}_rust" "$work/edits.ndjson" --offline --take-back-ids ${FORM_RECORD:+--record "$FORM_RECORD"} >"$work/rust.log"
 "$ODOO_PY" "$here/edit_outcomes.py" "$work/edits.ndjson" "$work/rust.log" || status=1
-# The address of a move has a text by chance: what Odoo and od-edit draw differs.
+# The address of a move has a text by chance, and a value of a product a colour: what Odoo
+# and od-edit draw differs.
 for side in odoo rust; do
     psql -d "${run}_$side" -q <<'SQL'
 UPDATE mail_mail SET body_html = replace(body_html, access_token, md5(account_move.id::text))
   FROM account_move WHERE strpos(body_html, access_token) > 0;
 UPDATE account_move SET access_token = md5(id::text) WHERE access_token IS NOT NULL;
+UPDATE product_template_attribute_value SET color = NULL WHERE color BETWEEN 1 AND 11;
 SQL
 done
 "$ODOO_PY" "$here/tables.py" "${run}_odoo" "${run}_rust" || status=1

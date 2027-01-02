@@ -72,16 +72,28 @@ fn every_action_asks_and_answers_as_it_did() {
         "values",
     ];
     assert!(kinds.into_iter().eq(wanted), "{:?}", steps.len());
-    let mut wrong = Vec::new();
-    for step in steps {
-        let expected = step["answer"].as_str().unwrap().to_owned();
-        let action = step["action"].to_string();
-        let (shown, left) = with_stack(move || again(&step)).unwrap();
-        if shown != expected || left != 0 {
-            wrong.push(format!(
-                "{action}\n  {expected}\n  {shown}, {left} not asked"
-            ));
+    // Each is a session of its own, so they are done side by side.
+    let steps = std::sync::Mutex::new(steps.into_iter());
+    let next = || steps.lock().unwrap().next();
+    let wrong = std::sync::Mutex::new(Vec::new());
+    let check = || {
+        while let Some(step) = next() {
+            let expected = step["answer"].as_str().unwrap().to_owned();
+            let action = step["action"].to_string();
+            let (shown, left) = with_stack(move || again(&step)).unwrap();
+            if shown != expected || left != 0 {
+                wrong.lock().unwrap().push(format!(
+                    "{action}\n  {expected}\n  {shown}, {left} not asked"
+                ));
+            }
         }
-    }
+    };
+    let several = std::thread::available_parallelism().map_or(1, usize::from);
+    std::thread::scope(|scope| {
+        for _ in 0..several {
+            scope.spawn(check);
+        }
+    });
+    let wrong = wrong.into_inner().unwrap();
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

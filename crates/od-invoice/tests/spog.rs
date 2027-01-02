@@ -73,6 +73,8 @@ fn a_change_makes_due_what_it_does_in_odoo() {
         "product.combo",
         "product.combo.item",
         "product.tag",
+        "product.template.attribute.exclusion",
+        "product.uom",
         "properties.base.definition",
         "report.paperformat",
         "res.partner.industry",

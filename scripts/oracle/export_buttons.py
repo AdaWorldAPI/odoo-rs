@@ -17,6 +17,8 @@ MODEL = "account.move"
 form = env.ref("account.view_move_form")
 # The captions of each form.
 captions_of = collections.defaultdict(set)
+# And the forms in which it opens its lines.
+dialogs_of = collections.defaultdict(env["ir.ui.view"].browse)
 out = os.environ["BUTTONS_OUT"]
 
 
@@ -142,9 +144,9 @@ rows = collections.defaultdict(list)
 for of_view, captions in captions_of.items():
     of_view_name = of_view.get_external_id()[of_view.id]
     # A view can be made of another one, and then has the texts of that.
-    from_views = of_view
-    while from_views[-1].inherit_id:
-        from_views += from_views[-1].inherit_id
+    from_views = of_view + dialogs_of[of_view]
+    while len(from_views | from_views.inherit_id) > len(from_views):
+        from_views |= from_views.inherit_id
     views = set(from_views.union(*(view._get_inheriting_views() for view in from_views)).get_external_id().values()) - {""}
     for language in sorted(env["res.lang"].with_context(active_test=False).search([]).mapped("code")):
         said = {}

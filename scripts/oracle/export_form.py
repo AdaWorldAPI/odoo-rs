@@ -185,10 +185,17 @@ def stands(node, conditions, domains, all_of_it, hidden=(), groups=(), caption=N
             if widget == "monetary" and env[conditions.of[0]]._fields[name].type != "monetary":
                 options = ast.literal_eval(child.get("options") or "{}")
                 money_of_form[name] = [options.get("currency_field", "currency_id"), bool(options.get("field_digits"))]
+            named = bool(child.get("string") or caption.get(name))
             labels = [[None, child.get("string")]] if child.get("string") else [label for label in caption.pop(name, []) if label[1]]
             captions_of_form.update(text for _, text in labels)
-            hint = ast.literal_eval((child.get("options") or "{}").replace("true", "True").replace("false", "False")).get("placeholder_field")
-            found.append([name, conditions.number(within), conditions.number([child.get("readonly")]), conditions.number([child.get("required")]), needs, labels, domain_of(child, domains, conditions.of), hint])
+            # What only says something beside another field has no name there.
+            if not named and node.tag in ("div", "span") and env[conditions.of[0]]._fields[name].readonly:
+                labels = [[None, ""]]
+            options = ast.literal_eval((child.get("options") or "{}").replace("true", "True").replace("false", "False"))
+            found.append([name, conditions.number(within), conditions.number([child.get("readonly")]), conditions.number([child.get("required")]), needs, labels, domain_of(child, domains, conditions.of), options.get("placeholder_field")])
+            # One widget for the two ends of a time.
+            if widget == "daterange" and (end := options.get("end_date_field")) and not any(of[0] == end for of in found):
+                found.append([end, *found[-1][1:5], [], None, None])
     return found
 
 
@@ -268,6 +275,9 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
                     node.getparent().remove(node)
                     known[name] = page.get("string"), node, around, hides
             more.append([of_own.number([page.get("invisible")]), page.get("string"), stands(page, of_own, domains, all_of_it, [page.get("invisible")], [page.get("groups")] if page.get("groups") else [])])
+    # The first tab is open, and a list in it stands there anyway.
+    first = arch.find(".//notebook/page")
+    opens_first = all_of_it and bool(more) and first.get("string") == more[0][1] and bool(more[0][2]) and first.get("string") not in {of[0] for of in known.values()}
     if notes:
         head.append([notes, of_own.number(["move_type == 'entry'"]), None, None, [], [], None, None])
     rules, shown = {}, {}
@@ -289,6 +299,12 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
         creates = [[dialog.get("string"), None]] if dialog is not None else [[create.get("string"), ast.literal_eval(create.get("context") or "{}").get("default_display_type")] for create in (() if listed is None else listed.iterfind("control/create"))]
         captions_of_form.update(text for text, _ in creates)
         shown[name] = {"model": line_model, "tests": method, "fields": lines, "columns": columns, "aside": aside, "creates": creates}
+        opens = ast.literal_eval(of_values(node.get("context") or "{}", *of_record)).get("form_view_ref") if kanban is None and not listed.get("editable") else None
+        if opens:
+            # A line of this list opens in a form of its own too.
+            dialogs_of[form] |= env.ref(opens)
+            dialog = env.ref(opens)._get_combined_arch()
+            form._postprocess_debug_to_cache(dialog)
         if dialog is not None:
             shown[name]["edits"] = of_dialog(dialog, of_line, domains)
         if caption:
@@ -329,7 +345,7 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
             of["fields"] = [field for field in of["fields"] if field["name"] in there or field.get("fixed") is not True]
     structure = {
         "model": model, "view": form.get_external_id()[form.id], "own": own, "tests": tests, "domain": domain_method, "context": context_method,
-        "fields": fields, "head": head, **({"address": [of[0] for of in head if of[0] in within]} if within else {}), "more": more, **({"money": money_of_form} if money_of_form else {}), "lists": shown,
+        "fields": fields, "head": head, **({"address": [of[0] for of in head if of[0] in within]} if within else {}), "more": more, **({"opens": True} if opens_first else {}), **({"money": money_of_form} if money_of_form else {}), "lists": shown,
     }
     with open(f"{out}/{slug}_form.json", "w") as f:
         json.dump(structure, f, indent=1, ensure_ascii=False)
