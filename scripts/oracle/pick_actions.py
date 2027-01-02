@@ -22,8 +22,8 @@ def kind(step):
     if name == "create":
         return name, values.get("move_type", "entry")
     if name == "form":
-        # One new move of a type, and one that was there.
-        return name, rest[0]["type"], "id" in rest[0]
+        # One new move of a type, and one that was there, and the same of each other model.
+        return name, rest[0].get("type") or rest[0]["model"], "id" in rest[0]
     commands = rest[1] if name == "write" else []
     of_lines = [(what, *sorted(vals[-1] if what == "update" else ())) for what, *vals in commands]
     return name, *sorted(values), *of_lines[:1], *(v for v in rest if isinstance(v, str))

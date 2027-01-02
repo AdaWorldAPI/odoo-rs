@@ -1227,6 +1227,12 @@
      "hidden": 3
     },
     {
+     "name": "fiscal_country_codes",
+     "type": "char",
+     "fixed": true,
+     "hidden": true
+    },
+    {
      "name": "comment",
      "type": "html"
     },
@@ -1325,7 +1331,159 @@
     ]
    ],
    "aside": [],
-   "creates": [],
+   "creates": [
+    [
+     "Contact / Address",
+     null
+    ]
+   ],
+   "edits": [
+    [
+     "type",
+     null,
+     null,
+     true,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "name",
+     null,
+     null,
+     0,
+     [],
+     [
+      [
+       null,
+       "Name"
+      ]
+     ],
+     null,
+     null
+    ],
+    [
+     "email",
+     null,
+     null,
+     1,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "phone",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ],
+    [
+     "function",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     2
+    ],
+    [
+     "type_address_label",
+     null,
+     true,
+     null,
+     [],
+     [],
+     null,
+     0
+    ],
+    [
+     "street",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     0
+    ],
+    [
+     "street2",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     0
+    ],
+    [
+     "city",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     0
+    ],
+    [
+     "state_id",
+     null,
+     null,
+     null,
+     [],
+     [],
+     12,
+     0
+    ],
+    [
+     "zip",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     0
+    ],
+    [
+     "country_id",
+     null,
+     null,
+     null,
+     [],
+     [],
+     11,
+     0
+    ],
+    [
+     "global_location_number",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     3
+    ],
+    [
+     "comment",
+     null,
+     null,
+     null,
+     [],
+     [],
+     null,
+     null
+    ]
+   ],
    "caption": "Contacts"
   }
  }

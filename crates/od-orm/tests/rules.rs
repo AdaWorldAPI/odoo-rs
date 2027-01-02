@@ -695,14 +695,15 @@ fn a_zero_in_place_of_null_is_a_change() {
     // NULL is kept as 0 as well: only its presence differs.
     boxes.store.load_null("box", 1, "count");
     let one = Boxes::of("box", 1);
-    // An assignment, which unlike `write` only changes what is different.
+    // An assignment is a `write`, which marks what depends on the field whatever it had.
     let assign = || {
         ops::setitem(&boxes.ctx, &one, Value::str("count"), Value::Int(0)).unwrap();
         boxes.read("size").unwrap();
         boxes.ran()
     };
     assert_eq!(assign(), ["size"]);
-    assert_eq!(assign(), [""; 0]);
+    assert_eq!(boxes.store.is_null("box", 1, "count"), Some(false));
+    assert_eq!(assign(), ["size"]);
 }
 
 #[test]

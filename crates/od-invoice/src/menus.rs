@@ -8,7 +8,7 @@ use ruff_python_polyfill::{ops, Args, Dict, Exc, Host as _, Value, R};
 use serde_json::{json, Value as Json};
 
 use crate::periods::Period;
-use crate::{form, Session, MOVE, PAYMENT};
+use crate::{form, Session, MOVE, PARTNER, PAYMENT};
 
 const SAID: &str = include_str!("../../../harvest/views/menus.tsv");
 
@@ -186,7 +186,7 @@ impl Menu {
     /// Whether the form of its records is filled in here.
     #[must_use]
     pub fn fills(&self) -> bool {
-        self.makes.is_some() || self.model == PAYMENT
+        self.makes.is_some() || [PAYMENT, PARTNER].contains(&&*self.model)
     }
 
     /// The context in which the client asks for the list.
@@ -302,7 +302,7 @@ pub fn makes(menu: &str) -> Result<Option<Json>, String> {
     let of = menus.into_iter().find(|known| known.name == menu);
     Ok(of.and_then(|menu| match &*menu.model {
         MOVE => menu.makes.as_deref().map(form::of_type),
-        PAYMENT => Some(menu.context),
+        PAYMENT | PARTNER => Some(menu.context),
         _ => None,
     }))
 }

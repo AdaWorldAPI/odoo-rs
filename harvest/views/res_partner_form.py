@@ -80,6 +80,8 @@ class IrUiView(models.Model):
             return [('id', 'in', partner['available_invoice_template_pdf_report_ids'])]
         if number == 11:
             return []
+        if number == 12:
+            return [('country_id', '=?', line.get('country_id'))]
         return []
 
     def _form_context_of_partner(self, of, name, line, partner, context):

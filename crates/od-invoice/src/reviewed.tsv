@@ -11,12 +11,7 @@ auth_totp	res.users	_get_session_token_fields	says which caches are forgotten, a
 auth_totp_mail	res.users	_notify_security_setting_update_prepare_values	what a user is told of a new password
 auth_totp_mail	res.users	write	asks for totp_secret, and only the groups of a user are written here
 base_import_module	ir.module.module	_load_module_terms	no language is installed here
-base_vat	res.partner	_get_vat_required_valid	asks for a number that the European register knows, only of a company that wants it
-base_vat	res.partner	_run_vat_checks	what follows a change of a partner
-base_vat	res.partner	create	only while a file is imported
-base_vat	res.partner	vat	what follows a change of a partner
-base_vat	res.partner	write	only while a file is imported
-calendar	res.partner	_creation_message	no partner is made here
+calendar	res.partner	_creation_message	only while a calendar is read
 digest	res.users	create	no user is created here
 event	mail.template	_search	only for a form that is filtered for events
 event	mail.template	unlink	no template is deleted here
@@ -24,7 +19,6 @@ google_gmail	res.users	outgoing_mail_server_type	how mail is sent
 http_routing	ir.qweb	_prepare_environment	functions for the links of a web page, which no template here uses
 l10n_be	account.journal	invoice_reference_model	more choices of a selection
 l10n_be	account.tax	tax_scope	more choices of a selection
-l10n_be	res.partner	_compute_company_registry	what follows a change of a partner
 l10n_ch	ir.actions.report	get_paperformat	only on a letter
 l10n_de	account.account	write	no code of an account is changed here
 l10n_de	res.partner	_get_company_registry_labels	a label
@@ -33,7 +27,8 @@ mail	ir.config_parameter	create	no parameter is written here
 mail	ir.config_parameter	write	no parameter is written here
 mail	ir.model	unlink	no model is removed here
 mail	ir.model.fields	unlink	no field is removed here
-mail_plugin	res.partner	create	no partner is made here
+mail_plugin	res.partner	create	only of what a mail client found out about a partner
+mail_plugin	res.partner	write	only of what a mail client found out about a partner
 microsoft_outlook	res.users	outgoing_mail_server_type	how mail is sent
 partner_autocomplete	res.company	create	no company is made here
 payment	res.company	create	no company is made here
@@ -48,8 +43,5 @@ snailmail	ir.actions.report	get_paperformat	only on a letter
 snailmail	mail.message	message_type	one more kind of message, which none here is of
 snailmail	mail.notification	failure_type	more reasons why a message did not arrive, and none is sent here
 snailmail	mail.notification	notification_type	one more way to notify, which nothing here takes
-snailmail	res.partner	_get_address_format	only on a letter
-snailmail	res.partner	_get_country_name	only on a letter
-snailmail	res.partner	write	only where an address changes
 snailmail_account	res.partner	invoice_sending_method	more choices of a selection
 website_partner	res.partner	_track_subtype	nothing is published here

@@ -506,7 +506,14 @@ fn a_default_that_somebody_set_goes_before_that_of_the_field() {
     let names = ["account", "code", "kind"].map(Value::str).to_vec();
     let args = Args::new().pos(Value::list(names));
     let given = ops::call_method(&ctx, &docs(&[]), "default_get", args).unwrap();
-    assert!(given.py_eq(&dict("kind", Value::str("set"))), "{given:?}");
+    // Also where each company has its own value, when the field has no default.
+    let expected = dict("kind", Value::str("set"));
+    if let Value::Dict(all) = &expected {
+        let mut all = all.borrow_mut();
+        all.insert(Value::str("account"), Value::str("set"))
+            .unwrap();
+    }
+    assert!(given.py_eq(&expected), "{given:?}");
 }
 
 #[test]

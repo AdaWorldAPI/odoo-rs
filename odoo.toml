@@ -603,6 +603,18 @@ roots = [
     "account.payment._compute_use_electronic_payment_method",
     "account.payment._inverse_memo",
     "account.payment._onchange_set_payment_token_id",
+    # A contact is made and changed in its form.
+    # How a country has its tax numbers, which is asked for by a name that is put together.
+    "res.partner.check_vat_al", "res.partner.check_vat_jp", "res.partner.check_vat_do", "res.partner.check_vat_ro", "res.partner.check_vat_gr",
+    "res.partner.check_vat_gt", "res.partner.check_vat_hu", "res.partner.check_vat_ch", "res.partner.check_vat_ec", "res.partner.check_vat_ie",
+    "res.partner.check_vat_mx", "res.partner.check_vat_no", "res.partner.check_vat_pe", "res.partner.check_vat_ph", "res.partner.check_vat_ru",
+    "res.partner.check_vat_rs", "res.partner.check_vat_tr", "res.partner.check_vat_sa", "res.partner.check_vat_ua", "res.partner.check_vat_uy",
+    "res.partner.check_vat_uz", "res.partner.check_vat_ve", "res.partner.check_vat_in", "res.partner.check_vat_br", "res.partner.check_vat_cr",
+    "res.partner.check_vat_vn", "res.partner.format_vat_al", "res.partner.format_vat_eu", "res.partner.format_vat_ch", "res.partner.format_vat_cl",
+    "res.partner.format_vat_co", "res.partner.format_vat_vn", "res.partner.format_vat_hu", "res.partner.format_vat_is", "res.partner.check_vat_id",
+    "res.partner.check_vat_th", "res.partner.check_vat_de", "res.partner.check_vat_il", "res.partner.check_vat_ma", "res.partner.format_vat_sm",
+    "res.partner.check_vat_tw",
+    "res.partner.create", "res.partner.write", "res.partner._onchange_company_id", "res.partner._onchange_country_id", "res.partner._onchange_phone_validation", "res.partner._onchange_state", "res.partner._onchange_vat", "res.partner._onchange_verify_peppol_status", "res.partner.onchange_company_type", "res.partner.onchange_parent_id", "res.partner._inverse_vat", "res.partner._inverse_product_pricelist", "res.partner._check_peppol_fields", "mail.thread.phone._compute_phone_sanitized", "mail.thread.blacklist._compute_email_normalized", "res.partner._compute_vies_valid", "res.partner._compute_perform_vies_validation", "properties.base.definition.mixin._compute_properties_base_definition_id", "res.partner.bank._check_iban", "res.partner.bank._check_journal_id",
     "account.payment._search_reconciled_invoice_ids",
     "account.payment.action_cancel",
     "account.payment.action_draft",
@@ -713,7 +725,7 @@ named = [
     "ir.ui.view._move_buttons", "ir.ui.view._move_lines", "ir.ui.view._question", "ir.ui.view._payment_window", "ir.ui.view._reversal_window", "ir.ui.view._sending_window", "ir.ui.view._form_of_move", "ir.ui.view._form_of_line", "ir.ui.view._form_of_item", "ir.ui.view._form_domain", "ir.ui.view._form_context", "ir.ui.view._payment_buttons", "ir.ui.view._form_of_payment", "ir.ui.view._form_domain_of_payment", "ir.ui.view._form_context_of_payment", "ir.ui.view._form_of_partner", "ir.ui.view._form_of_address", "ir.ui.view._form_domain_of_partner", "ir.ui.view._form_context_of_partner", "ir.ui.view._form_of_product", "ir.ui.view._form_domain_of_product", "ir.ui.view._form_context_of_product", "ir.ui.view._form_of_variant", "ir.ui.view._form_of_price",
     "res.partner._compute_payment_token_count", "product.pricelist._compute_display_name", "product.pricelist.item._compute_price_label", "product.template._domain_pricelist_rule_ids", "product.template._search_barcode", "product.template._search_standard_price", "mail.activity.mixin._search_activity_exception_decoration", "product.pricelist.item._compute_company_id", "product.pricelist.item._compute_currency_id", "product.pricelist.item._compute_price_markup", "product.template._compute_product_tooltip", "product.template.attribute.line._compute_value_count", "product.attribute.value._compute_display_name", "format.address.mixin._view_get_address", "res.partner._compute_is_ubl_format", "res.partner._compute_is_peppol_edi_format", "res.partner._compute_peppol_endpoint", "res.partner._compute_contact_address_inline", "res.partner.bank._compute_duplicate_bank_partner_ids", "res.partner.bank._compute_lock_trust_fields", "res.partner.bank._compute_display_account_warning", "res.partner.bank._compute_money_transfer_service_name", "res.partner.bank._compute_user_has_group_validate_bank_account", "res.partner._default_display_invoice_template_pdf_report_id", "res.partner._compute_product_pricelist",
     # How the client looks for a record by what somebody writes.
-    "base.name_search", "account.tax.name_search", "account.account.name_search", "product.product.name_search", "res.users.name_search",
+    "base.name_search", "account.tax.name_search", "account.account.name_search", "product.product.name_search", "res.users.name_search", "product.template.name_search", "res.country.name_search", "res.country.state.name_search", "res.country._search_display_name", "res.country.state._search_display_name",
     "account.move._compute_authorized_transaction_ids", "account.move._compute_transaction_count",
     # What becomes of a file and of a mail that are made.
     "ir.attachment._check_circular_attachment", "ir.attachment._compute_raw", "ir.attachment._compute_datas", "ir.attachment._inverse_raw", "ir.attachment._inverse_datas", "ir.attachment._compute_res_name", "ir.attachment._compute_has_thumbnail",
@@ -723,7 +735,7 @@ named = [
     # What follows when somebody changes a field in the window of a payment.
     "account.payment.register._onchange_amount", "account.payment.register._onchange_currency_id", "account.payment.register._onchange_payment_date",
     # The mail that a move is sent with.
-    "mail.render.mixin._render_lang", "mail.render.mixin._render_field", "mail.template._compute_render_model", "res.company._compute_email_formatted",
+    "mail.render.mixin._render_field", "mail.template._compute_render_model", "res.company._compute_email_formatted",
     "account.move.send._get_default_mail_partner_ids",
     # The electronic invoice, in the formats that Peppol takes.
     "account.edi.xml.ubl_20._export_invoice", "account.edi.xml.cii._export_invoice", "account.tax._compute_ubl_cii_requires_exemption_reason",
@@ -777,7 +789,7 @@ named = [
     "account.move.send.wizard._compute_can_edit_body",
     "account.move.send.wizard._compute_display_attachments_widget",
     "account.move.send.wizard._compute_display_pdf_report_id", "account.move.send.wizard._compute_extra_edi_checkboxes", "account.move.send.wizard._compute_extra_edis",
-    "account.move.send.wizard._compute_invoice_edi_format", "account.move.send.wizard._compute_lang",
+    "account.move.send.wizard._compute_invoice_edi_format", 
     "account.move.send.wizard._compute_mail_attachments_widget", "account.move.send.wizard._compute_mail_partners", "account.move.send.wizard._compute_model",
     "account.move.send.wizard._compute_pdf_report_id", "account.move.send.wizard._compute_render_model", "account.move.send.wizard._compute_res_ids",
     "account.move.send.wizard._compute_sending_method_checkboxes", "account.move.send.wizard._compute_sending_methods", "account.move.send.wizard._compute_subject",
@@ -806,6 +818,9 @@ classes = [
     "collections.abc", "odoo.orm.commands", "odoo.orm.domains", "odoo.orm.identifiers",
     "odoo.tools.misc.OrderedSet", "odoo.tools.misc.StackMap", "odoo.tools.misc.unquote", "odoo.tools.misc._PrintfArgs", "odoo.tools.misc.ReadonlyDict", "odoo.tools.misc.Callbacks", "odoo.orm.registry.Registry", "odoo.orm.registry.TriggerTree", "odoo.tools.query.Query", "odoo.tools.sql.SQL",
     "odoo_rs.lxml.Element", "odoo_rs.lxml.Address", "odoo_rs.lxml.Line", "odoo_rs.lxml.QName", "odoo_rs.lxml.HTMLParser", "odoo_rs.lxml.XMLParser", "odoo_rs.lxml.Pictures", "odoo_rs.files.BytesIO", "odoo_rs.text.Zones", "odoo_rs.files.OdooPdfFileReader", "odoo_rs.files.OdooPdfFileWriter", "odoo.addons.account_edi_ubl_cii.models.account_edi_common.FloatFmt",
+    # Which module of stdnum has the numbers of a country.
+    "stdnum.countries.AdNrt", "stdnum.countries.AlNipt", "stdnum.countries.ArCuit", "stdnum.countries.AtUid", "stdnum.countries.AuAbn", "stdnum.countries.BeVat", "stdnum.countries.BgVat", "stdnum.countries.BrCnpj", "stdnum.countries.BrCpf", "stdnum.countries.ByUnp", "stdnum.countries.CaBn", "stdnum.countries.ChVat", "stdnum.countries.ClRut", "stdnum.countries.CnUscc", "stdnum.countries.CoNit", "stdnum.countries.CrCpj", "stdnum.countries.CyVat", "stdnum.countries.CzDic", "stdnum.countries.DeStnr", "stdnum.countries.DeVat", "stdnum.countries.DkCvr", "stdnum.countries.DoCedula", "stdnum.countries.DoRnc", "stdnum.countries.DzNif", "stdnum.countries.EcRuc", "stdnum.countries.EeKmkr", "stdnum.countries.EgTn", "stdnum.countries.EsNif", "stdnum.countries.FiAlv", "stdnum.countries.FoVn", "stdnum.countries.FrTva", "stdnum.countries.GbVat", "stdnum.countries.GhTin", "stdnum.countries.GnNifp", "stdnum.countries.GrVat", "stdnum.countries.GtNit", "stdnum.countries.HrOib", "stdnum.countries.HuAnum", "stdnum.countries.IdNpwp", "stdnum.countries.IeVat", "stdnum.countries.IlHp", "stdnum.countries.IlIdnr", "stdnum.countries.InGstin", "stdnum.countries.IsVsk", "stdnum.countries.ItIva", "stdnum.countries.JpCn", "stdnum.countries.KePin", "stdnum.countries.KrBrn", "stdnum.countries.LtPvm", "stdnum.countries.LuTva", "stdnum.countries.LvPvn", "stdnum.countries.MaIce", "stdnum.countries.McTva", "stdnum.countries.MePib", "stdnum.countries.MkEdb", "stdnum.countries.MtVat", "stdnum.countries.MxRfc", "stdnum.countries.NlBtw", "stdnum.countries.NoMva", "stdnum.countries.NzIrd", "stdnum.countries.PeRuc", "stdnum.countries.PlNip", "stdnum.countries.PtNif", "stdnum.countries.PyRuc", "stdnum.countries.RoCf", "stdnum.countries.RsPib", "stdnum.countries.RuInn", "stdnum.countries.SeVat", "stdnum.countries.SgUen", "stdnum.countries.SiDdv", "stdnum.countries.SkDph", "stdnum.countries.SmCoe", "stdnum.countries.SvNit", "stdnum.countries.ThTin", "stdnum.countries.TnMf", "stdnum.countries.TrTckimlik", "stdnum.countries.TrVkn", "stdnum.countries.TwUbn", "stdnum.countries.UyRut", "stdnum.countries.VeRif", "stdnum.countries.VnMst", "stdnum.de.stnr._Format", "stdnum.th.tin._Moa", "stdnum.th.tin._Pin",
+    "odoo_rs.addresses.AddrlistClass", "odoo_rs.url.URL", "odoo_rs.phone.PhoneNumber",
     "odoo.tools.set_expression", "odoo.addons.base.models.res_lang.LangData", "odoo.addons.base.models.res_lang.LangDataDict", "odoo.tools.translate.LazyGettext", "odoo.tools.translate.LazyTranslate",
     # What a field is, by its type.
     "odoo.orm.fields.Field", "odoo.orm.fields_misc.Boolean", "odoo.orm.fields_misc.Json", "odoo.orm.fields_misc.Id", "odoo.orm.fields_numeric.Integer", "odoo.orm.fields_numeric.Float", "odoo.orm.fields_numeric.Monetary", "odoo.orm.fields_textual.BaseString", "odoo.orm.fields_textual.Char", "odoo.orm.fields_textual.Text", "odoo.orm.fields_textual.Html", "odoo.orm.fields_temporal.Date", "odoo.orm.fields_selection.Selection", "odoo.orm.fields_relational._Relational", "odoo.orm.fields_relational.Many2one", "odoo.orm.fields_relational._RelationalMulti", "odoo.orm.fields_relational.One2many", "odoo.orm.fields_relational.Many2many", "odoo.orm.fields_relational.PrefetchMany2one", "odoo.orm.fields_relational.PrefetchX2many", "odoo.orm.fields_binary.Binary", "odoo.orm.fields_binary.Image", "odoo.orm.fields_reference.Reference", "odoo.orm.fields_reference.Many2oneReference", "odoo.orm.fields_properties.Properties", "odoo.orm.fields_properties.PropertiesDefinition",
@@ -821,6 +836,113 @@ modules = [
     { name = "odoo_rs.files", path = "vendor/python/files_small.py", beside = true },
     { name = "odoo_rs.iban", path = "vendor/python/iban_small.py", beside = true },
     { name = "odoo_rs.text", path = "vendor/python/text_small.py", beside = true },
+    { name = "odoo_rs.addresses", path = "vendor/python/addresses.py", beside = true },
+    { name = "odoo_rs.url", path = "vendor/python/url_small.py", beside = true },
+    { name = "odoo_rs.phone", path = "vendor/python/phone_small.py", beside = true },
+    { name = "stdnum.ad.nrt", path = "vendor/python/stdnum/ad/nrt.py", beside = true },
+    { name = "stdnum.al.nipt", path = "vendor/python/stdnum/al/nipt.py", beside = true },
+    { name = "stdnum.ar.cuit", path = "vendor/python/stdnum/ar/cuit.py", beside = true },
+    { name = "stdnum.at.uid", path = "vendor/python/stdnum/at/uid.py", beside = true },
+    { name = "stdnum.au.abn", path = "vendor/python/stdnum/au/abn.py", beside = true },
+    { name = "stdnum.be.vat", path = "vendor/python/stdnum/be/vat.py", beside = true },
+    { name = "stdnum.bg.egn", path = "vendor/python/stdnum/bg/egn.py", beside = true },
+    { name = "stdnum.bg.pnf", path = "vendor/python/stdnum/bg/pnf.py", beside = true },
+    { name = "stdnum.bg.vat", path = "vendor/python/stdnum/bg/vat.py", beside = true },
+    { name = "stdnum.br.cnpj", path = "vendor/python/stdnum/br/cnpj.py", beside = true },
+    { name = "stdnum.br.cpf", path = "vendor/python/stdnum/br/cpf.py", beside = true },
+    { name = "stdnum.by.unp", path = "vendor/python/stdnum/by/unp.py", beside = true },
+    { name = "stdnum.ca.bn", path = "vendor/python/stdnum/ca/bn.py", beside = true },
+    { name = "stdnum.ch.uid", path = "vendor/python/stdnum/ch/uid.py", beside = true },
+    { name = "stdnum.ch.vat", path = "vendor/python/stdnum/ch/vat.py", beside = true },
+    { name = "stdnum.cl.rut", path = "vendor/python/stdnum/cl/rut.py", beside = true },
+    { name = "stdnum.cn.uscc", path = "vendor/python/stdnum/cn/uscc.py", beside = true },
+    { name = "stdnum.co.nit", path = "vendor/python/stdnum/co/nit.py", beside = true },
+    { name = "stdnum.countries", path = "vendor/python/stdnum/countries.py", beside = true },
+    { name = "stdnum.cr.cpj", path = "vendor/python/stdnum/cr/cpj.py", beside = true },
+    { name = "stdnum.cy.vat", path = "vendor/python/stdnum/cy/vat.py", beside = true },
+    { name = "stdnum.cz.dic", path = "vendor/python/stdnum/cz/dic.py", beside = true },
+    { name = "stdnum.cz.rc", path = "vendor/python/stdnum/cz/rc.py", beside = true },
+    { name = "stdnum.de.stnr", path = "vendor/python/stdnum/de/stnr.py", beside = true },
+    { name = "stdnum.de.vat", path = "vendor/python/stdnum/de/vat.py", beside = true },
+    { name = "stdnum.dk.cvr", path = "vendor/python/stdnum/dk/cvr.py", beside = true },
+    { name = "stdnum.do.cedula", path = "vendor/python/stdnum/do/cedula.py", beside = true },
+    { name = "stdnum.do.rnc", path = "vendor/python/stdnum/do/rnc.py", beside = true },
+    { name = "stdnum.dz.nif", path = "vendor/python/stdnum/dz/nif.py", beside = true },
+    { name = "stdnum.ec.ci", path = "vendor/python/stdnum/ec/ci.py", beside = true },
+    { name = "stdnum.ec.ruc", path = "vendor/python/stdnum/ec/ruc.py", beside = true },
+    { name = "stdnum.ee.kmkr", path = "vendor/python/stdnum/ee/kmkr.py", beside = true },
+    { name = "stdnum.eg.tn", path = "vendor/python/stdnum/eg/tn.py", beside = true },
+    { name = "stdnum.es.cif", path = "vendor/python/stdnum/es/cif.py", beside = true },
+    { name = "stdnum.es.dni", path = "vendor/python/stdnum/es/dni.py", beside = true },
+    { name = "stdnum.es.nie", path = "vendor/python/stdnum/es/nie.py", beside = true },
+    { name = "stdnum.es.nif", path = "vendor/python/stdnum/es/nif.py", beside = true },
+    { name = "stdnum.fi.alv", path = "vendor/python/stdnum/fi/alv.py", beside = true },
+    { name = "stdnum.fo.vn", path = "vendor/python/stdnum/fo/vn.py", beside = true },
+    { name = "stdnum.fr.siren", path = "vendor/python/stdnum/fr/siren.py", beside = true },
+    { name = "stdnum.fr.siret", path = "vendor/python/stdnum/fr/siret.py", beside = true },
+    { name = "stdnum.fr.tva", path = "vendor/python/stdnum/fr/tva.py", beside = true },
+    { name = "stdnum.gb.vat", path = "vendor/python/stdnum/gb/vat.py", beside = true },
+    { name = "stdnum.gh.tin", path = "vendor/python/stdnum/gh/tin.py", beside = true },
+    { name = "stdnum.gn.nifp", path = "vendor/python/stdnum/gn/nifp.py", beside = true },
+    { name = "stdnum.gr.vat", path = "vendor/python/stdnum/gr/vat.py", beside = true },
+    { name = "stdnum.gt.nit", path = "vendor/python/stdnum/gt/nit.py", beside = true },
+    { name = "stdnum.hr.oib", path = "vendor/python/stdnum/hr/oib.py", beside = true },
+    { name = "stdnum.hu.anum", path = "vendor/python/stdnum/hu/anum.py", beside = true },
+    { name = "stdnum.id.npwp", path = "vendor/python/stdnum/id/npwp.py", beside = true },
+    { name = "stdnum.ie.vat", path = "vendor/python/stdnum/ie/vat.py", beside = true },
+    { name = "stdnum.il.hp", path = "vendor/python/stdnum/il/hp.py", beside = true },
+    { name = "stdnum.il.idnr", path = "vendor/python/stdnum/il/idnr.py", beside = true },
+    { name = "stdnum.in_.gstin", path = "vendor/python/stdnum/in_/gstin.py", beside = true },
+    { name = "stdnum.in_.pan", path = "vendor/python/stdnum/in_/pan.py", beside = true },
+    { name = "stdnum.is_.vsk", path = "vendor/python/stdnum/is_/vsk.py", beside = true },
+    { name = "stdnum.iso7064.mod_11_10", path = "vendor/python/stdnum/iso7064/mod_11_10.py", beside = true },
+    { name = "stdnum.iso7064.mod_97_10", path = "vendor/python/stdnum/iso7064/mod_97_10.py", beside = true },
+    { name = "stdnum.it.iva", path = "vendor/python/stdnum/it/iva.py", beside = true },
+    { name = "stdnum.jp.cn", path = "vendor/python/stdnum/jp/cn.py", beside = true },
+    { name = "stdnum.ke.pin", path = "vendor/python/stdnum/ke/pin.py", beside = true },
+    { name = "stdnum.kr.brn", path = "vendor/python/stdnum/kr/brn.py", beside = true },
+    { name = "stdnum.lt.pvm", path = "vendor/python/stdnum/lt/pvm.py", beside = true },
+    { name = "stdnum.lu.tva", path = "vendor/python/stdnum/lu/tva.py", beside = true },
+    { name = "stdnum.luhn", path = "vendor/python/stdnum/luhn.py", beside = true },
+    { name = "stdnum.lv.pvn", path = "vendor/python/stdnum/lv/pvn.py", beside = true },
+    { name = "stdnum.ma.ice", path = "vendor/python/stdnum/ma/ice.py", beside = true },
+    { name = "stdnum.mc.tva", path = "vendor/python/stdnum/mc/tva.py", beside = true },
+    { name = "stdnum.me.pib", path = "vendor/python/stdnum/me/pib.py", beside = true },
+    { name = "stdnum.mk.edb", path = "vendor/python/stdnum/mk/edb.py", beside = true },
+    { name = "stdnum.mt.vat", path = "vendor/python/stdnum/mt/vat.py", beside = true },
+    { name = "stdnum.mx.rfc", path = "vendor/python/stdnum/mx/rfc.py", beside = true },
+    { name = "stdnum.nl.bsn", path = "vendor/python/stdnum/nl/bsn.py", beside = true },
+    { name = "stdnum.nl.btw", path = "vendor/python/stdnum/nl/btw.py", beside = true },
+    { name = "stdnum.no.mva", path = "vendor/python/stdnum/no/mva.py", beside = true },
+    { name = "stdnum.no.orgnr", path = "vendor/python/stdnum/no/orgnr.py", beside = true },
+    { name = "stdnum.nz.ird", path = "vendor/python/stdnum/nz/ird.py", beside = true },
+    { name = "stdnum.pe.ruc", path = "vendor/python/stdnum/pe/ruc.py", beside = true },
+    { name = "stdnum.pl.nip", path = "vendor/python/stdnum/pl/nip.py", beside = true },
+    { name = "stdnum.pt.nif", path = "vendor/python/stdnum/pt/nif.py", beside = true },
+    { name = "stdnum.py.ruc", path = "vendor/python/stdnum/py/ruc.py", beside = true },
+    { name = "stdnum.ro.cf", path = "vendor/python/stdnum/ro/cf.py", beside = true },
+    { name = "stdnum.ro.cnp", path = "vendor/python/stdnum/ro/cnp.py", beside = true },
+    { name = "stdnum.ro.cui", path = "vendor/python/stdnum/ro/cui.py", beside = true },
+    { name = "stdnum.rs.pib", path = "vendor/python/stdnum/rs/pib.py", beside = true },
+    { name = "stdnum.ru.inn", path = "vendor/python/stdnum/ru/inn.py", beside = true },
+    { name = "stdnum.se.orgnr", path = "vendor/python/stdnum/se/orgnr.py", beside = true },
+    { name = "stdnum.se.vat", path = "vendor/python/stdnum/se/vat.py", beside = true },
+    { name = "stdnum.sg.uen", path = "vendor/python/stdnum/sg/uen.py", beside = true },
+    { name = "stdnum.si.ddv", path = "vendor/python/stdnum/si/ddv.py", beside = true },
+    { name = "stdnum.sk.dph", path = "vendor/python/stdnum/sk/dph.py", beside = true },
+    { name = "stdnum.sm.coe", path = "vendor/python/stdnum/sm/coe.py", beside = true },
+    { name = "stdnum.sv.nit", path = "vendor/python/stdnum/sv/nit.py", beside = true },
+    { name = "stdnum.th.moa", path = "vendor/python/stdnum/th/moa.py", beside = true },
+    { name = "stdnum.th.pin", path = "vendor/python/stdnum/th/pin.py", beside = true },
+    { name = "stdnum.th.tin", path = "vendor/python/stdnum/th/tin.py", beside = true },
+    { name = "stdnum.tn.mf", path = "vendor/python/stdnum/tn/mf.py", beside = true },
+    { name = "stdnum.tr.tckimlik", path = "vendor/python/stdnum/tr/tckimlik.py", beside = true },
+    { name = "stdnum.tr.vkn", path = "vendor/python/stdnum/tr/vkn.py", beside = true },
+    { name = "stdnum.tw.ubn", path = "vendor/python/stdnum/tw/ubn.py", beside = true },
+    { name = "stdnum.util", path = "vendor/python/stdnum/util.py", beside = true },
+    { name = "stdnum.uy.rut", path = "vendor/python/stdnum/uy/rut.py", beside = true },
+    { name = "stdnum.ve.rif", path = "vendor/python/stdnum/ve/rif.py", beside = true },
+    { name = "stdnum.vn.mst", path = "vendor/python/stdnum/vn/mst.py", beside = true },
     { name = "odoo.orm.identifiers", path = "odoo/orm/identifiers.py" },
     { name = "odoo.orm.commands", path = "odoo/orm/commands.py" },
     { name = "odoo.orm.domains", path = "odoo/orm/domains.py" },
@@ -942,6 +1064,7 @@ modules = [
     { name = "odoo.addons.mail.models.res_users", path = "addons/mail/models/res_users.py" },
     { name = "odoo.addons.auth_signup.models.res_users", path = "addons/auth_signup/models/res_users.py" },
     { name = "odoo.addons.mail.models.models", path = "addons/mail/models/models.py" },
+    { name = "odoo.addons.phone_validation.models.models", path = "addons/phone_validation/models/models.py" },
     { name = "odoo.addons.base_import.models.base_import", path = "addons/base_import/models/base_import.py" },
     { name = "odoo.addons.mail.models.mail_thread", path = "addons/mail/models/mail_thread.py" },
     { name = "odoo.addons.portal.models.mail_thread", path = "addons/portal/models/mail_thread.py" },
@@ -953,8 +1076,18 @@ modules = [
     { name = "odoo.addons.mail.models.mail_followers", path = "addons/mail/models/mail_followers.py" },
     { name = "odoo.addons.mail.models.mail_message_subtype", path = "addons/mail/models/mail_message_subtype.py" },
     { name = "odoo.addons.mail.models.mail_thread_blacklist", path = "addons/mail/models/mail_thread_blacklist.py" },
+    { name = "odoo.addons.base.models.properties_base_definition", path = "odoo/addons/base/models/properties_base_definition.py" },
+    { name = "odoo.addons.base.models.properties_base_definition_mixin", path = "odoo/addons/base/models/properties_base_definition_mixin.py" },
+    { name = "odoo.addons.base.models.res_partner", path = "odoo/addons/base/models/res_partner.py" },
     { name = "odoo.addons.mail.models.res_partner", path = "addons/mail/models/res_partner.py" },
     { name = "odoo.addons.auth_signup.models.res_partner", path = "addons/auth_signup/models/res_partner.py" },
+    { name = "odoo.addons.phone_validation.tools.phone_validation", path = "vendor/python/phone_validation.py", beside = true },
+    { name = "odoo.addons.phone_validation.models.mail_thread_phone", path = "addons/phone_validation/models/mail_thread_phone.py" },
+    { name = "odoo.addons.phone_validation.models.res_partner", path = "addons/phone_validation/models/res_partner.py" },
+    { name = "odoo.addons.product.models.res_partner", path = "addons/product/models/res_partner.py" },
+    { name = "odoo.addons.snailmail.country_utils", path = "addons/snailmail/country_utils.py" },
+    { name = "odoo.addons.snailmail.models.res_partner", path = "addons/snailmail/models/res_partner.py" },
+    { name = "odoo.addons.payment.models.res_partner", path = "addons/payment/models/res_partner.py" },
     { name = "odoo.addons.mail.models.res_company", path = "addons/mail/models/res_company.py" },
     { name = "odoo.tools.urls", path = "odoo/tools/urls.py" },
     { name = "odoo.tools.rendering_tools", path = "odoo/tools/rendering_tools.py" },
@@ -975,7 +1108,6 @@ modules = [
     { name = "odoo.http", path = "odoo/http.py" },
     { name = "odoo.addons.base.models.res_lang", path = "odoo/addons/base/models/res_lang.py" },
     { name = "odoo.addons.base.models.ir_rule", path = "odoo/addons/base/models/ir_rule.py" },
-    { name = "odoo.addons.base.models.res_partner", path = "odoo/addons/base/models/res_partner.py" },
     { name = "odoo.addons.base.models.res_currency", path = "odoo/addons/base/models/res_currency.py" },
     { name = "odoo.addons.analytic.models.analytic_mixin", path = "addons/analytic/models/analytic_mixin.py" },
     { name = "odoo.addons.analytic.models.analytic_account", path = "addons/analytic/models/analytic_account.py" },
@@ -997,6 +1129,7 @@ modules = [
     { name = "odoo.addons.account.models.res_users", path = "addons/account/models/res_users.py" },
     { name = "odoo.addons.account.models.partner", path = "addons/account/models/partner.py" },
     { name = "odoo.addons.account_edi_ubl_cii.models.res_partner", path = "addons/account_edi_ubl_cii/models/res_partner.py" },
+    { name = "odoo.addons.base_vat.models.res_partner", path = "addons/base_vat/models/res_partner.py" },
     { name = "odoo.addons.account.models.res_partner_bank", path = "addons/account/models/res_partner_bank.py" },
     { name = "odoo.addons.base_iban.models.res_partner_bank", path = "addons/base_iban/models/res_partner_bank.py" },
     { name = "odoo.addons.account.models.account_journal", path = "addons/account/models/account_journal.py" },
@@ -1034,11 +1167,9 @@ modules = [
     { name = "odoo.addons.product.models.product_pricelist", path = "addons/product/models/product_pricelist.py" },
     { name = "odoo.addons.product.models.product_pricelist_item", path = "addons/product/models/product_pricelist_item.py" },
     { name = "odoo.addons.product.models.product_attribute_value", path = "addons/product/models/product_attribute_value.py" },
-    { name = "odoo.addons.product.models.res_partner", path = "addons/product/models/res_partner.py" },
     { name = "odoo.addons.product.models.product_template_attribute_line", path = "addons/product/models/product_template_attribute_line.py" },
     { name = "odoo.addons.product.models.product_template_attribute_value", path = "addons/product/models/product_template_attribute_value.py" },
     { name = "odoo.addons.account.models.account_full_reconcile", path = "addons/account/models/account_full_reconcile.py" },
-    { name = "odoo.addons.payment.models.res_partner", path = "addons/payment/models/res_partner.py" },
     { name = "odoo.addons.payment.models.payment_transaction", path = "addons/payment/models/payment_transaction.py" },
     { name = "odoo.addons.account_payment.models.payment_transaction", path = "addons/account_payment/models/payment_transaction.py" },
     { name = "odoo.addons.account_payment.models.account_journal", path = "addons/account_payment/models/account_journal.py" },
@@ -1094,6 +1225,7 @@ modules = [
     { name = "odoo.addons.account_peppol.models.account_edi_proxy_user", path = "addons/account_peppol/models/account_edi_proxy_user.py" },
     { name = "odoo.addons.account_peppol.models.res_company", path = "addons/account_peppol/models/res_company.py" },
     { name = "odoo.addons.account_peppol.models.res_partner", path = "addons/account_peppol/models/res_partner.py" },
+    { name = "odoo.addons.l10n_be.models.res_partner", path = "addons/l10n_be/models/res_partner.py" },
     { name = "odoo.addons.account_peppol.models.account_journal", path = "addons/account_peppol/models/account_journal.py" },
     { name = "odoo.addons.account_peppol.models.account_move", path = "addons/account_peppol/models/account_move.py" },
     { name = "odoo.addons.account_peppol.models.account_move_send", path = "addons/account_peppol/models/account_move_send.py" },
@@ -1207,6 +1339,23 @@ model = "base"
 # Its number has more digits than one has here.
 "odoo.addons.base_iban.models.res_partner_bank.validate_iban" = "odoo_rs.iban.validate_iban"
 "os.path.splitext" = "odoo_rs.text.splitext"
+"odoo._monkeypatches.werkzeug.URL" = "odoo_rs.url.URL"
+"odoo._monkeypatches.werkzeug.BytesURL" = "odoo_rs.url.URL"
+"operator.methodcaller" = "odoo_rs.url.methodcaller"
+"werkzeug.urls.url_parse" = "odoo._monkeypatches.werkzeug.url_parse"
+# Who has no definition gives none.
+"odoo.orm.fields_properties.Property" = "typing.Never"
+"odoo.addons.account_peppol.models.res_company.phonenumbers.parse" = "odoo_rs.phone.parse"
+"odoo.addons.account_peppol.models.res_company.phonenumbers.is_valid_number" = "odoo_rs.phone.is_valid_number"
+"phonenumbers.parse" = "odoo_rs.phone.parse"
+"phonenumbers.format_number" = "odoo_rs.phone.format_number"
+"phonenumbers.is_possible_number" = "odoo_rs.phone.is_possible_number"
+"phonenumbers.is_possible_number_with_reason" = "odoo_rs.phone.is_possible_number_with_reason"
+"phonenumbers.is_valid_number" = "odoo_rs.phone.is_valid_number"
+"phonenumbers.PhoneNumberFormat" = "odoo_rs.phone"
+"phonenumbers.ValidationResult" = "odoo_rs.phone"
+"stdnum.util.get_cc_module" = "stdnum.countries.get_cc_module"
+"stdnum.get_cc_module" = "stdnum.countries.get_cc_module"
 "textwrap.shorten" = "odoo_rs.text.shorten"
 "io.BytesIO" = "odoo_rs.files.BytesIO"
 "odoo.tools.pdf.OdooPdfFileReader" = "odoo_rs.files.OdooPdfFileReader"
@@ -1225,7 +1374,7 @@ model = "base"
 "odoo.tools.html2plaintext" = "odoo.tools.mail.html2plaintext"
 "odoo.tools.email_normalize_all" = "odoo.tools.mail.email_normalize_all"
 "odoo.tools.email_normalize" = "odoo.tools.mail.email_normalize"
-"odoo.tools.mail.getaddresses" = "email.utils.getaddresses"
+"odoo.tools.mail.getaddresses" = "odoo_rs.addresses.getaddresses"
 "odoo.tools.is_list_of" = "odoo.tools.misc.is_list_of"
 "odoo.tools.mail.generate_tracking_message_id" = "odoo.tools.generate_tracking_message_id"
 
@@ -1255,6 +1404,7 @@ model = "base"
 "base.web_read.<genexpr>" = "OrderedSet() takes all of it, and next() the first of what nothing changes"
 "ir.rule._get_failing.<genexpr>" = "evaluates the domains of rules, which Domain.OR takes all of"
 "res.groups._check_user_disjoint_groups.<genexpr>" = "Domain.OR only collects them"
+"res.country.state._search_display_name.<genexpr>" = "makes domains of texts, and Domain.OR only collects them"
 "odoo.orm.registry.Registry.get_field_trigger_tree.transitive_triggers" = "reads what depends on what, which nothing changes, and the loop over it only makes the tree"
 "mail.thread._message_auto_subscribe.<genexpr>" = "reads the names of fields and the values given; the loop over it adds to another dictionary"
 "base._mail_get_partners.<genexpr>" = "reads only, and unique() and browse() take all of it"
@@ -1326,7 +1476,7 @@ model = "base"
 # Answered by od-orm or by the crate that uses it, also where the slice defines
 # them: the ORM's own methods, SQL, and what an invoice under test does not reach.
 [boundary]
-functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "odoo_rs.refused", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "email.utils.getaddresses", "idna.encode", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "odoo_rs.pdf_with", "odoo_rs.pdf_files", "mimetypes.guess_type", "odoo.tools.image.ImageProcess", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "stdnum.iso7064.mod_97_10.calc_check_digits", "stdnum.be.vat.compact", "stdnum.be.vat.is_valid", "stdnum.no.mva.is_valid", "stdnum.fr.siret.is_valid", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
+functions = ["uuid.uuid4", "odoo.tools.safe_eval.check_values", "odoo_rs.template_key", "odoo_rs.template_text", "odoo_rs.refused", "werkzeug.datastructures.iter_multi_items", "time.monotonic", "odoo.addons.mail.tools.discuss.Store", "odoo.tools.generate_tracking_message_id", "babel.dates.format_date", "idna.encode", "lxml.html.fragment_fromstring", "traceback.format_exc", "odoo.tools.mimetypes.guess_mimetype", "lxml.html.tostring", "odoo.addons.sms.tools.sms_tools.sms_content_to_rendered_html", "base64.b64encode", "base64.b64decode", "requests.get", "odoo_rs.phone_number", "stdnum.iso7064.mod_97_10.calc_check_digits", "odoo_rs.pdf_with", "odoo_rs.pdf_files", "mimetypes.guess_type", "odoo.tools.image.ImageProcess", "PIL.Image.open", "odoo.tools.pdf.to_pdf_stream", "odoo.tools.pdf.add_banner", "odoo.tools.pdf.PdfFileReader", "odoo.tools.pdf.PdfFileWriter", "lxml.html.HTMLParser", "odoo.tools.reset_cached_properties", "odoo.tools.format_list", "html.unescape", "odoo.tools.misc.babel_locale_parse"]
 # What the ORM defines below the methods compiled here, and what it sets of a
 # model when it loads it.
 base = ["_onchange_methods", "_order", "_rec_name", "_active_name", "exists", "fetch", "with_prefetch", "with_user", "_compute_field_value", "_determine_fields_to_fetch", "copy", "copy_data", "create", "_prepare_create_values", "default_get", "fields_get", "flush_model", "flush_recordset", "invalidate_model", "invalidate_recordset", "_load_records", "modified", "new", "unlink", "write"]
@@ -1342,11 +1492,11 @@ calls = [
     "_to_files_data", "_unwrap_attachments", "_from_files_data", "_should_attach_to_record", "_group_files_data_into_groups_of_mixed_types", "_fix_attachments_on_record_from_files_data", "_extend_with_attachments",
     "ir.qweb._get_asset_links", "ir.qweb._get_error_info", "ir.qweb._generate_code", "ir.actions.report.get_wkhtmltopdf_state", "ir.actions.report._prepare_html", "ir.actions.report._run_wkhtmltopdf",
     "ir.attachment._compute_checksum", "ir.attachment._storage", "ir.attachment._get_path", "ir.attachment._file_read", "ir.attachment._file_write", "ir.attachment._file_delete", "mail.mail.send_after_commit",
-    "_bus_send", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
+    "_bus_send", "res.partner._check_vies_iap", "res.company._check_phonenumbers_import", "_increase_rank", "account.tax._message_log_repartition_lines", "date",
     "account.move.line.invalidate_model", "account.move.line.invalidate_recordset",
     # master data
     "account.account.create", "account.account.write", "account.account.copy_data", "account.journal.copy_data", "account.tax.copy_data", "account.payment.term.copy_data", "res.partner.copy_data", "account.group.create", "account.group.write", "account.group.unlink",
-    "account.analytic.applicability.create", "account.analytic.applicability.write", "account.analytic.plan.create", "account.analytic.plan.unlink", "account.analytic.plan.write", "account.fiscal.position.create", "account.fiscal.position.write", "account.journal.create", "account.journal.unlink", "account.journal.write", "account.tax.create", "account.tax.write", "res.company.create", "res.company.write", "res.currency.create", "res.currency.rate.create", "res.currency.rate.write", "res.currency.unlink", "res.currency.write", "res.partner.create", "res.partner.write",
+    "account.analytic.applicability.create", "account.analytic.applicability.write", "account.analytic.plan.create", "account.analytic.plan.unlink", "account.analytic.plan.write", "account.fiscal.position.create", "account.fiscal.position.write", "account.journal.create", "account.journal.unlink", "account.journal.write", "account.tax.create", "account.tax.write", "res.company.create", "res.company.write", "res.currency.create", "res.currency.rate.create", "res.currency.rate.write", "res.currency.unlink", "res.currency.write",
     # the schema
     "ir.model.create", "ir.model.write", "ir.model.unlink", "ir.model.fields.create", "ir.model.fields.write", "ir.model.fields.unlink", "ir.model.fields.selection.create", "ir.model.fields.selection.write", "ir.model.fields.selection.unlink", "ir.model.data.create", "ir.model.data.write", "ir.model.data.unlink", "ir.model.data.copy_data",
     # the ORM
@@ -1427,10 +1577,13 @@ _extend_with_attachments = "a message has no files here"
 "account.group.create" = "invoices change no master data"
 "account.group.write" = "invoices change no master data"
 "account.group.unlink" = "invoices change no master data"
+"res.company._check_phonenumbers_import" = "what stands for the library phonenumbers is always there"
+"res.partner._check_vies_iap" = "no number of a customer goes to another server unasked"
 _increase_rank = "in a transaction of its own, after this one"
 "account.move.line.invalidate_model" = "od-orm forgets the moves too"
 "account.move.line.invalidate_recordset" = "od-orm forgets the moves too"
 "account.tax._message_log_repartition_lines" = "nothing is said in the chatter here"
+"stdnum.iso7064.mod_97_10.calc_check_digits" = "the reference of a payment is a number of more digits than one has here"
 "odoo.tools.misc.babel_locale_parse" = "babel's locales are data here, by their code: harvest/locales.tsv"
 "account.tax.create" = "invoices change no master data"
 "account.tax.write" = "invoices change no master data"
@@ -1441,8 +1594,6 @@ _increase_rank = "in a transaction of its own, after this one"
 "res.currency.rate.write" = "invoices change no master data"
 "res.currency.unlink" = "invoices change no master data"
 "res.currency.write" = "invoices change no master data"
-"res.partner.create" = "invoices change no master data"
-"res.partner.write" = "invoices change no master data"
 _sync_all_plan_column = "changes the schema"
 
 # What od-orm answers of a field: it keeps the values of records itself.
@@ -1496,3 +1647,10 @@ ore = ["addons/account/models/product.py", "addons/account/models/decimal_precis
 "psycopg2.errors.ReadOnlySqlTransaction" = "Exception"
 "odoo.exceptions.ValidationError" = "odoo.exceptions.UserError"
 "binascii.Error" = "ValueError"
+"phonenumbers.phonenumberutil.NumberParseException" = "odoo.addons.account_peppol.models.res_company.phonenumbers.phonenumberutil.NumberParseException"
+"odoo.addons.account_peppol.models.res_company.phonenumbers.phonenumberutil.NumberParseException" = "Exception"
+"stdnum.exceptions.ValidationError" = "ValueError"
+"stdnum.exceptions.InvalidFormat" = "stdnum.exceptions.ValidationError"
+"stdnum.exceptions.InvalidChecksum" = "stdnum.exceptions.ValidationError"
+"stdnum.exceptions.InvalidLength" = "stdnum.exceptions.InvalidFormat"
+"stdnum.exceptions.InvalidComponent" = "stdnum.exceptions.ValidationError"

@@ -246,7 +246,7 @@ pub fn page(tx: &mut Transaction<'_>, context: Context, wanted: &Wanted) -> Done
         if menu.model == MOVE {
             open_move(session, menu, wanted, &mut page)?;
         } else if let Some(id) = wanted.open {
-            open_other(session, &menu.model, id, wanted, &mut page)?;
+            open_other(session, menu, id, wanted, &mut page)?;
         }
         page.menus = menus;
         Ok(Some(page))
@@ -281,14 +281,14 @@ fn open_move(session: &Session, menu: &Menu, wanted: &Wanted, page: &mut Page) -
 /// Add the payment, the contact or the product that is open.
 fn open_other(
     session: &Session,
-    model: &str,
+    menu: &Menu,
     id: i32,
     wanted: &Wanted,
     page: &mut Page,
 ) -> Done<()> {
     let known = [PAYMENT, PARTNER, PRODUCT]
         .into_iter()
-        .find(|known| *known == model);
+        .find(|known| *known == menu.model);
     let Some(model) = known else { return Ok(()) };
     let found = session.found_of(model, wanted.company, id)?;
     if session.ids(&found)?.is_empty() {
@@ -305,7 +305,7 @@ fn open_other(
     page.form = Some(form);
     if wanted.buttons {
         page.buttons = buttons::of_session(session, &found)?;
-        page.changes = model == PAYMENT && may(session, &found, "write")?;
+        page.changes = menu.fills() && may(session, &found, "write")?;
     }
     Ok(())
 }

@@ -82,6 +82,17 @@ const TRIGGERS: &str = include_str!("../../../harvest/registry/triggers.tsv");
 const PEPPOL: &str = include_str!("../../../harvest/registry/account_peppol.diff");
 /// And with the layout of a German or Swiss document.
 const DIN5008: &str = include_str!("../../../harvest/registry/l10n_din5008.diff");
+/// And with the checks of VAT numbers, which most countries have.
+const VAT: &str = include_str!("../../../harvest/registry/base_vat.diff");
+/// And in Belgium, where those are too.
+const BELGIUM: &str = include_str!("../../../harvest/registry/l10n_be.diff");
+/// The same again, to the tables with Peppol.
+const DIN5008_WITH_PEPPOL: &str =
+    include_str!("../../../harvest/registry/l10n_din5008.account_peppol.diff");
+const VAT_WITH_PEPPOL: &str =
+    include_str!("../../../harvest/registry/base_vat.account_peppol.diff");
+const BELGIUM_WITH_PEPPOL: &str =
+    include_str!("../../../harvest/registry/l10n_be.account_peppol.diff");
 
 /// Odoo's registry of the models in use, without the addons that Odoo installs
 /// in some countries only.
@@ -531,6 +542,9 @@ fn done(database: &Rc<dyn Database>, context: Context, action: &Action) -> Done<
     let installed = guard::installed(&**database)?;
     guard::addons(&installed)?;
     guard::check(&**database, &installed, company, model, ids)?;
+    if matches!(action, Action::Form { .. }) && model == PARTNER {
+        guard::contacts(&installed)?;
+    }
     let session = Session::new(context, company, &installed, database)?;
     if action.renders() {
         // Only this makes a document, so only this has to have the templates that are known.

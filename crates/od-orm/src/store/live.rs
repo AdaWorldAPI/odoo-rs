@@ -19,7 +19,7 @@ use crate::database::{bound, decode_json, quoted, Cell, Database, Links, Near, R
 use crate::registry::{Dependent, Field};
 
 /// Kinds of fields that no compiled rule reads. One that does is an error.
-const NOT_READ: &[&str] = &["properties", "properties_definition", "binary"];
+const NOT_READ: &[&str] = &["properties", "binary"];
 /// What the database is told of every row besides.
 pub(super) const LOG: &[&str] = &["create_uid", "create_date", "write_uid", "write_date"];
 
@@ -70,6 +70,11 @@ pub(super) struct Live {
     /// Records that `write` was called on, and the user who called it: Odoo
     /// writes who wrote them and when, also when nothing else changes.
     written: RefCell<BTreeMap<(String, i64), i64>>,
+    /// By model, the records that a change led back to through a list on the other side,
+    /// and by which field: Odoo knows nothing else of them until somebody reads more.
+    led: RefCell<BTreeMap<String, BTreeMap<i64, String>>>,
+    /// What is read now is what a statement of Odoo's would look at.
+    asking: Flag<bool>,
     /// Records of which a column got another value: Odoo writes them, also when it
     /// has the first one again by then.
     changed: RefCell<HashSet<(String, i64)>>,
@@ -99,6 +104,15 @@ impl Drop for Making<'_> {
     }
 }
 
+/// What is read is read by a statement, until it is dropped.
+pub(super) struct Asking<'a>(&'a Flag<bool>, bool);
+
+impl Drop for Asking<'_> {
+    fn drop(&mut self) {
+        self.0.set(self.1);
+    }
+}
+
 impl Live {
     pub(super) fn new(database: Rc<dyn Database>, models: BTreeMap<String, String>) -> Self {
         Self {
@@ -115,6 +129,8 @@ impl Live {
             anew: RefCell::default(),
             touched: RefCell::default(),
             written: RefCell::default(),
+            led: RefCell::default(),
+            asking: Flag::new(false),
             changed: RefCell::default(),
             defaults: RefCell::default(),
             fetched: RefCell::default(),
@@ -146,6 +162,8 @@ impl Live {
             anew,
             touched,
             written,
+            led,
+            asking,
             changed,
             defaults,
             fetched,
@@ -165,6 +183,8 @@ impl Live {
         anew.take();
         touched.take();
         written.take();
+        led.take();
+        asking.set(false);
         changed.take();
         defaults.take();
         fetched.take();
@@ -371,6 +391,7 @@ impl Live {
         self.seen.borrow_mut().clear();
         self.touched.borrow_mut().clear();
         self.written.borrow_mut().clear();
+        self.led.borrow_mut().clear();
         self.changed.borrow_mut().clear();
         self.later.borrow_mut().clear();
         self.asked.borrow_mut().clear();
@@ -397,6 +418,39 @@ impl Live {
         if id > 0 {
             self.changed.borrow_mut().insert((model.to_owned(), id));
         }
+    }
+
+    /// These are known only by this field so far, or by none.
+    fn lead_to(&self, model: &str, by: &str, ids: &[i64]) {
+        if !ids.is_empty() {
+            let mut led = self.led.borrow_mut();
+            let led = led.entry(model.to_owned()).or_default();
+            led.extend(ids.iter().map(|id| (*id, by.to_owned())));
+        }
+    }
+
+    /// A field of a record is read. Odoo then fetches all fields of it and of those that
+    /// were found with it, unless that is the one that is known.
+    pub(super) fn is_read(&self, model: &str, id: i64, name: &str) {
+        let mut led = self.led.borrow_mut();
+        if !led.is_empty() && !self.asking.get() {
+            let by = led.get(model).and_then(|led| led.get(&id));
+            if by.is_some_and(|by| by != name) {
+                led.remove(model);
+            }
+        }
+    }
+
+    /// While the answer lives, what is read stands for a statement of Odoo's, which reads
+    /// nothing for anybody.
+    pub(super) fn asking(&self) -> Asking<'_> {
+        Asking(&self.asking, self.asking.replace(true))
+    }
+
+    /// Whether Odoo has no value of this field of a record, though one is here.
+    pub(super) fn is_led_to(&self, model: &str, id: i64) -> bool {
+        let led = self.led.borrow();
+        led.get(model).is_some_and(|led| led.contains_key(&id))
     }
 
     pub(super) fn touch(&self, model: &str, id: i64) {
@@ -500,7 +554,7 @@ fn decode(field: &Field, value: &Json) -> R<Option<Value>> {
         (_, Json::Bool(b)) => Value::Bool(*b),
         ("date", Json::String(s)) => Value::Date(Date::parse(s)?),
         ("datetime", Json::String(s)) => Value::DateTime(Rc::new(DateTime::parse(s)?)),
-        ("json", x) => decode_json(x),
+        ("json" | "properties_definition", x) => decode_json(x),
         // What Odoo keeps of a document is safe to be shown.
         ("html", Json::String(s)) if !s.is_empty() => Value::Markup(s.as_str().into()),
         (_, Json::String(s)) => Value::str(s.as_str()),
@@ -548,12 +602,9 @@ fn decode_near(
 
 /// The content of a file as its column takes it, or nothing.
 fn of_bytes(field: &Field, value: Option<&Value>) -> Option<Json> {
-    if field.kind != "binary" {
-        return None;
-    }
     match value {
         None | Some(Value::None | Value::Bool(false)) => Some(Json::Null),
-        Some(Value::Bytes(bytes)) => {
+        Some(Value::Bytes(bytes)) if field.kind == "binary" => {
             let mut text = String::from("\\x");
             for byte in bytes.iter() {
                 let _ = write!(text, "{byte:02x}");
@@ -1053,8 +1104,11 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let name = &field.name;
-        // What leads to a record is followed from its other side too.
-        if !field.comodel.is_empty() {
+        // What leads to a record is followed from a list on its other side too.
+        let mut lists = self.0.registry.fields(&field.comodel);
+        if lists.any(|(_, list)| {
+            list.kind == "one2many" && list.comodel == model && list.inverse_name == *name
+        }) {
             return Err(Exc::not_lowered(format!(
                 "writing {model}.{name}, a record that each company has its own of"
             )));
@@ -1204,11 +1258,18 @@ impl Store {
         Ok(out)
     }
 
-    /// Load every record of `model` whose many2one `name` is `owner`.
-    pub(super) fn load_lines(&self, live: &Live, model: &str, name: &str, owner: i64) -> R<()> {
+    /// Load every record of `model` whose many2one `name` is `owner`, and answer which were
+    /// not known.
+    pub(super) fn load_lines(
+        &self,
+        live: &Live,
+        model: &str,
+        name: &str,
+        owner: i64,
+    ) -> R<Vec<i64>> {
         let place = (model.to_owned(), owner, name.to_owned());
         if owner <= 0 || live.is_whole(model, name, owner) {
-            return Ok(());
+            return Ok(Vec::new());
         }
         let columns = live.columns(model)?;
         if !columns.is_some_and(|columns| columns.contains_key(name)) {
@@ -1233,8 +1294,9 @@ impl Store {
             ids.into_iter().filter(|id| !is_known(id)).collect()
         };
         self.fetch(live, model, &unknown)?;
+        live.lead_to(model, name, &unknown);
         live.whole.borrow_mut().insert(place);
-        Ok(())
+        Ok(unknown)
     }
 
     /// A stored value that is to be computed again must be known to be marked.
@@ -1328,13 +1390,19 @@ impl Store {
                             if !self.is_there(&field.comodel, id)? {
                                 continue;
                             }
+                            live.is_read(&field.comodel, id, &field.inverse_name);
                             let owner = self.slot(&field.comodel, id, &field.inverse_name);
                             if let Some(Value::Records(r)) = owner.map(|slot| slot.value) {
                                 from.extend(r.ids.iter().copied());
                             }
                         }
                         ("many2one", _) if field.stored && !field.company_dependent => {
-                            self.load_lines(live, model, part, id)?;
+                            let new = self.load_lines(live, model, part, id)?;
+                            // Odoo knows the relation where it read a list, and where it
+                            // searched only that they are there.
+                            if !self.is_read_back(model, part, field) {
+                                live.lead_to(model, "", &new);
+                            }
                             from.extend(self.leading(model, part, id));
                         }
                         ("many2many", Some((table, one, other))) => {
@@ -1781,12 +1849,42 @@ impl Store {
         Ok(())
     }
 
+    /// `Properties._compute`, where the record that defines the properties defines none:
+    /// then there is no value. One with properties stays due, for [`Self::refuse_unknown`].
+    fn without_properties(&self, ctx: &Ctx, env: &Rc<Env>) -> R<()> {
+        let sudo = Rc::new(Env {
+            su: true,
+            ..(**env).clone()
+        });
+        for (model, id, name) in self.waiting(None, |_, f| f.kind == "properties") {
+            let field = self.known(&model, &name)?;
+            let of = |what: &str| field.own.get(what).and_then(|of| of.as_str());
+            let (Some(record), Some(definition)) =
+                (of("definition_record"), of("definition_record_field"))
+            else {
+                continue;
+            };
+            let defines = match self.read(ctx, &model, id, record, &sudo)? {
+                Value::Records(r) => match r.ids.first() {
+                    Some(defining) => self.read(ctx, &r.model, *defining, definition, &sudo)?,
+                    None => Value::None,
+                },
+                _ => Value::None,
+            };
+            if !ops::truth(&defines)? {
+                self.put(&model, id, &name, Value::None);
+            }
+        }
+        Ok(())
+    }
+
     /// A column whose value is due and whose method is not compiled would keep a
     /// wrong one.
-    pub(super) fn refuse_unknown(&self, ctx: &Ctx) -> R<()> {
+    pub(super) fn refuse_unknown(&self, ctx: &Ctx, env: &Rc<Env>) -> R<()> {
         let Some(live) = self.live() else {
             return Ok(());
         };
+        self.without_properties(ctx, env)?;
         let unknown = self.waiting(None, |model, field| {
             field.related.is_empty()
                 && !field.compute.is_empty()

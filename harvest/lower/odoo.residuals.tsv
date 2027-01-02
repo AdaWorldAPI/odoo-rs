@@ -48,7 +48,6 @@ BODY_NOT_STRUCTURED	odoo::mail.thread::_truncate_payload_get_max_payload_length
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_send_notification
 BODY_NOT_STRUCTURED	odoo::mail.thread::_web_push_truncate_payload
 BODY_NOT_STRUCTURED	odoo::odoo.addons.account_peppol.models.res_company::PEPPOL_ENDPOINT_RULES
-BODY_NOT_STRUCTURED	odoo::odoo.addons.account_peppol.models.res_company::_cc_checker
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_config_parameter::_default_parameters
 BODY_NOT_STRUCTURED	odoo::odoo.addons.base.models.ir_ui_view::get_view_arch_from_file
 BODY_NOT_STRUCTURED	odoo::odoo.addons.payment.models.payment_transaction::_logger
@@ -61,8 +60,6 @@ BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_misc.Json::convert_to_column
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_numeric.Float::is_zero
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_numeric.Float::round
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_cache
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_read_multi
-BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.Properties::convert_to_record
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_properties.PropertiesDefinition::_validate_properties_definition
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.BaseDate::add
 BODY_NOT_STRUCTURED	odoo::odoo.orm.fields_temporal.Datetime::expression_getter
@@ -84,7 +81,6 @@ BODY_NOT_STRUCTURED	odoo::odoo.tools.mail::safe_attrs
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::SENTINEL
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::file_path
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::format_datetime
-BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::format_duration
 BODY_NOT_STRUCTURED	odoo::odoo.tools.misc::format_time
 BODY_NOT_STRUCTURED	odoo::odoo.tools.sql::_convert_column
 BODY_NOT_STRUCTURED	odoo::odoo.tools.sql::create_model_table
@@ -94,11 +90,8 @@ BODY_NOT_STRUCTURED	odoo::product.template.attribute.line::unlink
 BODY_NOT_STRUCTURED	odoo::product.template.attribute.value::unlink
 BODY_NOT_STRUCTURED	odoo::product.template::_create_variant_ids
 BODY_NOT_STRUCTURED	odoo::product.template::_get_possible_combinations
-BODY_NOT_STRUCTURED	odoo::res.company::_check_phonenumbers_import
-BODY_NOT_STRUCTURED	odoo::res.company::_compute_company_vat_placeholder
 BODY_NOT_STRUCTURED	odoo::res.company::_get_default_opening_move_values
 BODY_NOT_STRUCTURED	odoo::res.company::_get_logo
-BODY_NOT_STRUCTURED	odoo::res.company::_sanitize_peppol_phone_number
 BODY_NOT_STRUCTURED	odoo::res.company::_with_locked_records
 BODY_NOT_STRUCTURED	odoo::res.currency.rate::_search_display_name
 BODY_NOT_STRUCTURED	odoo::res.currency::amount_to_text
@@ -108,7 +101,6 @@ BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_128
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_1920
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_256
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_avatar_512
-BODY_NOT_STRUCTURED	odoo::res.partner::_compute_partner_vat_placeholder
 BODY_NOT_STRUCTURED	odoo::res.partner::_compute_tz_offset
 BODY_NOT_STRUCTURED	odoo::res.users.apikeys::remove
 BODY_NOT_STRUCTURED	odoo::res.users::_action_reset_password
@@ -156,11 +148,7 @@ CALLEE_NOT_NAMED	odoo::account.bank.statement::create
 CALLEE_NOT_NAMED	odoo::account.bank.statement::default_get
 CALLEE_NOT_NAMED	odoo::account.bank.statement::write
 CALLEE_NOT_NAMED	odoo::account.chart.template::_get_chart_template_mapping
-CALLEE_NOT_NAMED	odoo::account.edi.cii::_cii_get_buyer_trade_party_node
-CALLEE_NOT_NAMED	odoo::account.edi.cii::_cii_get_seller_trade_party_node
 CALLEE_NOT_NAMED	odoo::account.edi.common::_check_required_fields
-CALLEE_NOT_NAMED	odoo::account.edi.ubl::_ubl_add_party_identification_nodes_iso_6523_icd
-CALLEE_NOT_NAMED	odoo::account.edi.ubl::_ubl_add_party_legal_entity_nodes_iso_6523_icd
 CALLEE_NOT_NAMED	odoo::account.full.reconcile::create
 CALLEE_NOT_NAMED	odoo::account.full.reconcile::unlink
 CALLEE_NOT_NAMED	odoo::account.group::_constraint_prefix_overlap
@@ -321,6 +309,7 @@ CALLEE_NOT_NAMED	odoo::analytic.mixin::create
 CALLEE_NOT_NAMED	odoo::analytic.mixin::write
 CALLEE_NOT_NAMED	odoo::analytic.plan.fields.mixin::default_get
 CALLEE_NOT_NAMED	odoo::analytic.plan.fields.mixin::fields_get
+CALLEE_NOT_NAMED	odoo::base::_add_missing_default_values
 CALLEE_NOT_NAMED	odoo::base::_add_sql_constraints
 CALLEE_NOT_NAMED	odoo::base::_auto_init
 CALLEE_NOT_NAMED	odoo::base::_check_parent_path
@@ -565,7 +554,6 @@ CALLEE_NOT_NAMED	odoo::odoo.addons.account.models.res_partner_bank::res.partner.
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.tools.dict_to_xml::dict_to_xml
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.tools.structured_reference::format_structured_reference_iso
 CALLEE_NOT_NAMED	odoo::odoo.addons.account.wizard.account_move_send_batch_wizard::account.move.send.batch.wizard::_compute_summary_data
-CALLEE_NOT_NAMED	odoo::odoo.addons.account_edi_ubl_cii.models.account_edi_xml_ubl_bis3::account.edi.xml.ubl_bis3::_invoice_constraints_peppol_en16931_ubl
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.decimal_precision::decimal.precision::precision_get
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_actions_report::ir.actions.report::_render_qweb_pdf_prepare_streams
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_attachment::ir.attachment::create
@@ -578,14 +566,17 @@ CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_sequence::_drop_sequences
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_sequence::_predict_nextval
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_sequence::_select_nextval
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.ir_sequence::_update_nogap
+CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.res_partner::res.partner::write
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.res_users::res.users::create::0
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.res_users::res.users::create::1
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.res_users::res.users::write::0
 CALLEE_NOT_NAMED	odoo::odoo.addons.base.models.res_users::res.users::write::1
+CALLEE_NOT_NAMED	odoo::odoo.addons.base_vat.models.res_partner::res.partner::create
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_followers::mail.followers::_get_recipient_data
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_message::mail.message::write
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.mail_thread::mail.thread::_notify_thread
 CALLEE_NOT_NAMED	odoo::odoo.addons.mail.models.res_users::res.users::write
+CALLEE_NOT_NAMED	odoo::odoo.addons.snailmail.models.res_partner::res.partner::write
 CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::__init__
 CALLEE_NOT_NAMED	odoo::odoo.addons.web.models.models.RecordSnapshot::diff
 CALLEE_NOT_NAMED	odoo::odoo.orm.domains.DomainCustom::_to_sql
@@ -601,6 +592,8 @@ CALLEE_NOT_NAMED	odoo::odoo.orm.fields.Field::update_db_related
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_binary.Binary::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_binary.Binary::convert_to_column
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_numeric.Monetary::convert_to_column_insert
+CALLEE_NOT_NAMED	odoo::odoo.orm.fields_properties.Properties::_add_missing_names
+CALLEE_NOT_NAMED	odoo::odoo.orm.fields_properties.Properties::_get_res_ids_per_model
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_properties.Properties::expression_getter
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_reference.Reference::convert_to_cache
 CALLEE_NOT_NAMED	odoo::odoo.orm.fields_relational.Many2many::update_db
@@ -630,7 +623,6 @@ CALLEE_NOT_NAMED	odoo::odoo.tools.date_utils::parse_date
 CALLEE_NOT_NAMED	odoo::odoo.tools.image::image_process
 CALLEE_NOT_NAMED	odoo::odoo.tools.mail::_normalize_email
 CALLEE_NOT_NAMED	odoo::odoo.tools.mail::decode_message_header
-CALLEE_NOT_NAMED	odoo::odoo.tools.mail::email_split_tuples
 CALLEE_NOT_NAMED	odoo::odoo.tools.mail::formataddr
 CALLEE_NOT_NAMED	odoo::odoo.tools.mail::html_to_inner_content
 CALLEE_NOT_NAMED	odoo::odoo.tools.mail::is_html_empty
@@ -672,6 +664,7 @@ CALLEE_NOT_NAMED	odoo::odoo_rs.lxml::_xml_name
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml::_xml_said
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml::fromstring
 CALLEE_NOT_NAMED	odoo::odoo_rs.lxml::tostring
+CALLEE_NOT_NAMED	odoo::odoo_rs.phone::parse
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.account_document_tax_totals::template_account_document_tax_totals_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.account_document_tax_totals_company_currency_template::template_account_document_tax_totals_company_currency_template_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.account_edi_ubl_cii_account_invoice_pdfa_3_facturx_metadata::template_account_edi_ubl_cii_account_invoice_pdfa_3_facturx_metadata_content
@@ -715,6 +708,7 @@ CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.web_external_layout_standard::template_web_e
 CALLEE_NOT_NAMED	odoo::odoo_rs.qweb.web_html_container::template_web_html_container_content
 CALLEE_NOT_NAMED	odoo::odoo_rs.text.Zones::__contains__
 CALLEE_NOT_NAMED	odoo::odoo_rs.text::utcnow
+CALLEE_NOT_NAMED	odoo::odoo_rs.url::methodcaller
 CALLEE_NOT_NAMED	odoo::payment.link.wizard::default_get
 CALLEE_NOT_NAMED	odoo::payment.transaction::_create_payment
 CALLEE_NOT_NAMED	odoo::payment.transaction::_post_process
@@ -748,11 +742,15 @@ CALLEE_NOT_NAMED	odoo::product.template::copy
 CALLEE_NOT_NAMED	odoo::product.template::create
 CALLEE_NOT_NAMED	odoo::product.template::default_get
 CALLEE_NOT_NAMED	odoo::product.template::write
+CALLEE_NOT_NAMED	odoo::properties.base.definition.mixin::create
+CALLEE_NOT_NAMED	odoo::properties.base.definition::_get_definition_id_for_property_field
+CALLEE_NOT_NAMED	odoo::properties.base.definition::write
 CALLEE_NOT_NAMED	odoo::res.bank::create
 CALLEE_NOT_NAMED	odoo::res.bank::write
 CALLEE_NOT_NAMED	odoo::res.company::_compute_logo_web
 CALLEE_NOT_NAMED	odoo::res.company::_compute_uninstalled_l10n_module_ids
 CALLEE_NOT_NAMED	odoo::res.company::_format_lock_dates
+CALLEE_NOT_NAMED	odoo::res.company::_sanitize_peppol_phone_number
 CALLEE_NOT_NAMED	odoo::res.company::_update_opening_move
 CALLEE_NOT_NAMED	odoo::res.company::get_unaffected_earnings_account
 CALLEE_NOT_NAMED	odoo::res.country.group::create
@@ -770,11 +768,15 @@ CALLEE_NOT_NAMED	odoo::res.lang::create
 CALLEE_NOT_NAMED	odoo::res.lang::write
 CALLEE_NOT_NAMED	odoo::res.partner.bank::_compute_duplicate_bank_partner_ids
 CALLEE_NOT_NAMED	odoo::res.partner.bank::default_get
-CALLEE_NOT_NAMED	odoo::res.partner::_build_error_peppol_endpoint
+CALLEE_NOT_NAMED	odoo::res.partner::_commercial_sync_from_company
+CALLEE_NOT_NAMED	odoo::res.partner::_commercial_sync_to_descendants
+CALLEE_NOT_NAMED	odoo::res.partner::_company_dependent_commercial_sync
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_display_name
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_lang
 CALLEE_NOT_NAMED	odoo::res.partner::_compute_payment_token_count
+CALLEE_NOT_NAMED	odoo::res.partner::_compute_vies_valid
 CALLEE_NOT_NAMED	odoo::res.partner::_credit_debit_get
+CALLEE_NOT_NAMED	odoo::res.partner::_fields_sync
 CALLEE_NOT_NAMED	odoo::res.partner::_find_or_create_from_emails
 CALLEE_NOT_NAMED	odoo::res.partner::_get_complete_name
 CALLEE_NOT_NAMED	odoo::res.partner::_peppol_lookup_participant_formats_accepted
@@ -783,6 +785,7 @@ CALLEE_NOT_NAMED	odoo::res.partner::default_get
 CALLEE_NOT_NAMED	odoo::res.partner::signup_cancel
 CALLEE_NOT_NAMED	odoo::res.partner::signup_get_auth_param
 CALLEE_NOT_NAMED	odoo::res.partner::signup_prepare
+CALLEE_NOT_NAMED	odoo::res.partner::write
 CALLEE_NOT_NAMED	odoo::res.users.apikeys.description::create
 CALLEE_NOT_NAMED	odoo::res.users.apikeys::_check_expiration_date
 CALLEE_NOT_NAMED	odoo::res.users::_action_reset_password
@@ -807,4 +810,5 @@ CALLEE_NOT_NAMED	odoo::snailmail.letter::_snailmail_print
 CALLEE_NOT_NAMED	odoo::snailmail.letter::_snailmail_print_invalid_address
 CALLEE_NOT_NAMED	odoo::snailmail.letter::create
 CALLEE_NOT_NAMED	odoo::snailmail.letter::write
+CALLEE_NOT_NAMED	odoo::stdnum.by.unp::compact
 CALLEE_NOT_NAMED	odoo::validate.account.move::default_get
