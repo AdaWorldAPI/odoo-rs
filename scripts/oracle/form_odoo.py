@@ -488,7 +488,7 @@ elif os.environ.get("FORM_MODEL") == "res.partner":
     there = env["res.partner"].sudo().search([], order="id").with_env(env)
     # One of a company that is not active is seen where it has a user, and then refuses to have
     # lines: Odoo says so when a line is opened, and od-edit when it is saved.
-    there_in = lambda company: there.filtered(lambda partner: not partner.sudo().company_id or partner.sudo().company_id == company)
+    there_in = lambda company: there.exists().filtered(lambda partner: not partner.sudo().company_id or partner.sudo().company_id == company)
     for _ in range(int(os.environ["FORM_CASES"])):
         company = rng.choice(list(companies))
         made = write_contact(env["res.partner"], rng.choice(RANKS), company)

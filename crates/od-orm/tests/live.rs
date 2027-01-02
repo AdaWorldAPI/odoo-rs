@@ -2128,3 +2128,57 @@ fn a_document_of_the_database_is_markup() {
         "{code:?}"
     );
 }
+
+/// Odoo searches for the lines of a list as who reads it first: a line that is not for them
+/// to read is not in it, and is not for anybody who reads the same list later.
+#[test]
+fn a_list_has_the_lines_that_who_reads_it_first_may_read() {
+    thread_local! {
+        static MAY: RefCell<bool> = const { RefCell::new(true) };
+    }
+    const METHODS: &[Method] = &[
+        Method {
+            model: "",
+            name: "check_access",
+            f: |_, _| Ok(Value::None),
+        },
+        Method {
+            model: "",
+            name: "has_access",
+            f: |_, _| Ok(Value::Bool(MAY.with(|may| *may.borrow()))),
+        },
+        Method {
+            model: "",
+            name: "_filtered_access",
+            f: |_, args| {
+                let Value::Records(of) = &args.pos[0] else {
+                    panic!("{:?}", args.pos);
+                };
+                let may = of.ids.iter().copied().filter(|id| *id != 2).collect();
+                Ok(Value::records(&of.model, may, Rc::clone(&of.env)))
+            },
+        },
+    ];
+    let user = Rc::new(Env::default());
+    let read = |ctx: &Ctx, env: &Rc<Env>| {
+        let doc = Value::records("doc", vec![1], Rc::clone(env));
+        match ops::getitem(ctx, &doc, &Value::str("lines")).unwrap() {
+            Value::Records(lines) => {
+                let mut ids = lines.ids.to_vec();
+                ids.sort_unstable();
+                ids
+            }
+            other => panic!("{other:?}"),
+        }
+    };
+    let (_database, _store, ctx) = open_with(METHODS);
+    assert_eq!(read(&ctx, &user), [1]);
+    assert_eq!(read(&ctx, &common::root()), [1]);
+    let (_database, _store, ctx) = open_with(METHODS);
+    assert_eq!(read(&ctx, &common::root()), [1, 2]);
+    assert_eq!(read(&ctx, &user), [1, 2]);
+    // Who may read no line at all is refused when one is read, and not shown an empty list.
+    MAY.with(|may| *may.borrow_mut() = false);
+    let (_database, _store, ctx) = open_with(METHODS);
+    assert_eq!(read(&ctx, &user), [1, 2]);
+}

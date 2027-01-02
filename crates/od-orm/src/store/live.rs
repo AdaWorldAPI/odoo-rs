@@ -55,6 +55,8 @@ pub(super) struct Live {
     whole: RefCell<HashSet<Place>>,
     /// The lists that were read, by the record that has them.
     seen: RefCell<HashSet<Place>>,
+    /// The lines of a list that who read it first may not read, and nobody sees then.
+    hidden: RefCell<BTreeMap<(String, i64, String), Vec<i64>>>,
     /// By model, the records that were found with each: Odoo reads them together
     /// when it reads one.
     beside: RefCell<HashMap<String, Beside>>,
@@ -124,6 +126,7 @@ impl Live {
             kept: RefCell::default(),
             whole: RefCell::default(),
             seen: RefCell::default(),
+            hidden: RefCell::default(),
             beside: RefCell::default(),
             unasked: RefCell::default(),
             anew: RefCell::default(),
@@ -157,6 +160,7 @@ impl Live {
             kept,
             whole,
             seen,
+            hidden,
             beside,
             unasked,
             anew,
@@ -178,6 +182,7 @@ impl Live {
         kept.take();
         whole.take();
         seen.take();
+        hidden.take();
         beside.take();
         unasked.take();
         anew.take();
@@ -373,6 +378,22 @@ impl Live {
     pub(super) fn unsee(&self, model: &str, id: i64, list: &str) {
         let place = (model.to_owned(), id, list.to_owned());
         self.seen.borrow_mut().remove(&place);
+        self.hidden.borrow_mut().remove(&place);
+    }
+
+    /// Of a list, what who read it first may not read.
+    pub(super) fn hide(&self, model: &str, id: i64, list: &str, lines: Vec<i64>) {
+        let place = (model.to_owned(), id, list.to_owned());
+        self.hidden.borrow_mut().insert(place, lines);
+    }
+
+    pub(super) fn hides(&self, model: &str, id: i64, list: &str) -> Vec<i64> {
+        let hidden = self.hidden.borrow();
+        if hidden.is_empty() {
+            return Vec::new();
+        }
+        let place = (model.to_owned(), id, list.to_owned());
+        hidden.get(&place).cloned().unwrap_or_default()
     }
 
     /// Whether there is a search to do for what is due.
@@ -389,6 +410,7 @@ impl Live {
         self.unasked.borrow_mut().clear();
         self.anew.borrow_mut().clear();
         self.seen.borrow_mut().clear();
+        self.hidden.borrow_mut().clear();
         self.touched.borrow_mut().clear();
         self.written.borrow_mut().clear();
         self.led.borrow_mut().clear();
@@ -2035,6 +2057,11 @@ impl Store {
                 || ids.is_some_and(|ids| !ids.contains(id))
                 || names.is_some_and(|names| !names.iter().any(|n| **n == *list))
         });
+        live.hidden.borrow_mut().retain(|(of, id, list), _| {
+            of != model
+                || ids.is_some_and(|ids| !ids.contains(id))
+                || names.is_some_and(|names| !names.iter().any(|n| **n == *list))
+        });
         live.whole.borrow_mut().retain(|(lines, owner, by)| {
             let mut lists = self.0.registry.backwards(lines, by);
             !lists.any(|(of, list)| {
@@ -2126,6 +2153,7 @@ impl Store {
         live.kept.borrow_mut().clear();
         live.whole.borrow_mut().clear();
         live.seen.borrow_mut().clear();
+        live.hidden.borrow_mut().clear();
         // A deletion may have taken others with it.
         for (model, ids) in waiting {
             if live.columns(&model)?.is_none() {

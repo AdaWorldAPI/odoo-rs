@@ -404,6 +404,8 @@ struct Inner {
     /// while what they are stored with is computed: a method computes it on
     /// all of them at once.
     together: RefCell<Option<(String, Vec<i64>)>>,
+    /// The lines of a list, one of which is written now.
+    written_with: RefCell<Option<(String, Vec<i64>)>>,
     /// What [`Store::prepare`] was given with the defaults, for [`Store::prepared`].
     given: RefCell<Vec<Value>>,
     /// Whether the model that a relation leads to has a one2many that reads
@@ -634,6 +636,7 @@ impl Store {
             marked,
             joint,
             together,
+            written_with,
             given,
             deferred,
         } = &*self.0;
@@ -663,6 +666,7 @@ impl Store {
         marked.take();
         joint.take();
         together.take();
+        written_with.take();
         given.take();
         deferred.take();
         forgotten.take();
@@ -1143,9 +1147,16 @@ impl Store {
             let mut in_order = false;
             if let (Some(live), true) = (self.live(), id > 0) {
                 let (lines, by) = (&field.comodel, &field.inverse_name);
-                let read = live.see(model, id, name) || field.domain.is_none();
-                in_order = read && live.is_whole(lines, by, id);
+                let was_read = live.see(model, id, name);
+                in_order = (was_read || field.domain.is_none()) && live.is_whole(lines, by, id);
                 self.load_lines(live, lines, by, id)?;
+                if !was_read && !env.su {
+                    let all = self.lines(field, id);
+                    let hidden = self.may_not_read(ctx, lines, all, env)?;
+                    if !hidden.is_empty() {
+                        live.hide(model, id, name, hidden);
+                    }
+                }
             }
             let known = self.0.complete.as_ref();
             if !created && known.is_some_and(|k| !k.contains(&(model.to_owned(), name.to_owned())))
@@ -1157,8 +1168,10 @@ impl Store {
             // Odoo has the database do all that follows.
             let _asked = self.live().map(Live::asking);
             let mut lines = Vec::new();
+            let hidden = self.live().filter(|_| id > 0);
+            let hidden = hidden.map_or_else(Vec::new, |live| live.hides(model, id, name));
             for line in self.lines(field, id) {
-                if self.in_domain(ctx, model, field, line, env)? {
+                if !hidden.contains(&line) && self.in_domain(ctx, model, field, line, env)? {
                     lines.push(line);
                 }
             }
@@ -1383,6 +1396,27 @@ impl Store {
             .filter(|(line, row)| (id < 0 || *line > 0) && leads_here(*row))
             .map(|(id, _)| id)
             .collect()
+    }
+
+    /// Those of some records that the user may not read, where others of their model are
+    /// for them to read: Odoo searches for the lines of a list as who reads it.
+    fn may_not_read(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        mut ids: Vec<i64>,
+        env: &Rc<Env>,
+    ) -> R<Vec<i64>> {
+        let read = || Args::new().pos(Value::str("read"));
+        let none = Value::records(model, Vec::new(), Rc::clone(env));
+        if ids.is_empty() || !ops::truth(&ops::call_method(ctx, &none, "has_access", read())?)? {
+            return Ok(Vec::new());
+        }
+        let all = Value::records(model, ids.clone(), Rc::clone(env));
+        if let Value::Records(may) = ops::call_method(ctx, &all, "_filtered_access", read())? {
+            ids.retain(|id| !may.ids.contains(id));
+        }
+        Ok(ids)
     }
 
     /// Whether a line is one of this field of `model`, which can have a domain.
@@ -1862,6 +1896,23 @@ impl Store {
     /// another's being computed as well.
     fn computed_together(&self, model: &str, id: i64, name: &str, field: &Field) -> Vec<i64> {
         let rows = self.0.rows.borrow();
+        // That one was computed with another line shows where the chatter asks for it later,
+        // and it was not computed again meanwhile.
+        if !field.stored && id > 0 && field.own.contains_key("tracking") {
+            let has_none = |other: &i64| {
+                let row = rows.get(model).and_then(|rows| rows.get(*other));
+                row.is_some_and(|row| row.present && row.slot(name).is_none_or(Slot::stale))
+            };
+            let with = self.0.written_with.borrow();
+            let with = with
+                .as_ref()
+                .filter(|(of, all)| of == model && all.contains(&id));
+            let all = with.into_iter().flat_map(|(_, all)| all);
+            return all
+                .copied()
+                .filter(|other| *other != id && has_none(other))
+                .collect();
+        }
         let is_new = |id: &i64| rows.get(model)?.get(*id).map(|row| row.made);
         if id < 0 || !field.stored && is_new(&id) != Some(true) {
             return Vec::new();
@@ -3207,7 +3258,11 @@ impl Store {
                 return Ok(());
             }
             for (model, id, name) in due {
-                self.read(ctx, &model, id, &name, env)?;
+                // What was computed with another meanwhile is not asked for: nobody reads it.
+                match self.is_due(&model, id, &name) {
+                    true => self.read(ctx, &model, id, &name, env)?,
+                    false => self.read(ctx, &model, id, &name, &sudo(env))?,
+                };
             }
         }
     }
@@ -5420,7 +5475,16 @@ impl Store {
                     }
                     [Value::Int(1), Value::Int(line), values] => {
                         let values = Args::new().pos(values.clone());
-                        ops::call_method(ctx, &lines(vec![*line]), "write", values)?;
+                        // What is computed of this line is computed of all of them.
+                        let mut all = Vec::new();
+                        for id in ids.iter() {
+                            all.extend(self.lines_of(ctx, model, *id, name, env)?);
+                        }
+                        let with = Some((field.comodel.clone(), all));
+                        let before = self.0.written_with.replace(with);
+                        let done = ops::call_method(ctx, &lines(vec![*line]), "write", values);
+                        self.0.written_with.replace(before);
+                        done?;
                     }
                     [Value::Int(2), Value::Int(line), ..] => waiting.delete.push(*line),
                     [Value::Int(3), Value::Int(line), ..] => unlink(&mut waiting, vec![*line])?,

@@ -245,6 +245,8 @@ pub(crate) fn check(
     for [of, addon, what, condition] in rows(REFUSED) {
         let of_these = match of {
             "company" => true,
+            // What its moves need, a contact does not.
+            "books" => model != PARTNER,
             "document" => false,
             _ if none => false,
             "payment" => model == PAYMENT,
@@ -254,7 +256,7 @@ pub(crate) fn check(
             continue;
         }
         let rows = match of {
-            "company" => format!("res_company c WHERE c.id = {company}"),
+            "company" | "books" => format!("res_company c WHERE c.id = {company}"),
             _ if matches!(model, LINE | TRANSACTION | STATEMENT) => {
                 let (of, by) = match model {
                     LINE => ("account_move_line", "id"),
@@ -337,7 +339,7 @@ mod tests {
         assert_eq!(rows::<4>(REVIEWED).count(), lines(REVIEWED));
         assert_eq!(rows::<4>(REFUSED).count(), lines(REFUSED));
         assert!(rows::<4>(REFUSED)
-            .all(|[of, ..]| matches!(of, "company" | "document" | "move" | "payment")));
+            .all(|[of, ..]| matches!(of, "books" | "company" | "document" | "move" | "payment")));
         // What Odoo no longer redefines needs no review.
         for [addon, model, name, _] in rows::<4>(REVIEWED) {
             let mut all = rows::<5>(HARVEST).chain(rows::<5>(OF_DOCUMENTS));
