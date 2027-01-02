@@ -1338,6 +1338,46 @@ fn a_text_keeps_its_other_languages() {
     assert!(!written.contains("Old"), "{written}");
 }
 
+/// What is written in one language after another is all kept, and a language without a text of
+/// its own has the new one of the others.
+#[test]
+fn texts_of_several_languages_are_written_after_each_other() {
+    let (asked, store, ctx) = open();
+    let of = |language: &str| {
+        let context = Args::new().pos(dict("lang", Value::str(language)));
+        ops::call_method(&ctx, &docs(&[1]), "with_context", context).unwrap()
+    };
+    let given = |text: &str| Args::new().pos(dict("name", Value::str(text)));
+    ops::call_method(&ctx, &of("fr_FR"), "write", given("Nouveau")).unwrap();
+    ops::call_method(&ctx, &of("en_US"), "write", given("New")).unwrap();
+    let name = |language| ops::getitem(&ctx, &of(language), &Value::str("name")).unwrap();
+    assert!(name("fr_FR").py_eq(&Value::str("Nouveau")));
+    assert!(name("en_US").py_eq(&Value::str("New")));
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let written = asked.since("UPDATE");
+    let written: Vec<_> = written.iter().filter(|s| s.starts_with("UPDATE")).collect();
+    assert!(written[0].contains("Nouveau"), "{written:?}");
+    assert!(written[1].contains("New\""), "{written:?}");
+}
+
+/// A text that is taken away is so in every language, also in one that was changed or read
+/// before.
+#[test]
+fn no_text_is_none_in_all_languages() {
+    let (asked, store, ctx) = open();
+    let context = Args::new().pos(dict("lang", Value::str("fr_FR")));
+    let french = ops::call_method(&ctx, &docs(&[1]), "with_context", context).unwrap();
+    let given = Args::new().pos(dict("name", Value::str("Nouveau")));
+    ops::call_method(&ctx, &french, "write", given).unwrap();
+    write(&ctx, &[1], "name", Value::Bool(false)).unwrap();
+    let name = ops::getitem(&ctx, &french, &Value::str("name")).unwrap();
+    assert!(!name.truthy(), "{name:?}");
+    store.flush_all(&ctx, &store.env()).unwrap();
+    let written = asked.since("UPDATE");
+    let last = written.iter().rfind(|s| s.starts_with("UPDATE")).unwrap();
+    assert!(last.contains("\"name\":null"), "{last}");
+}
+
 /// A text that is due is computed, whoever reads it, and not taken from the
 /// database for ever.
 #[test]

@@ -560,7 +560,7 @@ def sold(form, company, steps):
             steps.append({"line": ["attribute_line_ids", at, "attribute_id", found.id]})
             line.attribute_id = found
         some = list(env["product.attribute.value"].search([("attribute_id", "=", line.attribute_id.id)]))
-        some = rng.sample(some, rng.randint(0 if rng.random() < 0.1 else 1, len(some)))
+        some = rng.sample(some, rng.randint(0 if rng.random() < 0.1 or not some else 1, len(some)))
         steps.append({"line": ["attribute_line_ids", at, "value_ids", [one.id for one in some]]})
         line.value_ids.set(env["product.attribute.value"].union(*some))
 

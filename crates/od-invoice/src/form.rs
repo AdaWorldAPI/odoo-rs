@@ -107,6 +107,14 @@ struct List {
 }
 
 impl List {
+    /// A form of its own hides none of its fields that way.
+    fn aside(&self, is_filled_in: bool) -> &[usize] {
+        match is_filled_in && !self.edits.is_empty() {
+            true => &[],
+            false => &self.aside,
+        }
+    }
+
     fn columns(&self, is_filled_in: bool) -> &[Stands] {
         match is_filled_in && !self.edits.is_empty() {
             true => &self.edits,
@@ -1800,7 +1808,7 @@ impl Form<'_> {
         };
         let has_more = lists
             .iter()
-            .any(|of| !of.adds.is_empty() && !layout.lists[&*of.name].aside.is_empty());
+            .any(|of| !of.adds.is_empty() && !layout.lists[&*of.name].aside(true).is_empty());
         Ok(Page {
             name: self.sheet.told("name"),
             head,
@@ -1849,7 +1857,7 @@ impl Form<'_> {
         )?;
         let mut columns = Vec::new();
         let shown = list.columns(may).iter().enumerate();
-        for (_, of) in shown.filter(|(at, _)| self.wide || !list.aside.contains(at)) {
+        for (_, of) in shown.filter(|(at, _)| self.wide || !list.aside(may).contains(at)) {
             let Some(named) = level.named.get(&of.0) else {
                 continue;
             };

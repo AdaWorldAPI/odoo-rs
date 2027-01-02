@@ -223,6 +223,9 @@ type Rows = Tables<Row, Slot>;
 /// A field of a record.
 type Place = (String, i64, String);
 
+/// Fields of models that changed, each with the records it changed on.
+type Changed = Vec<((String, String), Vec<i64>)>;
+
 /// What [`Store::told_together`] collects.
 #[derive(Debug, Default)]
 struct Joint {
@@ -231,9 +234,11 @@ struct Joint {
     /// The fields that changed, each with its model and the records it
     /// changed on, in the order in which they first changed. A list on the
     /// other side of a many2one of theirs is among them.
-    changed: Vec<((String, String), Vec<i64>)>,
-    /// Of a `write`: the fields it was given. What else changed is forgotten where a
-    /// savepoint is rolled back meanwhile, for only of these it tells at its end.
+    changed: Changed,
+    /// That, as it was when each of the savepoints began that are open.
+    before: Vec<Changed>,
+    /// Of a `write`: the fields it was given. What else changed since a savepoint is
+    /// forgotten where that is rolled back, for only of these it tells at its end.
     given: Option<Vec<String>>,
 }
 
@@ -2983,6 +2988,7 @@ impl Store {
             for id in records.ids.iter() {
                 live.wrote(&records.model, *id, user);
                 if let Some(now) = &now {
+                    self.must_be_there(model, *id)?;
                     let field = self.0.registry.field(model, "write_date");
                     self.load_slot(model, *id, "write_date", Slot::of(field, now.clone()));
                     self.mark_after(model, *id, "write_date");
@@ -3600,10 +3606,12 @@ impl Store {
     /// Records in the order of their model. What of it is due is computed, but
     /// not for those that were `in_order` before.
     fn ordered(&self, ctx: &Ctx, model: &str, records: &Records, in_order: bool) -> R<Vec<i64>> {
-        self.ordered_through(ctx, model, records, in_order, &[])
+        let ranked = self.ordered_through(ctx, model, records, in_order, &[])?;
+        Ok(ranked.into_iter().map(|(id, _)| id).collect())
     }
 
-    /// The same for records to which these many2one fields led.
+    /// The same for records to which these many2one fields led. Each has its rank, which
+    /// several have that the order does not tell apart.
     fn ordered_through(
         &self,
         ctx: &Ctx,
@@ -3611,7 +3619,7 @@ impl Store {
         records: &Records,
         in_order: bool,
         seen: &[&Field],
-    ) -> R<Vec<i64>> {
+    ) -> R<Vec<(i64, i64)>> {
         let order = self.order(ctx, model, &records.env)?;
         let mut keyed = Vec::with_capacity(records.ids.len());
         for id in records.ids.iter() {
@@ -3641,27 +3649,26 @@ impl Store {
                     others.extend(to.ids.first().filter(|id| !others.contains(*id)));
                 }
             }
+            let mut ranks = Vec::new();
             if others.len() > 1 && !seen.iter().any(|known| std::ptr::eq(*known, field)) {
                 let to = Value::records(&field.comodel, others, Rc::clone(&records.env));
                 let Value::Records(to) = to else { continue };
                 let seen: Vec<_> = seen.iter().copied().chain([field]).collect();
-                others = self.ordered_through(ctx, &field.comodel, &to, in_order, &seen)?;
-            } else {
-                others.clear();
+                ranks = self.ordered_through(ctx, &field.comodel, &to, in_order, &seen)?;
             }
             for (key, _) in &mut keyed {
                 let place = match &key[at] {
                     Some(Value::Records(to)) => to.ids.first().map(|id| {
-                        let place = others.iter().position(|other| other == id);
-                        Value::Int(place.map_or(0, |place| place as i64))
+                        let rank = ranks.iter().find(|(other, _)| other == id);
+                        Value::Int(rank.map_or(0, |(_, rank)| *rank))
                     }),
                     _ => None,
                 };
                 key[at] = place;
             }
         }
-        let mut failed = None;
-        keyed.sort_by(|(a, x), (b, y)| {
+        let failed = Cell::new(None);
+        let compared = |a: &[Option<Value>], b: &[Option<Value>]| {
             for ((p, q), (_, descending)) in a.iter().zip(b).zip(order.iter()) {
                 // PostgreSQL takes NULL for greater than any value.
                 let found = match (p, q) {
@@ -3672,14 +3679,20 @@ impl Store {
                     Ok(Some(Ordering::Equal)) => {}
                     Ok(Some(found)) => return if *descending { found.reverse() } else { found },
                     Ok(None) => {}
-                    Err(e) => {
-                        failed.get_or_insert(e);
-                    }
+                    Err(e) => failed.set(Some(failed.take().unwrap_or(e))),
                 }
             }
-            x.cmp(y)
-        });
-        failed.map_or_else(|| Ok(keyed.into_iter().map(|(_, id)| id).collect()), Err)
+            Ordering::Equal
+        };
+        keyed.sort_by(|(a, x), (b, y)| compared(a, b).then(x.cmp(y)));
+        let (mut ranked, mut rank) = (Vec::with_capacity(keyed.len()), 0);
+        for (at, (key, id)) in keyed.iter().enumerate() {
+            if at > 0 && compared(&keyed[at - 1].0, key) != Ordering::Equal {
+                rank += 1;
+            }
+            ranked.push((*id, rank));
+        }
+        failed.take().map_or(Ok(ranked), Err)
     }
 
     /// What to give a [`Ctx`] as its host.
@@ -5858,6 +5871,9 @@ impl Store {
             if flush {
                 store.flush_cursor(ctx, &store.env())?;
             }
+            if let Some(joint) = &mut *store.0.joint.borrow_mut() {
+                joint.before.push(joint.changed.clone());
+            }
             store.with_live(|live| {
                 live.run("SAVEPOINT od_orm")?;
                 live.savepoints.set(live.savepoints.get() + 1);
@@ -5881,6 +5897,9 @@ impl Store {
                     };
                     // It is open until then: what is written may commit.
                     let ended = end();
+                    if let Some(joint) = &mut *store.0.joint.borrow_mut() {
+                        joint.before.pop();
+                    }
                     store.with_live(|live| {
                         live.savepoints.set(live.savepoints.get() - 1);
                         Ok(())
@@ -5924,11 +5943,22 @@ impl Store {
             let Joint {
                 model,
                 changed,
+                before,
                 given,
                 ..
             } = joint;
+            let before = before.last();
             if let Some(given) = given {
-                changed.retain(|((of, name), _)| of == model && given.contains(name));
+                changed.retain_mut(|(place, ids)| {
+                    if *model == place.0 && given.contains(&place.1) {
+                        return true;
+                    }
+                    let known = before.and_then(|all| all.iter().find(|(known, _)| known == place));
+                    known.is_some_and(|(_, known)| {
+                        ids.clone_from(known);
+                        true
+                    })
+                });
             }
         }
     }

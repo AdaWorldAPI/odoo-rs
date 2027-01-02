@@ -14,7 +14,7 @@
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use ruff_python_polyfill::{iter, ops, Args, Dict, Exc, Value, R};
+use ruff_python_polyfill::{iter, ops, Args, Date, Dict, Exc, Value, R};
 use serde_json::Value as Json;
 
 use crate::read::{self, Named};
@@ -136,6 +136,7 @@ fn is_moment(said: &str) -> bool {
     let below =
         |part: &&str, end: u8| part.len() == 2 && part.parse::<u8>().is_ok_and(|part| part < end);
     is_day(day)
+        && Date::parse(day).is_ok()
         && matches!(parts.len(), 2 | 3)
         && below(&parts[0], 24)
         && parts[1..].iter().all(|part| below(part, 60))

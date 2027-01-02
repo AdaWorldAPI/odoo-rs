@@ -1295,6 +1295,14 @@ impl Store {
         }
         let language = self.other_language(field, env);
         let own = language.map(|language| format!("{name}@{language}"));
+        // What was given in another language is stored before.
+        let is_of = |text: &str| text.split('@').next() == Some(name);
+        let waits = self.unwritten(live, model, id)?;
+        if live.has(model, id) && waits.iter().any(|(text, _)| is_of(text)) {
+            self.store_row(ctx, live, model, id, false)?;
+        }
+        // A text that was read can be that of another language, which this one changes.
+        self.forget_languages(model, id, name, |slot| slot.loaded);
         let stored = self.stored_texts(live, model, id, name)?;
         let is_none = matches!(value, Value::None | Value::Bool(false));
         // The terms of a text in HTML keep their translations.
@@ -1336,13 +1344,26 @@ impl Store {
             self.put_slot(model, id, name, slot.clone());
         }
         match own {
-            Some(own) if !is_none => self.put_slot(model, id, &own, slot),
-            Some(own) => self.forget(model, id, &own),
+            // None is left in any of them.
+            _ if is_none => self.forget_languages(model, id, name, |_| true),
+            Some(own) => self.put_slot(model, id, &own, slot),
             None => {}
         }
         live.changed(model, id);
         self.mark_after(model, id, name);
         Ok(())
+    }
+
+    /// Forget such texts of languages that are here of a field.
+    fn forget_languages(&self, model: &str, id: i64, name: &str, such: fn(&Slot) -> bool) {
+        let mut rows = self.0.rows.borrow_mut();
+        if let Some(mut row) = rows.get_mut(model).and_then(|rows| rows.get_mut(id)) {
+            row.each(|of, slot| {
+                if of.split_once('@').is_some_and(|(of, _)| of == name) && such(slot) {
+                    slot.clear();
+                }
+            });
+        }
     }
 
     /// What `ir.default` has for a user in a company.
