@@ -11,8 +11,8 @@ use std::sync::{Mutex, PoisonError};
 use od_orm::database::{Cell, Database};
 
 use crate::{
-    array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, PAYMENT, REGISTER, REVERSAL, STATEMENT,
-    TRANSACTION,
+    array, ActionError, Done, FULL, LINE, MOVE, PARTIAL, PARTNER, PAYMENT, REGISTER, REVERSAL,
+    STATEMENT, TRANSACTION,
 };
 
 const HARVEST: &str = include_str!("../../../harvest/lower/odoo.overrides.tsv");
@@ -35,6 +35,31 @@ const WRITTEN: &[&str] = &[
     TRANSACTION,
     STATEMENT,
 ];
+
+/// What is done only while a contact is made or changed, by model and method. With the
+/// checks and computed columns of a contact, whoever has a say in it has none in what is
+/// done to moves and payments.
+const OF_CONTACTS: &[(&str, &str)] = &[
+    (PARTNER, "_check_vat"),
+    (PARTNER, "_commercial_fields"),
+    (PARTNER, "_get_peppol_verification_state"),
+    (PARTNER, "_log_verification_state_update"),
+    (PARTNER, "_onchange_country_id"),
+    (PARTNER, "_onchange_vat"),
+    (PARTNER, "_peppol_fill_participant_supported_documents"),
+    (PARTNER, "button_account_peppol_check_partner_endpoint"),
+    (
+        "product.pricelist",
+        "_get_partner_pricelist_multi_search_domain_hook",
+    ),
+];
+
+/// The same, and how a country has its tax numbers.
+fn is_of_contacts(model: &str, name: &str) -> bool {
+    let of_country = ["check_vat_", "format_vat_"];
+    let of_country = of_country.iter().any(|of| name.starts_with(of));
+    OF_CONTACTS.contains(&(model, name)) || model == PARTNER && of_country
+}
 
 /// Models that no action here goes to: what the client opens, sending, and jobs. Only
 /// a method that is asked for by name does (`ask`).
@@ -63,8 +88,9 @@ fn rows<const N: usize>(table: &'static str) -> impl Iterator<Item = [&'static s
 
 /// Whether a redefinition of this kind has a say in what is done here. A
 /// `depends` goes with a method of its own, and an `onchange` with a form.
-fn matters(model: &str, kind: &str) -> bool {
+fn matters(model: &str, name: &str, kind: &str) -> bool {
     match kind {
+        "method" if is_of_contacts(model, name) => false,
         "method" | "field" => !NOT_REACHED.contains(&model),
         "constrains" | "ondelete" | "computed" => WRITTEN.contains(&model),
         _ => false,
@@ -77,9 +103,25 @@ pub(crate) fn unreviewed(installed: &BTreeSet<String>) -> Vec<String> {
     among(HARVEST, installed, matters)
 }
 
+/// The same for a contact that is made or changed.
+fn of_contacts(model: &str, name: &str, kind: &str) -> bool {
+    match kind {
+        "constrains" | "computed" => [PARTNER, "snailmail.letter"].contains(&model),
+        // A form has these in place of Odoo's.
+        "onchange" => model == PARTNER,
+        "method" => is_of_contacts(model, name),
+        _ => false,
+    }
+}
+
+/// Refuse a contact where an addon has rules for it that nobody has reviewed.
+pub(crate) fn contacts(installed: &BTreeSet<String>) -> Done<()> {
+    told(&read(HARVEST, installed, of_contacts)).map_or(Ok(()), refused)
+}
+
 /// The same for a document, which writes nothing.
 fn of_documents(installed: &BTreeSet<String>) -> Vec<String> {
-    among(OF_DOCUMENTS, installed, |_, kind| {
+    among(OF_DOCUMENTS, installed, |_, _, kind| {
         matches!(kind, "method" | "field")
     })
 }
@@ -94,7 +136,7 @@ static SAID: Mutex<BTreeMap<usize, Said>> = Mutex::new(BTreeMap::new());
 fn among(
     table: &'static str,
     installed: &BTreeSet<String>,
-    matters: fn(&str, &str) -> bool,
+    matters: fn(&str, &str, &str) -> bool,
 ) -> Vec<String> {
     let mut all = SAID.lock().unwrap_or_else(PoisonError::into_inner);
     if let Some((of, said)) = all.get(&(table.as_ptr() as usize)) {
@@ -111,7 +153,7 @@ fn among(
 fn read(
     table: &'static str,
     installed: &BTreeSet<String>,
-    matters: fn(&str, &str) -> bool,
+    matters: fn(&str, &str, &str) -> bool,
 ) -> Vec<String> {
     let reviewed: BTreeSet<[&str; 3]> = rows(REVIEWED)
         .map(|[addon, model, name, _why]| [addon, model, name])
@@ -119,7 +161,7 @@ fn read(
     rows(table)
         .filter(|[model, name, kind, addon, _place]| {
             installed.contains(*addon)
-                && matters(model, kind)
+                && matters(model, name, kind)
                 && !reviewed.contains(&[*addon, *model, *name])
         })
         .map(|[model, name, _, addon, _]| format!("{addon}: {model}.{name}"))
@@ -184,6 +226,12 @@ pub(crate) fn documents(
     Ok(None)
 }
 
+/// Whether records of this model are moves, or each has one. The others have numbers of
+/// their own, which say nothing of the move that has the same.
+fn is_of_a_move(model: &str) -> bool {
+    [MOVE, LINE, TRANSACTION, STATEMENT].contains(&model)
+}
+
 /// Refuse records that need a rule which is not here.
 pub(crate) fn check(
     database: &dyn Database,
@@ -197,15 +245,18 @@ pub(crate) fn check(
     for [of, addon, what, condition] in rows(REFUSED) {
         let of_these = match of {
             "company" => true,
+            // What its moves need, a contact does not.
+            "books" => model != PARTNER,
             "document" => false,
             _ if none => false,
-            _ => (of == "payment") == (model == PAYMENT),
+            "payment" => model == PAYMENT,
+            _ => is_of_a_move(model),
         };
         if !applies(addon, installed) || !of_these {
             continue;
         }
         let rows = match of {
-            "company" => format!("res_company c WHERE c.id = {company}"),
+            "company" | "books" => format!("res_company c WHERE c.id = {company}"),
             _ if matches!(model, LINE | TRANSACTION | STATEMENT) => {
                 let (of, by) = match model {
                     LINE => ("account_move_line", "id"),
@@ -251,6 +302,33 @@ mod tests {
             (model, kind, addon) == ("account.journal", "constrains", "point_of_sale")
         }));
         assert_eq!(of(&["account_peppol"]), [""; 0]);
+        // A rule for contacts refuses contacts, and not the moves beside them.
+        let installed = |addon: &str| BTreeSet::from(["account".to_owned(), addon.to_owned()]);
+        assert!(contacts(&installed("l10n_it_edi")).is_err());
+        assert!(contacts(&installed("l10n_ro")).is_err());
+        let own = "l10n_ro: res.partner._commercial_fields".to_owned();
+        assert!(!of(&["l10n_ro"]).contains(&own));
+        for addon in [
+            "account",
+            "base_vat",
+            "l10n_be",
+            "l10n_de",
+            "account_peppol",
+        ] {
+            assert!(contacts(&installed(addon)).is_ok(), "{addon}");
+        }
+    }
+
+    /// A contact can have the number of a move that is refused.
+    #[test]
+    fn a_contact_is_no_move() {
+        assert!(rows::<4>(REFUSED).any(|[of, ..]| of == "move"));
+        for model in [MOVE, LINE, TRANSACTION, STATEMENT] {
+            assert!(is_of_a_move(model), "{model}");
+        }
+        for model in [PAYMENT, PARTNER, crate::PRODUCT] {
+            assert!(!is_of_a_move(model), "{model}");
+        }
     }
 
     /// A row of either table that is not read would hide something.
@@ -261,7 +339,7 @@ mod tests {
         assert_eq!(rows::<4>(REVIEWED).count(), lines(REVIEWED));
         assert_eq!(rows::<4>(REFUSED).count(), lines(REFUSED));
         assert!(rows::<4>(REFUSED)
-            .all(|[of, ..]| matches!(of, "company" | "document" | "move" | "payment")));
+            .all(|[of, ..]| matches!(of, "books" | "company" | "document" | "move" | "payment")));
         // What Odoo no longer redefines needs no review.
         for [addon, model, name, _] in rows::<4>(REVIEWED) {
             let mut all = rows::<5>(HARVEST).chain(rows::<5>(OF_DOCUMENTS));

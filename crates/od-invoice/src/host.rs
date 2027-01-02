@@ -84,6 +84,22 @@ fn tell_browsers(store: &Store, ctx: &Ctx, of: &Records, args: Args) -> R {
     Ok(Value::None)
 }
 
+/// `res.partner._check_vies_iap()`, which sends the tax number of a partner to a server of
+/// Odoo's. None is sent here; where there is no network, Odoo says that it failed.
+fn ask_vies(_: &Store, ctx: &Ctx, _: &Records, _: Args) -> R {
+    let asked = Args::new().pos(Value::str("https://vies.api.odoo.com"));
+    match ctx.host.function(ctx, "requests.get", asked) {
+        Err(why) if &*why.kind == "requests.exceptions.RequestException" => Ok(Value::str("fault")),
+        other => other,
+    }
+}
+
+/// What the context has under this name, or `None`.
+fn of_context(records: &Records, name: &str) -> Value {
+    let known = records.env.context.get(&Value::str(name));
+    known.cloned().unwrap_or(Value::None)
+}
+
 /// What the company of a session has set for new records.
 fn of_company(ctx: &Ctx, records: &Records, field: &'static str) -> R {
     let company = ops::attr(ctx, &Value::Env(Rc::clone(&records.env)), "company")?;
@@ -94,12 +110,24 @@ fn of_company(ctx: &Ctx, records: &Records, field: &'static str) -> R {
 pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     [
         ("_increase_rank", raise_rank as Answer),
+        ("_check_vies_iap", ask_vies),
+        ("_check_phonenumbers_import", |_, _, _, _| Ok(Value::None)),
         ("_get_asset_links", crate::qweb::asset_links),
         ("_get_error_info", crate::qweb::failed),
         ("_generate_code", crate::qweb::forbidden),
         ("get_wkhtmltopdf_state", |_, _, _, _| Ok(Value::str("ok"))),
         ("default ir.attachment.company_id", |_, ctx, records, _| {
             ops::attr(ctx, &Value::Env(Rc::clone(&records.env)), "company")
+        }),
+        // `self.env['res.partner.category'].browse(self.env.context.get('category_id'))`
+        ("default res.partner.category_id", |_, ctx, records, _| {
+            let env = Value::Env(Rc::clone(&records.env));
+            let tags = ops::getitem(ctx, &env, &Value::str("res.partner.category"))?;
+            let given = Args::new().pos(of_context(records, "category_id"));
+            ops::call_method(ctx, &tags, "browse", given)
+        }),
+        ("default res.partner.tz", |_, _, records, _| {
+            Ok(of_context(records, "tz"))
         }),
         ("default snailmail.letter.color", |_, ctx, records, _| {
             of_company(ctx, records, "snailmail_color")
@@ -181,75 +209,46 @@ pub(crate) fn answers() -> BTreeMap<&'static str, Answer> {
     .into()
 }
 
-/// The number that `python-stdnum` is asked of, `None` for what is no text. It
-/// takes many other characters for one of ASCII.
-fn number(args: &Args) -> R<Option<String>> {
-    match args.pos.first() {
-        Some(Value::Str(number)) if number.is_ascii() => Ok(Some(number.to_string())),
-        Some(Value::Bool(_) | Value::None) => Ok(None),
-        other => Err(Exc::not_lowered(format!("stdnum of {other:?}"))),
-    }
-}
-
-/// `stdnum.be.vat.compact(number)`: the ten digits of a Belgian enterprise.
-fn belgian(number: &str) -> String {
-    let kept = number.chars().filter(|c| !" -./".contains(*c));
-    let kept = kept.collect::<String>().to_uppercase();
-    let kept = kept.trim();
-    let kept = kept.strip_prefix("BE").unwrap_or(kept);
-    let kept = match kept.strip_prefix("(0)") {
-        Some(rest) => format!("0{rest}"),
-        None => kept.to_owned(),
+/// `odoo_rs.phone_number(number, region)`: what Google's library says of a telephone
+/// number, as vendor/python/phone_small.py takes it, or why it is none.
+fn phone_number(_: &Store, _: &Ctx, args: Args) -> R {
+    use rlibphonenumber::enums::Region;
+    use rlibphonenumber::{
+        NumberLengthType, PhoneNumberFormat as Format, ValidationError, PHONE_NUMBER_UTIL,
     };
-    // It had nine once.
-    let nought = if kept.len() == 9 { "0" } else { "" };
-    format!("{nought}{kept}")
-}
-
-fn is_belgian(number: &str) -> bool {
-    let number = belgian(number);
-    let digits = number.len() == 10 && number.bytes().all(|b| b.is_ascii_digit());
-    let value = |text: &str| text.parse::<u64>().unwrap_or(1);
-    digits && value(&number) > 0 && (value(&number[..8]) + value(&number[8..])) % 97 == 0
-}
-
-/// Whether the last of these digits checks the others, by Luhn.
-fn luhn(digits: &str) -> bool {
-    let of = |(at, digit): (usize, u8)| match (u32::from(digit - b'0'), at % 2) {
-        (digit, 0) => digit,
-        (digit, _) => digit * 2 / 10 + digit * 2 % 10,
+    let [Value::Str(number), region] = &args.pos[..] else {
+        return Err(Exc::type_error("a telephone number is a text"));
     };
-    digits.bytes().rev().enumerate().map(of).sum::<u32>() % 10 == 0
-}
-
-/// `stdnum.fr.siret.is_valid(number)`: the fourteen digits of a French
-/// establishment, of which nine are those of its enterprise.
-fn is_french(number: &str) -> bool {
-    let kept = number.replace([' ', '.'], "");
-    let kept = kept.trim();
-    if kept.len() != 14 || !kept.bytes().all(|b| b.is_ascii_digit()) {
-        return false;
-    }
-    // Those of the post office but its head office have a rule of their own.
-    let post = kept.starts_with("356000000") && kept != "35600000000048";
-    let sum = || kept.bytes().map(|b| u32::from(b - b'0')).sum::<u32>();
-    let whole = if post { sum() % 5 == 0 } else { luhn(kept) };
-    whole && luhn(&kept[..9])
-}
-
-/// `stdnum.no.mva.is_valid(number)`: nine digits, of which the last checks the
-/// others, and `MVA`.
-fn is_norwegian(number: &str) -> bool {
-    let kept = number.replace(' ', "").to_uppercase();
-    let kept = kept.trim();
-    let kept = kept.strip_prefix("NO").unwrap_or(kept);
-    let Some(digits) = kept.strip_suffix("MVA").map(str::trim) else {
-        return false;
+    let region = match region {
+        Value::Str(region) => region.parse::<Region>().ok(),
+        _ => None,
     };
-    let weights = [3, 2, 7, 6, 5, 4, 3, 2, 1];
-    let sum = weights.iter().zip(digits.bytes());
-    let sum: u32 = sum.map(|(w, b)| w * u32::from(b.wrapping_sub(b'0'))).sum();
-    digits.len() == 9 && digits.bytes().all(|b| b.is_ascii_digit()) && sum.is_multiple_of(11)
+    let known = match PHONE_NUMBER_UTIL.parse_and_keep_raw_input(&**number, region) {
+        Ok(known) => known,
+        Err(why) => return Ok(Value::str(why.to_string())),
+    };
+    let formats = [
+        Format::E164,
+        Format::International,
+        Format::National,
+        Format::RFC3966,
+    ];
+    let format = |how| Value::str(PHONE_NUMBER_UTIL.format(&known, how).into_owned());
+    // By their numbers in `phonenumbers.ValidationResult`.
+    let reason = match PHONE_NUMBER_UTIL.is_possible_number_with_reason(&known) {
+        Ok(NumberLengthType::IsPossible) => 0,
+        Ok(NumberLengthType::IsPossibleLocalOnly) => 4,
+        Err(ValidationError::InvalidCountryCode) => 1,
+        Err(ValidationError::TooShort) => 2,
+        Err(ValidationError::TooLong) => 3,
+        Err(ValidationError::InvalidLength) => 5,
+    };
+    Ok(Value::list(vec![
+        Value::Int(known.country_code.into()),
+        Value::list(formats.into_iter().map(format).collect()),
+        Value::Int(reason),
+        Value::Bool(PHONE_NUMBER_UTIL.is_valid_number(&known)),
+    ]))
 }
 
 /// The server that a request goes to, for what is said of it.
@@ -413,23 +412,7 @@ pub(crate) fn functions(offline: bool) -> BTreeMap<&'static str, Function> {
         }),
         ("werkzeug.datastructures.iter_multi_items", multi_items),
         ("stdnum.iso7064.mod_97_10.calc_check_digits", check_digits),
-        ("stdnum.be.vat.compact", |_, _, args| {
-            let number = number(&args)?;
-            let number = number.ok_or_else(|| Exc::not_lowered("compact() of no text"))?;
-            Ok(Value::str(belgian(&number)))
-        }),
-        ("stdnum.be.vat.is_valid", |_, _, args| {
-            Ok(Value::Bool(number(&args)?.is_some_and(|n| is_belgian(&n))))
-        }),
-        ("stdnum.fr.siret.is_valid", |_, _, args| {
-            Ok(Value::Bool(number(&args)?.is_some_and(|n| is_french(&n))))
-        }),
-        ("stdnum.no.mva.is_valid", |_, _, args| {
-            Ok(Value::Bool(
-                number(&args)?.is_some_and(|n| is_norwegian(&n)),
-            ))
-        }),
-        ("email.utils.getaddresses", crate::mail::addresses),
+        ("odoo_rs.phone_number", phone_number),
         ("html.unescape", crate::mail::unescape),
         // Where it failed, for a log that nobody keeps here.
         ("traceback.format_exc", |_, _, _| Ok(Value::str(""))),
@@ -454,92 +437,165 @@ pub(crate) fn functions(offline: bool) -> BTreeMap<&'static str, Function> {
 mod tests {
     use super::*;
 
-    /// The answers are those of python-stdnum.
+    fn store() -> Store {
+        Store::new(od_orm::Setup {
+            functions: functions(true),
+            registry: crate::registry().unwrap().into(),
+            ..Default::default()
+        })
+    }
+
+    fn context(store: &Store) -> Ctx {
+        let ctx = Ctx::new(store.host(), od_generated::METHODS, 12);
+        ctx.with_classes(od_generated::CLASSES)
+            .with_names(od_generated::NAMES)
+    }
+
+    /// python-stdnum is compiled. The answers are its own (`scripts/oracle/number_answers.py`).
     #[test]
-    fn numbers_of_establishments() {
-        for (text, valid) in [
-            ("73282932000074", true),
-            ("732 829 320 00074", true),
-            ("732.829.320.00079", false),
-            ("", false),
-            ("x", false),
-            ("7328293200007", false),
-            ("35600000000048", true),
-            ("35600000049837", true),
-            ("35600000000001", true),
-            ("356000000 49838", false),
-            ("11000201100044", true),
-            ("33417522101010", true),
-            ("14000000000000", false),
-            ("39825979619074", true),
-            ("39825979700015", false),
-            ("48337887362325", true),
-            ("48337887400018", false),
-            ("86012904804798", true),
-            ("86012904900018", false),
-            ("66697251802736", true),
-            ("66697251900019", false),
-            ("46468695589692", true),
-            ("46468695600010", false),
-            ("35049258399134", true),
-            ("35049258400015", false),
-        ] {
-            assert_eq!(is_french(text), valid, "{text}");
+    fn tax_numbers() {
+        let store = store();
+        let ctx = context(&store);
+        let (mut valid, mut all, mut others) = (0, 0, Vec::new());
+        for line in include_str!("../tests/fixtures/tax_numbers.ndjson").lines() {
+            let given: Vec<serde_json::Value> = serde_json::from_str(line).unwrap();
+            let text = |at: usize| Value::str(given[at].as_str().unwrap());
+            let asked = Args::new().pos(text(0)).pos(text(1));
+            let module = od_generated::stdnum_countries__get_cc_module(&ctx, asked).unwrap();
+            for (name, expected) in ["is_valid", "compact", "format"]
+                .into_iter()
+                .zip(&given[3..])
+            {
+                if expected.is_null() {
+                    let none = builtins::call(
+                        &ctx,
+                        "getattr",
+                        Args::new()
+                            .pos(module.clone())
+                            .pos(Value::str(name))
+                            .pos(Value::None),
+                    );
+                    assert!(matches!(none, Ok(Value::None)), "{line}");
+                    continue;
+                }
+                let here = ops::call_method(&ctx, &module, name, Args::new().pos(text(2)));
+                match (here, expected.get(0)) {
+                    (Ok(here), Some(expected)) if here.py_eq(&crate::decode_json(expected)) => {
+                        valid += usize::from(name == "is_valid" && here.truthy());
+                    }
+                    (Err(why), None) if &*why.kind != "NotLoweredError" => {}
+                    (here, _) => others.push(format!("{line} {name} {here:?}")),
+                }
+            }
+            all += 1;
+        }
+        let some = &others[..others.len().min(20)];
+        assert!(others.is_empty(), "{} {}", others.len(), some.join("\n"));
+        assert!(valid > 500 && all > valid + 500, "{valid} of {all}");
+    }
+
+    /// How Python reads addresses is compiled, and what Odoo makes of a website. The answers
+    /// are Odoo's (`scripts/oracle/text_answers.py`).
+    #[test]
+    fn addresses_and_websites() {
+        let store = store();
+        let ctx = context(&store);
+        let compare = |answers: &str, here: &dyn Fn(Value) -> R| {
+            let (mut raised, mut others) = (0, Vec::new());
+            for line in answers.lines() {
+                let given: serde_json::Value = serde_json::from_str(line).unwrap();
+                match (here(crate::decode_json(&given[0])), given[1].get(0)) {
+                    (Ok(here), Some(expected)) if same(&here, expected) => {}
+                    (Err(why), None) if &*why.kind != "NotLoweredError" => raised += 1,
+                    (here, _) => others.push(format!("{line} {here:?}")),
+                }
+            }
+            let some = &others[..others.len().min(20)];
+            assert!(others.is_empty(), "{} {}", others.len(), some.join("\n"));
+            raised
+        };
+        compare(
+            include_str!("../tests/fixtures/addresses.ndjson"),
+            &|text| od_generated::odoo_tools_mail__email_split_tuples(&ctx, Args::new().pos(text)),
+        );
+        let raised = compare(include_str!("../tests/fixtures/websites.ndjson"), &|text| {
+            let asked = Args::new().pos(Value::None).pos(text);
+            od_generated::res_partner___clean_website(&ctx, asked)
+        });
+        assert!(raised > 5);
+    }
+
+    /// A country has methods of its own for its tax numbers, which are asked for by name.
+    /// The answers are Odoo's (`scripts/oracle/vat_answers.py`).
+    #[test]
+    fn tax_numbers_of_a_country() {
+        let store = store();
+        let ctx = context(&store);
+        let none = Value::records("res.partner", Vec::new(), Rc::default());
+        let (mut valid, mut others) = (0, Vec::new());
+        for line in include_str!("../tests/fixtures/vat.ndjson").lines() {
+            let given: Vec<serde_json::Value> = serde_json::from_str(line).unwrap();
+            let asked = || {
+                let text = |at: usize| Value::str(given[at].as_str().unwrap());
+                Args::new().pos(none.clone()).pos(text(0)).pos(text(1))
+            };
+            let checked = od_generated::res_partner___check_vat_number(&ctx, asked());
+            let checked = checked.map(|checked| Value::Bool(checked.truthy()));
+            let written = od_generated::res_partner___format_vat_number(&ctx, asked());
+            for (here, expected) in [checked, written].into_iter().zip(&given[2..]) {
+                match (here, expected.get(0)) {
+                    (Ok(here), Some(expected)) if same(&here, expected) => {
+                        valid += usize::from(matches!(here, Value::Bool(true)));
+                    }
+                    (Err(why), None) if &*why.kind != "NotLoweredError" => {}
+                    // Which letters and digits there are besides is not known here.
+                    (Err(why), _) if why.message.ends_with("beyond ASCII") => {}
+                    (here, _) => others.push(format!("{line} {here:?}")),
+                }
+            }
+        }
+        let some = &others[..others.len().min(20)];
+        assert!(others.is_empty(), "{} {}", others.len(), some.join("\n"));
+        assert!(valid > 500, "{valid}");
+    }
+
+    /// Whether it is this in JSON, where a tuple is a list.
+    fn same(value: &Value, json: &serde_json::Value) -> bool {
+        match (value, json) {
+            (Value::Tuple(_) | Value::List(_), serde_json::Value::Array(all)) => {
+                let here = ruff_python_polyfill::iter(value)
+                    .unwrap()
+                    .collect()
+                    .unwrap();
+                here.len() == all.len() && here.iter().zip(all).all(|(a, b)| same(a, b))
+            }
+            _ => value.py_eq(&crate::decode_json(json)),
         }
     }
 
-    /// What python-stdnum has for a number: as a Belgian one, whether it is one,
-    /// and whether it is a Norwegian one.
+    /// The answers are those of `phonenumbers` (`scripts/oracle/number_answers.py`).
     #[test]
-    fn numbers_of_enterprises() {
-        for (text, compact, of_belgium, of_norway) in [
-            ("BE403019261", "0403019261", true, false),
-            ("(0)403019261", "0403019261", true, false),
-            ("be 0428.759-497/", "0428759497", true, false),
-            ("BE 428759497", "0428759497", true, false),
-            ("BE431150351", "0431150351", false, false),
-            ("x", "X", false, false),
-            ("", "", false, false),
-            ("0000000000", "0000000000", false, false),
-            ("NO 995 525 828 MVA", "NO995525828MVA", false, true),
-            ("995525829MVA", "995525829MVA", false, false),
-            ("NO179728982MVA", "NO179728982MVA", false, true),
-            ("no995525828mva", "NO995525828MVA", false, true),
-            ("995525828", "0995525828", false, false),
-            ("MVA", "MVA", false, false),
-            ("NO99552582 8MVA", "NO995525828MVA", false, true),
-            ("BE3193907122", "3193907122", true, false),
-            ("NO982597919MVA", "NO982597919MVA", false, true),
-            ("BE8128219324", "8128219324", true, false),
-            ("NO074833780MVA", "NO074833780MVA", false, true),
-            ("BE7377024600", "7377024600", true, false),
-            ("NO762328607MVA", "NO762328607MVA", false, true),
-            ("BE9011532206", "9011532206", true, false),
-            ("NO129040475MVA", "NO129040475MVA", false, true),
-            ("BE7982592828", "7982592828", true, false),
-            ("NO666972511MVA", "NO666972511MVA", false, true),
-            ("BE0481662210", "0481662210", true, false),
-            ("NO273464689MVA", "NO273464689MVA", false, true),
-            ("BE5179009251", "5179009251", true, false),
-            ("NO9589693510MVA", "NO9589693510MVA", false, false),
-            ("BE9153409255", "9153409255", true, false),
-            ("NO049258992MVA", "NO049258992MVA", false, true),
-            ("BE1396881855", "1396881855", true, false),
-            ("NO394411779MVA", "NO394411779MVA", false, true),
-            ("BE1188069757", "1188069757", true, false),
-            ("NO516204664MVA", "NO516204664MVA", false, true),
-            ("BE1596080065", "1596080065", true, false),
-            ("NO099069589MVA", "NO099069589MVA", false, true),
-            ("BE3745661037", "3745661037", true, false),
-            ("NO830401199MVA", "NO830401199MVA", false, true),
-            ("BE7188408593", "7188408593", true, false),
-            ("NO036494204MVA", "NO036494204MVA", false, true),
-        ] {
-            let here = (belgian(text), is_belgian(text), is_norwegian(text));
-            assert_eq!(here, (compact.to_owned(), of_belgium, of_norway), "{text}");
+    fn telephone_numbers() {
+        let store = store();
+        let ctx = context(&store);
+        let mut known = 0;
+        for line in include_str!("../tests/fixtures/telephone_numbers.ndjson").lines() {
+            let given: serde_json::Value = serde_json::from_str(line).unwrap();
+            let asked = Args::new()
+                .pos(crate::decode_json(&given[0]))
+                .pos(crate::decode_json(&given[1]));
+            let here = phone_number(&store, &ctx, asked).unwrap();
+            if given[2].is_null() {
+                assert!(matches!(here, Value::Str(_)), "{line} {here:?}");
+            } else {
+                assert!(
+                    here.py_eq(&crate::decode_json(&given[2])),
+                    "{line} {here:?}"
+                );
+                known += 1;
+            }
         }
-        let other = Args::new().pos(Value::str("BE\u{2013}1"));
-        assert!(number(&other).is_err());
+        assert!(known > 1000);
     }
 
     /// The answers are those of python-stdnum.

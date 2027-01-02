@@ -1,4 +1,4 @@
 --- fields.tsv
 +++ fields.tsv
-@@ -2820,0 +2821 @@
+@@ -2827,0 +2828 @@
 +res.company	has_position_column	boolean						1											1				fields_misc.Boolean	

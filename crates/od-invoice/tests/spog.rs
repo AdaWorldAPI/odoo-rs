@@ -73,7 +73,9 @@ fn a_change_makes_due_what_it_does_in_odoo() {
         "product.combo",
         "product.combo.item",
         "product.tag",
+        "properties.base.definition",
         "report.paperformat",
+        "res.partner.industry",
     ];
     assert_eq!(graph.without_class, without);
     assert_eq!((trees.fields().count(), asked, found), (299, 281, 2053));

@@ -22,8 +22,12 @@ pub(crate) struct Tables {
 }
 
 impl Tables {
-    fn new(diffs: &[&str]) -> Result<Self, String> {
-        let table = |name, text| patched(name, text, diffs);
+    /// With some differences to Odoo's tables, and then with some to what came of that.
+    fn new(diffs: &[&[&str]]) -> Result<Self, String> {
+        let table = |name, text: &str| {
+            let mut of = diffs.iter();
+            of.try_fold(text.to_owned(), |text, diffs| patched(name, &text, diffs))
+        };
         Ok(Self {
             registry: Arc::new(Registry::parse(
                 &table("fields.tsv", crate::FIELDS)?,
@@ -42,19 +46,34 @@ impl Tables {
 
 /// The tables for these addons, which are read once.
 pub(crate) fn of(installed: &BTreeSet<String>) -> Result<&'static Tables, String> {
-    static WITH: [OnceLock<Result<Tables, String>>; 4] = [const { OnceLock::new() }; 4];
-    let peppol = match PEPPOL.map(|addon| installed.contains(addon)) {
+    static WITH: [OnceLock<Result<Tables, String>>; 12] = [const { OnceLock::new() }; 12];
+    let has = |addon: &str| installed.contains(addon);
+    let peppol = match PEPPOL.map(has) {
         [true, false] => return Err("account_peppol without account_peppol_response".to_owned()),
         [peppol, _] => peppol,
     };
-    let din = installed.contains(DIN5008);
-    let diffs = [(peppol, crate::PEPPOL), (din, crate::DIN5008)];
-    let diffs = diffs
-        .into_iter()
-        .filter(|(has, _)| *has)
-        .map(|(_, diff)| diff);
-    let tables = &WITH[usize::from(peppol) + 2 * usize::from(din)];
-    let tables = tables.get_or_init(|| Tables::new(&diffs.collect::<Vec<_>>()));
+    let din = has(DIN5008);
+    // Belgium has the checks of VAT numbers, and a rule of its own besides.
+    let vat = match (has("l10n_be"), has("base_vat")) {
+        (true, _) => 2,
+        (false, true) => 1,
+        (false, false) => 0,
+    };
+    let tables = &WITH[usize::from(peppol) + 2 * usize::from(din) + 4 * vat];
+    let tables = tables.get_or_init(|| {
+        let of = |without, with| if peppol { with } else { without };
+        let mut then = Vec::new();
+        if din {
+            then.push(of(crate::DIN5008, crate::DIN5008_WITH_PEPPOL));
+        }
+        match vat {
+            2 => then.push(of(crate::BELGIUM, crate::BELGIUM_WITH_PEPPOL)),
+            1 => then.push(of(crate::VAT, crate::VAT_WITH_PEPPOL)),
+            _ => {}
+        }
+        let first: &[&str] = if peppol { &[crate::PEPPOL] } else { &[] };
+        Tables::new(&[first, &then])
+    });
     tables.as_ref().map_err(Clone::clone)
 }
 
@@ -157,6 +176,29 @@ mod tests {
                 .is_some());
         }
         assert!(with(&PEPPOL[..1]).is_err());
+    }
+
+    #[test]
+    fn a_vat_number_is_checked_where_its_addon_is() {
+        let with = |addons: &[&str]| with(addons).unwrap();
+        let of = |r: &Registry, name: &str| r.field("res.partner", name).cloned();
+        let checks = |r: &Registry| of(r, "vat").unwrap().inverse == "_inverse_vat";
+        let belgian = |r: &Registry| !of(r, "company_registry").unwrap().depends.is_empty();
+        for peppol in [&PEPPOL[..], &[]] {
+            let and = |more: &[&str]| with(&[peppol, more].concat());
+            let all = [
+                and(&[]),
+                and(&["base_vat"]),
+                and(&["base_vat", "l10n_be"]),
+                and(&["base_vat", DIN5008]),
+            ];
+            let all = all.each_ref().map(|r| {
+                assert_eq!(of(r, "vies_valid").is_some(), checks(r));
+                (checks(r), belgian(r))
+            });
+            let wanted = [(false, false), (true, false), (true, true), (true, false)];
+            assert_eq!(all, wanted);
+        }
     }
 
     #[test]

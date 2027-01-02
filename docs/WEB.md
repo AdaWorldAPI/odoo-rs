@@ -80,7 +80,7 @@ buttons of a payment.
 every state, for firms with addresses, bank accounts and tags, and for products of each type
 with variants and prices.
 
-Not here yet: to make or change a contact or a product, the receipt of a payment, pictures with
+Not here yet: to make or change a product, the receipt of a payment, pictures with
 the code to pay with among them, and the counts that lead to other lists.
 
 ## Buttons
@@ -123,7 +123,7 @@ A form is taken only when the browser says that it is from a page of this server
 
 The log has who pressed what on which move and how that ended, by numbers only.
 
-## New moves and payments, and editing
+## New moves, payments and contacts, and editing
 
 "Neu" above a list and "Bearbeiten" beside the buttons open the form of a move
 (`GET /forms/<company>/<list>/new` or `/<id>`), with the document as it is kept on the
@@ -156,6 +156,19 @@ A payment has the form of Odoo in the same way (`harvest/views/account_payment_f
 opens with what its list gives a new one: one received from a customer, or one sent to a
 supplier. `FORM_MODEL=account.payment scripts/oracle/form_parity.sh <database>` compares
 what is written with Odoo.
+
+A contact has the form of Odoo too (`harvest/views/res_partner_form.*`), with the addresses
+and people below it as lines. A new one is a customer or a supplier, as its list says, and
+`FORM_MODEL=res.partner` compares it with Odoo. Which numbers a country gives to who pays
+taxes is checked by Odoo's `base_vat` and by `python-stdnum` (`vendor/python/stdnum`), both
+compiled, where the database has that addon. A telephone number is written as Odoo writes
+it. No server is asked: not the one of the EU whether a tax number exists, nor Odoo's
+whether the contact is in the Peppol network. Not here yet: the bank accounts and the picture of a
+contact, which stay as they are.
+
+Odoo's client reads the whole form again after it is written, which computes some values
+earlier. So where a bank account of the contact got no other value, who wrote it last can
+be somebody else here than in Odoo.
 
 Whoever is made responsible for a move of somebody else is told so by Odoo, with a mail in
 its queue, and so here. One who reads messages in Odoo's inbox is told by `discuss.Store`,

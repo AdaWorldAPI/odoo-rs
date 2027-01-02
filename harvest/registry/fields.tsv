@@ -2632,6 +2632,13 @@ product.template.attribute.value	create_uid	many2one	res.users					1											1
 product.template.attribute.value	create_date	datetime						1											1		1		fields_temporal.Datetime	
 product.template.attribute.value	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 product.template.attribute.value	write_date	datetime						1											1		1		fields_temporal.Datetime	
+properties.base.definition	display_name	char					_compute_display_name									properties_field_id					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+properties.base.definition	properties_field_id	many2one	ir.model.fields					1											1	cascade			fields_relational.Many2one	{"required":true}
+properties.base.definition	properties_definition	properties_definition						1											1				fields_properties.PropertiesDefinition	{"?":["properties_fields"]}
+properties.base.definition	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+properties.base.definition	create_date	datetime						1											1		1		fields_temporal.Datetime	
+properties.base.definition	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+properties.base.definition	write_date	datetime						1											1		1		fields_temporal.Datetime	
 report.paperformat	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 report.paperformat	name	char						1											1				fields_textual.Char	{"required":true}
 report.paperformat	default	boolean						1											1				fields_misc.Boolean	
@@ -3161,6 +3168,14 @@ res.partner.category	create_uid	many2one	res.users					1											1	set null	1	
 res.partner.category	create_date	datetime						1											1		1		fields_temporal.Datetime	
 res.partner.category	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
 res.partner.category	write_date	datetime						1											1		1		fields_temporal.Datetime	
+res.partner.industry	display_name	char					_compute_display_name								lang	name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
+res.partner.industry	name	char						1											1				fields_textual.Char	{"translate":true}
+res.partner.industry	full_name	char						1											1				fields_textual.Char	{"translate":true}
+res.partner.industry	active	boolean						1					true						1				fields_misc.Boolean	
+res.partner.industry	create_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+res.partner.industry	create_date	datetime						1											1		1		fields_temporal.Datetime	
+res.partner.industry	write_uid	many2one	res.users					1											1	set null	1		fields_relational.Many2one	
+res.partner.industry	write_date	datetime						1											1		1		fields_temporal.Datetime	
 res.users	display_name	char					_compute_display_name									name					1	_search_display_name	fields_textual.Char	{"prefetch":false}
 res.users	partner_id	many2one	res.partner					1											1	restrict			fields_relational.Many2one	{"bypass_search_access":true,"delegate":true,"index":true,"required":true}
 res.users	login	char						1											1				fields_textual.Char	{"required":true}

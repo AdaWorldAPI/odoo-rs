@@ -156,6 +156,8 @@ async fn a_form_is_for_those_who_may_act() {
         "/forms/1/customers/3",
         "/forms/1/supplier-payments/new",
         "/forms/1/supplier-payments/3",
+        "/forms/1/customer-contacts/new",
+        "/forms/1/customer-contacts/3",
     ] {
         let away = StatusCode::SERVICE_UNAVAILABLE;
         assert_eq!(site.get(uri, &acts).await.status, away, "{uri}");
@@ -178,9 +180,7 @@ async fn a_form_is_for_those_who_may_act() {
     for uri in [
         "/forms/1/nonsense/new",
         "/forms/1/customers/x",
-        // Contacts and products are not made or changed here.
-        "/forms/1/customer-contacts/new",
-        "/forms/1/customer-contacts/3",
+        // Products are not made or changed here.
         "/forms/1/customer-products/new",
     ] {
         let answer = site.get(uri, &acts).await;
@@ -215,8 +215,8 @@ async fn what_is_no_move_is_shown_as_its_form() {
             assert!(page.body.contains("class=\"preview card\""), "{label}");
             assert!(page.body.contains("fieldview-value"), "{}", page.body);
             assert!(!page.body.contains("<iframe"), "{shelf}");
-            // Only a payment is made and changed here, by who may act.
-            let fills = shelf == "customer-payments" && session == &acts;
+            // Both are made and changed here, by who may act.
+            let fills = session == &acts;
             let to = [
                 format!("/forms/1/{shelf}/new"),
                 format!("/forms/1/{shelf}/{id}"),
@@ -323,6 +323,76 @@ async fn a_new_invoice_is_worked_out_before_it_is_kept() {
     let page = send("state=nonsense".to_owned()).await;
     assert!(!page.status.is_success(), "{}", page.status);
     assert!(!page.body.contains("panicked"), "{}", page.body);
+}
+
+/// A new contact is filled in as Odoo's client does it, and what Odoo refuses is not kept.
+#[tokio::test]
+async fn a_new_contact_is_filled_in_and_checked() {
+    let Ok(database) = std::env::var("OD_WEB_TEST_DATABASE") else {
+        eprintln!("SKIP: OD_WEB_TEST_DATABASE is not set");
+        return;
+    };
+    const NEW: &str = "/forms/1/customer-contacts/new";
+    let site: &'static Site = Box::leak(Box::new(Site::new(&database, "books=2+act")));
+    let session = site.session(&["books"]).await;
+    let page = site.get(NEW, &session).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    let send = |body: String| site.send(NEW, &session, "same-origin", body);
+    let (state, _) = held(&page.body);
+    let state = web_login::urlencode(&state);
+    // Letters that several countries have are asked about, with the one that they are of first.
+    let page = send(format!("state={state}&country_id=AT")).await;
+    let (_, offered) = page
+        .body
+        .split_once("name=\"country_id.id\"")
+        .expect("it asks");
+    let first = offered.split("<option ").nth(2);
+    assert!(first.is_some_and(|first| plain(first).contains("Österreich")));
+    // The country says how its telephone numbers are written, and which parts it has.
+    let filled = "name=Muster&country_id=%C3%96sterreich&phone=01+5344050";
+    let filled = format!("{filled}&press=add%3Achild_ids%3A");
+    let page = send(format!("state={state}&{filled}")).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    for told in ["Österreich", "+43 1 5344050", "Tirol"] {
+        assert!(plain(&page.body).contains(told), "{told}: {}", page.body);
+    }
+    let (state, names) = held(&page.body);
+    let child = names.iter().find(|name| name.ends_with(".name"));
+    let child = child.expect("an address has a name");
+    // The part of a country is looked for by its name, also below the contact.
+    // One that is no person has an address of its own, here of no country: all have too many
+    // parts for a list.
+    let (part, kind) = (
+        child.replace(".name", ".state_id"),
+        child.replace(".name", ".type"),
+    );
+    let country = child.replace(".name", ".country_id");
+    let sent = web_login::urlencode(&state);
+    let page = send(format!("state={sent}&{kind}=delivery")).await;
+    let (state, _) = held(&page.body);
+    let sent = web_login::urlencode(&state);
+    let page = send(format!("state={sent}&{country}=")).await;
+    let (state, names) = held(&page.body);
+    assert!(names.contains(&&*part), "{names:?}");
+    let sent = web_login::urlencode(&state);
+    let page = send(format!("state={sent}&{part}=Nowhere")).await;
+    assert!(page.body.contains("role=\"alert\""), "{}", page.body);
+    let page = send(format!("state={sent}&{part}=Tirol+%28AT%29")).await;
+    assert!(!page.body.contains("role=\"alert\""), "{}", page.body);
+    let (_, below) = page.body.split_once(&format!("name=\"{part}\"")).unwrap();
+    let below = below.split("</td>").next().unwrap();
+    // It says the country, which has few enough for a list.
+    assert!(below.contains("selected>Tirol"), "{below}");
+    let (state, _) = held(&page.body);
+    let state = web_login::urlencode(&state);
+    // The last digit of the number is wrong.
+    let filled = format!("{child}=Lager&vat=ATU12345676&save=1");
+    let page = send(format!("state={state}&{filled}")).await;
+    assert_eq!(page.status, StatusCode::OK, "{}", page.body);
+    assert!(page.body.contains("role=\"alert\""), "{}", page.body);
+    for told in ["ATU12345676", "Lager", "Muster"] {
+        assert!(page.body.contains(told), "{told}: {}", page.body);
+    }
 }
 
 /// Odoo has an electronic invoice for a move that is posted, and a draft has no number

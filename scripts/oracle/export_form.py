@@ -227,6 +227,15 @@ def of_cards(kanban, conditions, domains):
     return list(columns.values()), []
 
 
+def of_dialog(dialog, conditions, domains):
+    """ The fields of a line as the columns of a list, where the client fills it in with a
+    form of its own. What hides one is asked of each line. """
+    columns = stands(dialog.find("sheet"), conditions, domains, False)
+    for column in columns:
+        column[1], column[7] = None, column[1]
+    return columns
+
+
 def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
     """ The form of a model, whose records are `own` in the code. `lists` has the lines of it by
     their field, with the name of the method of their conditions. `tabs` says which tabs are
@@ -275,9 +284,13 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
         if kanban is not None:
             there = {line["name"] for line in lines}
             columns = [column for column in columns if column[0] in there]
-        creates = [[create.get("string"), ast.literal_eval(create.get("context") or "{}").get("default_display_type")] for create in (() if listed is None else listed.iterfind("control/create"))]
+        # What somebody makes there is made in a form with this title.
+        dialog = node.find("form") if kanban is not None else None
+        creates = [[dialog.get("string"), None]] if dialog is not None else [[create.get("string"), ast.literal_eval(create.get("context") or "{}").get("default_display_type")] for create in (() if listed is None else listed.iterfind("control/create"))]
         captions_of_form.update(text for text, _ in creates)
         shown[name] = {"model": line_model, "tests": method, "fields": lines, "columns": columns, "aside": aside, "creates": creates}
+        if dialog is not None:
+            shown[name]["edits"] = of_dialog(dialog, of_line, domains)
         if caption:
             shown[name]["caption"] = caption
         # Who has it where it stands, and when not.
@@ -310,7 +323,9 @@ def write_form(form, own, tabs, lists, suffix="", notes=None, **context):
             of[7] = None
         fields = [of for of in fields if of["name"] in uses or of.get("fixed") is not True]
         for of in shown.values():
-            there = uses | {"id"} | {column[0] for column in of["columns"]}
+            # That one is computed from the company of the record, whom not everybody may read:
+            # then there is no form of a line, with the words that Odoo has for it.
+            there = uses | {"id", "fiscal_country_codes"} | {column[0] for column in [*of["columns"], *of.get("edits", ())]}
             of["fields"] = [field for field in of["fields"] if field["name"] in there or field.get("fixed") is not True]
     structure = {
         "model": model, "view": form.get_external_id()[form.id], "own": own, "tests": tests, "domain": domain_method, "context": context_method,

@@ -31,11 +31,25 @@ def at_the_end(self, clear=type(env).clear):
 
 
 type(env).clear = at_the_end
+
+
+def without_nothing(self, values=Form._get_save_values):
+    """ A line where only what nobody saves has changed is not sent by Odoo's client
+    (`_getCommands`), and `Form` sends it with nothing. """
+    return {
+        name: [c for c in value if c[0] != 1 or c[2]] if isinstance(value, list) and value and isinstance(value[0], (list, tuple)) else value
+        for name, value in values(self).items()
+    }
+
+
+Form._get_save_values = without_nothing
 rng = random.Random(int(os.environ["FORM_SEED"]))
 user = int(os.environ["FORM_USER"])
 if user != 1:
     env = env(user=user)
     env = env(context=dict(env["res.users"].context_get()))
+# As for a request: Odoo does in the name of this user what it takes back from `sudo()`.
+env.transaction.default_env = env
 counts = collections.Counter()
 NEW = ["out_invoice", "out_invoice", "in_invoice", "out_refund", "in_refund", "out_receipt", "in_receipt", "entry"]
 DAYS = ["2024-02-01", "2024-05-20", "2026-12-15", "2027-01-15", "2099-01-31"]
@@ -206,6 +220,11 @@ def fill(form, company, steps):
         form.invoice_date = "2026-12-15"
 
 
+def alone(record):
+    """ The client names one record. What was searched with it Odoo would compute with it. """
+    return record.browse(record.ids)
+
+
 def attempt(act, printed, is_new):
     """ Do it in a transaction of its own. What the client itself would not send is not
     printed. """
@@ -244,7 +263,7 @@ def attempt(act, printed, is_new):
 
 
 def form_of(move, kind, company):
-    return Form(move.with_context(allowed_company_ids=company.ids, default_move_type=kind), view="account.view_move_form")
+    return Form(alone(move).with_context(allowed_company_ids=company.ids, default_move_type=kind), view="account.view_move_form")
 
 
 def write(move, kind, company):
@@ -312,7 +331,7 @@ def write_payment(payment, context, company):
     steps = []
 
     def act():
-        form = Form(payment.with_context(allowed_company_ids=company.ids, **context), view="account.view_account_payment_form")
+        form = Form(alone(payment).with_context(allowed_company_ids=company.ids, **context), view="account.view_account_payment_form")
         paid(form, company, steps)
         env.cr.flush()
         env.invalidate_all()
@@ -322,18 +341,162 @@ def write_payment(payment, context, company):
     return attempt(act, ["form", on, steps], not payment)
 
 
+NAMES = ["Anna Müller", "ACME & Söhne <GmbH>", "Zoë", "B"]
+# What the lists of the menu give the form of a new one.
+RANKS = [{"default_is_company": True, "default_customer_rank": 1}, {"default_is_company": True, "default_supplier_rank": 1}, {}]
+# Of several countries, with their letters and without, and some that are none.
+NUMBERS = ["BE0477472701", "0477472701", "BE0477472702", "DE123456788", "123456788", "12/345/67890", "FR23334175221", "23334175221", "ATU12345675", "CHE-123.456.788 TVA", "NL123456782B90", "GB123456782", "XI123456782", "EL123456783", "IT12345670017", "ESA12345674", "LU12345613", "HU12345676", "RO1234567897", "EU528003646", "12AAAAA1234AAZA", "be 0477.472.701", "/", "1", "x", "abc 123", "PL1234567883", "SE123456789701", "T7000012050002", "213123432-1"]
+TELEPHONES = ["+32 2 555 12 34", "02 555 12 34", "0032 2 555 12 34", "030 123456", "+49 30 123456", "0171/1234567", "044 668 18 00", "123", "abc", "+1 212-555-0123", "06 12 34 56 78"]
+
+
+def contacted(form, company, steps):
+    """ Some fields of a contact and of those below it, one after the other. """
+    of_company = ["|", ("company_id", "=", False), ("company_id", "parent_of", company.ids)]
+    relations = {
+        "parent_id": ("res.partner", [("is_company", "=", True), *of_company]),
+        "country_id": ("res.country", [("code", "in", ("BE", "DE", "FR", "US", "CH", "NL", "AT", "GR", "GB", "IN"))]),
+        "user_id": ("res.users", [("share", "=", False)]),
+        "property_payment_term_id": ("account.payment.term", of_company),
+        "property_supplier_payment_term_id": ("account.payment.term", of_company),
+        "property_inbound_payment_method_line_id": ("account.payment.method.line", [("journal_id.active", "=", True), ("payment_type", "=", "inbound"), ("company_id", "parent_of", company.ids)]),
+        "property_outbound_payment_method_line_id": ("account.payment.method.line", [("journal_id.active", "=", True), ("payment_type", "=", "outbound"), ("company_id", "parent_of", company.ids)]),
+        "property_product_pricelist": ("product.pricelist", [("company_id", "in", (company.id, False))]),
+        "property_account_position_id": ("account.fiscal.position", of_company),
+        "property_account_receivable_id": ("account.account", [("company_ids", "parent_of", company.ids), ("account_type", "=", "asset_receivable")]),
+        "property_account_payable_id": ("account.account", [("company_ids", "parent_of", company.ids), ("account_type", "=", "liability_payable")]),
+        "company_id": ("res.company", [("id", "=", company.id)]),
+        "industry_id": ("res.partner.industry", []),
+        "invoice_template_pdf_report_id": ("ir.actions.report", [("id", "in", "available_invoice_template_pdf_report_ids" in form._view["fields"] and form.available_invoice_template_pdf_report_ids.ids or [])]),
+    }
+    own = {
+        "name": lambda: rng.choice(NAMES),
+        "email": lambda: rng.choice(["a@example.com", '"Anna" <anna@example.com>', "no address", "a@example.com, b@example.com", False]),
+        "phone": lambda: rng.choice([*TELEPHONES, False]),
+        "street": lambda: rng.choice(["Rue du Marché 1", "Hauptstraße 5", False]),
+        "street2": lambda: rng.choice(["Box 3", False]),
+        "zip": lambda: rng.choice(["1000", "10115", "94105", False]),
+        "city": lambda: rng.choice(["Bruxelles", "Berlin", False]),
+        "function": lambda: rng.choice(["Head", False]),
+        "comment": lambda: rng.choice(["Closed on <Mondays>", "one\ntwo & three", ""]),
+        "global_location_number": lambda: rng.choice(["5412345000013", False]),
+    }
+    values = {
+        **own,
+        "company_type": lambda: rng.choice(["person", "company"]),
+        "company_name": lambda: rng.choice(["Another", False]),
+        "vat": lambda: rng.choice([*NUMBERS, False]),
+        "website": lambda: rng.choice(["www.example.com", "https://example.com/a?b=c#d", "example.com:80/x", "//x/y", "mailto:a", False]),
+        "ref": lambda: rng.choice(["K-1", False]),
+        "company_registry": lambda: rng.choice(["0477472701", "HRB 1", False]),
+        "lang": lambda: rng.choice(env["res.lang"].search([]).mapped("code")),
+        "autopost_bills": lambda: rng.choice(["always", "ask", "never"]),
+        "peppol_eas": lambda: rng.choice(["0208", "9930", "9925", "0088"]),
+        "peppol_endpoint": lambda: rng.choice(["0477472701", "DE123456788", "BE0477472701", "x y", False]),
+        "use_partner_credit_limit": lambda: rng.random() < 0.5,
+        "credit_limit": lambda: rng.choice([0.0, 1000.0, 12.345]),
+        "vies_valid": lambda: rng.random() < 0.5,
+    }
+    often = ["vat", "vat", "country_id", "country_id", "phone", "company_type", "parent_id", "name"]
+
+    def choose(of, names, where):
+        """ A field that somebody can change, its value and what this stand-in takes. """
+        for _ in range(20):
+            name = rng.choice(names)
+            # It stands twice in the form, and the client asks the one that is seen.
+            if not may(of, name) or name == "company_id" and of is form and form.parent_id:
+                continue
+            if name == "state_id":
+                found = one_of("res.country.state", [("country_id", "=?", of.country_id.id)], company, 200)
+            elif name in relations:
+                found = one_of(*relations[name], company)
+            else:
+                value = values[name]()
+                return name, value, as_html(value) if name == "comment" else value
+            if not of._get_modifier(name, "required") and rng.random() < 0.25:
+                return name, False, env[of._record._fields[name].comodel_name]
+            if found:
+                return name, found.id, found
+        return None
+
+    def change(line, at):
+        found = choose(line, ["name", "name", "type", "type", *own, "country_id", "state_id"], at)
+        if found:
+            name, value, given = found
+            steps.append({"line": ["child_ids", at, name, value]})
+            setattr(line, name, given)
+
+    values["type"] = lambda: rng.choice(["contact", "invoice", "delivery", "other"])
+    lines = may(form, "child_ids")
+    for _ in range(rng.choice([2, 4, 6, 9])):
+        what, rows = rng.random(), form._values["child_ids"] if lines else []
+        if not lines or what < 0.7:
+            if may(form, "category_id") and rng.random() < 0.1:
+                some = list(env["res.partner.category"].search([], limit=12))
+                some = rng.sample(some, min(len(some), rng.choice([0, 1, 2])))
+                steps.append({"set": ["category_id", [tag.id for tag in some]]})
+                form.category_id.set(env["res.partner.category"].union(*some))
+            elif found := choose(form, [*often, *relations, "state_id", *(name for name in values if name != "type")], None):
+                name, value, given = found
+                steps.append({"set": [name, value]})
+                setattr(form, name, given)
+        elif what < 0.82 or not rows:
+            steps.append({"add": ["child_ids", None]})
+            at = len(rows)
+            with form.child_ids.new() as line:
+                # One without a name is for the client to refuse.
+                steps.append({"line": ["child_ids", at, "name", "Child"]})
+                line.name = "Child"
+                change(line, at)
+        elif what < 0.95:
+            at = rng.randrange(len(rows))
+            with form.child_ids.edit(at) as line:
+                change(line, at)
+        else:
+            at = rng.randrange(len(rows))
+            steps.append({"drop": ["child_ids", at]})
+            form.child_ids.remove(at)
+    if not form.name and may(form, "name"):
+        steps.append({"set": ["name", "Given last"]})
+        form.name = "Given last"
+
+
+def write_contact(partner, context, company):
+    steps = []
+
+    def act():
+        form = Form(alone(partner).with_context(allowed_company_ids=company.ids, **context), view="base.view_partner_form")
+        contacted(form, company, steps)
+        env.cr.flush()
+        env.invalidate_all()
+        return form.save().id
+
+    on = {"model": "res.partner", "context": context, "company": company.id, **({"id": partner.id} if partner else {})}
+    return attempt(act, ["form", on, steps], not partner)
+
+
 companies = env.user.company_ids if user != 1 else env["res.company"].sudo().search([])
 companies = companies.filtered(lambda company: env["account.journal"].sudo().search_count([("company_id", "=", company.id)]))
 if os.environ.get("FORM_MODEL") == "account.payment":
-    there = env["account.payment"].sudo().search([("company_id", "in", companies.ids)], order="id")
+    there = env["account.payment"].sudo().search([("company_id", "in", companies.ids)], order="id").with_env(env)
     for _ in range(int(os.environ["FORM_CASES"])):
         company = rng.choice(list(companies))
         made = write_payment(env["account.payment"], rng.choice(CONTEXTS), company)
         for payment in [env["account.payment"].browse(made or ()), rng.choice(list(there)) if there else None]:
             if payment and rng.random() < 0.6:
                 write_payment(payment, rng.choice(CONTEXTS), payment.sudo().company_id)
+elif os.environ.get("FORM_MODEL") == "res.partner":
+    there = env["res.partner"].sudo().search([], order="id").with_env(env)
+    # One of a company that is not active is seen where it has a user, and then refuses to have
+    # lines: Odoo says so when a line is opened, and od-edit when it is saved.
+    there_in = lambda company: there.exists().filtered(lambda partner: not partner.sudo().company_id or partner.sudo().company_id == company)
+    for _ in range(int(os.environ["FORM_CASES"])):
+        company = rng.choice(list(companies))
+        made = write_contact(env["res.partner"], rng.choice(RANKS), company)
+        for partner in [env["res.partner"].browse(made or ()), rng.choice(list(there_in(company)))]:
+            if partner and rng.random() < 0.6:
+                write_contact(partner, rng.choice(RANKS), company)
 else:
-    there = env["account.move"].sudo().search([("company_id", "in", companies.ids)], order="id")
+    there = env["account.move"].sudo().search([("company_id", "in", companies.ids)], order="id").with_env(env)
     for _ in range(int(os.environ["FORM_CASES"])):
         company = rng.choice(list(companies))
         made = write(env["account.move"], rng.choice(NEW), company)

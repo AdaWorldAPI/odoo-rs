@@ -18,7 +18,8 @@ from `account.move.action_post` down to what every model inherits from
   a change makes them due is data, exported from Odoo's running registry into
   `harvest/registry`. What an addon adds that Odoo installs in some countries only
   is there as a difference, and applied where the database has it
-  (`account_peppol.diff`, and `l10n_din5008.diff` for a German or Swiss company).
+  (`account_peppol.diff`, `base_vat.diff`, `l10n_be.diff`, and `l10n_din5008.diff` for a
+  German or Swiss company, each also as it is with `account_peppol`).
 - `od-invoice` runs an action: which Odoo method it is, by its address
   `class :: F###` ([DT64-ON-WHEN-DO-REGISTRY.md](DT64-ON-WHEN-DO-REGISTRY.md)),
   in a transaction of its own, and what is refused beforehand. `harvest/i18n.tsv` has Odoo's

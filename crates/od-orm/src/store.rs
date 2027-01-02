@@ -330,6 +330,8 @@ struct Inner {
     next_id: Cell<i64>,
     /// `(model, id, compute method)` running now.
     computing: Holding,
+    /// The related fields that are computed now, each by its own name.
+    relating: Holding,
     /// Fields whose value the running write gives, which no change recomputes.
     protected: Holding,
     /// Both of these as they were after so many changes of each.
@@ -402,6 +404,8 @@ struct Inner {
     /// while what they are stored with is computed: a method computes it on
     /// all of them at once.
     together: RefCell<Option<(String, Vec<i64>)>>,
+    /// The lines of a list, one of which is written now.
+    written_with: RefCell<Option<(String, Vec<i64>)>>,
     /// What [`Store::prepare`] was given with the defaults, for [`Store::prepared`].
     given: RefCell<Vec<Value>>,
     /// Whether the model that a relation leads to has a one2many that reads
@@ -613,6 +617,7 @@ impl Store {
             rows,
             next_id,
             computing,
+            relating,
             protected,
             held_now,
             live,
@@ -631,6 +636,7 @@ impl Store {
             marked,
             joint,
             together,
+            written_with,
             given,
             deferred,
         } = &*self.0;
@@ -638,7 +644,7 @@ impl Store {
             return false;
         };
         let held = |of: &Holding| !of.places.borrow().is_empty();
-        if precommit.get().is_some() || held(computing) || held(protected) {
+        if precommit.get().is_some() || held(computing) || held(relating) || held(protected) {
             return false;
         }
         rows.take();
@@ -660,6 +666,7 @@ impl Store {
         marked.take();
         joint.take();
         together.take();
+        written_with.take();
         given.take();
         deferred.take();
         forgotten.take();
@@ -922,6 +929,8 @@ impl Store {
     ) -> R<()> {
         // Records that are not stored are not checked.
         if id > 0 {
+            // As `_validate_fields` does: a check sees all there is.
+            let env = &sudo(env);
             for check in self.0.registry.checks(model, names) {
                 self.run(ctx, model, id, check, env)?;
             }
@@ -953,6 +962,10 @@ impl Store {
     fn read(&self, ctx: &Ctx, model: &str, id: i64, name: &str, env: &Rc<Env>) -> R {
         let field = self.known(model, name)?;
         if let Some(live) = self.live() {
+            // What is due is computed in place of being fetched.
+            if live.is_led_to(model, id) && field.stored && !self.is_due(model, id, name) {
+                live.is_read(model, id, name);
+            }
             if field.stored && self.may_be_due(live, model, name) {
                 self.settle_later(ctx, live, false)?;
             }
@@ -963,8 +976,9 @@ impl Store {
                 let rows = store.0.rows.borrow();
                 rows.get(model).is_some_and(|rows| rows.contains(id))
             };
-            // One that only came along with another is as good as not there.
-            if !env.su && id > 0 && field.stored {
+            // One that only came along with another is as good as not there. And nothing is
+            // fetched where the field is computed.
+            if !env.su && id > 0 && field.stored && !self.is_due(model, id, name) {
                 let ask = |ids: Vec<i64>| {
                     let records = Value::records(model, ids, Rc::clone(env));
                     let read = Args::new().pos(Value::str("read"));
@@ -1040,6 +1054,10 @@ impl Store {
         let running =
             !field.compute.is_empty() && self.0.computing.borrow().contains(&place(&field.compute));
         match slot {
+            // Whoever asks while it is computed is told what it was.
+            Some(slot) if self.0.relating.borrow().contains(&place(name)) => {
+                return Ok(slot.shown(field, env));
+            }
             // What has no column has no value until its method assigns one.
             Some(slot) if running && slot.stale() && !field.stored => {
                 return Ok(Self::empty(field, env));
@@ -1089,39 +1107,26 @@ impl Store {
                 return Ok(Self::empty(field, env));
             }
         }
-        if let Some((last, relations)) = field.related.split_last() {
-            // A related field is read as a superuser unless it says otherwise,
-            // and what it has is of who asked.
-            let mut at = single(model, id, &Self::computing_as(field, env));
-            let keep = |value: Value| {
-                let value = match value {
-                    Value::Records(r) if r.env.su != env.su => {
-                        Value::records(&r.model, r.ids.to_vec(), Rc::clone(env))
-                    }
-                    value => value,
-                };
-                let value = match value {
-                    Value::Records(r) if id < 0 && field.kind != "many2one" => {
-                        let ids = self.not_stored(field, r.ids.to_vec());
-                        Value::records(&r.model, ids, Rc::clone(&r.env))
-                    }
-                    value => value,
-                };
-                if self.live().is_some() && field.stored && id > 0 {
-                    self.put(model, id, name, value.clone());
-                }
-                Ok(value)
+        if !field.related.is_empty() {
+            // One that is kept is computed through `_compute_field_value` as any other, where
+            // a model has its own.
+            let own = ctx.method(model, "_compute_field_value");
+            let is_due = self.live().is_some() && field.stored && id > 0;
+            let Some(method) =
+                own.filter(|_| is_due && self.slot(model, id, name).is_some_and(|s| s.stale()))
+            else {
+                return self.related(ctx, model, id, field, env);
             };
-            // `related` follows the first record of each relation.
-            let first = |of: &Value| ops::slice(of, &Value::None, &Value::Int(1));
-            for part in relations {
-                at = ops::getitem(ctx, &first(&at)?, &Value::str(part.as_str()))?;
-                // Nothing at the end of an empty relation, whatever its model.
-                if !at.truthy() {
-                    return keep(Self::empty(field, env));
-                }
-            }
-            return keep(ops::getitem(ctx, &first(&at)?, &Value::str(last.as_str()))?);
+            let env_of = Self::computing_as(field, env);
+            self.0.relating.borrow_mut().insert(place(name));
+            let of = Value::Field(Rc::new((model.into(), name.into())));
+            let asked = Args::new().pos(single(model, id, &env_of)).pos(of);
+            let done = (method.f)(ctx, asked);
+            self.0.relating.borrow_mut().remove(&place(name));
+            done?;
+            self.validate(ctx, model, id, &[name], &env_of)?;
+            let slot = self.slot(model, id, name).unwrap_or_else(Slot::null);
+            return Ok(slot.shown(field, env));
         }
         // One that Odoo computes for a new record is read like any other later.
         // So is what the database is told of every row, since it has the row.
@@ -1142,9 +1147,16 @@ impl Store {
             let mut in_order = false;
             if let (Some(live), true) = (self.live(), id > 0) {
                 let (lines, by) = (&field.comodel, &field.inverse_name);
-                let read = live.see(model, id, name) || field.domain.is_none();
-                in_order = read && live.is_whole(lines, by, id);
+                let was_read = live.see(model, id, name);
+                in_order = (was_read || field.domain.is_none()) && live.is_whole(lines, by, id);
                 self.load_lines(live, lines, by, id)?;
+                if !was_read && !env.su {
+                    let all = self.lines(field, id);
+                    let hidden = self.may_not_read(ctx, lines, all, env)?;
+                    if !hidden.is_empty() {
+                        live.hide(model, id, name, hidden);
+                    }
+                }
             }
             let known = self.0.complete.as_ref();
             if !created && known.is_some_and(|k| !k.contains(&(model.to_owned(), name.to_owned())))
@@ -1153,9 +1165,13 @@ impl Store {
                     "not all {name} of {model}({id}) are loaded"
                 )));
             }
+            // Odoo has the database do all that follows.
+            let _asked = self.live().map(Live::asking);
             let mut lines = Vec::new();
+            let hidden = self.live().filter(|_| id > 0);
+            let hidden = hidden.map_or_else(Vec::new, |live| live.hides(model, id, name));
             for line in self.lines(field, id) {
-                if self.in_domain(ctx, model, field, line, env)? {
+                if !hidden.contains(&line) && self.in_domain(ctx, model, field, line, env)? {
                     lines.push(line);
                 }
             }
@@ -1205,6 +1221,61 @@ impl Store {
         } else {
             format!("{model}({id}).{name} is not loaded")
         }))
+    }
+
+    /// What a related field has of the record that it leads to.
+    fn related(&self, ctx: &Ctx, model: &str, id: i64, field: &Field, env: &Rc<Env>) -> R {
+        let Some((last, relations)) = field.related.split_last() else {
+            return Ok(Self::empty(field, env));
+        };
+        // A related field is read as a superuser unless it says otherwise,
+        // and what it has is of who asked.
+        let mut at = single(model, id, &Self::computing_as(field, env));
+        let keep = |value: Value| {
+            let value = match value {
+                Value::Records(r) if r.env.su != env.su => {
+                    Value::records(&r.model, r.ids.to_vec(), Rc::clone(env))
+                }
+                value => value,
+            };
+            let value = match value {
+                Value::Records(r) if id < 0 && field.kind != "many2one" => {
+                    let ids = self.not_stored(field, r.ids.to_vec());
+                    Value::records(&r.model, ids, Rc::clone(&r.env))
+                }
+                value => value,
+            };
+            if self.live().is_some() && field.stored && id > 0 {
+                self.write_unknown(model, id, field);
+                self.put(model, id, &field.name, value.clone());
+            }
+            Ok(value)
+        };
+        // `related` follows the first record of each relation.
+        let first = |of: &Value| ops::slice(of, &Value::None, &Value::Int(1));
+        for part in relations {
+            at = ops::getitem(ctx, &first(&at)?, &Value::str(part.as_str()))?;
+            // Nothing at the end of an empty relation, whatever its model.
+            if !at.truthy() {
+                return keep(Self::empty(field, env));
+            }
+        }
+        keep(ops::getitem(ctx, &first(&at)?, &Value::str(last.as_str()))?)
+    }
+
+    /// A value that Odoo does not know is written, also when it is the same.
+    fn is_unknown(live: &Live, model: &str, id: i64, before: Option<&Slot>) -> bool {
+        before.is_some_and(Slot::stale) && live.is_led_to(model, id)
+    }
+
+    /// The same before what a related field comes to is put.
+    fn write_unknown(&self, model: &str, id: i64, field: &Field) {
+        let before = self.slot(model, id, &field.name);
+        if let Some(live) = self.live().filter(|_| !field.kind.ends_with("2many")) {
+            if Self::is_unknown(live, model, id, before.as_ref()) {
+                live.changed(model, id);
+            }
+        }
     }
 
     /// Odoo asks the database for the records of a many2many in the order of
@@ -1327,6 +1398,27 @@ impl Store {
             .collect()
     }
 
+    /// Those of some records that the user may not read, where others of their model are
+    /// for them to read: Odoo searches for the lines of a list as who reads it.
+    fn may_not_read(
+        &self,
+        ctx: &Ctx,
+        model: &str,
+        mut ids: Vec<i64>,
+        env: &Rc<Env>,
+    ) -> R<Vec<i64>> {
+        let read = || Args::new().pos(Value::str("read"));
+        let none = Value::records(model, Vec::new(), Rc::clone(env));
+        if ids.is_empty() || !ops::truth(&ops::call_method(ctx, &none, "has_access", read())?)? {
+            return Ok(Vec::new());
+        }
+        let all = Value::records(model, ids.clone(), Rc::clone(env));
+        if let Value::Records(may) = ops::call_method(ctx, &all, "_filtered_access", read())? {
+            ids.retain(|id| !may.ids.contains(id));
+        }
+        Ok(ids)
+    }
+
     /// Whether a line is one of this field of `model`, which can have a domain.
     fn in_domain(
         &self,
@@ -1399,7 +1491,10 @@ impl Store {
             .collect();
         let mut batch = vec![id];
         let (method, _) = with_arguments(&field.compute);
-        if ctx.method(model, method).is_some() && !field.by_context {
+        // One that reads itself of another record is computed for each alone: among several
+        // that are computed at once the other would have none yet.
+        let recursive = field.own.get("recursive") == Some(&true.into());
+        if ctx.method(model, method).is_some() && !field.by_context && !recursive {
             // The one that is read comes first, and then the others in the
             // order they came to be due, as Odoo computes them.
             let mut others = self.computed_together(model, id, name, field);
@@ -1801,6 +1896,23 @@ impl Store {
     /// another's being computed as well.
     fn computed_together(&self, model: &str, id: i64, name: &str, field: &Field) -> Vec<i64> {
         let rows = self.0.rows.borrow();
+        // That one was computed with another line shows where the chatter asks for it later,
+        // and it was not computed again meanwhile.
+        if !field.stored && id > 0 && field.own.contains_key("tracking") {
+            let has_none = |other: &i64| {
+                let row = rows.get(model).and_then(|rows| rows.get(*other));
+                row.is_some_and(|row| row.present && row.slot(name).is_none_or(Slot::stale))
+            };
+            let with = self.0.written_with.borrow();
+            let with = with
+                .as_ref()
+                .filter(|(of, all)| of == model && all.contains(&id));
+            let all = with.into_iter().flat_map(|(_, all)| all);
+            return all
+                .copied()
+                .filter(|other| *other != id && has_none(other))
+                .collect();
+        }
         let is_new = |id: &i64| rows.get(model)?.get(*id).map(|row| row.made);
         if id < 0 || !field.stored && is_new(&id) != Some(true) {
             return Vec::new();
@@ -2691,11 +2803,13 @@ impl Store {
         };
         let (had, has) = (linked(before.as_ref()), linked(Some(&slot)));
         self.put_slot(model, id, name, slot);
-        if !same {
-            let in_row = field.stored && !field.kind.ends_with("2many");
-            if let Some(live) = self.live().filter(|_| in_row && before.is_some()) {
+        let in_row = field.stored && !field.kind.ends_with("2many");
+        if let Some(live) = self.live().filter(|_| in_row && before.is_some()) {
+            if !same || Self::is_unknown(live, model, id, before.as_ref()) {
                 live.changed(model, id);
             }
+        }
+        if !same {
             self.moves_between(ctx, (model, id), name, (&sides.0, &sides.1), env)?;
         }
         // The other side of a many2many that is in memory says the same, as
@@ -2732,7 +2846,8 @@ impl Store {
                 .computing
                 .borrow()
                 .contains(&(model.to_owned(), id, field.compute.clone()));
-        if !same && !computed {
+        // `write` marks also where the value is the same.
+        if !computed && (!same || id > 0) {
             self.mark_after(model, id, name);
             for (owner, lines) in self.0.registry.backwards(model, name) {
                 owners
@@ -3036,7 +3151,9 @@ impl Store {
             let Some(field) = self.0.registry.field(model, &text(&name)?) else {
                 continue;
             };
-            let set = set.as_ref().filter(|_| !field.company_dependent);
+            // Of a field that each company has its own of, that is what it falls back to.
+            let set = set.as_ref();
+            let set = set.filter(|_| !field.company_dependent || field.default.is_none());
             let of_parent = field.is_inherited() && field.default.is_none();
             if let Some(value) = set.and_then(|all| all.get(&(model.into(), field.name.clone()))) {
                 out.insert(name, decode_json(value))?;
@@ -3141,7 +3258,11 @@ impl Store {
                 return Ok(());
             }
             for (model, id, name) in due {
-                self.read(ctx, &model, id, &name, env)?;
+                // What was computed with another meanwhile is not asked for: nobody reads it.
+                match self.is_due(&model, id, &name) {
+                    true => self.read(ctx, &model, id, &name, env)?,
+                    false => self.read(ctx, &model, id, &name, &sudo(env))?,
+                };
             }
         }
     }
@@ -3200,7 +3321,7 @@ impl Store {
     /// `env.flush_all()`. What is computed is so in that environment.
     pub fn flush_all(&self, ctx: &Ctx, env: &Rc<Env>) -> R<()> {
         self.flush(ctx, None, env)?;
-        self.refuse_unknown(ctx)?;
+        self.refuse_unknown(ctx, env)?;
         self.write_rows(ctx, None)
     }
 
@@ -4268,6 +4389,29 @@ fn by_column(names: &[String], row: &[Column]) -> R {
     Ok(Value::dict(dict))
 }
 
+/// `clean_context`: a default is for the record that is made, and for nothing else.
+fn without_defaults(context: &Rc<Dict>) -> Rc<Dict> {
+    let is_default = |key: &Value| matches!(key, Value::Str(key) if key.starts_with("default_"));
+    if !context.map.keys().any(|key| is_default(&key.0)) {
+        return Rc::clone(context);
+    }
+    let mut context = (**context).clone();
+    context.map.retain(|key, _| !is_default(&key.0));
+    Rc::new(context)
+}
+
+/// `env(su=True)`, as `sudo()` of a record gives it.
+fn sudo(env: &Rc<Env>) -> Rc<Env> {
+    if env.su {
+        return Rc::clone(env);
+    }
+    Rc::new(Env {
+        su: true,
+        context: without_defaults(&env.context),
+        ..(**env).clone()
+    })
+}
+
 /// Ids that are written to a many2many are all that it has afterwards, where
 /// commands change what it has.
 fn instead(value: Value) -> R {
@@ -4459,10 +4603,16 @@ impl Store {
             let of = |name: &str| Value::Field(Rc::new((model.into(), name.into())));
             for (name, field) in registry
                 .fields(model)
-                .filter(|(_, f)| !f.compute.is_empty())
+                .filter(|(_, f)| !f.compute.is_empty() || !f.related.is_empty())
             {
-                let group = registry.computed_by(model, &field.compute);
-                let group = group.map(|(other, _)| of(other)).collect();
+                // A related field is computed alone.
+                let group = match field.compute.is_empty() {
+                    true => vec![of(name)],
+                    false => {
+                        let group = registry.computed_by(model, &field.compute);
+                        group.map(|(other, _)| of(other)).collect()
+                    }
+                };
                 all.insert(of(name), Value::list(group))?;
             }
         }
@@ -4682,6 +4832,12 @@ impl Store {
             // Below what a model adds to it: the method that computes the field.
             ("_compute_field_value", Some(Value::Field(of))) => {
                 let field = self.known(&of.0, &of.1)?;
+                if !field.related.is_empty() {
+                    for id in records.ids.iter() {
+                        self.related(ctx, &records.model, *id, field, &records.env)?;
+                    }
+                    return Ok(Value::None);
+                }
                 self.run_on(
                     ctx,
                     &records.model,
@@ -4921,31 +5077,58 @@ impl Store {
         self.protecting(model, &records.ids, &names, || {
             let began = (model.to_owned(), self.0.stamps.get());
             let before = self.0.writing.replace(Some(began));
+            // What depends on any of it is told when all of it is written, also the lines:
+            // they are written while what depends on the rest is as it was. Only what
+            // depends on a relation is told before as well, `modified(..., before=True)`.
+            if !lists.is_empty() {
+                for name in iter(&plain)?.collect()? {
+                    let name = text(&name)?;
+                    if self.is_modifying_relations(model, &name) {
+                        self.mark_all_after(model, &records.ids, &name, &Held::default());
+                        self.give_turns(model, &[&name]);
+                    }
+                }
+            }
             let told = self.told_together(model, false, |joins| {
-                if records.ids.len() > 1 {
+                if records.ids.len() > 1 || !lists.is_empty() {
                     records.ids.iter().for_each(|id| joins(*id));
                 }
                 for id in records.ids.iter() {
                     self.assign_all(ctx, model, *id, &plain, env)?;
                 }
+                for (name, commands) in &lists {
+                    let of = [(records.ids.to_vec().into(), commands.clone())];
+                    self.command(ctx, model, name, &of, false, env)?;
+                    records
+                        .ids
+                        .iter()
+                        .for_each(|id| self.changed(model, *id, name));
+                }
                 Ok(())
             });
             self.0.writing.replace(before);
             told?;
-            for (name, commands) in &lists {
-                let of = [(records.ids.to_vec().into(), commands.clone())];
-                self.command(ctx, model, name, &of, false, env)?;
-                records
-                    .ids
-                    .iter()
-                    .for_each(|id| self.changed(model, *id, name));
-            }
             if let Some(live) = self.live() {
                 self.settle_later(ctx, live, false)?;
             }
             self.validate_all(ctx, records, &first)?;
-            for (_, name) in &inverses {
-                self.inverse(ctx, model, &records.ids, name, env)?;
+            for (inverse, first) in &inverses {
+                // What is not stored and was forgotten meanwhile, as where a line was
+                // deleted, is given once more.
+                for name in &names {
+                    let field = self.known(model, name)?;
+                    if field.stored || field.inverse != **inverse || field.kind.ends_with("2many") {
+                        continue;
+                    }
+                    let value = values.with_dict(|d| d.get(&Value::Str(Rc::clone(name))).cloned());
+                    for id in records.ids.iter() {
+                        let is_known = self.slot(model, *id, name).is_some_and(|s| !s.stale());
+                        if let (false, Some(value)) = (is_known, &value) {
+                            self.assign(ctx, model, *id, name, value, env)?;
+                        }
+                    }
+                }
+                self.inverse(ctx, model, &records.ids, first, env)?;
             }
             for (field, value) in &onwards {
                 self.write_on(ctx, records, field, value)?;
@@ -4989,8 +5172,9 @@ impl Store {
         if ids.is_empty() {
             return Ok(());
         }
+        let env = &sudo(&records.env);
         for check in self.0.registry.checks(&records.model, names) {
-            self.run_on(ctx, &records.model, ids.clone(), check, &records.env)?;
+            self.run_on(ctx, &records.model, ids.clone(), check, env)?;
         }
         Ok(())
     }
@@ -5166,15 +5350,22 @@ impl Store {
             for (name, of) in &commands {
                 self.command(ctx, model, name, of, true, env)?;
             }
-            let mut order: Vec<&Rc<str>> = Vec::new();
-            for name in made.iter().flat_map(|(_, names)| names) {
-                if !order.contains(&name) {
-                    order.push(name);
+            // An inverse method of several fields runs once.
+            let mut inverses: Vec<(&str, &Rc<str>, Vec<i64>)> = Vec::new();
+            for (id, names) in &made {
+                for name in names {
+                    let inverse = self.known(model, name)?.inverse.as_str();
+                    if inverse.is_empty() {
+                        continue;
+                    }
+                    match inverses.iter_mut().find(|(known, ..)| *known == inverse) {
+                        Some((_, _, ids)) if ids.last() == Some(id) => {}
+                        Some((_, _, ids)) => ids.push(*id),
+                        None => inverses.push((inverse, name, vec![*id])),
+                    }
                 }
             }
-            for name in order {
-                let given = made.iter().filter(|(_, names)| names.contains(name));
-                let ids: Vec<i64> = given.map(|(id, _)| *id).collect();
+            for (_, name, ids) in inverses {
                 self.inverse(ctx, model, &ids, name, env)?;
             }
             Ok(())
@@ -5184,6 +5375,33 @@ impl Store {
         }
         let ids = made.into_iter().map(|(id, _)| id).collect();
         Ok(Value::records(model, ids, Rc::clone(env)))
+    }
+
+    /// The environment in which what a one2many leads to is made and written.
+    fn env_of_lines(&self, field: &Field, creating: bool, env: &Env) -> R<Env> {
+        let mut env = env.clone();
+        let of_field = field.own.get("context").and_then(|c| c.as_object());
+        if creating {
+            env.context = without_defaults(&env.context);
+        }
+        if let Some(of_field) = of_field {
+            let mut context = (*env.context).clone();
+            for (key, value) in of_field {
+                context.insert(Value::str(key.as_str()), decode_json(value))?;
+            }
+            env.context = Rc::new(context);
+        }
+        // `_check_sudo_commands`: what is given to some models is done in the name of
+        // whoever asked, and with no more rights.
+        let allowed = self
+            .0
+            .registry
+            .attribute(&field.comodel, "_allow_sudo_commands");
+        if allowed == Some("") {
+            env.user = None;
+            env.su = self.0.user == 1;
+        }
+        Ok(env)
     }
 
     /// `One2many.write_real`: do what the commands for a one2many say, each list
@@ -5199,6 +5417,7 @@ impl Store {
         env: &Rc<Env>,
     ) -> R<()> {
         let field = self.known(model, name)?;
+        let env = &Rc::new(self.env_of_lines(field, creating, env)?);
         let lines = |ids| Value::records(&field.comodel, ids, Rc::clone(env));
         let inverse = &*field.inverse_name;
         let cascade = self.known(&field.comodel, inverse)?.ondelete == "cascade";
@@ -5256,7 +5475,16 @@ impl Store {
                     }
                     [Value::Int(1), Value::Int(line), values] => {
                         let values = Args::new().pos(values.clone());
-                        ops::call_method(ctx, &lines(vec![*line]), "write", values)?;
+                        // What is computed of this line is computed of all of them.
+                        let mut all = Vec::new();
+                        for id in ids.iter() {
+                            all.extend(self.lines_of(ctx, model, *id, name, env)?);
+                        }
+                        let with = Some((field.comodel.clone(), all));
+                        let before = self.0.written_with.replace(with);
+                        let done = ops::call_method(ctx, &lines(vec![*line]), "write", values);
+                        self.0.written_with.replace(before);
+                        done?;
                     }
                     [Value::Int(2), Value::Int(line), ..] => waiting.delete.push(*line),
                     [Value::Int(3), Value::Int(line), ..] => unlink(&mut waiting, vec![*line])?,
@@ -5326,6 +5554,8 @@ impl Store {
         if sees_all {
             return Ok(all);
         }
+        // Odoo has the database look.
+        let _asked = self.live().map(Live::asking);
         let mut seen = Vec::with_capacity(all.len());
         for id in all {
             if self.read(ctx, &of.model, id, archived, env)?.truthy() {
@@ -5495,6 +5725,12 @@ impl Store {
             self.forget_all();
         }
         Ok(())
+    }
+
+    /// What was read for an answer before this one is not known: each answer to a browser
+    /// is a transaction of its own in Odoo. Nothing may be waiting to be written.
+    pub fn begin_request(&self) {
+        self.forget_all();
     }
 
     /// Forget everything, also what is still to be computed.

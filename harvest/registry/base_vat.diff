@@ -1,0 +1,28 @@
+--- fields.tsv
++++ fields.tsv
+@@ -2827,0 +2828 @@
++res.company	vat_check_vies	boolean						1											1				fields_misc.Boolean	
+@@ -2848,0 +2850 @@
++res.country	has_foreign_fiscal_position	boolean					_compute_has_foreign_fiscal_position								company						1		fields_misc.Boolean	{"prefetch":false}
+@@ -2994 +2996 @@
+-res.partner	vat	char						1											1				fields_textual.Char	{"index":true,"tracking":5}
++res.partner	vat	char						1						_inverse_vat					1				fields_textual.Char	{"index":true,"tracking":5}
+@@ -3015 +3017 @@
+-res.partner	country_id	many2one	res.country					1											1	restrict			fields_relational.Many2one	
++res.partner	country_id	many2one	res.country					1						_inverse_vat					1	restrict			fields_relational.Many2one	
+@@ -3103,0 +3106,2 @@
++res.partner	vies_valid	boolean					_compute_vies_valid	1	1							vat			1				fields_misc.Boolean	{"compute_sudo":true,"tracking":true}
++res.partner	perform_vies_validation	boolean					_compute_perform_vies_validation								company	vat					1		fields_misc.Boolean	{"prefetch":false}
+@@ -3384,0 +3389,2 @@
++res.users	vies_valid	boolean				partner_id.vies_valid										partner_id.vies_valid			1			?	fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
++res.users	perform_vies_validation	boolean				partner_id.perform_vies_validation									company	partner_id.perform_vies_validation					1		fields_misc.Boolean	{"inherited":true,"prefetch":false,"related_sudo":false}
+--- models.tsv
++++ models.tsv
+@@ -103 +103 @@
+-res.partner	?complete_name ASC, id DESC	name	active			res_partner			avatar.mixin base bus.listener.mixin format.address.mixin format.vat.label.mixin image.mixin mail.activity.mixin mail.thread mail.thread.blacklist mail.thread.phone properties.base.definition.mixin	{"parent_id":["_onchange_company_id","onchange_parent_id"],"company_id":["_onchange_company_id","_onchange_phone_validation"],"country_id":["_onchange_country_id","_onchange_phone_validation"],"phone":["_onchange_phone_validation"],"state_id":["_onchange_state"],"company_type":["onchange_company_type"],"zip":[""]}	
++res.partner	?complete_name ASC, id DESC	name	active			res_partner			avatar.mixin base bus.listener.mixin format.address.mixin format.vat.label.mixin image.mixin mail.activity.mixin mail.thread mail.thread.blacklist mail.thread.phone properties.base.definition.mixin	{"parent_id":["_onchange_company_id","onchange_parent_id"],"company_id":["_onchange_company_id","_onchange_phone_validation"],"country_id":["_onchange_country_id","_onchange_phone_validation","_onchange_vat"],"phone":["_onchange_phone_validation"],"state_id":["_onchange_state"],"vat":["_onchange_vat"],"company_type":["onchange_company_type"],"zip":[""]}	
+--- triggers.tsv
++++ triggers.tsv
+@@ -267 +267 @@
+-res.partner.vat	[["res.partner.peppol_eas","res.partner.peppol_endpoint"],[["account.move.partner_id",[["account.move.invoice_partner_display_name"],[]]]]]
++res.partner.vat	[["res.partner.peppol_eas","res.partner.vies_valid","res.partner.peppol_endpoint"],[["account.move.partner_id",[["account.move.invoice_partner_display_name"],[]]]]]

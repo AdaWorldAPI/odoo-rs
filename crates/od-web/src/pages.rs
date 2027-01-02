@@ -813,6 +813,7 @@ pub fn fill(
     let is_move = model == MOVE;
     let title = match (&*form.name, place.open) {
         ("" | "/", None) if is_move => "Neuer Beleg",
+        ("" | "/", None) if model == PARTNER => "Neuer Kontakt",
         ("" | "/", None) => "Neue Zahlung",
         ("" | "/", Some(_)) => "Entwurf bearbeiten",
         (name, _) => name,
@@ -829,10 +830,10 @@ pub fn fill(
         back: &place.href(),
         address: shown_address(form::address(model, place.open.is_none())),
         document: place.document().filter(|_| is_move),
-        nothing: if is_move {
-            "Die Voransicht kommt, wenn der Beleg gespeichert ist."
-        } else {
-            "Dazu gibt es keinen Beleg."
+        nothing: match model {
+            MOVE => "Die Voransicht kommt, wenn der Beleg gespeichert ist.",
+            PAYMENT => "Dazu gibt es keinen Beleg.",
+            _ => "",
         },
     };
     let body = Top { company: "" }.render()? + &filled.render()?;

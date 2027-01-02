@@ -96,10 +96,23 @@ struct List {
     hidden: Json,
     fields: Vec<Has>,
     columns: Vec<Stands>,
+    /// Those instead of them while somebody fills it in, where the client opens a line in a
+    /// form of its own.
+    #[serde(default)]
+    edits: Vec<Stands>,
     /// Which of the columns are not shown unless somebody asks Odoo's client for them.
     aside: Vec<usize>,
     /// What can be added: what the button says, and the kind of the line.
     creates: Vec<(String, Option<String>)>,
+}
+
+impl List {
+    fn columns(&self, is_filled_in: bool) -> &[Stands] {
+        match is_filled_in && !self.edits.is_empty() {
+            true => &self.edits,
+            false => &self.columns,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -1060,8 +1073,9 @@ impl<'a> Form<'a> {
             return Ok(false);
         }
         let tests = self.tests(level, Some(line))?;
-        for of in &layout.lists[list].columns {
-            if may(&tests, of)? {
+        for of in layout.lists[list].columns(true) {
+            // What says what it would be, or for which kinds it is not, hides nothing.
+            if may(&tests, of)? && !(of.7.is_u64() && tests.hold(&of.7)?) {
                 return Ok(true);
             }
         }
@@ -1174,6 +1188,7 @@ impl<'a> Form<'a> {
         let values = self.values(&self.head, &self.sheet, For::Save)?;
         let address = address(self.head.model, self.id.is_none());
         let address = address.ok_or_else(|| wrong("it is not written here"))?;
+        session.store.begin_request();
         match self.id {
             Some(id) => {
                 if !values.map.is_empty() {
@@ -1615,7 +1630,8 @@ impl Form<'_> {
             }
         }
         for (list, level) in &mut self.lists {
-            name(level, &mut layout.lists[*list].columns.iter())?;
+            let of = &layout.lists[*list];
+            name(level, &mut of.columns.iter().chain(&of.edits))?;
         }
         Ok(())
     }
@@ -1737,7 +1753,7 @@ impl Form<'_> {
             }),
         )?;
         let mut columns = Vec::new();
-        let shown = list.columns.iter().enumerate();
+        let shown = list.columns(may).iter().enumerate();
         for (_, of) in shown.filter(|(at, _)| self.wide || !list.aside.contains(at)) {
             let Some(named) = level.named.get(&of.0) else {
                 continue;
@@ -1971,7 +1987,7 @@ impl Form<'_> {
             }
             Some((list, at, name)) => {
                 let (_, line) = self.line(list, at)?;
-                let columns = layout.lists[list].columns.iter();
+                let columns = layout.lists[list].columns(true).iter();
                 (
                     &self.lists[list],
                     Some((list, line)),
@@ -2289,7 +2305,7 @@ mod tests {
         for list in layout.lists.values() {
             check(
                 &list.fields,
-                &mut list.columns.iter(),
+                &mut list.columns.iter().chain(&list.edits),
                 conditions(&list.tests),
             );
         }
