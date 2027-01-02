@@ -39,12 +39,12 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use od_invoice::print::{self, Paper};
 use od_invoice::transcript::asked;
-use od_invoice::{ask, observe_near, Action, ActionError, Context, Kept, Near};
+use od_invoice::{ask, observe_near, Action, ActionError, Context, Kept, Near, Servers};
 use postgres::{Client, NoTls};
 use ruff_python_polyfill::Date;
 use serde_json::{json, Value as Json};
 
-const USAGE: &str = "usage: od-edit [--ask] [--near[=compare]] [--kept[=compare]] [--take-back-ids] [--today <date>] [--filestore <directory>] [--offline] [--record <file>] \
+const USAGE: &str = "usage: od-edit [--ask] [--near[=compare]] [--kept[=compare]] [--take-back-ids] [--today <date>] [--filestore <directory>] [--offline | --peppol-answers] [--record <file>] \
                      <connection string> <user id> <Python 3 minor> <actions>\n\
                      or od-edit --print <directory> <documents>";
 
@@ -86,11 +86,38 @@ fn print_all(to: &str, documents: &str) -> Result<bool, String> {
     Ok(all)
 }
 
+/// For a comparison: what the server of the Peppol network says of a number, one of five things
+/// by what its characters add up to. `scripts/oracle/form_odoo.py` has Odoo told the same.
+fn peppol(url: &str) -> Result<(u16, String), String> {
+    let of = |name: &str| {
+        let part = url
+            .split(['?', '&'])
+            .find_map(|part| part.strip_prefix(name));
+        part.unwrap_or_default()
+            .replace('+', " ")
+            .replace("%3A", ":")
+    };
+    let (number, formats) = (of("peppol_identifier="), of("formats=").replace("%23", "#"));
+    let formats: Vec<&str> = formats.split("%2C").collect();
+    let service = |formats: &[&str]| {
+        let services = json!([{ "href": "", "document_id": "", "formats": formats }]);
+        let found = json!({ "result": { "identifier": number, "services": services } });
+        Ok((200, found.to_string()))
+    };
+    match number.bytes().map(u32::from).sum::<u32>() % 5 {
+        0 => service(&formats),
+        1 => service(&formats[..1]),
+        2 => Ok((200, json!({ "error": { "code": "NOT_FOUND" } }).to_string())),
+        3 => Ok((502, "<html>".to_owned())),
+        _ => Err("no answer".to_owned()),
+    }
+}
+
 fn run(mut args: &[String]) -> Result<bool, String> {
     let (mut take_back, mut on, mut record_to) = (false, None, None);
     let (mut filestore, mut near) = (None, None::<Near>);
     let mut kept = None::<&'static Kept>;
-    let (mut asks, mut offline) = (false, false);
+    let (mut asks, mut servers) = (false, Servers::Unasked);
     if let [flag, to, documents] = args {
         if flag == "--print" {
             return print_all(to, documents);
@@ -112,7 +139,11 @@ fn run(mut args: &[String]) -> Result<bool, String> {
                 rest
             }
             [flag, rest @ ..] if flag == "--offline" => {
-                offline = true;
+                servers = Servers::Unreachable;
+                rest
+            }
+            [flag, rest @ ..] if flag == "--peppol-answers" => {
+                servers = Servers::Peppol(peppol);
                 rest
             }
             [flag, rest @ ..] if flag == "--take-back-ids" => {
@@ -185,7 +216,7 @@ fn run(mut args: &[String]) -> Result<bool, String> {
         filestore,
         near: None,
         kept,
-        offline,
+        servers,
         sends: true,
     };
     if asks {

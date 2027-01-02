@@ -9,7 +9,7 @@ use ruff_python_polyfill::{
     builtins, format, iter, ops, Args, Ctx, DateTime, Dict, Exc, Records, Value, R,
 };
 
-use crate::files;
+use crate::{files, Servers};
 
 /// The note, by partner, of how often its rank rises.
 pub(crate) const RANKS: [&str; 2] = ["customer_rank", "supplier_rank"];
@@ -90,7 +90,7 @@ fn tell_browsers(store: &Store, ctx: &Ctx, of: &Records, args: Args) -> R {
 /// Odoo's. None is sent here; where there is no network, Odoo says that it failed.
 fn ask_vies(_: &Store, ctx: &Ctx, _: &Records, _: Args) -> R {
     let asked = Args::new().pos(Value::str("https://vies.api.odoo.com"));
-    match ctx.host.function(ctx, "requests.get", asked) {
+    match ctx.host.function(ctx, "odoo_rs.fetched", asked) {
         Err(why) if &*why.kind == "requests.exceptions.RequestException" => Ok(Value::str("fault")),
         other => other,
     }
@@ -208,7 +208,39 @@ fn server_of(args: &Args) -> String {
     host.split(['/', '?']).next().unwrap_or(host).to_owned()
 }
 
-/// `requests.get(url)`, which nothing here sends.
+/// The servers of Odoo that say whether a contact is in the Peppol network, and what of
+/// them says so.
+const LOOKUPS: [&str; 2] = [
+    "https://peppol.api.odoo.com/api/peppol/1/lookup?",
+    "https://peppol.test.odoo.com/api/peppol/1/lookup?",
+];
+
+thread_local! {
+    /// How that is asked in the session of this thread.
+    static ASKS: std::cell::Cell<Option<crate::Ask>> = const { std::cell::Cell::new(None) };
+}
+
+/// The status and the text of a page and whether that is JSON, of those servers only.
+fn looked_up(store: &Store, ctx: &Ctx, args: Args) -> R {
+    let url = match args.pos.first() {
+        Some(Value::Str(url)) if LOOKUPS.iter().any(|known| url.starts_with(known)) => url,
+        _ => return no_request(store, ctx, args),
+    };
+    let ask = ASKS.get().ok_or_else(|| Exc::not_lowered("a way to ask"))?;
+    match ask(url) {
+        Ok((status, text)) => {
+            let is_json = serde_json::from_str::<serde_json::Value>(&text).is_ok();
+            Ok(Value::tuple(vec![
+                Value::Int(status.into()),
+                Value::str(text),
+                Value::Bool(is_json),
+            ]))
+        }
+        Err(why) => Err(Exc::new("requests.exceptions.RequestException", why)),
+    }
+}
+
+/// A question to a server that nothing here sends.
 fn no_request(_: &Store, _: &Ctx, args: Args) -> R {
     Err(Exc::not_lowered(format!(
         "a request to {}",
@@ -380,12 +412,23 @@ fn multi_items(_: &Store, _: &Ctx, args: Args) -> R {
 }
 
 /// The functions of Odoo that are not compiled, by name.
-pub(crate) fn functions(offline: bool) -> BTreeMap<&'static str, Function> {
+pub(crate) fn functions(servers: Servers) -> BTreeMap<&'static str, Function> {
+    let fetched: Function = match servers {
+        Servers::Unasked => no_request,
+        Servers::Unreachable => unreachable,
+        Servers::Peppol(_) => looked_up,
+    };
+    ASKS.set(match servers {
+        Servers::Peppol(ask) => Some(ask),
+        _ => None,
+    });
+    let may_look_up: Function = match servers {
+        Servers::Unasked => |_, _, _| Ok(Value::Bool(false)),
+        _ => |_, _, _| Ok(Value::Bool(true)),
+    };
     [
-        (
-            "requests.get",
-            if offline { unreachable } else { no_request } as Function,
-        ),
+        ("odoo_rs.fetched", fetched),
+        ("odoo_rs.may_look_up", may_look_up),
         ("babel.dates.format_date", format_date),
         ("odoo.tools.misc.babel_locale_parse", locale_of),
         ("odoo_rs.zone_named", zone_named),
@@ -433,7 +476,7 @@ mod tests {
 
     fn store() -> Store {
         Store::new(od_orm::Setup {
-            functions: functions(true),
+            functions: functions(Servers::Unreachable),
             registry: crate::registry().unwrap().into(),
             ..Default::default()
         })
@@ -443,6 +486,51 @@ mod tests {
         let ctx = Ctx::new(store.host(), od_generated::METHODS, 12);
         ctx.with_classes(od_generated::CLASSES)
             .with_names(od_generated::NAMES)
+    }
+
+    /// Only the servers of Odoo that know the Peppol network are asked, and only where
+    /// somebody said that they may be.
+    #[test]
+    fn which_servers_are_asked() {
+        let ask: crate::Ask = |url| {
+            assert!(LOOKUPS.iter().any(|known| url.starts_with(known)), "{url}");
+            Ok((502, "<html>".to_owned()))
+        };
+        let lookup = format!("{}peppol_identifier=0208%3A0477472701", LOOKUPS[0]);
+        let others = [
+            "https://vies.api.odoo.com",
+            "https://peppol.api.odoo.com/api/peppol/1/send_document?a=b",
+            "https://peppol.api.odoo.com.example.com/api/peppol/1/lookup?a=b",
+        ];
+        for (servers, may) in [
+            (Servers::Unasked, false),
+            (Servers::Unreachable, true),
+            (Servers::Peppol(ask), true),
+        ] {
+            let store = Store::new(od_orm::Setup {
+                functions: functions(servers),
+                registry: crate::registry().unwrap().into(),
+                ..Default::default()
+            });
+            let ctx = context(&store);
+            let of = |name: &str, args| ctx.host.function(&ctx, name, args);
+            let get = |url: &str| of("odoo_rs.fetched", Args::new().pos(Value::str(url)));
+            let allowed = of("odoo_rs.may_look_up", Args::new()).unwrap();
+            assert_eq!(allowed.truthy(), may);
+            match servers {
+                Servers::Peppol(_) => {
+                    let answer = [Value::Int(502), Value::str("<html>"), Value::Bool(false)];
+                    let answer = Value::tuple(answer.to_vec());
+                    assert!(get(&lookup).unwrap().py_eq(&answer));
+                }
+                _ => assert!(get(&lookup).is_err()),
+            }
+            for other in others {
+                let none = matches!(servers, Servers::Unreachable);
+                let why = get(other).unwrap_err();
+                assert_eq!(&*why.kind != "NotLoweredError", none, "{other}: {why:?}");
+            }
+        }
     }
 
     /// python-stdnum is compiled. The answers are its own (`scripts/oracle/number_answers.py`).
@@ -611,7 +699,7 @@ mod tests {
     /// compiled, on what stands in for lxml. The answers are Odoo's (`scripts/oracle/lxml_small.py`).
     #[test]
     fn the_text_of_tidy_html() {
-        let functions = functions(true);
+        let functions = functions(Servers::Unreachable);
         let store = Store::new(od_orm::Setup {
             functions,
             registry: crate::registry().unwrap().into(),

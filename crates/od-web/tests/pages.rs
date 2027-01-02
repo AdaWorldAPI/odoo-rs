@@ -712,7 +712,7 @@ fn reader() -> od_invoice::Context {
         user: 2,
         today: ruff_python_polyfill::Date::parse("2026-12-30").unwrap(),
         python_minor: 12,
-        offline: true,
+        servers: od_invoice::Servers::Unreachable,
         sends: false,
         filestore: None,
         near: None,

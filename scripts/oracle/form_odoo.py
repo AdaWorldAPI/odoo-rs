@@ -16,6 +16,25 @@ import psycopg2
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.tests.form import Form, O2MProxy
 
+# What a server says of a number of the Peppol network is made up, as `od-edit --peppol-answers`
+# does it. Its formats are asked for by the same names.
+if os.environ.get("FORM_PEPPOL"):
+    import requests
+    from urllib.parse import parse_qs, urlsplit
+
+    def answer(url, timeout=None):
+        asked = {name: value[0] for name, value in parse_qs(urlsplit(url).query).items()}
+        number, formats = asked["peppol_identifier"], asked["formats"].split(",")
+        found = lambda of: (200, json.dumps({"result": {"identifier": number, "services": [{"href": "", "document_id": "", "formats": of}]}}))
+        which = sum(number.encode()) % 5
+        if which == 4:
+            raise requests.exceptions.ConnectionError("no answer")
+        response = requests.Response()
+        response.status_code, text = [found(formats), found(formats[:1]), (200, '{"error": {"code": "NOT_FOUND"}}'), (502, "<html>")][which]
+        response._content = text.encode()
+        return response
+
+    requests.get = answer
 # No mail leaves, as with od-edit: it stays in the queue.
 type(env["mail.mail"]).send_after_commit = lambda self: None
 

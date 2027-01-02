@@ -162,9 +162,16 @@ and people below it as lines. A new one is a customer or a supplier, as its list
 `FORM_MODEL=res.partner` compares it with Odoo. Which numbers a country gives to who pays
 taxes is checked by Odoo's `base_vat` and by `python-stdnum` (`vendor/python/stdnum`), both
 compiled, where the database has that addon. A telephone number is written as Odoo writes
-it. No server is asked: not the one of the EU whether a tax number exists, nor Odoo's
-whether the contact is in the Peppol network. Not here yet: the bank accounts and the picture of a
-contact, which stay as they are.
+it. The server of the EU is not asked whether a tax number exists. Not here yet: the bank
+accounts and the picture of a contact, which stay as they are.
+
+Whether a contact is in the Peppol network Odoo asks its own server, where the database has
+`account_peppol`: when the number or the format of the contact changes, and once when an
+invoice is sent that was never looked up for. That tells the server the number. Here it is asked
+only with `ODOO_WEB_PEPPOL_LOOKUP=on`, and no other server is asked with it either. Without
+it such a contact stays "not verified", which is what Odoo says before it has asked, and
+nothing is offered that needs the network. What Odoo found out earlier stays
+until the number changes.
 
 A product has the form of Odoo as well (`harvest/views/product_template_form.*`), with its
 attributes and its prices as lines; `FORM_MODEL=product.template` compares it with Odoo. The
@@ -214,10 +221,8 @@ server sends it. As long as nobody does that here, the window does not offer eit
 (`Context::sends`), so that nothing is left lying, and nothing is said to be sent that is not.
 What the mail would be is Odoo's too and is compared with it ([INVOICES.md](INVOICES.md)).
 
-Of a customer with a Peppol number Odoo asks its own server whether it is in that network,
-once, when the window opens. That sends the number there, so nothing here does it: for such
-a customer the window does not open, and the page names the server. Nor does it open for a
-French company, whom Odoo tells there which addon the network of its country needs.
+The window does not open for a French company, whom Odoo tells there which addon the
+network of its country needs.
 Sending is refused, and nothing is changed, where an internal user who reads messages in
 Odoo's inbox follows the invoice: what Odoo tells that user's browser then
 (`odoo.addons.mail.tools.discuss.Store`) is not compiled.
@@ -266,6 +271,7 @@ taken up. Whatever is missing stops the start and is named; no value is said.
 | `ODOO_WEB_FILESTORE` | directory with Odoo's files of the database; what is made when an invoice is sent is written there |
 | `ODOO_WEB_THEME` | a theme of `a2ui-theme`; `brand` without it |
 | `ODOO_WEB_STORAGE` | where pages are read from: `postgresql`, also without it, or `lance-graph` for the lanes in front of it ([STORAGE.md](STORAGE.md)); `lance-graph=compare` asks both and shows no page where they differ |
+| `ODOO_WEB_PEPPOL_LOOKUP` | `on` asks Odoo's server whether a contact is in the Peppol network, which tells it the number of the contact; `off`, also without it, asks nobody |
 | `PORT` | 8080 without it |
 
 A document with a logo that is in Odoo's filestore needs that directory. Odoo can
@@ -307,8 +313,6 @@ translated names.
 - Where Odoo opens another window after a button, as the one that offers to post the
   bills of a vendor without asking, the page only says so.
 - Everybody with a role is the same user in Odoo, also in the chatter.
-- With `account_peppol` Odoo can ask its server about a partner. That is not here,
-  and the page names it.
 - Which buttons there are is Odoo's view with the addons that this repository knows.
 - A database with the Sales app is not opened: 25 of its rules change what is done to moves,
   and none of them is here. So lines of invoices have no product column yet, which Odoo only

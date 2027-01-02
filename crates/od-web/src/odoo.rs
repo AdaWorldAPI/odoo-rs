@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::path::Path;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock, PoisonError, TryLockError};
 use std::time::{Duration, Instant};
 
 use od_invoice::buttons::{self, Answer, Asks};
@@ -12,7 +12,7 @@ use od_invoice::form::{self, Came, Fills, Page as Form, Problem};
 use od_invoice::question::Question;
 use od_invoice::read::{self, Company, Document, Kind, Page, Printed, Wanted};
 use od_invoice::wizard::{Entry, Steps, Window as Wizard};
-use od_invoice::{ActionError, Context, Given, Hot, Kept, Near};
+use od_invoice::{ActionError, Context, Given, Hot, Kept, Near, Servers};
 use postgres::{Client, IsolationLevel, NoTls, Transaction};
 use ruff_python_polyfill::Date;
 use tokio::sync::Semaphore;
@@ -332,7 +332,21 @@ struct Beside {
     filestore: Option<&'static Path>,
     /// What the pages and the buttons keep of the modules, models and rights.
     kept: &'static Kept,
+    servers: Servers,
 }
+
+/// The server of Odoo that says whether a contact is in the Peppol network, asked from a
+/// thread that serves no page meanwhile.
+fn look_up(url: &str) -> Result<(u16, String), String> {
+    static HTTP: LazyLock<web_login::ReqwestHttp> = LazyLock::new(web_login::ReqwestHttp::new);
+    let runtime = RUNTIME.get().ok_or("nobody asks")?;
+    let answer = runtime.block_on(web_login::OidcHttp::get(&*HTTP, url))?;
+    let text = String::from_utf8(answer).map_err(|e| e.to_string())?;
+    // Any other status is an error there.
+    Ok((200, text))
+}
+
+static RUNTIME: OnceLock<tokio::runtime::Handle> = OnceLock::new();
 
 #[derive(Clone)]
 pub struct Odoo {
@@ -401,7 +415,15 @@ impl Odoo {
         mut config: postgres::Config,
         filestore: Option<std::path::PathBuf>,
         storage: Storage,
+        peppol_lookup: bool,
     ) -> Self {
+        let servers = match (peppol_lookup, tokio::runtime::Handle::try_current()) {
+            (true, Ok(runtime)) => {
+                RUNTIME.get_or_init(|| runtime);
+                Servers::Peppol(look_up)
+            }
+            _ => Servers::Unasked,
+        };
         config.application_name("od-web");
         if config.get_connect_timeout().is_none() {
             config.connect_timeout(Duration::from_secs(5));
@@ -412,6 +434,7 @@ impl Odoo {
             beside: Beside {
                 filestore: filestore.map(|path| &*Box::leak(path.into_boxed_path())),
                 kept: Box::leak(Box::new(Kept::new(compare))),
+                servers,
             },
             lanes: match storage {
                 Storage::PostgreSql => None,
@@ -606,7 +629,7 @@ impl Odoo {
             filestore: beside.filestore,
             near: None,
             kept: Some(beside.kept),
-            offline: false,
+            servers: beside.servers,
             // Nobody does yet.
             sends: false,
         })

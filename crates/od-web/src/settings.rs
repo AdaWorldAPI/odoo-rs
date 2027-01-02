@@ -15,6 +15,7 @@ const ROLES: &str = "ODOO_WEB_ROLES";
 const FILESTORE: &str = "ODOO_WEB_FILESTORE";
 const THEME: &str = "ODOO_WEB_THEME";
 const STORAGE: &str = "ODOO_WEB_STORAGE";
+const PEPPOL: &str = "ODOO_WEB_PEPPOL_LOOKUP";
 
 /// The superuser of Odoo, whom no rule holds.
 const SUPERUSER: i32 = 1;
@@ -90,6 +91,9 @@ pub struct Settings {
     pub filestore: Option<PathBuf>,
     pub theme: ThemeInfo,
     pub storage: Storage,
+    /// Whether Odoo's server is asked if a contact is in the Peppol network, which tells it
+    /// the number of the contact.
+    pub peppol_lookup: bool,
 }
 
 impl Settings {
@@ -115,6 +119,11 @@ impl Settings {
             filestore: present(FILESTORE).map(PathBuf::from),
             theme,
             storage: storage(present(STORAGE).as_deref())?,
+            peppol_lookup: match present(PEPPOL).as_deref().map(str::trim) {
+                None | Some("off") => false,
+                Some("on") => true,
+                Some(_) => return Err(wrong(PEPPOL, "is neither on nor off")),
+            },
         })
     }
 }
@@ -224,6 +233,15 @@ mod tests {
         };
         assert!(any.is("1/books") && any.is("77/books") && !any.is("77/audit"));
         assert!(one.is("77/audit") && !one.is("1/audit") && !one.is("audit"));
+    }
+
+    #[test]
+    fn nobody_is_asked_about_a_contact_unless_somebody_says_so() {
+        let of = |value| with(PEPPOL, value).map(|settings| settings.peppol_lookup);
+        assert_eq!(of(None), Ok(false));
+        assert_eq!(of(Some("off")), Ok(false));
+        assert_eq!(of(Some("on")), Ok(true));
+        assert!(of(Some("yes")).is_err());
     }
 
     #[test]

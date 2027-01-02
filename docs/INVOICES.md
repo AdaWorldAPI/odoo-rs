@@ -208,10 +208,13 @@ called are the context managers and `_routing_check_route`, which needs a mail a
 it came in.
 
 `account_peppol` asks a server of Odoo whether a partner is on the network, when
-an invoice is about to be sent. `od-edit` asks nobody: it stops with the name of
-the server, or with `--offline` goes on as Odoo does where there is no network,
-which then takes the partner for one that is not on it. The comparisons run that
-way on both sides. What is not compared is an answer of that server. A company that is
+an invoice is about to be sent and when the number of a contact changes. `od-edit`
+asks nobody: the partner stays one that was not looked up, or with `--offline` it goes
+on as Odoo does where there is no network, which then takes the partner for one that is
+not on it. The comparisons run that way on both sides. With `--peppol-answers` both
+get made-up answers, one of five by the number: on the network with all formats or with
+one, unknown there, something that is no answer, and none (`FORM_PEPPOL=peppol-answers`
+with `form_parity.sh`). The real server was never asked. A company that is
 registered there is refused, and so is one that only tries it out (`refused.tsv`).
 
 The document of a move is Odoo's as well. Odoo makes Python of a QWeb template;
