@@ -1987,7 +1987,7 @@ impl Form<'_> {
             }
             Some((list, at, name)) => {
                 let (_, line) = self.line(list, at)?;
-                let columns = layout.lists[list].columns.iter();
+                let columns = layout.lists[list].columns(true).iter();
                 (
                     &self.lists[list],
                     Some((list, line)),

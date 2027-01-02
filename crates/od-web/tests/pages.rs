@@ -359,6 +359,31 @@ async fn a_new_contact_is_filled_in_and_checked() {
     let (state, names) = held(&page.body);
     let child = names.iter().find(|name| name.ends_with(".name"));
     let child = child.expect("an address has a name");
+    // The part of a country is looked for by its name, also below the contact.
+    // One that is no person has an address of its own, here of no country: all have too many
+    // parts for a list.
+    let (part, kind) = (
+        child.replace(".name", ".state_id"),
+        child.replace(".name", ".type"),
+    );
+    let country = child.replace(".name", ".country_id");
+    let sent = web_login::urlencode(&state);
+    let page = send(format!("state={sent}&{kind}=delivery")).await;
+    let (state, _) = held(&page.body);
+    let sent = web_login::urlencode(&state);
+    let page = send(format!("state={sent}&{country}=")).await;
+    let (state, names) = held(&page.body);
+    assert!(names.contains(&&*part), "{names:?}");
+    let sent = web_login::urlencode(&state);
+    let page = send(format!("state={sent}&{part}=Nowhere")).await;
+    assert!(page.body.contains("role=\"alert\""), "{}", page.body);
+    let page = send(format!("state={sent}&{part}=Tirol+%28AT%29")).await;
+    assert!(!page.body.contains("role=\"alert\""), "{}", page.body);
+    let (_, below) = page.body.split_once(&format!("name=\"{part}\"")).unwrap();
+    let below = below.split("</td>").next().unwrap();
+    // It says the country, which has few enough for a list.
+    assert!(below.contains("selected>Tirol"), "{below}");
+    let (state, _) = held(&page.body);
     let state = web_login::urlencode(&state);
     // The last digit of the number is wrong.
     let filled = format!("{child}=Lager&vat=ATU12345676&save=1");
